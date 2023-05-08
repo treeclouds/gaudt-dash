@@ -1,6 +1,6 @@
 import { Dashboard } from "../../features/dashboard";
 export const Body = (props) => {
-const{page} = props
+const{children,page} = props
 
     return (
 <>

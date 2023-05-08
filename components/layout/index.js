@@ -5,7 +5,7 @@ import {Navbar} from "../navbar";
 
 
 const Layout = (props) => {
-const{page} = props
+const{children,page} = props
     return (
 <>
 <Navbar />
