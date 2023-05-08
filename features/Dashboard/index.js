@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { TrafficPolicy } from "../DashboardFeature/trafficPolicy";
+import { TrafficPolicy } from "../trafficPolicy";
 import { MapBox } from "../DashboardFeature/mapbox/mapBox";
 import { CongestionTrend } from "../DashboardFeature/congestionTrend";
 
