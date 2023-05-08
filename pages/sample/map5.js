@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import maplibregl from 'maplibre-gl';
-import Layout from '../../components/Layout';
+import Layout from '../../components/layout/Layout';
 
 export default function Example() {
 
