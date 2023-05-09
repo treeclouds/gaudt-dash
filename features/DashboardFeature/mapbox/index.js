@@ -1,11 +1,3 @@
-
-export const MapBox= () => {
-    return (
-<>
-mapbox
-</>
-    );
-  };
-  
-
-  
+export const MapBox = () => {
+  return <>mapbox</>;
+};

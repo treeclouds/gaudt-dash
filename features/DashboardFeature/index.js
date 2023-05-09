@@ -3,4 +3,4 @@ import { MapBox } from "./mapbox";
 import { Filter } from "./filter";
 import { TrafficPolicy } from "./trafficPolicy";
 
-export {CongestionTrend,MapBox,Filter,TrafficPolicy}
+export { CongestionTrend, MapBox, Filter, TrafficPolicy };

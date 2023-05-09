@@ -1,11 +1,3 @@
-
-export const Speed= () => {
-    return (
-<>
-speed
-</>
-    );
-  };
-  
-
-  
+export const Speed = () => {
+  return <>speed</>;
+};

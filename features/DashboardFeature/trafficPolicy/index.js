@@ -1,11 +1,3 @@
-
 export const TrafficPolicy = () => {
-    return (
-<>
-traffic policy
-</>
-    );
-  };
-  
-
-  
+  return <>traffic policy</>;
+};
