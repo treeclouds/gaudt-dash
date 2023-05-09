@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Layout from "../../components/layout";
 import {CongestionTrend,MapBox,Filter,TrafficPolicy} from "../../features/DashboardFeature"
+import { GetDummyAPI } from "../../features/DashboardFeature/GetDummyAPI";
 
 const Dashboard = () => {
 const [chooseMenu,setChooseMenu] = useState('traffic-policy')
@@ -27,6 +28,7 @@ const [chooseMenu,setChooseMenu] = useState('traffic-policy')
                 </div>
                 <div className="p-3">
                     {chooseMenu=='traffic-policy'?<TrafficPolicy/>:<CongestionTrend/>}
+                    <GetDummyAPI/>
                 </div>
     </div>
 </div>
