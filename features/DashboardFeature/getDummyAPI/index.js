@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { JsonPlaceHolder } from "../../../pages/api/APIs";
+import { JsonPlaceHolder } from "../../../pages/api";
 
 export const GetDummyAPI = () => {
     const [data,setData] = useState()
