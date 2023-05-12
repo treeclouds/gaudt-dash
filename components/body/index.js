@@ -1,5 +1,5 @@
 export const Body = (props) => {
-  const { children, page } = props;
+  const { children } = props;
 
-  return <>{children}</>;
+  return <div>{children}</div>;
 };

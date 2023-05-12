@@ -4,41 +4,30 @@ import Image from "next/image";
 export const Navbar = (props) => {
   const { children, page } = props;
   return (
-    <nav className="navbar navbar-expand-lg bg-body-tertiary border-bottom">
-      <div className="container-fluid">
-        <ul className="navbar-nav me-auto mb-lg-0">
-          <li className="nav-item p-1 ">
-            <div
-              style={{
-                width: "32px",
-                height: "32px",
-                borderRadius: "4px",
-                backgroundColor: "#000000",
-              }}
-            ></div>
-          </li>
-          <li className="nav-item  p-2 ">
-            <b>Traffic Congestion and Forecasting</b>
-          </li>
-        </ul>
-        <ul className="navbar-nav mb-lg-0">
-          <li className="nav-item p-1 ">
-            <Image
-              src="/icons/settings.svg"
-              alt="settings"
-              width={24}
-              height={24}
-            />
-          </li>
-          <li className="nav-item p-1 ">
-            <Image
-              src="/icons/choices.svg"
-              alt="choices"
-              width={24}
-              height={24}
-            />
-          </li>
-        </ul>
+    <nav className="navbar " style={{ backgroundColor: "#141049" }}>
+      <div className="d-flex">
+        <div className="navbar-brand mx-3 my-2">
+          <Image
+            alt="/icons/menu.svg"
+            src={"/icons/menu.png"}
+            width={30}
+            height={30}
+          />
+        </div>
+        <div className="navbar-brand mx-3 my-2">
+          <Image
+            alt="/icons/gaudt-logo.svg"
+            src={"/icons/gaudt-logo.svg"}
+            width={30}
+            height={30}
+          />
+        </div>
+        <div className="navbar-brand my-2 text-white fw-bold fs-4">
+          GauD<span className="fs-5 fw-bolder ms-1">T</span>
+        </div>
+        <div className="navbar-brand fs-6 my-3 text-white">
+          Traffic Congestion and Forecasting
+        </div>
       </div>
     </nav>
   );
