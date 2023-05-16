@@ -1,16 +1,22 @@
 import React from "react";
-import { MapDashboard } from "./mapDashboard";
-import { MenuDashboard } from "./menuDashboard";
+import { Body1 } from "./body1";
+import { Body2 } from "./body2";
 
-export const BodyDashboard = () => {
+export const BodyDashboard = (props) => {
   return (
-    <div className=" d-flex justify-content-between">
-      <div style={{ width: "75%" }}>
-        <MapDashboard />
-      </div>
-      <div className="py-4" style={{ width: "25%" }}>
-        <MenuDashboard />
-      </div>
-    </div>
+    <>
+      {props.user ? (
+        <div className=" d-flex">
+          <div style={{ width: "75%" }}>
+            <Body1 user={props.user} />
+          </div>
+          <div style={{ width: "25%" }}>
+            <Body2 user={props.user} />
+          </div>
+        </div>
+      ) : (
+        "no data"
+      )}
+    </>
   );
 };

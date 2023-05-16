@@ -9,11 +9,17 @@ const Dashboard = () => {
   const router = useRouter();
   return (
     <>
-      <Head>
-        <title>User {router.query.user}</title>
-      </Head>
+      {router.query.user ? (
+        <Head>
+          <title> {router.query.user}</title>
+        </Head>
+      ) : (
+        <Head>
+          <title> no user</title>
+        </Head>
+      )}
       <Layout>
-        <DashboardFeature />
+        <DashboardFeature user={router.query.user} />
       </Layout>
     </>
   );
