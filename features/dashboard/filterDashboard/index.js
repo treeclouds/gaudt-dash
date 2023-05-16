@@ -1,7 +1,40 @@
 import Image from "next/image";
-import React from "react";
+import { useEffect, useState } from "react";
+import { MultiSelect } from "react-multi-select-component";
+import { routedum } from "../../../dummy/routedum";
+import { useLocalStorage } from "./useLocalStorage";
+
+var route = [];
+
+const overrideStrings = {
+  allItemsAreSelected: "All Road",
+  search: "Search Road",
+  selectAll: "All Road",
+  selectAllFiltered: "All Road (Filtered)",
+  selectSomeItems: "DKI Jakarta Area",
+};
+
+
 
 export const FilterDashboard = () => {
+  const [selected, setSelected] = useState(['jalan']);
+  // const [selecteda, setSelecteda] = useLocalStorage("roadselected", "dark");
+
+  route = [];
+  for (let i = 0; i < Object.keys(routedum().features).length; i++) {
+    route.push({
+      label: routedum().features[i].properties.Route_Name,
+      value: routedum().features[i].properties.Route_Name,
+    });
+  }
+  useEffect(() => {
+    localStorage.setItem("roadselected", JSON.stringify(selected));
+
+    const items = localStorage.getItem('roadselected');
+
+  },[selected]);
+
+
   return (
     <div className="border-bottom py-3 ps-3 pe-0  d-flex justify-content-between ">
       <div className="d-flex justify-content-between">
@@ -15,8 +48,15 @@ export const FilterDashboard = () => {
               height={20}
               style={{ marginRight: 3 }}
             />
-            DKI Jakarta Area, All Road
+            <MultiSelect
+              options={route}
+              value={selected}
+              onChange={setSelected}
+              overrideStrings={overrideStrings}
+              required={true}
+            />
           </div>
+          {/* <pre>{JSON.stringify(selected)}</pre> */}
         </div>
         <div className="me-1 border rounded shadow-sm  px-2">
           <div
