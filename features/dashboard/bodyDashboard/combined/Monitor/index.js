@@ -15,8 +15,8 @@ export const Monitor = () => {
           />
         </div>
       </div>
-      <div className="mt-3">
-        <table class="table">
+      <div className="mt-3 ">
+        <table class="table table-bordered">
           <thead class="table-light">
             <tr>
               <td>Pos</td>
@@ -59,6 +59,13 @@ export const Monitor = () => {
             </tr>
           </tbody>
         </table>
+        <div className="d-flex justify-content-between">
+          <div className="border px-1 fw-bolder">{"<"}</div>
+          <div>
+            Show <span className="fw-bolder">5 from 10</span>
+          </div>
+          <div className="border px-1 fw-bolder">{">"}</div>
+        </div>
       </div>
     </div>
   );
