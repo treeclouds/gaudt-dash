@@ -12,6 +12,7 @@ export const MapDashboard = () => {
   
 
   useEffect(() => {
+    setSelected(localStorage.getItem("roadselected"))
     const map = new mapboxgl.Map({
       container: "mapoi", // Specify the container ID
       style: "mapbox://styles/mapbox/streets-v12", // Specify which map style to use
@@ -43,7 +44,9 @@ export const MapDashboard = () => {
 
     })
 
-
+    // selected = JSON.parse(localStorage.getItem("roadselected") || "[]");
+    console.log("ini select")
+    console.log(selected)
     var changeroute = []
     map.on("mousemove", () => {
       var unpacke = JSON.parse(localStorage.getItem("roadselected") || "[]");
@@ -55,11 +58,12 @@ export const MapDashboard = () => {
         changeroute.push(filterdata)
       }
       
-      
+      console.log("ini select")
+      console.log(selected)
       // console.log(changeroute.flat())
-      console.log(routedum())
+      
       var datafix = {type: "FeatureCollection",features:changeroute.flat() }
-      console.log(datafix)
+      
       
       map.getSource("datarou").setData(datafix);
       
@@ -67,7 +71,7 @@ export const MapDashboard = () => {
     });
     // console.log(changeroute)
 
-  }, [selected]);
+  }, [selected,setSelected]);
 
   // useEffect(() => {
   //   // const items = localStorage.getItem('roadselected');
