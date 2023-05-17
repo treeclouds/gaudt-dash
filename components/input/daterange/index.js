@@ -1,9 +1,10 @@
 import DateRangePicker from 'rsuite/DateRangePicker';
-
-export const DateRange = (props, format) => {
+export const DateRange = ({size, format}) => {
     return (
         <DateRangePicker
-            appearance="7 May - 30 May" 
+            showOneCalendar
+            format={format}
+            size={size}
             placeholder="7 May - 30 May" 
         />
     );

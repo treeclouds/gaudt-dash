@@ -1,0 +1,12 @@
+.box {
+    text-align: center;
+    padding: 15%;
+    background-color: white;
+    border: 2px solid #F2F4F7;
+}
+
+.active {
+    text-align: center;
+    padding: 15%;
+   
+}

@@ -1,0 +1,27 @@
+.container {
+    border: 1px solid black;
+    cursor: pointer;
+    display: inline-block;
+    position: relative;
+    z-index: 5;
+    border-radius: 5px;
+}
+
+.stack {
+    display: flex;
+    align-items: center;
+}
+
+.stack_item {
+    flex-grow: 1;
+    top: 1;
+    left: 0;
+    padding: 7px;
+    height: 100%;
+    overflow: hidden;
+}
+
+.row {
+   
+    border: 1px solid black  !important;
+}
