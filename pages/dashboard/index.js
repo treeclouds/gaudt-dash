@@ -19,7 +19,7 @@ const Dashboard = () => {
         </Head>
       )}
       <Layout>
-        <DashboardFeature user={"B"} />
+        <DashboardFeature user={router.query.user} />
       </Layout>
     </>
   );
