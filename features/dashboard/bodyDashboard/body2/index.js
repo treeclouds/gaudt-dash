@@ -4,7 +4,7 @@ import { MenuA } from "./menuA";
 
 export const Body2 = (props) => {
   return (
-    <div>
+    <div className="border-start" style={{height:"100vh"}}>
       {props.user == "B" ? (
         <MenuB />
       ) : props.user == "A" ? (

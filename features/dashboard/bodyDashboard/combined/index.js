@@ -4,7 +4,6 @@ import { Monitor } from "./Monitor";
 import { Trend } from "./Trend";
 import { Forecasting } from "./Forecasting";
 
-
 export const CombinedMenu = () => {
   const [content, setContent] = useState("Monitor");
   const menuList = ["Monitor", "Trend", "Forecasting"];
@@ -19,7 +18,7 @@ export const CombinedMenu = () => {
     "/icons/monitorActive.svg",
   ];
   return (
-    <>
+    <div>
       <div className=" d-flex mb-4">
         {menuList.map((data, index) => (
           <>
@@ -77,6 +76,6 @@ export const CombinedMenu = () => {
           <Forecasting />
         )}
       </div>
-    </>
+    </div>
   );
 };

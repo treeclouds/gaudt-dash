@@ -4,6 +4,6 @@ import { ContentA } from './contentA'
 
 export const Body1 = (props) => {
   return (
-    <div className='border-end' >{props.user=='B'?<ContentB/>:<ContentA/>}</div>
+    < >{props.user=='B'?<ContentB/>:<ContentA/>}</>
   )
 }
