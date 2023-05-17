@@ -11,13 +11,12 @@ export const Volume = () => {
     radius: [20, 10],
     xAxis: {
       type: "category",
-      data: ["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
     },
     yAxis: {
       type: "value",
     },
     legend: {
-      data: ["Line 1", "Line 2", "Line 3", "Line 4", "Line 5"],
+      data: ["Line 1", "Line 2", "Line 3", "Line 4", "Line 5", "Line 6"],
     },
     series: [
       {
@@ -30,6 +29,7 @@ export const Volume = () => {
   };
   return (
     <div>
+      <div className="row mt-3">Filters and Date Range</div>
       <div className="row mt-4 no-gutters">
         {filter.map((item, index) => (
           <div className="col px-0" key={index} onClick={() => setPos(index)}>

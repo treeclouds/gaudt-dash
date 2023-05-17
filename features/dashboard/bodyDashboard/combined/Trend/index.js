@@ -28,17 +28,13 @@ export const Trend = () => {
         data: [30, 200, 250, 290, 390, 400, 380],
         type: "line",
       },
-      {
-        data: [130, 200, 210, 250, 300, 320, 290],
-        type: "line",
-      },
     ],
   };
 
   return (
     <div className="container">
       <div className="row">
-        <div className="col-10 fw-bold">Conegestion Trend</div>
+        <div className="col-10 fw-bold px-0">Conegestion Trend</div>
         <div className="col">
           <Image
             alt="/icons/options.svg"
@@ -50,7 +46,7 @@ export const Trend = () => {
       </div>
       <div className="row fw-bold">
         {dataNav.map((item, index) => (
-          <div className="col" key={index} onClick={() => setPos(index)}>
+          <div className="col px-0" key={index} onClick={() => setPos(index)}>
             {index === pos ? (
               <div className="col">
                 <NavItem item={item} active={true} />

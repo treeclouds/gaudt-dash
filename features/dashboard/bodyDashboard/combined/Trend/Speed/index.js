@@ -32,15 +32,15 @@ export const Speed = () => {
   };
   return (
     <div>
+      <div className="row mt-3">Filters and Date Range</div>
       <div className="row mt-4 no-gutters">
         {filter.map((item, index) => (
           <div className="col px-0" key={index} onClick={() => setPos(index)}>
             {index === pos ? (
-                 <ButtonFilter name={item} active={true} />
+              <ButtonFilter name={item} active={true} />
             ) : (
-                <ButtonFilter name={item} active={false} />
+              <ButtonFilter name={item} active={false} />
             )}
-           
           </div>
         ))}
       </div>

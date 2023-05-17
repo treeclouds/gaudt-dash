@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import ButtonFilter from "../../../../../../components/input/buttonFilter";
 import ReactEcharts from "echarts-for-react";
 
-
 export const Cost = () => {
   const [pos, setPos] = useState(0);
   const filter = ["Day", "Week"];
@@ -36,6 +35,7 @@ export const Cost = () => {
   };
   return (
     <div>
+      <div className="row mt-3">Filters and Date Range</div>
       <div className="row mt-4 no-gutters">
         {filter.map((item, index) => (
           <div className="col px-0" key={index} onClick={() => setPos(index)}>
