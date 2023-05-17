@@ -4,6 +4,6 @@ import { CombinedMenu } from "../../combined";
 export const ContentA = () => {
  
   return (
-<CombinedMenu/>
+<CombinedMenu user="A"/>
   );
 };

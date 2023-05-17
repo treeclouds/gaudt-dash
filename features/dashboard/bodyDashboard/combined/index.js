@@ -4,7 +4,7 @@ import { Monitor } from "./Monitor";
 import { Trend } from "./Trend";
 import { Forecasting } from "./Forecasting";
 
-export const CombinedMenu = () => {
+export const CombinedMenu = (props) => {
   const [content, setContent] = useState("Monitor");
   const menuList = ["Monitor", "Trend", "Forecasting"];
   const imageList = [
@@ -18,7 +18,7 @@ export const CombinedMenu = () => {
     "/icons/monitorActive.svg",
   ];
   return (
-    <div>
+    <div className={props.user=='A'?"":"border-top"}>
       <div className=" d-flex mb-4">
         {menuList.map((data, index) => (
           <>
@@ -26,8 +26,8 @@ export const CombinedMenu = () => {
               <div
                 className={`text-center p-3 border  ${
                   content == `${data}`
-                    ? ` border-bottom-0 border-end-0  border-top-0`
-                    : `border-end-0 border-top-0`
+                    ? ` border-bottom-0 border-end-0  border-top-0 ${index==0?'border-start-0':''}`
+                    : `border-end-0 border-top-0 ${index==0?'border-start-0':''}`
                 }`}
                 style={
                   content == `${data}`
