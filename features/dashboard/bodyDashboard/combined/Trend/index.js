@@ -1,16 +1,15 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import NavItem from "../../../../../components/navitem/index";
-import { DateRange } from "../../../../../components/input/daterange";
-import { DropDown } from "../../../../../components/input/dropDown";
-import ReactEcharts from "echarts-for-react";
+import { Speed } from "./Speed";
+import { Volume } from "./Volume";
+import { Cost } from "./Cost";
 
 export const Trend = () => {
   // Hook current position
-  const [pos, setPos] = useState(1);
+  const [pos, setPos] = useState(0);
   // Static Variable
   const dataNav = ["Speed", "Volume", "Cost"];
-  const filter = ["Hourly", "Weekly", "Monthly"];
 
   const option = {
     radius: [20, 10],
@@ -64,18 +63,11 @@ export const Trend = () => {
           </div>
         ))}
       </div>
-
-      <div className="row mt-4 no-gutters">
-        <div className="col-7">
-          <DateRange size="md" format="dd-MM-yyyy" />
-        </div>
-        <div className="col-5">
-          <DropDown />
-        </div>
-      </div>
-      <div className="row mt-2">
-        <ReactEcharts option={option} />
-      </div>
+      {
+        pos === 0 ? <Speed/>
+        : pos === 1 ? <Volume/>
+        : <Cost/>
+      }
     </div>
   );
 };

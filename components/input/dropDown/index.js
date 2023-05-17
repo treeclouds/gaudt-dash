@@ -1,5 +1,5 @@
 import Image from "next/image";
-export const DropDown = () => {
+export const DropDown = ({name}) => {
   return (
     // <div className="dropdown">
     //   <button
@@ -24,9 +24,9 @@ export const DropDown = () => {
     //     </a>
     //   </div>
     // </div>
-    <div className="row border border-secondary">
+    <div className="row border border-secondary rounded-1">
       <div className="col-8 justify-content-start d-inline-flex p-2">
-        Average
+        {name}
       </div>
       <div className="col-4 justify-content-end pt-2">
         <Image
