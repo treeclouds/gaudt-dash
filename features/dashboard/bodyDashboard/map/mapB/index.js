@@ -11,7 +11,7 @@ export const MapB = () => {
     "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
 
   const [selected, setSelected] = useState([]);
-
+ 
   
 
   useEffect(() => {
@@ -48,8 +48,7 @@ export const MapB = () => {
     })
 
     // selected = JSON.parse(localStorage.getItem("roadselected") || "[]");
-    console.log("ini select")
-    console.log(selected)
+
     var changeroute = []
     map.on("mousemove", () => {
       var unpacke = JSON.parse(localStorage.getItem("roadselected") || "[]");
@@ -61,9 +60,8 @@ export const MapB = () => {
         changeroute.push(filterdata)
       }
       
-      console.log("ini select")
-      console.log(selected)
-      // console.log(changeroute.flat())
+
+      
       
       var datafix = {type: "FeatureCollection",features:changeroute.flat() }
       
