@@ -1,9 +1,12 @@
-import React from "react";
+import React from 'react'
+
 import { useEffect, useState } from "react";
 import mapboxgl from "mapbox-gl";
-import {routedum} from "../../../../dummy/routedum"
+import {routedum} from "../../../../../dummy/routedum"
 
-export const MapDashboard = () => {
+
+export const MapB = () => {
+
   mapboxgl.accessToken =
     "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
 
@@ -64,37 +67,26 @@ export const MapDashboard = () => {
       
       var datafix = {type: "FeatureCollection",features:changeroute.flat() }
       
-      
-      map.getSource("datarou").setData(datafix);
-      
+      try{
+        map.getSource("datarou").setData(datafix);
+
+      }
+      catch{
+        
+      }
       
     });
-    // console.log(changeroute)
+    
 
   }, [selected,setSelected]);
 
-  // useEffect(() => {
-  //   // const items = localStorage.getItem('roadselected');
-  //   // if (items !== null) {
-  //   //   setSelected(JSON.parse(items));
-  //   // }
-  //   // console.log("ini if")
-  //   // console.log(items)
-  //   // const items = localStorage.getItem('roadselected');
-  //   // console.log("ini itemns")
-  //   // console.log(items)
-  // });
-
-
-  
-
   return (
     <>
-      <link
-        href="https://api.mapbox.com/mapbox-gl-js/v1.12.0/mapbox-gl.css"
-        rel="stylesheet"
-      />
-      <div id="mapoi" style={{ height: "100vh" }} />
-    </>
-  );
-};
+    <link
+      href="https://api.mapbox.com/mapbox-gl-js/v1.12.0/mapbox-gl.css"
+      rel="stylesheet"
+    />
+    <div id="mapoi" style={{ height: "100vh" }} />
+  </>
+  )
+}

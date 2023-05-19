@@ -2,7 +2,6 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { MultiSelect } from "react-multi-select-component";
 import { routedum } from "../../../dummy/routedum";
-import { useLocalStorage } from "./useLocalStorage";
 
 var route = [];
 

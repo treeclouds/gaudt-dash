@@ -4,7 +4,7 @@ import { Navbar } from "../navbar";
 const Layout = (props) => {
   const { children, page } = props;
   return (
-    <div style={{ minWidth: "1280px" }}>
+    <div style={{ minWidth: "1280px", minHeight:'720px' }}>
       <Navbar />
       <Body>{children}</Body>
     </div>
