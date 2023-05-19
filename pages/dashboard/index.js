@@ -1,12 +1,12 @@
-import { useState } from "react";
-import Layout from "../../components/layout";
-import { DashboardFeature } from "../../features/dashboard";
-import Head from "next/head";
-import { useRouter } from "next/router";
+import { useState } from "react"
+import Layout from "../../components/layout"
+import { DashboardFeature } from "../../features/dashboard"
+import Head from "next/head"
+import { useRouter } from "next/router"
 
 const Dashboard = () => {
-  const [chooseMenu, setChooseMenu] = useState("traffic-policy");
-  const router = useRouter();
+  const [chooseMenu, setChooseMenu] = useState("traffic-policy")
+  const router = useRouter()
   return (
     <>
       {router.query.user ? (
@@ -22,7 +22,7 @@ const Dashboard = () => {
         <DashboardFeature user={router.query.user} />
       </Layout>
     </>
-  );
-};
+  )
+}
 
-export default Dashboard;
+export default Dashboard

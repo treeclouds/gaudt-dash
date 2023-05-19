@@ -16,8 +16,8 @@ export const Monitor = () => {
         </div>
       </div>
       <div className="mt-3 ">
-        <table class="table table-bordered">
-          <thead class="table-light">
+        <table className="table table-bordered">
+          <thead className="table-light">
             <tr>
               <td>Pos</td>
               <td>Street Name</td>
