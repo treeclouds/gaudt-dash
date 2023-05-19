@@ -21,9 +21,7 @@ export const CombinedMenu = (props) => {
     <div className={props.user == "A" ? "" : "border-top"}>
       <div className=" d-flex mb-4">
         {menuList.map((data, index) => (
-          <div key={index}>
-            {
-              <div
+              <div key={index}
                 className={`text-center p-3 border  ${
                   content == `${data}`
                     ? ` border-bottom-0 border-end-0  border-top-0 ${
@@ -67,8 +65,6 @@ export const CombinedMenu = (props) => {
                   {data}
                 </div>
               </div>
-            }
-          </div>
         ))}
       </div>
       <div className="px-4">
