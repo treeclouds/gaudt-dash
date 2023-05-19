@@ -1,7 +1,12 @@
-import Image from "next/image";
-import React from "react";
+import Image from "next/image"
+import React, { useState } from "react"
+import { MonitorTable } from "../../../../../dummy/monitorTable"
 
 export const Monitor = () => {
+  const [page, setpage] = useState(1)
+  const data = MonitorTable(page)
+  // console.log(data)
+  // data.map((item, index) => console.log(item, index))
   return (
     <div className="container">
       <div className="row">
@@ -25,48 +30,42 @@ export const Monitor = () => {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>
-                1{" "}
-                <span className="text-success ms-2" style={{ fontSize: 10 }}>
-                  <Image
-                    alt={"/icons/upgreen.svg"}
-                    src={"/icons/upgreen.svg"}
-                    width={10}
-                    height={10}
-                  />
-                  1
-                </span>
-              </td>
-              <td>Kalideres</td>
-              <td>20.000 KM</td>
-            </tr>
-            <tr>
-              <td>
-                2{" "}
-                <span className="text-danger ms-2" style={{ fontSize: 10 }}>
-                  <Image
-                    alt={"/icons/downred.svg"}
-                    src={"/icons/downred.svg"}
-                    width={10}
-                    height={10}
-                  />
-                  2
-                </span>
-              </td>
-              <td>Kalideres</td>
-              <td>20.000 KM</td>
-            </tr>
+            {data!=undefined?data.map((data, index) => (
+              <tr key={index}>
+                <td>
+                  {index}
+                  <span className="text-success ms-2" style={{ fontSize: 10 }}>
+                    <Image
+                      alt={
+                        data.status == "up"
+                          ? "/icons/upgreen.svg"
+                          : "/icons/downred.svg"
+                      }
+                      src={
+                        data.status == "up"
+                          ? "/icons/upgreen.svg"
+                          : "/icons/downred.svg"
+                      }
+                      width={10}
+                      height={10}
+                    />
+                    1
+                  </span>
+                </td>
+                <td>Kalideres</td>
+                <td>20.000 KM</td>
+              </tr>
+            )):<tr>no data</tr>}
           </tbody>
         </table>
         <div className="d-flex justify-content-between">
-          <div className="border px-1 fw-bolder">{"<"}</div>
+          <div onClick={()=>setpage(1)} className="border px-1 fw-bolder">{"<"}</div>
           <div>
-            Show <span className="fw-bolder">5 from 10</span>
+            Show <span className="fw-bolder">{page==1?<>1-5 from 10</>:<>6-10 from 10</>}</span>
           </div>
-          <div className="border px-1 fw-bolder">{">"}</div>
+          <div onClick={()=>setpage(2)} className="border px-1 fw-bolder">{">"}</div>
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
