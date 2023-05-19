@@ -33,16 +33,30 @@ export const TableA = () => {
         columns={columns}
         data={data}
         // pagination
+        style={{borderRadius:"25px"}}
       />
-      <a className="prevta border ">
+      <div class="container">
+  <div class="row">
+    <div class="col-sm">
+            <a className="prevta border  ">
         &#10094;
       </a>
-      <a className="nextta border">
-        &#10095;
-      </a>
-      <div className="pageex">
+    </div>
+    <div class="col-sm">
+    <div className="pageex mt-3">
         5 Show 10
       </div>
+    </div>
+    <div class="col-sm">
+    <a className="nextta border">
+        &#10095;
+      </a>
+    </div>
+  </div>
+</div>
+
+
+
     </div>
   );
 };

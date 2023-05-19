@@ -84,7 +84,7 @@ export const MapA = () => {
         rel="stylesheet"
       />
       <p>Mini Map</p>
-      <div id="mapoi" style={{ height: "50vh" }}>
+      <div id="mapoi" style={{ height: "50vh",borderRadius:"10px"}}>
         <a className="prev" onClick={onClickdown}>
           &#10094;
         </a>
