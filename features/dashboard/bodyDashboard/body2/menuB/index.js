@@ -4,7 +4,7 @@ import { CombinedMenu } from "../../combined";
 export const MenuB = () => {
   return (
     <div>
-      <div className="d-flex justify-content-between px-4 mb-1 fw-bolder">
+      <div className="d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder">
         <div>Summary</div>
         <div>
           <Image
