@@ -1,7 +1,26 @@
 import Image from "next/image";
-import React from "react";
+import React, { useState } from "react";
+import { MonitorTable } from "../../../../../dummy/monitorTable";
+import TraficBox from "../../../../../components/input/TraficBox/index";
+import style from "./monitor.module.css";
 
 export const Monitor = () => {
+  const [page, setpage] = useState(1);
+  const data = MonitorTable(page);
+  const congation = (con) => {
+    if (con == "title"){
+      const title2 = ["Titlepne","titletwo",'three']
+      return title2
+    }
+    else if (con == "number") {
+      const numver2 = ["25","7857",'3354']
+      return numver2
+    }
+    else{
+      const descb2 = ["test is no one", "test no two","test no twii"]
+      return descb2
+    }
+  }
   return (
     <div className="container">
       <div className="row">
@@ -25,47 +44,61 @@ export const Monitor = () => {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>
-                1{" "}
-                <span className="text-success ms-2" style={{ fontSize: 10 }}>
-                  <Image
-                    alt={"/icons/upgreen.svg"}
-                    src={"/icons/upgreen.svg"}
-                    width={10}
-                    height={10}
-                  />
-                  1
-                </span>
-              </td>
-              <td>Kalideres</td>
-              <td>20.000 KM</td>
-            </tr>
-            <tr>
-              <td>
-                2{" "}
-                <span className="text-danger ms-2" style={{ fontSize: 10 }}>
-                  <Image
-                    alt={"/icons/downred.svg"}
-                    src={"/icons/downred.svg"}
-                    width={10}
-                    height={10}
-                  />
-                  2
-                </span>
-              </td>
-              <td>Kalideres</td>
-              <td>20.000 KM</td>
-            </tr>
+            {data != undefined ? (
+              data.map((data, index) => (
+                <tr key={index}>
+                  <td>
+                    {index}
+                    <span
+                      className="text-success ms-2"
+                      style={{ fontSize: 10 }}
+                    >
+                      <Image
+                        alt={
+                          data.status == "up"
+                            ? "/icons/upgreen.svg"
+                            : "/icons/downred.svg"
+                        }
+                        src={
+                          data.status == "up"
+                            ? "/icons/upgreen.svg"
+                            : "/icons/downred.svg"
+                        }
+                        width={10}
+                        height={10}
+                      />
+                      1
+                    </span>
+                  </td>
+                  <td>Kalideres</td>
+                  <td>20.000 KM</td>
+                </tr>
+              ))
+            ) : (
+              <tr>no data</tr>
+            )}
           </tbody>
         </table>
         <div className="d-flex justify-content-between">
-          <div className="border px-1 fw-bolder">{"<"}</div>
-          <div>
-            Show <span className="fw-bolder">5 from 10</span>
+          <div onClick={() => setpage(1)} className="border px-1 fw-bolder">
+            {"<"}
           </div>
-          <div className="border px-1 fw-bolder">{">"}</div>
+          <div>
+            Show{" "}
+            <span className="fw-bolder">
+              {page == 1 ? <>1-5 from 10</> : <>6-10 from 10</>}
+            </span>
+          </div>
+          <div onClick={() => setpage(2)} className="border px-1 fw-bolder">
+            {">"}
+          </div>
         </div>
+      </div>
+      <div className="mt-5 ">
+
+        {congation().map((item,index) => (
+          <TraficBox Title={congation('title')[index]} data={congation('number')[index]} desc={congation()[index]}/>
+        ))}
       </div>
     </div>
   );
