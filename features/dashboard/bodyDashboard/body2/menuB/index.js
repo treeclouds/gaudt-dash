@@ -1,5 +1,7 @@
-import Image from "next/image";
-import { CombinedMenu } from "../../combined";
+import Image from "next/image"
+import { Forecasting } from "../../combined/Forecasting"
+import { TrafficPolicy } from "../../combined/TrafficPolicy"
+import { CongestionTrend } from "../../combined/CongestionTrend"
 
 export const MenuB = () => {
   return (
@@ -20,7 +22,13 @@ export const MenuB = () => {
           Last Update 11:53 AM, 24 Apr 2023
         </span>
       </div>
-      <CombinedMenu />;
+      {localStorage.getItem("menu") == "Forecasting" ? (
+        <Forecasting />
+      ) : localStorage.getItem("menu") == "Congestion Trend" ? (
+        <CongestionTrend />
+      ) : (
+        <TrafficPolicy />
+      )}
     </div>
-  );
-};
+  )
+}

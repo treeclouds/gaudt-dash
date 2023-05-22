@@ -11,7 +11,7 @@ export const BodyDashboard = (props) => {
             <Body1 user={props.user} />
           </div>
           <div style={{ width: "25%"}}>
-            <Body2 user={props.user} />
+            <Body2 user={props.user}  />
           </div>
         </div>
       ) : (
