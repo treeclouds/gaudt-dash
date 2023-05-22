@@ -7,6 +7,7 @@ import { useRouter } from "next/router"
 const Dashboard = () => {
   const [chooseMenu, setChooseMenu] = useState("traffic-policy")
   const router = useRouter()
+  console.log(router.query)
   return (
     <>
       {router.query.user ? (
