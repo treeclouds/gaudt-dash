@@ -1,6 +1,7 @@
 import { DropDown } from "../../../../../../components/input/dropDown/index";
 import style from "./monitor.module.css";
 import TraficBox from "../../../../../../components/input/TraficBox/index";
+
 export const Congecompo = (props) => {
   console.log("ini contena");
   console.log(props.user);
@@ -88,6 +89,7 @@ export const Congecompo = (props) => {
                 data={congation("number")[index]}
                 desc={congation()[index]}
                 user={props.user}
+                upicon = "true"
               />
             ))}
           </div>
@@ -103,6 +105,7 @@ export const Congecompo = (props) => {
                 data={speed("number")[index]}
                 desc={speed()[index]}
                 user={props.user}
+                upicon = "true"
               />
             ))}
           </div>
@@ -139,6 +142,7 @@ export const Congecompo = (props) => {
                 user={props.user}
                 colorte = "#12B76A"
                 icon = "/icons/monitorActiveGreen.svg"
+                upicon = "true"
               />
             ))}
           </div>

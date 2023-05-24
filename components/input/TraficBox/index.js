@@ -1,7 +1,8 @@
 import style from "./TraficBox.module.css";
 import Image from "next/image";
+import {UpIcon} from "./UpIcon/UpIcon"
 export const TraficBox = (
-  { Title, data, desc = null, user, colorte = null,icon = "/icons/monitorActive.svg" }
+  { Title, data, desc = null, user, colorte = null,icon = "/icons/monitorActive.svg",upicon }
 ) => {
   if (colorte) {
     colorte = "#12B76A";
@@ -29,36 +30,12 @@ export const TraficBox = (
           <span className="fw-bolder">{Title}</span>
         </div>
         <div
-          className={`w-100 ms-3 mt-1 fw-bold incmod ${style.box}`}
+          className={`w-100 ms-3 mt-1 fw-bold  ${style.box}`}
           style={{ fontSize: "18px" }}
         >
           {data}
-          {colorte == true ? (
-            <span
-              className="ms-1"
-              style={{
-                fontSize: "12px",
-                background: "#FEF3F2",
-                fontWeight: "normal",
-              }}
-            >
-              +40
-              <Image
-                className="border imageinc"
-                alt={
-                  data.status == "up"
-                    ? "/icons/upgreen.svg"
-                    : "/icons/downred.svg"
-                }
-                src={
-                  data.status == "up"
-                    ? "/icons/upgreen.svg"
-                    : "/icons/downred.svg"
-                }
-                width={10}
-                height={10}
-              />
-            </span>
+          {upicon == "true" ? (
+            <UpIcon/>
           ) : "" ? (
             ""
           ) : (
