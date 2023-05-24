@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import ButtonFilter from "../../../../../../components/input/buttonFilter";
 import ReactEcharts from "echarts-for-react";
 
-export const CostForecasting = () => {
-    const [pos, setPos] = useState(0);
+export const Cost = () => {
+  const [pos, setPos] = useState(0);
   const filter = ["Day", "Week"];
   const option = {
     radius: [20, 10],
@@ -52,4 +52,4 @@ export const CostForecasting = () => {
       </div>
     </div>
   );
-}
+};

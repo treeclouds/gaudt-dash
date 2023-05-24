@@ -22,13 +22,15 @@ export const MenuB = () => {
           Last Update 11:53 AM, 24 Apr 2023
         </span>
       </div>
-      {localStorage.getItem("menu") == "Forecasting" ? (
-        <Forecasting />
-      ) : localStorage.getItem("menu") == "Congestion Trend" ? (
-        <CongestionTrend />
-      ) : (
-        <TrafficPolicy />
-      )}
+      <div className="container">
+        {localStorage.getItem("menu") == "Forecasting" ? (
+          <Forecasting />
+        ) : localStorage.getItem("menu") == "Congestion Trend" ? (
+          <CongestionTrend />
+        ) : (
+          <TrafficPolicy />
+        )}
+      </div>
     </div>
   )
 }
