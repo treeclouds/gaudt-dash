@@ -1,5 +1,4 @@
 export const MonitorTable = (page) => {
-    console.log(30/5)
   const data = [
     { streetName: "Kalideres", perHour: 20000, status: "down" },
     { streetName: "Kalideres", perHour: 20000, status: "up" },

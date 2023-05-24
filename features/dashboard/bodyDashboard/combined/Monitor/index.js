@@ -123,6 +123,39 @@ export const Monitor = () => {
             ) : (
               <tr>no data</tr>
             )}
+            {data != undefined ? (
+              data.map((data, index) => (
+                <tr key={index}>
+                  <td>
+                    {index}
+                    <span
+                      className="text-success ms-2"
+                      style={{ fontSize: 10 }}
+                    >
+                      <Image
+                        alt={
+                          data.status == "up"
+                            ? "/icons/upgreen.svg"
+                            : "/icons/downred.svg"
+                        }
+                        src={
+                          data.status == "up"
+                            ? "/icons/upgreen.svg"
+                            : "/icons/downred.svg"
+                        }
+                        width={10}
+                        height={10}
+                      />
+                      1
+                    </span>
+                  </td>
+                  <td>Kalideres</td>
+                  <td>20.000 KM</td>
+                </tr>
+              ))
+            ) : (
+              <tr>no data</tr>
+            )}
           </tbody>
         </table>
         <div className="d-flex justify-content-between">

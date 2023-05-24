@@ -1,5 +1,4 @@
 import React, { useState } from "react"
-import Image from "next/image"
 import NavItem from "../../../../../components/navitem/index"
 import { Speed } from "./Speed"
 import { Volume } from "./Volume"
@@ -32,24 +31,32 @@ export const CongestionTrend = () => {
   }
 
   return (
-    <div className="container">
-      <div className="row"></div>
-      <div className="row fw-bold">
+    <>
+      <div className="row fw-bold ">
         {dataNav.map((item, index) => (
-          <div className="col px-0" key={index} onClick={() => setPos(index)}>
+          <div
+            className={`col px-0 border  ${
+              pos == index ? "border-bottom-0 " : "text-bg-light"
+            }`}
+            key={index}
+            onClick={() => setPos(index)}
+          >
             {index === pos ? (
-              <div className="col">
-                <NavItem item={item} active={true} />
+              <div
+                className="col text-center py-3"
+                style={{ color: "#625ADF" }}
+              >
+                {item}
               </div>
             ) : (
-              <div className="col">
-                <NavItem item={item} active={false} />
-              </div>
+              <div className="col text-center py-3 text-secondary">{item}</div>
             )}
           </div>
         ))}
       </div>
-      {pos === 0 ? <Speed /> : pos === 1 ? <Volume /> : <Cost />}
-    </div>
+      <div className="mx-3">
+        {pos === 0 ? <Speed /> : pos === 1 ? <Volume /> : <Cost />}
+      </div>
+    </>
   )
 }
