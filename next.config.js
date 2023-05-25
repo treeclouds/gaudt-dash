@@ -1,9 +1,5 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  reactStrictMode: false,
-}
+const nextTranslate = require("next-translate");
 
-module.exports = nextConfig
-{
-  swcMinify: false // it should be false by default 
-  }
+module.exports = {
+  ...nextTranslate(),
+};

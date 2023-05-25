@@ -1,9 +1,11 @@
 import "bootstrap/dist/css/bootstrap.min.css"
 import Image from "next/image"
 import { useRouter } from "next/router"
+import useTranslation from "next-translate/useTranslation";
 
 export const Navbar = (props) => {
   const router = useRouter()
+  let { t } = useTranslation();
   return (
     <nav className="navbar " style={{ backgroundColor: "#141049" }}>
       <div className="d-flex">
@@ -32,7 +34,7 @@ export const Navbar = (props) => {
           GauD<span className="fs-5 fw-bolder ms-1">T</span>
         </div>
         <div className="navbar-brand fs-6 my-3 text-white">
-          Traffic Congestion and Forecasting
+          {t("common:title")}
         </div>
       </div>
     </nav>
