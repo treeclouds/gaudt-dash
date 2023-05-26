@@ -1,23 +1,28 @@
-import React, { useState } from "react"
-import { FilterDashboard } from "./filterDashboard"
-import { BodyDashboard } from "./bodyDashboard"
-import Image from "next/image"
+import React, { useState } from "react";
+import { FilterDashboard } from "./filterDashboard";
+import { BodyDashboard } from "./bodyDashboard";
+import Image from "next/image";
 
 export const DashboardFeature = (props) => {
-  const [content, setContent] = useState("Traffic Policy")
-  const menuList = ["Traffic Policy", "Congestion Trend", "Forecasting"]
+  const [content, setContent] = useState("Traffic Policy");
+  const [user, setuser] = useState(props.user);
+  const menuList = ["Traffic Policy", "Congestion Trend", "Forecasting"];
   const imageList = [
     "/icons/monitor.svg",
     "/icons/monitor.svg",
     "/icons/monitor.svg",
-  ]
+  ];
   const imageListActive = [
     "/icons/monitorActive.svg",
     "/icons/monitorActive.svg",
     "/icons/monitorActive.svg",
-  ]
+  ];
   return (
-    <div>
+    <div
+      onLoad={() => {
+        setuser(`${props.user}`), localStorage.setItem("user", props.user);
+      }}
+    >
       <div className={props.user == "A" ? "" : "border-top"}>
         <div className=" d-flex border-bottom">
           {menuList.map((data, index) => (
@@ -37,7 +42,7 @@ export const DashboardFeature = (props) => {
                     : {}
                 }
                 onClick={() => {
-                  setContent(`${data}`), localStorage.setItem("menu", data)
+                  setContent(`${data}`), localStorage.setItem("menu", data);
                 }}
               >
                 {content == `${data}` ? (
@@ -72,5 +77,5 @@ export const DashboardFeature = (props) => {
         </div>
       )}
     </div>
-  )
-}
+  );
+};

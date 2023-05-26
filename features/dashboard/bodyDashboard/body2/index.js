@@ -3,12 +3,13 @@ import { MenuB } from "./menuB";
 import { MenuA } from "./menuA";
 
 export const Body2 = (props) => {
+  
   return (
     <div className="border-start" style={{height:"100vh"}}>
       {props.user == "B" ? (
-        <MenuB />
+        <MenuB user={props.user} />
       ) : props.user == "A" ? (
-        <MenuA />
+        <MenuA user={props.user}/>
       ) : (
         "no data"
       )}

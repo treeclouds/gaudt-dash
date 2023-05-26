@@ -2,8 +2,10 @@ import Image from "next/image"
 import { Forecasting } from "../../combined/Forecasting"
 import { TrafficPolicy } from "../../combined/TrafficPolicy"
 import { CongestionTrend } from "../../combined/CongestionTrend"
-
-export const MenuB = () => {
+import {CongesTable} from "../../combined/Monitor/Table/index"
+export const MenuB = (props) => {
+  
+  
   return (
     <div>
       <div className="d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder">
@@ -28,7 +30,8 @@ export const MenuB = () => {
         ) : localStorage.getItem("menu") == "Congestion Trend" ? (
           <CongestionTrend />
         ) : (
-          <TrafficPolicy />
+          
+        <TrafficPolicy user={props.user} />
         )}
       </div>
     </div>

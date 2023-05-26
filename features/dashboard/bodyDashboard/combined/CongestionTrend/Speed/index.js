@@ -9,45 +9,7 @@ export const Speed = () => {
   const filter = ["Hourly", "Weekly", "Monthly"]
   const [datetime, setDatetime] = useState([])
   const [option, setOption] = useState(options)
-  function modifyChart() {
-    setOption((prevOption) => {
-      const updatedData = [...prevOption.legend.data, "Line 3", "Line 4"]
-      const updatedSelected = { ...prevOption.legend.selected }
-      for (const line in updatedSelected) {
-        updatedSelected[line] = true
-      }
 
-      const randomData = Array.from({ length: 7 }, () =>
-        Math.floor(Math.random() * 500)
-      )
-      const randomData2 = Array.from({ length: 7 }, () =>
-        Math.floor(Math.random() * 500)
-      )
-      const newSeries = [
-        ...prevOption.series,
-        {
-          data: randomData,
-          name: "Line 3",
-          type: "line",
-        },
-        {
-          data: randomData2,
-          name: "Line 4",
-          type: "line",
-        },
-      ]
-
-      return {
-        ...prevOption,
-        legend: {
-          ...prevOption.legend,
-          data: updatedData,
-          selected: updatedSelected,
-        },
-        series: newSeries,
-      }
-    })
-  }
   const showHideValue = (key) => {
     setOption((prevData) => ({
       ...prevData,

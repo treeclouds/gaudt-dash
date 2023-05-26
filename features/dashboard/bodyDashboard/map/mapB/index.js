@@ -3,7 +3,7 @@ import React from 'react'
 import { useEffect, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import {routedum} from "../../../../../dummy/routedum"
-
+import ReactDOM from "react-dom/client";
 
 export const MapB = () => {
 
@@ -15,7 +15,7 @@ export const MapB = () => {
   
 
   useEffect(() => {
-    setSelected(localStorage.getItem("roadselected"))
+    setSelected(() => localStorage.getItem("roadselected"))
     const map = new mapboxgl.Map({
       container: "mapoi", // Specify the container ID
       style: "mapbox://styles/mapbox/streets-v12", // Specify which map style to use
@@ -76,7 +76,7 @@ export const MapB = () => {
     });
     
 
-  }, [selected,setSelected]);
+  }, [selected]);
 
   return (
     <>
@@ -88,3 +88,4 @@ export const MapB = () => {
   </>
   )
 }
+
