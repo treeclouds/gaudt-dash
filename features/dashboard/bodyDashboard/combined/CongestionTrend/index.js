@@ -32,6 +32,7 @@ export const CongestionTrend = () => {
 
   return (
     <>
+      
       <div className="row fw-bold ">
         {dataNav.map((item, index) => (
           <div

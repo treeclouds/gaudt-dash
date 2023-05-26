@@ -2,7 +2,6 @@ import Image from "next/image"
 import { CongestionTrend } from "../../combined/CongestionTrend"
 import { Forecasting } from "../../combined/Forecasting"
 import { TrafficPolicy } from "../../combined/TrafficPolicy"
-
 export const ContentA = (props) => {
   
   return (

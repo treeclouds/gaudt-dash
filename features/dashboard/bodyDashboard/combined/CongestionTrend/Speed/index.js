@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react"
 import ReactEcharts from "echarts-for-react"
 import { DateRangePicker } from "rsuite"
-import { data1, options } from "./options"
+import { data1, data2, options } from "./options"
 
 export const Speed = () => {
   const [pos, setPos] = useState(0)
@@ -22,6 +22,34 @@ export const Speed = () => {
       },
     }))
   }
+
+  const addComparisonValue = () => {
+    const data = ["Inbound", "Outbound", "Combine"]
+    data.map((item) => {
+      setOption((prevOption) => ({
+        ...prevOption,
+        legend: {
+          ...prevOption.legend,
+          data: [...prevOption.legend.data, `${item}_2`],
+          selected: { ...prevOption.legend.selected, [`${item}_2`]: true },
+        },
+        series: [
+          ...prevOption.series,
+          {
+            name: `${item}_2`,
+            data: data2.yAxis[item], // Get an array of values from the yAxis object
+            type: "line",
+            smooth: true,
+            lineStyle: {
+              normal: {
+                type: "dashed",
+              },
+            },
+          },
+        ],
+      }))
+    })
+  }
   useEffect(() => {
     setOption((prevOption) => ({
       ...prevOption,
@@ -41,8 +69,25 @@ export const Speed = () => {
     }))
   }, [])
 
+  const groupByUnderscore = (arr) => {
+    const result = {}
+
+    arr.forEach((item) => {
+      const parts = item.split("_")
+      const key = parts[0]
+      const index = parts[1] || 1
+
+      if (!result[`group${index}`]) {
+        result[`group${index}`] = []
+      }
+
+      result[`group${index}`].push(item)
+    })
+
+    return result
+  }
   return (
-    <>
+    <div>
       <div className="d-flex mt-4 n border rounded-pill ">
         {filter.map((item, index) => (
           <div className="col px-0 " key={index} onClick={() => setPos(index)}>
@@ -76,13 +121,13 @@ export const Speed = () => {
               className="fw-bolder"
               style={{ color: "#625ADF" }}
               // onClick={() => setComparison(comparison + 1)}
-              onClick={() =>
-                // setComparison((prevComparison) => [
-                //   ...prevComparison,
-                //   `Compare ${comparison.length + 1}`,
-                // ])
-                showHideValue("Combine")
-              }
+              onClick={() => {
+                addComparisonValue()
+                setComparison((prevComparison) => [
+                  ...prevComparison,
+                  `Compare ${comparison.length + 1}`,
+                ])
+              }}
             >
               Compare
             </span>
@@ -148,9 +193,27 @@ export const Speed = () => {
         </ul>
       </div>
       <div className="mt-4">
-        {comparison}
+        <div onClick={() => groupByUnderscore(option.legend.data)}>
+          tes group
+        </div>
+        <div>
+          {Object.keys(groupByUnderscore(option.legend.data)).map((key) => (
+            <div className="d-flex" key={key}>
+              <div className="me-3">{key}</div>
+              {groupByUnderscore(option.legend.data)[key].map((item) => (
+                <div
+                  className="me-3"
+                  onClick={() => showHideValue(item)}
+                  key={item}
+                >
+                  {item.split("_")[0]}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
         <ReactEcharts option={option} />
       </div>
-    </>
+    </div>
   )
 }
