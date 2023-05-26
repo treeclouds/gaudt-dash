@@ -1,12 +1,12 @@
-import React, { useState } from "react"
-import ReactEcharts from "echarts-for-react"
-import { DateRangePicker } from "rsuite"
+import React, { useState } from "react";
+import ReactEcharts from "echarts-for-react";
+import { DateRangePicker } from "rsuite";
 
 export const Speed = () => {
-  const [pos, setPos] = useState(0)
-  const [comparison, setComparison] = useState([])
-  const filter = ["Hourly", "Weekly", "Monthly"]
-  const [datetime, setDatetime] = useState([])
+  const [pos, setPos] = useState(0);
+  const [comparison, setComparison] = useState([]);
+  const filter = ["Hourly", "Weekly", "Monthly"];
+  const [datetime, setDatetime] = useState([]);
   const [option, setOption] = useState({
     legend: {
       show: false,
@@ -20,7 +20,7 @@ export const Speed = () => {
     tooltip: {
       trigger: "axis",
       formatter: (tes, tes2) => {
-        return `${tes[0].seriesName} <br/> ${tes[0].value} `
+        return `${tes[0].seriesName} <br/> ${tes[0].value} `;
       },
     },
     xAxis: {
@@ -49,21 +49,21 @@ export const Speed = () => {
         type: "line",
       },
     ],
-  })
+  });
   function modifyChart() {
     setOption((prevOption) => {
-      const updatedData = [...prevOption.legend.data, "Line 3", "Line 4"]
-      const updatedSelected = { ...prevOption.legend.selected }
+      const updatedData = [...prevOption.legend.data, "Line 3", "Line 4"];
+      const updatedSelected = { ...prevOption.legend.selected };
       for (const line in updatedSelected) {
-        updatedSelected[line] = true
+        updatedSelected[line] = true;
       }
 
       const randomData = Array.from({ length: 7 }, () =>
         Math.floor(Math.random() * 500)
-      )
+      );
       const randomData2 = Array.from({ length: 7 }, () =>
         Math.floor(Math.random() * 500)
-      )
+      );
       const newSeries = [
         ...prevOption.series,
         {
@@ -76,7 +76,7 @@ export const Speed = () => {
           name: "Line 4",
           type: "line",
         },
-      ]
+      ];
 
       return {
         ...prevOption,
@@ -86,8 +86,8 @@ export const Speed = () => {
           selected: updatedSelected,
         },
         series: newSeries,
-      }
-    })
+      };
+    });
   }
   return (
     <>
@@ -189,5 +189,5 @@ export const Speed = () => {
         <ReactEcharts option={option} />
       </div>
     </>
-  )
-}
+  );
+};

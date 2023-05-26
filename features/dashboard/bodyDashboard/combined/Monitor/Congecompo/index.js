@@ -1,16 +1,14 @@
 import { DropDown } from "../../../../../../components/input/dropDown/index";
+
 import style from "./monitor.module.css";
 import TraficBox from "../../../../../../components/input/TraficBox/index";
 
 export const Congecompo = (props) => {
-  console.log("ini contena");
-  console.log(props.user);
-  var height
-  if (props.user){
-    height = "40vh"
-  }
-  else{
-    height = "80vh"
+  var height;
+  if (props.user) {
+    height = "40vh";
+  } else {
+    height = "80vh";
   }
   const congation = (con) => {
     if (con == "title") {
@@ -89,7 +87,7 @@ export const Congecompo = (props) => {
                 data={congation("number")[index]}
                 desc={congation()[index]}
                 user={props.user}
-                upicon = "true"
+                upicon="true"
               />
             ))}
           </div>
@@ -105,7 +103,7 @@ export const Congecompo = (props) => {
                 data={speed("number")[index]}
                 desc={speed()[index]}
                 user={props.user}
-                upicon = "true"
+                upicon="true"
               />
             ))}
           </div>
@@ -113,8 +111,34 @@ export const Congecompo = (props) => {
       </div>
       <div className={` mt-3  ${style.box}`}>
         <div className="fw-bold">Speed Trafic Breakdown</div>
-        <div className="col-12 ms-3 mt-2 mb-2">
-          <DropDown name="inbound" />
+    
+        <div className="dropdown mt-2  ">
+          <button
+            className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
+            style={{ width: "100%" }}
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            Average
+          </button>
+          <ul className="dropdown-menu" style={{ width: "100%" }}>
+            <li>
+              <a className="dropdown-item" href="#">
+                Action
+              </a>
+            </li>
+            <li>
+              <a className="dropdown-item" href="#">
+                Another action
+              </a>
+            </li>
+            <li>
+              <a className="dropdown-item" href="#">
+                Something else here
+              </a>
+            </li>
+          </ul>
         </div>
         <div className="mt-3">
           <div class="row">
@@ -124,7 +148,7 @@ export const Congecompo = (props) => {
                 data={SpeedTrafficBreakdown("number")[index]}
                 desc={SpeedTrafficBreakdown()[index]}
                 user={props.user}
-                
+                colorte="#3EA1FD"
               />
             ))}
           </div>
@@ -140,9 +164,9 @@ export const Congecompo = (props) => {
                 data={Volume("number")[index]}
                 desc={Volume()[index]}
                 user={props.user}
-                colorte = "#12B76A"
-                icon = "/icons/monitorActiveGreen.svg"
-                upicon = "true"
+                colorte="#12B76A"
+                icon="/icons/monitorActiveGreen.svg"
+                upicon="true"
               />
             ))}
           </div>
@@ -157,8 +181,8 @@ export const Congecompo = (props) => {
                 Title={VCRatioBreakdown("title")[index]}
                 data={VCRatioBreakdown("number")[index]}
                 user={props.user}
-                colorte = "#12B76A"
-                icon = "/icons/monitorActiveGreen.svg"
+                colorte="#12B76A"
+                icon="/icons/monitorActiveGreen.svg"
               />
             ))}
           </div>
@@ -167,3 +191,34 @@ export const Congecompo = (props) => {
     </div>
   );
 };
+
+{
+  /* <div className="dropdown">
+        <button
+          className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
+          style={{ width: "100%" }}
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          Average
+        </button>
+        <ul className="dropdown-menu" style={{ width: "100%" }}>
+          <li>
+            <a className="dropdown-item" href="#">
+              Action
+            </a>
+          </li>
+          <li>
+            <a className="dropdown-item" href="#">
+              Another action
+            </a>
+          </li>
+          <li>
+            <a className="dropdown-item" href="#">
+              Something else here
+            </a>
+          </li>
+        </ul>
+      </div> */
+}

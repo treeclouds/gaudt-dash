@@ -2,7 +2,7 @@ import Image from "next/image";
 export const UpIcon = () => {
   return (
     <span
-      className="ms-1 border rounded"
+      className="ms-1 border rounded "
       style={{
         fontSize: "12px",
         background: "#FEF3F2",

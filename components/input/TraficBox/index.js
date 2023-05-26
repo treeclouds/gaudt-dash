@@ -5,7 +5,7 @@ export const TraficBox = (
   { Title, data, desc = null, user, colorte = null,icon = "/icons/monitorActive.svg",upicon }
 ) => {
   if (colorte) {
-    colorte = "#12B76A";
+    colorte = colorte;
   } else {
     colorte = "#6C63F0";
   }
@@ -30,7 +30,7 @@ export const TraficBox = (
           <span className="fw-bolder">{Title}</span>
         </div>
         <div
-          className={`w-100 ms-3 mt-1 fw-bold  ${style.box}`}
+          className={`w-100 ms-3 mt-1 fw-bold d-flex align-items-center ${style.box}`}
           style={{ fontSize: "18px" }}
         >
           {data}
