@@ -1,56 +1,106 @@
-import React, { useState } from "react";
-import ButtonFilter from "../../../../../../components/input/buttonFilter";
-import { DateRange } from "../../../../../../components/input/daterange";
-import { DropDown } from "../../../../../../components/input/dropDown";
+import React, { useEffect, useState } from "react";
 import ReactEcharts from "echarts-for-react";
+import { data1, options } from "./options";
+
 export const Volume = () => {
   const [pos, setPos] = useState(0);
-  const filter = ["Hourly", "Weekly", "Monthly"];
+  const filter = ["Daily", "Weekly"];
 
-  const option = {
-    radius: [20, 10],
-    xAxis: {
-      type: "category",
-    },
-    yAxis: {
-      type: "value",
-    },
-    legend: {
-      data: ["Line 1", "Line 2", "Line 3", "Line 4", "Line 5", "Line 6"],
-    },
-    series: [
-      {
-        name: "Direct",
-        type: "bar",
-        barWidth: "60%",
-        data: [10, 52, 200, 334, 390, 330, 220],
+  const [option, setOption] = useState(options);
+  useEffect(() => {
+    setOption((prevOption) => ({
+      ...prevOption,
+      xAxis: {
+        ...prevOption.xAxis,
+        data: data1.xAxis,
       },
-    ],
-  };
+    }));
+
+    const newData = option.series.map((serie) => ({
+      ...serie,
+      data: data1.yAxis[serie.name],
+    }));
+    setOption((prevData) => ({
+      ...prevData,
+      series: newData,
+    }));
+  }, []);
+
   return (
     <div>
-      <div className="row mt-3">Filters and Date Range</div>
-      <div className="row mt-4 no-gutters">
+      <div className="d-flex mt-4 n border rounded-pill ">
         {filter.map((item, index) => (
-          <div className="col px-0" key={index} onClick={() => setPos(index)}>
+          <div className="col px-0 " key={index} onClick={() => setPos(index)}>
             {index === pos ? (
-              <ButtonFilter name={item} active={true} />
+              <div
+                className="text-center py-2 rounded-circle border rounded-pill m-2"
+                style={{ backgroundColor: "#625ADF", color: "white" }}
+              >
+                {item}
+              </div>
             ) : (
-              <ButtonFilter name={item} active={false} />
+              <div className="text-center py-2  m-2">{item}</div>
             )}
           </div>
         ))}
       </div>
-      <div className="row mt-4 no-gutters">
-        <DateRange size="lg" format="dd-MM-yyyy" />
+      <div className="my-2 text-dark fw-bolder">Traffic</div>
+      <div className="my-2 dropdown">
+        <button
+          className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
+          style={{ width: "100%" }}
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          Inbound
+        </button>
+        <ul className="dropdown-menu" style={{ width: "100%" }}>
+          <li>
+            <a className="dropdown-item" href="#">
+              Action
+            </a>
+          </li>
+          <li>
+            <a className="dropdown-item" href="#">
+              Another action
+            </a>
+          </li>
+          <li>
+            <a className="dropdown-item" href="#">
+              Something else here
+            </a>
+          </li>
+        </ul>
       </div>
-      <div className="row mt-4">
-        <div className="col-6 me-auto">
-          <DropDown name="Inbound" />
-        </div>
-        <div className="col-5 ms-auto">
-          <DropDown name="Mode, all" />
-        </div>
+      <div className="my-2 text-dark fw-bolder">Transportation</div>
+      <div className="my-2 dropdown">
+        <button
+          className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
+          style={{ width: "100%" }}
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          All Modas
+        </button>
+        <ul className="dropdown-menu" style={{ width: "100%" }}>
+          <li>
+            <a className="dropdown-item" href="#">
+              Action
+            </a>
+          </li>
+          <li>
+            <a className="dropdown-item" href="#">
+              Another action
+            </a>
+          </li>
+          <li>
+            <a className="dropdown-item" href="#">
+              Something else here
+            </a>
+          </li>
+        </ul>
       </div>
       <div className="row mt-2">
         <ReactEcharts option={option} />

@@ -1,0 +1,89 @@
+{
+    "Speed":{
+        "Hourly":{
+            "CentralTendency":{
+                "Average":
+                            {
+                                "Inbound":[
+                                    {"Hour":"2 AM","Value":200},
+                                    {"Hour":"6 AM","Value":200},
+                                    {"Hour":"10 AM","Value":200},
+                                    {"Hour":"2 PM","Value":200},
+                                    {"Hour":"6 PM","Value":200},
+                                    {"Hour":"12 AM","Value":200}
+                                ],
+                                "Outbond":[
+                                    {"Hour":"2 AM","Value":200},
+                                    {"Hour":"6 AM","Value":200},
+                                    {"Hour":"10 AM","Value":200},
+                                    {"Hour":"2 PM","Value":200},
+                                    {"Hour":"6 PM","Value":200},
+                                    {"Hour":"12 AM","Value":200}
+                                ],
+                                "Combine":[
+                                    {"Hour":"2 AM","Value":200},
+                                    {"Hour":"6 AM","Value":200},
+                                    {"Hour":"10 AM","Value":200},
+                                    {"Hour":"2 PM","Value":200},
+                                    {"Hour":"6 PM","Value":200},
+                                    {"Hour":"12 AM","Value":200}
+                                ]
+                            },
+                "Minimum":
+                            {
+                                "Inbound":[
+                                    {"Hour":"2 AM","Value":200},
+                                    {"Hour":"6 AM","Value":200},
+                                    {"Hour":"10 AM","Value":200},
+                                    {"Hour":"2 PM","Value":200},
+                                    {"Hour":"6 PM","Value":200},
+                                    {"Hour":"12 AM","Value":200}
+                                ],
+                                "Outbond":[
+                                    {"Hour":"2 AM","Value":200},
+                                    {"Hour":"6 AM","Value":200},
+                                    {"Hour":"10 AM","Value":200},
+                                    {"Hour":"2 PM","Value":200},
+                                    {"Hour":"6 PM","Value":200},
+                                    {"Hour":"12 AM","Value":200}
+                                ],
+                                "Combine":[
+                                    {"Hour":"2 AM","Value":200},
+                                    {"Hour":"6 AM","Value":200},
+                                    {"Hour":"10 AM","Value":200},
+                                    {"Hour":"2 PM","Value":200},
+                                    {"Hour":"6 PM","Value":200},
+                                    {"Hour":"12 AM","Value":200}
+                                ]
+                            },
+                "Maximum":
+                            {
+                                "Inbound":[
+                                    {"Hour":"2 AM","Value":200},
+                                    {"Hour":"6 AM","Value":200},
+                                    {"Hour":"10 AM","Value":200},
+                                    {"Hour":"2 PM","Value":200},
+                                    {"Hour":"6 PM","Value":200},
+                                    {"Hour":"12 AM","Value":200}
+                                ],
+                                "Outbond":[
+                                    {"Hour":"2 AM","Value":200},
+                                    {"Hour":"6 AM","Value":200},
+                                    {"Hour":"10 AM","Value":200},
+                                    {"Hour":"2 PM","Value":200},
+                                    {"Hour":"6 PM","Value":200},
+                                    {"Hour":"12 AM","Value":200}
+                                ],
+                                "Combine":[
+                                    {"Hour":"2 AM","Value":200},
+                                    {"Hour":"6 AM","Value":200},
+                                    {"Hour":"10 AM","Value":200},
+                                    {"Hour":"2 PM","Value":200},
+                                    {"Hour":"6 PM","Value":200},
+                                    {"Hour":"12 AM","Value":200}
+                                ]
+                            }
+            }
+        }
+    }
+}
