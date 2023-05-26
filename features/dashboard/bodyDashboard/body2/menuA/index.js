@@ -4,14 +4,12 @@ import { MapA } from "../../map/mapA";
 
 export const MenuA = () => {
   return (
-    <div className="container d-flex">
-      <div className="row">
-        <div className="col pb-1  mt-4   ">
-          <CongesTable />
-        </div>
-        <div className="pb-1  col  ms-4 me-4">
-          <MapA />
-        </div>
+    <div>
+      <div className="col pb-1  mt-4   ">
+        <CongesTable />
+      </div>
+      <div className="pb-1  col  ms-4 me-4">
+        <MapA />
       </div>
     </div>
   );

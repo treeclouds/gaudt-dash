@@ -6,7 +6,7 @@ import TraficBox from "../../../../../../components/input/TraficBox/index";
 export const Congecompo = (props) => {
   var height;
   if (props.user) {
-    height = "40vh";
+    height = "100%";
   } else {
     height = "80vh";
   }
