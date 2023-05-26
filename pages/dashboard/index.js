@@ -5,8 +5,8 @@ import Head from "next/head"
 import { useRouter } from "next/router"
 
 const Dashboard = () => {
-  const [chooseMenu, setChooseMenu] = useState("traffic-policy")
-  const router = useRouter()
+  const [chooseMenu, setChooseMenu] = useState("traffic-policy");
+  const router = useRouter();
   return (
     <>
       {router.query.user ? (
@@ -15,7 +15,7 @@ const Dashboard = () => {
         </Head>
       ) : (
         <Head>
-          <title> no user</title>
+          <title> No </title>
         </Head>
       )}
       <Layout>
