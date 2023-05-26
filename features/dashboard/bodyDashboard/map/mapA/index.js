@@ -80,8 +80,8 @@ export const MapA = () => {
         href="https://api.mapbox.com/mapbox-gl-js/v1.12.0/mapbox-gl.css"
         rel="stylesheet"
       />
-      <p>Mini Map</p>
-      <div id="mapoi" style={{ height: "50vh",borderRadius:"10px"}}>
+      <div className="mt-3 mb-3 fw-bolder" style={{ fontSize:"16px",lineHeight:"24px",fontFamily:"Inter"}}>Mini Map</div>
+      <div id="mapoi" style={{ height: "40vh",borderRadius:"10px"}}>
         <a className="prev" onClick={onClickdown}>
           &#10094;
         </a>
