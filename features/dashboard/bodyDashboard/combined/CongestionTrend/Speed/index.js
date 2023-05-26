@@ -1,55 +1,14 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import ReactEcharts from "echarts-for-react"
 import { DateRangePicker } from "rsuite"
+import { data1, options } from "./options"
 
 export const Speed = () => {
   const [pos, setPos] = useState(0)
   const [comparison, setComparison] = useState([])
   const filter = ["Hourly", "Weekly", "Monthly"]
   const [datetime, setDatetime] = useState([])
-  const [option, setOption] = useState({
-    legend: {
-      show: false,
-      data: ["Inbound", "Outbond", "Combine"],
-      selected: {
-        "Line 1": true,
-        "Line 2": true,
-      },
-    },
-    radius: [20, 10],
-    tooltip: {
-      trigger: "axis",
-      formatter: (tes, tes2) => {
-        return `${tes[0].seriesName} <br/> ${tes[0].value} `
-      },
-    },
-    xAxis: {
-      type: "category",
-      data: ["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
-    },
-    yAxis: {
-      type: "value",
-    },
-    series: [
-      {
-        data: Array.from({ length: 7 }, () => Math.floor(Math.random() * 500)),
-        name: "Inbound",
-        type: "line",
-      },
-      {
-        data: Array.from({ length: 7 }, () => Math.floor(Math.random() * 500)),
-        name: "Outbond",
-
-        type: "line",
-      },
-      {
-        data: Array.from({ length: 7 }, () => Math.floor(Math.random() * 500)),
-        name: "Combine",
-
-        type: "line",
-      },
-    ],
-  })
+  const [option, setOption] = useState(options)
   function modifyChart() {
     setOption((prevOption) => {
       const updatedData = [...prevOption.legend.data, "Line 3", "Line 4"]
@@ -89,6 +48,37 @@ export const Speed = () => {
       }
     })
   }
+  const showHideValue = (key) => {
+    setOption((prevData) => ({
+      ...prevData,
+      legend: {
+        ...prevData.legend,
+        selected: {
+          ...prevData.legend.selected,
+          [key]: !option.legend.selected[key],
+        },
+      },
+    }))
+  }
+  useEffect(() => {
+    setOption((prevOption) => ({
+      ...prevOption,
+      xAxis: {
+        ...prevOption.xAxis,
+        data: data1.xAxis,
+      },
+    }))
+
+    const newData = option.series.map((serie) => ({
+      ...serie,
+      data: data1.yAxis[serie.name],
+    }))
+    setOption((prevData) => ({
+      ...prevData,
+      series: newData,
+    }))
+  }, [])
+
   return (
     <>
       <div className="d-flex mt-4 n border rounded-pill ">
@@ -125,10 +115,11 @@ export const Speed = () => {
               style={{ color: "#625ADF" }}
               // onClick={() => setComparison(comparison + 1)}
               onClick={() =>
-                setComparison((prevComparison) => [
-                  ...prevComparison,
-                  `Compare ${comparison.length + 1}`,
-                ])
+                // setComparison((prevComparison) => [
+                //   ...prevComparison,
+                //   `Compare ${comparison.length + 1}`,
+                // ])
+                showHideValue("Combine")
               }
             >
               Compare
@@ -138,8 +129,8 @@ export const Speed = () => {
       </div>
 
       {comparison !== [] ? (
-        comparison.map((data) => (
-          <div className=" mt-4 " key={data}>
+        comparison.map((data, index) => (
+          <div className=" mt-4 " key={index}>
             <span className="text-dark fw-bolder">{data} Date Range</span>
             <DateRangePicker
               value={datetime}
@@ -149,6 +140,16 @@ export const Speed = () => {
               format="dd-MM-yyyy"
               placeholder="select date"
             />
+            <span
+              onClick={() => {
+                const updatedComparison = comparison.filter(
+                  (_, i) => i !== index
+                )
+                setComparison(updatedComparison)
+              }}
+            >
+              delete
+            </span>
           </div>
         ))
       ) : (
