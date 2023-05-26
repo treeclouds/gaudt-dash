@@ -1,58 +1,81 @@
-import React, { useState } from "react";
-import ButtonFilter from "../../../../../../components/input/buttonFilter";
-import { DateRange } from "../../../../../../components/input/daterange";
-import { DropDown } from "../../../../../../components/input/dropDown";
+import React, { useEffect, useState } from "react";
 import ReactEcharts from "echarts-for-react";
+import { data1, options } from "./options";
 
 export const Speed = () => {
   const [pos, setPos] = useState(0);
-  const filter = ["Hourly", "Weekly", "Monthly"];
-  const option = {
-    radius: [20, 10],
-    xAxis: {
-      type: "category",
-      data: ["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
-    },
-    yAxis: {
-      type: "value",
-    },
-    legend: {
-      data: ["Line 1", "Line 2", "Line 3", "Line 4", "Line 5"],
-    },
-    series: [
-      {
-        data: [30, 200, 250, 290, 390, 400, 380],
-        type: "line",
+  const filter = ["Daily", "Weekly"];
+  const [comparison, setComparison] = useState([])
+  const [option, setOption] = useState(options);
+
+  useEffect(() => {
+    setOption((prevOption) => ({
+      ...prevOption,
+      xAxis: {
+        ...prevOption.xAxis,
+        data: data1.xAxis,
       },
-      {
-        data: [130, 200, 210, 250, 300, 320, 290],
-        type: "line",
-      },
-    ],
-  };
+    }));
+
+    const newData = option.series.map((serie) => ({
+      ...serie,
+      data: data1.yAxis[serie.name],
+    }));
+    setOption((prevData) => ({
+      ...prevData,
+      series: newData,
+    }));
+  }, []);
+
   return (
     <div>
-      <div className="row mt-3">Filters and Date Range</div>
-      <div className="row mt-4 no-gutters">
+      <div className="d-flex mt-4 n border rounded-pill ">
         {filter.map((item, index) => (
-          <div className="col px-0" key={index} onClick={() => setPos(index)}>
+          <div className="col px-0 " key={index} onClick={() => setPos(index)}>
             {index === pos ? (
-              <ButtonFilter name={item} active={true} />
+              <div
+                className="text-center py-2 rounded-circle border rounded-pill m-2"
+                style={{ backgroundColor: "#625ADF", color: "white" }}
+              >
+                {item}
+              </div>
             ) : (
-              <ButtonFilter name={item} active={false} />
+              <div className="text-center py-2  m-2">{item}</div>
             )}
           </div>
         ))}
       </div>
-      <div className="row mt-4 no-gutters">
-        <div className="col-7">
-          <DateRange size="md" format="dd-MM-yyyy" />
-        </div>
-        <div className="col-5">
-          <DropDown name="Average" />
-        </div>
+      <div className="my-2 text-dark fw-bolder">Central Tendency</div>
+      <div className="dropdown">
+        <button
+          className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
+          style={{ width: "100%" }}
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          Average
+        </button>
+        <ul className="dropdown-menu" style={{ width: "100%" }}>
+          <li>
+            <a className="dropdown-item" href="#">
+              Action
+            </a>
+          </li>
+          <li>
+            <a className="dropdown-item" href="#">
+              Another action
+            </a>
+          </li>
+          <li>
+            <a className="dropdown-item" href="#">
+              Something else here
+            </a>
+          </li>
+        </ul>
       </div>
-      <div className="row mt-2">
+      <div className="mt-4">
+        {comparison}
         <ReactEcharts option={option} />
       </div>
     </div>
