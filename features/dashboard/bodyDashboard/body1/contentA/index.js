@@ -3,7 +3,6 @@ import { CongestionTrend } from "../../combined/CongestionTrend"
 import { Forecasting } from "../../combined/Forecasting"
 import { TrafficPolicy } from "../../combined/TrafficPolicy"
 export const ContentA = (props) => {
-  
   return (
     <>
       <div className="d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder">
@@ -22,13 +21,15 @@ export const ContentA = (props) => {
           Last Update 11:53 AM, 24 Apr 2023
         </span>
       </div>
-      {localStorage.getItem("menu") == "Forecasting" ? (
-        <Forecasting />
-      ) : localStorage.getItem("menu") == "Congestion Trend" ? (
-        <CongestionTrend />
-      ) : (
-        <TrafficPolicy user={props.user} />
-      )}
+      <div>
+        {localStorage.getItem("menu") == "Forecasting" ? (
+          <Forecasting />
+        ) : localStorage.getItem("menu") == "Congestion Trend" ? (
+          <CongestionTrend />
+        ) : (
+          <TrafficPolicy user={props.user} />
+        )}
+      </div>
     </>
   )
 }

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react"
 import ReactEcharts from "echarts-for-react"
 import { DateRangePicker } from "rsuite"
-import { data1, data2, options } from "./options"
+import { data2, getData, options } from "./options"
+import Image from "next/image"
 
 export const Speed = () => {
   const [pos, setPos] = useState(0)
@@ -11,6 +12,8 @@ export const Speed = () => {
   const [option, setOption] = useState(options)
 
   const showHideValue = (key) => {
+    console.log(key)
+    console.log(option.series)
     setOption((prevData) => ({
       ...prevData,
       legend: {
@@ -23,45 +26,18 @@ export const Speed = () => {
     }))
   }
 
-  const addComparisonValue = () => {
-    const data = ["Inbound", "Outbound", "Combine"]
-    data.map((item) => {
-      setOption((prevOption) => ({
-        ...prevOption,
-        legend: {
-          ...prevOption.legend,
-          data: [...prevOption.legend.data, `${item}_2`],
-          selected: { ...prevOption.legend.selected, [`${item}_2`]: true },
-        },
-        series: [
-          ...prevOption.series,
-          {
-            name: `${item}_2`,
-            data: data2.yAxis[item], // Get an array of values from the yAxis object
-            type: "line",
-            smooth: true,
-            lineStyle: {
-              normal: {
-                type: "dashed",
-              },
-            },
-          },
-        ],
-      }))
-    })
-  }
   useEffect(() => {
     setOption((prevOption) => ({
       ...prevOption,
       xAxis: {
         ...prevOption.xAxis,
-        data: data1.xAxis,
+        data: data2().xAxis,
       },
     }))
 
     const newData = option.series.map((serie) => ({
       ...serie,
-      data: data1.yAxis[serie.name],
+      data: data2().yAxis[serie.name],
     }))
     setOption((prevData) => ({
       ...prevData,
@@ -69,13 +45,94 @@ export const Speed = () => {
     }))
   }, [])
 
+  const addComparisonValue = () => {
+    const data = ["Inbound", "Outbound", "Combine"]
+    console.log(option.legend.data)
+    data.map((item) => {
+      setOption((prevOption) => ({
+        ...prevOption,
+        legend: {
+          ...prevOption.legend,
+          data: [
+            ...prevOption.legend.data,
+            `${item}_${
+              option.legend.data[option.legend.data.length - 1].split("_")[1]
+                ? `${
+                    parseInt(
+                      option.legend.data[option.legend.data.length - 1].split(
+                        "_"
+                      )[1]
+                    ) + 1
+                  }`
+                : `1`
+            }`,
+          ],
+          selected: {
+            ...prevOption.legend.selected,
+            [`${item}_${
+              option.legend.data[option.legend.data.length - 1].split("_")[1]
+                ? `${
+                    parseInt(
+                      option.legend.data[option.legend.data.length - 1].split(
+                        "_"
+                      )[1]
+                    ) + 1
+                  }`
+                : `1`
+            }`]: true,
+          },
+        },
+        series: [
+          ...prevOption.series,
+          {
+            name: `${item}_${
+              option.legend.data[option.legend.data.length - 1].split("_")[1]
+                ? `${
+                    parseInt(
+                      option.legend.data[option.legend.data.length - 1].split(
+                        "_"
+                      )[1]
+                    ) + 1
+                  }`
+                : `1`
+            }`,
+            areaStyle: {
+              opacity: 0.3,
+              color:
+                item == "Inbound"
+                  ? "#625ADF"
+                  : item == "Outbound"
+                  ? "#7ACAF4"
+                  : "#FDB022",
+            },
+            data: data2().yAxis[item],
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                type: "dashed",
+                color:
+                  item == "Inbound"
+                    ? "#625ADF"
+                    : item == "Outbound"
+                    ? "#7ACAF4"
+                    : "#FDB022",
+              },
+            },
+          },
+        ],
+      }))
+    })
+  }
+
   const groupByUnderscore = (arr) => {
     const result = {}
 
     arr.forEach((item) => {
       const parts = item.split("_")
-      const key = parts[0]
-      const index = parts[1] || 1
+      // const key = parts[0]
+      const index = parts[1] || 0
 
       if (!result[`group${index}`]) {
         result[`group${index}`] = []
@@ -83,7 +140,6 @@ export const Speed = () => {
 
       result[`group${index}`].push(item)
     })
-
     return result
   }
   return (
@@ -105,8 +161,9 @@ export const Speed = () => {
         ))}
       </div>
       <div className=" mt-4 ">
-        <span className="text-dark fw-bolder">Date Range</span>
+        <span className="text-dark fw-bolder ">Date Range</span>
         <DateRangePicker
+          className="mt-2 mb-1"
           value={datetime}
           onChange={(data) => setDatetime(data)}
           style={{ width: "100%" }}
@@ -114,13 +171,12 @@ export const Speed = () => {
           format="dd-MM-yyyy"
           placeholder="select date"
         />
-        <span className="text-secondary" style={{ fontSize: 12 }}>
-          Add Comparison?
+        <span className="text-secondary " style={{ fontSize: 12 }}>
+          Add Comparison?{" "}
           <a href="#">
             <span
-              className="fw-bolder"
-              style={{ color: "#625ADF" }}
-              // onClick={() => setComparison(comparison + 1)}
+              className="fw-bolder "
+              style={{ color: "#625ADF", textDecoration: "underline" }}
               onClick={() => {
                 addComparisonValue()
                 setComparison((prevComparison) => [
@@ -141,6 +197,7 @@ export const Speed = () => {
             <span className="text-dark fw-bolder">{data} Date Range</span>
             <DateRangePicker
               value={datetime}
+              className="mt-2 mb-1"
               onChange={(data) => setDatetime(data)}
               style={{ width: "100%" }}
               showOneCalendar
@@ -149,6 +206,8 @@ export const Speed = () => {
             />
             <span
               onClick={() => {
+                let getOption = option
+                getOption.legend.data.map((item) => {})
                 const updatedComparison = comparison.filter(
                   (_, i) => i !== index
                 )
@@ -164,7 +223,7 @@ export const Speed = () => {
       )}
 
       <div className=" mt-4 text-dark fw-bolder">Central Tendency</div>
-      <div className="dropdown">
+      <div className="dropdown mt-2">
         <button
           className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
           style={{ width: "100%" }}
@@ -193,20 +252,63 @@ export const Speed = () => {
         </ul>
       </div>
       <div className="mt-4">
-        <div onClick={() => groupByUnderscore(option.legend.data)}>
-          tes group
-        </div>
         <div>
+          {/* {getData().toString()} */}
           {Object.keys(groupByUnderscore(option.legend.data)).map((key) => (
-            <div className="d-flex" key={key}>
-              <div className="me-3">{key}</div>
+            <div className="d-flex align-items-center" key={key}>
+              <div
+                className="me-3 fw-bolder"
+                style={{ width: "80px" }}
+                onClick={() =>
+                  groupByUnderscore(option.legend.data)[key].map((item) => {
+                    console.log(item)
+                    showHideValue(item)
+                  })
+                }
+              >
+                {key == "group0"
+                  ? "Selected: "
+                  : `Compared ${key.split("group")[1]}: `}
+              </div>
               {groupByUnderscore(option.legend.data)[key].map((item) => (
                 <div
-                  className="me-3"
                   onClick={() => showHideValue(item)}
-                  key={item}
+                  className="d-flex align-items-center"
                 >
-                  {item.split("_")[0]}
+                  <Image
+                    src={`/icons/${
+                      key == "group0"
+                        ? item == "Inbound"
+                          ? "circlepurple.svg"
+                          : item == "Outbound"
+                          ? "circleblue.svg"
+                          : "circleyellow.svg"
+                        : item.split("_")[0] == "Inbound"
+                        ? "circlepurpledashed.svg"
+                        : item.split("_")[0] == "Outbound"
+                        ? "circlebluedashed.svg"
+                        : "circleyellowdashed.svg"
+                    }`}
+                    width={15}
+                    height={15}
+                    alt={`/icons/${
+                      key == "group0"
+                        ? item == "Inbound"
+                          ? "circlepurple.svg"
+                          : item == "Outbound"
+                          ? "circleblue.svg"
+                          : "circleyellow.svg"
+                        : item.split("_")[0] == "Inbound"
+                        ? "circlepurpledashed.svg"
+                        : item.split("_")[0] == "Outbound"
+                        ? "circlebluedashed.svg"
+                        : "circleyellowdashed.svg"
+                    }`}
+                    className="me-2"
+                  />
+                  <div className="me-3" key={item}>
+                    {item.split("_")[0]}
+                  </div>
                 </div>
               ))}
             </div>

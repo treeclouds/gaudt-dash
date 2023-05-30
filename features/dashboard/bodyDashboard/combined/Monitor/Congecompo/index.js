@@ -1,65 +1,63 @@
-import { DropDown } from "../../../../../../components/input/dropDown/index";
-
-import style from "./monitor.module.css";
-import TraficBox from "../../../../../../components/input/TraficBox/index";
+import style from "./monitor.module.css"
+import TraficBox from "../../../../../../components/input/TraficBox/index"
 
 export const Congecompo = (props) => {
-  var height;
+  var height
   if (props.user) {
-    height = "100%";
+    height = "100%"
   } else {
-    height = "80vh";
+    height = "80vh"
   }
   const congation = (con) => {
     if (con == "title") {
-      const title2 = ["Median Income", "Total Congested Cost"];
-      return title2;
+      const title2 = ["Median Income", "Total Congested Cost"]
+      return title2
     } else if (con == "number") {
-      const numver2 = ["256", "Rp601,487,373"];
-      return numver2;
+      const numver2 = ["256", "Rp601,487,373"]
+      return numver2
     } else {
-      const descb2 = ["From Feb 20, 2022 - May 20, 2022", "Time: Day"];
-      return descb2;
+      const descb2 = ["From Feb 20, 2022 - May 20, 2022", "Time: Day"]
+      return descb2
     }
-  };
+  }
   const speed = (con) => {
     if (con == "title") {
-      const title2 = ["Traffic"];
-      return title2;
+      const title2 = ["Traffic"]
+      return title2
     } else if (con == "number") {
-      const numver2 = ["25,2%"];
-      return numver2;
+      const numver2 = ["25,2%"]
+      return numver2
     } else {
       const descb2 = [
         "Traffic congestion or other road obstacles causing delays.",
-      ];
-      return descb2;
+      ]
+      return descb2
     }
-  };
+  }
   const SpeedTrafficBreakdown = (con) => {
     if (con == "title") {
-      const title2 = ["Current Average Inbound Speed", "Free Flow Speed"];
-      return title2;
+      const title2 = ["Current Average Inbound Speed", "Free Flow Speed"]
+      return title2
     } else if (con == "number") {
-      const numver2 = ["20,6 KM", "25,2 KM"];
-      return numver2;
+      const numver2 = ["20,6 KM", "25,2 KM"]
+      return numver2
     } else {
-      const descb2 = ["Per Hour", "Per Hour"];
-      return descb2;
+      const descb2 = ["Per Hour", "Per Hour"]
+      return descb2
     }
-  };
+  }
   const Volume = (con) => {
     if (con == "title") {
-      const title2 = ["V/C Ratio"];
-      return title2;
+      const title2 = ["V/C Ratio"]
+      return title2
     } else if (con == "number") {
-      const numver2 = ["0,96"];
-      return numver2;
+      const numver2 = ["0,96"]
+      return numver2
     } else {
-      const descb2 = ["V/C Ratio ideal is less than 0,85"];
-      return descb2;
+      const descb2 = ["V/C Ratio ideal is less than 0,85"]
+      return descb2
     }
-  };
+  }
   const VCRatioBreakdown = (con) => {
     if (con == "title") {
       const title2 = [
@@ -67,14 +65,14 @@ export const Congecompo = (props) => {
         "Total Volume Inbound",
         "Total Volume Outbond",
         "Maximum Road Capacity",
-      ];
-      return title2;
+      ]
+      return title2
     } else if (con == "number") {
-      const numver2 = ["0,252,0 M", "121,4 M", "130,5 M", "25,2%"];
-      return numver2;
+      const numver2 = ["0,252,0 M", "121,4 M", "130,5 M", "25,2%"]
+      return numver2
     } else {
     }
-  };
+  }
   return (
     <div className=" container mt-1 overflow-auto " style={{ height: height }}>
       <div className={` mt-3  ${style.box}`}>
@@ -111,7 +109,7 @@ export const Congecompo = (props) => {
       </div>
       <div className={` mt-3  ${style.box}`}>
         <div className="fw-bold">Speed Trafic Breakdown</div>
-    
+
         <div className="dropdown mt-2  ">
           <button
             className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
@@ -189,8 +187,8 @@ export const Congecompo = (props) => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
 {
   /* <div className="dropdown">

@@ -1,0 +1,22 @@
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_999_34202)">
+<rect width="12" height="12" fill="white"/>
+<path d="M11.9736 5.97461C11.9736 9.28832 9.28734 11.9746 5.97364 11.9746C2.65993 11.9746 -0.0263648 9.28832 -0.0263648 5.97461C-0.0263648 2.6609 2.65993 -0.0253904 5.97364 -0.0253904C9.28734 -0.0253904 11.9736 2.6609 11.9736 5.97461Z" fill="#7ACAF4"/>
+<mask id="mask0_999_34202" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-1" y="-1" width="13" height="13">
+<path d="M11.4114 3.43869C12.8118 6.44193 11.5125 10.0118 8.50927 11.4122C5.50603 12.8127 1.93615 11.5134 0.535712 8.51011C-0.864722 5.50687 0.434609 1.93699 3.43785 0.536555C6.44109 -0.863879 10.011 0.435452 11.4114 3.43869Z" fill="#625ADF"/>
+</mask>
+<g mask="url(#mask0_999_34202)">
+<rect x="-1.79004" y="3.52539" width="12" height="1" transform="rotate(-25 -1.79004 3.52539)" fill="white"/>
+<rect x="-0.944824" y="5.33789" width="12" height="1" transform="rotate(-25 -0.944824 5.33789)" fill="white"/>
+<rect x="-0.0991211" y="7.15039" width="12" height="1" transform="rotate(-25 -0.0991211 7.15039)" fill="white"/>
+<rect x="0.746094" y="8.96289" width="12" height="1" transform="rotate(-25 0.746094 8.96289)" fill="white"/>
+<rect x="1.59131" y="10.7773" width="12" height="1" transform="rotate(-25 1.59131 10.7773)" fill="white"/>
+<rect x="2.43652" y="12.5898" width="12" height="1" transform="rotate(-25 2.43652 12.5898)" fill="white"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_999_34202">
+<rect width="12" height="12" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -11,6 +11,7 @@ export const Forecasting = () => {
   const dataNav = ["Speed", "Volume"]
   return (
     <>
+      <div className="">
       <div className="row fw-bold ">
       {dataNav.map((item, index) => (
           <div
@@ -32,6 +33,7 @@ export const Forecasting = () => {
             )}
           </div>
         ))}
+      </div>
       </div>
       {pos === 0 ? <Speed /> : pos === 1 ? <Volume /> : <Cost />}
     </>
