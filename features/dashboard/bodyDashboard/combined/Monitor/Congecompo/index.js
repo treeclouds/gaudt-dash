@@ -144,8 +144,7 @@ export const Congecompo = (props) => {
             className={`${style.blue} me-1`}
             width={16}
             height={12}
-          />{" "}
-          Congestion Now
+          />Congestion Now
         </div>
         <div className="mt-3 col ">
           <div class="row">
@@ -167,13 +166,12 @@ export const Congecompo = (props) => {
           <div className={` mt-3  ${style.box}`}>
             <div className="fw-bold">
               <Image
-                alt={`/icons/monitorActive.svg`}
-                src={`/icons/monitorActive.svg`}
+                alt={`/icons/monitorActiveblue.svg`}
+                src={`/icons/monitorActiveblue.svg`}
                 className={`${style.blue} me-1`}
                 width={16}
                 height={12}
-              />{" "}
-              Speed
+              />Speed
             </div>
             <div className="mt-3">
               <div class="row">
@@ -208,13 +206,12 @@ export const Congecompo = (props) => {
           <div className={` mt-3  ${style.box}`}>
             <div className="fw-bold">
               <Image
-                alt={`/icons/monitorActive.svg`}
-                src={`/icons/monitorActive.svg`}
+                alt={`/icons/monitorActiveGreen.svg`}
+                src={`/icons/monitorActiveGreen.svg`}
                 className={`${style.blue} me-1`}
                 width={16}
                 height={12}
-              />{" "}
-              Volume
+              />Volume
             </div>
             <div className="mt-3">
               <div class="row">
@@ -235,13 +232,18 @@ export const Congecompo = (props) => {
             </div>
           </div>
         </>
-      ) : props.user == "B" ? (
+      ) 
+      
+      
+      : 
+      
+      props.user == "B" ? (
         <>
           <div className={` mt-3  ${style.box}`}>
             <div className="fw-bold">
               <Image
-                alt={`/icons/monitorActive.svg`}
-                src={`/icons/monitorActive.svg`}
+                alt={`/icons/monitorActiveblue.svg`}
+                src={`/icons/monitorActiveblue.svg`}
                 className={`${style.blue} me-1`}
                 width={16}
                 height={12}
@@ -264,7 +266,6 @@ export const Congecompo = (props) => {
           </div>
           <div className={` mt-3  ${style.box}`}>
             <div className="fw-bold">Speed Trafic Breakdown</div>
-
             <div className="dropdown mt-2  ">
               <button
                 className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
@@ -308,7 +309,14 @@ export const Congecompo = (props) => {
             </div>
           </div>
           <div className={` mt-3  ${style.box}`}>
-            <div className="fw-bold">Volume</div>
+            <div className="fw-bold">
+            <Image
+                alt={`/icons/monitorActiveGreen.svg`}
+                src={`/icons/monitorActiveGreen.svg`}
+                className={`${style.blue} me-1`}
+                width={16}
+                height={12}
+              />{" "}Volume</div>
             <div className="mt-3">
               <div class="row">
                 {Volume().map((item, index) => (
@@ -326,7 +334,14 @@ export const Congecompo = (props) => {
             </div>
           </div>
           <div className={` mt-3  ${style.box}`}>
-            <div className="fw-bold">VCRatioBreakdown</div>
+            <div className="fw-bold">
+            <Image
+                alt={`/icons/monitorActiveGreen.svg`}
+                src={`/icons/monitorActiveGreen.svg`}
+                className={`${style.blue} me-1`}
+                width={16}
+                height={12}
+              />{" "}VCRatioBreakdown</div>
             <div className="mt-3">
               <div class="row">
                 {VCRatioBreakdown("title").map((item, index) => (
