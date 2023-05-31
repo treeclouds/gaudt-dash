@@ -10,28 +10,32 @@ export const TraficBox = (
     colorte = "#6C63F0";
   }
   var paramcol;
+  var fonttitle;
+  var fontnumver;
+  var fontdecs;
   if (user != "B") {
     paramcol = "col";
+    fonttitle = "16px"
+    fontnumver = "30px"
+    fontdecs = "14px"
+  }
+  else{
+    fonttitle = "14px"
+    fontnumver = "18px"
+    fontdecs = "12px"
   }
   return (
     <div className={`${paramcol}`}>
       <div className="border rounded py-2 ">
         <div
           className={`w-100 ms-3 mt-1 fw-bold title `}
-          style={{ color: colorte, fontSize: "14px" }}
+          style={{ color: colorte, fontSize: fonttitle }}
         >
-          <Image
-            alt={`${icon}`}
-            src={`${icon}`}
-            className={`${style.blue} me-1`}
-            width={16}
-            height={12}
-          />
           <span className="fw-bolder">{Title}</span>
         </div>
         <div
           className={`w-100 ms-3 mt-1 fw-bold d-flex align-items-center ${style.box}`}
-          style={{ fontSize: "18px" }}
+          style={{ fontSize: fontnumver }}
         >
           {data}
           {upicon == "true" ? (
@@ -43,7 +47,7 @@ export const TraficBox = (
           )}
         </div>
 
-        <div className={`w-90 ms-3 mt-1  `} style={{ fontSize: "12px" }}>
+        <div className={`w-90 ms-3 mt-1  `} style={{ fontSize: fontdecs }}>
           {desc}
         </div>
       </div>

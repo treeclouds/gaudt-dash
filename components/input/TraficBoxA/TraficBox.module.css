@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap');
+
+.box{
+    font-family: 'Inter', sans-serif;
+    
+}
+
+.colorbl{
+    color: "#6C63F0";
+}
+
+.blue{
+    color: "#6C63F0"; 
+    font-size: "14px";
+}
