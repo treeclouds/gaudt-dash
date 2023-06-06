@@ -1,8 +1,8 @@
 {
-    "locales": ["en", "id", "de"],
+    "locales": ["en", "id"],
     "defaultLocale": "en",
     "pages": {
-      "*": ["common"]
+      "*": ["dashboardb", "common"]
     }
   }
   

@@ -1,0 +1,14 @@
+{
+    "summary": "Ringkasan",
+    "lastUpdate": "Terakhir Update",
+    "speed": "Kecepatan",
+    "trafficPolicy": {
+        "congestionNow": "Kemacetan Sekarang",
+        "medianIncome": "Nilai tengah Penghasilan",
+        "totalCongestedCost": "Total Biaya Kemacetan",
+        "inbound": "Masuk",
+        "outbound": "Keluar",
+        "volume": "Volume"
+    }
+    
+}

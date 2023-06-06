@@ -1,13 +1,11 @@
 import React, { useState } from "react";
 import Layout from "../../components/layout";
 import NavItem from "../../components/navitem";
-import { FilterDashboardB } from "../../components/filter/dashboardB";
 import { Traffic } from "./traffic";
 import { Congestion } from "./congestion";
 import { Forecasting } from "./forecasting";
-
+import useTranslation from "next-translate/useTranslation";
 // Variable Constant
-const menuList = ["Traffic Policy", "Congestion Trend", "Forecasting"];
 const imageList = [
   "/icons/monitor.svg",
   "/icons/monitor.svg",
@@ -22,6 +20,8 @@ export const DashboardB = () => {
   const [pos, setPos] = useState(0);
   // This fillter to filter using Layer Id using Backend API Response
   const [filter, setFilter] = useState([]);
+  let { t } = useTranslation();
+  const menuList = [t("common:trafficPolicy"), t("common:congestionTrend"), t("common:forecasting")];
   return (
     <Layout>
       <div className="Container">

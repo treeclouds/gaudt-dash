@@ -1,0 +1,14 @@
+{
+    "summary": "Summary",
+    "lastUpdate": "Last Update",
+    "speed": "Speed",
+    "trafficPolicy": {
+        "congestionNow": "Congestion Now",
+        "medianIncome": "Median Income",
+        "totalCongestedCost": "Total Congested Cost",
+        "inbound": "Inbound",
+        "outbound": "Outbound",
+        "volume": "Volume"
+    }
+    
+}

@@ -1,3 +1,9 @@
 {
-  "title": "Kemacetan Lalu Lintas dan Peramalan"
+  "title": "Kemacetan Lalu Lintas dan Peramalan",
+  "trafficPolicy": "Kebijakan Lalu Lintas",
+  "congestionTrend": "Tren Kemacetan",
+  "forecasting": "Peramalan",
+  "layer": "Lapisan",
+  "currentAverageSpeed": "Kecepatan Rata-Rata Saat Ini",
+  "freeFlowSpeed": "Kecepatan Arus Bebas"
 }
