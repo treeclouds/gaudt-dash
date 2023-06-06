@@ -1,0 +1,15 @@
+
+.summary {
+  width: 25%;
+  box-sizing: border-box;
+  right: 0px;
+  bottom: -821px;
+  border-left: 1px solid #d0d5dd;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  color: #101828;
+}

@@ -1,0 +1,24 @@
+.box {
+  border-collapse: separate;
+  border: solid #d0d5dd 1px;
+  border-radius: 8px;
+  /* border-collapse: collapse */
+}
+
+.head {
+  background: #f8f9fa !important;
+  font-weight: 400 !important;
+  font-size: 12px;
+}
+
+.head:first-child {
+  border-top-left-radius: 8px !important;
+}
+
+.head:last-child {
+  border-top-right-radius: 8px !important;
+}
+
+.test {
+  border-bottom: 1pt solid black;
+}

@@ -1,101 +1,80 @@
-const hus = {
-  Speed: {
-    Min: {
-      Inbound: {
-        "02-02-2023 10.00": { value: 100 },
-        "02-02-2023 11.00": { value: 100 },
-      },
-      Outbond: {
-        "02-02-2023 10.00": { value: 100 },
-        "02-02-2023 11.00": { value: 100 },
-      },
-      Combine: {
-        "02-02-2023 10.00": { value: 100 },
-        "02-02-2023 11.00": { value: 100 },
-      },
+const hus = 
+{
+    "Speed":{
+        "Min":{
+                "Inbound":{
+                    "Xaxis":["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+                    "Yaxis":[100, 200, 300, 400, 500, 600],
+                },
+                "Outbond":{
+                    "Xaxis":["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+                    "Yaxis":[100, 200, 300, 400, 500, 600],
+                },
+                "Combine":{
+                    "Xaxis":["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+                    "Yaxis":[100, 200, 300, 400, 500, 600],
+                }
+            },
+            "Average":{
+                "Inbound":{
+                    "Xaxis":["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+                    "Yaxis":[100, 200, 300, 400, 500, 600],
+                },
+                "Outbond":{
+                    "Xaxis":["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+                    "Yaxis":[100, 200, 300, 400, 500, 600],
+                },
+                "Combine":{
+                    "Xaxis":["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+                    "Yaxis":[100, 200, 300, 400, 500, 600],
+                }
+            },
+            "Max":{
+                "Inbound":{
+                    "Xaxis":["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+                    "Yaxis":
+                        [100, 200, 300, 400, 500, 600]
+                    
+                },
+                "Outbond":{
+                    "Xaxis":["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+                    "Yaxis":
+                        [100, 200, 300, 400, 500, 600]
+                    
+                },
+                "Combine":{
+                    "Xaxis":["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+                    "Yaxis":
+                        [100, 200, 300, 400, 500, 600]
+                    
+                }
+            }
     },
-    Average: {
-      Inbound: {
-        "02-02-2023 10.00": { value: 100 },
-        "02-02-2023 11.00": { value: 100 },
-      },
-      Outbond: {
-        "02-02-2023 10.00": { value: 100 },
-        "02-02-2023 11.00": { value: 100 },
-      },
-      Combine: {
-        "02-02-2023 10.00": { value: 100 },
-        "02-02-2023 11.00": { value: 100 },
-      },
-    },
-    Max: {
-      Inbound: {
-        "02-02-2023 10.00": { value: 100 },
-        "02-02-2023 11.00": { value: 100 },
-      },
-
-      Outbond: {
-        "02-02-2023 10.00": { value: 100 },
-        "02-02-2023 11.00": { value: 100 },
-      },
-
-      Combine: {
-        "02-02-2023 10.00": { value: 100 },
-        "02-02-2023 11.00": { value: 100 },
-      },
-    },
-  },
-
-  Volume: {
-    Inbound: {
-      "02-02-2023 10.00": [
-        { trasportation: "bus", value: 100 },
-        { trasportation: "car", value: 100 },
-        { trasportation: "Motocycle", value: 100 },
-      ],
-      "02-02-2023 11.00": [
-        { trasportation: "bus", value: 100 },
-        { trasportation: "car", value: 100 },
-        { trasportation: "Motocycle", value: 100 },
-      ],
-    },
-    Outbond: {
-      "02-02-2023 10.00": [
-        { trasportation: "bus", value: 100 },
-        { trasportation: "car", value: 100 },
-        { trasportation: "Motocycle", value: 100 },
-      ],
-      "02-02-2023 11.00": [
-        { trasportation: "bus", value: 100 },
-        { trasportation: "car", value: 100 },
-        { trasportation: "Motocycle", value: 100 },
-      ],
-    },
-    Combine: {
-      "02-02-2023 10.00": [
-        { trasportation: "bus", value: 100 },
-        { trasportation: "car", value: 100 },
-        { trasportation: "Motocycle", value: 100 },
-      ],
-      "02-02-2023 11.00": [
-        { trasportation: "bus", value: 100 },
-        { trasportation: "car", value: 100 },
-        { trasportation: "Motocycle", value: 100 },
-      ],
-    },
-  },
-  Cost: {
-    Inbound: {
-      "02-02-2023 10.00": { value: 100 },
-      "02-02-2023 11.00": { value: 100 },
-    },
-    Outbond: {
-      "02-02-2023 10.00": { value: 100 },
-      "02-02-2023 11.00": { value: 100 },
-    },
-    Combine: {
-      "02-02-2023 10.00": { value: 100 },
-      "02-02-2023 11.00": { value: 100 },
-    },
-  },
-};
+    "Volume":{
+            "Inbound":{
+            "Xaxis":["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+            "Yaxis":{
+                "Car":[100, 200, 300, 400, 500, 600],
+                "Bus":[100, 200, 300, 400, 500, 600],
+                "Motocycle":[100, 200, 300, 400, 500, 600],            
+            }
+            },
+            "Outbond":{
+            "Xaxis":["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+            "Yaxis":{
+                "Car":[100, 200, 300, 400, 500, 600],
+                "Bus":[100, 200, 300, 400, 500, 600],
+                "Motocycle":[100, 200, 300, 400, 500, 600],            
+            }
+            },
+            "Combine":{
+            "Xaxis":["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+            "Yaxis":{
+                "Car":[100, 200, 300, 400, 500, 600],
+                "Bus":[100, 200, 300, 400, 500, 600],
+                "Motocycle":[100, 200, 300, 400, 500, 600],            
+            }
+            }
+        }
+  
+}

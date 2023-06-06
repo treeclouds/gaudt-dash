@@ -1,11 +1,29 @@
 .box {
-    text-align: center;
-    padding: 15%;
-    
+  text-align: center;
+  align-items: center;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  cursor: pointer;
+}
+
+.non_active {
+  background-color: #f2f4f7;
+  color: #d0d5dd;
 }
 
 .active {
-    text-align: center;
-    padding: 15%;
-    border-bottom: 2px solid #625ADF;
+  border-bottom: 3px solid #625adf;
+  color: #625adf;
 }
+
+/* .box {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+  gap: 8px;
+
+  width: 144px;
+  height: 20px;
+} */

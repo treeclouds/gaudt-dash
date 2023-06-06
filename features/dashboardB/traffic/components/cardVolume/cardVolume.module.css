@@ -1,0 +1,174 @@
+.card {
+  box-sizing: border-box;
+
+  /* Auto layout */
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+  gap: 10px;
+
+  width: 100%;
+  height: 260px;
+
+  background: #ffffff;
+  /* Gray/200 */
+
+  border: 1px solid #e4e7ec;
+  border-radius: 8px;
+}
+
+.mainContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 24px;
+
+  width: 100%;
+  height: 220px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 16px;
+
+  width: 100%;
+  height: 108px;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 24px;
+  /* identical to box height, or 150% */
+
+  color: #12b76a;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 4px;
+
+  width: 100%;
+  height: 68px;
+}
+
+.valueCard {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+  gap: 8px;
+
+  width: 13%;
+  height: 44px;
+}
+
+.value {
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 44px;
+  /* identical to box height, or 147% */
+
+  letter-spacing: -0.02em;
+
+  /* Gray/900 */
+
+  color: #101828;
+}
+
+.param {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 4px 6px;
+  gap: 10px;
+
+  width: 44px;
+  height: 26px;
+
+  /* Error/50 */
+
+  background: #fef3f2;
+  border-radius: 11px;
+}
+
+.param {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 4px 6px;
+  gap: 10px;
+
+  width: 44px;
+  height: 26px;
+
+  /* Error/50 */
+
+  background: #fef3f2;
+  border-radius: 11px;
+}
+
+.paramValue {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0px;
+
+  width: 32px;
+  height: 18px;
+}
+
+.number {
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 18px;
+  /* identical to box height, or 150% */
+
+  display: flex;
+  align-items: center;
+
+  /* Error/600 */
+
+  color: #d92d20;
+}
+
+.desc {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  /* identical to box height, or 143% */
+
+  /* Gray/600 */
+
+  color: #475467;
+}
+
+.divider {
+  width: 99%;
+  height: 0px;
+
+  border: 1px solid #e4e7ec;
+}
+
+.footer {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 13px;
+
+  width: 991px;
+  height: 64px;
+
+}

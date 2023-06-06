@@ -1,0 +1,187 @@
+.card {
+  box-sizing: border-box;
+
+  /* Auto layout */
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+  gap: 24px;
+
+  width: 100%;
+  height: 260px;
+
+  background: #ffffff;
+  /* Gray/200 */
+
+  border: 1px solid #e4e7ec;
+  border-radius: 8px;
+}
+
+.mainContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 16px;
+
+  width: 466px;
+  height: 108px;
+}
+
+.title {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px;
+  gap: 5px;
+
+  width: 65px;
+  height: 24px;
+
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 24px;
+
+  color: #3EA1FD;
+}
+
+.value {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+  gap: 8px;
+
+  width: 141px;
+  height: 44px;
+
+}
+.mainValue {
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 44px;
+  letter-spacing: -0.02em;
+  color: #101828;
+}
+
+.param {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 4px 6px;
+  gap: 10px;
+
+  width: 44px;
+  height: 26px;
+
+  /* Error/50 */
+
+  background: #FEF3F2;
+  border-radius: 11px;
+}
+
+.childParam {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0px;
+  
+  width: 32px;
+  height: 18px;
+}
+
+.num {
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 18px;
+  /* identical to box height, or 150% */
+
+  display: flex;
+  align-items: center;
+
+  color: #D92D20;
+}
+
+.divider {
+  width: 466px;
+  height: 0px;
+
+  border: 1px solid #E4E7EC;
+}
+
+.footer {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 16px;
+
+  width: 466px;
+  height: 64px;
+
+}
+
+.footerContent {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 10px;
+
+  width: 228px;
+  height: 64px; 
+}
+
+.footerCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+
+  width: 228px;
+  height: 64px;
+}
+
+.header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px;
+  gap: 4px;
+
+  width: 171px;
+  height: 20px;
+}
+
+.footerTitle {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: #475467;
+}
+
+.footerBox {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+  gap: 8px;
+
+  width: 95px;
+  height: 44px;
+}
+
+.footerValue {
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 44px;
+  letter-spacing: -0.02em;
+  color: #101828;
+
+}

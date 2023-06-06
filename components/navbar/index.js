@@ -3,7 +3,7 @@ import Image from "next/image"
 import { useRouter } from "next/router"
 import useTranslation from "next-translate/useTranslation";
 
-export const Navbar = (props) => {
+export const Navbar = () => {
   const router = useRouter()
   let { t } = useTranslation();
   return (

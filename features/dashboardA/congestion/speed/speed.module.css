@@ -1,0 +1,10 @@
+.title {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  /* identical to box height, or 143% */
+
+  /* Base/Black */
+
+  color: #000000;
+}

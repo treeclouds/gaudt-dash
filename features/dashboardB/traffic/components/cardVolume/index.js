@@ -1,0 +1,68 @@
+import Image from "next/image";
+import styles from "./cardVolume.module.css";
+import { CardFooter } from "../cardFooter";
+
+export const CardVolume = ({ data }) => {
+  return (
+    <div className={`${styles.card}`}>
+      <div className={`${styles.mainContent}`}>
+        <div className={`${styles.header}`}>
+          <div className={`${styles.title}`}>V/C Ratio</div>
+          <div className={`${styles.content}`}>
+            <div className={`${styles.valueCard}`}>
+              <div className={`${styles.value}`}>25.2%</div>
+              <div className={`${styles.param}`}>
+                <div className={`${styles.paramValue}`}>
+                  <div className={`${styles.number}`}>+40</div>
+                  <div className={` mx-1`}>
+                    <Image
+                      alt={"/icons/upred.svg"}
+                      src={"/icons/upred.svg"}
+                      width={8}
+                      height={8}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className={`${styles.desc}`}>
+              V/C Ratio ideal is less than 0,85
+            </div>
+          </div>
+        </div>
+        <div className={`${styles.divider}`} />
+
+        <div className={`${styles.footer}`}>
+          <CardFooter
+            data={{
+              title: "Total Volume Vehicle",
+              value: "252.9 M",
+              icon: "/icons/rectangleicgreen.svg",
+            }}
+          />
+           <CardFooter
+            data={{
+              title: "Total Volume Inbound",
+              value: "121.4 M",
+              icon: "/icons/rectangleicgreen.svg",
+            }}
+          />
+           <CardFooter
+            data={{
+              title: "Total Volume Outbond",
+              value: "130.5 M",
+              icon: "/icons/rectangleicgreen.svg",
+            }}
+          />
+           <CardFooter
+            data={{
+              title: "Maximum Road Capacity",
+              value: "25.2%",
+              icon: "/icons/rectangleicyellow.svg",
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,63 @@
+import React, { useState } from "react";
+import styles from "./sencondary.module.css";
+import Image from "next/image";
+import { Table } from "../../../../components/table";
+import { MonitorTable } from "../../../../dummy/monitorTable";
+import { CraouselMap } from "../../../../components/carousel/map";
+
+// Static Variable
+// const headers = ["Pos", "Street Name", "Per Hour"];
+
+const headers = [
+  {
+    name: "Pos",
+    width: "20%",
+  },
+  {
+    name: "Street Name",
+    width: "50%",
+  },
+  {
+    name: "Per Hour",
+    width: "25%",
+  },
+];
+
+export const CongestionSecondary = () => {
+  const [pageTable, setPageTable] = useState(1);
+  const data = MonitorTable(pageTable);
+
+  return (
+    <div className={`${styles.summary}`}>
+      <div
+        className={`${styles.body} d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder`}
+      >
+        <div className={`${styles.title}`}>Top Congested Road</div>
+        <div>
+          <Image
+            alt="/icons/options.svg"
+            src={"/icons/options.svg"}
+            width={20}
+            height={20}
+          />
+        </div>
+      </div>
+      {/* Tables */}
+      <div
+        className={`${styles.body} d-flex justify-content-between px-4 mb-1 pt-3`}
+      >
+        <Table
+          data={data}
+          headers={headers}
+          page={pageTable}
+          setPage={setPageTable}
+        />
+      </div>
+      <div
+        className={`${styles.body} justify-content-between px-4 mb-1 pt-3`}
+      >
+        <CraouselMap />
+      </div>
+    </div>
+  );
+};

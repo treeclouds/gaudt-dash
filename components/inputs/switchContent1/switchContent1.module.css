@@ -1,0 +1,64 @@
+.box {
+  width: 100%;
+  height: 52px;
+  display: flex;
+  flex-direction: row;
+}
+
+.btn {
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  padding: 16px 20px;
+  gap: 10px;
+
+  width: 100%;
+  height: 52px;
+}
+
+.text {
+  /* T14/Regular */
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  /* identical to box height, or 143% */
+
+  text-align: center;
+
+  /* Gray/500 */
+
+  /* color: #667085; */
+}
+
+.active {
+  color: #625adf;
+  background-color: #ffffff;
+}
+
+.notActive {
+  background: #f2f4f7;
+  color: #667085;
+}
+
+.current {
+  border-top: 1px solid #d0d5dd;
+  border-radius: 0px;
+}
+
+.right {
+  border-width: 1px 0px 1px 1px;
+  border-style: solid;
+  border-color: #d0d5dd;
+  border-radius: 0px 0px 0px 8px;
+}
+
+.left {
+  border: 1px solid #d0d5dd;
+  border-radius: 0px 0px 8px 0px;
+}
+
+.common {
+  border: 1px solid #d0d5dd;
+  border-radius: 0px;
+}
