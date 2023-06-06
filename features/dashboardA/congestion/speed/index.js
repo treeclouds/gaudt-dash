@@ -1,24 +1,21 @@
-import React, { useEffect, useState } from "react";
-import ReactEcharts from "echarts-for-react";
-import Image from "next/image";
-import styles from "./speed.module.css";
-import { SwitchButton } from "../../../../components/inputs/switchButton";
-import { data2, getData, options } from "./options";
-import { DateRangePicker } from "rsuite";
-import { DropDown } from "../../../../components/inputs/dropdown";
-
-const filter = ["Hourly", "Weekly", "Monthly"];
+import React, { useEffect, useRef, useState } from "react"
+import ReactEcharts from "echarts-for-react"
+import { DateRangePicker } from "rsuite"
+import { data2, getData, options } from "./options"
+import Image from "next/image"
 
 export const Speed = () => {
-  const [pos, setPos] = useState(0);
-  const [datetime, setDatetime] = useState([]);
-  const [comparison, setComparison] = useState([]);
-  const [option, setOption] = useState(options);
-  const [speedFilter, setSpeedFilter] = useState("Average");
-
+  const [pos, setPos] = useState(0)
+  const [count, setCount] = useState(0)
+  const [comparison, setComparison] = useState([])
+  const filter = ["Hourly", "Weekly", "Monthly"]
+  const [datetime, setDatetime] = useState([])
+  const [option, setOption] = useState(options)
+  const newData = useRef()
+  console.log("test")
   const showHideValue = (key) => {
-    console.log(key);
-    console.log(option.series);
+    console.log(key)
+    console.log(option.series)
     setOption((prevData) => ({
       ...prevData,
       legend: {
@@ -28,8 +25,8 @@ export const Speed = () => {
           [key]: !option.legend.selected[key],
         },
       },
-    }));
-  };
+    }))
+  }
 
   useEffect(() => {
     setOption((prevOption) => ({
@@ -38,21 +35,20 @@ export const Speed = () => {
         ...prevOption.xAxis,
         data: data2().xAxis,
       },
-    }));
+    }))
 
     const newData = option.series.map((serie) => ({
       ...serie,
       data: data2().yAxis[serie.name],
-    }));
+    }))
     setOption((prevData) => ({
       ...prevData,
       series: newData,
-    }));
-  }, []);
+    }))
+  }, [])
 
   const addComparisonValue = () => {
-    const data = ["Inbound", "Outbound", "Combine"];
-    console.log(option.legend.data);
+    const data = ["Inbound", "Outbound", "Combine"]
     data.map((item) => {
       setOption((prevOption) => ({
         ...prevOption,
@@ -72,20 +68,26 @@ export const Speed = () => {
                 : `1`
             }`,
           ],
-          selected: {
-            ...prevOption.legend.selected,
-            [`${item}_${
-              option.legend.data[option.legend.data.length - 1].split("_")[1]
-                ? `${
-                    parseInt(
-                      option.legend.data[option.legend.data.length - 1].split(
-                        "_"
-                      )[1]
-                    ) + 1
-                  }`
-                : `1`
-            }`]: true,
-          },
+          selected: prevOption.legend.selected[item]
+            ? {
+                ...prevOption.legend.selected,
+                [`${item}_${
+                  option.legend.data[option.legend.data.length - 1].split(
+                    "_"
+                  )[1]
+                    ? `${
+                        parseInt(
+                          option.legend.data[
+                            option.legend.data.length - 1
+                          ].split("_")[1]
+                        ) + 1
+                      }`
+                    : `1`
+                }`]: true,
+              }
+            : {
+                ...prevOption.legend.selected,
+              },
         },
         series: [
           ...prevOption.series,
@@ -127,40 +129,71 @@ export const Speed = () => {
             },
           },
         ],
-      }));
-    });
-  };
+      }))
+    })
+    console.log(option.legend.selected)
+  }
+
+  const removeComparisonValue = (item) => {
+    const data = [
+      `Inbound_${item.split("_")[1]}`,
+      `Outbound_${item.split("_")[1]}`,
+      `Combine_${item.split("_")[1]}`,
+    ]
+    data.map((getItem) => {
+      setOption((prevData) => ({
+        ...prevData,
+        legend: {
+          ...prevData.legend,
+          data: [...prevData.legend.data.filter((get) => get !== getItem)],
+          selected: {
+            ...prevData.legend.selected,
+            [getItem]: false,
+          },
+        },
+        series: [...prevData.series.filter((get) => get.name !== getItem)],
+      }))
+    })
+  }
 
   const groupByUnderscore = (arr) => {
-    const result = {};
+    const result = {}
 
     arr.forEach((item) => {
-      const parts = item.split("_");
+      const parts = item.split("_")
       // const key = parts[0]
-      const index = parts[1] || 0;
+      const index = parts[1] || 0
 
       if (!result[`group${index}`]) {
-        result[`group${index}`] = [];
+        result[`group${index}`] = []
       }
 
-      result[`group${index}`].push(item);
-    });
-    return result;
-  };
+      result[`group${index}`].push(item)
+    })
+    return result
+  }
   return (
-    <>
-      <div
-        className={`d-flex justify-content-between px-4 mb-1  pt-2 fw-bolder`}
-      >
-        <SwitchButton items={filter} pos={pos} setPos={setPos} />
+    <div>
+      <div className="d-flex mt-4 n border rounded-pill ">
+        {filter.map((item, index) => (
+          <div className="col px-0 " key={index} onClick={() => setPos(index)}>
+            {index === pos ? (
+              <div
+                className="text-center py-2 rounded-circle border rounded-pill m-2"
+                style={{ backgroundColor: "#625ADF", color: "white" }}
+              >
+                {item}
+              </div>
+            ) : (
+              <div className="text-center py-2  m-2">{item}</div>
+            )}
+          </div>
+        ))}
       </div>
-      <div
-        className={`d-flex justify-content-between px-4 mb-1  pt-2 fw-bolder`}
-      >
-        <div className={`${styles.title}`}>Date range</div>
-      </div>
-      <div className={`d-flex justify-content-between px-4  pt-2 fw-bolder`}>
+      <div className=" mt-4 ">
+        <span className="text-dark fw-bolder ">Date Range</span>
         <DateRangePicker
+          className="mt-2 mb-1"
           value={datetime}
           onChange={(data) => setDatetime(data)}
           style={{ width: "100%" }}
@@ -168,11 +201,6 @@ export const Speed = () => {
           format="dd-MM-yyyy"
           placeholder="select date"
         />
-      </div>
-      {/* TODO: Change the logic for Add Comparison */}
-      <div
-        className={`d-flex justify-content-between px-4 mb-1  pt-2 fw-bolder`}
-      >
         <span className="text-secondary " style={{ fontSize: 12 }}>
           Add Comparison?{" "}
           <a href="#">
@@ -180,11 +208,18 @@ export const Speed = () => {
               className="fw-bolder "
               style={{ color: "#625ADF", textDecoration: "underline" }}
               onClick={() => {
-                addComparisonValue();
+                addComparisonValue()
                 setComparison((prevComparison) => [
                   ...prevComparison,
-                  `Compare ${comparison.length + 1}`,
-                ]);
+                  `Compare_${
+                    comparison[comparison.length - 1] != undefined
+                      ? parseInt(
+                          comparison[comparison.length - 1].split("_")[1]
+                        ) + 1
+                      : 1
+                  }`,
+                ])
+                setCount(count + 1)
               }}
             >
               Compare
@@ -192,80 +227,84 @@ export const Speed = () => {
           </a>
         </span>
       </div>
-      {/* Compare Date Range */}
-      {comparison !== [] ? (
-        comparison.map((data, index) => (
-          <div
-            key={index}
-            className={`d-flex justify-content-between px-4 mb-4  pt-2 fw-bolder`}
-          >
-            <div>
-              <span className="text-dark fw-bolder">{data} Date Range</span>
-              <DateRangePicker
-                value={datetime}
-                className="mt-2 mb-1"
-                onChange={(data) => setDatetime(data)}
-                style={{ width: "100%" }}
-                showOneCalendar
-                format="dd-MM-yyyy"
-                placeholder="select date"
-              />
-              <span
-                className="fw-bolder "
-                style={{
-                  color: "#625ADF",
-                  fontSize: "12px",
-                  lineHeight: "16px",
-                }}
-                onClick={() => {
-                  let getOption = option;
-                  getOption.legend.data.map((item) => {});
-                  const updatedComparison = comparison.filter(
-                    (_, i) => i !== index
-                  );
-                  setComparison(updatedComparison);
-                }}
-              >
-                Remove Comparison
-              </span>
-            </div>
+      {option.legend.data.map((item) =>
+        `${item}` == `Inbound_${item.split("_")[1]}` ? (
+          <div className=" mt-4 ">
+            <span className="text-dark fw-bolder">
+              Compared {item.split("_")[1]} Date Range
+            </span>
+            <DateRangePicker
+              value={datetime}
+              className="mt-2 mb-1"
+              onChange={(data) => setDatetime(data)}
+              style={{ width: "100%" }}
+              showOneCalendar
+              format="dd-MM-yyyy"
+              placeholder="select date"
+            />
+            <span
+              onClick={() => {
+                removeComparisonValue(item)
+              }}
+            >
+              delete
+            </span>
           </div>
-        ))
-      ) : (
-        <></>
+        ) : (
+          ""
+        )
       )}
-      <div
-        className={`d-flex justify-content-between px-4 mb-1  pt-2 fw-bolder`}
-      >
-        <div className={`${styles.title}`}>Central Tendency</div>
+
+      <div className=" mt-4 text-dark fw-bolder">Central Tendency</div>
+      <div className="dropdown mt-2">
+        <button
+          className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
+          style={{ width: "100%" }}
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          Average
+        </button>
+        <ul className="dropdown-menu" style={{ width: "100%" }}>
+          <li>
+            <a className="dropdown-item" href="#">
+              Action
+            </a>
+          </li>
+          <li>
+            <a className="dropdown-item" href="#">
+              Another action
+            </a>
+          </li>
+          <li>
+            <a className="dropdown-item" href="#">
+              Something else here
+            </a>
+          </li>
+        </ul>
       </div>
-      <div className={`d-flex justify-content-between px-4 mb-1  pt-2`}>
-        <DropDown
-          name={speedFilter}
-          items={["Average", "Mean", "Sum"]}
-          setValue={setSpeedFilter}
-        />
-      </div>
-      {/* Graph */}
-      <div>
-        <div className={`px-4  pt-2`}>
+      <div className="mt-4">
+        <div>
+          {/* {getData().toString()} */}
           {Object.keys(groupByUnderscore(option.legend.data)).map((key) => (
             <div className="d-flex align-items-center" key={key}>
               <div
-                className="fw-bolder"
-                style={{ width: "80px", fontSize: "10px" }}
+                className="me-3 fw-bolder"
+                style={{ width: "80px" }}
                 onClick={() =>
                   groupByUnderscore(option.legend.data)[key].map((item) => {
-                    console.log(item);
-                    showHideValue(item);
+                    console.log(item)
+                    showHideValue(item)
                   })
                 }
               >
-                {`Compared ${key.split("group")[1]}: `}
+                {key == "group0"
+                  ? "Selected: "
+                  : `Compared ${key.split("group")[1]}: `}
               </div>
               {groupByUnderscore(option.legend.data)[key].map((item) => (
                 <div
-                  style={{ fontSize: "10px" }}
                   onClick={() => showHideValue(item)}
                   className="d-flex align-items-center"
                 >
@@ -283,8 +322,8 @@ export const Speed = () => {
                         ? "circlebluedashed.svg"
                         : "circleyellowdashed.svg"
                     }`}
-                    width={5}
-                    height={5}
+                    width={15}
+                    height={15}
                     alt={`/icons/${
                       key == "group0"
                         ? item == "Inbound"
@@ -308,11 +347,8 @@ export const Speed = () => {
             </div>
           ))}
         </div>
-         {/* TODO: Styling Chart, (TO: Leja) */}
-        <div className={`px-4`}>
-          <ReactEcharts option={option} />
-        </div>
+        <ReactEcharts option={option} />
       </div>
-    </>
-  );
-};
+    </div>
+  )
+}
