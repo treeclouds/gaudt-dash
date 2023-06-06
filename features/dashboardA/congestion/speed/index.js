@@ -308,6 +308,7 @@ export const Speed = () => {
             </div>
           ))}
         </div>
+         {/* TODO: Styling Chart, (TO: Leja) */}
         <div className={`px-4`}>
           <ReactEcharts option={option} />
         </div>

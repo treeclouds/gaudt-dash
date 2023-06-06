@@ -51,6 +51,7 @@ export const Speed = () => {
           setValue={setSpeedFilter}
         />
       </div>
+       {/* TODO: Styling Chart, (TO: Leja) */}
       <div className={`justify-content-between px-4 pt-2 fw-bolder`}>
         <ReactEcharts option={option} />
       </div>

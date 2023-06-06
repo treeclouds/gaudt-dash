@@ -107,6 +107,7 @@ export const ForecastingMain = ({ filter, setFilter }) => {
           />
         </div>
       </div>
+       {/* TODO: Styling Chart, (TO: Leja) */}
       <ReactEcharts option={option} />
     </div>
   );
