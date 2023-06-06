@@ -6,9 +6,12 @@ import { CardFromB } from "../components/cardFromB";
 import { CardTimeB } from "../components/cardTimeB";
 import { CardAverage } from "../components/cardAverage";
 import { CardVolume } from "../components/cardVolume";
+import useTranslation from "next-translate/useTranslation";
 
 
 export const TrafficMain = ({ filter, setFilter }) => {
+  let { t } = useTranslation();
+  
   return (
     <div className="Container">
       <div className="">
@@ -17,7 +20,7 @@ export const TrafficMain = ({ filter, setFilter }) => {
       <div
         className={`d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder`}
       >
-        <div className={`${styles.title}`}>Summary</div>
+        <div className={`${styles.title}`}>{t("dashboardb:summary")}</div>
         <div>
           <Image
             alt="/icons/options.svg"
@@ -29,7 +32,7 @@ export const TrafficMain = ({ filter, setFilter }) => {
       </div>
       <div className="px-4">
         <span style={{ color: "#475467" }}>
-          Last Update 11:53 AM, 24 Apr 2023
+          {t("dashboardb:lastUpdate")} 11:53 AM, 24 Apr 2023
         </span>
       </div>
       <div
@@ -44,7 +47,7 @@ export const TrafficMain = ({ filter, setFilter }) => {
               height={20}
             />
           </div>
-          <div className={`${styles.title} mx-1`}>Congestion Now</div>
+          <div className={`${styles.title} mx-1`}>{t("dashboardb:trafficPolicy.congestionNow")}</div>
         </div>
         <div>
           <Image
@@ -59,7 +62,7 @@ export const TrafficMain = ({ filter, setFilter }) => {
         <div className={`col`}>
           <CardFromB
             data={{
-              title: "Median Income",
+              title: t("dashboardb:trafficPolicy.medianIncome"),
               colorTitle: "#6c63f0",
               value: "256",
               param: "+40",
@@ -68,7 +71,11 @@ export const TrafficMain = ({ filter, setFilter }) => {
           />
         </div>
         <div className={`col`}>
-          <CardTimeB />
+          <CardTimeB 
+            data={{
+              title: t("dashboardb:trafficPolicy.totalCongestedCost")
+            }}
+          />
         </div>
       </div>
       <div
@@ -83,7 +90,7 @@ export const TrafficMain = ({ filter, setFilter }) => {
               height={20}
             />
           </div>
-          <div className={`${styles.title} mx-1`}>Speed</div>
+          <div className={`${styles.title} mx-1`}>{t("dashboardb:speed")}</div>
         </div>
         <div>
           <Image
@@ -98,7 +105,7 @@ export const TrafficMain = ({ filter, setFilter }) => {
         <div className={`col`}>
           <CardAverage
             data={{
-              title: "Inbound",
+              title: t("dashboardb:trafficPolicy.inbound"),
               mainValue: "25.2%",
               icon: "/icons/upred.svg",
               param: "+40",
@@ -112,7 +119,7 @@ export const TrafficMain = ({ filter, setFilter }) => {
         <div className={`col`}>
           <CardAverage
             data={{
-              title: "Outbond",
+              title: t("dashboardb:trafficPolicy.outbound"),
               mainValue: "12.44%",
               icon: "/icons/upred.svg",
               param: "+40",
@@ -137,7 +144,7 @@ export const TrafficMain = ({ filter, setFilter }) => {
               height={20}
             />
           </div>
-          <div className={`${styles.title} mx-1`}>Volume</div>
+          <div className={`${styles.title} mx-1`}>{t("dashboardb:trafficPolicy.volume")}</div>
         </div>
         <div>
           <Image

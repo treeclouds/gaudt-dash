@@ -10,8 +10,8 @@ import { Traffic } from "./traffic";
 import { Congestion } from "./congestion";
 import { Forecasting } from "./forecasting";
 import { Map } from "../../components/map/";
+import useTranslation from "next-translate/useTranslation";
 // Variable Constant
-const menuList = ["Traffic Policy", "Congestion Trend", "Forecasting"];
 const imageList = [
   "/icons/monitor.svg",
   "/icons/monitor.svg",
@@ -27,7 +27,8 @@ export const DashboardA = () => {
   const [pos, setPos] = useState(0);
   // This fillter to filter using Layer Id using Backend API Response
   const [filter, setFilter] = useState([]);
-
+  let { t } = useTranslation();
+  const menuList = [t("common:trafficPolicy"), t("common:congestionTrend"), t("common:forecasting")];
   return (
     <Layout>
       <div className="Container">

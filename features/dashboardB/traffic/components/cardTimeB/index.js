@@ -1,7 +1,7 @@
 import styles from "./cardTimeB.module.css";
 import Image from "next/image";
 
-export const CardTimeB = () => {
+export const CardTimeB = ({data}) => {
   const status = "down";
   function formatCurrency(_price) {
     let val = (_price / 1).toFixed(0).replace(".", ",");
@@ -16,7 +16,7 @@ export const CardTimeB = () => {
       <div className={`${styles.body}`}>
         {/* Title */}
         <div className={`${styles.title}`}>
-          <div className={`${styles.label}`}>Total Congested Cost</div>
+          <div className={`${styles.label}`}>{data.title}</div>
         </div>
         {/* Content */}
         <div className={`${styles.content}`}>

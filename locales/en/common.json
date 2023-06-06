@@ -1,3 +1,9 @@
 {
-  "title": "Traffic Congestion and Forecasting"
+  "title": "Traffic Congestion and Forecasting",
+  "trafficPolicy": "Traffic Policy",
+  "congestionTrend": "Congestion Trend",
+  "forecasting": "Forecasting",
+  "layer": "Layer",
+  "currentAverageSpeed": "Current Average Speed",
+  "freeFlowSpeed": "Free Flow Speed"
 }
