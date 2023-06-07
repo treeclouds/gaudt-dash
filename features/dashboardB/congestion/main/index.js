@@ -87,6 +87,7 @@ export const CongestionMain = ({ filter, setFilter }) => {
           </div>
           <div className={`${styles.inputFieldDate}`}>
             <DateRangePicker
+              className={`${styles.dateRange}`}
               value={datetime}
               onChange={(data) => setDatetime(data)}
               style={{ width: "100%", height: "100%" }}
@@ -94,6 +95,7 @@ export const CongestionMain = ({ filter, setFilter }) => {
               format="dd-MM-yyyy"
               placeholder="select date"
             />
+            
           </div>
           <div className={`${styles.inputField}`}>
             <DropDown
