@@ -22,3 +22,36 @@
 .test {
   border-bottom: 1pt solid black;
 }
+
+.boxFooter {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+  gap: 6px;
+
+  width: 100%;
+  height: 28px;
+  
+}
+
+.btnFooter {
+  box-sizing: border-box;
+
+  /* Auto layout */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+
+  width: 28px;
+  height: 28px;
+
+  background: #E9E1FF;
+  border: 1px solid #625ADF;
+  border-radius: 4px;
+  cursor: pointer;
+}

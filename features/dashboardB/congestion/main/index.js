@@ -4,9 +4,9 @@ import ReactEcharts from "echarts-for-react";
 import { FilterDashboardB } from "../../../../components/filter/dashboardB";
 import styles from "./main.module.css";
 import { SwitchButton } from "../../../../components/inputs/switchButton";
-import { DateRangePicker } from "rsuite";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import { SwithButtonUnderline } from "../../../../components/inputs/swithButtonUnderline";
+import { DateRangePicker } from "rsuite";
 
 const filterTime = ["Hourly", "Weekly", "Monthly"];
 const filterFeature = ["Speed", "Volume", "Cost"];
@@ -83,6 +83,7 @@ export const CongestionMain = ({ filter, setFilter }) => {
           </div>
           <div className={`${styles.inputFieldDate}`}>
             <DateRangePicker
+              className={`${styles.dateRange}`}
               value={datetime}
               onChange={(data) => setDatetime(data)}
               style={{ width: "100%", height: "100%" }}
@@ -90,6 +91,7 @@ export const CongestionMain = ({ filter, setFilter }) => {
               format="dd-MM-yyyy"
               placeholder="select date"
             />
+            
           </div>
           <div className={`${styles.inputField}`}>
             <DropDown
