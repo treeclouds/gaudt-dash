@@ -18,14 +18,7 @@ export const data1 = {
 
 export const data2 = () => {
   const data = {
-    xAxis: [
-      new Date(new Date().getTime() - 1 * 60 * 60 * 1000).getHours(),
-      new Date(new Date().getTime() - 2 * 60 * 60 * 1000).getHours(),
-      new Date(new Date().getTime() - 3 * 60 * 60 * 1000).getHours(),
-      new Date(new Date().getTime() - 4 * 60 * 60 * 1000).getHours(),
-      new Date(new Date().getTime() - 5 * 60 * 60 * 1000).getHours(),
-      new Date(new Date().getTime() - 6 * 60 * 60 * 1000).getHours(),
-    ],
+    xAxis: ["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
     yAxis: {
       Inbound: Array.from({ length: 7 }, () => Math.floor(Math.random() * 500)),
       Outbound: Array.from({ length: 7 }, () =>
@@ -83,6 +76,10 @@ export const options = {
     },
   },
   xAxis: {
+    axisLabel: {
+      showMinLabel: false,
+      fontWeight: "bolder",
+    },
     type: "category",
     boundaryGap: false,
     splitLine: { show: true, interval: 0 },
@@ -103,7 +100,7 @@ export const options = {
 
       smooth: true,
       showSymbol: false,
-      areaStyle: { opacity: 0.3, color: "#625ADF" },
+      areaStyle: { opacity: 0.1, color: "#625ADF" },
       lineStyle: {
         normal: {
           color: "#625ADF",
@@ -115,7 +112,7 @@ export const options = {
       type: "line",
       smooth: true,
       showSymbol: false,
-      areaStyle: { opacity: 0.3, color: "#7ACAF4" },
+      areaStyle: { opacity: 0.1, color: "#7ACAF4" },
       lineStyle: {
         normal: {
           color: "#7ACAF4",
@@ -127,7 +124,7 @@ export const options = {
       type: "line",
       smooth: true,
       showSymbol: false,
-      areaStyle: { opacity: 0.3, color: "#FDB022" },
+      areaStyle: { opacity: 0.1, color: "#FDB022" },
       lineStyle: {
         normal: {
           color: "#FDB022",

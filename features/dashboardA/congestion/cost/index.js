@@ -1,57 +1,200 @@
-import React, { useState } from "react";
-import styles from "./cost.module.css";
-import { SwitchButton } from "../../../../components/inputs/switchButton";
-import { DateRangePicker } from "rsuite";
-import ReactEcharts from "echarts-for-react";
-
+import React, { useEffect, useRef, useState } from "react"
+import ReactEcharts from "echarts-for-react"
+import { DateRangePicker } from "rsuite"
+import { data2, getData, options } from "./options"
+import Image from "next/image"
 export const Cost = () => {
-  const [pos, setPos] = useState(0);
-  const [datetime, setDatetime] = useState([]);
-  const filter = ["Monthly", "Yearly"];
-
-  const option = {
-    radius: [20, 10],
-    xAxis: {
-      type: "category",
-      data: ["2 AM", "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
-    },
-    yAxis: {
-      type: "value",
-    },
-    legend: {
-      data: ["Line 1", "Line 2", "Line 3", "Line 4", "Line 5"],
-    },
-    series: [
-      {
-        data: [30, 200, 250, 290, 390, 400, 380],
-        type: "line",
-      },
-      {
-        data: [130, 200, 210, 250, 300, 320, 290],
-        type: "line",
-        lineStyle: {
-          color: "#5470C6",
-          width: 4,
-          type: "dashed",
+  const [pos, setPos] = useState(0)
+  const [count, setCount] = useState(0)
+  const [comparison, setComparison] = useState([])
+  const filter = ["Monthly", "Yearly"]
+  const [datetime, setDatetime] = useState([])
+  const [filterTransport, setFilterTransport] = useState([])
+  const [option, setOption] = useState(options)
+  const newData = useRef()
+  console.log("test")
+  const showHideValue = (key) => {
+    console.log(key)
+    console.log(option.series)
+    setOption((prevData) => ({
+      ...prevData,
+      legend: {
+        ...prevData.legend,
+        selected: {
+          ...prevData.legend.selected,
+          [key]: !option.legend.selected[key],
         },
       },
-    ],
-  };
+    }))
+  }
 
+  useEffect(() => {
+    setOption((prevOption) => ({
+      ...prevOption,
+      xAxis: {
+        ...prevOption.xAxis,
+        data: data2().xAxis,
+      },
+    }))
+
+    const newData = option.series.map((serie) => ({
+      ...serie,
+      data: data2().yAxis[serie.name],
+    }))
+    setOption((prevData) => ({
+      ...prevData,
+      series: newData,
+    }))
+  }, [])
+
+  const addComparisonValue = () => {
+    const data = ["Inbound", "Outbound", "Combine"]
+    data.map((item) => {
+      setOption((prevOption) => ({
+        ...prevOption,
+        legend: {
+          ...prevOption.legend,
+          data: [
+            ...prevOption.legend.data,
+            `${item}_${
+              option.legend.data[option.legend.data.length - 1].split("_")[1]
+                ? `${
+                    parseInt(
+                      option.legend.data[option.legend.data.length - 1].split(
+                        "_"
+                      )[1]
+                    ) + 1
+                  }`
+                : `1`
+            }`,
+          ],
+          selected: prevOption.legend.selected[item]
+            ? {
+                ...prevOption.legend.selected,
+                [`${item}_${
+                  option.legend.data[option.legend.data.length - 1].split(
+                    "_"
+                  )[1]
+                    ? `${
+                        parseInt(
+                          option.legend.data[
+                            option.legend.data.length - 1
+                          ].split("_")[1]
+                        ) + 1
+                      }`
+                    : `1`
+                }`]: true,
+              }
+            : {
+                ...prevOption.legend.selected,
+              },
+        },
+        series: [
+          ...prevOption.series,
+          {
+            name: `${item}_${
+              option.legend.data[option.legend.data.length - 1].split("_")[1]
+                ? `${
+                    parseInt(
+                      option.legend.data[option.legend.data.length - 1].split(
+                        "_"
+                      )[1]
+                    ) + 1
+                  }`
+                : `1`
+            }`,
+            areaStyle: {
+              opacity: 0.1,
+              color:
+                item == "Inbound"
+                  ? "#625ADF"
+                  : item == "Outbound"
+                  ? "#7ACAF4"
+                  : "#FDB022",
+            },
+            data: data2().yAxis[item],
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                type: "dashed",
+                color:
+                  item == "Inbound"
+                    ? "#625ADF"
+                    : item == "Outbound"
+                    ? "#7ACAF4"
+                    : "#FDB022",
+              },
+            },
+          },
+        ],
+      }))
+    })
+    console.log(option.legend.selected)
+  }
+
+  const removeComparisonValue = (item) => {
+    const data = [
+      `Inbound_${item.split("_")[1]}`,
+      `Outbound_${item.split("_")[1]}`,
+      `Combine_${item.split("_")[1]}`,
+    ]
+    data.map((getItem) => {
+      setOption((prevData) => ({
+        ...prevData,
+        legend: {
+          ...prevData.legend,
+          data: [...prevData.legend.data.filter((get) => get !== getItem)],
+          selected: {
+            ...prevData.legend.selected,
+            [getItem]: false,
+          },
+        },
+        series: [...prevData.series.filter((get) => get.name !== getItem)],
+      }))
+    })
+  }
+
+  const groupByUnderscore = (arr) => {
+    const result = {}
+
+    arr.forEach((item) => {
+      const parts = item.split("_")
+      const index = parts[1] || 0
+
+      if (!result[`group${index}`]) {
+        result[`group${index}`] = []
+      }
+
+      result[`group${index}`].push(item)
+    })
+    return result
+  }
   return (
-    <>
-      <div
-        className={`d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder`}
-      >
-        <SwitchButton items={filter} pos={pos} setPos={setPos} />
+    <div className="mx-4">
+      <div className="d-flex mt-4 n border rounded-pill ">
+        {filter.map((item, index) => (
+          <div className="col px-0 " key={index} onClick={() => setPos(index)}>
+            {index === pos ? (
+              <div
+                className="text-center py-2 rounded-circle border rounded-pill m-2"
+                style={{ backgroundColor: "#625ADF", color: "white" }}
+              >
+                {item}
+              </div>
+            ) : (
+              <div className="text-center py-2  m-2">{item}</div>
+            )}
+          </div>
+        ))}
       </div>
-      <div
-        className={`d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder`}
-      >
-        <div className={`${styles.title}`}>Date range</div>
-      </div>
-      <div className={`d-flex justify-content-between px-4 pt-2 fw-bolder`}>
+      <div className=" mt-4 ">
+        <span className="text-dark fw-bolder ">
+          {filter[pos].split("ly")[0]} Range
+        </span>
         <DateRangePicker
+          className="mt-2 mb-1"
           value={datetime}
           onChange={(data) => setDatetime(data)}
           style={{ width: "100%" }}
@@ -59,21 +202,128 @@ export const Cost = () => {
           format="dd-MM-yyyy"
           placeholder="select date"
         />
-      </div>
-      <div
-        className={`d-flex justify-content-between px-4 mb-3 pt-2 fw-bolder`}
-      >
         <span className="text-secondary " style={{ fontSize: 12 }}>
-          <small>
-            Add Comparison?{" "}
-            <span style={{ color: "#625ADF", cursor: "pointer" }}>Compare</span>
-          </small>
+          Add Comparison?{" "}
+          <a href="#">
+            <span
+              className="fw-bolder "
+              style={{ color: "#625ADF" }}
+              onClick={() => {
+                addComparisonValue()
+                setComparison((prevComparison) => [
+                  ...prevComparison,
+                  `Compare_${
+                    comparison[comparison.length - 1] != undefined
+                      ? parseInt(
+                          comparison[comparison.length - 1].split("_")[1]
+                        ) + 1
+                      : 1
+                  }`,
+                ])
+                setCount(count + 1)
+              }}
+            >
+              Compare
+            </span>
+          </a>
         </span>
       </div>
-       {/* TODO: Styling Chart, (TO: Leja) */}
-      <div className={`justify-content-between px-4 pt-2 fw-bolder`}>
+      {option.legend.data.map((item) =>
+        `${item}` == `Inbound_${item.split("_")[1]}` ? (
+          <div className=" mt-4 ">
+            <span className="text-dark fw-bolder">
+              Compared {item.split("_")[1]} Date Range
+            </span>
+            <DateRangePicker
+              value={datetime}
+              className="mt-2 mb-1"
+              onChange={(data) => setDatetime(data)}
+              style={{ width: "100%" }}
+              showOneCalendar
+              format="dd-MM-yyyy"
+              placeholder="select date"
+            />
+            <a href="#">
+              <span
+                className="fw-bolder "
+                style={{ color: "#625ADF", fontSize: 12 }}
+                onClick={() => {
+                  removeComparisonValue(item)
+                }}
+              >
+                Remove Comparison
+              </span>
+            </a>
+          </div>
+        ) : (
+          ""
+        )
+      )}
+
+      <div className="mt-4">
+        <div>
+          {Object.keys(groupByUnderscore(option.legend.data)).map((key) => (
+            <div className="d-flex align-items-center" key={key}>
+              <div
+                className="me-3 fw-bolder"
+                style={{ width: "80px" }}
+                onClick={() =>
+                  groupByUnderscore(option.legend.data)[key].map((item) => {
+                    console.log(item)
+                    showHideValue(item)
+                  })
+                }
+              >
+                {key == "group0"
+                  ? "Selected: "
+                  : `Compared ${key.split("group")[1]}: `}
+              </div>
+              {groupByUnderscore(option.legend.data)[key].map((item) => (
+                <div
+                  onClick={() => showHideValue(item)}
+                  className="d-flex align-items-center"
+                >
+                  <Image
+                    src={`/icons/${
+                      key == "group0"
+                        ? item == "Inbound"
+                          ? "circlepurple.svg"
+                          : item == "Outbound"
+                          ? "circleblue.svg"
+                          : "circleyellow.svg"
+                        : item.split("_")[0] == "Inbound"
+                        ? "circlepurpledashed.svg"
+                        : item.split("_")[0] == "Outbound"
+                        ? "circlebluedashed.svg"
+                        : "circleyellowdashed.svg"
+                    }`}
+                    width={15}
+                    height={15}
+                    alt={`/icons/${
+                      key == "group0"
+                        ? item == "Inbound"
+                          ? "circlepurple.svg"
+                          : item == "Outbound"
+                          ? "circleblue.svg"
+                          : "circleyellow.svg"
+                        : item.split("_")[0] == "Inbound"
+                        ? "circlepurpledashed.svg"
+                        : item.split("_")[0] == "Outbound"
+                        ? "circlebluedashed.svg"
+                        : "circleyellowdashed.svg"
+                    }`}
+                    className="me-2"
+                  />
+                  <div className="me-3" key={item}>
+                    {item.split("_")[0]}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
         <ReactEcharts option={option} />
       </div>
-    </>
-  );
-};
+    </div>
+  )
+}

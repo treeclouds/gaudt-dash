@@ -104,7 +104,7 @@ export const Speed = () => {
                 : `1`
             }`,
             areaStyle: {
-              opacity: 0.3,
+              opacity: 0.1,
               color:
                 item == "Inbound"
                   ? "#625ADF"
@@ -161,7 +161,6 @@ export const Speed = () => {
 
     arr.forEach((item) => {
       const parts = item.split("_")
-      // const key = parts[0]
       const index = parts[1] || 0
 
       if (!result[`group${index}`]) {
@@ -173,7 +172,7 @@ export const Speed = () => {
     return result
   }
   return (
-    <div>
+    <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
         {filter.map((item, index) => (
           <div className="col px-0 " key={index} onClick={() => setPos(index)}>
@@ -206,7 +205,7 @@ export const Speed = () => {
           <a href="#">
             <span
               className="fw-bolder "
-              style={{ color: "#625ADF", textDecoration: "underline" }}
+              style={{ color: "#625ADF" }}
               onClick={() => {
                 addComparisonValue()
                 setComparison((prevComparison) => [
@@ -242,13 +241,17 @@ export const Speed = () => {
               format="dd-MM-yyyy"
               placeholder="select date"
             />
-            <span
-              onClick={() => {
-                removeComparisonValue(item)
-              }}
-            >
-              delete
-            </span>
+            <a href="#">
+              <span
+                className="fw-bolder "
+                style={{ color: "#625ADF" }}
+                onClick={() => {
+                  removeComparisonValue(item)
+                }}
+              >
+                Remove Comparison
+              </span>
+            </a>
           </div>
         ) : (
           ""

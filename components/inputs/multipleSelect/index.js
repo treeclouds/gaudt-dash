@@ -1,9 +1,9 @@
-import { MultiSelect } from "react-multi-select-component";
-import styles from "./multipleSelect.module.css";
+import { MultiSelect } from "react-multi-select-component"
+import styles from "./multipleSelect.module.css"
 
 export const MultipleSelect = ({ options, filter, setFilter }) => {
   return (
-    <div className={`${styles.box}`}>
+    <div>
       <MultiSelect
         options={options}
         value={filter !== [] ? filter : {}}
@@ -11,5 +11,5 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
         required={true}
       />
     </div>
-  );
-};
+  )
+}
