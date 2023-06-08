@@ -3,6 +3,7 @@ import ReactEcharts from "echarts-for-react"
 import { DateRangePicker } from "rsuite"
 import { data2, getData, options } from "./options"
 import Image from "next/image"
+import { MyIcon } from "../../../../../components/icon"
 
 export const Cost = () => {
   const [pos, setPos] = useState(0)
@@ -208,6 +209,7 @@ export const Cost = () => {
               showOneCalendar
               format="dd-MM-yyyy"
               placeholder="select date"
+              caretAs={MyIcon}
             />
           </div>
           <div className="ms-4">
@@ -240,7 +242,7 @@ export const Cost = () => {
       </div>
       {option.legend.data.map((item) =>
         `${item}` == `Inbound_${item.split("_")[1]}` ? (
-          <div className=" mt-4 d-flex align-items-center ">
+          <div className=" mt-4 d-flex align-items-center" key={item}>
             <div style={{ width: "264px" }} className="text-center fw-bolder">
               Compared {item.split("_")[1]}
             </div>
@@ -252,6 +254,7 @@ export const Cost = () => {
               showOneCalendar
               format="dd-MM-yyyy"
               placeholder="select date"
+              caretAs={MyIcon}
             />
             <button
               style={{ width: "180px", borderColor: "#DBDBDB" }}
@@ -273,7 +276,7 @@ export const Cost = () => {
         <div>
           {/* {getData().toString()} */}
           {Object.keys(groupByUnderscore(option.legend.data)).map((key) => (
-            <div className="d-flex justify-content-center">
+            <div className="d-flex justify-content-center" key={key}>
               <div>
                 <div
                   className="me-3 fw-bolder text-center"
@@ -295,6 +298,7 @@ export const Cost = () => {
                     <div
                       onClick={() => showHideValue(item)}
                       className="d-flex align-items-center"
+                      key={item}
                     >
                       <Image
                         src={`/icons/${

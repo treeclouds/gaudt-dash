@@ -3,6 +3,7 @@ import ReactEcharts from "echarts-for-react"
 import { DateRangePicker } from "rsuite"
 import { data2, getData, options } from "./options"
 import Image from "next/image"
+import { MyIcon } from "../../../../components/icon"
 export const Cost = () => {
   const [pos, setPos] = useState(0)
   const [count, setCount] = useState(0)
@@ -201,6 +202,7 @@ export const Cost = () => {
           showOneCalendar
           format="dd-MM-yyyy"
           placeholder="select date"
+          caretAs={MyIcon}
         />
         <span className="text-secondary " style={{ fontSize: 12 }}>
           Add Comparison?{" "}
@@ -230,7 +232,7 @@ export const Cost = () => {
       </div>
       {option.legend.data.map((item) =>
         `${item}` == `Inbound_${item.split("_")[1]}` ? (
-          <div className=" mt-4 ">
+          <div className=" mt-4" key={item}>
             <span className="text-dark fw-bolder">
               Compared {item.split("_")[1]} Date Range
             </span>
@@ -242,6 +244,7 @@ export const Cost = () => {
               showOneCalendar
               format="dd-MM-yyyy"
               placeholder="select date"
+              caretAs={MyIcon}
             />
             <a href="#">
               <span
@@ -282,6 +285,7 @@ export const Cost = () => {
                 <div
                   onClick={() => showHideValue(item)}
                   className="d-flex align-items-center"
+                  key={item}
                 >
                   <Image
                     src={`/icons/${
