@@ -31,6 +31,7 @@ export const data2 = () => {
 }
 
 export const options = {
+  grid: { show: false },
   legend: {
     show: false,
     data: ["Inbound", "Outbound", "Combine"],
@@ -82,7 +83,6 @@ export const options = {
     },
     type: "category",
     boundaryGap: false,
-    splitLine: { show: true, interval: 0 },
     axisTick: {
       show: false,
     },
