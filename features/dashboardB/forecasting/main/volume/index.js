@@ -4,6 +4,7 @@ import { DateRangePicker } from "rsuite"
 import { data2, getData, options } from "./options"
 import Image from "next/image"
 import { MultipleSelect } from "../../../../../components/inputs/multipleSelect"
+import { MyIcon } from "../../../../../components/icon"
 
 export const Volume = () => {
   const [pos, setPos] = useState(0)
@@ -244,7 +245,7 @@ export const Volume = () => {
       </div>
       {option.legend.data.map((item) =>
         `${item}` == `Inbound_${item.split("_")[1]}` ? (
-          <div className=" mt-4 d-flex align-items-center ">
+          <div className=" mt-4 d-flex align-items-center" key={item}>
             <div style={{ width: "264px" }} className="text-center fw-bolder">
               Compared {item.split("_")[1]}
             </div>
@@ -256,6 +257,7 @@ export const Volume = () => {
               showOneCalendar
               format="dd-MM-yyyy"
               placeholder="select date"
+              caretAs={MyIcon}
             />
             <button
               style={{ width: "180px", borderColor: "#DBDBDB" }}
@@ -277,7 +279,7 @@ export const Volume = () => {
         <div>
           {/* {getData().toString()} */}
           {Object.keys(groupByUnderscore(option.legend.data)).map((key) => (
-            <div className="d-flex justify-content-center">
+            <div className="d-flex justify-content-center" key={key}>
               <div>
                 <div
                   className="me-3 fw-bolder text-center"
@@ -299,6 +301,7 @@ export const Volume = () => {
                     <div
                       onClick={() => showHideValue(item)}
                       className="d-flex align-items-center"
+                      key={item}
                     >
                       <Image
                         src={`/icons/${
