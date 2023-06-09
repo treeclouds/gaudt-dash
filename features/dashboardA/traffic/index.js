@@ -28,6 +28,7 @@ const headers = [
 export const Traffic = () => {
   const [pageTable, setPageTable] = useState(1);
   const data = MonitorTable(pageTable);
+  const totalPage = 2; // Dummy total Page
   const [speedFilter, setSpeedFilter] = useState("Average");
   return (
     <div className={`${styles.summary}`}>
@@ -75,6 +76,7 @@ export const Traffic = () => {
             data={data}
             headers={headers}
             page={pageTable}
+            totalPage={totalPage}
             setPage={setPageTable}
           />
         </div>

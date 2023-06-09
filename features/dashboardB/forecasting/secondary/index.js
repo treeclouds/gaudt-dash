@@ -26,6 +26,7 @@ const headers = [
 export const ForecastingSecondary = () => {
   const [pageTable, setPageTable] = useState(1);
   const data = MonitorTable(pageTable);
+  const totalPage = 2; // Dummy total Page
 
   return (
     <div className={`${styles.summary}`}>
@@ -50,6 +51,7 @@ export const ForecastingSecondary = () => {
           data={data}
           headers={headers}
           page={pageTable}
+          totalPage={totalPage}
           setPage={setPageTable}
         />
       </div>

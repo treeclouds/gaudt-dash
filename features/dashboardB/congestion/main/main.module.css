@@ -90,3 +90,7 @@
   width: 30%;
   height: 48px;
 }
+
+.switchBtn {
+ cursor: pointer;
+}

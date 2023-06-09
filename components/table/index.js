@@ -1,6 +1,6 @@
 import Image from "next/image";
 import styles from "./table.module.css";
-export const Table = ({ headers, data, page, setPage }) => {
+export const Table = ({ headers, data, page, setPage, totalPage }) => {
   return (
     <div style={{ width: "100%" }}>
       <table className={`table table-borderless ${styles.box}`}>
@@ -57,19 +57,71 @@ export const Table = ({ headers, data, page, setPage }) => {
         </tbody>
       </table>
       <div className="d-flex justify-content-between">
-        <div onClick={() => setPage(1)} className="border px-1 fw-bolder">
-          {"<"}
-        </div>
+        {page > 1 ? (
+          <div
+            onClick={() => setPage(page - 1)}
+            className={`${styles.btnPrev}`}
+          >
+            <Image
+              alt="/icons/leftDisabled.svg"
+              src={"/icons/leftDisabled.svg"}
+              width={5}
+              height={8}
+            />
+          </div>
+        ) : (
+          <div className={`${styles.btnPrevDisabled}`}>
+            <Image
+              alt="/icons/leftDisabled.svg"
+              src={"/icons/leftDisabled.svg"}
+              width={5}
+              height={8}
+            />
+          </div>
+        )}
+
         <div className={`${styles.boxFooter}`}>
-          {data.map((item, index) => (
-            <span className={`${styles.btnFooter} fw-bolder`} key={index}>
-              {index + 1}
-            </span>
+          {[...Array(totalPage)].map((item, index) => (
+            <div key={item}>
+              {index + 1 === page ? (
+                <span
+                  className={`${styles.btnFooterActive} fw-bolder`}
+                  key={item}
+                >
+                  {index + 1}
+                </span>
+              ) : (
+                <span className={`${styles.btnFooter} fw-bolder`} key={item}>
+                  {index + 1}
+                </span>
+              )}
+            </div>
           ))}
         </div>
-        <div onClick={() => setPage(2)} className="border px-1 fw-bolder">
-          {">"}
-        </div>
+        {page < totalPage ? (
+          <div
+            onClick={() => setPage(page + 1)}
+            className={`${styles.btnPrev}`}
+          >
+            <Image
+              alt="/icons/rightActive.svg"
+              src={"/icons/rightActive.svg"}
+              width={5}
+              height={8}
+            />
+          </div>
+        ) : (
+          <div
+            className={`${styles.btnPrevDisabled}`}
+          >
+            <Image
+              alt="/icons/rightActive.svg"
+              src={"/icons/rightActive.svg"}
+              width={5}
+              height={8}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

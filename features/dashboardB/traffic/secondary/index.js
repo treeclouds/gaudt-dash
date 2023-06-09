@@ -26,7 +26,8 @@ const headers = [
 export const TrafficSecondary = () => {
   const [pageTable, setPageTable] = useState(1);
   const data = MonitorTable(pageTable);
-
+  const totalPage = 2; // Dummy total Page
+  totalPage
   return (
     <div className={`${styles.summary}`}>
       <div
@@ -50,6 +51,7 @@ export const TrafficSecondary = () => {
           data={data}
           headers={headers}
           page={pageTable}
+          totalPage={totalPage}
           setPage={setPageTable}
         />
       </div>

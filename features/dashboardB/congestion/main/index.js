@@ -43,7 +43,7 @@ export const CongestionMain = ({ filter, setFilter }) => {
         </span>
       </div>
       <div
-        className={`d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder`}
+        className={`${styles.switchBtn} d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder border-bottom`}
       >
         <SwithButtonUnderline items={filterFeature} pos={pos} setPos={setPos} />
       </div>

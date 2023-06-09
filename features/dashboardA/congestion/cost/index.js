@@ -198,7 +198,7 @@ export const Cost = () => {
           className="mt-2 mb-1"
           value={datetime}
           onChange={(data) => setDatetime(data)}
-          style={{ width: "100%" }}
+          style={{ width: "100%", height:"100%"}}
           showOneCalendar
           format="dd-MM-yyyy"
           placeholder="select date"
