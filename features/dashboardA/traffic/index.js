@@ -1,11 +1,11 @@
-import React, { useState } from "react";
-import Image from "next/image";
-import { Table } from "../../../components/table";
-import styles from "./traffic.module.css";
-import { MonitorTable } from "../../../dummy/monitorTable";
-import { CardFrom } from "./components/cardFrom";
-import { CardTime } from "./components/cardTime";
-import { DropDown } from "../../../components/inputs/dropdown";
+import React, { useState } from "react"
+import Image from "next/image"
+import { Table } from "../../../components/table"
+import styles from "./traffic.module.css"
+import { MonitorTable } from "../../../dummy/monitorTable"
+import { CardFrom } from "./components/cardFrom"
+import { CardTime } from "./components/cardTime"
+import { DropDown } from "../../../components/inputs/dropdown"
 
 // Static Variable
 // const headers = ["Pos", "Street Name", "Per Hour"];
@@ -23,14 +23,15 @@ const headers = [
     name: "Per Hour",
     width: "25%",
   },
-];
+]
 
 export const Traffic = () => {
-  const [pageTable, setPageTable] = useState(1);
-  const data = MonitorTable(pageTable);
-  const [speedFilter, setSpeedFilter] = useState("Average");
+  const [pageTable, setPageTable] = useState(1)
+  const data = MonitorTable(pageTable)
+  const [speedFilter, setSpeedFilter] = useState("Average")
   return (
-    <div className={`${styles.summary}`}>
+    // <div className={`${styles.summary}`}>
+    <div>
       <div>
         {/* Summary Content */}
         <div
@@ -281,5 +282,5 @@ export const Traffic = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

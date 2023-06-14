@@ -9,7 +9,8 @@ export const Forecasting = () => {
   const [pos, setPos] = useState(0)
   const filter = ["Speed", "Volume"]
   return (
-    <div className={`${styles.summary}`}>
+    // <div className={`${styles.summary}`}>
+    <div>
       <div
         className={`d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder`}
       >

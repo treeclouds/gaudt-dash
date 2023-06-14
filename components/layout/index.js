@@ -1,14 +1,14 @@
-import { Body } from "../body";
-import { Navbar } from "../navbar";
+import { Body } from "../body"
+import { Navbar } from "../navbar"
 
 const Layout = (props) => {
-  const { children, page } = props;
+  const { children, page } = props
   return (
-    <div style={{ minWidth: "1280px", minHeight:'720px' }}>
+    <div style={{ minWidth: "1280px", minHeight: "720px" }}>
       <Navbar />
       {children}
     </div>
-  );
-};
+  )
+}
 
-export default Layout;
+export default Layout

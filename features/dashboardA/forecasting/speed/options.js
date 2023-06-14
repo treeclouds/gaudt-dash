@@ -8,11 +8,11 @@ export const getData = () => {
 }
 
 export const data1 = {
-  xAxis: [, , "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+  xAxis: [, , "6 AM", "10 AM", "2 PM", "6 PM", "12 AM", "13 AM"],
   yAxis: {
-    Inbound: Array.from({ length: 7 }, () => Math.floor(Math.random() * 500)),
-    Outbound: Array.from({ length: 7 }, () => Math.floor(Math.random() * 500)),
-    Combine: Array.from({ length: 7 }, () => Math.floor(Math.random() * 500)),
+    Inbound: Array.from({ length: 8 }, () => Math.floor(Math.random() * 500)),
+    Outbound: Array.from({ length: 8 }, () => Math.floor(Math.random() * 500)),
+    Combine: Array.from({ length: 8 }, () => Math.floor(Math.random() * 500)),
   },
 }
 

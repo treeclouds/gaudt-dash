@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
 import { DateRangePicker } from "rsuite"
-import { data2, getData, options } from "./options"
+import { data2, getData, options } from "../../../../dummy/options"
 import Image from "next/image"
 
 export const Speed = () => {
@@ -43,93 +43,6 @@ export const Speed = () => {
       series: newData,
     }))
   }, [])
-
-  const addComparisonValue = () => {
-    const data = ["Inbound", "Outbound", "Combine"]
-    data.map((item) => {
-      setOption((prevOption) => ({
-        ...prevOption,
-        legend: {
-          ...prevOption.legend,
-          data: [
-            ...prevOption.legend.data,
-            `${item}_${
-              option.legend.data[option.legend.data.length - 1].split("_")[1]
-                ? `${
-                    parseInt(
-                      option.legend.data[option.legend.data.length - 1].split(
-                        "_"
-                      )[1]
-                    ) + 1
-                  }`
-                : `1`
-            }`,
-          ],
-          selected: prevOption.legend.selected[item]
-            ? {
-                ...prevOption.legend.selected,
-                [`${item}_${
-                  option.legend.data[option.legend.data.length - 1].split(
-                    "_"
-                  )[1]
-                    ? `${
-                        parseInt(
-                          option.legend.data[
-                            option.legend.data.length - 1
-                          ].split("_")[1]
-                        ) + 1
-                      }`
-                    : `1`
-                }`]: true,
-              }
-            : {
-                ...prevOption.legend.selected,
-              },
-        },
-        series: [
-          ...prevOption.series,
-          {
-            name: `${item}_${
-              option.legend.data[option.legend.data.length - 1].split("_")[1]
-                ? `${
-                    parseInt(
-                      option.legend.data[option.legend.data.length - 1].split(
-                        "_"
-                      )[1]
-                    ) + 1
-                  }`
-                : `1`
-            }`,
-            areaStyle: {
-              opacity: 0.1,
-              color:
-                item == "Inbound"
-                  ? "#625ADF"
-                  : item == "Outbound"
-                  ? "#7ACAF4"
-                  : "#FDB022",
-            },
-            data: data2().yAxis[item],
-            type: "line",
-            smooth: true,
-            showSymbol: false,
-            lineStyle: {
-              normal: {
-                type: "dashed",
-                color:
-                  item == "Inbound"
-                    ? "#625ADF"
-                    : item == "Outbound"
-                    ? "#7ACAF4"
-                    : "#FDB022",
-              },
-            },
-          },
-        ],
-      }))
-    })
-    console.log(option.legend.selected)
-  }
 
   const removeComparisonValue = (item) => {
     const data = [

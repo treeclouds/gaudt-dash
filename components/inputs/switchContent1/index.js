@@ -1,4 +1,4 @@
-import styles from "./switchContent1.module.css";
+import styles from "./switchContent1.module.css"
 
 export const SwitchContent1 = ({ items, pos, setPos }) => {
   return (
@@ -8,7 +8,15 @@ export const SwitchContent1 = ({ items, pos, setPos }) => {
           className={`
             ${styles.btn}  
             ${index === pos ? styles.active : styles.notActive}
-            ${index === pos ? styles.current : index === (pos-1) ? styles.left : index === (pos+1) ? styles.right : styles.common}
+            ${
+              index === pos
+                ? styles.current
+                : index === pos - 1
+                ? styles.left
+                : index === pos + 1
+                ? styles.right
+                : styles.common
+            }
           `}
           key={index}
           onClick={() => setPos(index)}
@@ -17,5 +25,5 @@ export const SwitchContent1 = ({ items, pos, setPos }) => {
         </div>
       ))}
     </div>
-  );
-};
+  )
+}

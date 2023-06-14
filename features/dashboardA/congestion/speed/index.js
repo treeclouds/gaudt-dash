@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
 import { DateRangePicker } from "rsuite"
-import { data2, getData, options } from "./options"
+import { data2, getData, options } from "../../../../dummy/options"
 import Image from "next/image"
 
 export const Speed = () => {
