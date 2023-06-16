@@ -287,69 +287,7 @@ export const Volume = () => {
         />
       </div>
       <div className="mt-4">
-        <div>
-          {Object.keys(groupByUnderscore(option.legend.data)).map((key) => (
-            <div className="d-flex align-items-center" key={key}>
-              <div
-                className="me-3 fw-bolder"
-                style={{ width: "80px" }}
-                onClick={() =>
-                  groupByUnderscore(option.legend.data)[key].map((item) => {
-                    console.log(item);
-                    showHideValue(item);
-                  })
-                }
-              >
-                {key == "group0"
-                  ? "Selected: "
-                  : `Compared ${key.split("group")[1]}: `}
-              </div>
-              {groupByUnderscore(option.legend.data)[key].map((item) => (
-                <div
-                  onClick={() => showHideValue(item)}
-                  className="d-flex align-items-center"
-                  key={item}
-                >
-                  <Image
-                    src={`/icons/${
-                      key == "group0"
-                        ? item == "Inbound"
-                          ? "circlepurple.svg"
-                          : item == "Outbound"
-                          ? "circleblue.svg"
-                          : "circleyellow.svg"
-                        : item.split("_")[0] == "Inbound"
-                        ? "circlepurpledashed.svg"
-                        : item.split("_")[0] == "Outbound"
-                        ? "circlebluedashed.svg"
-                        : "circleyellowdashed.svg"
-                    }`}
-                    width={15}
-                    height={15}
-                    alt={`/icons/${
-                      key == "group0"
-                        ? item == "Inbound"
-                          ? "circlepurple.svg"
-                          : item == "Outbound"
-                          ? "circleblue.svg"
-                          : "circleyellow.svg"
-                        : item.split("_")[0] == "Inbound"
-                        ? "circlepurpledashed.svg"
-                        : item.split("_")[0] == "Outbound"
-                        ? "circlebluedashed.svg"
-                        : "circleyellowdashed.svg"
-                    }`}
-                    className="me-2"
-                  />
-                  <div className="me-3" key={item}>
-                    {item.split("_")[0]}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-        <ReactEcharts option={option} />
+        {/* TODO: Echart */}
       </div>
     </div>
   );

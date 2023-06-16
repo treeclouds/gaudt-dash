@@ -66,12 +66,13 @@ export const DashboardA = () => {
         </div>
         <FilterDashboard filter={filter} setFilter={setFilter} />
       </div>
-      <div className={`${styles.content}`}>
+      {pos == 0 ? <Traffic /> : pos == 1 ? <Congestion /> : <Forecasting />}
+      {/* <div className={`${styles.content}`}>
         <div className={`${styles.map}`}>
           <Map />
         </div>
         {pos == 0 ? <Traffic /> : pos == 1 ? <Congestion /> : <Forecasting />}
-      </div>
+      </div> */}
       {/* Passing Data Layer and Category Filter */}
     </Layout>
   );

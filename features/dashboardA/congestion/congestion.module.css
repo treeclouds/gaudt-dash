@@ -1,6 +1,17 @@
+.body {
+  padding-top:136px;
+  display: flex;
+}
+
+.leftContent {
+  width: 75%;
+}
+
+.rightContent {
+  width: 25%;
+}
 
 .summary {
-  width: 25%;
   box-sizing: border-box;
   right: 0px;
   bottom: -821px;
