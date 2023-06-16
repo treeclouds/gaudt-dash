@@ -23,7 +23,6 @@
 
 
 .rs-stack-item {
-  margin-top: 3%;
   font-weight: 400;
   font-size: 14px;
   line-height: 20px;
@@ -34,8 +33,13 @@
   color: #625ADF;
 }
 
+.rs-picker-date .rs-picker-toggle.rs-btn-lg, .rs-picker-daterange .rs-picker-toggle.rs-btn-lg {
+  padding-right: 0;
+}
+
 .rs-icon {
   margin-top: 1%;
+  margin-bottom: 1%;
 }
 
 

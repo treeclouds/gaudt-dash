@@ -15,7 +15,38 @@ export const CardFromB = ({ data }) => {
   const status = "down";
   return (
     <div className={`${styles.card}`}>
-      <div className={`body`}>
+      <div className={`${styles.body}`}>
+        <div className={`${styles.header}`} style={{ color: data.colorTitle }}>
+          {data.title}
+        </div>
+        <div className={`${styles.content}`}>
+          <div className={`${styles.valuesContainer}`}>
+            <div className={`${styles.value}`}>{data.value}</div>
+            {data.param ? (
+              <span className={`${styles.param}`}>
+                <div className={`${styles.num}`}>
+                  <div className={`${styles.numText}`}>
+                    {data.param}
+                  </div>
+                  <Image
+                    alt={
+                      status == "up" ? "/icons/upgreen.svg" : "/icons/upred.svg"
+                    }
+                    src={
+                      status == "up" ? "/icons/upgreen.svg" : "/icons/upred.svg"
+                    }
+                    width={8}
+                    height={8}
+                    style={{marginBottom: '1px'}}
+                  />
+                </div>
+              </span>
+            ) : null}
+          </div>
+          <div className={`${styles.from}`}>{data.footer}</div>
+        </div>
+      </div>
+      {/* <div className={`body`}>
         <div className={`${styles.title}`}>
           <div className={`${styles.label}`} style={{ color: data.colorTitle }}>
             {data.title}
@@ -42,27 +73,9 @@ export const CardFromB = ({ data }) => {
               </span>
             ) : null}
           </div>
-          {/* <div className={`${styles.values}`}>{data.value}</div>
-          {data.param ? (
-            <span className={`${styles.param}`}>
-              <div className={`${styles.num}`}>
-                {data.param}
-                <Image
-                  alt={
-                    status == "up" ? "/icons/upgreen.svg" : "/icons/upred.svg"
-                  }
-                  src={
-                    status == "up" ? "/icons/upgreen.svg" : "/icons/upred.svg"
-                  }
-                  width={8}
-                  height={8}
-                />
-              </div>
-            </span>
-          ) : null} */}
         </div>
         <div className={`${styles.from}`}>{data.footer}</div>
-      </div>
+      </div> */}
     </div>
   );
 };

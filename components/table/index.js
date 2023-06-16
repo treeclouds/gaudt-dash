@@ -63,8 +63,8 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
             className={`${styles.btnPrev}`}
           >
             <Image
-              alt="/icons/leftDisabled.svg"
-              src={"/icons/leftDisabled.svg"}
+              alt="/icons/leftActive.svg"
+              src={"/icons/leftActive.svg"}
               width={5}
               height={8}
             />
@@ -115,8 +115,8 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
             className={`${styles.btnPrevDisabled}`}
           >
             <Image
-              alt="/icons/rightActive.svg"
-              src={"/icons/rightActive.svg"}
+              alt="/icons/rightDisabled.svg"
+              src={"/icons/rightDisabled.svg"}
               width={5}
               height={8}
             />

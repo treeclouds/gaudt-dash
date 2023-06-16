@@ -14,11 +14,30 @@
   padding: 0px 0px 12px;
 
   width: 106px;
-  height: 32px;
+  height: 100%;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  /* identical to box height, or 143% */
 
- 
+  text-align: center;
+
+  /* Gray/600 */
+
+  color: #475467;
 }
 
 .active {
-    border-bottom: 2px solid #625adf;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  /* identical to box height, or 143% */
+
+  text-align: center;
+
+  /* Primary/300 */
+
+  color: #625adf;
+
+  border-bottom: 2px solid #625adf;
 }

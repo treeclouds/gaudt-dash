@@ -4,7 +4,8 @@ import { CardFooter } from "../cardFooter";
 
 export const CardVolume = ({ data }) => {
   return (
-    <div className={`${styles.card}`}>
+    <div className="d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder">
+      <div className={`${styles.card}`}>
       <div className={`${styles.mainContent}`}>
         <div className={`${styles.header}`}>
           <div className={`${styles.title}`}>V/C Ratio</div>
@@ -38,6 +39,7 @@ export const CardVolume = ({ data }) => {
               title: "Total Volume Vehicle",
               value: "252.9 M",
               icon: "/icons/rectangleicgreen.svg",
+              color: "#12B76A"
             }}
           />
            <CardFooter
@@ -45,6 +47,7 @@ export const CardVolume = ({ data }) => {
               title: "Total Volume Inbound",
               value: "121.4 M",
               icon: "/icons/rectangleicgreen.svg",
+              color: "#88C654"
             }}
           />
            <CardFooter
@@ -52,6 +55,7 @@ export const CardVolume = ({ data }) => {
               title: "Total Volume Outbond",
               value: "130.5 M",
               icon: "/icons/rectangleicgreen.svg",
+              color: "#B4DA97"
             }}
           />
            <CardFooter
@@ -59,10 +63,13 @@ export const CardVolume = ({ data }) => {
               title: "Maximum Road Capacity",
               value: "25.2%",
               icon: "/icons/rectangleicyellow.svg",
+              color: "#F9EB8E"
             }}
           />
         </div>
       </div>
     </div>
+    </div>
+    
   );
 };
