@@ -1,4 +1,56 @@
+.container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px;
+  gap: 48px;
+}
+
 .box {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px;
+  gap: 10px;
+  margin-top: 16px;
+  margin-bottom: 16px;
+  margin-left: 16px;
+  width: 367px;
+  height: 48px;
+}
+
+.label {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+  gap: 4px;
+
+  width: 37px;
+  height: 20px;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: #101828;
+}
+
+.filter {
   width: 320px;
-  font-weight: bold;
+  height: 48px;
+}
+
+.rightText {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin-top: 30px;
+  margin-bottom: 30px;
+  margin-right: 24px;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;  
+  color: #475467;
 }

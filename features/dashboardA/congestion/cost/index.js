@@ -2,8 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import ReactEcharts from "echarts-for-react";
 import { data2, getData, options } from "./options";
 import Image from "next/image";
-import { MyIcon } from "../../../../components/icon";
 import { DateRangePicker } from "../../../../components/inputs/dateRange";
+import { SwitchButton } from "../../../../components/inputs/switchButton";
+
 export const Cost = () => {
   const [pos, setPos] = useState(0);
   const [count, setCount] = useState(0);
@@ -14,7 +15,7 @@ export const Cost = () => {
   const [filterTransport, setFilterTransport] = useState([]);
   const [option, setOption] = useState(options);
   const newData = useRef();
-  console.log("test");
+
   const showHideValue = (key) => {
     console.log(key);
     console.log(option.series);
@@ -176,22 +177,9 @@ export const Cost = () => {
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
-        {filter.map((item, index) => (
-          <div className="col px-0 " key={index} onClick={() => setPos(index)}>
-            {index === pos ? (
-              <div
-                className="text-center py-2 rounded-circle border rounded-pill m-2"
-                style={{ backgroundColor: "#625ADF", color: "white" }}
-              >
-                {item}
-              </div>
-            ) : (
-              <div className="text-center py-2  m-2">{item}</div>
-            )}
-          </div>
-        ))}
+        <SwitchButton items={filter} pos={pos} setPos={setPos} />
       </div>
-      <div className=" mt-4 ">
+      <div className="mt-4 ">
         <span className="text-dark fw-bolder ">
           {filter[pos].split("ly")[0]} Range
         </span>
@@ -235,14 +223,10 @@ export const Cost = () => {
               Compared {item.split("_")[1]} Date Range
             </span>
             <DateRangePicker
-              value={datetime}
-              className="mt-2 mb-1"
-              onChange={(data) => setDatetime(data)}
-              style={{ width: "100%" }}
-              showOneCalendar
-              format="dd-MM-yyyy"
-              placeholder="select date"
-              caretAs={MyIcon}
+              startDate={startDate}
+              setStartDate={setStartDate}
+              endDate={endDate}
+              setEndDate={setEndDate}
             />
             <a href="#">
               <span

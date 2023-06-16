@@ -18,17 +18,11 @@
 }
 
 .text {
-  /* T14/Regular */
-  font-weight: 400;
+  font-weight: 600;
   font-size: 14px;
   line-height: 20px;
-  /* identical to box height, or 143% */
-
   text-align: center;
 
-  /* Gray/500 */
-
-  /* color: #667085; */
 }
 
 .active {

@@ -1,16 +1,14 @@
 import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { DateRangePicker } from "rsuite"
 import { data2, getData, options } from "./options"
 import Image from "next/image"
-import { MyIcon } from "../../../../components/icon"
 
+import { SwitchButton } from "../../../../components/inputs/switchButton";
 export const Speed = () => {
-  const [pos, setPos] = useState(0)
-  const filter = ["Daily", "Weekly"]
-  const [datetime, setDatetime] = useState([])
-  const [option, setOption] = useState(options)
-  console.log("test")
+  const [pos, setPos] = useState(0);
+  const filter = ["Daily", "Weekly"];
+  const [option, setOption] = useState(options);
+
   const showHideValue = (key) => {
     console.log(key)
     console.log(option.series)
@@ -172,55 +170,8 @@ export const Speed = () => {
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
-        {filter.map((item, index) => (
-          <div className="col px-0 " key={index} onClick={() => setPos(index)}>
-            {index === pos ? (
-              <div
-                className="text-center py-2 rounded-circle border rounded-pill m-2"
-                style={{ backgroundColor: "#625ADF", color: "white" }}
-              >
-                {item}
-              </div>
-            ) : (
-              <div className="text-center py-2  m-2">{item}</div>
-            )}
-          </div>
-        ))}
+        <SwitchButton items={filter} pos={pos} setPos={setPos} />
       </div>
-
-      {option.legend.data.map((item) =>
-        `${item}` == `Inbound_${item.split("_")[1]}` ? (
-          <div className=" mt-4" key={item}>
-            <span className="text-dark fw-bolder">
-              Compared {item.split("_")[1]} Date Range
-            </span>
-            <DateRangePicker
-              value={datetime}
-              className="mt-2 mb-1"
-              onChange={(data) => setDatetime(data)}
-              style={{ width: "100%" }}
-              showOneCalendar
-              format="dd-MM-yyyy"
-              placeholder="select date"
-              caretAs={MyIcon}
-            />
-            <a href="#">
-              <span
-                className="fw-bolder "
-                style={{ color: "#625ADF" }}
-                onClick={() => {
-                  removeComparisonValue(item)
-                }}
-              >
-                Remove Comparison
-              </span>
-            </a>
-          </div>
-        ) : (
-          ""
-        )
-      )}
-
       <div className=" mt-4 text-dark fw-bolder">Central Tendency</div>
       <div className="dropdown mt-2">
         <button
