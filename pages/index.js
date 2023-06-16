@@ -6,12 +6,12 @@ export default function Home() {
     <div className={`${styles.container}`}>
       <div className={`${styles.box} row`}>
         <div className="col">
-          <Link className={`${styles.btn}`} href="/dashboard?user=A">
+          <Link className={`${styles.btn}`} href="/dashboard?user=A" locale="en">
             Dashboard A English
           </Link>
         </div>
         <div className="col">
-          <Link className={`${styles.btn}`} href="/dashboard?user=B">Dashboard B English</Link>
+          <Link className={`${styles.btn}`} href="/dashboard?user=B" locale="en">Dashboard B English</Link>
         </div>
         <div className="col">
           <Link className={`${styles.btn}`} href="/dashboard?user=A" locale="id">

@@ -19,8 +19,7 @@
     "next-translate": "^1.0.0-experimental.18",
     "react": "18.2.0",
     "react-dom": "18.2.0",
-    "react-multi-select-component": "^4.3.4",
-    "rsuite": "^5.33.1"
+    "react-multi-select-component": "^4.3.4"
   },
   "devDependencies": {
     "eslint": "8.39.0",
