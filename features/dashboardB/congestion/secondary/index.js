@@ -41,6 +41,7 @@ export const CongestionSecondary = () => {
             src={"/icons/options.svg"}
             width={20}
             height={20}
+            style={{cursor: "pointer"}}
           />
         </div>
       </div>

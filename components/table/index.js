@@ -91,7 +91,7 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
                   {index + 1}
                 </span>
               ) : (
-                <span className={`${styles.btnFooter} fw-bolder`} key={item}>
+                <span className={`${styles.btnFooter} fw-bolder`} key={item} onClick={() => {setPage(index+1)}}>
                   {index + 1}
                 </span>
               )}

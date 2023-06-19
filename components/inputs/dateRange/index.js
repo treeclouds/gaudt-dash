@@ -14,22 +14,23 @@ export const DateRangePicker = ({
   const today = currentDate;
   const [startDateId, setStartDateId] = useState();
   const [endDateId, setEndDateId] = useState();
-
+  const [isVisible, setIsVisible] = useState(false);
   // Function for Clear Date Range Catch
   function handleClose() {
+    setIsVisible(false);
     setStartDate(null);
     setEndDate(null);
     setStartDateId(null);
     setEndDateId(null);
   }
   
+  function handleApply() {
+    setIsVisible(false);
+  }
+
   return (
     <>
-      <div
-        className={`${styles.inputBox}`}
-        data-bs-toggle="modal"
-        data-bs-target="#staticBackdrop"
-      >
+      <div className={`${styles.inputBox}`} onClick={() => { setIsVisible(!isVisible) }}>
         <div className={`${styles.content}`}>
           {startDate != null ? (
             <>
@@ -52,84 +53,73 @@ export const DateRangePicker = ({
           />
         </div>
       </div>
-      <div
-        className="modal fade"
-        id="staticBackdrop"
-        data-bs-backdrop="static"
-        data-bs-keyboard="false"
-        tabindex="-1"
-        aria-labelledby="staticBackdropLabel"
-        aria-hidden="true"
-      >
-        <div
-          className={`modal-dialog modal-dialog-centered`}
-          style={{ width: "320px" }}
-        >
-          <div className={`modal-content`}>
-            <div className={`${styles.container} modal-body`}>
-              <div className={`${styles.header}`}>
-                <div className={`${styles.dateBox}`}>
-                  <div className={`${styles.boxInput}`}>
-                    {startDate != null ? (
-                      <div className={`${styles.datePicked}`}>
-                        {startDate.date()} {months[currentDate.month()]}
-                      </div>
-                    ) : (
-                      <div className={`${styles.datePicked}`}>Start Date</div>
-                    )}
+      {isVisible ? (
+        <div>
+          <div className={``} style={{ width: "320px", position: "absolute" }}>
+            <div className={``}>
+              <div className={`${styles.container}`}>
+                <div className={`${styles.header}`}>
+                  <div className={`${styles.dateBox}`}>
+                    <div className={`${styles.boxInput}`}>
+                      {startDate != null ? (
+                        <div className={`${styles.datePicked}`}>
+                          {startDate.date()} {months[currentDate.month()]}
+                        </div>
+                      ) : (
+                        <div className={`${styles.datePicked}`}>Start Date</div>
+                      )}
+                    </div>
+                  </div>
+                  <div className={`${styles.dateBox}`}>
+                    <div className={`${styles.boxInput}`}>
+                      {endDate != null ? (
+                        <div className={`${styles.datePicked}`}>
+                          {endDate.date()} {months[currentDate.month()]}
+                        </div>
+                      ) : (
+                        <div className={`${styles.datePicked}`}>End Date</div>
+                      )}
+                    </div>
                   </div>
                 </div>
-                <div className={`${styles.dateBox}`}>
-                  <div className={`${styles.boxInput}`}>
-                    {endDate != null ? (
-                      <div className={`${styles.datePicked}`}>
-                        {endDate.date()} {months[currentDate.month()]}
-                      </div>
-                    ) : (
-                      <div className={`${styles.datePicked}`}>End Date</div>
-                    )}
+                {/* Calendar Component */}
+                <div className={`${styles.calendar}`}>
+                  <div className={`${styles.currentMonth}`}>
+                    <div className={`${styles.textCurrentMonth}`}>
+                      {months[currentDate.month()]} {currentDate.year()}
+                    </div>
+                  </div>
+                  {/* Content for Day of this Month */}
+                  <Calendar
+                    today={today}
+                    startDate={startDate}
+                    setStartDate={setStartDate}
+                    endDate={endDate}
+                    setEndDate={setEndDate}
+                    startDateId={startDateId}
+                    setStartDateId={setStartDateId}
+                    endDateId={endDateId}
+                    setEndDateId={setEndDateId}
+                  />
+                </div>
+                <div className={`${styles.footer}`}>
+                  <div
+                    className={`${styles.btnClose}`}
+                    onClick={() => {
+                      handleClose();
+                    }}
+                  >
+                    Close
+                  </div>
+                  <div className={`${styles.btnApply}`} onClick={() => {handleApply()}}>
+                    Apply
                   </div>
                 </div>
               </div>
-              {/* Calendar Component */}
-              <div className={`${styles.calendar}`}>
-                <div className={`${styles.currentMonth}`}>
-                  <div className={`${styles.textCurrentMonth}`}>
-                    {months[currentDate.month()]} {currentDate.year()}
-                  </div>
-                </div>
-                {/* Content for Day of this Month */}
-                <Calendar
-                  today={today}
-                  startDate={startDate}
-                  setStartDate={setStartDate}
-                  endDate={endDate}
-                  setEndDate={setEndDate}
-                  startDateId={startDateId}
-                  setStartDateId={setStartDateId}
-                  endDateId={endDateId}
-                  setEndDateId={setEndDateId}
-                />
-              </div>
-              <div className={`${styles.footer}`}>
-                <div
-                  className={`${styles.btnClose}`}
-                  data-bs-dismiss="modal"
-                  onClick={() => {
-                    handleClose();
-                  }}
-                >
-                  Close
-                </div>
-                <div className={`${styles.btnApply}`} data-bs-dismiss="modal">
-                  Apply
-                </div>
-              </div>
-              {/* Footer Action */}
             </div>
           </div>
         </div>
-      </div>
+      ) : null}
     </>
   );
 };

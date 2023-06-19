@@ -38,7 +38,7 @@
   align-items: center;
   text-align: center;
   color: #101828;
-  
+  cursor: pointer;
 }
 
 .active {

@@ -15,9 +15,9 @@ export const FilterDashboardB = ({ filter, setFilter }) => {
     // localStorage.setItem("roadselected", JSON.stringify(selected));
     // const items = localStorage.getItem("roadselected");
   }, []);
+
   return (
     <div className={`${styles.container}`}>
-      {/* <h1 onClick={() => setFilter("AAA")}>{filter}</h1> */}
       <div className={`${styles.content}`}>
         <div className={`${styles.label}`}>{t("common:layer")}</div>
         <MultiSelect
