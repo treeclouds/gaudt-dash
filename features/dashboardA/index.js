@@ -56,7 +56,7 @@ export const DashboardA = () => {
         </div>
       </div>
 
-      <div className="d-flex ">
+      <div className="d-flex mx-0 px-0 ">
         {/* <div className={`${styles.map} flex-fill`}> */}
         <div className="w-75 flex-fill">
           <Map />

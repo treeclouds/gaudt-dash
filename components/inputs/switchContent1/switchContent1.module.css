@@ -54,11 +54,18 @@
 }
 
 .left {
-  border: 1px solid #d0d5dd;
+  border-width: 1px 1px 1px 0px;
+  border-style: solid;
+  border-color: #d0d5dd;
   border-radius: 0px 0px 8px 0px;
 }
 
 .common {
   border: 1px solid #d0d5dd;
   border-radius: 0px;
+}
+.last {
+  border-width: 1px 0px 1px 1px;
+  border-style: solid;
+  border-color: #d0d5dd;
 }

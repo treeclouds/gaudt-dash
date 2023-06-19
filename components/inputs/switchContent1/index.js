@@ -15,13 +15,15 @@ export const SwitchContent1 = ({ items, pos, setPos }) => {
                 ? styles.left
                 : index === pos + 1
                 ? styles.right
+                : index === items.length - 1
+                ? styles.last
                 : styles.common
             }
           `}
           key={index}
           onClick={() => setPos(index)}
         >
-          <div className={`${styles.text}`}>{item}</div>
+          <div className={`${styles.text} fw-bolder`}>{item}</div>
         </div>
       ))}
     </div>

@@ -200,38 +200,40 @@ export const Speed = () => {
           format="dd-MM-yyyy"
           placeholder="select date"
         />
-        <span className="text-secondary " style={{ fontSize: 12 }}>
-          Add Comparison?{" "}
-          <a href="#">
-            <span
-              className="fw-bolder "
-              style={{ color: "#625ADF" }}
-              onClick={() => {
-                addComparisonValue()
-                setComparison((prevComparison) => [
-                  ...prevComparison,
-                  `Compare_${
-                    comparison[comparison.length - 1] != undefined
-                      ? parseInt(
-                          comparison[comparison.length - 1].split("_")[1]
-                        ) + 1
-                      : 1
-                  }`,
-                ])
-                setCount(count + 1)
-              }}
-            >
-              Compare
-            </span>
-          </a>
-        </span>
+        {count < 1 ? (
+          <span className="text-secondary " style={{ fontSize: 12 }}>
+            Add Comparison?{" "}
+            <a href="#">
+              <span
+                className="fw-bolder "
+                style={{ color: "#625ADF" }}
+                onClick={() => {
+                  addComparisonValue()
+                  setComparison((prevComparison) => [
+                    ...prevComparison,
+                    `Compare_${
+                      comparison[comparison.length - 1] != undefined
+                        ? parseInt(
+                            comparison[comparison.length - 1].split("_")[1]
+                          ) + 1
+                        : 1
+                    }`,
+                  ])
+                  setCount(count + 1)
+                }}
+              >
+                Compare
+              </span>
+            </a>
+          </span>
+        ) : (
+          <></>
+        )}
       </div>
       {option.legend.data.map((item) =>
         `${item}` == `Inbound_${item.split("_")[1]}` ? (
           <div className=" mt-4 ">
-            <span className="text-dark fw-bolder">
-              Compared {item.split("_")[1]} Date Range
-            </span>
+            <span className="text-dark fw-bolder">Compared Date Range</span>
             <DateRangePicker
               value={datetime}
               className="mt-2 mb-1"
@@ -247,6 +249,7 @@ export const Speed = () => {
                 style={{ color: "#625ADF" }}
                 onClick={() => {
                   removeComparisonValue(item)
+                  setCount(count - 1)
                 }}
               >
                 Remove Comparison
@@ -302,9 +305,7 @@ export const Speed = () => {
                   })
                 }
               >
-                {key == "group0"
-                  ? "Selected: "
-                  : `Compared ${key.split("group")[1]}: `}
+                {key == "group0" ? "Selected: " : `Compared `}
               </div>
               {groupByUnderscore(option.legend.data)[key].map((item) => (
                 <div
