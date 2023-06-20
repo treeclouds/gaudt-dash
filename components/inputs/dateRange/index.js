@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Calendar } from "../calendar";
 import styles from "./daterange.module.css";
-import { months } from "../calendar/function/calendar";
+import { months, simpleMonths } from "../calendar/function/calendar";
 import dayjs from "dayjs";
 import Image from "next/image";
 export const DateRangePicker = ({
@@ -34,13 +34,13 @@ export const DateRangePicker = ({
         <div className={`${styles.content}`}>
           {startDate != null ? (
             <>
-              {startDate.date()} {months[currentDate.month()]}
+              {startDate.date()} {simpleMonths[currentDate.month()]}
             </>
           ) : null}{" "}
           -{" "}
           {endDate != null ? (
             <>
-              {endDate.date()} {months[currentDate.month()]}
+              {endDate.date()} {simpleMonths[currentDate.month()]}
             </>
           ) : null}
         </div>
@@ -55,8 +55,8 @@ export const DateRangePicker = ({
       </div>
       {isVisible ? (
         <div>
-          <div className={``} style={{ width: "320px", position: "absolute" }}>
-            <div className={``}>
+          <div style={{ width: "320px", position: "absolute", zIndex: "1" }}>
+            <div>
               <div className={`${styles.container}`}>
                 <div className={`${styles.header}`}>
                   <div className={`${styles.dateBox}`}>
