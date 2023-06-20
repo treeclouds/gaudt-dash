@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import ReactEcharts from "echarts-for-react";
-import { data2, getData, options } from "./options";
+import { data2, getData, options } from "../../../../../dummy/optionsB";
 import Image from "next/image";
 import { MultipleSelect } from "../../../../../components/inputs/multipleSelect";
 import { MyIcon } from "../../../../../components/icon";
@@ -227,214 +227,87 @@ export const Volume = () => {
         </div>
       </div>
 
-      <div className={`${styles.chartLegend}`}>
-        <div className={`${styles.legendBox}`}>
-          {/* Loop based on the Data */}
-          <div className={`${styles.legendContent}`}>
-            <Image
-              alt="/icons/circlepurple.svg"
-              src={"/icons/circlepurple.svg"}
-              width={12}
-              height={12}
-            />
-            <div className={`${styles.legendText}`}>Inbound</div>
+      <div className="d-flex justify-content-center mt-4">
+        {/* {getData().toString()} */}
+        {Object.keys(groupByUnderscore(option.legend.data)).map((key) => (
+          <div className="d-flex justify-content-center" key={key}>
+            <div className="d-flex">
+              {option.legend.data.length > 3 ? (
+                <span
+                  className="me-3 fw-bolder text-center"
+                  onClick={() =>
+                    groupByUnderscore(option.legend.data)[key].map((item) => {
+                      console.log(item);
+                      showHideValue(item);
+                    })
+                  }
+                >
+                  {key === "group1" ? (
+                    <span className="me-3 text-muted opacity-25">|</span>
+                  ) : (
+                    ""
+                  )}
+
+                  {key == "group0" ? "Selected:" : "Compared"}
+                </span>
+              ) : (
+                ""
+              )}
+              <div className="d-flex align-items-center" key={key}>
+                {groupByUnderscore(option.legend.data)[key].map((item) => (
+                  <div
+                    onClick={() => showHideValue(item)}
+                    className="d-flex align-items-center"
+                    key={item}
+                  >
+                    <Image
+                      src={`/icons/${
+                        key == "group0"
+                          ? item == "Inbound"
+                            ? "circlepurple.svg"
+                            : item == "Outbound"
+                            ? "circleblue.svg"
+                            : "circleyellow.svg"
+                          : item.split("_")[0] == "Inbound"
+                          ? "circlepurpledashed.svg"
+                          : item.split("_")[0] == "Outbound"
+                          ? "circlebluedashed.svg"
+                          : "circleyellowdashed.svg"
+                      }`}
+                      width={15}
+                      height={15}
+                      alt={`/icons/${
+                        key == "group0"
+                          ? item == "Inbound"
+                            ? "circlepurple.svg"
+                            : item == "Outbound"
+                            ? "circleblue.svg"
+                            : "circleyellow.svg"
+                          : item.split("_")[0] == "Inbound"
+                          ? "circlepurpledashed.svg"
+                          : item.split("_")[0] == "Outbound"
+                          ? "circlebluedashed.svg"
+                          : "circleyellowdashed.svg"
+                      }`}
+                      className="me-2"
+                    />
+
+                    <div className="me-3" key={item}>
+                      {item.split("_")[0]}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
-          <div className={`${styles.legendContent}`}>
-            <Image
-              alt="/icons/circleblue.svg"
-              src={"/icons/circleblue.svg"}
-              width={12}
-              height={12}
-            />
-            <div className={`${styles.legendText}`}>Inbound</div>
-          </div>
-          <div className={`${styles.legendContent}`}>
-            <Image
-              alt="/icons/circleyellow.svg"
-              src={"/icons/circleyellow.svg"}
-              width={12}
-              height={12}
-            />
-            <div className={`${styles.legendText}`}>Inbound</div>
-          </div>
-        </div>
+        ))}
+      </div>
+      <div style={{ margin: 0, padding: 0 }}>
+        <ReactEcharts
+          style={{ margin: 0, padding: 0, width: "100%" }}
+          option={option}
+        />
       </div>
     </div>
-    // <div className="mx-4">
-    //   <div className="mt-4 d-flex align-items-center justify-content-between">
-    //     <div className="d-flex align-items-center justify-content-between">
-    //       <div
-    //         className="d-flex  align-items-center border rounded-pill "
-    //         style={{ width: "264px" }}
-    //       >
-    //         {filter.map((item, index) => (
-    //           <div
-    //             className="col px-0 "
-    //             key={index}
-    //             onClick={() => setPos(index)}
-    //           >
-    //             {index === pos ? (
-    //               <div
-    //                 className="text-center py-2 rounded-circle border rounded-pill m-2"
-    //                 style={{ backgroundColor: "#625ADF", color: "white" }}
-    //               >
-    //                 {item}
-    //               </div>
-    //             ) : (
-    //               <div className="text-center py-2  m-2">{item}</div>
-    //             )}
-    //           </div>
-    //         ))}
-    //       </div>
-    //       <div className="dropdown ms-4">
-    //         <button
-    //           className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
-    //           style={{ width: "180px" }}
-    //           type="button"
-    //           data-bs-toggle="dropdown"
-    //           aria-expanded="false"
-    //         >
-    //           Inbound
-    //         </button>
-    //         <ul className="dropdown-menu" style={{ width: "100%" }}>
-    //           <li>
-    //             <a className="dropdown-item" href="#">
-    //               Action
-    //             </a>
-    //           </li>
-    //           <li>
-    //             <a className="dropdown-item" href="#">
-    //               Another action
-    //             </a>
-    //           </li>
-    //           <li>
-    //             <a className="dropdown-item" href="#">
-    //               Something else here
-    //             </a>
-    //           </li>
-    //         </ul>
-    //       </div>
-    //       <MultipleSelect
-    //         className="ms-4 "
-    //         style={{ width: "180px" }}
-    //         options={[
-    //           { label: "Car", value: "car" },
-    //           { label: "Bus", value: "bus" },
-    //           { label: "Jet", value: "jet" },
-    //         ]}
-    //         filter={filterTransport}
-    //         setFilter={setFilterTransport}
-    //       />
-    //     </div>
-    //   </div>
-    //   {option.legend.data.map((item) =>
-    //     `${item}` == `Inbound_${item.split("_")[1]}` ? (
-    //       <div className=" mt-4 d-flex align-items-center" key={item}>
-    //         <div style={{ width: "264px" }} className="text-center fw-bolder">
-    //           Compared {item.split("_")[1]}
-    //         </div>
-    //         <DateRangePicker
-    //           value={datetime}
-    //           className="mt-2 mb-1 ms-4"
-    //           style={{ width: "180px" }}
-    //           onChange={(data) => setDatetime(data)}
-    //           showOneCalendar
-    //           format="dd-MM-yyyy"
-    //           placeholder="select date"
-    //           caretAs={MyIcon}
-    //         />
-    //         <button
-    //           style={{ width: "180px", borderColor: "#DBDBDB" }}
-    //           type="button"
-    //           className="btn ms-4"
-    //           onClick={() => {
-    //             removeComparisonValue(item)
-    //           }}
-    //         >
-    //           Remove Comparison
-    //         </button>
-    //       </div>
-    //     ) : (
-    //       ""
-    //     )
-    //   )}
-
-    //   <div className="mt-4">
-    //     <div>
-    //       {/* {getData().toString()} */}
-    //       {Object.keys(groupByUnderscore(option.legend.data)).map((key) => (
-    //         <div className="d-flex justify-content-center" key={key}>
-    //           <div>
-    //             <div
-    //               className="me-3 fw-bolder text-center"
-    //               onClick={() =>
-    //                 groupByUnderscore(option.legend.data)[key].map((item) => {
-    //                   console.log(item)
-    //                   showHideValue(item)
-    //                 })
-    //               }
-    //             >
-    //               {key == "group0" ? (
-    //                 <div>Selected</div>
-    //               ) : (
-    //                 <div className="mt-3">Compared {key.split("group")[1]}</div>
-    //               )}
-    //             </div>
-    //             <div className="d-flex align-items-center" key={key}>
-    //               {groupByUnderscore(option.legend.data)[key].map((item) => (
-    //                 <div
-    //                   onClick={() => showHideValue(item)}
-    //                   className="d-flex align-items-center"
-    //                   key={item}
-    //                 >
-    //                   <Image
-    //                     src={`/icons/${
-    //                       key == "group0"
-    //                         ? item == "Inbound"
-    //                           ? "circlepurple.svg"
-    //                           : item == "Outbound"
-    //                           ? "circleblue.svg"
-    //                           : "circleyellow.svg"
-    //                         : item.split("_")[0] == "Inbound"
-    //                         ? "circlepurpledashed.svg"
-    //                         : item.split("_")[0] == "Outbound"
-    //                         ? "circlebluedashed.svg"
-    //                         : "circleyellowdashed.svg"
-    //                     }`}
-    //                     width={15}
-    //                     height={15}
-    //                     alt={`/icons/${
-    //                       key == "group0"
-    //                         ? item == "Inbound"
-    //                           ? "circlepurple.svg"
-    //                           : item == "Outbound"
-    //                           ? "circleblue.svg"
-    //                           : "circleyellow.svg"
-    //                         : item.split("_")[0] == "Inbound"
-    //                         ? "circlepurpledashed.svg"
-    //                         : item.split("_")[0] == "Outbound"
-    //                         ? "circlebluedashed.svg"
-    //                         : "circleyellowdashed.svg"
-    //                     }`}
-    //                     className="me-2"
-    //                   />
-    //                   <div className="me-3" key={item}>
-    //                     {item.split("_")[0]}
-    //                   </div>
-    //                 </div>
-    //               ))}
-    //             </div>
-    //           </div>
-    //         </div>
-    //       ))}
-    //     </div>
-    //     <div style={{ margin: 0, padding: 0 }}>
-    //       <ReactEcharts
-    //         style={{ margin: 0, padding: 0, width: "100%" }}
-    //         option={option}
-    //       />
-    //     </div>
-    //   </div>
-    // </div>
   );
 };

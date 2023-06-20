@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from "react"
-import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "./options"
-import Image from "next/image"
+import React, { useEffect, useRef, useState } from "react";
+import ReactEcharts from "echarts-for-react";
+import { data2, getData, options } from "../../../../dummy/optionsB";
+import Image from "next/image";
+import styles from "./speed.module.css";
 
 import { SwitchButton } from "../../../../components/inputs/switchButton";
 export const Speed = () => {
@@ -10,8 +11,8 @@ export const Speed = () => {
   const [option, setOption] = useState(options);
 
   const showHideValue = (key) => {
-    console.log(key)
-    console.log(option.series)
+    console.log(key);
+    console.log(option.series);
     setOption((prevData) => ({
       ...prevData,
       legend: {
@@ -21,8 +22,8 @@ export const Speed = () => {
           [key]: !option.legend.selected[key],
         },
       },
-    }))
-  }
+    }));
+  };
 
   useEffect(() => {
     setOption((prevOption) => ({
@@ -31,20 +32,20 @@ export const Speed = () => {
         ...prevOption.xAxis,
         data: data2().xAxis,
       },
-    }))
+    }));
 
     const newData = option.series.map((serie) => ({
       ...serie,
       data: data2().yAxis[serie.name],
-    }))
+    }));
     setOption((prevData) => ({
       ...prevData,
       series: newData,
-    }))
-  }, [])
+    }));
+  }, []);
 
   const addComparisonValue = () => {
-    const data = ["Inbound", "Outbound", "Combine"]
+    const data = ["Inbound", "Outbound", "Combine"];
     data.map((item) => {
       setOption((prevOption) => ({
         ...prevOption,
@@ -125,17 +126,17 @@ export const Speed = () => {
             },
           },
         ],
-      }))
-    })
-    console.log(option.legend.selected)
-  }
+      }));
+    });
+    console.log(option.legend.selected);
+  };
 
   const removeComparisonValue = (item) => {
     const data = [
       `Inbound_${item.split("_")[1]}`,
       `Outbound_${item.split("_")[1]}`,
       `Combine_${item.split("_")[1]}`,
-    ]
+    ];
     data.map((getItem) => {
       setOption((prevData) => ({
         ...prevData,
@@ -148,25 +149,25 @@ export const Speed = () => {
           },
         },
         series: [...prevData.series.filter((get) => get.name !== getItem)],
-      }))
-    })
-  }
+      }));
+    });
+  };
 
   const groupByUnderscore = (arr) => {
-    const result = {}
+    const result = {};
 
     arr.forEach((item) => {
-      const parts = item.split("_")
-      const index = parts[1] || 0
+      const parts = item.split("_");
+      const index = parts[1] || 0;
 
       if (!result[`group${index}`]) {
-        result[`group${index}`] = []
+        result[`group${index}`] = [];
       }
 
-      result[`group${index}`].push(item)
-    })
-    return result
-  }
+      result[`group${index}`].push(item);
+    });
+    return result;
+  };
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
@@ -201,9 +202,63 @@ export const Speed = () => {
           </li>
         </ul>
       </div>
-      <div className="mt-4">
-        {/* TODO: Echart */}
+      <div className={`${styles.chartContainer}`}>
+        <div className={`${styles.legend}`}>
+          <div className={`${styles.basedLegend}`}>
+            <div
+              className={`${styles.labelLegend}`}
+              style={{ paddingRight: "16px" }}
+            >
+              Based:{" "}
+            </div>
+            <div className={`${styles.legendImage}`}>
+              <div className={`${styles.lebelImage}`}>
+                <div className={`${styles.icon}`}>
+                  <Image
+                    alt="/icons/circlepurple.svg"
+                    src={"/icons/circlepurple.svg"}
+                    width={12}
+                    height={12}
+                  />
+                </div>
+                <div className={`${styles.text}`}>Inbound</div>
+              </div>
+            </div>
+            <div className={`${styles.legendImage}`}>
+              <div className={`${styles.lebelImage}`}>
+                <div className={`${styles.icon}`}>
+                  <Image
+                    alt="/icons/circleblue.svg"
+                    src={"/icons/circleblue.svg"}
+                    width={12}
+                    height={12}
+                  />
+                </div>
+                <div className={`${styles.text}`}>Outbond</div>
+              </div>
+            </div>
+            <div className={`${styles.legendImage}`}>
+              <div className={`${styles.lebelImage}`}>
+                <div className={`${styles.icon}`}>
+                  <Image
+                    alt="/icons/circleyellow.svg"
+                    src={"/icons/circleyellow.svg"}
+                    width={12}
+                    height={12}
+                  />
+                </div>
+                <div className={`${styles.text}`}>Combine</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className={`${styles.chart}`}>
+          <ReactEcharts
+            style={{ margin: 0, padding: 0, width: "100%" }}
+            option={option}
+          />
+        </div>
       </div>
     </div>
-  )
-}
+  );
+};

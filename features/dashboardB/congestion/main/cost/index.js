@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import ReactEcharts from "echarts-for-react";
-import { data2, getData, options } from "./options";
+import { data2, getData, options } from "../../../../../dummy/optionsB";
 import Image from "next/image";
-import { MyIcon } from "../../../../../components/icon";
 import { SwitchButton } from "../../../../../components/inputs/switchButton";
 import { DateRangePicker } from "../../../../../components/inputs/dateRange";
 import styles from "./cost.module.css";
@@ -16,6 +15,7 @@ export const Cost = () => {
   const [endDate, setEndDate] = useState();
   const [datetime, setDatetime] = useState([]);
   const [option, setOption] = useState(options);
+  const [dateRange, setDateRange] = useState("");
   const newData = useRef();
 
   const showHideValue = (key) => {
@@ -194,27 +194,80 @@ export const Cost = () => {
             />
           </div>
           <div className={`${styles.compare}`}>
-            <button
-              style={{ borderColor: "#DBDBDB" }}
-              type="button"
-              className={`btn ${styles.compare}`}
-              onClick={() => {
-                addComparisonValue();
-                setComparison((prevComparison) => [
-                  ...prevComparison,
-                  `Compare_${
-                    comparison[comparison.length - 1] != undefined
-                      ? parseInt(
-                          comparison[comparison.length - 1].split("_")[1]
-                        ) + 1
-                      : 1
-                  }`,
-                ]);
-                setCount(count + 1);
-              }}
-            >
-              Compare
-            </button>
+            <div className="dropdown">
+              <button
+                style={{
+                  minWidth: "180px",
+                  height: "48px",
+                  borderColor: "#DBDBDB",
+                }}
+                className={`btn  d-flex justify-content-between align-items-center`}
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <div>
+                  Compare <span className="me-3">{dateRange}</span>
+                </div>
+                <div>
+                  <Image
+                    onClick={() => {
+                      console.log("test");
+                      option.legend.data.map((item) => {
+                        if (item === "Inbound_1") {
+                          removeComparisonValue(item);
+                          setDateRange("");
+                        }
+                      });
+                    }}
+                    src={`/icons/${
+                      dateRange ? "dropdownExit.svg" : "dropdownIcon.svg"
+                    }`}
+                    width={dateRange ? 13.33 : 8}
+                    height={dateRange ? 13.33 : 8}
+                    alt={`/icons/${
+                      dateRange ? "dropdownExit.svg" : "dropdownIcon.svg"
+                    }`}
+                  />
+                </div>
+              </button>
+              <ul className="dropdown-menu">
+                <li>
+                  <a
+                    className="dropdown-item"
+                    href="#"
+                    onClick={() => {
+                      addComparisonValue();
+                      setDateRange("to 24 Feb - 30 Dec");
+                      setComparison((prevComparison) => [
+                        ...prevComparison,
+                        `Compare_${
+                          comparison[comparison.length - 1] != undefined
+                            ? parseInt(
+                                comparison[comparison.length - 1].split("_")[1]
+                              ) + 1
+                            : 1
+                        }`,
+                      ]);
+                      setCount(count + 1);
+                    }}
+                  >
+                    Previous Week
+                  </a>
+                </li>
+                <li>
+                  <a className="dropdown-item" href="#">
+                    Previous Month
+                  </a>
+                </li>
+                <li>
+                  <a className="dropdown-item" href="#">
+                    Previous Year
+                  </a>
+                </li>
+              </ul>
+            </div>
+
             <a href="#">
               <span className="fw-bolder " style={{ color: "#625ADF" }}></span>
             </a>
@@ -222,73 +275,86 @@ export const Cost = () => {
         </div>
       </div>
 
-      <div className={`${styles.chartLegend}`}>
-        {/* If isCompare is true */}
-        {/* Selected Data */}
-        <div className={`${styles.labelLegend}`}>Selected:</div>
-        <div className={`${styles.legendBox}`}>
-          {/* Loop based on the Data */}
-          <div className={`${styles.legendContent}`}>
-            <Image
-              alt="/icons/circlepurple.svg"
-              src={"/icons/circlepurple.svg"}
-              width={12}
-              height={12}
-            />
-            <div className={`${styles.legendText}`}>Inbound</div>
-          </div>
-          <div className={`${styles.legendContent}`}>
-            <Image
-              alt="/icons/circleblue.svg"
-              src={"/icons/circleblue.svg"}
-              width={12}
-              height={12}
-            />
-            <div className={`${styles.legendText}`}>Inbound</div>
-          </div>
-          <div className={`${styles.legendContent}`}>
-            <Image
-              alt="/icons/circleyellow.svg"
-              src={"/icons/circleyellow.svg"}
-              width={12}
-              height={12}
-            />
-            <div className={`${styles.legendText}`}>Inbound</div>
-          </div>
-        </div>
+      <div className="d-flex justify-content-center mt-4">
+        {/* {getData().toString()} */}
+        {Object.keys(groupByUnderscore(option.legend.data)).map((key) => (
+          <div className="d-flex justify-content-center" key={key}>
+            <div className="d-flex">
+              {option.legend.data.length > 3 ? (
+                <span
+                  className="me-3 fw-bolder text-center"
+                  onClick={() =>
+                    groupByUnderscore(option.legend.data)[key].map((item) => {
+                      console.log(item);
+                      showHideValue(item);
+                    })
+                  }
+                >
+                  {key === "group1" ? (
+                    <span className="me-3 text-muted opacity-25">|</span>
+                  ) : (
+                    ""
+                  )}
 
-        {/* Compare */}
-        <div className={`${styles.labelLegend}`}>Compare:</div>
-        <div className={`${styles.legendBox}`}>
-          {/* Loop based on the Data */}
-          <div className={`${styles.legendContent}`}>
-            <Image
-              alt="/icons/circlepurple.svg"
-              src={"/icons/circlepurple.svg"}
-              width={12}
-              height={12}
-            />
-            <div className={`${styles.legendText}`}>Inbound</div>
+                  {key == "group0" ? "Selected:" : "Compared"}
+                </span>
+              ) : (
+                ""
+              )}
+              <div className="d-flex align-items-center" key={key}>
+                {groupByUnderscore(option.legend.data)[key].map((item) => (
+                  <div
+                    onClick={() => showHideValue(item)}
+                    className="d-flex align-items-center"
+                    key={item}
+                  >
+                    <Image
+                      src={`/icons/${
+                        key == "group0"
+                          ? item == "Inbound"
+                            ? "circlepurple.svg"
+                            : item == "Outbound"
+                            ? "circleblue.svg"
+                            : "circleyellow.svg"
+                          : item.split("_")[0] == "Inbound"
+                          ? "circlepurpledashed.svg"
+                          : item.split("_")[0] == "Outbound"
+                          ? "circlebluedashed.svg"
+                          : "circleyellowdashed.svg"
+                      }`}
+                      width={15}
+                      height={15}
+                      alt={`/icons/${
+                        key == "group0"
+                          ? item == "Inbound"
+                            ? "circlepurple.svg"
+                            : item == "Outbound"
+                            ? "circleblue.svg"
+                            : "circleyellow.svg"
+                          : item.split("_")[0] == "Inbound"
+                          ? "circlepurpledashed.svg"
+                          : item.split("_")[0] == "Outbound"
+                          ? "circlebluedashed.svg"
+                          : "circleyellowdashed.svg"
+                      }`}
+                      className="me-2"
+                    />
+
+                    <div className="me-3" key={item}>
+                      {item.split("_")[0]}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
-          <div className={`${styles.legendContent}`}>
-            <Image
-              alt="/icons/circleblue.svg"
-              src={"/icons/circleblue.svg"}
-              width={12}
-              height={12}
-            />
-            <div className={`${styles.legendText}`}>Inbound</div>
-          </div>
-          <div className={`${styles.legendContent}`}>
-            <Image
-              alt="/icons/circleyellow.svg"
-              src={"/icons/circleyellow.svg"}
-              width={12}
-              height={12}
-            />
-            <div className={`${styles.legendText}`}>Inbound</div>
-          </div>  
-        </div>
+        ))}
+      </div>
+      <div style={{ margin: 0, padding: 0 }}>
+        <ReactEcharts
+          style={{ margin: 0, padding: 0, width: "100%" }}
+          option={option}
+        />
       </div>
     </div>
   );

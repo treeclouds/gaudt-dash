@@ -17,7 +17,7 @@
   margin-right: auto;
   padding: 0px;
   gap: 12px;
-  width: 648px;
+  width: 100%;
   height: 48px;
 }
 
@@ -27,12 +27,12 @@
 }
 
 .dateRange {
-  width: 180px;
+  min-width: 180px;
   height: 48px;
 }
 
 .compare {
-  width: 180px;
+  min-width: 180px;
   height: 48px;
 }
 
@@ -90,7 +90,6 @@
   line-height: 20px;
   text-align: center;
   color: #101828;
-
 }
 
 .icon {

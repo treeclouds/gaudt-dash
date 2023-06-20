@@ -1,5 +1,4 @@
 .body {
-  padding-top:136px;
   display: flex;
 }
 
@@ -9,6 +8,8 @@
 
 .rightContent {
   width: 25%;
+  height: 600px;
+  overflow: scroll;
 }
 
 .summary {

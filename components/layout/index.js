@@ -6,7 +6,7 @@ const Layout = (props) => {
   return (
     <div style={{ minWidth: "1280px", minHeight:'720px' }}>
       <Navbar />
-      <div style={{marginTop: "56px"}}>
+      <div>
         {children}
       </div>
       

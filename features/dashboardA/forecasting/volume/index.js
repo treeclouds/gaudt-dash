@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import ReactEcharts from "echarts-for-react";
-import { data2, getData, options } from "./options";
+import { data2, getData, options } from "../../../../dummy/optionsB";
 import Image from "next/image";
 import { MultipleSelect } from "../../../../components/inputs/multipleSelect";
 import { SwitchButton } from "../../../../components/inputs/switchButton";
+import styles from "./volume.module.css";
 
 export const Volume = () => {
   const [pos, setPos] = useState(0);
@@ -133,8 +134,62 @@ export const Volume = () => {
           setFilter={setFilterTransport}
         />
       </div>
-      <div className="mt-4">
-       {/* TODO: Echart */}
+      <div className={`${styles.chartContainer}`}>
+        <div className={`${styles.legend}`}>
+          <div className={`${styles.basedLegend}`}>
+            <div
+              className={`${styles.labelLegend}`}
+              style={{ paddingRight: "16px" }}
+            >
+              Based:{" "}
+            </div>
+            <div className={`${styles.legendImage}`}>
+              <div className={`${styles.lebelImage}`}>
+                <div className={`${styles.icon}`}>
+                  <Image
+                    alt="/icons/circlepurple.svg"
+                    src={"/icons/circlepurple.svg"}
+                    width={12}
+                    height={12}
+                  />
+                </div>
+                <div className={`${styles.text}`}>Inbound</div>
+              </div>
+            </div>
+            <div className={`${styles.legendImage}`}>
+              <div className={`${styles.lebelImage}`}>
+                <div className={`${styles.icon}`}>
+                  <Image
+                    alt="/icons/circleblue.svg"
+                    src={"/icons/circleblue.svg"}
+                    width={12}
+                    height={12}
+                  />
+                </div>
+                <div className={`${styles.text}`}>Outbond</div>
+              </div>
+            </div>
+            <div className={`${styles.legendImage}`}>
+              <div className={`${styles.lebelImage}`}>
+                <div className={`${styles.icon}`}>
+                  <Image
+                    alt="/icons/circleyellow.svg"
+                    src={"/icons/circleyellow.svg"}
+                    width={12}
+                    height={12}
+                  />
+                </div>
+                <div className={`${styles.text}`}>Combine</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className={`${styles.chart}`}>
+          <ReactEcharts
+            style={{ margin: 0, padding: 0, width: "100%" }}
+            option={option}
+          />
+        </div>
       </div>
     </div>
   );

@@ -1,14 +1,17 @@
 import React, { useEffect, useRef, useState } from "react";
 import ReactEcharts from "echarts-for-react";
-import { data2, getData, options } from "./options";
+import { data2, getData, options } from "../../../../dummy/optionsB";
 import Image from "next/image";
 import { DateRangePicker } from "../../../../components/inputs/dateRange";
 import { SwitchButton } from "../../../../components/inputs/switchButton";
+import styles from "./cost.module.css";
 
 export const Cost = () => {
   const [pos, setPos] = useState(0);
   const [count, setCount] = useState(0);
   const [comparison, setComparison] = useState([]);
+  // TODO: change validation compare with the API data
+  const [isCompare, setIsCompare] = useState(false);
   const filter = ["Monthly", "Yearly"];
   const [startDate, setStartDate] = useState();
   const [endDate, setEndDate] = useState();
@@ -183,7 +186,7 @@ export const Cost = () => {
         <span className="text-dark fw-bolder ">
           {filter[pos].split("ly")[0]} Range
         </span>
-       
+
         <DateRangePicker
           startDate={startDate}
           setStartDate={setStartDate}
@@ -209,6 +212,7 @@ export const Cost = () => {
                   }`,
                 ]);
                 setCount(count + 1);
+                setIsCompare(true);
               }}
             >
               Compare
@@ -234,6 +238,7 @@ export const Cost = () => {
                 style={{ color: "#625ADF", fontSize: 12 }}
                 onClick={() => {
                   removeComparisonValue(item);
+                  setIsCompare(false);
                 }}
               >
                 Remove Comparison
@@ -245,8 +250,107 @@ export const Cost = () => {
         )
       )}
 
-      <div className="mt-4">
-        {/* TODO: Echart */}
+      <div className={`${styles.chartContainer}`}>
+        <div className={`${styles.legend}`}>
+          <div className={`${styles.basedLegend}`}>
+            <div
+              className={`${styles.labelLegend}`}
+              style={{ paddingRight: "16px" }}
+            >
+              Based:{" "}
+            </div>
+            <div className={`${styles.legendImage}`}>
+              <div className={`${styles.lebelImage}`}>
+                <div className={`${styles.icon}`}>
+                  <Image
+                    alt="/icons/circlepurple.svg"
+                    src={"/icons/circlepurple.svg"}
+                    width={12}
+                    height={12}
+                  />
+                </div>
+                <div className={`${styles.text}`}>Inbound</div>
+              </div>
+            </div>
+            <div className={`${styles.legendImage}`}>
+              <div className={`${styles.lebelImage}`}>
+                <div className={`${styles.icon}`}>
+                  <Image
+                    alt="/icons/circleblue.svg"
+                    src={"/icons/circleblue.svg"}
+                    width={12}
+                    height={12}
+                  />
+                </div>
+                <div className={`${styles.text}`}>Outbond</div>
+              </div>
+            </div>
+            <div className={`${styles.legendImage}`}>
+              <div className={`${styles.lebelImage}`}>
+                <div className={`${styles.icon}`}>
+                  <Image
+                    alt="/icons/circleyellow.svg"
+                    src={"/icons/circleyellow.svg"}
+                    width={12}
+                    height={12}
+                  />
+                </div>
+                <div className={`${styles.text}`}>Combine</div>
+              </div>
+            </div>
+          </div>
+
+          {isCompare ? (
+            <div className={`${styles.basedLegend}`}>
+              <div className={`${styles.labelLegend}`}>Compare: </div>
+              <div className={`${styles.legendImage}`}>
+                <div className={`${styles.lebelImage}`}>
+                  <div className={`${styles.icon}`}>
+                    <Image
+                      alt="/icons/circlepurple.svg"
+                      src={"/icons/circlepurple.svg"}
+                      width={12}
+                      height={12}
+                    />
+                  </div>
+                  <div className={`${styles.text}`}>Outbond</div>
+                </div>
+              </div>
+              <div className={`${styles.legendImage}`}>
+                <div className={`${styles.lebelImage}`}>
+                  <div className={`${styles.icon}`}>
+                    <Image
+                      alt="/icons/circleblue.svg"
+                      src={"/icons/circleblue.svg"}
+                      width={12}
+                      height={12}
+                    />
+                  </div>
+                  <div className={`${styles.text}`}>Inbound</div>
+                </div>
+              </div>
+              <div className={`${styles.legendImage}`}>
+                <div className={`${styles.lebelImage}`}>
+                  <div className={`${styles.icon}`}>
+                    <Image
+                      alt="/icons/circleyellow.svg"
+                      src={"/icons/circleyellow.svg"}
+                      width={12}
+                      height={12}
+                    />
+                  </div>
+                  <div className={`${styles.text}`}>Combine</div>
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </div>
+        <div className={`${styles.chart}`}>
+          <ReactEcharts
+            style={{ margin: 0, padding: 0, width: "100%" }}
+            option={option}
+          />
+        </div>
       </div>
     </div>
   );

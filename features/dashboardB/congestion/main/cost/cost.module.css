@@ -26,12 +26,12 @@
 }
 
 .dateRange {
-  width: 180px;
+  min-width: 180px;
   height: 48px;
 }
 
 .compare {
-  width: 180px;
+  min-width: 180px;
   height: 48px;
 }
 
