@@ -7,6 +7,7 @@ export const MyIcon = () => {
         src={"/icons/calendar.svg"}
         width={15}
         height={15}
+        style={{marginRight: '15px'}}
       />
     );
   };

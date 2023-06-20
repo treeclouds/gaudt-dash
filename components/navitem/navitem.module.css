@@ -1,14 +1,38 @@
-.box {
-  text-align: center;
+.barHeader {
+  box-sizing: border-box;
+
+  /* Auto layout */
+  
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
   align-items: center;
-  padding-top: 10px;
-  padding-bottom: 10px;
+  padding: 0px 0px 20px;
+  gap: 8px;
+  
+  width: 160px;
+  height: 40px;
+}
+
+.box {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px;
+  gap: 8px;
+
   cursor: pointer;
+}
+
+.label {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .non_active {
   background-color: #f2f4f7;
-  color: #d0d5dd;
+  color: #98A2B3;
 }
 
 .active {

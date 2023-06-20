@@ -26,6 +26,8 @@ const headers = [
 export const CongestionSecondary = () => {
   const [pageTable, setPageTable] = useState(1);
   const data = MonitorTable(pageTable);
+  const totalPage = 2; // Dummy total Page
+
 
   return (
     <div className={`${styles.summary}`}>
@@ -39,6 +41,7 @@ export const CongestionSecondary = () => {
             src={"/icons/options.svg"}
             width={20}
             height={20}
+            style={{cursor: "pointer"}}
           />
         </div>
       </div>
@@ -50,6 +53,7 @@ export const CongestionSecondary = () => {
           data={data}
           headers={headers}
           page={pageTable}
+          totalPage={totalPage}
           setPage={setPageTable}
         />
       </div>

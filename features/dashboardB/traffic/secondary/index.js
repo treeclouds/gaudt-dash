@@ -26,7 +26,8 @@ const headers = [
 export const TrafficSecondary = () => {
   const [pageTable, setPageTable] = useState(1);
   const data = MonitorTable(pageTable);
-
+  const totalPage = 2; // Dummy total Page
+  totalPage
   return (
     <div className={`${styles.summary}`}>
       <div
@@ -39,6 +40,7 @@ export const TrafficSecondary = () => {
             src={"/icons/options.svg"}
             width={20}
             height={20}
+            style={{cursor: "pointer"}}
           />
         </div>
       </div>
@@ -50,6 +52,7 @@ export const TrafficSecondary = () => {
           data={data}
           headers={headers}
           page={pageTable}
+          totalPage={totalPage}
           setPage={setPageTable}
         />
       </div>

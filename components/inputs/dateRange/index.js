@@ -1,0 +1,125 @@
+import { useState } from "react";
+import { Calendar } from "../calendar";
+import styles from "./daterange.module.css";
+import { months, simpleMonths } from "../calendar/function/calendar";
+import dayjs from "dayjs";
+import Image from "next/image";
+export const DateRangePicker = ({
+  startDate,
+  setStartDate,
+  endDate,
+  setEndDate,
+}) => {
+  const currentDate = dayjs();
+  const today = currentDate;
+  const [startDateId, setStartDateId] = useState();
+  const [endDateId, setEndDateId] = useState();
+  const [isVisible, setIsVisible] = useState(false);
+  // Function for Clear Date Range Catch
+  function handleClose() {
+    setIsVisible(false);
+    setStartDate(null);
+    setEndDate(null);
+    setStartDateId(null);
+    setEndDateId(null);
+  }
+  
+  function handleApply() {
+    setIsVisible(false);
+  }
+
+  return (
+    <>
+      <div className={`${styles.inputBox}`} onClick={() => { setIsVisible(!isVisible) }}>
+        <div className={`${styles.content}`}>
+          {startDate != null ? (
+            <>
+              {startDate.date()} {simpleMonths[currentDate.month()]}
+            </>
+          ) : null}{" "}
+          -{" "}
+          {endDate != null ? (
+            <>
+              {endDate.date()} {simpleMonths[currentDate.month()]}
+            </>
+          ) : null}
+        </div>
+        <div className={`${styles.icon}`}>
+          <Image
+            alt="/icons/calendar.svg"
+            src={"/icons/calendar.svg"}
+            width={16}
+            height={16}
+          />
+        </div>
+      </div>
+      {isVisible ? (
+        <div>
+          <div style={{ width: "320px", position: "absolute", zIndex: "1" }}>
+            <div>
+              <div className={`${styles.container}`}>
+                <div className={`${styles.header}`}>
+                  <div className={`${styles.dateBox}`}>
+                    <div className={`${styles.boxInput}`}>
+                      {startDate != null ? (
+                        <div className={`${styles.datePicked}`}>
+                          {startDate.date()} {months[currentDate.month()]}
+                        </div>
+                      ) : (
+                        <div className={`${styles.datePicked}`}>Start Date</div>
+                      )}
+                    </div>
+                  </div>
+                  <div className={`${styles.dateBox}`}>
+                    <div className={`${styles.boxInput}`}>
+                      {endDate != null ? (
+                        <div className={`${styles.datePicked}`}>
+                          {endDate.date()} {months[currentDate.month()]}
+                        </div>
+                      ) : (
+                        <div className={`${styles.datePicked}`}>End Date</div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                {/* Calendar Component */}
+                <div className={`${styles.calendar}`}>
+                  <div className={`${styles.currentMonth}`}>
+                    <div className={`${styles.textCurrentMonth}`}>
+                      {months[currentDate.month()]} {currentDate.year()}
+                    </div>
+                  </div>
+                  {/* Content for Day of this Month */}
+                  <Calendar
+                    today={today}
+                    startDate={startDate}
+                    setStartDate={setStartDate}
+                    endDate={endDate}
+                    setEndDate={setEndDate}
+                    startDateId={startDateId}
+                    setStartDateId={setStartDateId}
+                    endDateId={endDateId}
+                    setEndDateId={setEndDateId}
+                  />
+                </div>
+                <div className={`${styles.footer}`}>
+                  <div
+                    className={`${styles.btnClose}`}
+                    onClick={() => {
+                      handleClose();
+                    }}
+                  >
+                    Close
+                  </div>
+                  <div className={`${styles.btnApply}`} onClick={() => {handleApply()}}>
+                    Apply
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+};

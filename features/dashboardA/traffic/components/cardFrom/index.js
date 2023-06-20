@@ -17,14 +17,6 @@ export const CardFrom = ({ data }) => {
     <div className={`${styles.card}`}>
       <div className={`body`}>
         <div className={`${styles.title}`}>
-          <div className={`icon`}>
-            <Image
-              alt={`/icons/${data.icon}`}
-              src={`/icons/${data.icon}`}
-              width={16}
-              height={12}
-            />
-          </div>
           <div className={`${styles.label}`} style={{ color: data.colorTitle }}>
             {data.title}
           </div>

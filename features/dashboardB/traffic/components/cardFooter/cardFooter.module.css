@@ -3,7 +3,16 @@
   flex-direction: column;
   align-items: flex-start;
   padding: 0px;
+  gap: 10px;
+  width: 238px;
+  height: 98px;
+}
 
+.footerBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
   width: 100%;
   height: 64px;
 }
@@ -12,33 +21,41 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-
-
-  width: 100%;
-  height: 20px;
-}
-
-.footerTitle {
+  padding: 0px;
+  gap: 4px;
   font-weight: 400;
   font-size: 14px;
   line-height: 20px;
   color: #475467;
 }
 
-.footerBox {
+.value {
   display: flex;
   flex-direction: row;
-  justify-content: center;
-  align-items: center;
+  justify-content: left;
+  align-items: left;
   padding: 0px;
   gap: 8px;
-
-}
-
-.footerValue {
+  width: 100%;
+  height: 44px;
   font-weight: 700;
   font-size: 24px;
   line-height: 44px;
   letter-spacing: -0.02em;
   color: #101828;
+}
+.footerTitle {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+
+  color: #475467;
+}
+
+.footerBlock {
+  width: 100%;
+  height: 24px;
+
+  border-radius: 4px;
+  
 }
