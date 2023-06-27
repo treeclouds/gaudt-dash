@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Layout from "../../components/layout";
-import { DashboardHome, WelcomeHeader,DemoHome } from "../../components";
+import { DashboardHome, WelcomeHeader,DemoHome, Insight } from "../../components";
 
 const Home = () => {
   const [menu, setMenu] = useState("demo");
@@ -14,7 +14,7 @@ const Home = () => {
     } else if (menu === "demo") {
       return <DemoHome/>
     } else {
-      return <p>Still on Progress</p>;
+      return <Insight/>
     }
   };
   return (
