@@ -23,6 +23,11 @@ export default function Home() {
             Dashboard B Indonesian
           </Link>
         </div>
+        <div className="col">
+          <Link className={`${styles.btn}`} href="/home" locale="en">
+           Home
+          </Link>
+        </div>
       </div>
     </div>
   );
