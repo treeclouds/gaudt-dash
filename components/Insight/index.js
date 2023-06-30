@@ -93,7 +93,7 @@ const IndexPage = () => {
     if (pageNo < pdf._pdfInfo.numPages) {
       pageNo += 1;
       createContextForCanvas(pdf, container, pageNo).then((page) => {
-        fetchPageNo(page + 1, pdf, container);
+        fetchPageNo(page, pdf, container);
       });
     }
   };
