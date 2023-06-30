@@ -178,9 +178,10 @@ const IndexPage = () => {
         ref={pageRenderRef}
         style={{
           display: "flex",
+          flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
-          width: "90%",
+          width: "100%",
           overflow: "auto",
         }}
       ></div>
