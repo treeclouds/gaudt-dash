@@ -15,7 +15,7 @@ const IndexPage = () => {
 
   const getPDFData = async () => {
     // can be web URL
-    const url = "/Traffic-Stats-product-sheet.pdf";
+    const url = "/NK-A4.pdf";
     downloadPDFFromURL(url);
   };
 
