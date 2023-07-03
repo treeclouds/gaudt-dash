@@ -1,4 +1,3 @@
-
 html,
 body {
   padding: 0;
@@ -14,4 +13,36 @@ a {
 
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.h48-medium {
+  font-size: 48px;
+  font-family: Inter;
+  font-weight: 500;
+  line-height: 60px;
+  letter-spacing: -0.96px;
+}
+.t14-regular {
+  font-size: 14px;
+  font-family: Inter;
+  line-height: 20px;
+}
+.t12-regular {
+  font-size: 12px;
+  font-family: Inter;
+  line-height: 18px;
+}
+.t20-semibold {
+  font-size: 20px;
+  font-family: Inter;
+  font-weight: 600;
+  line-height: 30px;
+}
+.t16-semibold{
+  font-size: 16px;
+font-family: Inter;
+font-weight: 600;
+line-height: 24px;
 }
