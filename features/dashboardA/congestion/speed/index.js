@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
 import { DateRangePicker } from "rsuite"
-import { data2, getData, options } from "./options"
+import { data2, getData, options } from "../../../../dummy/options"
 import Image from "next/image"
 
 export const Speed = () => {
@@ -12,7 +12,6 @@ export const Speed = () => {
   const [datetime, setDatetime] = useState([])
   const [option, setOption] = useState(options)
   const newData = useRef()
-  console.log("test")
   const showHideValue = (key) => {
     console.log(key)
     console.log(option.series)
@@ -104,7 +103,7 @@ export const Speed = () => {
                 : `1`
             }`,
             areaStyle: {
-              opacity: 0.3,
+              opacity: 0.1,
               color:
                 item == "Inbound"
                   ? "#625ADF"
@@ -161,7 +160,6 @@ export const Speed = () => {
 
     arr.forEach((item) => {
       const parts = item.split("_")
-      // const key = parts[0]
       const index = parts[1] || 0
 
       if (!result[`group${index}`]) {
@@ -173,7 +171,7 @@ export const Speed = () => {
     return result
   }
   return (
-    <div>
+    <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
         {filter.map((item, index) => (
           <div className="col px-0 " key={index} onClick={() => setPos(index)}>
@@ -201,38 +199,40 @@ export const Speed = () => {
           format="dd-MM-yyyy"
           placeholder="select date"
         />
-        <span className="text-secondary " style={{ fontSize: 12 }}>
-          Add Comparison?{" "}
-          <a href="#">
-            <span
-              className="fw-bolder "
-              style={{ color: "#625ADF", textDecoration: "underline" }}
-              onClick={() => {
-                addComparisonValue()
-                setComparison((prevComparison) => [
-                  ...prevComparison,
-                  `Compare_${
-                    comparison[comparison.length - 1] != undefined
-                      ? parseInt(
-                          comparison[comparison.length - 1].split("_")[1]
-                        ) + 1
-                      : 1
-                  }`,
-                ])
-                setCount(count + 1)
-              }}
-            >
-              Compare
-            </span>
-          </a>
-        </span>
+        {count < 1 ? (
+          <span className="text-secondary " style={{ fontSize: 12 }}>
+            Add Comparison?{" "}
+            <a href="#">
+              <span
+                className="fw-bolder "
+                style={{ color: "#625ADF" }}
+                onClick={() => {
+                  addComparisonValue()
+                  setComparison((prevComparison) => [
+                    ...prevComparison,
+                    `Compare_${
+                      comparison[comparison.length - 1] != undefined
+                        ? parseInt(
+                            comparison[comparison.length - 1].split("_")[1]
+                          ) + 1
+                        : 1
+                    }`,
+                  ])
+                  setCount(count + 1)
+                }}
+              >
+                Compare
+              </span>
+            </a>
+          </span>
+        ) : (
+          <></>
+        )}
       </div>
-      {option.legend.data.map((item) =>
+      {option.legend.data.map((item, index) =>
         `${item}` == `Inbound_${item.split("_")[1]}` ? (
-          <div className=" mt-4 ">
-            <span className="text-dark fw-bolder">
-              Compared {item.split("_")[1]} Date Range
-            </span>
+          <div className=" mt-4 " key={index}>
+            <span className="text-dark fw-bolder">Compared Date Range</span>
             <DateRangePicker
               value={datetime}
               className="mt-2 mb-1"
@@ -242,13 +242,18 @@ export const Speed = () => {
               format="dd-MM-yyyy"
               placeholder="select date"
             />
-            <span
-              onClick={() => {
-                removeComparisonValue(item)
-              }}
-            >
-              delete
-            </span>
+            <a href="#">
+              <span
+                className="fw-bolder "
+                style={{ color: "#625ADF" }}
+                onClick={() => {
+                  removeComparisonValue(item)
+                  setCount(count - 1)
+                }}
+              >
+                Remove Comparison
+              </span>
+            </a>
           </div>
         ) : (
           ""
@@ -299,14 +304,13 @@ export const Speed = () => {
                   })
                 }
               >
-                {key == "group0"
-                  ? "Selected: "
-                  : `Compared ${key.split("group")[1]}: `}
+                {key == "group0" ? "Selected: " : `Compared `}
               </div>
-              {groupByUnderscore(option.legend.data)[key].map((item) => (
+              {groupByUnderscore(option.legend.data)[key].map((item, index) => (
                 <div
                   onClick={() => showHideValue(item)}
                   className="d-flex align-items-center"
+                  key={index}
                 >
                   <Image
                     src={`/icons/${

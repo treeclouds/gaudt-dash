@@ -1,16 +1,21 @@
-import React, { useState } from "react";
-import Image from "next/image";
-import styles from "./congestion.module.css";
-import { SwitchContent1 } from "../../../components/inputs/switchContent1";
-import { Speed } from "./speed";
-import { Volume } from "./volume";
-import { Cost } from "./cost";
+import React, { useEffect, useState } from "react"
+import Image from "next/image"
+import styles from "./congestion.module.css"
+import { SwitchContent1 } from "../../../components/inputs/switchContent1"
+import { Speed } from "./speed"
+import { Volume } from "./volume"
+import { Cost } from "./cost"
 
-export const Congestion = () => {
-  const [pos, setPos] = useState(0);
-  const filter = ["Speed", "Volume", "Cost"];
+export const Congestion = ({ submenu, setSubmenu }) => {
+  const [pos, setPos] = useState(0)
+  const filter = ["Speed", "Volume", "Cost"]
+  useEffect(() => {
+    setSubmenu(filter[pos])
+  }, [pos])
+
   return (
-    <div className={`${styles.summary}`}>
+    // <div className={`${styles.summary}`}>
+    <div>
       <div
         className={`d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder`}
       >
@@ -34,8 +39,6 @@ export const Congestion = () => {
       </div>
 
       {pos === 0 ? <Speed /> : pos === 1 ? <Volume /> : <Cost />}
-
-      {/* <SwitchButton items={filter} pos={pos} setPos={setPos} /> */}
     </div>
-  );
-};
+  )
+}

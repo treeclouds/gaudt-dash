@@ -8,30 +8,36 @@ export const getData = () => {
 }
 
 export const data1 = {
-  xAxis: [, , "6 AM", "10 AM", "2 PM", "6 PM", "12 AM"],
+  xAxis: [, , "6 AM", "10 AM", "2 PM", "6 PM", "12 AM", "13 AM"],
   yAxis: {
-    Inbound: Array.from({ length: 7 }, () => Math.floor(Math.random() * 500)),
-    Outbound: Array.from({ length: 7 }, () => Math.floor(Math.random() * 500)),
-    Combine: Array.from({ length: 7 }, () => Math.floor(Math.random() * 500)),
+    Inbound: Array.from({ length: 8 }, () => Math.floor(Math.random() * 500)),
+    Outbound: Array.from({ length: 8 }, () => Math.floor(Math.random() * 500)),
+    Combine: Array.from({ length: 8 }, () => Math.floor(Math.random() * 500)),
   },
 }
 
 export const data2 = () => {
+  var hours = []
+
+  for (var hour = 1; hour <= 12; hour++) {
+    hours.push(hour + " AM")
+  }
+
+  for (var hour = 1; hour <= 12; hour++) {
+    hours.push(hour + " PM")
+  }
   const data = {
-    xAxis: [
-      new Date(new Date().getTime() - 1 * 60 * 60 * 1000).getHours(),
-      new Date(new Date().getTime() - 2 * 60 * 60 * 1000).getHours(),
-      new Date(new Date().getTime() - 3 * 60 * 60 * 1000).getHours(),
-      new Date(new Date().getTime() - 4 * 60 * 60 * 1000).getHours(),
-      new Date(new Date().getTime() - 5 * 60 * 60 * 1000).getHours(),
-      new Date(new Date().getTime() - 6 * 60 * 60 * 1000).getHours(),
-    ],
+    xAxis: hours,
     yAxis: {
-      Inbound: Array.from({ length: 7 }, () => Math.floor(Math.random() * 500)),
-      Outbound: Array.from({ length: 7 }, () =>
+      Inbound: Array.from({ length: 24 }, () =>
         Math.floor(Math.random() * 500)
       ),
-      Combine: Array.from({ length: 7 }, () => Math.floor(Math.random() * 500)),
+      Outbound: Array.from({ length: 24 }, () =>
+        Math.floor(Math.random() * 500)
+      ),
+      Combine: Array.from({ length: 24 }, () =>
+        Math.floor(Math.random() * 500)
+      ),
     },
   }
   return data
@@ -83,6 +89,10 @@ export const options = {
     },
   },
   xAxis: {
+    axisLabel: {
+      showMinLabel: false,
+      fontWeight: "bolder",
+    },
     type: "category",
     boundaryGap: false,
     splitLine: { show: true, interval: 0 },
@@ -103,7 +113,7 @@ export const options = {
 
       smooth: true,
       showSymbol: false,
-      areaStyle: { opacity: 0.3, color: "#625ADF" },
+      areaStyle: { opacity: 0.1, color: "#625ADF" },
       lineStyle: {
         normal: {
           color: "#625ADF",
@@ -115,7 +125,7 @@ export const options = {
       type: "line",
       smooth: true,
       showSymbol: false,
-      areaStyle: { opacity: 0.3, color: "#7ACAF4" },
+      areaStyle: { opacity: 0.1, color: "#7ACAF4" },
       lineStyle: {
         normal: {
           color: "#7ACAF4",
@@ -127,7 +137,7 @@ export const options = {
       type: "line",
       smooth: true,
       showSymbol: false,
-      areaStyle: { opacity: 0.3, color: "#FDB022" },
+      areaStyle: { opacity: 0.1, color: "#FDB022" },
       lineStyle: {
         normal: {
           color: "#FDB022",

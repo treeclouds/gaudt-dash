@@ -1,15 +1,16 @@
-import React, { useState } from "react";
-import Image from "next/image";
-import { SwitchContent1 } from "../../../components/inputs/switchContent1";
-import styles from "./forecasting.module.css";
-import { Speed } from "./speed";
-import { Volume } from "./volume";
+import React, { useState } from "react"
+import Image from "next/image"
+import { SwitchContent1 } from "../../../components/inputs/switchContent1"
+import styles from "./forecasting.module.css"
+import { Speed } from "./speed"
+import { Volume } from "./volume"
 
 export const Forecasting = () => {
-  const [pos, setPos] = useState(0);
-  const filter = ["Speed", "Volume"];
+  const [pos, setPos] = useState(0)
+  const filter = ["Speed", "Volume"]
   return (
-    <div className={`${styles.summary}`}>
+    // <div className={`${styles.summary}`}>
+    <div>
       <div
         className={`d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder`}
       >
@@ -33,5 +34,5 @@ export const Forecasting = () => {
       </div>
       {pos === 0 ? <Speed /> : <Volume />}
     </div>
-  );
-};
+  )
+}
