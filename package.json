@@ -19,7 +19,7 @@
     "react-dom": "18.2.0",
     "react-map-gl": "^7.0.25",
     "react-multi-select-component": "^4.3.4",
-    "rsuite": "^5.33.1"
+    "rsuite": "^5.36.0"
   },
   "devDependencies": {
     "eslint": "8.39.0",
