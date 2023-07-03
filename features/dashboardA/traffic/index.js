@@ -1,12 +1,13 @@
-import React, { useState } from "react";
-import Image from "next/image";
-import { Table } from "../../../components/table";
-import styles from "./traffic.module.css";
-import { MonitorTable } from "../../../dummy/monitorTable";
-import { CardFrom } from "./components/cardFrom";
-import { CardTime } from "./components/cardTime";
-import { DropDown } from "../../../components/inputs/dropdown";
-import { Map } from "../../../components/map";
+import React, { useState, useEffect } from "react"
+import Image from "next/image"
+import { Table } from "../../../components/table"
+import styles from "./traffic.module.css"
+import { MonitorTable } from "../../../dummy/monitorTable"
+import { CardFrom } from "./components/cardFrom"
+import { CardTime } from "./components/cardTime"
+import { DropDown } from "../../../components/inputs/dropdown"
+import { Map } from "../../../components/map"
+import MapAlternative from "../../../components/mapAlternative"
 
 // Static Variable
 // const headers = ["Pos", "Street Name", "Per Hour"];
@@ -24,17 +25,23 @@ const headers = [
     name: "Per Hour",
     width: "25%",
   },
-];
+]
 
-export const Traffic = () => {
-  const [pageTable, setPageTable] = useState(1);
-  const data = MonitorTable(pageTable);
-  const totalPage = 2; // Dummy total Page
-  const [speedFilter, setSpeedFilter] = useState("Inbound");
+export const Traffic = ({ filter }) => {
+  const [pageTable, setPageTable] = useState(1)
+  const data = MonitorTable(pageTable)
+  const totalPage = 2 // Dummy total Page
+  const [speedFilter, setSpeedFilter] = useState("Inbound")
+
+  useEffect(() => {
+    // console.log(filter)
+  }, [filter])
+
   return (
     <div className={`${styles.body}`}>
       <div className={`${styles.leftContent}`}>
-        <Map />
+        {/* <Map /> */}
+        <MapAlternative menu={"Congestion Trend"} filter={filter} />
       </div>
       <div className={`${styles.rightContent}`}>
         <div className={`${styles.summary}`}>
@@ -47,7 +54,7 @@ export const Traffic = () => {
                   src={"/icons/options.svg"}
                   width={20}
                   height={20}
-                  style={{cursor: "pointer"}}
+                  style={{ cursor: "pointer" }}
                 />
               </div>
             </div>
@@ -65,7 +72,7 @@ export const Traffic = () => {
               src={"/icons/options.svg"}
               width={20}
               height={20}
-              style={{cursor: "pointer"}}
+              style={{ cursor: "pointer" }}
             />
           </div>
         </div>
@@ -95,7 +102,7 @@ export const Traffic = () => {
               src={"/icons/options.svg"}
               width={20}
               height={20}
-              style={{cursor: "pointer"}}
+              style={{ cursor: "pointer" }}
             />
           </div>
         </div>
@@ -132,7 +139,7 @@ export const Traffic = () => {
               src={"/icons/options.svg"}
               width={20}
               height={20}
-              style={{cursor: "pointer"}}
+              style={{ cursor: "pointer" }}
             />
           </div>
         </div>
@@ -204,7 +211,7 @@ export const Traffic = () => {
               src={"/icons/options.svg"}
               width={20}
               height={20}
-              style={{cursor: "pointer"}}
+              style={{ cursor: "pointer" }}
             />
           </div>
         </div>
@@ -262,5 +269,5 @@ export const Traffic = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

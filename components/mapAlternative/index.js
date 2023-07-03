@@ -101,7 +101,6 @@ export default function MapAlternative({
       }
     )
 
-    console.log("data", data)
     getVolume.push(
       {
         type: "FeatureCollection",
@@ -145,6 +144,7 @@ export default function MapAlternative({
   }
 
   useEffect(() => {
+    console.log(filter)
     setSpeed([])
     setVolume([])
     tryGetData(filter)
