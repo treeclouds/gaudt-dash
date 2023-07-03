@@ -11,6 +11,7 @@ import { Congestion } from "./congestion"
 import { Forecasting } from "./forecasting"
 import { Map } from "../../components/map/"
 import useTranslation from "next-translate/useTranslation"
+import MapAlternative from "../../components/mapAlternative"
 // Variable Constant
 const imageList = [
   "/icons/monitor.svg",
@@ -27,6 +28,7 @@ export const DashboardA = () => {
   const [pos, setPos] = useState(0)
   // This fillter to filter using Layer Id using Backend API Response
   const [filter, setFilter] = useState([])
+  const [submenu, setSubmenu] = useState([])
   let { t } = useTranslation()
   const menuList = [
     t("common:trafficPolicy"),
@@ -58,11 +60,27 @@ export const DashboardA = () => {
 
       <div className="d-flex mx-0 px-0 ">
         {/* <div className={`${styles.map} flex-fill`}> */}
-        <div className="w-75 flex-fill">
-          <Map />
+        <div
+          className="w-75 flex-fill"
+          style={{ height: 720, position: "relative" }}
+        >
+          {/* <Map filter={filter} setFilter={setFilter} /> */}
+          <MapAlternative
+            menu={menuList[pos]}
+            filter={filter}
+            setFilter={setFilter}
+            submenu={submenu}
+            setSubmenu={setSubmenu}
+          />
         </div>
-        <div className="flex-fill">
-          {pos == 0 ? <Traffic /> : pos == 1 ? <Congestion /> : <Forecasting />}
+        <div>
+          {pos == 0 ? (
+            <Traffic />
+          ) : pos == 1 ? (
+            <Congestion submenu={submenu} setSubmenu={setSubmenu} />
+          ) : (
+            <Forecasting />
+          )}
         </div>
       </div>
       {/* Passing Data Layer and Category Filter */}

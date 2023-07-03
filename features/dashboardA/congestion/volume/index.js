@@ -13,7 +13,6 @@ export const Volume = () => {
   const [filterTransport, setFilterTransport] = useState([])
   const [option, setOption] = useState(options)
   const newData = useRef()
-  console.log("test")
   const showHideValue = (key) => {
     console.log(key)
     console.log(option.series)
@@ -227,9 +226,9 @@ export const Volume = () => {
           </a>
         </span>
       </div>
-      {option.legend.data.map((item) =>
+      {option.legend.data.map((item, index) =>
         `${item}` == `Inbound_${item.split("_")[1]}` ? (
-          <div className=" mt-4 ">
+          <div className=" mt-4 " key={index}>
             <span className="text-dark fw-bolder">
               Compared {item.split("_")[1]} Date Range
             </span>
@@ -318,10 +317,11 @@ export const Volume = () => {
                   ? "Selected: "
                   : `Compared ${key.split("group")[1]}: `}
               </div>
-              {groupByUnderscore(option.legend.data)[key].map((item) => (
+              {groupByUnderscore(option.legend.data)[key].map((item, index) => (
                 <div
                   onClick={() => showHideValue(item)}
                   className="d-flex align-items-center"
+                  key={index}
                 >
                   <Image
                     src={`/icons/${

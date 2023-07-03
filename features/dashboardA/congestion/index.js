@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import Image from "next/image"
 import styles from "./congestion.module.css"
 import { SwitchContent1 } from "../../../components/inputs/switchContent1"
@@ -6,9 +6,13 @@ import { Speed } from "./speed"
 import { Volume } from "./volume"
 import { Cost } from "./cost"
 
-export const Congestion = () => {
+export const Congestion = ({ submenu, setSubmenu }) => {
   const [pos, setPos] = useState(0)
   const filter = ["Speed", "Volume", "Cost"]
+  useEffect(() => {
+    setSubmenu(filter[pos])
+  }, [pos])
+
   return (
     // <div className={`${styles.summary}`}>
     <div>
