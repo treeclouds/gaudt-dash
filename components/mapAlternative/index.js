@@ -137,7 +137,7 @@ export default function MapAlternative({
       }
     )
     // console.log(getSpeed)
-    setVolume(getVolume)
+    // setVolume(getVolume)
     // console.log("get Volume", getVolume)
     if (menu === "Congestion Trend") {
       submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
