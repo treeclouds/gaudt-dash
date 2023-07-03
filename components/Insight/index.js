@@ -15,7 +15,7 @@ const IndexPage = () => {
 
   const getPDFData = async () => {
     // can be web URL
-    const url = "/Traffic-Stats-product-sheet.pdf";
+    const url = "/NK-A4.pdf";
     downloadPDFFromURL(url);
   };
 
@@ -93,7 +93,7 @@ const IndexPage = () => {
     if (pageNo < pdf._pdfInfo.numPages) {
       pageNo += 1;
       createContextForCanvas(pdf, container, pageNo).then((page) => {
-        fetchPageNo(page + 1, pdf, container);
+        fetchPageNo(page, pdf, container);
       });
     }
   };
@@ -178,9 +178,10 @@ const IndexPage = () => {
         ref={pageRenderRef}
         style={{
           display: "flex",
+          flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
-          width: "90%",
+          width: "100%",
           overflow: "auto",
         }}
       ></div>
