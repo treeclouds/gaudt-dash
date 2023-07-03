@@ -1,17 +1,143 @@
 .body {
-  font-style: normal;
+  display: flex;
 }
 
-.title {
-  font-weight: 600;
-  font-size: 16px;
-  line-height: 24px;
-  color: #101828;
+.leftContent {
+  width: 75%;
+}
+
+.rightContent {
+  width: 25%;
+  height: 760px;
+  overflow: scroll;
 }
 
 .summary {
-  box-sizing: border-box;
-  right: 0px;
-  bottom: -821px;
-  border-left: 1px solid #d0d5dd;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+  gap: 10px;
+}
+
+.summaryBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 2px;
+
+  width: 320px;
+  height: 50px;
+}
+
+.summaryHeader {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px;
+  gap: 136px;
+
+  width: 320px;
+  height: 28px;
+}
+
+.summaryTitle {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+  gap: 4px;
+  height: 28px;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 28px;
+  text-align: right;
+  color: #101828;
+}
+
+.summaryIcon {
+  width: 20px;
+  height: 20px;
+}
+
+.summaryFooter {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: #475467;
+}
+
+.title {
+  display: flex;
+  flex-direction: row;
+  margin-top: 20px;
+  margin-bottom: 16px;
+  margin-left: 20px;
+  margin-right: 20px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px;
+  gap: 136px;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: right;
+  color: #101828;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 20px;
+  margin-bottom: 16px;
+  margin-left: 20px;
+  margin-right: 20px;
+  padding: 0px;
+}
+
+.contentCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 12px;
+  margin-bottom: 12px;
+  margin-left: 20px;
+  margin-right: 20px;
+  padding: 0px;
+}
+
+.volumeContent {
+  margin-left: 20px;
+  margin-right: 20px;
+  padding: 0px;
+}
+.titleIcon {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px;
+  gap: 149px;
+}
+
+.titleIconLeft {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px;
+  gap: 6px;
+  width: 151px;
+  height: 24px;
+}
+
+.titleLeft {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: right;
+  color: #101828;
 }

@@ -1,19 +1,17 @@
-import styles from "../styles/home.module.css"
-import Link from "next/link"
+import styles from "../styles/main.module.css";
+import Link from "next/link";
 
 export default function Home() {
   return (
     <div className={`${styles.container}`}>
       <div className={`${styles.box} row`}>
         <div className="col">
-          <Link className={`${styles.btn}`} href="/dashboard?user=A">
+          <Link className={`${styles.btn}`} href="/dashboard?user=A" locale="en">
             Dashboard A English
           </Link>
         </div>
         <div className="col">
-          <Link className={`${styles.btn}`} href="/dashboard?user=B">
-            Dashboard B English
-          </Link>
+          <Link className={`${styles.btn}`} href="/dashboard?user=B" locale="en">Dashboard B English</Link>
         </div>
         <div className="col">
           <Link
@@ -31,6 +29,11 @@ export default function Home() {
             locale="id"
           >
             Dashboard B Indonesian
+          </Link>
+        </div>
+        <div className="col">
+          <Link className={`${styles.btn}`} href="/home" locale="en">
+           Home
           </Link>
         </div>
       </div>

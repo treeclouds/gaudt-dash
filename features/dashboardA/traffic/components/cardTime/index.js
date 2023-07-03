@@ -16,14 +16,6 @@ export const CardTime = () => {
       <div className={`${styles.body}`}>
         {/* Title */}
         <div className={`${styles.title}`}>
-          <div className={`icon`}>
-            <Image
-              alt="/icons/rupiah.svg"
-              src={"/icons/rupiah.svg"}
-              width={20}
-              height={15}
-            />
-          </div>
           <div className={`${styles.label}`}>Total Congested Cost</div>
         </div>
         {/* Content */}

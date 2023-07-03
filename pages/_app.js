@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import "../styles/globals.css";
 import "bootstrap/dist/css/bootstrap.min.css";
-import 'rsuite/dist/rsuite.min.css';
+// Styling for Custom
 
 function MyApp({ Component, pageProps }) {
   useEffect(() => {

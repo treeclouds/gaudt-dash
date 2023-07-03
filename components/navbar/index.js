@@ -1,42 +1,66 @@
-import "bootstrap/dist/css/bootstrap.min.css"
-import Image from "next/image"
-import { useRouter } from "next/router"
+import "bootstrap/dist/css/bootstrap.min.css";
+import Image from "next/image";
+import { useRouter } from "next/router";
 import useTranslation from "next-translate/useTranslation";
+import styles from "./navbar.module.css";
 
-export const Navbar = () => {
-  const router = useRouter()
+export const Navbar = ({ title }) => {
+  const router = useRouter();
   let { t } = useTranslation();
+
   return (
-    <nav className="navbar " style={{ backgroundColor: "#141049" }}>
-      <div className="d-flex">
-        <div className="navbar-brand mx-3 my-2 pe-3 border-end">
+    <div className={`${styles.navbar}`} style={{ backgroundColor: "#141049" }}>
+      <div className={`${styles.container}`}>
+        <div className={`${styles.logo}`}>
           <a href={`/dashboard?user=${router.query.user}`}>
             <Image
               alt="/icons/menu.svg"
-              src={"/icons/menu.png"}
-              width={30}
-              height={30}
+              src={"/icons/menu.svg"}
+              width={24}
+              height={24}
             />
           </a>
         </div>
-
-        <div className="navbar-brand mx-3 my-2">
-          <a href={`/dashboard?user=${router.query.user}`}>
+        <div className={`${styles.verticalDivider}`} />
+        <div className={`${styles.navContent}`}>
+          <div className={`${styles.navLogo}`}>
+            <a href={`/dashboard?user=${router.query.user}`}>
+              <Image
+                alt="/icons/goudt.svg"
+                src={"/icons/goudt.svg"}
+                width={107.49}
+                height={24}
+              />
+            </a>
+          </div>
+          {title ? (
+            <div className={`${styles.navText}`}>{title}</div>
+          ) : (
+            <div className={`${styles.navText}`}>{t("common:title")}</div>
+          )}
+        </div>
+        <div className={`${styles.rightNav}`}>
+          <div className={`${styles.notif}`}>
             <Image
-              alt="/icons/gaudt-logo.svg"
-              src={"/icons/gaudt-logo.svg"}
-              width={30}
-              height={30}
+              alt="/icons/notifications.svg"
+              src={"/icons/notifications.svg"}
+              width={20}
+              height={20}
             />
-          </a>
-        </div>
-        <div className="navbar-brand my-2 text-white fw-bold fs-4">
-          GauD<span className="fs-5 fw-bolder ms-1">T</span>
-        </div>
-        <div className="navbar-brand fs-6 my-3 text-white">
-          {t("common:title")}
+          </div>
+          <div className={`${styles.profile}`}>
+            <div className={`${styles.nickname}`}>ZM</div>
+          </div>
+          <div className={`${styles.iconOption}`}>
+            <Image
+              alt="/icons/optionsWhite.svg"
+              src={"/icons/optionsWhite.svg"}
+              width={15}
+              height={15}
+            />
+          </div>
         </div>
       </div>
-    </nav>
-  )
-}
+    </div>
+  );
+};

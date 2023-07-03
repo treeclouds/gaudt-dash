@@ -1,6 +1,18 @@
+.body {
+  display: flex;
+}
+
+.leftContent {
+  width: 75%;
+}
+
+.rightContent {
+  width: 25%;
+  height: 600px;
+  overflow: scroll;
+}
 
 .summary {
-  width: 25%;
   box-sizing: border-box;
   right: 0px;
   bottom: -821px;

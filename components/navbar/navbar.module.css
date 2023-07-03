@@ -1,0 +1,117 @@
+.navbar {
+  width: 100%;
+  height: 56px;
+  left: 0px;
+  top: 0px;
+  background: #151142;
+}
+
+.container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px;
+  margin-left: 20px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.logo {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 4px;
+  gap: 10px;
+  width: 32px;
+  height: 32px;
+}
+
+.verticalDivider {
+  width: 56px;
+  height: 0px;
+  border: 0.5px solid rgba(255, 255, 255, 0.4);
+  transform: rotate(-90deg);
+}
+
+.navContent {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  padding: 0px;
+  gap: 10px;
+  margin-right: auto;
+  width: 353.49px;
+  height: 24px;
+}
+
+.navLogo {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+  gap: 8px;
+
+  width: 107.49px;
+  height: 24px;
+  background: #151142;
+}
+
+.navText {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  display: flex;
+  align-items: flex-end;
+  color: #FFFFFF;
+}
+
+.rightNav {
+  display: flex;
+  flex-direction: row;
+  margin-right: 24px;
+  
+}
+
+.notif {
+  cursor: pointer;
+}
+
+.iconOption {
+  margin-left: 10px;
+  cursor: pointer;
+}
+
+.profile {
+  margin-left: 10px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 2px;
+  gap: 10px;
+  width: 24px;
+  height: 24px;
+  left: 0px;
+  top: 0px;
+
+  /* Base/White */
+  background: #ffffff;
+  border-radius: 40px;
+  cursor: pointer;
+}
+
+.nickname {
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 18px;
+  /* or 180% */
+
+  display: flex;
+  align-items: center;
+  text-align: center;
+
+  /* Primary/800 */
+
+  color: #151142;
+}

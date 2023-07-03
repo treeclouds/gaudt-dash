@@ -6,8 +6,8 @@ import "./map.module.css"
 
 export const Map = ({ filter, setFilter }) => {
   const [zoom, setZoom] = useState(11.5)
-  const getFilter = filter.length >= 1 ? filter.map((data) => data.label) : []
-  console.log("map", getFilter, filter)
+  // const getFilter = filter.length >= 1 ? filter.map((data) => data.label) : []
+  // console.log("map", getFilter, filter)
 
   //try to fetch
 
@@ -57,7 +57,7 @@ export const Map = ({ filter, setFilter }) => {
 
     var changeroute = []
     map.on("mousemove", () => {
-      console.log("mouse", filter, "mouse", getFilter)
+      // console.log("mouse", filter, "mouse", getFilter)
       var unpacke = JSON.parse(localStorage.getItem("roadselected") || "[]")
       changeroute = []
       for (let i = 0; i < Object.values(unpacke).length; i++) {
