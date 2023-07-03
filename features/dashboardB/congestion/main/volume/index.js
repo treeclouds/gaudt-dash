@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import ReactEcharts from "echarts-for-react";
 import { data2, getData, options } from "../../../../../dummy/optionsB";
 import Image from "next/image";
-import { MultipleSelect } from "../../../../../components/inputs/multipleSelect";
 import { DateRangePicker } from "../../../../../components/inputs/dateRange";
 import { SwitchButton } from "../../../../../components/inputs/switchButton";
 import styles from "./volume.module.css";

@@ -4,9 +4,10 @@ import { useRouter } from "next/router";
 import useTranslation from "next-translate/useTranslation";
 import styles from "./navbar.module.css";
 
-export const Navbar = () => {
+export const Navbar = ({ title }) => {
   const router = useRouter();
   let { t } = useTranslation();
+
   return (
     <div className={`${styles.navbar}`} style={{ backgroundColor: "#141049" }}>
       <div className={`${styles.container}`}>
@@ -32,7 +33,11 @@ export const Navbar = () => {
               />
             </a>
           </div>
-          <div className={`${styles.navText}`}>{t("common:title")}</div>
+          {title ? (
+            <div className={`${styles.navText}`}>{title}</div>
+          ) : (
+            <div className={`${styles.navText}`}>{t("common:title")}</div>
+          )}
         </div>
         <div className={`${styles.rightNav}`}>
           <div className={`${styles.notif}`}>
@@ -44,9 +49,7 @@ export const Navbar = () => {
             />
           </div>
           <div className={`${styles.profile}`}>
-            <div className={`${styles.nickname}`}>
-              ZM
-            </div>
+            <div className={`${styles.nickname}`}>ZM</div>
           </div>
           <div className={`${styles.iconOption}`}>
             <Image

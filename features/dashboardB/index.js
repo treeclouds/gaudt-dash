@@ -32,7 +32,7 @@ export const DashboardB = () => {
   return (
     <Layout>
       <div className="Container">
-        <div class="d-flex border-bottom" style={{height: '60px'}}>
+        <div className="d-flex border-bottom" style={{height: '60px'}}>
           <div className={`${styles.navBox}`}>
             {menuList.map((item, index) => (
               <div className={`${styles.navItem}`} key={index} onClick={() => setPos(index)}>
