@@ -4,11 +4,14 @@
 
 .leftContent {
   width: 75%;
+  position: relative;
+
 }
 
 .rightContent {
   width: 25%;
-  height: 760px;
+    height: 78.9vh;
+
   overflow: scroll;
 }
 
