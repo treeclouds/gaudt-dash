@@ -78,7 +78,13 @@ export const DashboardA = () => {
         </div>
         <FilterDashboard filter={filter} setFilter={setFilter} />
       </div>
-      {pos == 0 ? <Traffic filter={filter} /> : pos == 1 ? <Congestion /> : <Forecasting />}
+      {pos == 0 ? (
+        <Traffic filter={filter} menu={menuList[pos]} />
+      ) : pos == 1 ? (
+        <Congestion filter={filter} menu={menuList[pos]} />
+      ) : (
+        <Forecasting filter={filter} menu={menuList[pos]} />
+      )}
     </Layout>
   )
 }

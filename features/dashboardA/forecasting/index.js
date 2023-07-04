@@ -1,18 +1,19 @@
-import React, { useState } from "react";
-import Image from "next/image";
-import { SwitchContent1 } from "../../../components/inputs/switchContent1";
-import styles from "./forecasting.module.css";
-import { Speed } from "./speed";
-import { Volume } from "./volume";
-import { Map } from "../../../components/map";
+import React, { useState } from "react"
+import Image from "next/image"
+import { SwitchContent1 } from "../../../components/inputs/switchContent1"
+import styles from "./forecasting.module.css"
+import { Speed } from "./speed"
+import { Volume } from "./volume"
+import { Map } from "../../../components/map"
+import MapAlternative from "../../../components/mapAlternative"
 
-export const Forecasting = () => {
-  const [pos, setPos] = useState(0);
-  const filter = ["Speed", "Volume"];
+export const Forecasting = ({filter}) => {
+  const [pos, setPos] = useState(0)
+  const submenu = ["Speed", "Volume"]
   return (
     <div className={`${styles.body}`}>
       <div className={`${styles.leftContent}`}>
-        <Map />
+        <MapAlternative menu={"Forecasting"} submenu={submenu[pos]} filter={filter} />
       </div>
       <div className={`${styles.rightContent}`}>
         <div className={`${styles.summary}`}>
@@ -26,7 +27,7 @@ export const Forecasting = () => {
                 src={"/icons/options.svg"}
                 width={20}
                 height={20}
-                style={{cursor: "pointer"}}
+                style={{ cursor: "pointer" }}
               />
             </div>
           </div>
@@ -36,11 +37,11 @@ export const Forecasting = () => {
             </span>
           </div>
           <div className={`d-flex fw-bolder mt-4`}>
-            <SwitchContent1 items={filter} pos={pos} setPos={setPos} />
+            <SwitchContent1 items={submenu} pos={pos} setPos={setPos} />
           </div>
           {pos === 0 ? <Speed /> : <Volume />}
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

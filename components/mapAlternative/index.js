@@ -60,9 +60,7 @@ export default function MapAlternative({
     )
     const data = [...tryAPIin, ...tryAPIout].filter((a) => a !== undefined)
 
-    // data.map((a) => console.log(a.features[0].properties))
-    //setJsonData based on average speed
-
+    //this is for congestion code
     const getSpeed = []
     const getVolume = []
     const getCost = []
@@ -135,16 +133,14 @@ export default function MapAlternative({
           .map((a) => a.features[0]),
       }
     )
-    // console.log(getSpeed)
-    // setVolume(getVolume)
-    // console.log("get Volume", getVolume)
+    // end congestion code
+
     if (menu === "Congestion Trend") {
       submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
     }
   }
 
   useEffect(() => {
-    console.log(filter)
     setSpeed([])
     setVolume([])
     tryGetData(filter)
@@ -310,6 +306,14 @@ export default function MapAlternative({
         </div>
       </div>
       {menu === "Congestion Trend" ? (
+        submenu == "Speed" ? (
+          <MapSpeed />
+        ) : submenu == "Volume" ? (
+          <MapVolume />
+        ) : (
+          <MapCost />
+        )
+      ) : menu === "Forecasting" ? (
         submenu == "Speed" ? (
           <MapSpeed />
         ) : submenu == "Volume" ? (

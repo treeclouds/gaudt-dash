@@ -27,21 +27,17 @@ const headers = [
   },
 ]
 
-export const Traffic = ({ filter }) => {
+export const Traffic = ({ filter, menu }) => {
   const [pageTable, setPageTable] = useState(1)
   const data = MonitorTable(pageTable)
   const totalPage = 2 // Dummy total Page
   const [speedFilter, setSpeedFilter] = useState("Inbound")
 
-  useEffect(() => {
-    // console.log(filter)
-  }, [filter])
-
   return (
     <div className={`${styles.body}`}>
       <div className={`${styles.leftContent}`}>
         {/* <Map /> */}
-        <MapAlternative menu={"Congestion Trend"} filter={filter} />
+        <MapAlternative menu={menu} filter={filter} />
       </div>
       <div className={`${styles.rightContent}`}>
         <div className={`${styles.summary}`}>
