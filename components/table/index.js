@@ -1,5 +1,5 @@
-import Image from "next/image";
-import styles from "./table.module.css";
+import Image from "next/image"
+import styles from "./table.module.css"
 export const Table = ({ headers, data, page, setPage, totalPage }) => {
   return (
     <div style={{ width: "100%" }}>
@@ -82,7 +82,7 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
 
         <div className={`${styles.boxFooter}`}>
           {[...Array(totalPage)].map((item, index) => (
-            <div key={item}>
+            <div key={index}>
               {index + 1 === page ? (
                 <span
                   className={`${styles.btnFooterActive} fw-bolder`}
@@ -91,7 +91,13 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
                   {index + 1}
                 </span>
               ) : (
-                <span className={`${styles.btnFooter} fw-bolder`} key={item} onClick={() => {setPage(index+1)}}>
+                <span
+                  className={`${styles.btnFooter} fw-bolder`}
+                  key={item}
+                  onClick={() => {
+                    setPage(index + 1)
+                  }}
+                >
                   {index + 1}
                 </span>
               )}
@@ -111,9 +117,7 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
             />
           </div>
         ) : (
-          <div
-            className={`${styles.btnPrevDisabled}`}
-          >
+          <div className={`${styles.btnPrevDisabled}`}>
             <Image
               alt="/icons/rightDisabled.svg"
               src={"/icons/rightDisabled.svg"}
@@ -124,5 +128,5 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
         )}
       </div>
     </div>
-  );
-};
+  )
+}

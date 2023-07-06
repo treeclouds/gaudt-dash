@@ -4,13 +4,10 @@ import { Table } from "../../../components/table"
 import styles from "./traffic.module.css"
 import { MonitorTable } from "../../../dummy/monitorTable"
 import { CardFrom } from "./components/cardFrom"
-import { CardTime } from "./components/cardTime"
+import { CardTime, formatCurrency } from "./components/cardTime"
 import { DropDown } from "../../../components/inputs/dropdown"
-import { Map } from "../../../components/map"
 import MapAlternative from "../../../components/mapAlternative"
-
-// Static Variable
-// const headers = ["Pos", "Street Name", "Per Hour"];
+import { liveTraffic } from "../../../api"
 
 const headers = [
   {
@@ -27,17 +24,93 @@ const headers = [
   },
 ]
 
-export const Traffic = ({ filter, menu }) => {
+export const Traffic = ({ filter, menu, allRoads }) => {
   const [pageTable, setPageTable] = useState(1)
-  const data = MonitorTable(pageTable)
-  const totalPage = 2 // Dummy total Page
+  const [data, setData] = useState([])
+  const [totalPage, setTotalPage] = useState(0)
   const [speedFilter, setSpeedFilter] = useState("Inbound")
+  const [date, setDate] = useState("")
+  const [dataPerRoad, setDataPerRoad] = useState({})
+
+  function formatDate(timestamp) {
+    const date = new Date(timestamp)
+    const options = {
+      hour: "numeric",
+      minute: "numeric",
+      hour12: true,
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Jakarta",
+    }
+
+    return new Intl.DateTimeFormat("en-US", options).format(date)
+  }
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const data = await liveTraffic()
+        const allData = data.features.map((a) => {
+          const i = {}
+          i["streetName"] = a.properties.Route_Name
+          i["perHour"] = a.properties.ave_speed.value
+          i["status"] = "down"
+          return i
+        })
+        function getDataPerPage(page) {
+          if (page == 1) {
+            return allData.slice(0, 5)
+          } else {
+            return allData.slice(5, 10)
+          }
+        }
+        console.log(Math.ceil(allData.length / 5))
+        setTotalPage(Math.ceil(allData.length / 5))
+        setData(getDataPerPage(pageTable))
+
+        if (filter.length > 1) {
+          const getData = data.features.filter(
+            (a) =>
+              (a.properties.Route_Name === filter[1].value) &
+              (a.properties.Direction === speedFilter)
+          )
+          setDataPerRoad(getData[0] ? getData[0].properties : {})
+        } else if (filter.length > 0) {
+          const getData = data.features.filter(
+            (a) =>
+              (a.properties.Route_Name === filter[0].value) &
+              (a.properties.Direction === speedFilter)
+          )
+          setDataPerRoad(getData[0] ? getData[0].properties : {})
+        } else {
+          setDataPerRoad({})
+        }
+        const date = formatDate(data.features[0].properties.ts_unix * 1000)
+        setDate(
+          `${date.toString().split(", ")[2]}, ${
+            date.toString().split(", ")[0]
+          } ${date.toString().split(", ")[1]}`
+        )
+      } catch (error) {
+        console.error("Error fetching data:", error)
+      }
+    }
+    fetchData()
+
+    const interval = setInterval(fetchData, 20000)
+
+    return () => clearInterval(interval)
+  }, [filter, speedFilter, pageTable])
 
   return (
     <div className={`${styles.body}`}>
       <div className={`${styles.leftContent}`}>
-        {/* <Map /> */}
-        <MapAlternative menu={menu} filter={filter} />
+        <MapAlternative
+          menu={menu}
+          submenu={"Volume"}
+          filter={filter.length > 1 ? [filter[1]] : filter}
+        />
       </div>
       <div className={`${styles.rightContent}`}>
         <div className={`${styles.summary}`}>
@@ -55,7 +128,7 @@ export const Traffic = ({ filter, menu }) => {
               </div>
             </div>
             <div className={`${styles.summaryFooter}`}>
-              Last Update 11:53 AM, 24 Apr 2023
+              {date ? `Last Update ${date}` : ""}
             </div>
           </div>
         </div>
@@ -108,7 +181,11 @@ export const Traffic = ({ filter, menu }) => {
             data={{
               title: "Median Income",
               colorTitle: "#6c63f0",
-              value: "256",
+              value: `${formatCurrency(
+                dataPerRoad["median income"]
+                  ? dataPerRoad["median income"].value
+                  : 0
+              )}`,
               param: "+40",
               footer: "From Feb 20, 2022 - May 20, 2022",
             }}
@@ -116,7 +193,13 @@ export const Traffic = ({ filter, menu }) => {
         </div>
 
         <div className={`${styles.contentCard}`}>
-          <CardTime />
+          <CardTime
+            data={
+              dataPerRoad["congestion cost"]
+                ? dataPerRoad["congestion cost"]
+                : 0
+            }
+          />
         </div>
 
         <div className={`${styles.content}`}>
@@ -146,8 +229,12 @@ export const Traffic = ({ filter, menu }) => {
               title: "Traffic",
               colorTitle: "#3EA1FD",
               icon: "monitorActiveBlue.svg",
-              value: "25,2%",
-              param: "+40",
+              value: `${
+                dataPerRoad.traffic ? dataPerRoad.traffic["pct_of_ffs"] : 0
+              }%`,
+              param: `+${
+                dataPerRoad.traffic ? dataPerRoad.traffic["value"] : 0
+              }`,
               footer:
                 "Traffic congestion or other road obstacles causing delays.",
             }}
@@ -171,10 +258,12 @@ export const Traffic = ({ filter, menu }) => {
         <div className={`${styles.contentCard}`}>
           <CardFrom
             data={{
-              title: "Current Average Inbound Speed",
+              title: `Current Average ${speedFilter} Speed`,
               colorTitle: "#3EA1FD",
               icon: "monitorActiveBlue.svg",
-              value: "20,6 KM",
+              value: `${
+                dataPerRoad.ave_speed ? dataPerRoad.ave_speed.value : "0"
+              } KM`,
               footer: "Per Hour",
             }}
           />
@@ -186,7 +275,7 @@ export const Traffic = ({ filter, menu }) => {
               title: "Free Flow Speed",
               colorTitle: "#3EA1FD",
               icon: "monitorActiveBlue.svg",
-              value: "25,2 KM",
+              value: `${dataPerRoad.ffs ? dataPerRoad.ffs.value : "0"} KM`,
               footer: "Per Hour",
             }}
           />
@@ -217,7 +306,9 @@ export const Traffic = ({ filter, menu }) => {
               title: "V/C Ratio",
               colorTitle: "#12B76A",
               icon: "monitorActiveGreen.svg",
-              value: "0,96",
+              value: `${
+                dataPerRoad["v/c ratio"] ? dataPerRoad["v/c ratio"].value : "0"
+              }`,
               param: "+12,5",
               footer: "V/C Ratio ideal is less than 0,85",
             }}
@@ -236,7 +327,7 @@ export const Traffic = ({ filter, menu }) => {
               title: "Total Volume Vehicle",
               colorTitle: "#12B76A",
 
-              value: "252,0 M",
+              value: `${dataPerRoad.vol ? dataPerRoad.vol["value"] : 0} M`,
             }}
           />
           <CardFrom
@@ -244,7 +335,7 @@ export const Traffic = ({ filter, menu }) => {
               title: "Total Volume Inbound",
               colorTitle: "#12B76A",
 
-              value: "121,4 M",
+              value: `${dataPerRoad.vol ? dataPerRoad.vol["value"] : 0} M`,
             }}
           />
           <CardFrom
@@ -252,14 +343,14 @@ export const Traffic = ({ filter, menu }) => {
               title: "Total Volume Outbond",
               colorTitle: "#12B76A",
 
-              value: "130,5 M",
+              value: `${dataPerRoad.vol ? dataPerRoad.vol["value"] : 0} M`,
             }}
           />
           <CardFrom
             data={{
               title: "Maximum Road Capacity",
               colorTitle: "#12B76A",
-              value: "25,2%",
+              value: `${dataPerRoad.vol ? dataPerRoad.vol["value"] : 0} M`,
             }}
           />
         </div>

@@ -1,5 +1,6 @@
-import styles from "./cardFrom.module.css";
-import Image from "next/image";
+import { useEffect } from "react"
+import styles from "./cardFrom.module.css"
+import Image from "next/image"
 
 //  sample DATA
 //   const data = {
@@ -12,7 +13,9 @@ import Image from "next/image";
 //   };
 
 export const CardFrom = ({ data }) => {
-  const status = "down";
+  useEffect(() => {}, [data])
+
+  const status = "down"
   return (
     <div className={`${styles.card}`}>
       <div className={`body`}>
@@ -44,5 +47,5 @@ export const CardFrom = ({ data }) => {
         <div className={`${styles.from}`}>{data.footer}</div>
       </div>
     </div>
-  );
-};
+  )
+}

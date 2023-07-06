@@ -29,6 +29,7 @@ export const DashboardA = () => {
 
   // This fillter to filter using Layer Id using Backend API Response
   const [filter, setFilter] = useState([])
+  const [allRoads, setAllRoads] = useState([])
   let { t } = useTranslation()
   const menuList = [
     t("common:trafficPolicy"),
@@ -76,10 +77,15 @@ export const DashboardA = () => {
             <div className={`${styles.btn}`}>Insight</div>
           </div>
         </div>
-        <FilterDashboard filter={filter} setFilter={setFilter} />
+        <FilterDashboard
+          filter={filter}
+          setFilter={setFilter}
+          allRoads={allRoads}
+          setAllRoads={setAllRoads}
+        />
       </div>
       {pos == 0 ? (
-        <Traffic filter={filter} menu={menuList[pos]} />
+        <Traffic filter={filter} menu={menuList[pos]} allRoads={allRoads} />
       ) : pos == 1 ? (
         <Congestion filter={filter} menu={menuList[pos]} />
       ) : (
