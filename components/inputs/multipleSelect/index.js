@@ -2,7 +2,7 @@ import { useState } from "react";
 import { MultiSelect } from "react-multi-select-component";
 import styles from "./multipleSelect.module.css";
 import Image from "next/image";
-import { CheckboxItem } from "../checkboxItem";
+import { CheckBoxItem } from "../checkBoxItem";
 
 export const MultipleSelect = ({ options, filter, setFilter }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -109,7 +109,7 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
             </div>
             <div className={`${styles.containerList}`}>
               {optionFilter.map((item, index) => (
-               <CheckboxItem
+               <CheckBoxItem
                   text={item.label}
                   active={item.active}
                   key={index}

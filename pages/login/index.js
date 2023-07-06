@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LoginContainer, Wrapper } from "./element";
+import { LoginContainer, Wrapper } from "../../components/loginpage/element";
 import { useRouter } from "next/router";
 import Image from "next/image";
 import Cookies from "universal-cookie";
@@ -32,7 +32,7 @@ const Login = () => {
   };
   return (
     <>
-      <div style={{ textAlign: "center" }}>
+      <div style={{ textAlign: "center", padding: "2rem" }}>
         <Image
           alt={"/icons/logo-login.png"}
           src={"/icons/logo-login.png"}
