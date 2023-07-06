@@ -1,0 +1,100 @@
+import React, { useState } from "react";
+import { LoginContainer, Wrapper } from "../../components/loginpage/element";
+import { useRouter } from "next/router";
+import Image from "next/image";
+import Cookies from "universal-cookie";
+import { Footer } from "../../components";
+import Link from "next/link";
+
+const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const handleEmailChange = (e) => {
+    setEmail(e.target.value);
+  };
+  const router = useRouter();
+  const cookies = new Cookies();
+
+  const handlePasswordChange = (e) => {
+    setPassword(e.target.value);
+  };
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (email === "admin" && password === "admin") {
+      cookies.set("getUserInfo", "tokenValueHex64");
+      router.push("/");
+    } else {
+      cookies.remove("getUserInfo")
+      alert("invalid credential");
+      setEmail("");
+      setPassword("");
+    }
+  };
+  return (
+    <>
+      <div style={{ textAlign: "center", padding: "2rem" }}>
+        <Image
+          alt={"/icons/logo-login.png"}
+          src={"/icons/logo-login.png"}
+          width={200}
+          height={44}
+        />
+      </div>
+      <form onSubmit={handleSubmit}>
+        <Wrapper>
+          <LoginContainer>
+            <h3 className="h24-bold">Sign in</h3>
+            <div className="gap-5">
+              <label className="t14-medium" htmlFor="email">
+                Email:
+              </label>
+
+              <input
+                type="text"
+                id="email"
+                className="form-control"
+                value={email}
+                onChange={handleEmailChange}
+              />
+            </div>
+            <div className="gap-5">
+              <label className="t14-medium" htmlFor="password">
+                Password:
+              </label>
+
+              <input
+                type="password"
+                id="password"
+                className="form-control"
+                value={password}
+                onChange={handlePasswordChange}
+              />
+            </div>
+            <div className="gap-5">
+              <Link className="t14-regular" href="/path/to/page">
+                Forgot Password
+              </Link>
+            </div>
+            <button className="btn custom-purple" type="submit">
+              Login
+            </button>
+
+            <div className="gap-5">
+              <span>Don’t have an account?</span>
+              <span>
+                <Link className="t14-regular" href="/path/to/page">
+                  Sign Up for Gaudt
+                </Link>
+              </span>
+            </div>
+          </LoginContainer>
+        </Wrapper>
+      </form>
+      <div>
+        <Footer />
+      </div>
+    </>
+  );
+};
+
+export default Login;

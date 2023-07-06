@@ -24,25 +24,48 @@ a {
   line-height: 60px;
   letter-spacing: -0.96px;
 }
+
 .t14-regular {
   font-size: 14px;
   font-family: Inter;
   line-height: 20px;
 }
+
 .t12-regular {
   font-size: 12px;
   font-family: Inter;
   line-height: 18px;
 }
+
 .t20-semibold {
   font-size: 20px;
   font-family: Inter;
   font-weight: 600;
   line-height: 30px;
 }
-.t16-semibold{
+
+.t16-semibold {
   font-size: 16px;
-font-family: Inter;
-font-weight: 600;
-line-height: 24px;
+  font-family: Inter;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.h24-bold {
+  font-family: Inter;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.t14-medium {
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+}
+.cursor-pointer{
+  cursor: pointer;
 }

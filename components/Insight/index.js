@@ -16,7 +16,7 @@ const IndexPage = () => {
   const getPDFData = async () => {
     // can be web URL
     const url = "/NK-A4.pdf";
-    downloadPDFFromURL(url);
+    await downloadPDFFromURL(url);
   };
 
   const downloadPDFFromURL = (url) => {
@@ -120,8 +120,9 @@ const IndexPage = () => {
 
         canvasInHTML.canvas = document.createElement("canvas");
         canvasInHTML.ctx = canvasInHTML.canvas.getContext("2d");
-        canvasInHTML.canvas.height = viewport.height;
-        canvasInHTML.canvas.width = viewport.width;
+        canvasInHTML.ctx.canvas.willReadFrequently = true;
+        canvasInHTML.canvas.height = viewport?.height;
+        canvasInHTML.canvas.width = viewport?.width ;
 
         li.appendChild(canvasInHTML.canvas);
         container.appendChild(li);
