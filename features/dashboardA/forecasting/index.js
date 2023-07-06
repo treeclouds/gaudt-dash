@@ -7,13 +7,17 @@ import { Volume } from "./volume"
 import { Map } from "../../../components/map"
 import MapAlternative from "../../../components/mapAlternative"
 
-export const Forecasting = ({filter}) => {
+export const Forecasting = ({ filter }) => {
   const [pos, setPos] = useState(0)
   const submenu = ["Speed", "Volume"]
   return (
     <div className={`${styles.body}`}>
       <div className={`${styles.leftContent}`}>
-        <MapAlternative menu={"Forecasting"} submenu={submenu[pos]} filter={filter} />
+        <MapAlternative
+          menu={"Forecasting"}
+          submenu={submenu[pos]}
+          filter={filter.length > 1 ? [filter[1]] : filter}
+        />
       </div>
       <div className={`${styles.rightContent}`}>
         <div className={`${styles.summary}`}>

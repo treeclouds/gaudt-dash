@@ -1,13 +1,41 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
+export async function fetchData() {
+  const res = await fetch(
+    "http://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all"
+  )
+  const data = await res.json()
+  return data
+}
 
-export const JsonPlaceHolder = async (req, res) => {
+//MApAlternative, Traffic Policy
+export const fetchData2 = async () => {
   try {
-    const response = await fetch(
-      "https://jsonplaceholder.typicode.com/todos/1"
-    );
-    const data = response.json();
-    return data;
-  } catch (err) {
-    return err;
+    const res = await fetch(
+      `http://api-dev.gaudt.com/tcnf/getlocations?city=Jakarta`
+    )
+    if (!res.ok) {
+      throw new Error("Failed to fetch data")
+    } else {
+      const data = await res.json()
+      const getloc = []
+      data.locations.map((result) =>
+        getloc.push({
+          label: result.name,
+          value: result.name,
+          directions: result.directions,
+        })
+      )
+      return getloc.filter((a) => a.directions !== "unknown")
+    }
+  } catch (error) {
+    console.log("eroor di", error)
   }
-};
+}
+
+//Traffic Policy
+export const liveTraffic = async () => {
+  const res = await fetch(
+    "http://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all"
+  )
+  const data = await res.json()
+  return data
+}

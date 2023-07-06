@@ -9,142 +9,93 @@ import {
 } from "react-map-gl"
 import "mapbox-gl/dist/mapbox-gl.css"
 import useTranslation from "next-translate/useTranslation"
+import { fetchData2, liveTraffic } from "../../api"
 
-export default function MapAlternative({
-  filter,
-  setFilter,
-  submenu,
-  setSubmenu,
-  menu,
-}) {
+export default function MapAlternative({ submenu, menu }) {
   const [speed, setSpeed] = useState([])
   const [volume, setVolume] = useState([])
   const [cost, setCost] = useState([])
+  const [allRoads, setAllRoads] = useState([])
   const [zoom, setZoom] = useState(12)
   const [lngLat, setlngLat] = useState({
     lng: 106.79734288671153,
     lat: -6.256775393506828,
   })
 
-  const tryGetData = async (getfilter) => {
-    const tryAPIin = await Promise.all(
-      getfilter.map(async (element) => {
-        if (
-          (element.directions !== "unknown") &
-          (element.directions.split(",").indexOf("in") !== -1)
-        ) {
-          const i = await fetch(
-            `http://api-dev.gaudt.com/tcnf/getgeojson?location=${element.label}&direction=in`
-          )
-          const j = await i.json()
-
-          return j
-        }
-      })
-    )
-
-    const tryAPIout = await Promise.all(
-      getfilter.map(async (element) => {
-        if (
-          (element.directions !== "unknown") &
-          (element.directions.split(",").indexOf("out") !== -1)
-        ) {
-          const i = await fetch(
-            `http://api-dev.gaudt.com/tcnf/getgeojson?location=${element.label}&direction=out`
-          )
-          const j = await i.json()
-
-          return j
-        }
-      })
-    )
-    const data = [...tryAPIin, ...tryAPIout].filter((a) => a !== undefined)
-
-    //this is for congestion code
+  async function getLiveTraffic() {
+    const data = await liveTraffic()
     const getSpeed = []
     const getVolume = []
-    const getCost = []
     getSpeed.push(
       {
         type: "FeatureCollection",
-        features: data
-          .filter((a) => a.features[0].properties.Ave_Speed < 50)
-          .map((a) => a.features[0]),
+        features: data.features.filter((a) => {
+          return a.properties.ave_speed.value < 50
+        }),
       },
       {
         type: "FeatureCollection",
-        features: data
-          .filter(
-            (a) =>
-              (a.features[0].properties.Ave_Speed < 75) &
-              (a.features[0].properties.Ave_Speed >= 50)
+        features: data.features.filter((a) => {
+          return (
+            (a.properties.ave_speed.value >= 50) &
+            (a.properties.ave_speed.value < 75)
           )
-          .map((a) => a.features[0]),
+        }),
       },
       {
         type: "FeatureCollection",
-        features: data
-          .filter(
-            (a) =>
-              (a.features[0].properties.Ave_Speed >= 75) &
-              (a.features[0].properties.Ave_Speed < 100)
+        features: data.features.filter((a) => {
+          return (
+            (a.properties.ave_speed.value >= 75) &
+            (a.properties.ave_speed.value < 100)
           )
-          .map((a) => a.features[0]),
+        }),
       },
       {
         type: "FeatureCollection",
-        features: data
-          .filter((a) => a.features[0].properties.Ave_Speed >= 100)
-          .map((a) => a.features[0]),
+        features: data.features.filter((a) => {
+          return a.properties.ave_speed.value >= 100
+        }),
       }
     )
-
     getVolume.push(
       {
         type: "FeatureCollection",
-        features: data
-          .filter((a) => a.features[0].properties.Total_Kilometers < 7000)
-          .map((a) => a.features[0]),
+        features: data.features.filter((a) => {
+          return a.properties.vol.value < 7000
+        }),
       },
       {
         type: "FeatureCollection",
-        features: data
-          .filter(
-            (a) =>
-              (a.features[0].properties.Total_Kilometers >= 7000) &
-              (a.features[0].properties.Total_Kilometers < 10500)
+        features: data.features.filter((a) => {
+          return (
+            (a.properties.vol.value >= 7000) & (a.properties.vol.value < 10500)
           )
-          .map((a) => a.features[0]),
+        }),
       },
       {
         type: "FeatureCollection",
-        features: data
-          .filter(
-            (a) =>
-              (a.features[0].properties.Total_Kilometers >= 10500) &
-              (a.features[0].properties.Total_Kilometers < 14000)
+        features: data.features.filter((a) => {
+          return (
+            (a.properties.vol.value >= 10500) & (a.properties.vol.value < 14000)
           )
-          .map((a) => a.features[0]),
+        }),
       },
       {
         type: "FeatureCollection",
-        features: data
-          .filter((a) => a.features[0].properties.Ave_Speed >= 14000)
-          .map((a) => a.features[0]),
+        features: data.features.filter((a) => {
+          return a.properties.vol.value >= 14000
+        }),
       }
     )
-    // end congestion code
-
-    if (menu === "Congestion Trend") {
-      submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
-    }
+    submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
   }
 
   useEffect(() => {
+    getLiveTraffic()
     setSpeed([])
     setVolume([])
-    tryGetData(filter)
-  }, [filter, submenu, menu])
+  }, [submenu, menu])
 
   const mapRef = useRef()
   const onMapLoad = useCallback(() => {}, [])
@@ -322,7 +273,7 @@ export default function MapAlternative({
           <MapCost />
         )
       ) : (
-        <></>
+        <MapCost />
       )}
     </>
   )

@@ -14,7 +14,11 @@ export const Congestion = ({ filter, menu }) => {
   return (
     <div className={`${styles.body}`}>
       <div className={`${styles.leftContent}`}>
-        <MapAlternative menu={menu} submenu={submenu[pos]} filter={filter} />
+        <MapAlternative
+          menu={menu}
+          submenu={submenu[pos]}
+          filter={filter.length > 1 ? [filter[1]] : filter}
+        />
       </div>
       <div className={`${styles.rightContent}`}>
         <div className={`${styles.summary}`}>
