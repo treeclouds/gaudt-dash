@@ -16,6 +16,19 @@
   box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
 }
 
+.boxActive {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  align-self: stretch;
+  border-radius: 8px;
+  border: 1px solid var(--primary-300, #625adf);
+  background: var(--base-white, #fff);
+  /* Shadow/xs focused 4px primary-100 */
+  box-shadow: 0px 0px 0px 4px #f4ebff, 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+}
+
 .dropbox {
   display: flex;
   width: 320px;
@@ -87,10 +100,11 @@
   gap: 8px;
   flex-shrink: 0;
   border-radius: 40px;
-  color: #625ADF;
+  color: #625adf;
   border: 1px solid var(--primary-300, #625adf);
   background: var(--base-white, #fff);
   box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  cursor: pointer;
 }
 
 .btn {
@@ -107,4 +121,13 @@
   background: var(--primary-300, #625adf);
   /* Shadow/xs */
   box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  cursor: pointer;
+}
+
+.filterData {
+  color: var(--gray-900, #101828);
+  /* T14/Medium */
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }

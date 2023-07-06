@@ -40,12 +40,44 @@
 }
 
 .multiInput {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 0px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
 
-    width: 320px;
-    height: 48px;
-
+  width: 320px;
+  height: 48px;
 }
+
+.rightContent {
+  display: flex;
+  flex-direction: row;
+
+  justify-content: center;
+  align-items: flex-end;
+  gap: 16px;
+  border-radius: 40px;
+  border: 1px solid var(--primary-300, #625adf);
+  background: var(--primary-300, #625adf);
+
+  /* Shadow/xs */
+  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+}
+
+.btnCompare {
+  margin-right: 20px;
+  display: flex;
+  padding: 12px 20px;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  color: var(--base-white, #fff);
+
+  border-radius: 40px;
+  border: 1px solid var(--primary-300, #625adf);
+  background: var(--primary-300, #625adf);
+  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  cursor: pointer;
+}
+
+

@@ -1,50 +1,120 @@
 import Image from "next/image";
 import styles from "./dropDownSearch.module.css";
+import { useEffect, useState } from "react";
 
-const DropDownSearch = ({ isOpen, handleOpen }) => {
+const DropDownSearch = ({ isOpen, listData, handleOpen, handleClose, label, setData }) => {
+  const [search, setSearch] = useState("");
+  const [filteredData, setFilteredData] = useState([]);
+
+  useEffect(() => {
+    setFilteredData(listData);
+  }, []);
+
+  function filter(_search) {
+    const fData = [
+      ...listData.filter(
+        (d) => d.toLowerCase().indexOf(_search.toLowerCase()) != -1
+      ),
+    ];
+    return fData;
+  }
+
+  function handleChange(event) {
+    console.log(event);
+    if (event.length > 0) {
+      setSearch(event);
+      const data = filter(event);
+      setFilteredData(data);
+    } else {
+      setSearch("");
+      setFilteredData(listData);
+    }
+  }
+
+  function handleClick(_value) {
+    setSearch(_value);
+    setData(_value);
+    handleClose();
+  }
+
   return (
-    <div>
+    <div className={styles.dropDownSearch}>
       <div
-      className={`${isOpen ? styles.dropBoxActive : styles.dropBox}`}
-      onClick={() => {
-        handleOpen();
-      }}
-    >
-      <input
-        style={{
-          width: "100%",
-          height: "100%",
-          border: "none",
-          outline: "none",
-          fontSize: "16px",
-          lineHeight: "24px",
+        className={`${isOpen ? styles.dropBoxActive : styles.dropBox}`}
+        onClick={() => {
+          handleOpen();
         }}
-        // onChange={(e) => handleChange(e)}
-      />
-      <div className={styles.image}>
-        {isOpen ? (
-          <Image
-            alt="/icons/dropdownOpen.svg"
-            src={"/icons/dropdownOpen.svg"}
-            width={13}
-            height={13}
-            style={{ marginRight: "14px" }}
-          />
-        ) : (
-          <Image
-            alt="/icons/dropdownClose.svg"
-            src={"/icons/dropdownClose.svg"}
-            width={13}
-            height={13}
-            style={{ marginRight: "14px" }}
-          />
-        )}
+      >
+        <input
+          style={{
+            width: "100%",
+            height: "100%",
+            border: "none",
+            outline: "none",
+            fontSize: "16px",
+            lineHeight: "24px",
+          }}
+          onChange={(e) => handleChange(e.target.value)}
+          value={search}
+          placeholder={`Select ${label}`}
+        />
+        <div className={styles.image}>
+          {isOpen ? (
+            <Image
+              alt="/icons/dropdownOpen.svg"
+              src={"/icons/dropdownOpen.svg"}
+              width={13}
+              height={13}
+              style={{ marginRight: "14px" }}
+            />
+          ) : (
+            <Image
+              alt="/icons/dropdownClose.svg"
+              src={"/icons/dropdownClose.svg"}
+              width={13}
+              height={13}
+              style={{ marginRight: "14px" }}
+            />
+          )}
+        </div>
       </div>
-      
+      <div style={{ position: "absolute" }}>
+        {isOpen ? (
+          <>
+            {filteredData.length > 0 ? (
+              <div className={styles.containerList}>
+                {filteredData.map((val, index) => {
+                  return (
+                    <div
+                      className={`${styles.itemList}`}
+                      key={index}
+                      onClick={() => {
+                        handleClick(val);
+                      }}
+                    >
+                      <Image
+                        alt="/icons/affordability/location.svg"
+                        src={"/icons/affordability/location.svg"}
+                        width={12}
+                        height={12}
+                        style={{ marginRight: "14px" }}
+                      />
+                      <div className={`${styles.textList}`}>{val}</div>
+                      {/* TODO: Where we can get this data? */}
+                      <div className={`${styles.textCity}`}>Jakarta DKI</div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className={`${styles.notFound}`}>
+                <p>Data Not Found</p>
+              </div>
+            )}
+          </>
+        ) : null}
+      </div>
     </div>
-    {isOpen ? <div className={styles.containerList}></div> : null}
-    </div>
-    
   );
 };
 
