@@ -1,6 +1,6 @@
 import styles from "./checkBoxItem.module.css";
 
-export const CheckboxItem = ({ text, active, updateFieldChanged }) => {
+export const CheckBoxItem = ({ text, active, updateFieldChanged }) => {
   return (
     <div className={`${styles.container}`} onClick={updateFieldChanged}>
       {active ? (
