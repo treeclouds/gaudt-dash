@@ -4,7 +4,9 @@
   border-radius: 8px;
   /* border-collapse: collapse */
 }
-
+.lastHeader {
+  text-align: right;
+}
 .head {
   background: #f8f9fa !important;
   font-weight: 400 !important;

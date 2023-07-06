@@ -8,7 +8,7 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
           <tr>
             {headers.map((header, index) => (
               <td
-                className={`${styles.head}`}
+                className={`${styles.head} ${index === 2 ? styles.lastHeader : null}`}
                 style={{
                   width: header.width,
                 }}
@@ -24,6 +24,7 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
             data.map((item, index) => (
               <tr
                 key={index}
+                style={{fontSize: '12px'}}
                 className={`${index != data.length - 1 ? styles.test : null}`}
               >
                 <td>
@@ -48,7 +49,7 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
                   </span>
                 </td>
                 <td>{item.streetName}</td>
-                <td>{item.perHour}</td>
+                <td style={{textAlign: 'right'}}>{item.perHour} KM</td>
               </tr>
             ))
           ) : (
