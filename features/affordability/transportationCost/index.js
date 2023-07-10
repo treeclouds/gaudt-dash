@@ -1,9 +1,9 @@
 import Image from "next/image";
 import styles from "./transportationCost.module.css";
 import { useEffect, useState } from "react";
-import SingleMap from "./components/singleMap";
+import SingleMap from "../components/singleMap";
 import ReactEcharts from "echarts-for-react";
-import CompareMap from "./components/compareMap";
+import CompareMap from "../components/compareMap";
 
 const TransportationCost = () => {
   const [isCompare, setIsCompare] = useState(false);
@@ -62,7 +62,6 @@ const TransportationCost = () => {
         <SingleMap
           data={dataMap1}
           setData={setDataMap1}
-          option={option}
           isCompare={isCompare}
           setIsCompare={setIsCompare}
         />

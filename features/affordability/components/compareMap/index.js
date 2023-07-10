@@ -1,4 +1,4 @@
-import FilterCompare from "../../../components/filterCompare";
+import FilterCompare from "../filterCompare";
 import styles from "./compareMap.module.css";
 
 const CompareMap = ({isCompare, setIsCompare}) => {

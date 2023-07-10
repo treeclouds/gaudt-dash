@@ -1,7 +1,6 @@
 import { useState } from "react";
-import FilterComponent from "../../../components/filterAffordability";
+import FilterComponent from "../filterAffordability";
 import styles from "./singleMap.module.css";
-import ModalCompareMap from "../../../components/modalCompareMap";
 
 const SingleMap = ({isCompare, setIsCompare}) => {
   const [openModal, setOpenModal] = useState(false);
