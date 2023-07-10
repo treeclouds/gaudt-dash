@@ -7,12 +7,19 @@ const dataAPI = [
   { label: "Search Road", value: "mango" },
   { label: "Strawberry", value: "strawberry" },
 ]
-export const FilterDashboard = ({ filter, setFilter }) => {
+export const FilterDashboard = ({
+  filter,
+  setFilter,
+  dashboard,
+  allRoads,
+  setAllRoads,
+}) => {
   const [getData, setGetData] = useState([])
 
   // Call API for get All Filter values
 
   async function getLiveTraffic() {
+   try {
     const data = await liveTraffic()
     const getloc = []
     data.features.map((a) =>
@@ -22,6 +29,9 @@ export const FilterDashboard = ({ filter, setFilter }) => {
       })
     )
     setGetData(getloc)
+   } catch (error) {
+    console.log(error)
+   }
   }
   useEffect(() => {
     try {
@@ -47,14 +57,18 @@ export const FilterDashboard = ({ filter, setFilter }) => {
           />
         </div>
       </div>
-      <div className={`${styles.rightText}`}>
-        {filter.length > 1
-          ? filter[1].value
-          : filter.length > 0
-          ? filter[0].value
-          : "no road"}{" "}
-        selected in Jakarta Area
-      </div>
+      {dashboard === "A" ? (
+        <div className={`${styles.rightText}`}>
+          {filter.length > 1
+            ? filter[1].value
+            : filter.length > 0
+            ? filter[0].value
+            : "no road"}{" "}
+          selected in Jakarta Area
+        </div>
+      ) : (
+        <></>
+      )}
     </div>
   )
 }

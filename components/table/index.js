@@ -1,6 +1,9 @@
 import Image from "next/image"
 import styles from "./table.module.css"
+import { useEffect } from "react"
 export const Table = ({ headers, data, page, setPage, totalPage }) => {
+  useEffect(() => {}, [data])
+
   return (
     <div style={{ width: "100%" }}>
       <table className={`table table-borderless ${styles.box}`}>

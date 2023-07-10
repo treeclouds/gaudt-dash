@@ -1,7 +1,7 @@
 // This file is Parent of Dashboar A
 // Initialize all required variables, state or components into this file
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import styles from "./dashboardA.module.css"
 import NavItem from "../../components/navitem"
 import { FilterDashboard } from "../../components/filter/dashboard"
@@ -12,6 +12,7 @@ import { Forecasting } from "./forecasting"
 import { Map } from "../../components/map/"
 import useTranslation from "next-translate/useTranslation"
 import Image from "next/image"
+import { liveTraffic } from "../../api"
 // Variable Constant
 const imageList = [
   "/icons/monitor.svg",
@@ -29,13 +30,29 @@ export const DashboardA = () => {
 
   // This fillter to filter using Layer Id using Backend API Response
   const [filter, setFilter] = useState([])
-  const [allRoads, setAllRoads] = useState([])
+  const [allData, setAllData] = useState([])
   let { t } = useTranslation()
   const menuList = [
     t("common:trafficPolicy"),
     t("common:congestionTrend"),
     t("common:forecasting"),
   ]
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const data = await liveTraffic()
+        setAllData(data)
+      } catch (error) {
+        console.log(error)
+      }
+    }
+
+    fetchData()
+    const interval = setInterval(fetchData, 4000)
+
+    return () => clearInterval(interval)
+  }, [])
 
   function changePos(index) {
     setPos(index)
@@ -80,16 +97,15 @@ export const DashboardA = () => {
         <FilterDashboard
           filter={filter}
           setFilter={setFilter}
-          allRoads={allRoads}
-          setAllRoads={setAllRoads}
+          Dashboard={"A"}
         />
       </div>
       {pos == 0 ? (
-        <Traffic filter={filter} menu={menuList[pos]} allRoads={allRoads} />
+        <Traffic filter={filter} menu={menuList[pos]} allData={allData} />
       ) : pos == 1 ? (
-        <Congestion filter={filter} menu={menuList[pos]} />
+        <Congestion filter={filter} menu={menuList[pos]} allData={allData} />
       ) : (
-        <Forecasting filter={filter} menu={menuList[pos]} />
+        <Forecasting filter={filter} menu={menuList[pos]} allData={allData} />
       )}
     </Layout>
   )

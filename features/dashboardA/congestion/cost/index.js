@@ -1,27 +1,23 @@
-import React, { useEffect, useRef, useState } from "react";
-import ReactEcharts from "echarts-for-react";
-import { data2, getData, options } from "../../../../dummy/optionsB";
-import Image from "next/image";
-import { DateRangePicker } from "../../../../components/inputs/dateRange";
-import { SwitchButton } from "../../../../components/inputs/switchButton";
-import styles from "./cost.module.css";
+import React, { useEffect, useRef, useState } from "react"
+import ReactEcharts from "echarts-for-react"
+import { data2, getData, options } from "../../../../dummy/optionsB"
+import Image from "next/image"
+import { DateRangePicker } from "../../../../components/inputs/dateRange"
+import { SwitchButton } from "../../../../components/inputs/switchButton"
+import styles from "./cost.module.css"
 
-export const Cost = () => {
-  const [pos, setPos] = useState(0);
-  const [count, setCount] = useState(0);
-  const [comparison, setComparison] = useState([]);
+export const Cost = ({ startDate, setStartDate, endDate, setEndDate }) => {
+  const [pos, setPos] = useState(0)
+  const [count, setCount] = useState(0)
+  const [comparison, setComparison] = useState([])
   // TODO: change validation compare with the API data
-  const [isCompare, setIsCompare] = useState(false);
-  const filter = ["Monthly", "Yearly"];
-  const [startDate, setStartDate] = useState();
-  const [endDate, setEndDate] = useState();
-  const [filterTransport, setFilterTransport] = useState([]);
-  const [option, setOption] = useState(options);
-  const newData = useRef();
+  const [isCompare, setIsCompare] = useState(false)
+  const filter = ["Monthly", "Yearly"]
+  const [option, setOption] = useState(options)
 
   const showHideValue = (key) => {
-    console.log(key);
-    console.log(option.series);
+    console.log(key)
+    console.log(option.series)
     setOption((prevData) => ({
       ...prevData,
       legend: {
@@ -31,8 +27,8 @@ export const Cost = () => {
           [key]: !option.legend.selected[key],
         },
       },
-    }));
-  };
+    }))
+  }
 
   useEffect(() => {
     setOption((prevOption) => ({
@@ -41,20 +37,20 @@ export const Cost = () => {
         ...prevOption.xAxis,
         data: data2().xAxis,
       },
-    }));
+    }))
 
     const newData = option.series.map((serie) => ({
       ...serie,
       data: data2().yAxis[serie.name],
-    }));
+    }))
     setOption((prevData) => ({
       ...prevData,
       series: newData,
-    }));
-  }, []);
+    }))
+  }, [])
 
   const addComparisonValue = () => {
-    const data = ["Inbound", "Outbound", "Combine"];
+    const data = ["Inbound", "Outbound", "Combine"]
     data.map((item) => {
       setOption((prevOption) => ({
         ...prevOption,
@@ -135,17 +131,17 @@ export const Cost = () => {
             },
           },
         ],
-      }));
-    });
-    console.log(option.legend.selected);
-  };
+      }))
+    })
+    console.log(option.legend.selected)
+  }
 
   const removeComparisonValue = (item) => {
     const data = [
       `Inbound_${item.split("_")[1]}`,
       `Outbound_${item.split("_")[1]}`,
       `Combine_${item.split("_")[1]}`,
-    ];
+    ]
     data.map((getItem) => {
       setOption((prevData) => ({
         ...prevData,
@@ -158,25 +154,25 @@ export const Cost = () => {
           },
         },
         series: [...prevData.series.filter((get) => get.name !== getItem)],
-      }));
-    });
-  };
+      }))
+    })
+  }
 
   const groupByUnderscore = (arr) => {
-    const result = {};
+    const result = {}
 
     arr.forEach((item) => {
-      const parts = item.split("_");
-      const index = parts[1] || 0;
+      const parts = item.split("_")
+      const index = parts[1] || 0
 
       if (!result[`group${index}`]) {
-        result[`group${index}`] = [];
+        result[`group${index}`] = []
       }
 
-      result[`group${index}`].push(item);
-    });
-    return result;
-  };
+      result[`group${index}`].push(item)
+    })
+    return result
+  }
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
@@ -200,7 +196,7 @@ export const Cost = () => {
               className="fw-bolder "
               style={{ color: "#625ADF" }}
               onClick={() => {
-                addComparisonValue();
+                addComparisonValue()
                 setComparison((prevComparison) => [
                   ...prevComparison,
                   `Compare_${
@@ -210,9 +206,9 @@ export const Cost = () => {
                         ) + 1
                       : 1
                   }`,
-                ]);
-                setCount(count + 1);
-                setIsCompare(true);
+                ])
+                setCount(count + 1)
+                setIsCompare(true)
               }}
             >
               Compare
@@ -237,8 +233,8 @@ export const Cost = () => {
                 className="fw-bolder "
                 style={{ color: "#625ADF", fontSize: 12 }}
                 onClick={() => {
-                  removeComparisonValue(item);
-                  setIsCompare(false);
+                  removeComparisonValue(item)
+                  setIsCompare(false)
                 }}
               >
                 Remove Comparison
@@ -353,5 +349,5 @@ export const Cost = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
