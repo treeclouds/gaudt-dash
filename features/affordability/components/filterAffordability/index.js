@@ -4,7 +4,7 @@ import SelectMode from "../selectMode";
 import { useState } from "react";
 import Image from "next/image";
 import ModalCompareMap from "../modalCompareMap";
-const FilterComponent = () => {
+const FilterComponent = ({setIsCompare}) => {
   const [isOpenLocation, setIsOpenLocation] = useState(false);
   const [isOpenMode, setIsOpenMode] = useState(false);
   const [isOpenCompare, setIsOpenCompare] = useState(false);
@@ -78,7 +78,7 @@ const FilterComponent = () => {
             </div>
           </div>
         ) : null}
-        {openModal ? <ModalCompareMap setOpenModal={setOpenModal} /> : null}
+        {openModal ? <ModalCompareMap setOpenModal={setOpenModal} setIsCompare={setIsCompare}/> : null}
       </div>
     </div>
   );

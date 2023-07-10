@@ -4,7 +4,7 @@ import styles from "./modalCompareMap.module.css";
 import DropDownSearch from "../../../../components/inputs/dropDownSearch";
 import SelectMode from "../selectMode";
 
-const ModalCompareMap = ({ setOpenModal }) => {
+const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
   const [data, setData] = useState([]);
 
   // Variable Accordion
@@ -207,7 +207,7 @@ const ModalCompareMap = ({ setOpenModal }) => {
             <div className={`${styles.btnCancel}`} onClick={() => {setOpenModal(false)}}>
                 Cancel
             </div>
-            <div className={`${styles.btnApply}`}>
+            <div className={`${styles.btnApply}`} onClick={() => {setOpenModal(false); setIsCompare(true)}}>
                 Apply
             </div>
         </div>
