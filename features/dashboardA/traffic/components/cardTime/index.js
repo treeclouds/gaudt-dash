@@ -11,7 +11,6 @@ export function formatCurrency(_price) {
 export const CardTime = ({ data }) => {
   const [time, setTime] = useState("Day")
   const status = "down"
-
   return (
     // Card
     <div className={`${styles.card}`}>

@@ -1,26 +1,25 @@
-import React, { useEffect, useRef, useState } from "react";
-import ReactEcharts from "echarts-for-react";
-import { data2, getData, options } from "../../../../dummy/optionsB";
-import Image from "next/image";
-import { SwitchButton } from "../../../../components/inputs/switchButton";
-import { DateRangePicker } from "../../../../components/inputs/dateRange";
-import styles from "./speed.module.css";
+import React, { useEffect, useRef, useState } from "react"
+import ReactEcharts from "echarts-for-react"
+import { data2, getData, options } from "../../../../dummy/optionsB"
+import Image from "next/image"
+import { SwitchButton } from "../../../../components/inputs/switchButton"
+import { DateRangePicker } from "../../../../components/inputs/dateRange"
+import styles from "./speed.module.css"
 
-export const Speed = () => {
-  const [pos, setPos] = useState(0);
-  const [count, setCount] = useState(0);
-  const [comparison, setComparison] = useState([]);
-  const filter = ["Hourly", "Weekly", "Monthly"];
-  const [startDate, setStartDate] = useState();
-  const [endDate, setEndDate] = useState();
-  const [option, setOption] = useState(options);
-  const newData = useRef();
+export const Speed = ({ startDate, setStartDate, endDate, setEndDate }) => {
+  const [pos, setPos] = useState(0)
+  const [count, setCount] = useState(0)
+  const [comparison, setComparison] = useState([])
+  const filter = ["Hourly", "Weekly", "Monthly"]
+
+  const [option, setOption] = useState(options)
+  const newData = useRef()
   // TODO: change validation compare with the API data
-  const [isCompare, setIsCompare] = useState(false);
+  const [isCompare, setIsCompare] = useState(false)
 
   const showHideValue = (key) => {
-    console.log(key);
-    console.log(option.series);
+    console.log(key)
+    console.log(option.series)
     setOption((prevData) => ({
       ...prevData,
       legend: {
@@ -30,8 +29,8 @@ export const Speed = () => {
           [key]: !option.legend.selected[key],
         },
       },
-    }));
-  };
+    }))
+  }
 
   useEffect(() => {
     setOption((prevOption) => ({
@@ -40,20 +39,20 @@ export const Speed = () => {
         ...prevOption.xAxis,
         data: data2().xAxis,
       },
-    }));
+    }))
 
     const newData = option.series.map((serie) => ({
       ...serie,
       data: data2().yAxis[serie.name],
-    }));
+    }))
     setOption((prevData) => ({
       ...prevData,
       series: newData,
-    }));
-  }, []);
+    }))
+  }, [])
 
   const addComparisonValue = () => {
-    const data = ["Inbound", "Outbound", "Combine"];
+    const data = ["Inbound", "Outbound", "Combine"]
     data.map((item) => {
       setOption((prevOption) => ({
         ...prevOption,
@@ -134,16 +133,16 @@ export const Speed = () => {
             },
           },
         ],
-      }));
-    });
-  };
+      }))
+    })
+  }
 
   const removeComparisonValue = (item) => {
     const data = [
       `Inbound_${item.split("_")[1]}`,
       `Outbound_${item.split("_")[1]}`,
       `Combine_${item.split("_")[1]}`,
-    ];
+    ]
     data.map((getItem) => {
       setOption((prevData) => ({
         ...prevData,
@@ -156,25 +155,25 @@ export const Speed = () => {
           },
         },
         series: [...prevData.series.filter((get) => get.name !== getItem)],
-      }));
-    });
-  };
+      }))
+    })
+  }
 
   const groupByUnderscore = (arr) => {
-    const result = {};
+    const result = {}
 
     arr.forEach((item) => {
-      const parts = item.split("_");
-      const index = parts[1] || 0;
+      const parts = item.split("_")
+      const index = parts[1] || 0
 
       if (!result[`group${index}`]) {
-        result[`group${index}`] = [];
+        result[`group${index}`] = []
       }
 
-      result[`group${index}`].push(item);
-    });
-    return result;
-  };
+      result[`group${index}`].push(item)
+    })
+    return result
+  }
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
@@ -182,6 +181,7 @@ export const Speed = () => {
       </div>
       <div className=" mt-4 ">
         <span className="text-dark fw-bolder ">Date Range</span>
+
         <DateRangePicker
           startDate={startDate}
           setStartDate={setStartDate}
@@ -195,7 +195,7 @@ export const Speed = () => {
               className="fw-bolder "
               style={{ color: "#625ADF" }}
               onClick={() => {
-                addComparisonValue();
+                addComparisonValue()
                 setComparison((prevComparison) => [
                   ...prevComparison,
                   `Compare_${
@@ -205,9 +205,9 @@ export const Speed = () => {
                         ) + 1
                       : 1
                   }`,
-                ]);
-                setCount(count + 1);
-                setIsCompare(true);
+                ])
+                setCount(count + 1)
+                setIsCompare(true)
               }}
             >
               Compare
@@ -232,8 +232,8 @@ export const Speed = () => {
                 className="fw-bolder "
                 style={{ color: "#625ADF" }}
                 onClick={() => {
-                  removeComparisonValue(item);
-                  setIsCompare(false);
+                  removeComparisonValue(item)
+                  setIsCompare(false)
                 }}
               >
                 Remove Comparison
@@ -377,5 +377,5 @@ export const Speed = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

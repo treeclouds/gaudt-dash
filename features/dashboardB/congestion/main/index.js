@@ -1,16 +1,16 @@
-import Image from "next/image";
-import React, { useState } from "react";
-import { FilterDashboardB } from "../../../../components/filter/dashboardB";
-import styles from "./main.module.css";
-import { SwithButtonUnderline } from "../../../../components/inputs/swithButtonUnderline";
-import { Speed } from "./speed";
-import { Volume } from "./volume";
-import { Cost } from "./cost";
+import Image from "next/image"
+import React, { useState } from "react"
+import { FilterDashboardB } from "../../../../components/filter/dashboardB"
+import styles from "./main.module.css"
+import { SwithButtonUnderline } from "../../../../components/inputs/swithButtonUnderline"
+import { Speed } from "./speed"
+import { Volume } from "./volume"
+import { Cost } from "./cost"
 
-const filterFeature = ["Speed", "Volume", "Cost"];
+const filterFeature = ["Speed", "Volume", "Cost"]
 
 export const CongestionMain = ({ filter, setFilter }) => {
-  const [pos, setPos] = useState(0);
+  const [pos, setPos] = useState(0)
   return (
     <div className={`${styles.container} my-2`}>
       <FilterDashboardB filter={filter} setFilter={setFilter} />
@@ -23,7 +23,7 @@ export const CongestionMain = ({ filter, setFilter }) => {
               src={"/icons/options.svg"}
               width={20}
               height={20}
-              style={{cursor: "pointer"}}
+              style={{ cursor: "pointer" }}
             />
           </div>
         </div>
@@ -37,5 +37,5 @@ export const CongestionMain = ({ filter, setFilter }) => {
       <div className={`${styles.divider}`} />
       {pos == 0 ? <Speed /> : pos == 1 ? <Volume /> : <Cost />}
     </div>
-  );
-};
+  )
+}

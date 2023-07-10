@@ -1,19 +1,58 @@
-import { FilterDashboardB } from "../../../../components/filter/dashboardB";
-import Image from "next/image";
-import styles from "./main.module.css";
+import { FilterDashboardB } from "../../../../components/filter/dashboardB"
+import Image from "next/image"
+import styles from "./main.module.css"
 
-import { CardFromB } from "../components/cardFromB";
-import { CardTimeB } from "../components/cardTimeB";
-import { CardAverage } from "../components/cardAverage";
-import { CardVolume } from "../components/cardVolume";
-import useTranslation from "next-translate/useTranslation";
+import { CardFromB } from "../components/cardFromB"
+import { CardTimeB } from "../components/cardTimeB"
+import { CardAverage } from "../components/cardAverage"
+import { CardVolume } from "../components/cardVolume"
+import useTranslation from "next-translate/useTranslation"
+import { FilterDashboard } from "../../../../components/filter/dashboard"
+import { useEffect, useState } from "react"
+import { liveTraffic } from "../../../../api"
+import { formatCurrency } from "../../../dashboardA/traffic/components/cardTime"
+import { formatDate } from "../../formatDate"
 
-export const TrafficMain = ({ filter, setFilter }) => {
-  let { t } = useTranslation();
+export const TrafficMain = ({ filter, setFilter, allRoads }) => {
+  let { t } = useTranslation()
+  const [dataPerRoad, setDataPerRoad] = useState([])
+  const [speedFilter, setSpeedFilter] = useState("Inbound")
+
+  //API call
+
+  useEffect(() => {
+    try {
+      if (filter.length > 1) {
+        const getData = allRoads.features.filter(
+          (a) => a.properties.Route_Name === filter[1].value
+        )
+        console.log(
+          "get allRoads",
+          getData.map((a) => a.properties)
+        )
+        setDataPerRoad(getData ? getData.map((a) => a.properties) : [])
+      } else if (filter.length > 0) {
+        const getData = allRoads.features.filter(
+          (a) => a.properties.Route_Name === filter[0].value
+        )
+        console.log(
+          "get allRoads",
+          getData.map((a) => a.properties)
+        )
+        setDataPerRoad(getData ? getData.map((a) => a.properties) : [])
+      } else {
+        console.log("kosong")
+        setDataPerRoad([])
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  }, [allRoads, filter])
+  //API call end
 
   return (
     <div className="Container">
-      <FilterDashboardB filter={filter} setFilter={setFilter} />
+      <FilterDashboard filter={filter} setFilter={setFilter} />
       <div className={`${styles.divider}`} />
       <div className={`${styles.summaryContainer}`}>
         <div className={`${styles.header}`}>
@@ -24,12 +63,16 @@ export const TrafficMain = ({ filter, setFilter }) => {
               src={"/icons/options.svg"}
               width={20}
               height={20}
-              style={{cursor: "pointer"}}
+              style={{ cursor: "pointer" }}
             />
           </div>
         </div>
         <div className={`${styles.update}`}>
-          Last Update 11:53 AM, 24 Apr 2023
+          {allRoads.features
+            ? `Last update ${formatDate(
+                allRoads.features[0].properties.ts_unix * 1000
+              )}`
+            : ""}
         </div>
       </div>
       <div
@@ -54,7 +97,7 @@ export const TrafficMain = ({ filter, setFilter }) => {
             src={"/icons/options.svg"}
             width={20}
             height={20}
-            style={{cursor: "pointer"}}
+            style={{ cursor: "pointer" }}
           />
         </div>
       </div>
@@ -64,7 +107,9 @@ export const TrafficMain = ({ filter, setFilter }) => {
             data={{
               title: t("dashboardb:trafficPolicy.medianIncome"),
               colorTitle: "#6c63f0",
-              value: "256",
+              value: dataPerRoad[0]
+                ? formatCurrency(dataPerRoad[0]["median income"].value)
+                : "0",
               param: "+40",
               footer: "From Feb 20, 2022 - May 20, 2022",
             }}
@@ -73,20 +118,15 @@ export const TrafficMain = ({ filter, setFilter }) => {
         <div className={`col`}>
           <CardFromB
             data={{
-              title: t("dashboardb:trafficPolicy.medianIncome"),
+              title: "Total Congested Cost",
               colorTitle: "#6c63f0",
-              value: "Rp601.487.373",
+              value: dataPerRoad[0]
+                ? formatCurrency(dataPerRoad[0]["congestion cost"].month.value)
+                : "0",
               param: "+40",
               footer: "From Feb 20, 2022 - May 20, 2022",
             }}
           />
-          {/* <CardTimeB 
-            data={{
-              title: t("dashboardb:trafficPolicy.medianIncome"),
-              value: 601487373,
-              footer: "From Feb 20, 2022 - May 20, 2022",
-            }}
-          /> */}
         </div>
       </div>
       <div
@@ -109,7 +149,7 @@ export const TrafficMain = ({ filter, setFilter }) => {
             src={"/icons/options.svg"}
             width={20}
             height={20}
-            style={{cursor: "pointer"}}
+            style={{ cursor: "pointer" }}
           />
         </div>
       </div>
@@ -118,13 +158,31 @@ export const TrafficMain = ({ filter, setFilter }) => {
           <CardAverage
             data={{
               title: t("dashboardb:trafficPolicy.inbound"),
-              mainValue: "25.2%",
+              mainValue: `${
+                dataPerRoad.filter((a) => a.Direction === "Inbound").length ===
+                1
+                  ? dataPerRoad.filter((a) => a.Direction === "Inbound")[0]
+                      .traffic.pct_of_ffs
+                  : 0
+              }%`,
               icon: "/icons/upred.svg",
-              param: "+40",
+              param: "+",
               description:
                 "Traffic congestion or other road obstacles causing delays.",
-              average: "20.6 KM",
-              freeFlow: "25.2 KM",
+              average: `${
+                dataPerRoad.filter((a) => a.Direction === "Inbound").length ===
+                1
+                  ? dataPerRoad.filter((a) => a.Direction === "Inbound")[0]
+                      .ave_speed.value
+                  : 0
+              } KM  `,
+              freeFlow: `${
+                dataPerRoad.filter((a) => a.Direction === "Inbound").length ===
+                1
+                  ? dataPerRoad.filter((a) => a.Direction === "Inbound")[0].ffs
+                      .value
+                  : 0
+              } KM`,
             }}
           />
         </div>
@@ -132,13 +190,32 @@ export const TrafficMain = ({ filter, setFilter }) => {
           <CardAverage
             data={{
               title: t("dashboardb:trafficPolicy.outbound"),
-              mainValue: "12.44%",
+              mainValue: `${
+                dataPerRoad.filter((a) => a.Direction === "Outbound").length ===
+                1
+                  ? dataPerRoad.filter((a) => a.Direction === "Outbound")[0]
+                      .traffic.pct_of_ffs
+                  : 0
+              }%`,
+
               icon: "/icons/upred.svg",
               param: "+40",
               description:
                 "Traffic congestion or other road obstacles causing delays.",
-              average: "23.2 KM",
-              freeFlow: "20.4 KM",
+              average: `${
+                dataPerRoad.filter((a) => a.Direction === "Outbound").length ===
+                1
+                  ? dataPerRoad.filter((a) => a.Direction === "Outbound")[0]
+                      .ave_speed.value
+                  : 0
+              } KM`,
+              freeFlow: `${
+                dataPerRoad.filter((a) => a.Direction === "Outbound").length ===
+                1
+                  ? dataPerRoad.filter((a) => a.Direction === "Outbound")[0].ffs
+                      .value
+                  : 0
+              } KM`,
             }}
           />
         </div>
@@ -166,11 +243,11 @@ export const TrafficMain = ({ filter, setFilter }) => {
             src={"/icons/options.svg"}
             width={20}
             height={20}
-            style={{cursor: "pointer"}}
+            style={{ cursor: "pointer" }}
           />
         </div>
       </div>
-      <CardVolume />
+      <CardVolume data={dataPerRoad} />
     </div>
-  );
-};
+  )
+}

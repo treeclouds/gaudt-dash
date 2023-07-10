@@ -1,10 +1,10 @@
-import useTranslation from "next-translate/useTranslation";
-import styles from "./cardAverage.module.css";
-import Image from "next/image";
+import useTranslation from "next-translate/useTranslation"
+import styles from "./cardAverage.module.css"
+import Image from "next/image"
 
 export const CardAverage = ({ data }) => {
-  let { t } = useTranslation();
-  const status = "down";
+  let { t } = useTranslation()
+  const status = "down"
   return (
     <div className={`${styles.card}`}>
       <div className={`${styles.mainContent}`}>
@@ -12,7 +12,7 @@ export const CardAverage = ({ data }) => {
 
         <div className={`${styles.body}`}>
           <div className={`${styles.mainValue}`}>
-            <div className={`${styles.value}`}>25.2%</div>
+            <div className={`${styles.value}`}>{data.mainValue}</div>
             <div className={`${styles.param}`}>
               <div className={`${styles.num}`}>
                 <div className={`${styles.numText}`}>{data.param}</div>
@@ -73,5 +73,5 @@ export const CardAverage = ({ data }) => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

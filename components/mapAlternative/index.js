@@ -216,7 +216,7 @@ export default function MapAlternative({ submenu, menu }) {
           position="bottom-left"
           style={{
             position: "absolute",
-            bottom: 60 - 38,
+            bottom: 60 - -70,
             left: "1vw",
 
             borderRadius: " 0px 0px 5px 5px",
@@ -226,7 +226,7 @@ export default function MapAlternative({ submenu, menu }) {
           position="bottom-left"
           style={{
             position: "absolute",
-            bottom: 147.4 - 38,
+            bottom: 147.4 - -70,
 
             left: "1vw",
             borderBottom: 0,
@@ -385,8 +385,9 @@ function MapSpeed() {
     <div
       style={{
         position: "absolute",
+        borderRadius: 6,
         bottom: 30,
-        left: 100,
+        left: 30,
         backgroundColor: "white",
         height: 92,
         padding: 20,
@@ -410,7 +411,7 @@ function MapSpeed() {
               backgroundColor: "#D92D20",
             }}
           />
-          0
+          <TextInput fontSize={12} value="0" />
         </div>
         <div style={{ marginLeft: 3 }}>
           <div
@@ -421,7 +422,7 @@ function MapSpeed() {
               backgroundColor: "#F79009",
             }}
           />
-          50
+          <TextInput fontSize={12} value="50" />
         </div>
         <div style={{ marginLeft: 3 }}>
           <div
@@ -431,7 +432,7 @@ function MapSpeed() {
               backgroundColor: "#FEDF89",
             }}
           />
-          75
+          <TextInput fontSize={12} value="75" />
         </div>
         <div style={{ marginLeft: 3 }}>
           <div
@@ -441,7 +442,7 @@ function MapSpeed() {
               backgroundColor: "#12B76A",
             }}
           />
-          100
+          <TextInput fontSize={12} value="100" />
         </div>
       </div>
     </div>
@@ -452,9 +453,10 @@ function MapVolume() {
   return (
     <div
       style={{
+        borderRadius: 6,
         position: "absolute",
         bottom: 30,
-        left: 100,
+        left: 30,
         backgroundColor: "white",
         height: 92,
         padding: 20,
@@ -477,7 +479,7 @@ function MapVolume() {
               backgroundColor: "#12B76A",
             }}
           />
-          0
+          <TextInput fontSize={12} value="0" />
         </div>
         <div style={{ marginLeft: 3 }}>
           <div
@@ -487,7 +489,7 @@ function MapVolume() {
               backgroundColor: "#FEDF89",
             }}
           />
-          7.000
+          <TextInput fontSize={12} value="7.000" />
         </div>
         <div style={{ marginLeft: 3 }}>
           <div
@@ -498,7 +500,7 @@ function MapVolume() {
               backgroundColor: "#F79009",
             }}
           />
-          10.500
+          <TextInput fontSize={12} value="10.000" />
         </div>
         <div style={{ marginLeft: 3 }}>
           <div
@@ -509,7 +511,7 @@ function MapVolume() {
               backgroundColor: "#D92D20",
             }}
           />
-          {">"}14.000
+          <TextInput fontSize={12} value="> 14.000" />
         </div>
       </div>
     </div>
@@ -520,9 +522,10 @@ function MapCost() {
   return (
     <div
       style={{
+        borderRadius: 6,
         position: "absolute",
         bottom: 30,
-        left: 100,
+        left: 30,
         backgroundColor: "white",
         height: 92,
         padding: 20,
@@ -545,7 +548,7 @@ function MapCost() {
               backgroundColor: "#12B76A",
             }}
           />
-          Light
+          <TextInput fontSize={12} value="Light" />
         </div>
         <div style={{ marginLeft: 3 }}>
           <div
@@ -555,31 +558,42 @@ function MapCost() {
               backgroundColor: "#FEDF89",
             }}
           />
-          Moderate
+          <TextInput fontSize={12} value="Moderate" />
         </div>
         <div style={{ marginLeft: 3 }}>
           <div
             style={{
               width: 124,
               height: 14,
-
               backgroundColor: "#F79009",
             }}
           />
-          Moderate Heavy
+          <TextInput fontSize={12} value="Moderate Heavy" />
         </div>
         <div style={{ marginLeft: 3 }}>
           <div
             style={{
               width: 124,
               height: 14,
-
+              fontSize: 12,
               backgroundColor: "#D92D20",
             }}
           />
-          Heavy
+          <TextInput fontSize={12} value="Heavy" />
         </div>
       </div>
     </div>
+  )
+}
+
+function TextInput({ fontSize, value }) {
+  return (
+    <span
+      style={{
+        fontSize: fontSize,
+      }}
+    >
+      {value}
+    </span>
   )
 }

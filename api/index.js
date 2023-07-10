@@ -31,11 +31,28 @@ export const fetchData2 = async () => {
   }
 }
 
-//Traffic Policy
+//Traffic Policy, filter, map
 export const liveTraffic = async () => {
-  const res = await fetch(
-    "http://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all"
-  )
-  const data = await res.json()
-  return data
+  try {
+    const res = await fetch(
+      "http://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all"
+    )
+    const data = await res.json()
+    return data
+  } catch (error) {
+    console.log(error)
+  }
+}
+
+//Congestion Trend
+export const getEchartsData = async (starttime, endtime) => {
+  try {
+    const res = await fetch(
+      `http://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=hour`
+    )
+    const data = await res.json()
+    return data
+  } catch (error) {
+    console.log(error)
+  }
 }
