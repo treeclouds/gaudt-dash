@@ -2,15 +2,10 @@
   display: flex;
 }
 
-.main {
-  width: 75%;
-  padding-top: 16px;
-}
-
 .secondary {
   width: 25%;
   overflow: scroll;
-  height: 884px;
+  height: 70%;
   flex-shrink: 0;
   border-left: 1px solid var(--gray-300, #d0d5dd);
   background: var(--base-white, #fff);
@@ -122,12 +117,12 @@
   align-items: flex-start;
   gap: 14px;
   border-radius: 6px;
-  border: 1px solid var(--gray-300, #D0D5DD);
-  background: var(--base-white, #FFF);
+  border: 1px solid var(--gray-300, #d0d5dd);
+  background: var(--base-white, #fff);
 }
 
 .textTitleCard {
-  color: var(--primary-300, #625ADF);
+  color: var(--primary-300, #625adf);
   font-family: Inter;
   font-size: 14px;
   font-style: normal;
@@ -161,7 +156,7 @@
 }
 
 .dashed {
-  border-top: 1px dashed #D0D5DD;
+  border-top: 1px dashed #d0d5dd;
   width: 100%;
 }
 

@@ -7,18 +7,21 @@ import TransportationCost from "../../features/affordability/transportationCost"
 import HousingCost from "../../features/affordability/housingCost";
 import AffordabilityCost from "../../features/affordability/affordabilityCost";
 
+// TODO: Translation
+const menuList = ["Housing Cost", "Transportation Cost", "Affordability Cost"];
+
 const Affordability = () => {
-  const menuList = ["Housing Cost", "Transportation Cost", "Affordability Cost"];
+  
   const imageList = [
-    "/icons/monitor.svg",
-    "/icons/monitor.svg",
-    "/icons/monitor.svg",
+    "/icons/affordability/housingCost.svg",
+    "/icons/affordability/housingCost.svg",
+    "/icons/affordability/housingCost.svg",
   ];
 
   const imageListActive = [
-    "/icons/monitorActive.svg",
-    "/icons/monitorActive.svg",
-    "/icons/monitorActive.svg",
+    "/icons/affordability/housingCostActive.svg",
+    "/icons/affordability/housingCostActive.svg",
+    "/icons/affordability/housingCostActive.svg",
   ];
 
   const [pos, setPos] = useState(1);

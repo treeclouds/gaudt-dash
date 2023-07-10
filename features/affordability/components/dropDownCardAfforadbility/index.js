@@ -5,11 +5,10 @@ import { useEffect, useState } from "react";
 
 const DropDownCardAfforadbility = ({
   placeholder,
-  filter,
   setFilter,
   isOpen,
   handleOpen,
-  handleClose
+  handleClose,
 }) => {
   const [isOpenOrigin, setIsOpenOrigin] = useState(false);
   const [isOpenDestination, setIsOpenDestination] = useState(false);
@@ -45,12 +44,20 @@ const DropDownCardAfforadbility = ({
     setIsOpenDestination(!isOpenDestination);
   }
 
+  function handleText(text) {
+    if (text.split(",")[0].length > 6) {
+      return text.slice(0, 6) + "...";
+    } else {
+      return text;
+    }
+  }
+
   function selectedFormat() {
     return (
       <div className={styles.filterData}>
-        {origin} &#8594; {destination}
+        {handleText(origin)} &#8594; {handleText(destination)}
       </div>
-    )
+    );
   }
 
   function handleCancel() {
@@ -94,38 +101,58 @@ const DropDownCardAfforadbility = ({
           </div>
         </div>
       </div>
-      {isOpen ? (
-        <div className={`${styles.modal}`}>
-          <div className={`${styles.modalContent}`}>
-            <div className={`${styles.labelModal}`}>Origin</div>
-            <DropDownSearch
-              isOpen={isOpenOrigin}
-              handleOpen={handleOpenOrigin}
-              handleClose={handleCloseDropDown}
-              listData={data}
-              label="Origin"
-              setData={setOrigin}
-            />
+      <div style={{ position: "relative" }}>
+        {isOpen ? (
+          <div className={`${styles.modal}`}>
+            <div className={`${styles.modalContent}`}>
+              <div className={`${styles.labelModal}`}>Origin</div>
+              <div style={{ width: "100%" }}>
+                <DropDownSearch
+                  isOpen={isOpenOrigin}
+                  handleOpen={handleOpenOrigin}
+                  handleClose={handleCloseDropDown}
+                  listData={data}
+                  label="Origin"
+                  setData={setOrigin}
+                />
+              </div>
+            </div>
+            <div className={`${styles.modalContent}`}>
+              <div className={`${styles.labelModal}`}>Destination</div>
+              <div style={{ width: "100%" }}>
+                <DropDownSearch
+                  isOpen={isOpenDestination}
+                  handleOpen={handleOpenDestination}
+                  handleClose={handleCloseDropDown}
+                  listData={data}
+                  label="Destination"
+                  setData={setDestination}
+                />
+              </div>
+            </div>
+            <div className={`${styles.actionContent}`}>
+              <div
+                className={`${styles.btnCancel}`}
+                onClick={() => {
+                  handleCancel();
+                }}
+              >
+                Cancel
+              </div>
+              <div
+                className={`${styles.btn}`}
+                onClick={() => {
+                  setFilter([origin, destination]);
+                  handleOpen(false);
+                }}
+              >
+                Apply
+              </div>
+            </div>
           </div>
-          <div className={`${styles.modalContent}`}>
-            <div className={`${styles.labelModal}`}>Destination</div>
-            <DropDownSearch
-              isOpen={isOpenDestination}
-              handleOpen={handleOpenDestination}
-              handleClose={handleCloseDropDown}
-              listData={data}
-              label="Destination"
-              setData={setDestination}
-            />
-          </div>
-          <div className={`${styles.actionContent}`}>
-            <div className={`${styles.btnCancel}`} onClick={() => {
-              handleCancel()
-            }}>Cancel</div>
-            <div className={`${styles.btn}`}>Apply</div>
-          </div>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
+
       {/* <MultiSelect
       options={options}
       value={filter !== [] ? filter : {}}
