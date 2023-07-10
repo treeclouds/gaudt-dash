@@ -31,7 +31,7 @@
 
 .dropbox {
   display: flex;
-  width: 320px;
+  width: 100%;
   padding: 14px;
   justify-content: space-between;
   align-items: center;
@@ -52,9 +52,9 @@
 }
 
 .modal {
-  position: "absolute";
+  position: absolute;
+  width: 100%;
   display: flex;
-  width: 320px;
   padding: 20px;
   flex-direction: column;
   align-items: flex-start;
@@ -68,6 +68,7 @@
 
 .modalContent {
   display: flex;
+  width: 100%;
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
@@ -82,7 +83,7 @@
 
 .actionContent {
   display: flex;
-  width: 288px;
+  width: 100%;
   align-items: flex-start;
   gap: 8px;
   margin-top: 16px;
@@ -93,7 +94,7 @@
 
 .btnCancel {
   display: flex;
-  width: 140px;
+  width: 50%;
   padding: 10px 18px;
   justify-content: center;
   align-items: center;
@@ -109,7 +110,7 @@
 
 .btn {
   display: flex;
-  width: 140px;
+  width: 50%;
   padding: 10px 18px;
   justify-content: center;
   align-items: center;

@@ -1,10 +1,11 @@
 .dropDownSearch {
+  width: 100%;
   cursor: pointer;
 }
 
 .dropBox {
   display: flex;
-  width: 280px;
+  width: 100%;
   padding: 14px;
   justify-content: space-between;
   align-items: center;
@@ -15,7 +16,7 @@
 
 .dropBoxActive {
   display: flex;
-  width: 280px;
+  width: 100%;
   padding: 14px;
   justify-content: space-between;
   align-items: center;
@@ -28,7 +29,7 @@
 .containerList {
   display: flex;
   flex-direction: column;
-  width: 280px;
+  width: 100%;
   height: 264px;
   overflow: scroll;
   padding: 20px;
@@ -44,7 +45,7 @@
 .notFound {
   display: flex;
   flex-direction: column;
-  width: 280px;
+  width: 100%;
   padding: 20px;
   align-items: flex-start;
   gap: 10px;

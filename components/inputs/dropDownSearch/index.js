@@ -20,7 +20,6 @@ const DropDownSearch = ({ isOpen, listData, handleOpen, handleClose, label, setD
   }
 
   function handleChange(event) {
-    console.log(event);
     if (event.length > 0) {
       setSearch(event);
       const data = filter(event);
@@ -33,7 +32,7 @@ const DropDownSearch = ({ isOpen, listData, handleOpen, handleClose, label, setD
 
   function handleClick(_value) {
     setSearch(_value);
-    setData(_value);
+    setData(_value.split(",")[0]);
     handleClose();
   }
 
@@ -78,9 +77,9 @@ const DropDownSearch = ({ isOpen, listData, handleOpen, handleClose, label, setD
           )}
         </div>
       </div>
-      <div style={{ position: "absolute" }}>
+      <div style={{ position: "relative" }}>
         {isOpen ? (
-          <>
+          <div style={{ position: "absolute" }}>
             {filteredData.length > 0 ? (
               <div className={styles.containerList}>
                 {filteredData.map((val, index) => {
@@ -100,8 +99,6 @@ const DropDownSearch = ({ isOpen, listData, handleOpen, handleClose, label, setD
                         style={{ marginRight: "14px" }}
                       />
                       <div className={`${styles.textList}`}>{val}</div>
-                      {/* TODO: Where we can get this data? */}
-                      <div className={`${styles.textCity}`}>Jakarta DKI</div>
                     </div>
                   );
                 })}
@@ -111,7 +108,7 @@ const DropDownSearch = ({ isOpen, listData, handleOpen, handleClose, label, setD
                 <p>Data Not Found</p>
               </div>
             )}
-          </>
+          </div>
         ) : null}
       </div>
     </div>

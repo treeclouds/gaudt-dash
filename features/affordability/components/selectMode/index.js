@@ -2,7 +2,7 @@ import Image from "next/image";
 import styles from "./selectMode.module.css";
 import { useState } from "react";
 
-const SelectMode = ({ isOpen, handleOpen }) => {
+const SelectMode = ({ isOpen, handleOpen, setData }) => {
   const [mode, setMode] = useState();
   const dummyData = [
     "Public Transport",
@@ -51,7 +51,7 @@ const SelectMode = ({ isOpen, handleOpen }) => {
         <div className={`${styles.modal}`}>
           {dummyData.map((val, index) => {
             return (
-              <div key={index} onClick={() => {setMode(index)}}>
+              <div key={index} onClick={() => {setMode(index); setData(val); handleOpen(false)}} style={{width: '100%'}}>
                 {index === mode ? (
                   <div className={`${styles.contentActive}`}>
                     <div className={`${styles.labelActive}`}>
