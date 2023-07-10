@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as PDFJS from "pdfjs-dist/build/pdf";
+import { LoadingScreen } from "..";
 PDFJS.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS.version}/pdf.worker.min.js`;
 
 const IndexPage = () => {
@@ -7,17 +8,17 @@ const IndexPage = () => {
   const pageRenderRef = useRef(null);
   const DEFAULT_SCALE = 1;
   const [progressTxt, setprogressTxt] = useState("");
+  const [loading,setLoading] = useState(true)
 
   useEffect(() => {
-    console.log("load PDF");
+    const getPDFData = async () => {
+      // can be web URL
+      const url = "/NK-A4.pdf";
+      await downloadPDFFromURL(url);
+    };
     getPDFData();
   });
 
-  const getPDFData = async () => {
-    // can be web URL
-    const url = "/NK-A4.pdf";
-    await downloadPDFFromURL(url);
-  };
 
   const downloadPDFFromURL = (url) => {
     const xhrObj = new XMLHttpRequest();
@@ -38,7 +39,8 @@ const IndexPage = () => {
           if (xhrObj && xhrObj.readyState === XMLHttpRequest.DONE) {
             console.log("download complete");
             const pdfData = await convertBlobToBase64(xhrObj.response);
-            loadPDFWithBlob(pdfData);
+            await loadPDFWithBlob(pdfData);
+            setLoading(false)
           }
         }
       } catch (error) {
@@ -102,7 +104,7 @@ const IndexPage = () => {
     return new Promise((resolve) => {
       pdf.getPage(pageNo).then(async (page) => {
         // Calculate scale to fit the container's width
-        const containerWidth = container.clientWidth;
+        const containerWidth = container?.clientWidth || 1000;
         const unscaledViewport = page.getViewport({ scale: 1 });
         const scale = containerWidth / unscaledViewport.width;
 
@@ -119,13 +121,13 @@ const IndexPage = () => {
         li.setAttribute("style", "position: relative;");
 
         canvasInHTML.canvas = document.createElement("canvas");
-        canvasInHTML.ctx = canvasInHTML.canvas.getContext("2d");
+        canvasInHTML.ctx = canvasInHTML?.canvas?.getContext("2d");
         canvasInHTML.ctx.canvas.willReadFrequently = true;
         canvasInHTML.canvas.height = viewport?.height;
         canvasInHTML.canvas.width = viewport?.width ;
 
-        li.appendChild(canvasInHTML.canvas);
-        container.appendChild(li);
+        li?.appendChild(canvasInHTML.canvas);
+        container?.appendChild(li);
 
         const renderContext = {
           canvasContext: canvasInHTML.ctx,
@@ -165,29 +167,35 @@ const IndexPage = () => {
     });
   };
 
-  return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        flexDirection: "column",
-      }}
-    >
-      <h1>GAUDT Insight PDF Demo</h1>
+  if(loading){
+    return <LoadingScreen/>
+  }else{
+    return (
       <div
-        ref={pageRenderRef}
         style={{
           display: "flex",
-          flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
-          width: "100%",
-          overflow: "auto",
+          flexDirection: "column",
         }}
-      ></div>
-    </div>
-  );
+      >
+        <h1>GAUDT Insight PDF Demo</h1>
+        <div
+          ref={pageRenderRef}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "center",
+            width: "100%",
+            overflow: "auto",
+          }}
+        ></div>
+      </div>
+    );
+
+  }
+
 };
 
 export default IndexPage;

@@ -50,11 +50,10 @@ export const CardItem = styled.div`
     color: #667085;
   }
   .btn-trial {
-    border-radius: 40px;
-    border: 1px solid var(--primary-400, #514abc);
-    background: var(--gray-50, #f9fafb);
-    box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
-    padding: 5% 20%;
-    color: #403a99;
-  }
+    border-radius: 29px;
+    background: #EFEEFC;
+    border: none;
+    padding: 2% 4%;
+    color: #625ADF;
+  } 
 `;

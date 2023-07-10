@@ -1,6 +1,6 @@
 import React, { useState } from "react";
+import { DashboardHome, Insight, Showcase, WelcomeHeader } from "../../components";
 import Layout from "../../components/layout";
-import { DashboardHome, WelcomeHeader,DemoHome, Insight } from "../../components";
 
 const Home = () => {
   const [menu, setMenu] = useState("demo");
@@ -12,7 +12,7 @@ const Home = () => {
     if (menu === "explore") {
       return <DashboardHome />;
     } else if (menu === "demo") {
-      return <DemoHome/>
+      return <Showcase/>
     } else {
       return <Insight/>
     }

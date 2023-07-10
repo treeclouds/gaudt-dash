@@ -1,0 +1,75 @@
+import React from "react";
+import { Wrapper, ContentWrapper, CardItem } from "./element";
+import Image from "next/image";
+import { Tooltip } from "@nextui-org/react";
+
+const DashboardHome = () => {
+  const dummyData = [
+    {
+      id: 1,
+      title: "Road Planner",
+      description: "Road Planner description.",
+      disable: false,
+      logo: "/icons/road-planner-icon.svg",
+    },
+    {
+      id: 2,
+      title: "Accessibility",
+      description: "Accessibility description.",
+      disable: false,
+      logo: "/icons/accessibility-icon.svg",
+    },
+  ];
+
+  return (
+    <Wrapper>
+      <ContentWrapper>
+        <div>
+          <h2 className="t18-bold">Showcase</h2>
+          <p className="t14-regular">
+            Free Trial Showcase offers hands-on access to powerful tools for
+            Road Planning and Accessibility, empowering users to effortlessly
+            chart optimized routes and enhance inclusivity in navigation.
+          </p>
+        </div>
+        {dummyData.map((val, index) => {
+          return (
+            <CardItem key={index} disable={val.disable}>
+              <div className="header-card">
+                <div>
+                  <Image
+                    src={val?.logo}
+                    alt={val?.logo}
+                    width={58}
+                    height={58}
+                  />
+                </div>
+                <Tooltip
+                  content={val.description || "oke"}
+                  rounded
+                >
+                  <Image
+                    src="/icons/info_1.svg"
+                    alt="Info Icon"
+                    width={24}
+                    height={24}
+                    className="cursor-pointer"
+                  />
+                </Tooltip>
+              </div>
+              <div className=" title-card ">
+                <p className="t20-semibold">{val.title}</p>
+                {/* <p className="t14-regular">{val.description}</p> */}
+              </div>
+              <div className="t12-regular">
+                <button className="btn-trial">Free Trial</button>
+              </div>
+            </CardItem>
+          );
+        })}
+      </ContentWrapper>
+    </Wrapper>
+  );
+};
+
+export default DashboardHome;
