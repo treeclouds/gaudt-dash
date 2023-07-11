@@ -26,16 +26,25 @@ export const data2 = () => {
   for (var hour = 1; hour <= 12; hour++) {
     hours.push(hour + " PM")
   }
+  const array = []
+
+  for (let i = 1; i <= 40; i++) {
+    const str = `${i} kph`
+    array.push(str)
+  }
+
+  console.log(array)
+
   const data = {
-    xAxis: hours,
+    xAxis: array,
     yAxis: {
-      Inbound: Array.from({ length: 24 }, () =>
+      Inbound: Array.from({ length: 40 }, () =>
         Math.floor(Math.random() * 500)
       ),
-      Outbound: Array.from({ length: 24 }, () =>
+      Outbound: Array.from({ length: 40 }, () =>
         Math.floor(Math.random() * 500)
       ),
-      Combine: Array.from({ length: 24 }, () =>
+      Combine: Array.from({ length: 40 }, () =>
         Math.floor(Math.random() * 500)
       ),
     },

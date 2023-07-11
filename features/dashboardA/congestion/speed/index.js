@@ -6,7 +6,14 @@ import { SwitchButton } from "../../../../components/inputs/switchButton"
 import { DateRangePicker } from "../../../../components/inputs/dateRange"
 import styles from "./speed.module.css"
 
-export const Speed = ({ startDate, setStartDate, endDate, setEndDate }) => {
+export const Speed = ({
+  startDate,
+  setStartDate,
+  endDate,
+  setEndDate,
+  CongestionData,
+  setCongestionData,
+}) => {
   const [pos, setPos] = useState(0)
   const [count, setCount] = useState(0)
   const [comparison, setComparison] = useState([])
@@ -33,23 +40,80 @@ export const Speed = ({ startDate, setStartDate, endDate, setEndDate }) => {
   }
 
   useEffect(() => {
-    setOption((prevOption) => ({
-      ...prevOption,
-      xAxis: {
-        ...prevOption.xAxis,
-        data: data2().xAxis,
-      },
-    }))
+    function convertToAMPM(time) {
+      const hour = parseInt(time, 10)
 
-    const newData = option.series.map((serie) => ({
-      ...serie,
-      data: data2().yAxis[serie.name],
-    }))
-    setOption((prevData) => ({
-      ...prevData,
-      series: newData,
-    }))
-  }, [])
+      const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+
+      if (hour === 0) {
+        return "12 AM"
+      } else if (hour < 12) {
+        return formattedHour + " AM"
+      } else if (hour === 12) {
+        return "12 PM"
+      } else {
+        return hour - 12 < 10
+          ? `0${hour - 12} PM`
+          : (hour - 12).toString() + " PM"
+      }
+    }
+    // console.log("this is congestion data", CongestionData)
+    // console.log("this is speed data", CongestionData.speed)
+    // console.log(data2().xAxis)
+    // console.log(data2().yAxis)
+    if (CongestionData.speed) {
+      setOption((prevOption) => ({
+        ...prevOption,
+        xAxis: {
+          ...prevOption.xAxis,
+          data:
+            filter[pos] === "Hourly"
+              ? CongestionData.speed[0].map((a) => {
+                  return convertToAMPM(a.slice(11, 13))
+                })
+              : filter[pos] === "Weekly"
+              ? CongestionData.speed[0].map((a) => {
+                  const date = new Date(a)
+                  const options = { weekday: "long" }
+                  const dayName = date.toLocaleDateString("en-US", options)
+                  return dayName
+                })
+              : CongestionData.speed[0].map((a) => {
+                  const date = new Date(a)
+                  const options = { month: "long" }
+                  const dayName = date.toLocaleDateString("en-US", options)
+                  return dayName
+                }),
+        },
+      }))
+
+      const newData = option.series.map((serie) => ({
+        ...serie,
+        data: CongestionData.speed[1][serie.name],
+      }))
+      setOption((prevData) => ({
+        ...prevData,
+        series: newData,
+      }))
+    } else {
+      setOption((prevOption) => ({
+        ...prevOption,
+        xAxis: {
+          ...prevOption.xAxis,
+          data: ["0"],
+        },
+      }))
+
+      const newData = option.series.map((serie) => ({
+        ...serie,
+        data: [0],
+      }))
+      setOption((prevData) => ({
+        ...prevData,
+        series: newData,
+      }))
+    }
+  }, [CongestionData, pos])
 
   const addComparisonValue = () => {
     const data = ["Inbound", "Outbound", "Combine"]
@@ -187,6 +251,9 @@ export const Speed = ({ startDate, setStartDate, endDate, setEndDate }) => {
           setStartDate={setStartDate}
           endDate={endDate}
           setEndDate={setEndDate}
+          CongestionData={CongestionData}
+          setCongestionData={setCongestionData}
+          condition={filter[pos]}
         />
         <span className="text-secondary " style={{ fontSize: 12 }}>
           Add Comparison?{" "}

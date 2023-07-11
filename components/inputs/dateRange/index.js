@@ -1,36 +1,92 @@
-import { useState } from "react";
-import { Calendar } from "../calendar";
-import styles from "./daterange.module.css";
-import { months, simpleMonths } from "../calendar/function/calendar";
-import dayjs from "dayjs";
-import Image from "next/image";
+import { useEffect, useState } from "react"
+import { Calendar } from "../calendar"
+import styles from "./daterange.module.css"
+import { months, simpleMonths } from "../calendar/function/calendar"
+import dayjs from "dayjs"
+import Image from "next/image"
+import { getDate2 } from "../../../features/dashboardA/formatDate"
+import { getEchartsData, getEchartsDummy } from "../../../api"
 export const DateRangePicker = ({
   startDate,
   setStartDate,
   endDate,
   setEndDate,
+  CongestionData,
+  setCongestionData,
+  condition,
 }) => {
-  const currentDate = dayjs();
-  const today = currentDate;
-  const [startDateId, setStartDateId] = useState();
-  const [endDateId, setEndDateId] = useState();
-  const [isVisible, setIsVisible] = useState(false);
+  const currentDate = dayjs()
+  const today = currentDate
+  const [startDateId, setStartDateId] = useState()
+  const [endDateId, setEndDateId] = useState()
+  const [isVisible, setIsVisible] = useState(false)
   // Function for Clear Date Range Catch
   function handleClose() {
-    setIsVisible(false);
-    setStartDate(null);
-    setEndDate(null);
-    setStartDateId(null);
-    setEndDateId(null);
+    setIsVisible(false)
+    setStartDate(null)
+    setEndDate(null)
+    setStartDateId(null)
+    setEndDateId(null)
   }
-  
+  // console.log(condition ? condition.split("ly")[0].toLowerCase() : "")
   function handleApply() {
-    setIsVisible(false);
+    const con = condition.split("ly")[0].toLowerCase()
+    if ((startDate !== undefined) & (endDate !== undefined)) {
+      const start = getDate2(startDate["$d"].toString()).split(" ")
+      const end = getDate2(endDate["$d"].toString()).split(" ")
+      async function getData() {
+        const data = await Promise.all([
+          getEchartsDummy("vol", con),
+          getEchartsDummy("speed", con),
+          getEchartsDummy("cost", con),
+        ])
+        // console.log(data)
+        setCongestionData({
+          volume: [
+            data[0].dataset.source.map((a) => a[0]).slice(1),
+            {
+              Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
+              Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
+              Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
+            },
+          ],
+          speed: [
+            data[1].dataset.source.map((a) => a[0]).slice(1),
+            {
+              Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
+              Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
+              Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
+            },
+          ],
+          cost: [
+            data[2].dataset.source.map((a) => a[0]).slice(1),
+            {
+              Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
+              Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
+              Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
+            },
+          ],
+        })
+      }
+      getData()
+    }
+    setIsVisible(false)
   }
+
+  useEffect(() => {
+    if (condition) {
+      handleApply()
+    }
+  }, [condition])
 
   return (
     <>
-      <div className={`${styles.inputBox}`} onClick={() => { setIsVisible(!isVisible) }}>
+      <div
+        className={`${styles.inputBox}`}
+        onClick={() => {
+          setIsVisible(!isVisible)
+        }}
+      >
         <div className={`${styles.content}`}>
           {startDate != null ? (
             <>
@@ -106,12 +162,17 @@ export const DateRangePicker = ({
                   <div
                     className={`${styles.btnClose}`}
                     onClick={() => {
-                      handleClose();
+                      handleClose()
                     }}
                   >
                     Close
                   </div>
-                  <div className={`${styles.btnApply}`} onClick={() => {handleApply()}}>
+                  <div
+                    className={`${styles.btnApply}`}
+                    onClick={() => {
+                      handleApply()
+                    }}
+                  >
                     Apply
                   </div>
                 </div>
@@ -121,5 +182,5 @@ export const DateRangePicker = ({
         </div>
       ) : null}
     </>
-  );
-};
+  )
+}

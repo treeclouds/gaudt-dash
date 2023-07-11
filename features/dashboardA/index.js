@@ -26,11 +26,13 @@ const imageListActive = [
 ]
 
 export const DashboardA = () => {
-  const [pos, setPos] = useState(0)
-
+  const [pos, setPos] = useState(1)
+  const [startDate, setStartDate] = useState()
+  const [endDate, setEndDate] = useState()
   // This fillter to filter using Layer Id using Backend API Response
   const [filter, setFilter] = useState([])
   const [allData, setAllData] = useState([])
+  const [CongestionData, setCongestionData] = useState({})
   let { t } = useTranslation()
   const menuList = [
     t("common:trafficPolicy"),
@@ -103,7 +105,17 @@ export const DashboardA = () => {
       {pos == 0 ? (
         <Traffic filter={filter} menu={menuList[pos]} allData={allData} />
       ) : pos == 1 ? (
-        <Congestion filter={filter} menu={menuList[pos]} allData={allData} />
+        <Congestion
+          filter={filter}
+          menu={menuList[pos]}
+          allData={allData}
+          startDate={startDate}
+          endDate={endDate}
+          setStartDate={setStartDate}
+          setEndDate={setEndDate}
+          CongestionData={CongestionData}
+          setCongestionData={setCongestionData}
+        />
       ) : (
         <Forecasting filter={filter} menu={menuList[pos]} allData={allData} />
       )}
