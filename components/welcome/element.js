@@ -2,18 +2,15 @@ import styled from "styled-components";
 
 export const WelcomeWrapper = styled.div`
   display: grid;
-  text-align: center;
+  text-align: left;
 
-  padding: 5% 30%;
+  padding: 5% 55% 5% 5%;
+  background-image: url("/icons/logo-banner.svg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 
-  background: rgb(2, 0, 36);
-  background: linear-gradient(
-    90deg,
-    rgba(2, 0, 36, 1) 0%,
-    rgba(255, 255, 255, 1) 0%,
-    rgba(238, 202, 255, 1) 41%
-  );
-
+  color: white;
   .welcome-button-wrapper {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -21,12 +18,15 @@ export const WelcomeWrapper = styled.div`
     border: 1px solid #d0d5dd;
     border-radius: 24px;
     background-color: white;
-    margin-top: 3rem;
+    margin-top: 1rem;
+    margin-bottom: 2rem;
 
     div {
       cursor: pointer;
       padding: 4%;
       margin: 4% 5%;
+      color: black;
+      text-align: center;
     }
     .active {
       border-radius: 24px;

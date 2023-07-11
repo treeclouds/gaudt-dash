@@ -3,10 +3,13 @@ import Image from "next/image";
 import { useRouter } from "next/router";
 import useTranslation from "next-translate/useTranslation";
 import styles from "./navbar.module.css";
-
+import moment from 'moment';
+import 'moment-timezone';
 export const Navbar = ({ title }) => {
   const router = useRouter();
   let { t } = useTranslation();
+  const currentTime = moment().tz("Asia/Jakarta").format("h:mm A");
+  const jakartaTime = `${currentTime} Jakarta Time (UTC/GMT +7 hours)`;
 
   return (
     <div className={`${styles.navbar}`} style={{ backgroundColor: "#141049" }}>
@@ -40,6 +43,7 @@ export const Navbar = ({ title }) => {
           )}
         </div>
         <div className={`${styles.rightNav}`}>
+          <div className={`${styles.time}`}>{jakartaTime}</div>
           <div className={`${styles.notif}`}>
             <Image
               alt="/icons/notifications.svg"

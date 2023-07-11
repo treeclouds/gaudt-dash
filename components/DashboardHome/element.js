@@ -13,18 +13,18 @@ export const ContentWrapper = styled.div`
 
   padding: 2% 2%;
   border-radius: 25px;
-  background-color: ${(props) => (props.color)};
+  background-color: ${(props) => props.color};
 `;
 
 export const CardItem = styled.div`
   display: grid;
 
   padding: 5%;
-
-  border-radius: 12px;
+  background-color: black;
   border: ${(props) =>
     props.disable ? "1px solid #D0D5DD" : "1px solid #D0D5DD"};
   background: ${(props) => (props.disable ? "#F2F4F7" : "#FFF")};
+  border-radius: 10px;
 
   .header-section {
     grid-template-columns: 1fr 1fr;
@@ -42,11 +42,22 @@ export const CardItem = styled.div`
     grid-template-columns: auto 10%;
     margin-bottom: 1rem;
   }
-  .title-card{
-    min-height: 50px ;
+  .title-card {
+    min-height: 50px;
     margin-bottom: 1rem;
   }
-  .footer-card{
-    color:#667085;
+  .footer-card {
+    color: #667085;
+  }
+  .image-logo {
+    filter: ${(props) => (props.disable ? "grayscale(100%)" : "none")};
+  }
+  .btn-comingsoon {
+    border-radius: 29px;
+    background: #e4e7ec;
+    border: none;
+    padding: 2% 4%;
+    color: #475467;
+    margin-right: 60%;
   }
 `;

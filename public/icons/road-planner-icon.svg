@@ -1,0 +1,11 @@
+<svg width="58" height="58" viewBox="0 0 58 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="58" height="58" fill="#B5B5B5"/>
+<rect width="1440" height="1300" transform="translate(-776 -419)" fill="white"/>
+<rect x="-20" y="-20" width="294" height="212" rx="8" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M22.5768 12.3674C14.1018 13.2812 7.97224 20.8923 8.88605 29.3673L10.0245 39.9255C10.4814 44.163 14.287 47.2278 18.5245 46.7709C22.762 46.314 25.8267 42.5084 25.3698 38.2709L24.7312 32.3477C24.4552 29.7879 26.3066 27.489 28.8664 27.213L34.7896 26.5743C39.0271 26.1174 42.0918 22.3118 41.6349 18.0743C41.178 13.8368 37.3725 10.772 33.1349 11.2289L22.5768 12.3674Z" fill="#625ADF"/>
+<g style="mix-blend-mode:multiply">
+<rect x="40.4988" y="14.3057" width="11.0534" height="31.433" rx="5.52668" transform="rotate(21.7043 40.4988 14.3057)" fill="#D0CDF5"/>
+</g>
+<rect x="-20" y="-20" width="294" height="212" rx="8" stroke="#D0D5DD"/>
+<path d="M-997 -881V-886H-1002V-881H-997ZM4364 -881H4369V-886H4364V-881ZM4364 2641V2646H4369V2641H4364ZM-997 2641H-1002V2646H-997V2641ZM-997 -876H4364V-886H-997V-876ZM4359 -881V2641H4369V-881H4359ZM4364 2636H-997V2646H4364V2636ZM-992 2641V-881H-1002V2641H-992Z" fill="black"/>
+</svg>
