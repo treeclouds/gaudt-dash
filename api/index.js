@@ -1,6 +1,6 @@
 export async function fetchData() {
   const res = await fetch(
-    "http://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all"
+    "https://api.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all"
   )
   const data = await res.json()
   return data
@@ -10,7 +10,7 @@ export async function fetchData() {
 export const fetchData2 = async () => {
   try {
     const res = await fetch(
-      `http://api-dev.gaudt.com/tcnf/getlocations?city=Jakarta`
+      `https://api.gaudt.com/tcnf/getlocations?city=Jakarta`
     )
     if (!res.ok) {
       throw new Error("Failed to fetch data")
@@ -35,7 +35,7 @@ export const fetchData2 = async () => {
 export const liveTraffic = async () => {
   try {
     const res = await fetch(
-      "http://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all"
+      "https://api.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all"
     )
     const data = await res.json()
     return data
@@ -48,7 +48,7 @@ export const liveTraffic = async () => {
 export const getEchartsData = async (starttime, endtime) => {
   try {
     const res = await fetch(
-      `http://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=hour`
+      `https://api.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=hour`
     )
     const data = await res.json()
     return data

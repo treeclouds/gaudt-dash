@@ -41,3 +41,105 @@
   align-items: flex-start;
   gap: 4px;
 }
+
+.location {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.labelIcon {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.textLocation {
+  display: flex;
+  color: var(--gray-900, #101828);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.description {
+  margin-top: 8px;
+  display: flex;
+  width: 320px;
+  flex-direction: column;
+  color: var(--gray-600, #475467);
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.switchBtn {
+  display: flex;
+  margin-top: 16px;
+}
+
+.contentCard {
+  display: flex;
+  width: 320px;
+  padding: 16px 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  border-radius: 6px;
+  border: 1px solid var(--gray-300, #d0d5dd);
+  background: var(--base-white, #fff);
+  margin-top: 12px;
+}
+
+.textTitleCard {
+  color: var(--primary-300, #625adf);
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.cardContent {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-left: 4px;
+  gap: 4px;
+  width: 100%;
+}
+
+.cardValue {
+  color: var(--gray-900, #101828);
+  font-family: Inter;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.cardParam {
+  color: var(--base-black, #000);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  width: 40%;
+}
+
+.dashed {
+  border-top: 1px dashed #d0d5dd;
+  width: 100%;
+}
