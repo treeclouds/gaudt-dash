@@ -17,7 +17,7 @@ const IndexPage = () => {
       await downloadPDFFromURL(url);
     };
     getPDFData();
-  });
+  },[loading]);
 
 
   const downloadPDFFromURL = (url) => {

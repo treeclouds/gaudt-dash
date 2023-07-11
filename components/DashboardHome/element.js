@@ -49,7 +49,15 @@ export const CardItem = styled.div`
   .footer-card {
     color: #667085;
   }
-  .image-logo{
-    filter:${(props) => props.disable ? 'grayscale(100%)' : "none"};
+  .image-logo {
+    filter: ${(props) => (props.disable ? "grayscale(100%)" : "none")};
+  }
+  .btn-comingsoon {
+    border-radius: 29px;
+    background: #e4e7ec;
+    border: none;
+    padding: 2% 4%;
+    color: #475467;
+    margin-right: 60%;
   }
 `;

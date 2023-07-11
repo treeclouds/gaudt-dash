@@ -30,7 +30,7 @@ const DashboardHome = () => {
       title: "Transportation Market Segment",
       date: "Coming soon",
       disable: true,
-      logo: "/icons/environmental-icon.svg",
+      logo: "/icons/transport-market-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
     },
@@ -41,7 +41,7 @@ const DashboardHome = () => {
       id: 1,
       title: "Multimodal Scoring",
       date: `${today.diff("6 July 2023", "days")} days ago`,
-      disable: true,
+      disable: false,
       logo: "/icons/multi-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
@@ -50,7 +50,7 @@ const DashboardHome = () => {
       id: 2,
       title: "Environmental Impact",
       date: `${today.diff("2 July 2023", "days")} days ago`,
-      disable: true,
+      disable: false,
       logo: "/icons/environmental-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
@@ -58,9 +58,9 @@ const DashboardHome = () => {
     {
       id: 3,
       title: "Transport Demand & Capacity",
-      date: `${today.diff("6 July 2023", "days")} days ago`,
-      disable: false,
-      logo: "/icons/multi-icon.svg",
+      date: `Coming soon`,
+      disable: true,
+      logo: "/icons/transport-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
     },
@@ -82,7 +82,7 @@ const DashboardHome = () => {
       title: "Policy Analysis",
       date: `Coming soon`,
       disable: true,
-      logo: "/icons/people-icon.svg",
+      logo: "/icons/policy-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
     },
@@ -121,7 +121,11 @@ const DashboardHome = () => {
                 </Tooltip>
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
+              {val.date==="Coming soon"?
+                   <button className="btn-comingsoon t12-regular">Coming soon</button>
+              :
               <div className="t12-regular footer-card">Viewed: {val.date}</div>
+              }
             </CardItem>
           );
         })}
@@ -158,7 +162,11 @@ const DashboardHome = () => {
                 </Tooltip>
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
+              {val.date==="Coming soon"?
+                   <button className="btn-comingsoon t12-regular">Coming soon</button>
+              :
               <div className="t12-regular footer-card">Viewed: {val.date}</div>
+              }
             </CardItem>
           );
         })}
@@ -193,7 +201,11 @@ const DashboardHome = () => {
                 </Tooltip>
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
+              {val.date==="Coming soon"?
+                   <button className="btn-comingsoon t12-regular">Coming soon</button>
+              :
               <div className="t12-regular footer-card">Viewed: {val.date}</div>
+              }
             </CardItem>
           );
         })}
