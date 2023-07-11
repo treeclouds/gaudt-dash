@@ -26,7 +26,7 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
   const [mode2, setMode2] = useState("");
 
   async function getData() {
-    await fetch("http://api-dev.gaudt.com/hnt/getlocations?city=Jakarta").then(
+    await fetch("https://api.gaudt.com/hnt/getlocations?city=Jakarta").then(
       async (res) => {
         const data = await res.json();
         setData(data.WADMKD.names);

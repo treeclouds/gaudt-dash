@@ -17,7 +17,7 @@ const DropDownCardAfforadbility = ({
   const [destination, setDestination] = useState("");
 
   async function getData() {
-    await fetch("http://api-dev.gaudt.com/hnt/getlocations?city=Jakarta").then(
+    await fetch("https://api.gaudt.com/hnt/getlocations?city=Jakarta").then(
       async (res) => {
         const data = await res.json();
         setData(data.WADMKD.names);
