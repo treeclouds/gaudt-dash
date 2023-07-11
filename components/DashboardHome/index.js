@@ -58,8 +58,8 @@ const DashboardHome = () => {
     {
       id: 3,
       title: "Transport Demand & Capacity",
-      date: `Coming soon`,
-      disable: true,
+      date: `${today.diff("8 July 2023", "days")} days ago`,
+      disable: false,
       logo: "/icons/transport-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
