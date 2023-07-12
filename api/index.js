@@ -66,17 +66,17 @@ export const getEchartsData = async (
 }
 
 export async function getEchartsDummy(type, condition) {
-  console.log(condition)
+  // console.log(condition)
   try {
     const startDate = "2023-01-30"
     const startTime = "12:00:00"
     const endDate = "2023-02-07"
     const endTime = "10:35:20"
     const res = await fetch(
-      `https://api.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=${type}&period=${condition}`
+      `http://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=${type}&period=${condition}`
     )
     const data = await res.json()
-    console.log("data result", data)
+    // console.log("data result", data)
     return data
   } catch (error) {
     console.log(error)

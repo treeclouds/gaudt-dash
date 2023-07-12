@@ -8,7 +8,6 @@ import {
   Source,
 } from "react-map-gl"
 import "mapbox-gl/dist/mapbox-gl.css"
-import useTranslation from "next-translate/useTranslation"
 import { fetchData2, liveTraffic } from "../../api"
 
 export default function MapAlternative({ submenu, menu }) {
@@ -23,72 +22,78 @@ export default function MapAlternative({ submenu, menu }) {
   })
 
   async function getLiveTraffic() {
-    const data = await liveTraffic()
-    const getSpeed = []
-    const getVolume = []
-    getSpeed.push(
-      {
-        type: "FeatureCollection",
-        features: data.features.filter((a) => {
-          return a.properties.ave_speed.value < 50
-        }),
-      },
-      {
-        type: "FeatureCollection",
-        features: data.features.filter((a) => {
-          return (
-            (a.properties.ave_speed.value >= 50) &
-            (a.properties.ave_speed.value < 75)
-          )
-        }),
-      },
-      {
-        type: "FeatureCollection",
-        features: data.features.filter((a) => {
-          return (
-            (a.properties.ave_speed.value >= 75) &
-            (a.properties.ave_speed.value < 100)
-          )
-        }),
-      },
-      {
-        type: "FeatureCollection",
-        features: data.features.filter((a) => {
-          return a.properties.ave_speed.value >= 100
-        }),
-      }
-    )
-    getVolume.push(
-      {
-        type: "FeatureCollection",
-        features: data.features.filter((a) => {
-          return a.properties.vol.value < 7000
-        }),
-      },
-      {
-        type: "FeatureCollection",
-        features: data.features.filter((a) => {
-          return (
-            (a.properties.vol.value >= 7000) & (a.properties.vol.value < 10500)
-          )
-        }),
-      },
-      {
-        type: "FeatureCollection",
-        features: data.features.filter((a) => {
-          return (
-            (a.properties.vol.value >= 10500) & (a.properties.vol.value < 14000)
-          )
-        }),
-      },
-      {
-        type: "FeatureCollection",
-        features: data.features.filter((a) => {
-          return a.properties.vol.value >= 14000
-        }),
-      }
-    )
-    submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
+    try {
+      const data = await liveTraffic()
+      const getSpeed = []
+      const getVolume = []
+      getSpeed.push(
+        {
+          type: "FeatureCollection",
+          features: data.features.filter((a) => {
+            return a.properties.ave_speed.value < 50
+          }),
+        },
+        {
+          type: "FeatureCollection",
+          features: data.features.filter((a) => {
+            return (
+              (a.properties.ave_speed.value >= 50) &
+              (a.properties.ave_speed.value < 75)
+            )
+          }),
+        },
+        {
+          type: "FeatureCollection",
+          features: data.features.filter((a) => {
+            return (
+              (a.properties.ave_speed.value >= 75) &
+              (a.properties.ave_speed.value < 100)
+            )
+          }),
+        },
+        {
+          type: "FeatureCollection",
+          features: data.features.filter((a) => {
+            return a.properties.ave_speed.value >= 100
+          }),
+        }
+      )
+      getVolume.push(
+        {
+          type: "FeatureCollection",
+          features: data.features.filter((a) => {
+            return a.properties.vol.value < 7000
+          }),
+        },
+        {
+          type: "FeatureCollection",
+          features: data.features.filter((a) => {
+            return (
+              (a.properties.vol.value >= 7000) &
+              (a.properties.vol.value < 10500)
+            )
+          }),
+        },
+        {
+          type: "FeatureCollection",
+          features: data.features.filter((a) => {
+            return (
+              (a.properties.vol.value >= 10500) &
+              (a.properties.vol.value < 14000)
+            )
+          }),
+        },
+        {
+          type: "FeatureCollection",
+          features: data.features.filter((a) => {
+            return a.properties.vol.value >= 14000
+          }),
+        }
+      )
+      submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
+    } catch (error) {
+      console.log("error di mapAlternative", error)
+    }
   }
 
   useEffect(() => {

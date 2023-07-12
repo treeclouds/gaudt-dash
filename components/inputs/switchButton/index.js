@@ -1,16 +1,17 @@
-import style from "./switchButton.module.css";
+import style from "./switchButton.module.css"
 
-const SwitchButton = ({ items, pos, setPos }) => {
+export const SwitchButton = ({ items, pos, setPos }) => {
   return (
     <div className={`${style.box}`}>
       {items.map((item, index) => (
-        <div className={`${style.btn}  ${ index === pos ? style.active : null}`} key={index} onClick={() => setPos(index)}>
+        <div
+          className={`${style.btn}  ${index === pos ? style.active : null}`}
+          key={index}
+          onClick={() => setPos(index)}
+        >
           {item}
         </div>
       ))}
-     
     </div>
-  );
-};
-
-export default SwitchButton;
+  )
+}

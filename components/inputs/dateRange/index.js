@@ -14,6 +14,7 @@ export const DateRangePicker = ({
   CongestionData,
   setCongestionData,
   condition,
+  based
 }) => {
   const currentDate = dayjs()
   const today = currentDate
@@ -30,45 +31,51 @@ export const DateRangePicker = ({
   }
   // console.log(condition ? condition.split("ly")[0].toLowerCase() : "")
   function handleApply() {
-    const con = condition.split("ly")[0].toLowerCase()
-    if ((startDate !== undefined) & (endDate !== undefined)) {
-      const start = getDate2(startDate["$d"].toString()).split(" ")
-      const end = getDate2(endDate["$d"].toString()).split(" ")
-      async function getData() {
-        const data = await Promise.all([
-          getEchartsDummy("vol", con),
-          getEchartsDummy("speed", con),
-          getEchartsDummy("cost", con),
-        ])
-        // console.log(data)
-        setCongestionData({
-          volume: [
-            data[0].dataset.source.map((a) => a[0]).slice(1),
-            {
-              Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
-              Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
-              Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
-            },
-          ],
-          speed: [
-            data[1].dataset.source.map((a) => a[0]).slice(1),
-            {
-              Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
-              Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
-              Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
-            },
-          ],
-          cost: [
-            data[2].dataset.source.map((a) => a[0]).slice(1),
-            {
-              Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
-              Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
-              Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
-            },
-          ],
-        })
+    try {
+      const con = condition.split("ly")[0].toLowerCase()
+      if ((startDate !== undefined) & (endDate !== undefined)) {
+        const start = getDate2(startDate["$d"].toString()).split(" ")
+        const end = getDate2(endDate["$d"].toString()).split(" ")
+        async function getData() {
+          const data = await Promise.all([
+            getEchartsDummy("vol", con),
+            getEchartsDummy("speed", con),
+            getEchartsDummy("cost", con),
+          ])
+          // console.log(data)
+          if (data[0]) {
+            setCongestionData({
+              volume: [
+                data[0].dataset.source.map((a) => a[0]).slice(1),
+                {
+                  Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
+                  Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
+                  Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
+                },
+              ],
+              speed: [
+                data[1].dataset.source.map((a) => a[0]).slice(1),
+                {
+                  Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
+                  Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
+                  Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
+                },
+              ],
+              cost: [
+                data[2].dataset.source.map((a) => a[0]).slice(1),
+                {
+                  Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
+                  Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
+                  Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
+                },
+              ],
+            })
+          }
+        }
+        getData()
       }
-      getData()
+    } catch (error) {
+      console.log(error)
     }
     setIsVisible(false)
   }

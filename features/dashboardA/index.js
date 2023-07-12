@@ -29,10 +29,16 @@ export const DashboardA = () => {
   const [pos, setPos] = useState(1)
   const [startDate, setStartDate] = useState()
   const [endDate, setEndDate] = useState()
+  const [ComparedstartDate, setComparedStartDate] = useState()
+  const [ComparedendDate, setComparedEndDate] = useState()
+  const [isCompare, setIsCompare] = useState(false)
   // This fillter to filter using Layer Id using Backend API Response
   const [filter, setFilter] = useState([])
   const [allData, setAllData] = useState([])
-  const [CongestionData, setCongestionData] = useState({})
+  const [CongestionData, setCongestionData] = useState()
+  const [ComparedCongestionData, setComparedCongestionData] = useState()
+  const [CongestionPos, setCongestionPos] = useState(0)
+  const [speedPos, setSpeedPos] = useState(0)
   let { t } = useTranslation()
   const menuList = [
     t("common:trafficPolicy"),
@@ -113,8 +119,20 @@ export const DashboardA = () => {
           endDate={endDate}
           setStartDate={setStartDate}
           setEndDate={setEndDate}
+          ComparedstartDate={ComparedstartDate}
+          ComparedendDate={ComparedendDate}
+          setComparedStartDate={setComparedStartDate}
+          setComparedEndDate={setComparedEndDate}
           CongestionData={CongestionData}
           setCongestionData={setCongestionData}
+          ComparedCongestionData={ComparedCongestionData}
+          setComparedCongestionData={setComparedCongestionData}
+          isCompare={isCompare}
+          setIsCompare={setIsCompare}
+          CongestionPos={CongestionPos}
+          setCongestionPos={setCongestionPos}
+          speedPos={speedPos}
+          setSpeedPos={setSpeedPos}
         />
       ) : (
         <Forecasting filter={filter} menu={menuList[pos]} allData={allData} />

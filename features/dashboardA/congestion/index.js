@@ -13,11 +13,25 @@ export const Congestion = ({
   allData,
   CongestionData,
   setCongestionData,
+  ComparedCongestionData,
+  setComparedCongestionData,
+  startDate,
+  setStartDate,
+  endDate,
+  setEndDate,
+  ComparedstartDate,
+  setComparedStartDate,
+  ComparedendDate,
+  setComparedEndDate,
+  isCompare,
+  setIsCompare,
+  CongestionPos,
+  setCongestionPos,
+  speedPos,
+  setSpeedPos,
 }) => {
-  const [pos, setPos] = useState(0)
   const submenu = ["Speed", "Volume", "Cost"]
-  const [startDate, setStartDate] = useState()
-  const [endDate, setEndDate] = useState()
+
   const [date, setDate] = useState("")
 
   useEffect(() => {
@@ -40,7 +54,7 @@ export const Congestion = ({
       <div className={`${styles.leftContent}`}>
         <MapAlternative
           menu={menu}
-          submenu={submenu[pos]}
+          submenu={submenu[CongestionPos]}
           filter={filter.length > 1 ? [filter[1]] : filter}
         />
       </div>
@@ -66,39 +80,65 @@ export const Congestion = ({
             </span>
           </div>
           <div className={`d-flex fw-bolder mt-4`}>
-            <SwitchContent1 items={submenu} pos={pos} setPos={setPos} />
+            <SwitchContent1
+              items={submenu}
+              pos={CongestionPos}
+              setPos={setCongestionPos}
+            />
           </div>
 
-          {pos === 0 ? (
+          {CongestionPos === 0 ? (
             <Speed
+              ComparedstartDate={ComparedstartDate}
+              ComparedendDate={ComparedendDate}
+              setComparedStartDate={setComparedStartDate}
+              setComparedEndDate={setComparedEndDate}
               startDate={startDate}
               setStartDate={setStartDate}
               endDate={endDate}
               setEndDate={setEndDate}
               CongestionData={CongestionData}
               setCongestionData={setCongestionData}
+              ComparedCongestionData={ComparedCongestionData}
+              setComparedCongestionData={setComparedCongestionData}
+              isCompare={isCompare}
+              setIsCompare={setIsCompare}
+              speedPos={speedPos}
+              setSpeedPos={setSpeedPos}
             />
-          ) : pos === 1 ? (
+          ) : CongestionPos === 1 ? (
             <Volume
+              ComparedstartDate={ComparedstartDate}
+              ComparedendDate={ComparedendDate}
+              setComparedStartDate={setComparedStartDate}
+              setComparedEndDate={setComparedEndDate}
               startDate={startDate}
               setStartDate={setStartDate}
               endDate={endDate}
               setEndDate={setEndDate}
               CongestionData={CongestionData}
               setCongestionData={setCongestionData}
+              ComparedCongestionData={ComparedCongestionData}
+              setComparedCongestionData={setComparedCongestionData}
             />
           ) : (
             <Cost
+              ComparedstartDate={ComparedstartDate}
+              ComparedendDate={ComparedendDate}
+              setComparedStartDate={setComparedStartDate}
+              setComparedEndDate={setComparedEndDate}
               startDate={startDate}
               setStartDate={setStartDate}
               endDate={endDate}
               setEndDate={setEndDate}
               CongestionData={CongestionData}
               setCongestionData={setCongestionData}
+              ComparedCongestionData={ComparedCongestionData}
+              setComparedCongestionData={setComparedCongestionData}
             />
           )}
 
-          {/* <SwitchButton items={submenu} pos={pos} setPos={setPos} /> */}
+          {/* <SwitchButton items={submenu} CongestionPos={CongestionPos} setCongestionPos={setCongestionPos} /> */}
         </div>
       </div>
     </div>
