@@ -49,6 +49,13 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
 
   return (
     <div className={styles.container}>
+       <style jsx>{`
+          ::placeholder {
+            color: var(--gray-400, #98a2b3);
+            font-size: 14px;
+            line-height: 20px;
+          }
+        `}</style>
       <div
         className={styles.box}
         onClick={() => {
@@ -126,6 +133,7 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
         onChange={setFilter}
         required={true}
       /> */}
+      
     </div>
   )
 }

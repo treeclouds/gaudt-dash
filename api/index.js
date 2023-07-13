@@ -99,3 +99,14 @@ export async function volumeData(type, condition) {
     console.log(error)
   }
 }
+
+export async function getAllArea(_city) {
+  try {
+    const res = await fetch(`https://api.gaudt.com/hnt/getlocations?city=${_city}`)
+    const data = await res.json()
+    console.log("DATA", data)
+    return data
+  } catch (error) {
+    console.log(error)
+  }
+}

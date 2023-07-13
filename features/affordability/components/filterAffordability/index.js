@@ -51,12 +51,15 @@ const FilterComponent = ({setIsCompare}) => {
           }}
         >
           Compare Map
-          <Image
-            alt="/icons/dropdownCloseWhite.svg"
-            src={"/icons/dropdownCloseWhite.svg"}
-            width={13}
-            height={13}
-          />
+          <div>
+            <Image
+              alt="/icons/dropdownCloseWhite.svg"
+              src={"/icons/dropdownCloseWhite.svg"}
+              width={13}
+              height={13}
+            />
+          </div>
+          
         </div>
         {isOpenCompare ? (
           <div className={`${styles.compareContainer}`}>

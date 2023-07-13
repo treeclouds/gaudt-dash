@@ -46,7 +46,7 @@ const DropDownCardAfforadbility = ({
 
   function handleText(text) {
     if (text.split(",")[0].length > 6) {
-      return text.slice(0, 6) + "...";
+      return text.slice(0, 10) + "...";
     } else {
       return text;
     }

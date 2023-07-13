@@ -14,14 +14,14 @@ const Affordability = () => {
   
   const imageList = [
     "/icons/affordability/housingCost.svg",
-    "/icons/affordability/housingCost.svg",
-    "/icons/affordability/housingCost.svg",
+    "/icons/affordability/transportation.svg",
+    "/icons/affordability/affordability.svg",
   ];
 
   const imageListActive = [
     "/icons/affordability/housingCostActive.svg",
-    "/icons/affordability/housingCostActive.svg",
-    "/icons/affordability/housingCostActive.svg",
+    "/icons/affordability/transportationActive.svg",
+    "/icons/affordability/affordabilityActive.svg",
   ];
 
   const [pos, setPos] = useState(1);
@@ -40,11 +40,11 @@ const Affordability = () => {
                 {index === pos ? (
                   <NavItem
                     item={item}
-                    icon={imageListActive[pos]}
+                    icon={imageListActive[index]}
                     active={true}
                   />
                 ) : (
-                  <NavItem item={item} icon={imageList[pos]} active={false} />
+                  <NavItem item={item} icon={imageList[index]} active={false} />
                 )}
               </div>
             ))}
