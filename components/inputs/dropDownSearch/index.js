@@ -2,11 +2,19 @@ import Image from "next/image";
 import styles from "./dropDownSearch.module.css";
 import { useEffect, useState } from "react";
 
-const DropDownSearch = ({ isOpen, listData, handleOpen, handleClose, label, setData }) => {
+const DropDownSearch = ({
+  isOpen,
+  listData,
+  handleOpen,
+  handleClose,
+  label,
+  setData,
+}) => {
   const [search, setSearch] = useState("");
   const [filteredData, setFilteredData] = useState([]);
 
   useEffect(() => {
+    console.log("SEARCH", search);
     setFilteredData(listData);
   }, []);
 
@@ -38,6 +46,13 @@ const DropDownSearch = ({ isOpen, listData, handleOpen, handleClose, label, setD
 
   return (
     <div className={styles.dropDownSearch}>
+       <style jsx>{`
+          ::placeholder {
+            color: var(--gray-400, #98a2b3);
+            font-size: 14px;
+            line-height: 20px;
+          }
+        `}</style>
       <div
         className={`${isOpen ? styles.dropBoxActive : styles.dropBox}`}
         onClick={() => {
@@ -50,8 +65,7 @@ const DropDownSearch = ({ isOpen, listData, handleOpen, handleClose, label, setD
             height: "100%",
             border: "none",
             outline: "none",
-            fontSize: "16px",
-            lineHeight: "24px",
+            fontSize: "14px",
           }}
           onChange={(e) => handleChange(e.target.value)}
           value={search}
@@ -79,7 +93,7 @@ const DropDownSearch = ({ isOpen, listData, handleOpen, handleClose, label, setD
       </div>
       <div style={{ position: "relative" }}>
         {isOpen ? (
-          <div style={{ position: "absolute" }}>
+          <div style={{ position: "absolute", zIndex: 1 }}>
             {filteredData.length > 0 ? (
               <div className={styles.containerList}>
                 {filteredData.map((val, index) => {
