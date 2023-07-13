@@ -39,6 +39,8 @@ export const DashboardA = () => {
   const [ComparedCongestionData, setComparedCongestionData] = useState()
   const [CongestionPos, setCongestionPos] = useState(0)
   const [speedPos, setSpeedPos] = useState(0)
+  const [volumePos, setVolumePos] = useState(0)
+  const [costPos, setCostPos] = useState(0)
   let { t } = useTranslation()
   const menuList = [
     t("common:trafficPolicy"),
@@ -133,6 +135,10 @@ export const DashboardA = () => {
           setCongestionPos={setCongestionPos}
           speedPos={speedPos}
           setSpeedPos={setSpeedPos}
+          volumePos={volumePos}
+          setVolumePos={setVolumePos}
+          costPos={costPos}
+          setCostPos={setCostPos}
         />
       ) : (
         <Forecasting filter={filter} menu={menuList[pos]} allData={allData} />

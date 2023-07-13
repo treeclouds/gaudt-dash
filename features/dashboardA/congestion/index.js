@@ -29,6 +29,10 @@ export const Congestion = ({
   setCongestionPos,
   speedPos,
   setSpeedPos,
+  volumePos,
+  setVolumePos,
+  costPos,
+  setCostPos,
 }) => {
   const submenu = ["Speed", "Volume", "Cost"]
 
@@ -120,6 +124,10 @@ export const Congestion = ({
               setCongestionData={setCongestionData}
               ComparedCongestionData={ComparedCongestionData}
               setComparedCongestionData={setComparedCongestionData}
+              isCompare={isCompare}
+              setIsCompare={setIsCompare}
+              volumePos={volumePos}
+              setVolumePos={setVolumePos}
             />
           ) : (
             <Cost
@@ -135,6 +143,10 @@ export const Congestion = ({
               setCongestionData={setCongestionData}
               ComparedCongestionData={ComparedCongestionData}
               setComparedCongestionData={setComparedCongestionData}
+              isCompare={isCompare}
+              setIsCompare={setIsCompare}
+              costPos={costPos}
+              setCostPos={setCostPos}
             />
           )}
 

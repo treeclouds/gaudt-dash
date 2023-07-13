@@ -1,51 +1,50 @@
-import { useState } from "react";
-import { MultiSelect } from "react-multi-select-component";
-import styles from "./multipleSelect.module.css";
-import Image from "next/image";
-import { CheckBoxItem } from "../checkBoxItem";
+import { useState } from "react"
+import { MultiSelect } from "react-multi-select-component"
+import styles from "./multipleSelect.module.css"
+import Image from "next/image"
+import { CheckBoxItem } from "../checkBoxItem"
 
 export const MultipleSelect = ({ options, filter, setFilter }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [optionFilter, setOptionFilter] = useState(options);
+  const [isOpen, setIsOpen] = useState(false)
+  const [optionFilter, setOptionFilter] = useState(options)
 
-  const updateFieldChanged = index => e => {
-    let newArr = [...optionFilter]; // copying the old datas array
+  const updateFieldChanged = (index) => (e) => {
+    let newArr = [...optionFilter] // copying the old datas array
     // a deep copy is not needed as we are overriding the whole object below, and not setting a property of it. this does not mutate the state.
-    newArr[index].active = !newArr[index].active; // replace e.target.value with whatever you want to change it to
+    newArr[index].active = !newArr[index].active // replace e.target.value with whatever you want to change it to
     if (newArr[index].active) {
-      setFilter([...filter, newArr[index].label]);
+      setFilter([...filter, newArr[index].label])
     } else {
-
     }
-    console.log("NEW ARRAY", newArr)
-    setOptionFilter(newArr);
+    // console.log("NEW ARRAY", newArr)
+    setOptionFilter(newArr)
   }
-  
-  function handleMultipleSelect() {
 
-  }
+  function handleMultipleSelect() {}
 
   function selectedFormat() {
     if (filter.length === options.length) {
-      return "Selected All";
+      return "Selected All"
+    } else if (filter.length < options.length) {
+      return filter.join(", ")
     } else {
-      return filter.join(", ");
+      return ""
     }
     // setTheArray([...theArray, newElement]);
   }
 
   const debounce = (func, wait) => {
-    let timerId;
+    let timerId
     return (...args) => {
-      if (timerId) clearTimeout(timerId);
+      if (timerId) clearTimeout(timerId)
       timerId = setTimeout(() => {
-        func(...args);
-      }, wait);
-    };
-  };
-  
+        func(...args)
+      }, wait)
+    }
+  }
+
   function handleChange(event) {
-    console.log(event);
+    console.log(event)
   }
 
   return (
@@ -53,7 +52,7 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
       <div
         className={styles.box}
         onClick={() => {
-          setIsOpen(!isOpen);
+          setIsOpen(!isOpen)
         }}
       >
         <div className={styles.dropbox}>
@@ -109,7 +108,7 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
             </div>
             <div className={`${styles.containerList}`}>
               {optionFilter.map((item, index) => (
-               <CheckBoxItem
+                <CheckBoxItem
                   text={item.label}
                   active={item.active}
                   key={index}
@@ -128,5 +127,5 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
         required={true}
       /> */}
     </div>
-  );
-};
+  )
+}

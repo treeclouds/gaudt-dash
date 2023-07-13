@@ -1,0 +1,153 @@
+export const getData = () => {
+  const data = fetch("https://jsonplaceholder.typicode.com/todos/1")
+    .then((response) => response.json())
+    .then((json) => {
+      json
+    })
+  return data
+}
+
+export const data1 = {
+  xAxis: [, , "6 AM", "10 AM", "2 PM", "6 PM", "12 AM", "13 AM"],
+  yAxis: {
+    Inbound: Array.from({ length: 8 }, () => Math.floor(Math.random() * 500)),
+    Outbound: Array.from({ length: 8 }, () => Math.floor(Math.random() * 500)),
+    Combine: Array.from({ length: 8 }, () => Math.floor(Math.random() * 500)),
+  },
+}
+
+export const data2 = () => {
+  var hours = []
+
+  for (var hour = 1; hour <= 12; hour++) {
+    hours.push(hour + " AM")
+  }
+
+  for (var hour = 1; hour <= 12; hour++) {
+    hours.push(hour + " PM")
+  }
+  const array = []
+
+  for (let i = 1; i <= 40; i++) {
+    const str = `${i} kph`
+    array.push(str)
+  }
+
+  console.log(array)
+
+  const data = {
+    xAxis: array,
+    yAxis: {
+      Bus: Array.from({ length: 40 }, () => Math.floor(Math.random() * 500)),
+      Car: Array.from({ length: 40 }, () => Math.floor(Math.random() * 500)),
+      Motorcycle: Array.from({ length: 40 }, () =>
+        Math.floor(Math.random() * 500)
+      ),
+    },
+  }
+  return data
+}
+
+export const options = {
+  legend: {
+    show: false,
+    data: ["Bus", "Car", "Motorcycle"],
+    selected: {
+      Bus: true,
+      Car: true,
+      Motorcycle: true,
+    },
+  },
+  radius: [20, 10],
+  tooltip: {
+    trigger: "axis",
+    formatter: (tes, tes2) => {
+      let getdata = {}
+      tes.map((data) => {
+        data.seriesName.split("_")[1]
+          ? (getdata.compared += ` <Image src='/icons/${
+              data.seriesName.split("_")[0] == "Inbound"
+                ? "circlepurpledashed.svg"
+                : data.seriesName.split("_")[0] == "Outbound"
+                ? "circlebluedashed.svg"
+                : "circleyellowdashed.svg"
+            }' width={15} height={15}/> ${data.seriesName.split("_")[0]}: <b>${
+              data.value
+            }</b> <br />`)
+          : (getdata.based += `<Image src='/icons/${
+              data.seriesName.split("_")[0] == "Inbound"
+                ? "circlepurple.svg"
+                : data.seriesName.split("_")[0] == "Outbound"
+                ? "circleblue.svg"
+                : "circleyellow.svg"
+            }' width={15} height={15}/> ${data.seriesName}: <b>${
+              data.value
+            }</b> <br />`)
+      })
+      return `<div className = "p-2">${
+        tes[0].axisValue
+      }<br/><b>Selected: </b><br/>${getdata.based.replace("undefined", "")}${
+        getdata.compared
+          ? `<b>Compared: </b><br/>${getdata.compared.replace("undefined", "")}`
+          : ""
+      } </div>`
+    },
+  },
+  xAxis: {
+    axisLabel: {
+      showMinLabel: false,
+      fontWeight: "bolder",
+    },
+    type: "category",
+    boundaryGap: false,
+    // splitLine: { show: true, interval: 0 },
+    axisTick: {
+      show: false,
+    },
+    axisLine: {
+      show: false,
+    },
+  },
+  yAxis: {
+    type: "value",
+  },
+  series: [
+    {
+      name: "Inbound",
+      type: "line",
+
+      smooth: true,
+      showSymbol: false,
+      areaStyle: { opacity: 0.1, color: "#625ADF" },
+      lineStyle: {
+        normal: {
+          color: "#625ADF",
+        },
+      },
+    },
+    {
+      name: "Outbound",
+      type: "line",
+      smooth: true,
+      showSymbol: false,
+      areaStyle: { opacity: 0.1, color: "#7ACAF4" },
+      lineStyle: {
+        normal: {
+          color: "#7ACAF4",
+        },
+      },
+    },
+    {
+      name: "Combine",
+      type: "line",
+      smooth: true,
+      showSymbol: false,
+      areaStyle: { opacity: 0.1, color: "#FDB022" },
+      lineStyle: {
+        normal: {
+          color: "#FDB022",
+        },
+      },
+    },
+  ],
+}

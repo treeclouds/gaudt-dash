@@ -66,64 +66,64 @@ export const Speed = ({
     }
   }
   useEffect(() => {
-    if (CongestionData) {
-      console.log("71", {
-        ...options,
-        xAxis: {
-          ...options.xAxis,
-          data:
-            filter[speedPos] === "Hourly"
-              ? CongestionData.speed[0].map((a) => {
-                  return convertToAMPM(a.slice(11, 13))
-                })
-              : filter[speedPos] === "Weekly"
-              ? CongestionData.speed[0].map((a) => {
-                  const date = new Date(a)
-                  const options = { weekday: "long" }
-                  const dayName = date.toLocaleDateString("en-US", options)
-                  return dayName
-                })
-              : CongestionData.speed[0].map((a) => {
-                  const date = new Date(a)
-                  const options = { month: "long" }
-                  const dayName = date.toLocaleDateString("en-US", options)
-                  return dayName
-                }),
-        },
-      })
-      setOption({
-        ...options,
-        xAxis: {
-          ...options.xAxis,
-          data:
-            filter[speedPos] === "Hourly"
-              ? CongestionData.speed[0].map((a) => {
-                  return convertToAMPM(a.slice(11, 13))
-                })
-              : filter[speedPos] === "Weekly"
-              ? CongestionData.speed[0].map((a) => {
-                  const date = new Date(a)
-                  const options = { weekday: "long" }
-                  const dayName = date.toLocaleDateString("en-US", options)
-                  return dayName
-                })
-              : CongestionData.speed[0].map((a) => {
-                  const date = new Date(a)
-                  const options = { month: "long" }
-                  const dayName = date.toLocaleDateString("en-US", options)
-                  return dayName
-                }),
-        },
-      })
+    if (!startDate & !endDate) {
+      setIsCompare(false)
+      console.log("fill the date range first")
+    }
 
-      const newData = option.series.map((serie) => ({
-        ...serie,
-        data: CongestionData.speed[1][serie.name],
-      }))
-      setOption((prevData) => ({
-        ...prevData,
-        series: newData,
-      }))
+    if (CongestionData) {
+      if (startDate & endDate) {
+        setOption({
+          ...options,
+          xAxis: {
+            ...options.xAxis,
+            data:
+              filter[speedPos] === "Hourly"
+                ? CongestionData.speed[0].map((a) => {
+                    return convertToAMPM(a.slice(11, 13))
+                  })
+                : filter[speedPos] === "Weekly"
+                ? CongestionData.speed[0].map((a) => {
+                    const date = new Date(a)
+                    const options = { weekday: "long" }
+                    const dayName = date.toLocaleDateString("en-US", options)
+                    return dayName
+                  })
+                : CongestionData.speed[0].map((a) => {
+                    const date = new Date(a)
+                    const options = { month: "long" }
+                    const dayName = date.toLocaleDateString("en-US", options)
+                    return dayName
+                  }),
+          },
+        })
+
+        const newData = option.series.map((serie) => ({
+          ...serie,
+          data: CongestionData.speed[1][serie.name],
+        }))
+        setOption((prevData) => ({
+          ...prevData,
+          series: newData,
+        }))
+      } else {
+        setOption((prevOption) => ({
+          ...options,
+          xAxis: {
+            ...options.xAxis,
+            data: ["0"],
+          },
+        }))
+
+        const newData = option.series.map((serie) => ({
+          ...serie,
+          data: [0],
+        }))
+        setOption((prevData) => ({
+          ...prevData,
+          series: newData,
+        }))
+      }
     } else {
       setOption((prevOption) => ({
         ...options,
@@ -142,11 +142,27 @@ export const Speed = ({
         series: newData,
       }))
     }
-    if (ComparedCongestionData) {
-      console.log("tes")
-      addComparisonValue()
+    if (isCompare === true) {
+      console.log(ComparedstartDate, ComparedendDate)
+      if (ComparedstartDate & ComparedendDate) {
+        if (ComparedCongestionData) {
+          addComparisonValue()
+        }
+        console.log("tes", option)
+      } else {
+        removeComparisonValue()
+      }
     }
-  }, [CongestionData, speedPos, ComparedCongestionData])
+  }, [
+    CongestionData,
+    speedPos,
+    ComparedCongestionData,
+    isCompare,
+    startDate,
+    endDate,
+    ComparedstartDate,
+    ComparedendDate,
+  ])
 
   const addComparisonValue = () => {
     const data = ["Inbound", "Outbound", "Combine"]
@@ -199,7 +215,54 @@ export const Speed = ({
         show: false,
       },
       series: [
-        ...newOption.series,
+        {
+          name: `Inbound`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#625ADF",
+          },
+          data: CongestionData.speed[1]["Inbound"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#625ADF",
+            },
+          },
+        },
+        {
+          name: `Outbound`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#7ACAF4",
+          },
+          data: CongestionData.speed[1]["Outbound"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#7ACAF4",
+            },
+          },
+        },
+        {
+          name: `Combine`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#FDB022",
+          },
+          data: CongestionData.speed[1]["Combine"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#FDB022",
+            },
+          },
+        },
         {
           name: `Inbound_1`,
           areaStyle: {
@@ -255,64 +318,12 @@ export const Speed = ({
     }
     // console.log(tryData)
     setOption(tryData)
-    //   setOption((prevOption) => ({
-    //     ...prevOption,
-    //     legend: {
-    //       ...prevOption.legend,
-    //       data: [...data, ...data.map((a) => `${a}_1`)],
-    //       selected: {
-    //         ...prevOption.legend.selected,
-    //         Inbound_1: true,
-    //         Outbound_1: true,
-    //         Combine_1: true,
-    //       },
-    //     },
-    //     series: [
-    //       ...prevOption.series,
-    //       {
-    //         name: `${item}_${
-    //           option.legend.data[option.legend.data.length - 1].split("_")[1]
-    //             ? `${
-    //                 parseInt(
-    //                   option.legend.data[option.legend.data.length - 1].split(
-    //                     "_"
-    //                   )[1]
-    //                 ) + 1
-    //               }`
-    //             : `1`
-    //         }`,
-    //         areaStyle: {
-    //           opacity: 0.1,
-    //           color:
-    //             item == "Inbound"
-    //               ? "#625ADF"
-    //               : item == "Outbound"
-    //               ? "#7ACAF4"
-    //               : "#FDB022",
-    //         },
-    //         data: CongestionData.speed[1][item],
-    //         type: "line",
-    //         smooth: true,
-    //         showSymbol: false,
-    //         lineStyle: {
-    //           normal: {
-    //             type: "dashed",
-    //             color:
-    //               item == "Inbound"
-    //                 ? "#625ADF"
-    //                 : item == "Outbound"
-    //                 ? "#7ACAF4"
-    //                 : "#FDB022",
-    //           },
-    //         },
-    //       },
-    //     ],
-    //   }))
   }
 
   const removeComparisonValue = () => {
     const data = [`Inbound_1`, `Outbound_1`, `Combine_1`]
     const newOption = option
+    console.log("removed", option)
     data.map((getItem) => {
       setOption((prevData) => ({
         ...prevData,
@@ -395,7 +406,6 @@ export const Speed = ({
         ) : (
           <></>
         )}
-        {}
       </div>
       {isCompare ? (
         <div className=" mt-4">
