@@ -4,9 +4,9 @@ import styles from "./multipleSelect.module.css"
 import Image from "next/image"
 import { CheckBoxItem } from "../checkBoxItem"
 
-const MultipleSelect = ({ options, filter, setFilter }) => {
-  const [isOpen, setIsOpen] = useState(true);
-  const [optionFilter, setOptionFilter] = useState(options);
+export const MultipleSelect = ({ options, filter, setFilter }) => {
+  const [isOpen, setIsOpen] = useState(true)
+  const [optionFilter, setOptionFilter] = useState(options)
 
   const updateFieldChanged = (index) => (e) => {
     let newArr = [...optionFilter] // copying the old datas array
@@ -49,13 +49,13 @@ const MultipleSelect = ({ options, filter, setFilter }) => {
 
   return (
     <div className={styles.container}>
-       <style jsx>{`
-          ::placeholder {
-            color: var(--gray-400, #98a2b3);
-            font-size: 14px;
-            line-height: 20px;
-          }
-        `}</style>
+      <style jsx>{`
+        ::placeholder {
+          color: var(--gray-400, #98a2b3);
+          font-size: 14px;
+          line-height: 20px;
+        }
+      `}</style>
       <div
         className={styles.box}
         onClick={() => {
@@ -90,7 +90,10 @@ const MultipleSelect = ({ options, filter, setFilter }) => {
         </div>
       </div>
       {isOpen ? (
-        <div className={`${styles.modal}`} style={{ position: "absolute", zIndex: 1 }}>
+        <div
+          className={`${styles.modal}`}
+          style={{ position: "absolute", zIndex: 1 }}
+        >
           <div className={`${styles.modalContent}`}>
             <div className={`${styles.inputBox}`}>
               <Image
@@ -133,7 +136,6 @@ const MultipleSelect = ({ options, filter, setFilter }) => {
         onChange={setFilter}
         required={true}
       /> */}
-      
     </div>
   )
 }
