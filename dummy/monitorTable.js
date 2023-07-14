@@ -1,16 +1,17 @@
-export const MonitorTable = (page, dataTable) => {
-  const data = [
-    { streetName: "Kalideres", perHour: 20000, status: "down" },
-    { streetName: "TB Simatupang", perHour: 20000, status: "up" },
-    { streetName: "MH Thamrin", perHour: 20000, status: "up" },
-    { streetName: "Gatot Subroto", perHour: 20000, status: "up" },
-    { streetName: "Sudirman", perHour: 20000, status: "down" },
-    { streetName: "Kalideres", perHour: 20000, status: "up" },
-    { streetName: "Kalideres", perHour: 20000, status: "up" },
-    { streetName: "Kalideres", perHour: 20000, status: "up" },
-    { streetName: "Kalideres", perHour: 20000, status: "down" },
-    { streetName: "Kalideres", perHour: 20000, status: "down" },
-  ]
+export const MonitorTable = async (page, dataTable) => {
+  const getData = await fetch(
+    "http://api-dev.gaudt.com/tcnf/gettop10?type=speed&sort=asc&options=in"
+  )
+  const res = await getData.json()
+  // console.log(
+  //   res.dataset.source.slice(1).map((a) => {
+  //     return { streetName: a[2], perHour: a[3], status: "down" }
+  //   })
+  // )
+  const data = res.dataset.source.slice(1).map((a) => {
+    return { streetName: a[2], perHour: a[3], status: "down" }
+  })
+
   if (page == 1) {
     return data.slice(0, 5)
   } else {

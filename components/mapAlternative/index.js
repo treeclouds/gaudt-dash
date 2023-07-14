@@ -24,73 +24,69 @@ export default function MapAlternative({ submenu, menu }) {
   async function getLiveTraffic() {
     try {
       const data = await liveTraffic()
-      const getSpeed = []
+      // const getSpeed = []
       const getVolume = []
-      getSpeed.push(
-        {
-          type: "FeatureCollection",
-          features: data.features.filter((a) => {
-            return a.properties.ave_speed.value < 50
-          }),
-        },
-        {
-          type: "FeatureCollection",
-          features: data.features.filter((a) => {
-            return (
-              (a.properties.ave_speed.value >= 50) &
-              (a.properties.ave_speed.value < 75)
-            )
-          }),
-        },
-        {
-          type: "FeatureCollection",
-          features: data.features.filter((a) => {
-            return (
-              (a.properties.ave_speed.value >= 75) &
-              (a.properties.ave_speed.value < 100)
-            )
-          }),
-        },
-        {
-          type: "FeatureCollection",
-          features: data.features.filter((a) => {
-            return a.properties.ave_speed.value >= 100
-          }),
-        }
-      )
+      console.log("map console", data.features)
+      // getSpeed.push(
+      //   {
+      //     type: "FeatureCollection",
+      //     features: data.features.filter((a) => {
+      //       return a.properties.ave_speed.value < 50
+      //     }),
+      //   },
+      //   {
+      //     type: "FeatureCollection",
+      //     features: data.features.filter((a) => {
+      //       return (
+      //         (a.properties.ave_speed.value >= 50) &
+      //         (a.properties.ave_speed.value < 75)
+      //       )
+      //     }),
+      //   },
+      //   {
+      //     type: "FeatureCollection",
+      //     features: data.features.filter((a) => {
+      //       return (
+      //         (a.properties.ave_speed.value >= 75) &
+      //         (a.properties.ave_speed.value < 100)
+      //       )
+      //     }),
+      //   },
+      //   {
+      //     type: "FeatureCollection",
+      //     features: data.features.filter((a) => {
+      //       return a.properties.ave_speed.value >= 100
+      //     }),
+      //   }
+      // )
       getVolume.push(
         {
           type: "FeatureCollection",
           features: data.features.filter((a) => {
-            return a.properties.vol.value < 7000
+            return a.properties.traffic.value === 1
           }),
         },
         {
           type: "FeatureCollection",
           features: data.features.filter((a) => {
-            return (
-              (a.properties.vol.value >= 7000) &
-              (a.properties.vol.value < 10500)
-            )
+            return a.properties.traffic.value === 2
           }),
         },
         {
           type: "FeatureCollection",
           features: data.features.filter((a) => {
-            return (
-              (a.properties.vol.value >= 10500) &
-              (a.properties.vol.value < 14000)
-            )
+            return a.properties.traffic.value === 3
           }),
         },
         {
           type: "FeatureCollection",
           features: data.features.filter((a) => {
-            return a.properties.vol.value >= 14000
+            return a.properties.traffic.value === 4
           }),
         }
       )
-      submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
+      // submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
+      setVolume(getVolume)
     } catch (error) {
       console.log("error di mapAlternative", error)
     }
@@ -98,7 +94,7 @@ export default function MapAlternative({ submenu, menu }) {
 
   useEffect(() => {
     getLiveTraffic()
-    setSpeed([])
+    // setSpeed([])
     setVolume([])
   }, [submenu, menu])
 
@@ -139,7 +135,7 @@ export default function MapAlternative({ submenu, menu }) {
           }}
         />
 
-        <>
+        {/* <>
           {speed[0] ? (
             <>
               <Source id={`speed1`} type="geojson" data={speed[0]}>
@@ -176,7 +172,7 @@ export default function MapAlternative({ submenu, menu }) {
           ) : (
             <></>
           )}
-        </>
+        </> */}
 
         <>
           {volume[0] ? (
@@ -261,7 +257,7 @@ export default function MapAlternative({ submenu, menu }) {
           </div>
         </div>
       </div>
-      {menu === "Congestion Trend" ? (
+      {/* {menu === "Congestion Trend" ? (
         submenu == "Speed" ? (
           <MapSpeed />
         ) : submenu == "Volume" ? (
@@ -279,7 +275,8 @@ export default function MapAlternative({ submenu, menu }) {
         )
       ) : (
         <MapCost />
-      )}
+      )} */}
+      <MapCost />
     </>
   )
 }

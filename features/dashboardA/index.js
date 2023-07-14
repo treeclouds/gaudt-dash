@@ -26,7 +26,7 @@ const imageListActive = [
 ]
 
 export const DashboardA = () => {
-  const [pos, setPos] = useState(1)
+  const [pos, setPos] = useState(0)
   const [startDate, setStartDate] = useState()
   const [endDate, setEndDate] = useState()
   const [ComparedstartDate, setComparedStartDate] = useState()
@@ -59,7 +59,7 @@ export const DashboardA = () => {
     }
 
     fetchData()
-    const interval = setInterval(fetchData, 4000)
+    const interval = setInterval(fetchData, 20000)
 
     return () => clearInterval(interval)
   }, [])

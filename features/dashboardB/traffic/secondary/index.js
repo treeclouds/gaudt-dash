@@ -1,9 +1,9 @@
-import React, { useState } from "react";
-import styles from "./sencondary.module.css";
-import Image from "next/image";
-import { Table } from "../../../../components/table";
-import { MonitorTable } from "../../../../dummy/monitorTable";
-import { CraouselMap } from "../../../../components/carousel/map";
+import React, { useEffect, useState } from "react"
+import styles from "./sencondary.module.css"
+import Image from "next/image"
+import { Table } from "../../../../components/table"
+import { CraouselMap } from "../../../../components/carousel/map"
+import { MonitorTable } from "../../../../api"
 
 // Static Variable
 // const headers = ["Pos", "Street Name", "Per Hour"];
@@ -21,12 +21,22 @@ const headers = [
     name: "Per Hour",
     width: "25%",
   },
-];
+]
 
 export const TrafficSecondary = () => {
-  const [pageTable, setPageTable] = useState(1);
-  const data = MonitorTable(pageTable);
-  const totalPage = 2; // Dummy total Page
+  const [pageTable, setPageTable] = useState(1)
+  const [data, setData] = useState([])
+
+  const totalPage = 2 // Dummy total Page
+  useEffect(() => {
+    async function monitorTable() {
+      const getData = await MonitorTable(pageTable)
+      setData(getData)
+    }
+    console.log(pageTable)
+    monitorTable()
+  }, [pageTable])
+
   totalPage
   return (
     <div className={`${styles.summary}`}>
@@ -40,7 +50,7 @@ export const TrafficSecondary = () => {
             src={"/icons/options.svg"}
             width={20}
             height={20}
-            style={{cursor: "pointer"}}
+            style={{ cursor: "pointer" }}
           />
         </div>
       </div>
@@ -56,11 +66,9 @@ export const TrafficSecondary = () => {
           setPage={setPageTable}
         />
       </div>
-      <div
-        className={`${styles.body} justify-content-between px-4 mb-1 pt-3`}
-      >
+      <div className={`${styles.body} justify-content-between px-4 mb-1 pt-3`}>
         <CraouselMap />
       </div>
     </div>
-  );
-};
+  )
+}

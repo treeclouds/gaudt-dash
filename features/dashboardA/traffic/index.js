@@ -2,12 +2,11 @@ import React, { useState, useEffect } from "react"
 import Image from "next/image"
 import { Table } from "../../../components/table"
 import styles from "./traffic.module.css"
-import { MonitorTable } from "../../../dummy/monitorTable"
 import { CardFrom } from "./components/cardFrom"
 import { CardTime, formatCurrency } from "./components/cardTime"
 import { DropDown } from "../../../components/inputs/dropdown"
 import MapAlternative from "../../../components/mapAlternative"
-import { liveTraffic } from "../../../api"
+import { MonitorTable, liveTraffic } from "../../../api"
 import { formatDate } from "../formatDate"
 
 const headers = [
@@ -28,13 +27,19 @@ const headers = [
 export const Traffic = ({ filter, menu, allData }) => {
   const [pageTable, setPageTable] = useState(1)
   const [data, setData] = useState([])
-  const [totalPage, setTotalPage] = useState(0)
+  const totalPage = 2
   const [speedFilter, setSpeedFilter] = useState("Inbound")
   const [date, setDate] = useState("")
   const [dataPerRoad, setDataPerRoad] = useState([])
 
   useEffect(() => {
     try {
+      // setData(MonitorTable(pageTable))
+      async function monitorTable() {
+        const getData = await MonitorTable(pageTable)
+        setData(getData)
+      }
+      monitorTable()
       if (allData.features) {
         const date = formatDate(allData.features[0].properties.ts_unix * 1000)
         setDate(
@@ -59,7 +64,7 @@ export const Traffic = ({ filter, menu, allData }) => {
     } catch (error) {
       console.log(error)
     }
-  }, [filter, allData])
+  }, [filter, allData, pageTable])
   console.log(
     dataPerRoad.length > 0
       ? dataPerRoad.filter((a) => a.Direction === speedFilter)
