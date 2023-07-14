@@ -15,3 +15,5 @@ export const SwitchButton = ({ items, pos, setPos }) => {
     </div>
   )
 }
+
+export default SwitchButton;
