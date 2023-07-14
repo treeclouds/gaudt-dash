@@ -2,6 +2,7 @@ import Image from "next/image";
 import DropDownSearch from "../../../../components/inputs/dropDownSearch";
 import SelectMode from "../selectMode";
 import styles from "./filterCompare.module.css";
+import { useState } from "react";
 
 const FilterCompare = ({setIsCompare}) => {
   const [mode, setMode] = useState("");
