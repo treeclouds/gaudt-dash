@@ -3,8 +3,9 @@ import ReactEcharts from "echarts-for-react"
 import { data2, getData, options } from "../../../../dummy/optionsB"
 import Image from "next/image"
 import { DateRangePicker } from "../../../../components/inputs/dateRange"
-import { SwitchButton } from "../../../../components/inputs/switchButton"
+
 import styles from "./cost.module.css"
+import SwitchButton from "../../../../components/inputs/switchButton"
 
 export const Cost = ({
   startDate,

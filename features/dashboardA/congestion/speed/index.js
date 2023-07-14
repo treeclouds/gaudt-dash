@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
 import { data2, getData, options } from "../../../../dummy/optionsB"
 import Image from "next/image"
-import { SwitchButton } from "../../../../components/inputs/switchButton"
 import { DateRangePicker } from "../../../../components/inputs/dateRange"
 import styles from "./speed.module.css"
 import { DateRangePicker2 } from "../../../../components/inputs/dateRange2"
+import SwitchButton from "../../../../components/inputs/switchButton"
 
 export const Speed = ({
   startDate,

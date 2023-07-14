@@ -4,9 +4,9 @@ import styles from "./multipleSelect.module.css"
 import Image from "next/image"
 import { CheckBoxItem } from "../checkBoxItem"
 
-export const MultipleSelect = ({ options, filter, setFilter }) => {
-  const [isOpen, setIsOpen] = useState(false)
-  const [optionFilter, setOptionFilter] = useState(options)
+const MultipleSelect = ({ options, filter, setFilter }) => {
+  const [isOpen, setIsOpen] = useState(true);
+  const [optionFilter, setOptionFilter] = useState(options);
 
   const updateFieldChanged = (index) => (e) => {
     let newArr = [...optionFilter] // copying the old datas array
@@ -90,7 +90,7 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
         </div>
       </div>
       {isOpen ? (
-        <div className={`${styles.modal}`}>
+        <div className={`${styles.modal}`} style={{ position: "absolute", zIndex: 1 }}>
           <div className={`${styles.modalContent}`}>
             <div className={`${styles.inputBox}`}>
               <Image

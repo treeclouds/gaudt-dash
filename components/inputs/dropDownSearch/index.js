@@ -5,18 +5,21 @@ import { useEffect, useState } from "react";
 const DropDownSearch = ({
   isOpen,
   listData,
+  filteredData,
+  setFilteredData,
   handleOpen,
   handleClose,
   label,
   setData,
 }) => {
   const [search, setSearch] = useState("");
-  const [filteredData, setFilteredData] = useState([]);
-
-  useEffect(() => {
-    console.log("SEARCH", search);
-    setFilteredData(listData);
-  }, []);
+  // async function setUpData() {
+  //   await setFilteredData(listData);
+  //   console.log("LIST DATA", listData);
+  // }
+  // useEffect(() => {
+  //   setUpData();
+  // }, []);
 
   function filter(_search) {
     const fData = [
@@ -93,7 +96,7 @@ const DropDownSearch = ({
       </div>
       <div style={{ position: "relative" }}>
         {isOpen ? (
-          <div style={{ position: "absolute", zIndex: 1 }}>
+          <div style={{ position: "absolute", zIndex: 1, width: '100%' }}>
             {filteredData.length > 0 ? (
               <div className={styles.containerList}>
                 {filteredData.map((val, index) => {

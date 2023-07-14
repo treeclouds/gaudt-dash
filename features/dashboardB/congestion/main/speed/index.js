@@ -4,7 +4,7 @@ import ReactEcharts from "echarts-for-react";
 // import { DateRangePicker } from "rsuite";
 import { data2, getData, options } from "../../../../../dummy/optionsB";
 import Image from "next/image";
-import { SwitchButton } from "../../../../../components/inputs/switchButton";
+import SwitchButton from "../../../../../components/inputs/switchButton";
 import { DateRangePicker } from "../../../../../components/inputs/dateRange";
 
 export const Speed = () => {

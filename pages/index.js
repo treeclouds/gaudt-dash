@@ -28,7 +28,7 @@ export default function Home() {
     return (
       <>
         <div className={`${styles.container}`}>
-          <div className={`${styles.box} row`}>
+          <div className={`${styles.box} row m-2`}>
             <div className="col">
               <Link
                 className={`${styles.btn}`}
@@ -65,19 +65,40 @@ export default function Home() {
                 Dashboard B Indonesian
               </Link>
             </div>
-
             <div className="col">
+              <Link
+                className={`${styles.btn}`}
+                href="/affordability"
+                locale="en"
+              >
+                Affordability
+              </Link>
+            </div>
+            <div className="col">
+              <Link
+                className={`${styles.btn}`}
+                href="/environment"
+                locale="id"
+              >
+                Environment
+              </Link>
+            </div>
+            
+          </div>
+          
+        </div>
+        <div className={`row m-2`}>
+          <div className="col-2">
               <Link className={`${styles.btn}`} href="/home" locale="en">
                 Home
               </Link>
             </div>
-            <div className="col">
+            <div className="col-2">
               <div className={`${styles.btn} cursor-pointer`} onClick={handleLogout}>
                 Logout
               </div>
             </div>
           </div>
-        </div>
       </>
     );
   }
