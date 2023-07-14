@@ -1,6 +1,6 @@
 import style from "./switchButton.module.css"
 
-export const SwitchButton = ({ items, pos, setPos }) => {
+const SwitchButton = ({ items, pos, setPos }) => {
   return (
     <div className={`${style.box}`}>
       {items.map((item, index) => (
@@ -15,3 +15,5 @@ export const SwitchButton = ({ items, pos, setPos }) => {
     </div>
   )
 }
+
+export default SwitchButton;

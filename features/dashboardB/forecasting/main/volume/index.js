@@ -4,7 +4,7 @@ import { data2, getData, options } from "../../../../../dummy/optionsB";
 import Image from "next/image";
 import { MultipleSelect } from "../../../../../components/inputs/multipleSelect";
 import { MyIcon } from "../../../../../components/icon";
-import { SwitchButton } from "../../../../../components/inputs/switchButton";
+import SwitchButton from "../../../../../components/inputs/switchButton";
 import styles from "./volume.module.css";
 import { DateRangePicker } from "../../../../../components/inputs/dateRange";
 

@@ -4,7 +4,7 @@ import { data2, getData, options } from "../../../../dummy/optionsB";
 import Image from "next/image";
 import styles from "./speed.module.css";
 
-import { SwitchButton } from "../../../../components/inputs/switchButton";
+import SwitchButton from "../../../../components/inputs/switchButton";
 export const Speed = () => {
   const [pos, setPos] = useState(0);
   const filter = ["Daily", "Weekly"];

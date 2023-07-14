@@ -4,7 +4,7 @@ import ReactEcharts from "echarts-for-react"
 import { data2, getData, options } from "../../../../../dummy/optionsB";
 import Image from "next/image";
 import { MyIcon } from "../../../../../components/icon"
-import { SwitchButton } from "../../../../../components/inputs/switchButton"
+import SwitchButton from "../../../../../components/inputs/switchButton"
 import { DateRangePicker } from "../../../../../components/inputs/dateRange"
 import styles from "./speed.module.css"
 export const Speed = () => {
