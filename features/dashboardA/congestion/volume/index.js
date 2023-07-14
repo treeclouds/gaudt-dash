@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsB"
+import { data2, getData, options } from "../../../../dummy/optionsVolume"
 import Image from "next/image"
 import { MultipleSelect } from "../../../../components/inputs/multipleSelect"
 import { SwitchButton } from "../../../../components/inputs/switchButton"
@@ -83,65 +83,87 @@ export const Volume = ({
       console.log("fill the date range first")
     }
 
-    if (CongestionData) {
-      // start test
-      if (startDate & endDate) {
-        setOption({
-          ...options,
-          xAxis: {
-            ...options.xAxis,
-            data:
-              filter[volumePos] === "Hourly"
-                ? CongestionData.volume[0].map((a) => {
-                    return convertToAMPM(a.slice(11, 13))
-                  })
-                : filter[volumePos] === "Weekly"
-                ? CongestionData.volume[0].map((a) => {
-                    const date = new Date(a)
-                    const options = { weekday: "long" }
-                    const dayName = date.toLocaleDateString("en-US", options)
-                    return dayName
-                  })
-                : CongestionData.volume[0].map((a) => {
-                    const date = new Date(a)
-                    const options = { month: "long" }
-                    const dayName = date.toLocaleDateString("en-US", options)
-                    return dayName
-                  }),
-          },
-        })
-        console.log("the data example 1", {
-          ...options,
-          xAxis: {
-            ...options.xAxis,
-            data:
-              filter[volumePos] === "Hourly"
-                ? CongestionData.volume[0].map((a) => {
-                    return convertToAMPM(a.slice(11, 13))
-                  })
-                : filter[volumePos] === "Weekly"
-                ? CongestionData.volume[0].map((a) => {
-                    const date = new Date(a)
-                    const options = { weekday: "long" }
-                    const dayName = date.toLocaleDateString("en-US", options)
-                    return dayName
-                  })
-                : CongestionData.volume[0].map((a) => {
-                    const date = new Date(a)
-                    const options = { month: "long" }
-                    const dayName = date.toLocaleDateString("en-US", options)
-                    return dayName
-                  }),
-          },
-        })
-        const newData = option.series.map((serie) => ({
-          ...serie,
-          data: CongestionData.volume[1][serie.name],
-        }))
-        setOption((prevData) => ({
-          ...prevData,
-          series: newData,
-        }))
+    // if (CongestionData) {
+    //   if (startDate & endDate) {
+    //     addValueOnly()
+    //     console.log("vol congestion", CongestionData.volumeTest)
+    //     console.log("vol congestion", CongestionData)
+    //     const getFilter = [...new Set(filterTransport)]
+    //     const newgetFilter = getFilter.map(
+    //       (a) =>
+    //         `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
+    //     )
+    //     console.log(newgetFilter)
+    //     console.log(option)
+    //   } else {
+    //     setOption((prevOption) => ({
+    //       ...options,
+    //       xAxis: {
+    //         ...options.xAxis,
+    //         data: ["0"],
+    //       },
+    //     }))
+
+    //     const newData = option.series.map((serie) => ({
+    //       ...serie,
+    //       data: [0],
+    //     }))
+    //     setOption((prevData) => ({
+    //       ...prevData,
+    //       series: newData,
+    //     }))
+    //   }
+    // } else {
+    //   setOption((prevOption) => ({
+    //     ...options,
+    //     xAxis: {
+    //       ...options.xAxis,
+    //       data: ["0"],
+    //     },
+    //   }))
+
+    //   const newData = option.series.map((serie) => ({
+    //     ...serie,
+    //     data: [0],
+    //   }))
+    //   setOption((prevData) => ({
+    //     ...prevData,
+    //     series: newData,
+    //   }))
+    // }
+
+    if (isCompare === true) {
+      console.log(ComparedstartDate, ComparedendDate)
+      if (ComparedstartDate & ComparedendDate) {
+        if (ComparedCongestionData) {
+          addComparisonValue()
+        }
+        console.log("tes", option)
+      } else {
+        removeComparisonValue()
+      }
+    } else {
+      if (CongestionData) {
+        if (startDate & endDate) {
+          addValueOnly()
+        } else {
+          setOption((prevOption) => ({
+            ...options,
+            xAxis: {
+              ...options.xAxis,
+              data: ["0"],
+            },
+          }))
+
+          const newData = option.series.map((serie) => ({
+            ...serie,
+            data: [0],
+          }))
+          setOption((prevData) => ({
+            ...prevData,
+            series: newData,
+          }))
+        }
       } else {
         setOption((prevOption) => ({
           ...options,
@@ -160,38 +182,6 @@ export const Volume = ({
           series: newData,
         }))
       }
-
-      //end test
-      console.log("vol congestion", CongestionData.volumeTest)
-      console.log("vol congestion", CongestionData)
-      const getFilter = [...new Set(filterTransport)]
-      const newgetFilter = getFilter.map(
-        (a) => `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
-      )
-      console.log(newgetFilter)
-      console.log(option)
-    } else {
-      console.log(option)
-
-      const newData = option.series.map((serie) => ({
-        ...serie,
-        data: [0],
-      }))
-      setOption((prevData) => ({
-        ...prevData,
-        series: newData,
-      }))
-    }
-    if (isCompare === true) {
-      console.log(ComparedstartDate, ComparedendDate)
-      if (ComparedstartDate & ComparedendDate) {
-        if (ComparedCongestionData) {
-          addComparisonValue()
-        }
-        console.log("tes", option)
-      } else {
-        removeComparisonValue()
-      }
     }
   }, [
     CongestionData,
@@ -206,25 +196,58 @@ export const Volume = ({
     traffic,
   ])
 
-  const addComparisonValue = () => {
-    const data = ["Inbound", "Outbound", "Combine"]
+  function filterByKey(arr, key) {
+    try {
+      return arr.filter((obj) => key in obj)[0][key]
+    } catch (error) {
+      return undefined
+    }
+  }
+
+  const addValueOnly = () => {
+    const getFilter = [...new Set(filterTransport)]
+    const newgetFilter = getFilter.map(
+      (a) => `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
+    )
+    console.log("vol congestion", CongestionData.volumeTest)
+    console.log(newgetFilter)
+    console.log(
+      newgetFilter.map((a) => {
+        return { [a]: CongestionData.volumeTest[1][a] }
+      })
+    )
+    const newgetFilter2 = newgetFilter.map((a) => {
+      return { [a]: CongestionData.volumeTest[1][a] }
+    })
+
+    //dipake untuk naro value array
+    console.log(
+      filterByKey(
+        newgetFilter2,
+        newgetFilter.filter((a) => a.split("_")[1] === "car")[0]
+      )
+    )
+
+    //dipake untuk naro di filterByKey
+    console.log(newgetFilter.filter((a) => a.split("_")[1] === "car"))
+
     const newOption = {
       ...options,
       xAxis: {
         ...options.xAxis,
         data:
           filter[volumePos] === "Hourly"
-            ? CongestionData.volume[0].map((a) => {
+            ? CongestionData.volumeTest[0].map((a) => {
                 return convertToAMPM(a.slice(11, 13))
               })
             : filter[volumePos] === "Weekly"
-            ? CongestionData.volume[0].map((a) => {
+            ? CongestionData.volumeTest[0].map((a) => {
                 const date = new Date(a)
                 const options = { weekday: "long" }
                 const dayName = date.toLocaleDateString("en-US", options)
                 return dayName
               })
-            : CongestionData.volume[0].map((a) => {
+            : CongestionData.volumeTest[0].map((a) => {
                 const date = new Date(a)
                 const options = { month: "long" }
                 const dayName = date.toLocaleDateString("en-US", options)
@@ -232,38 +255,29 @@ export const Volume = ({
               }),
       },
     }
-    console.log(newOption)
-    // console.log(ComparedCongestionData.volume[1])
-    // console.log(newOption)
+
     const tryData = {
       ...newOption,
       legend: {
-        data: [
-          `Inbound`,
-          `Outbound`,
-          `Combine`,
-          `Inbound_1`,
-          `Outbound_1`,
-          `Combine_1`,
-        ],
+        data: [`bustruck`, `car`, `motorcycle`],
         selected: {
-          Inbound: true,
-          Outbound: true,
-          Combine: true,
-          Inbound_1: true,
-          Outbound_1: true,
-          Combine_1: true,
+          bustruck: true,
+          car: true,
+          motorcycle: true,
         },
         show: false,
       },
       series: [
         {
-          name: `Inbound`,
+          name: `bustruck`,
           areaStyle: {
             opacity: 0.1,
             color: "#625ADF",
           },
-          data: CongestionData.volume[1]["Inbound"],
+          data: filterByKey(
+            newgetFilter2,
+            newgetFilter.filter((a) => a.split("_")[1] === "bustruck")[0]
+          ),
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -274,12 +288,15 @@ export const Volume = ({
           },
         },
         {
-          name: `Outbound`,
+          name: `car`,
           areaStyle: {
             opacity: 0.1,
             color: "#7ACAF4",
           },
-          data: CongestionData.volume[1]["Outbound"],
+          data: filterByKey(
+            newgetFilter2,
+            newgetFilter.filter((a) => a.split("_")[1] === "car")[0]
+          ),
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -290,12 +307,137 @@ export const Volume = ({
           },
         },
         {
-          name: `Combine`,
+          name: `motorcycle`,
           areaStyle: {
             opacity: 0.1,
             color: "#FDB022",
           },
-          data: CongestionData.volume[1]["Combine"],
+          data: filterByKey(
+            newgetFilter2,
+            newgetFilter.filter((a) => a.split("_")[1] === "motorcycle")[0]
+          ),
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#FDB022",
+            },
+          },
+        },
+      ],
+    }
+    setOption(tryData)
+  }
+  const addComparisonValue = () => {
+    const getFilter = [...new Set(filterTransport)]
+    const newgetFilter = getFilter.map(
+      (a) => `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
+    )
+    console.log("vol congestion", CongestionData.volumeTest)
+    console.log(newgetFilter)
+    console.log(
+      newgetFilter.map((a) => {
+        return { [a]: CongestionData.volumeTest[1][a] }
+      })
+    )
+    const newgetFilter2 = newgetFilter.map((a) => {
+      return { [a]: CongestionData.volumeTest[1][a] }
+    })
+    const newOption = {
+      ...options,
+      xAxis: {
+        ...options.xAxis,
+        data:
+          filter[volumePos] === "Hourly"
+            ? CongestionData.volumeTest[0].map((a) => {
+                return convertToAMPM(a.slice(11, 13))
+              })
+            : filter[volumePos] === "Weekly"
+            ? CongestionData.volumeTest[0].map((a) => {
+                const date = new Date(a)
+                const options = { weekday: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName
+              })
+            : CongestionData.volumeTest[0].map((a) => {
+                const date = new Date(a)
+                const options = { month: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName
+              }),
+      },
+    }
+    const tryData = {
+      ...newOption,
+      legend: {
+        data: [
+          `bustruck`,
+          `car`,
+          `motorcycle`,
+          `bustruck_1`,
+          `car_1`,
+          `motorcycle_1`,
+        ],
+        selected: {
+          bustruck: true,
+          car: true,
+          motorcycle: true,
+          bustruck_1: true,
+          car_1: true,
+          motorcycle_1: true,
+        },
+        show: false,
+      },
+      series: [
+        {
+          name: `bustruck`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#625ADF",
+          },
+          data: filterByKey(
+            newgetFilter2,
+            newgetFilter.filter((a) => a.split("_")[1] === "bustruck")[0]
+          ),
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#625ADF",
+            },
+          },
+        },
+        {
+          name: `car`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#7ACAF4",
+          },
+          data: filterByKey(
+            newgetFilter2,
+            newgetFilter.filter((a) => a.split("_")[1] === "car")[0]
+          ),
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#7ACAF4",
+            },
+          },
+        },
+        {
+          name: `motorcycle`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#FDB022",
+          },
+          data: filterByKey(
+            newgetFilter2,
+            newgetFilter.filter((a) => a.split("_")[1] === "motorcycle")[0]
+          ),
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -306,12 +448,15 @@ export const Volume = ({
           },
         },
         {
-          name: `Inbound_1`,
+          name: `bustruck_1`,
           areaStyle: {
             opacity: 0.1,
             color: "#625ADF",
           },
-          data: ComparedCongestionData.volume[1]["Inbound"],
+          data: filterByKey(
+            newgetFilter2,
+            newgetFilter.filter((a) => a.split("_")[1] === "bustruck")[0]
+          ),
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -323,12 +468,15 @@ export const Volume = ({
           },
         },
         {
-          name: `Outbound_1`,
+          name: `car_1`,
           areaStyle: {
             opacity: 0.1,
             color: "#7ACAF4",
           },
-          data: ComparedCongestionData.volume[1]["Outbound"],
+          data: filterByKey(
+            newgetFilter2,
+            newgetFilter.filter((a) => a.split("_")[1] === "car")[0]
+          ),
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -340,12 +488,15 @@ export const Volume = ({
           },
         },
         {
-          name: `Combine_1`,
+          name: `motorcycle_1`,
           areaStyle: {
             opacity: 0.1,
             color: "#FDB022",
           },
-          data: ComparedCongestionData.volume[1]["Combine"],
+          data: filterByKey(
+            newgetFilter2,
+            newgetFilter.filter((a) => a.split("_")[1] === "motorcycle")[0]
+          ),
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -358,12 +509,11 @@ export const Volume = ({
         },
       ],
     }
-    // console.log(tryData)
     setOption(tryData)
   }
 
   const removeComparisonValue = () => {
-    const data = [`Inbound_1`, `Outbound_1`, `Combine_1`]
+    const data = [`bustruck_1`, `car_1`, `motorcycle_1`]
     const newOption = option
     console.log("removed", option)
     data.map((getItem) => {
@@ -378,9 +528,9 @@ export const Volume = ({
           },
         },
         series: newOption.series
-          .filter((a) => a.name !== "Inbound_1")
-          .filter((a) => a.name !== "Outbound_1")
-          .filter((a) => a.name !== "Combine_1"),
+          .filter((a) => a.name !== "bustruck_1")
+          .filter((a) => a.name !== "car_1")
+          .filter((a) => a.name !== "motorcycle_1"),
       }))
     })
   }

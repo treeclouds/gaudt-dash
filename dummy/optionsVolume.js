@@ -1,61 +1,11 @@
-export const getData = () => {
-  const data = fetch("https://jsonplaceholder.typicode.com/todos/1")
-    .then((response) => response.json())
-    .then((json) => {
-      json
-    })
-  return data
-}
-
-export const data1 = {
-  xAxis: [, , "6 AM", "10 AM", "2 PM", "6 PM", "12 AM", "13 AM"],
-  yAxis: {
-    Inbound: Array.from({ length: 8 }, () => Math.floor(Math.random() * 500)),
-    Outbound: Array.from({ length: 8 }, () => Math.floor(Math.random() * 500)),
-    Combine: Array.from({ length: 8 }, () => Math.floor(Math.random() * 500)),
-  },
-}
-
-export const data2 = () => {
-  var hours = []
-
-  for (var hour = 1; hour <= 12; hour++) {
-    hours.push(hour + " AM")
-  }
-
-  for (var hour = 1; hour <= 12; hour++) {
-    hours.push(hour + " PM")
-  }
-  const array = []
-
-  for (let i = 1; i <= 40; i++) {
-    const str = `${i} kph`
-    array.push(str)
-  }
-
-  console.log(array)
-
-  const data = {
-    xAxis: array,
-    yAxis: {
-      Bus: Array.from({ length: 40 }, () => Math.floor(Math.random() * 500)),
-      Car: Array.from({ length: 40 }, () => Math.floor(Math.random() * 500)),
-      Motorcycle: Array.from({ length: 40 }, () =>
-        Math.floor(Math.random() * 500)
-      ),
-    },
-  }
-  return data
-}
-
 export const options = {
   legend: {
     show: false,
-    data: ["Bus", "Car", "Motorcycle"],
+    data: ["bustruck", "car", "motorcycle"],
     selected: {
-      Bus: true,
-      Car: true,
-      Motorcycle: true,
+      bustruck: true,
+      car: true,
+      motorcycle: true,
     },
   },
   radius: [20, 10],
@@ -64,20 +14,21 @@ export const options = {
     formatter: (tes, tes2) => {
       let getdata = {}
       tes.map((data) => {
+        console.log(data.seriesName)
         data.seriesName.split("_")[1]
           ? (getdata.compared += ` <Image src='/icons/${
-              data.seriesName.split("_")[0] == "Inbound"
+              data.seriesName.split("_")[0] == "bustruck"
                 ? "circlepurpledashed.svg"
-                : data.seriesName.split("_")[0] == "Outbound"
+                : data.seriesName.split("_")[0] == "car"
                 ? "circlebluedashed.svg"
                 : "circleyellowdashed.svg"
             }' width={15} height={15}/> ${data.seriesName.split("_")[0]}: <b>${
               data.value
             }</b> <br />`)
           : (getdata.based += `<Image src='/icons/${
-              data.seriesName.split("_")[0] == "Inbound"
+              data.seriesName == "bustruck"
                 ? "circlepurple.svg"
-                : data.seriesName.split("_")[0] == "Outbound"
+                : data.seriesName == "car"
                 ? "circleblue.svg"
                 : "circleyellow.svg"
             }' width={15} height={15}/> ${data.seriesName}: <b>${
@@ -113,7 +64,7 @@ export const options = {
   },
   series: [
     {
-      name: "Inbound",
+      name: "bustruck",
       type: "line",
 
       smooth: true,
@@ -126,7 +77,7 @@ export const options = {
       },
     },
     {
-      name: "Outbound",
+      name: "car",
       type: "line",
       smooth: true,
       showSymbol: false,
@@ -138,7 +89,7 @@ export const options = {
       },
     },
     {
-      name: "Combine",
+      name: "motorcycle",
       type: "line",
       smooth: true,
       showSymbol: false,

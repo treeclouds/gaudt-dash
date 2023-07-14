@@ -73,39 +73,7 @@ export const Speed = ({
 
     if (CongestionData) {
       if (startDate & endDate) {
-        setOption({
-          ...options,
-          xAxis: {
-            ...options.xAxis,
-            data:
-              filter[speedPos] === "Hourly"
-                ? CongestionData.speed[0].map((a) => {
-                    return convertToAMPM(a.slice(11, 13))
-                  })
-                : filter[speedPos] === "Weekly"
-                ? CongestionData.speed[0].map((a) => {
-                    const date = new Date(a)
-                    const options = { weekday: "long" }
-                    const dayName = date.toLocaleDateString("en-US", options)
-                    return dayName
-                  })
-                : CongestionData.speed[0].map((a) => {
-                    const date = new Date(a)
-                    const options = { month: "long" }
-                    const dayName = date.toLocaleDateString("en-US", options)
-                    return dayName
-                  }),
-          },
-        })
-
-        const newData = option.series.map((serie) => ({
-          ...serie,
-          data: CongestionData.speed[1][serie.name],
-        }))
-        setOption((prevData) => ({
-          ...prevData,
-          series: newData,
-        }))
+        addValueOnly()
       } else {
         setOption((prevOption) => ({
           ...options,
@@ -164,8 +132,99 @@ export const Speed = ({
     ComparedendDate,
   ])
 
+  const addValueOnly = () => {
+    const newOption = {
+      ...options,
+      xAxis: {
+        ...options.xAxis,
+        data:
+          filter[speedPos] === "Hourly"
+            ? CongestionData.speed[0].map((a) => {
+                return convertToAMPM(a.slice(11, 13))
+              })
+            : filter[speedPos] === "Weekly"
+            ? CongestionData.speed[0].map((a) => {
+                const date = new Date(a)
+                const options = { weekday: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName
+              })
+            : CongestionData.speed[0].map((a) => {
+                const date = new Date(a)
+                const options = { month: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName
+              }),
+      },
+    }
+
+    const tryData = {
+      ...newOption,
+      legend: {
+        data: [`Inbound`, `Outbound`, `Combine`],
+        selected: {
+          Inbound: true,
+          Outbound: true,
+          Combine: true,
+        },
+        show: false,
+      },
+      series: [
+        {
+          name: `Inbound`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#625ADF",
+          },
+          data: CongestionData.speed[1]["Inbound"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#625ADF",
+            },
+          },
+        },
+        {
+          name: `Outbound`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#7ACAF4",
+          },
+          data: CongestionData.speed[1]["Outbound"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#7ACAF4",
+            },
+          },
+        },
+        {
+          name: `Combine`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#FDB022",
+          },
+          data: CongestionData.speed[1]["Combine"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#FDB022",
+            },
+          },
+        },
+      ],
+    }
+    console.log("value only", tryData)
+    setOption(tryData)
+  }
+
   const addComparisonValue = () => {
-    const data = ["Inbound", "Outbound", "Combine"]
     const newOption = {
       ...options,
       xAxis: {
