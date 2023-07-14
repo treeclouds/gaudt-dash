@@ -4,12 +4,13 @@ import SelectMode from "../selectMode";
 import styles from "./filterCompare.module.css";
 
 const FilterCompare = ({setIsCompare}) => {
+  const [mode, setMode] = useState("");
   return (
     <div className={`${styles.container}`}>
       <div className={`${styles.filter}`}>
         Layer
         <DropDownSearch label="origin" />
-        <SelectMode />
+        <SelectMode setData={setMode}/>
         <div className={`${styles.btn}`} onClick={() => setIsCompare(false)}>
           <Image
             alt="/icons/cancel.svg"

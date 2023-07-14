@@ -5,21 +5,18 @@ import { useEffect, useState } from "react";
 const DropDownSearch = ({
   isOpen,
   listData,
-  filteredData,
-  setFilteredData,
   handleOpen,
   handleClose,
   label,
   setData,
 }) => {
   const [search, setSearch] = useState("");
-  // async function setUpData() {
-  //   await setFilteredData(listData);
-  //   console.log("LIST DATA", listData);
-  // }
-  // useEffect(() => {
-  //   setUpData();
-  // }, []);
+  const [filteredData, setFilteredData] = useState([]);
+
+  useEffect(() => {
+    console.log("LIST DATA", listData);
+    setFilteredData(listData);
+  }, [listData]);
 
   function filter(_search) {
     const fData = [
