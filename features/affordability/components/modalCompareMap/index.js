@@ -118,6 +118,7 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
                     handleOpen={() => {
                       setOpenMode1(!openMode1);
                     }}
+                    setData={setMode1}
                   />
                 </div>
               </div>
@@ -196,6 +197,7 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
                     handleOpen={() => {
                       setOpenMode2(!openMode2);
                     }}
+                    setData={setMode2}
                   />
                 </div>
               </div>
