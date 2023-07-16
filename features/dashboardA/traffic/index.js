@@ -248,7 +248,7 @@ export const Traffic = ({ filter, menu, allData }) => {
         <div className={`${styles.content}`}>
           <DropDown
             name={speedFilter}
-            items={["Inbound", "Outbound", "Compare"]}
+            items={["Inbound", "Outbound"]}
             setValue={setSpeedFilter}
           />
         </div>
