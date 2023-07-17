@@ -31,8 +31,8 @@ const Filter = ({ options, value, setValue }) => {
     }
   }
 
-  function handleSelect(event, idx) {
-    setValue(event);
+  function handleSelect(event) {
+    setValue([event]);
     setIsOpen(false);
     setSearch("");
     setFilteredData(options);
@@ -51,10 +51,10 @@ const Filter = ({ options, value, setValue }) => {
         }}
       >
         <div className={`${styles.dropDown}`}>
-          {value.length < 1 ? (
+          {value[0].label.length < 1 ? (
             <div className={styles.placeholder}> Layer </div>
           ) : (
-            <div className={styles.label}>{value.label}</div>
+            <div className={styles.label}>{value[0].label}</div>
           )}
           <div className={styles.image}>
             {isOpen ? (
@@ -109,8 +109,8 @@ const Filter = ({ options, value, setValue }) => {
             <div className={`${styles.listItem}`}>
               {filteredData.map((item, index) => {
                 return (
-                  <>
-                    {value.label === item.label ? (
+                  <div style={{width: '100%'}} key={index}>
+                    {value[0].label === item.label ? (
                       <div className={`${styles.contentActive}`}>
                         <div className={`${styles.labelActive}`}>
                           {item.label}
@@ -127,7 +127,7 @@ const Filter = ({ options, value, setValue }) => {
                     ) : (
                       <div
                         className={`${styles.contentItem}`}
-                        key={index}
+
                         onClick={() => {
                           handleSelect(item, index);
                         }}
@@ -135,7 +135,7 @@ const Filter = ({ options, value, setValue }) => {
                         {item.label}
                       </div>
                     )}
-                  </>
+                  </div>
                 );
               })}
             </div>

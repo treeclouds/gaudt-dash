@@ -5,7 +5,7 @@ import Image from "next/image"
 import { CheckBoxItem } from "../checkBoxItem"
 
 export const MultipleSelect = ({ options, filter, setFilter }) => {
-  const [isOpen, setIsOpen] = useState(true)
+  const [isOpen, setIsOpen] = useState(false);
   const [optionFilter, setOptionFilter] = useState(options)
 
   const updateFieldChanged = (index) => (e) => {
