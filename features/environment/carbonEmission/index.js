@@ -6,6 +6,9 @@ import { getAllArea } from "../../../api";
 import Image from "next/image";
 import NavItem from "../../../components/navitem";
 import SwitchButton from "../../../components/inputs/switchButton";
+import TrendCarbonEmission from "../trendCarbonEmission";
+import ForecastingCarbonEmisson from "../forecastingCarbonEmission";
+
 const CarbonEmission = () => {
   const [openSummary, setOpenSummary] = useState(true);
   const [isOpenLayer1, setIsOpenLayer1] = useState(false);
@@ -15,7 +18,7 @@ const CarbonEmission = () => {
   const [mode1, setMode1] = useState("");
   const [destination, setDestination] = useState("");
   const menuList = ["Trend", "Forecasting"];
-  const filter = ["Daily", "Weekly"]
+  const filter = ["Daily", "Weekly"];
   const [pos, setPos] = useState(0);
   const [posFilter, setPosFilter] = useState(0);
 
@@ -135,8 +138,13 @@ const CarbonEmission = () => {
                 </div>
               ))}
             </div>
-            <div className={`${styles.filterHour}`}>
-              <SwitchButton items={filter} pos={posFilter} setPos={setPosFilter} />
+            <div className={`${styles.menuContent}`}>
+              {/* Switch */}
+              {pos === 0 ? (
+                <TrendCarbonEmission />
+              ) : (
+                <ForecastingCarbonEmisson />
+              )}
             </div>
           </div>
         </div>
