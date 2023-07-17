@@ -88,8 +88,8 @@ export const DashboardB = () => {
           <div className={`${styles.rightContent}`}>
             <div className={`${styles.btnIcon}`}>
               <Image
-                alt={"icons/menu-book.svg"}
-                src={"icons/menu-book.svg"}
+                alt={"/icons/menu-book.svg"}
+                src={"/icons/menu-book.svg"}
                 width={24}
                 height={24}
               />

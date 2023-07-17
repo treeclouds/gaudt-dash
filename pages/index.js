@@ -78,7 +78,7 @@ export default function Home() {
               <Link
                 className={`${styles.btn}`}
                 href="/environment"
-                locale="id"
+                locale="en"
               >
                 Environment
               </Link>
