@@ -120,7 +120,7 @@ export const MonitorTable = async (page, dataTable) => {
   const res = await getData.json()
 
   const data = res.dataset.source.slice(1).map((a) => {
-    return { streetName: a[2], perHour: a[3], status: "down" }
+    return { rank: a[0], streetName: a[2], perHour: a[3], status: "down" }
   })
 
   if (page == 1) {

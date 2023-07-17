@@ -11,7 +11,7 @@ import { formatDate } from "../formatDate"
 
 const headers = [
   {
-    name: "Pos",
+    name: "Rank",
     width: "20%",
   },
   {

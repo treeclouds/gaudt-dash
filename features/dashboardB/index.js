@@ -24,7 +24,7 @@ export const DashboardB = () => {
   const [pos, setPos] = useState(0)
 
   // This fillter to filter using Layer Id using Backend API Response
-  const [filter, setFilter] = useState([])
+  const [filter, setFilter] = useState([{label: "", value: ""}])
   const [allRoads, setAllRoads] = useState([])
   let { t } = useTranslation()
   const menuList = [
