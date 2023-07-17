@@ -16,10 +16,65 @@
   cursor: pointer;
 }
 
+
 .label {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
   padding: 0px;
   gap: 6px;
+}
+
+.dropDownContainer {
+  width: 100%;
+  padding: 16px 10px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contentItem {
+  width: 100%;
+  padding: 5px;
+}
+
+.contentItemActive {
+  width: 100%;
+  padding: 5px;
+  background: var(--primary-25, #EFEEFC);
+}
+
+.dropDownContent:hover {
+  border-radius: 6px;
+  background: var(--primary-25, #EFEEFC);
+  color: var(--primary-300, #625ADF);
+}
+
+.dropDownContentActive {
+  padding: 10px;
+  display: flex;
+  flex-direction: row;
+  border-radius: 6px;
+  background: var(--primary-25, #EFEEFC);
+  color: var(--primary-300, #625ADF);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px; /* 142.857% */
+  cursor: pointer;
+}
+
+.dropDownContent {
+  padding: 10px;
+  display: flex;
+  flex-direction: row;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 20px; /* 142.857% */
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.imageCheck {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
 }

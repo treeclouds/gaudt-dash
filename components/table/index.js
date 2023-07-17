@@ -33,7 +33,7 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
                 className={`${index != data.length - 1 ? styles.test : null}`}
               >
                 <td>
-                  {index}
+                  {item.rank}
                   <span className="text-success ms-2" style={{ fontSize: 10 }}>
                     <Image
                       style={{ marginRight: "3px" }}

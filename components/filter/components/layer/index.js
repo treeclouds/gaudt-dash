@@ -127,7 +127,6 @@ const Filter = ({ options, value, setValue }) => {
                     ) : (
                       <div
                         className={`${styles.contentItem}`}
-
                         onClick={() => {
                           handleSelect(item, index);
                         }}
