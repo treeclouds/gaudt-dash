@@ -32,7 +32,7 @@ const Calender = () => {
             onChange={setValues}
             range
             className="tc-custom"
-         
+            numberOfMonths={2}
           />
           {console.log(value)}
           Date selected :
@@ -48,8 +48,7 @@ const Calender = () => {
             value={selectedDates}
             onChange={setSelectedDates}
           />
-          {console.log(selectedDates)}
-           Date selected : {`${selectedDates?.day} ${selectedDates?.month?.name} ${selectedDates?.year}`}
+           Date selected : {selectedDates===null ?null : `${selectedDates?.day} ${selectedDates?.month?.name} ${selectedDates?.year}`}
         </div>
       </WrapperCalender>
     </div>

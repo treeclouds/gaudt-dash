@@ -164,3 +164,6 @@ a {
 .tc-custom .rmdp-button:not(.rmdp-action-button):hover {
   background-color: var(--rmdp-deselect-green);
 }
+.rmdp-shadow {
+  box-shadow: 0 0 2px #8798AC !important;
+}
