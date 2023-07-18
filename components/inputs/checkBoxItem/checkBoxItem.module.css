@@ -38,10 +38,7 @@
   border-radius: 30%;
 }
 
-/* On mouse-over, add a grey background color */
-.checkBox:hover input ~ .checkmark {
-  background-color: #625ADF;
-}
+
 
 /* When the checkbox is checked, add a blue background */
 .checkBox input:checked ~ .checkmark {
