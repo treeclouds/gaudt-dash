@@ -4,7 +4,7 @@ import Showcase from "./Showcase";
 import Insight from "./Insight";
 import Footer from "./footerLogin";
 import LoadingScreen from "./loading";
-
+import GlossaryList from "./GlossaryList";
 export {
   WelcomeHeader,
   DashboardHome,
@@ -12,4 +12,5 @@ export {
   Insight,
   Footer,
   LoadingScreen,
+  GlossaryList
 };
