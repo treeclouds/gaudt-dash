@@ -36,6 +36,11 @@ const Calender = () => {
     },
   ];
 
+  const searchTerm = ''
+
+  const filteredData = dummyData.filter((val) => val.title.toLowerCase().includes(searchTerm.toLowerCase()));
+
+  console.log(filteredData)
   return <Layout>
     <div className="row">
       <div className="col-4">INI MAP</div>
