@@ -30,13 +30,13 @@ export const Volume = ({
   const [comparison, setComparison] = useState([]);
   const filter = ["Hourly", "Weekly", "Monthly"];
   const [traffic, setTraffic] = useState("Inbound");
-  const [filterTransport, setFilterTransport] = useState(["car"]);
+  const [filterTransport, setFilterTransport] = useState([]);
   const [option, setOption] = useState(options);
   const newData = useRef();
   const volumeOptions = [
-    { label: "car", value: "car" },
-    { label: "motorcycle", value: "motorcycle" },
-    { label: "bustruck", value: "bustruck" },
+    { label: "car", value: "car", check: false },
+    { label: "motorcycle", value: "motorcycle", check: false },
+    { label: "bustruck", value: "bustruck", check: false },
   ];
   // TODO: change validation compare with the API data
 
@@ -641,7 +641,7 @@ export const Volume = ({
         setValue={setTraffic}
       />
       <div className=" mt-4 text-dark fw-bolder">Transportation</div>
-      <div className="mt-2">
+      <div className="mt-2" style={{position: 'relative'}}>
         <MultipleSelect
           options={volumeOptions}
           filter={[...new Set(filterTransport)]}
