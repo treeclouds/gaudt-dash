@@ -2,23 +2,24 @@ import React, { useState } from "react";
 import { Calendar as CalenderTC } from "react-multi-date-picker";
 import { Navbar } from "../../components/navbar";
 import { WrapperCalender } from "./_element";
-import DateObject from "react-date-object";
+//ini baca documentation punya multi date picker.. mungkin pakai moment atau new Date() biasa juga bisa... (MUNGKIN)
+import DateObject from "react-date-object"; 
 
 const Calender = () => {
-  const [selectedDates, setSelectedDates] = React.useState(null);
-  const [selectYear, setSelectedYear] = React.useState(null);
-  const [value, setValues] = useState([
+  const [selectedDates, setSelectedDates] = React.useState(null); //state untuk tanggal
+  const [selectYear, setSelectedYear] = React.useState(null); //state untuk tahun
+  const [value, setValues] = useState([ 
     new DateObject(),
     new DateObject().add(6, "days")
-  ])
-  const handleOnChange = (newValue) => {
+  ]) //state untuk range date 1 minggu
+  const handleOnChange = (newValue) => { //function state 1 minggu 
     // If a date is selected, calculate the range and set the values
     if (newValue.length === 1) {
       const startDate = newValue[0];
-      const endDate = new DateObject(startDate).add(6, "day"); // Add 6 days to the start date to get the end date (7-day range)
+      const endDate = new DateObject(startDate).add(6, "day"); 
       setValues([startDate, endDate]);
     } else {
-      setValues(newValue); // If a range is selected, update the values
+      setValues(newValue);
     }
   };
   const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
@@ -34,7 +35,6 @@ const Calender = () => {
             onlyYearPicker
             format="YYYY"
             className="tc-custom"
-          
           />
           Year : {selectYear?.year}
         </div>

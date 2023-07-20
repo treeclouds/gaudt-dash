@@ -80,6 +80,7 @@ a {
 .cursor-pointer {
   cursor: pointer;
 }
+
 :root {
   --rmdp-primary-green: #625ADF;
   --rmdp-secondary-green: #625ADF;
@@ -87,6 +88,7 @@ a {
   --rmdp-today-green: #625ADF;
   --rmdp-hover-green: #EFEEFC;
   --rmdp-deselect-green: #625ADF;
+  --rmdp-hover: #EFEEFC;
 }
 
 
@@ -109,9 +111,46 @@ a {
 }
 
 .tc-custom .rmdp-range {
-  background-color: var(--rmdp-primary-green);
-  box-shadow: 0 0 3px var(--rmdp-shadow-green);
+  background-color: var(--rmdp-hover);
+  box-shadow: 0 0 0 var(--rmdp-shadow-green);
+  color: black !important;
 }
+
+.tc-custom .rmdp-range-hover.start,
+.rmdp-range.start {
+  border-bottom-left-radius: 50%;
+  border-top-left-radius: 50%;
+  background-color: var(--rmdp-hover);
+}
+
+.tc-custom .rmdp-range-hover.end,
+.rmdp-range.end {
+  border-bottom-right-radius: 50%;
+  border-top-right-radius: 50%;
+  background-color: var(--rmdp-hover);
+  ;
+
+}
+
+.tc-custom .rmdp-range-hover.start::before,
+.tc-custom .rmdp-range.start::before,
+.tc-custom .rmdp-range-hover.end::before,
+.tc-custom .rmdp-range.end::before,
+.tc-custom .rmdp-range.end span,
+.tc-custom .rmdp-range.start span {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--rmdp-primary-green);
+  color: #fff;
+
+}
+
 
 .tc-custom .rmdp-arrow {
   border: solid var(--rmdp-primary-green);
@@ -129,7 +168,7 @@ a {
 
 .tc-custom .rmdp-day.rmdp-today span {
   background-color: #fff;
-  border:none;
+  border: none;
   color: var(--rmdp-today-green);
 }
 
@@ -164,6 +203,7 @@ a {
 .tc-custom .rmdp-button:not(.rmdp-action-button):hover {
   background-color: var(--rmdp-deselect-green);
 }
+
 .rmdp-shadow {
   box-shadow: 0 0 2px #8798AC !important;
 }
