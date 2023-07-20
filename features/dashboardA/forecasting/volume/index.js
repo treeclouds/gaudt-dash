@@ -123,12 +123,12 @@ export const Volume = () => {
         </ul>
       </div>
       <div className=" mt-4 text-dark fw-bolder">Transportation</div>
-      <div className="mt-2">
+      <div className="mt-2" style={{position: 'relative'}}>
         <MultipleSelect
           options={[
-            { label: "Car", value: "car" },
-            { label: "Bus", value: "bus" },
-            { label: "Jet", value: "jet" },
+            { label: "Car", value: "car", check: false },
+            { label: "Bus", value: "bus", check: false },
+            { label: "Jet", value: "jet", check: false },
           ]}
           filter={filterTransport}
           setFilter={setFilterTransport}

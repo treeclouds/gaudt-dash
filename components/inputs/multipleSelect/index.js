@@ -1,50 +1,100 @@
-import { useState } from "react"
-import { MultiSelect } from "react-multi-select-component"
-import styles from "./multipleSelect.module.css"
-import Image from "next/image"
-import { CheckBoxItem } from "../checkBoxItem"
+import { useState } from "react";
+import styles from "./multipleSelect.module.css";
+import Image from "next/image";
+import { CheckBoxItem } from "../checkBoxItem";
 
 export const MultipleSelect = ({ options, filter, setFilter }) => {
-  const [isOpen, setIsOpen] = useState(true)
-  const [optionFilter, setOptionFilter] = useState(options)
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [optionFilter, setOptionFilter] = useState(options);
+  const [isSelectedAll, setIsSelectedAll] = useState(false);
 
-  const updateFieldChanged = (index) => (e) => {
-    let newArr = [...optionFilter] // copying the old datas array
-    // a deep copy is not needed as we are overriding the whole object below, and not setting a property of it. this does not mutate the state.
-    newArr[index].active = !newArr[index].active // replace e.target.value with whatever you want to change it to
-    if (newArr[index].active) {
-      setFilter([...filter, newArr[index].label])
+
+  function handleMultipleSelect(item, index) {
+    let newArr = [...optionFilter];
+    let filterTemp = [...filter]; 
+    if (item.check) {
+      newArr[index].check = false;
+      var idx = filterTemp.indexOf(item);
+      filterTemp.splice(idx, 1);
+      setFilter(filterTemp);
+      setIsSelectedAll(false);
     } else {
+      // Handle if all selected
+      if (filter.length === options.length - 1){
+        setIsSelectedAll(true);
+      }
+      newArr[index].check = true;
+      filterTemp.push(newArr[index]);
+      setFilter(filterTemp);
     }
-    // console.log("NEW ARRAY", newArr)
-    setOptionFilter(newArr)
+    
   }
-
-  function handleMultipleSelect() {}
 
   function selectedFormat() {
     if (filter.length === options.length) {
-      return "Selected All"
+      return "Selected All";
     } else if (filter.length < options.length) {
-      return filter.join(", ")
+      const namesArray = filter.map(item => item.label);
+      return namesArray.join(', ');
     } else {
-      return ""
-    }
-    // setTheArray([...theArray, newElement]);
-  }
-
-  const debounce = (func, wait) => {
-    let timerId
-    return (...args) => {
-      if (timerId) clearTimeout(timerId)
-      timerId = setTimeout(() => {
-        func(...args)
-      }, wait)
+      return "";
     }
   }
 
-  function handleChange(event) {
-    console.log(event)
+  function handleSearch(_search) {
+    const fData = [
+      ...optionFilter.filter(
+        (d) => d.label.toLowerCase().indexOf(_search.toLowerCase()) != -1
+      ),
+    ];
+    return fData;
+  }
+
+
+  function handleSearchIsEmpty () {
+    let newArr = [...options];
+    filter.map((item) => {
+      var idx = newArr.findIndex(i => i.label === item.label);
+      if (idx >= 0) {
+        newArr[idx].check = true
+      }
+    })
+    return newArr;
+   
+  }
+
+  function handleChange(e) {
+    if (e.length > 0) {
+      setSearch(e);
+      const data = handleSearch(e);
+      setOptionFilter(data);
+    } else {
+      setSearch("");
+      setOptionFilter(handleSearchIsEmpty());
+    }
+  }
+
+  function handleSelectedAll() {
+    if (isSelectedAll === true) {
+      setIsSelectedAll(false);
+      let temp = [];
+      optionFilter.forEach((item) => {
+        item.check = false;
+        temp.push(item);
+      });
+      setOptionFilter(temp);
+      setFilter([]);
+    } else {
+      setIsSelectedAll(true);
+      let temp = [];
+      optionFilter.forEach((item) => {
+        item.check = true;
+        temp.push(item);
+      });
+      setOptionFilter(temp);
+      setFilter(temp);
+    }
   }
 
   return (
@@ -59,7 +109,7 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
       <div
         className={styles.box}
         onClick={() => {
-          setIsOpen(!isOpen)
+          setIsOpen(!isOpen);
         }}
       >
         <div className={styles.dropbox}>
@@ -112,30 +162,79 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
                   fontSize: "16px",
                   lineHeight: "24px",
                 }}
-                onChange={(e) => handleChange(e)}
+                onChange={(e) => handleChange(e.target.value)}
                 placeholder="Search"
               />
             </div>
             <div className={`${styles.containerList}`}>
-              {optionFilter.map((item, index) => (
-                <CheckBoxItem
-                  text={item.label}
-                  active={item.active}
-                  key={index}
-                  updateFieldChanged={updateFieldChanged(index)}
-                />
-              ))}
+              {isSelectedAll ? (
+                <div
+                  className={`${styles.checkBoxItemActive}`}
+                  onClick={() => {
+                    handleSelectedAll();
+                  }}
+                >
+                  <div className={`${styles.squareActive}`}>
+                    <Image
+                      alt="/icons/check.svg"
+                      src={"/icons/check.svg"}
+                      width={15}
+                      height={15}
+                    />
+                  </div>
+                  <div>Select All</div>
+                </div>
+              ) : (
+                <div
+                  className={`${styles.checkBoxItemActive}`}
+                  onClick={() => {
+                    handleSelectedAll();
+                  }}
+                >
+                  <div className={`${styles.sqaure}`} />
+                  <div>Select All</div>
+                </div>
+              )}
+
+              {optionFilter.map((item, index) => {
+                return (
+                  <div className="mt-2" key={index}>
+                    {item.check ? (
+                      <div
+                        className={`${styles.checkBoxItemActive}`}
+                        onClick={() => {
+                          handleMultipleSelect(item, index);
+                        }}
+                      >
+                        <div className={`${styles.squareActive}`}>
+                          <Image
+                            alt="/icons/check.svg"
+                            src={"/icons/check.svg"}
+                            width={15}
+                            height={15}
+                          />
+                        </div>
+                        <div>{item.label}</div>
+                      </div>
+                    ) : (
+                      <div
+                        className={`${styles.checkBoxItemActive}`}
+                        onClick={() => {
+                          handleMultipleSelect(item, index);
+                        }}
+                      >
+                        <div className={`${styles.sqaure}`} />
+                        <div>{item.label}</div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-            <div className={`${styles.btn}`}>Add to Filter</div>
+            <div className={`${styles.btn}`} onClick={() => {setIsOpen(false);}}>Add to Filter</div>
           </div>
         </div>
       ) : null}
-      {/* <MultiSelect
-        options={options}
-        value={filter !== [] ? filter : {}}
-        onChange={setFilter}
-        required={true}
-      /> */}
     </div>
-  )
-}
+  );
+};

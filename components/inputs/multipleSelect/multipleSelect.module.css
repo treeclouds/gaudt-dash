@@ -73,7 +73,9 @@
 
 .containerList {
   width: 282px;
-  height: 264px;
+  height: 100%;
+  padding-top: 20px;
+  padding-bottom: 20px;
   gap: 16px;
   overflow: scroll;
 }
@@ -90,8 +92,41 @@
   background: var(--primary-300, #625ADF);
   box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
   color: var(--base-white, #FFF);
+  cursor: pointer;
 }
 
 .item {
   background-color: red;
+}
+
+.checkBoxItemActive {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.squareActive {
+  display: flex;
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 6px;
+  border: 1px solid var(--primary-300, #625ADF);
+  background: #E8E7FF;
+}
+
+.sqaure {
+  display: flex;
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 4px;
+  border: 1px solid var(--gray-300, #D0D5DD);
+  
 }

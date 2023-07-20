@@ -52,8 +52,8 @@ const Affordability = () => {
           <div className={`${styles.rightContent}`}>
             <div className={`${styles.btnIcon}`}>
               <Image
-                alt={"icons/affordability/rightNavbar.svg"}
-                src={"icons/affordability/rightNavbar.svg"}
+                alt={"/icons/affordability/rightNavbar.svg"}
+                src={"/icons/affordability/rightNavbar.svg"}
                 width={24}
                 height={24}
               />

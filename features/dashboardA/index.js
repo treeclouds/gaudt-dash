@@ -33,7 +33,7 @@ export const DashboardA = () => {
   const [ComparedendDate, setComparedEndDate] = useState()
   const [isCompare, setIsCompare] = useState(false)
   // This fillter to filter using Layer Id using Backend API Response
-  const [filter, setFilter] = useState([])
+  const [filter, setFilter] = useState([{label: "", value: ""}])
   const [allData, setAllData] = useState([])
   const [CongestionData, setCongestionData] = useState()
   const [ComparedCongestionData, setComparedCongestionData] = useState()
@@ -95,8 +95,8 @@ export const DashboardA = () => {
           <div className={`${styles.rightContent}`}>
             <div className={`${styles.btnIcon}`}>
               <Image
-                alt={"icons/menu-book.svg"}
-                src={"icons/menu-book.svg"}
+                alt={"/icons/menu-book.svg"}
+                src={"/icons/menu-book.svg"}
                 width={24}
                 height={24}
               />

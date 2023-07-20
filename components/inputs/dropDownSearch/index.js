@@ -14,7 +14,6 @@ const DropDownSearch = ({
   const [filteredData, setFilteredData] = useState([]);
 
   useEffect(() => {
-    console.log("LIST DATA", listData);
     setFilteredData(listData);
   }, [listData]);
 
