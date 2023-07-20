@@ -123,16 +123,16 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
               <Image
                 alt="/icons/dropdownOpen.svg"
                 src={"/icons/dropdownOpen.svg"}
-                width={8}
-                height={4}
+                width={13}
+                height={13}
                 style={{ marginRight: "14px" }}
               />
             ) : (
               <Image
                 alt="/icons/dropdownClose.svg"
                 src={"/icons/dropdownClose.svg"}
-                width={8}
-                height={4}
+                width={13}
+                height={13}
                 style={{ marginRight: "14px" }}
               />
             )}
