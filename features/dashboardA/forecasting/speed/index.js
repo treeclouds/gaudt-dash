@@ -17,7 +17,7 @@ export const Speed = ({
 }) => {
   console.log(startForecast)
   const [poss, setPoss] = useState(0)
-  const filter = ["Daily", "Weekly"]
+  const filter = ["Hourly", "Daily", "Weekly"]
   const [option, setOption] = useState(options())
   const showHideValue = (key) => {
     setOption((prevData) => ({
@@ -286,7 +286,7 @@ export const Speed = ({
         </div>
         <div className={`${styles.chart}`}>
           <ReactEcharts
-            style={{ margin: 0, padding: 0, width: "100%" }}
+            style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
             option={option}
           />
         </div>
