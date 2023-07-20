@@ -23,7 +23,7 @@ export const SwitchContent1 = ({ items, pos, setPos }) => {
           key={index}
           onClick={() => setPos(index)}
         >
-          <div className={`${styles.text} fw-bolder`}>{item}</div>
+          <div className={`${index === pos ? styles.textActive : styles.text}`}>{item}</div>
         </div>
       ))}
     </div>

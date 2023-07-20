@@ -18,12 +18,19 @@
   cursor: pointer;
 }
 
-.text {
-  font-weight: 600;
-  font-size: 14px;
-  line-height: 20px;
+.textActive {
+  color: var(--primary-300, #625ADF);
   text-align: center;
-
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px; /* 142.857% */
+}
+.text {
+  color: var(--gray-600, #475467);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px; /* 142.857% */
 }
 
 .active {

@@ -22,8 +22,8 @@ export const DropDown = ({ name, items, setValue }) => {
           <Image
             alt="/icons/drop.svg"
             src={"/icons/drop.svg"}
-            width={10}
-            height={10}
+            width={13}
+            height={13}
           />
         </div>
       </div>

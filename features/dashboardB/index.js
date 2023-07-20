@@ -28,7 +28,7 @@ export const DashboardB = () => {
   const [ComparedendDate, setComparedEndDate] = useState()
   const [isCompare, setIsCompare] = useState(false)
   // This fillter to filter using Layer Id using Backend API Response
-  const [filter, setFilter] = useState([])
+  const [filter, setFilter] = useState([{label: "", value: ""}])
   const [allData, setAllData] = useState([])
   const [CongestionData, setCongestionData] = useState()
   const [ComparedCongestionData, setComparedCongestionData] = useState()
@@ -139,7 +139,7 @@ export const DashboardB = () => {
             setCostPos={setCostPos}
           />
         ) : (
-          <Forecasting />
+          <Forecasting filter={filter} setFilter={setFilter} allRoads={allData}/>
         )}
       </div>
     </Layout>
