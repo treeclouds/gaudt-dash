@@ -129,8 +129,8 @@ a {
 
 .tc-custom .rmdp-day.rmdp-today span {
   background-color: #fff;
-  border:1px solid var(--rmdp-today-green);
-  color: black;
+  border:none;
+  color: var(--rmdp-today-green);
 }
 
 .tc-custom .rmdp-rtl .rmdp-panel {

@@ -2,13 +2,19 @@ import React, { useState } from "react";
 import { Calendar as CalenderTC } from "react-multi-date-picker";
 import { Navbar } from "../../components/navbar";
 import { WrapperCalender } from "./_element";
+import DateObject from "react-date-object";
 
-import moment from 'moment';
 const Calender = () => {
   const [selectedDates, setSelectedDates] = React.useState(null);
   const [selectYear, setSelectedYear] = React.useState(null);
-  const [value, setValues] = useState(null);
-
+  const [value, setValues] = useState([
+    new DateObject(),
+    new DateObject().add(7, "days")
+  ])
+  const handleRange = (val)=>{
+    setValues(val)
+  }
+  const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
   return (
     <div>
       <Navbar />
@@ -21,7 +27,7 @@ const Calender = () => {
             onlyYearPicker
             format="YYYY"
             className="tc-custom"
-
+          
           />
           Year : {selectYear?.year}
         </div>
@@ -33,12 +39,10 @@ const Calender = () => {
             range
             className="tc-custom"
             numberOfMonths={2}
+            weekDays={weekDays}
           />
-          {console.log(value)}
-          Date selected :
-          {value === null
-            ? ""
-            : `${value?.[0]?.day}-${value?.[0]?.month?.name}-${value?.[0]?.year} until ${value?.[1]?.day}-${value?.[1]?.month?.name}-${value?.[1]?.year}`}
+          Date selected :   {value.length > 1 &&`${value[0].format()} to ${value[1].format()}`  }
+         
         </div>
 
         <div>
@@ -47,8 +51,9 @@ const Calender = () => {
             className="tc-custom"
             value={selectedDates}
             onChange={setSelectedDates}
+            weekDays={weekDays}
           />
-           Date selected : {selectedDates===null ?null : `${selectedDates?.day} ${selectedDates?.month?.name} ${selectedDates?.year}`}
+           Date selected : {selectedDates && selectedDates.format()}
         </div>
       </WrapperCalender>
     </div>
