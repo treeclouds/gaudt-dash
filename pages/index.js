@@ -8,14 +8,14 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const cookies = new Cookies();
-  const token = cookies.get('getUserInfo')
+  const token = cookies.get("getUserInfo");
   const handleLogout = () => {
     cookies.remove("getUserInfo");
     router.push("/login");
   };
 
   useEffect(() => {
-    if (token=== undefined) {
+    if (token === undefined) {
       router.push("/login");
     } else {
       setLoading(false);
@@ -75,30 +75,32 @@ export default function Home() {
               </Link>
             </div>
             <div className="col">
-              <Link
-                className={`${styles.btn}`}
-                href="/environment"
-                locale="en"
-              >
+              <Link className={`${styles.btn}`} href="/environment" locale="en">
                 Environment
               </Link>
             </div>
-            
           </div>
-          
         </div>
         <div className={`row m-2`}>
+          <div className="col-4">
+            <Link className={`${styles.btn}`} href="/calendar" locale="en">
+              Calendar Component Example
+            </Link>
+          </div>
           <div className="col-2">
-              <Link className={`${styles.btn}`} href="/home" locale="en">
-                Home
-              </Link>
-            </div>
-            <div className="col-2">
-              <div className={`${styles.btn} cursor-pointer`} onClick={handleLogout}>
-                Logout
-              </div>
+            <Link className={`${styles.btn}`} href="/home" locale="en">
+              Home
+            </Link>
+          </div>
+          <div className="col-2">
+            <div
+              className={`${styles.btn} cursor-pointer`}
+              onClick={handleLogout}
+            >
+              Logout
             </div>
           </div>
+        </div>
       </>
     );
   }

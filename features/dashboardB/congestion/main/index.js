@@ -1,11 +1,11 @@
 import Image from "next/image"
 import React, { useState } from "react"
-import { FilterDashboardB } from "../../../../components/filter/dashboardB"
 import styles from "./main.module.css"
 import { SwithButtonUnderline } from "../../../../components/inputs/swithButtonUnderline"
 import { Speed } from "./speed"
 import { Volume } from "./volume"
 import { Cost } from "./cost"
+import { FilterDashboard } from "../../../../components/filter/dashboard"
 
 const filterFeature = ["Speed", "Volume", "Cost"]
 
@@ -40,7 +40,7 @@ export const CongestionMain = ({
   const [pos, setPos] = useState(0)
   return (
     <div className={`${styles.container} my-2`}>
-      <FilterDashboardB filter={filter} setFilter={setFilter} />
+      <FilterDashboard filter={filter} setFilter={setFilter} />
       <div className={`${styles.summaryContainer}`}>
         <div className={`${styles.header}`}>
           <div className={`${styles.title}`}>Summary</div>

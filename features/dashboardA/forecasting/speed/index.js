@@ -5,6 +5,7 @@ import Image from "next/image"
 import styles from "./speed.module.css"
 
 import SwitchButton from "../../../../components/inputs/switchButton"
+import { DropDown } from "../../../../components/inputs/dropdown"
 export const Speed = ({
   inbound,
   outbound,
@@ -19,6 +20,8 @@ export const Speed = ({
   const [poss, setPoss] = useState(0)
   const filter = ["Hourly", "Daily", "Weekly"]
   const [option, setOption] = useState(options())
+  const [filterCentral, setFilterCentral] = useState("Average");
+
   const showHideValue = (key) => {
     setOption((prevData) => ({
       ...prevData,
@@ -205,34 +208,13 @@ export const Speed = ({
       <div className="d-flex mt-4 n border rounded-pill ">
         <SwitchButton items={filter} pos={poss} setPos={setPoss} />
       </div>
-      <div className=" mt-4 text-dark fw-bolder">Central Tendency</div>
-      <div className="dropdown mt-2">
-        <button
-          className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
-          style={{ width: "100%" }}
-          type="button"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-        >
-          Average
-        </button>
-        <ul className="dropdown-menu" style={{ width: "100%" }}>
-          <li>
-            <a className="dropdown-item" href="#">
-              Action
-            </a>
-          </li>
-          <li>
-            <a className="dropdown-item" href="#">
-              Another action
-            </a>
-          </li>
-          <li>
-            <a className="dropdown-item" href="#">
-              Something else here
-            </a>
-          </li>
-        </ul>
+      <div className="mt-4 text-dark fw-bolder">Central Tendency</div>
+      <div className="mt-2" style={{position: 'relative'}}>
+        <DropDown
+          name={filterCentral}
+          items={["Average", "Median"]}
+          setValue={setFilterCentral}
+        />
       </div>
       <div className={`${styles.chartContainer}`}>
         <div className={`${styles.legend}`}>

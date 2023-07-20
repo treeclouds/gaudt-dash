@@ -5,16 +5,18 @@ import Image from "next/image"
 import { MultipleSelect } from "../../../../components/inputs/multipleSelect"
 import SwitchButton from "../../../../components/inputs/switchButton"
 import styles from "./volume.module.css"
+import { DropDown } from "../../../../components/inputs/dropdown"
 
 export const Volume = () => {
   const [pos, setPos] = useState(0)
   const [count, setCount] = useState(0)
   const [comparison, setComparison] = useState([])
-  const filter = ["Hourly", "Daily", "Weekly"]
+  const filter = ["Daily", "Weekly"]
   const [datetime, setDatetime] = useState([])
   const [filterTransport, setFilterTransport] = useState([])
   const [option, setOption] = useState(options)
   const newData = useRef()
+  const [traffic, setTraffic] = useState("Inbound")
 
   const showHideValue = (key) => {
     console.log(key)
@@ -87,40 +89,20 @@ export const Volume = () => {
     })
     return result
   }
+
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
         <SwitchButton items={filter} pos={pos} setPos={setPos} />
       </div>
 
-      <div className=" mt-4 text-dark fw-bolder">Traffic</div>
-      <div className="dropdown mt-2">
-        <button
-          className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
-          style={{ width: "100%" }}
-          type="button"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-        >
-          Inbound
-        </button>
-        <ul className="dropdown-menu" style={{ width: "100%" }}>
-          <li>
-            <a className="dropdown-item" href="#">
-              Outbound
-            </a>
-          </li>
-          <li>
-            <a className="dropdown-item" href="#">
-              Combine
-            </a>
-          </li>
-          <li>
-            <a className="dropdown-item" href="#">
-              Something else here
-            </a>
-          </li>
-        </ul>
+      <div className="mt-4 text-dark fw-bolder">Traffic</div>
+      <div className="mt-2" style={{ position: "relative" }}>
+        <DropDown
+          name={traffic}
+          items={["Inbound", "Outbound", "Combine"]}
+          setValue={setTraffic}
+        />
       </div>
       <div className=" mt-4 text-dark fw-bolder">Transportation</div>
       <div className="mt-2" style={{ position: "relative" }}>

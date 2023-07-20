@@ -506,12 +506,15 @@ export const Speed = ({
         <></>
       )}
 
-      <div className="mb-2 mt-4 text-dark fw-bolder">Central Tendency</div>
-      <DropDown
-        name={filterCentral}
-        items={["Average", "Median"]}
-        setValue={setFilterCentral}
-      />
+      <div className="mt-4 text-dark fw-bolder">Central Tendency</div>
+      <div className="mt-2" style={{position: 'relative'}}>
+        <DropDown
+          name={filterCentral}
+          items={["Average", "Median"]}
+          setValue={setFilterCentral}
+        />
+      </div>
+     
       {/* <div className="dropdown mt-2">
         <button
           className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "

@@ -634,12 +634,14 @@ export const Volume = ({
         <></>
       )}
 
-      <div className=" mt-4 text-dark fw-bolder">Traffic</div>
-      <DropDown
-        name={traffic}
-        items={["Inbound", "Outbound", "Combine"]}
-        setValue={setTraffic}
-      />
+      <div className="mt-4 text-dark fw-bolder">Traffic</div>
+      <div className="mt-2" style={{position: 'relative'}}>
+        <DropDown
+          name={traffic}
+          items={["Inbound", "Outbound", "Combine"]}
+          setValue={setTraffic}
+        />
+      </div>
       <div className=" mt-4 text-dark fw-bolder">Transportation</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <MultipleSelect

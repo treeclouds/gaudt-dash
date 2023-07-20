@@ -1,18 +1,18 @@
 import Image from "next/image";
 import React, { useState } from "react";
-import { FilterDashboardB } from "../../../../components/filter/dashboardB";
 import styles from "./main.module.css";
 import { SwithButtonUnderline } from "../../../../components/inputs/swithButtonUnderline";
 import { Volume } from "./volume";
 import { Speed } from "./speed";
+import { FilterDashboard } from "../../../../components/filter/dashboard";
 
 const filterFeature = ["Speed", "Volume"];
 
-export const ForecastingMain = ({ filter, setFilter }) => {
+export const ForecastingMain = ({ filter, setFilter, allRoads }) => {
   const [pos, setPos] = useState(0);
   return (
     <div className={`${styles.container} my-2`}>
-      <FilterDashboardB filter={filter} setFilter={setFilter} />
+      <FilterDashboard filter={filter} setFilter={setFilter} />
       <div className={`${styles.summaryContainer}`}>
         <div className={`${styles.header}`}>
           <div className={`${styles.title}`}>Summary</div>

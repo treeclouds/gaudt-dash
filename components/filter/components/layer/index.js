@@ -61,16 +61,16 @@ const Filter = ({ options, value, setValue }) => {
               <Image
                 alt="/icons/dropdownOpen.svg"
                 src={"/icons/dropdownOpen.svg"}
-                width={8}
-                height={4}
+                width={12}
+                height={12}
                 style={{ marginRight: "14px" }}
               />
             ) : (
               <Image
                 alt="/icons/dropdownClose.svg"
                 src={"/icons/dropdownClose.svg"}
-                width={8}
-                height={4}
+                width={12}
+                height={12}
                 style={{ marginRight: "14px" }}
               />
             )}

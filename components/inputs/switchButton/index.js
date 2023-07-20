@@ -5,7 +5,7 @@ const SwitchButton = ({ items, pos, setPos }) => {
     <div className={`${style.box}`}>
       {items.map((item, index) => (
         <div
-          className={`${style.btn}  ${index === pos ? style.active : null}`}
+          className={`${style.btn}  ${index === pos ? style.active : style.nonActive}`}
           key={index}
           onClick={() => setPos(index)}
         >
