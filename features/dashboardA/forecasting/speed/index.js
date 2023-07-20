@@ -1,18 +1,25 @@
-import React, { useEffect, useRef, useState } from "react";
-import ReactEcharts from "echarts-for-react";
-import { data2, getData, options } from "../../../../dummy/optionsB";
-import Image from "next/image";
-import styles from "./speed.module.css";
+import React, { useEffect, useRef, useState } from "react"
+import ReactEcharts from "echarts-for-react"
+import { data2, getData, options } from "../../../../dummy/optionsForecast"
+import Image from "next/image"
+import styles from "./speed.module.css"
 
-import SwitchButton from "../../../../components/inputs/switchButton";
-export const Speed = () => {
-  const [pos, setPos] = useState(0);
-  const filter = ["Daily", "Weekly"];
-  const [option, setOption] = useState(options);
-
+import SwitchButton from "../../../../components/inputs/switchButton"
+export const Speed = ({
+  inbound,
+  outbound,
+  total,
+  time,
+  pos,
+  startForecast,
+  historical,
+  forecasting,
+}) => {
+  console.log(startForecast)
+  const [poss, setPoss] = useState(0)
+  const filter = ["Daily", "Weekly"]
+  const [option, setOption] = useState(options())
   const showHideValue = (key) => {
-    console.log(key);
-    console.log(option.series);
     setOption((prevData) => ({
       ...prevData,
       legend: {
@@ -22,156 +29,181 @@ export const Speed = () => {
           [key]: !option.legend.selected[key],
         },
       },
-    }));
-  };
+    }))
+  }
+  function convertToAMPM(time) {
+    const hour = parseInt(time, 10)
+
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+
+    if (hour === 0) {
+      return "12 AM"
+    } else if (hour < 12) {
+      return formattedHour + " AM"
+    } else if (hour === 12) {
+      return "12 PM"
+    } else {
+      return hour - 12 < 10
+        ? `0${hour - 12} PM`
+        : (hour - 12).toString() + " PM"
+    }
+  }
 
   useEffect(() => {
-    setOption((prevOption) => ({
-      ...prevOption,
+    addValue()
+  }, [time])
+  function addValue() {
+    var arr = time.map((a) => {
+      return convertToAMPM(a.slice(11, 13))
+    })
+    var uniqueSigns = []
+    var countDict = {}
+
+    for (var i = 0; i < arr.length; i++) {
+      var elem = arr[i]
+      if (countDict.hasOwnProperty(elem)) {
+        countDict[elem] += 1
+        uniqueSigns.push(elem + "_" + countDict[elem])
+      } else {
+        countDict[elem] = 0
+        uniqueSigns.push(elem)
+      }
+    }
+    const timeFormat = uniqueSigns
+    console.log(time)
+    const newOption = {
+      ...options(timeFormat[startForecast], timeFormat.length, startForecast),
       xAxis: {
-        ...prevOption.xAxis,
-        data: data2().xAxis,
+        ...options(timeFormat[startForecast], timeFormat.length, startForecast)
+          .xAxis,
+        data: timeFormat,
       },
-    }));
+    }
 
-    const newData = option.series.map((serie) => ({
-      ...serie,
-      data: data2().yAxis[serie.name],
-    }));
-    setOption((prevData) => ({
-      ...prevData,
-      series: newData,
-    }));
-  }, []);
+    console.log()
 
-  const addComparisonValue = () => {
-    const data = ["Inbound", "Outbound", "Combine"];
-    data.map((item) => {
-      setOption((prevOption) => ({
-        ...prevOption,
+    if (historical) {
+      const tryData = {
+        ...newOption,
         legend: {
-          ...prevOption.legend,
-          data: [
-            ...prevOption.legend.data,
-            `${item}_${
-              option.legend.data[option.legend.data.length - 1].split("_")[1]
-                ? `${
-                    parseInt(
-                      option.legend.data[option.legend.data.length - 1].split(
-                        "_"
-                      )[1]
-                    ) + 1
-                  }`
-                : `1`
-            }`,
-          ],
-          selected: prevOption.legend.selected[item]
-            ? {
-                ...prevOption.legend.selected,
-                [`${item}_${
-                  option.legend.data[option.legend.data.length - 1].split(
-                    "_"
-                  )[1]
-                    ? `${
-                        parseInt(
-                          option.legend.data[
-                            option.legend.data.length - 1
-                          ].split("_")[1]
-                        ) + 1
-                      }`
-                    : `1`
-                }`]: true,
-              }
-            : {
-                ...prevOption.legend.selected,
-              },
+          data: [`Inbound`, `Outbound`, `Combine`],
+          selected: {
+            Inbound: true,
+            Outbound: true,
+            Combine: true,
+          },
+          show: false,
         },
         series: [
-          ...prevOption.series,
           {
-            name: `${item}_${
-              option.legend.data[option.legend.data.length - 1].split("_")[1]
-                ? `${
-                    parseInt(
-                      option.legend.data[option.legend.data.length - 1].split(
-                        "_"
-                      )[1]
-                    ) + 1
-                  }`
-                : `1`
-            }`,
-            areaStyle: {
-              opacity: 0.1,
-              color:
-                item == "Inbound"
-                  ? "#625ADF"
-                  : item == "Outbound"
-                  ? "#7ACAF4"
-                  : "#FDB022",
+            name: `Inbound`,
+
+            data: historical.inbound,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                width: 2.5,
+                color: "#625ADF",
+              },
             },
-            data: data2().yAxis[item],
+          },
+          {
+            name: `Outbound`,
+
+            data: historical.outbound,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                width: 2.5,
+                color: "#7ACAF4",
+              },
+            },
+          },
+          {
+            name: `Combine`,
+
+            data: historical.combine,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                width: 2.5,
+                color: "#FDB022",
+              },
+            },
+          },
+          {
+            name: `Inbound_forecasting`,
+
+            data: inbound,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            markLine: {
+              symbol: "none",
+              silent: true,
+              label: { show: false },
+              data: [
+                {
+                  type: "average",
+                  name: "Line Marker",
+                  valueIndex: 0,
+                },
+              ],
+            },
+            lineStyle: {
+              normal: {
+                type: "dashed",
+                width: 1.5,
+                color: "#625ADF",
+              },
+            },
+          },
+          {
+            name: `Outbound_forecasting`,
+
+            data: outbound,
             type: "line",
             smooth: true,
             showSymbol: false,
             lineStyle: {
               normal: {
                 type: "dashed",
-                color:
-                  item == "Inbound"
-                    ? "#625ADF"
-                    : item == "Outbound"
-                    ? "#7ACAF4"
-                    : "#FDB022",
+                width: 1.5,
+                color: "#7ACAF4",
+              },
+            },
+          },
+          {
+            name: `Combine_forecasting`,
+
+            data: total,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                type: "dashed",
+                width: 1.5,
+                color: "#FDB022",
               },
             },
           },
         ],
-      }));
-    });
-    console.log(option.legend.selected);
-  };
-
-  const removeComparisonValue = (item) => {
-    const data = [
-      `Inbound_${item.split("_")[1]}`,
-      `Outbound_${item.split("_")[1]}`,
-      `Combine_${item.split("_")[1]}`,
-    ];
-    data.map((getItem) => {
-      setOption((prevData) => ({
-        ...prevData,
-        legend: {
-          ...prevData.legend,
-          data: [...prevData.legend.data.filter((get) => get !== getItem)],
-          selected: {
-            ...prevData.legend.selected,
-            [getItem]: false,
-          },
-        },
-        series: [...prevData.series.filter((get) => get.name !== getItem)],
-      }));
-    });
-  };
-
-  const groupByUnderscore = (arr) => {
-    const result = {};
-
-    arr.forEach((item) => {
-      const parts = item.split("_");
-      const index = parts[1] || 0;
-
-      if (!result[`group${index}`]) {
-        result[`group${index}`] = [];
       }
+      setOption(tryData)
+    }
+  }
 
-      result[`group${index}`].push(item);
-    });
-    return result;
-  };
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
-        <SwitchButton items={filter} pos={pos} setPos={setPos} />
+        <SwitchButton items={filter} pos={poss} setPos={setPoss} />
       </div>
       <div className=" mt-4 text-dark fw-bolder">Central Tendency</div>
       <div className="dropdown mt-2">
@@ -260,5 +292,5 @@ export const Speed = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

@@ -9,7 +9,34 @@ import { Cost } from "./cost"
 
 const filterFeature = ["Speed", "Volume", "Cost"]
 
-export const CongestionMain = ({ filter, setFilter }) => {
+export const CongestionMain = ({
+  setFilter,
+  filter,
+  menu,
+  allData,
+  CongestionData,
+  setCongestionData,
+  ComparedCongestionData,
+  setComparedCongestionData,
+  startDate,
+  setStartDate,
+  endDate,
+  setEndDate,
+  ComparedstartDate,
+  setComparedStartDate,
+  ComparedendDate,
+  setComparedEndDate,
+  isCompare,
+  setIsCompare,
+  CongestionPos,
+  setCongestionPos,
+  speedPos,
+  setSpeedPos,
+  volumePos,
+  setVolumePos,
+  costPos,
+  setCostPos,
+}) => {
   const [pos, setPos] = useState(0)
   return (
     <div className={`${styles.container} my-2`}>
@@ -35,7 +62,47 @@ export const CongestionMain = ({ filter, setFilter }) => {
         <SwithButtonUnderline items={filterFeature} pos={pos} setPos={setPos} />
       </div>
       <div className={`${styles.divider}`} />
-      {pos == 0 ? <Speed /> : pos == 1 ? <Volume /> : <Cost />}
+      {pos == 0 ? (
+        <Speed
+          ComparedstartDate={ComparedstartDate}
+          ComparedendDate={ComparedendDate}
+          setComparedStartDate={setComparedStartDate}
+          setComparedEndDate={setComparedEndDate}
+          startDate={startDate}
+          setStartDate={setStartDate}
+          endDate={endDate}
+          setEndDate={setEndDate}
+          CongestionData={CongestionData}
+          setCongestionData={setCongestionData}
+          ComparedCongestionData={ComparedCongestionData}
+          setComparedCongestionData={setComparedCongestionData}
+          isCompare={isCompare}
+          setIsCompare={setIsCompare}
+          speedPos={speedPos}
+          setSpeedPos={setSpeedPos}
+        />
+      ) : pos == 1 ? (
+        <Volume
+          ComparedstartDate={ComparedstartDate}
+          ComparedendDate={ComparedendDate}
+          setComparedStartDate={setComparedStartDate}
+          setComparedEndDate={setComparedEndDate}
+          startDate={startDate}
+          setStartDate={setStartDate}
+          endDate={endDate}
+          setEndDate={setEndDate}
+          CongestionData={CongestionData}
+          setCongestionData={setCongestionData}
+          ComparedCongestionData={ComparedCongestionData}
+          setComparedCongestionData={setComparedCongestionData}
+          isCompare={isCompare}
+          setIsCompare={setIsCompare}
+          volumePos={volumePos}
+          setVolumePos={setVolumePos}
+        />
+      ) : (
+        <Cost />
+      )}
     </div>
   )
 }

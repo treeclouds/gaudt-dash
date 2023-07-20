@@ -21,11 +21,21 @@ const imageListActive = [
   "/icons/monitorActive.svg",
 ]
 export const DashboardB = () => {
-  const [pos, setPos] = useState(0)
-
+  const [pos, setPos] = useState(1)
+  const [startDate, setStartDate] = useState()
+  const [endDate, setEndDate] = useState()
+  const [ComparedstartDate, setComparedStartDate] = useState()
+  const [ComparedendDate, setComparedEndDate] = useState()
+  const [isCompare, setIsCompare] = useState(false)
   // This fillter to filter using Layer Id using Backend API Response
   const [filter, setFilter] = useState([])
-  const [allRoads, setAllRoads] = useState([])
+  const [allData, setAllData] = useState([])
+  const [CongestionData, setCongestionData] = useState()
+  const [ComparedCongestionData, setComparedCongestionData] = useState()
+  const [CongestionPos, setCongestionPos] = useState(0)
+  const [speedPos, setSpeedPos] = useState(0)
+  const [volumePos, setVolumePos] = useState(0)
+  const [costPos, setCostPos] = useState(0)
   let { t } = useTranslation()
   const menuList = [
     t("common:trafficPolicy"),
@@ -52,14 +62,14 @@ export const DashboardB = () => {
     async function fetchData() {
       try {
         const data = await liveTraffic()
-        setAllRoads(data)
+        setAllData(data)
       } catch (error) {
         console.log(error)
       }
     }
     fetchData()
 
-    const interval = setInterval(fetchData, 4000)
+    const interval = setInterval(fetchData, 20000)
   }, [filter])
 
   return (
@@ -97,11 +107,37 @@ export const DashboardB = () => {
             <div className={`${styles.btn}`}>Insight</div>
           </div>
         </div>
-        {/* <FilterDashboard filter={filter} setFilter={setFilter} /> */}
         {pos == 0 ? (
-          <Traffic filter={filter} setFilter={setFilter} allRoads={allRoads} />
+          <Traffic filter={filter} setFilter={setFilter} allRoads={allData} />
         ) : pos == 1 ? (
-          <Congestion />
+          <Congestion
+            setFilter={setFilter}
+            filter={filter}
+            menu={menuList[pos]}
+            allData={allData}
+            startDate={startDate}
+            endDate={endDate}
+            setStartDate={setStartDate}
+            setEndDate={setEndDate}
+            ComparedstartDate={ComparedstartDate}
+            ComparedendDate={ComparedendDate}
+            setComparedStartDate={setComparedStartDate}
+            setComparedEndDate={setComparedEndDate}
+            CongestionData={CongestionData}
+            setCongestionData={setCongestionData}
+            ComparedCongestionData={ComparedCongestionData}
+            setComparedCongestionData={setComparedCongestionData}
+            isCompare={isCompare}
+            setIsCompare={setIsCompare}
+            CongestionPos={CongestionPos}
+            setCongestionPos={setCongestionPos}
+            speedPos={speedPos}
+            setSpeedPos={setSpeedPos}
+            volumePos={volumePos}
+            setVolumePos={setVolumePos}
+            costPos={costPos}
+            setCostPos={setCostPos}
+          />
         ) : (
           <Forecasting />
         )}

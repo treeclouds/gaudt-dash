@@ -1,26 +1,39 @@
-import React, { useEffect, useRef, useState } from "react";
-import styles from "./speed.module.css";
-import ReactEcharts from "echarts-for-react";
+import React, { useEffect, useRef, useState } from "react"
+import styles from "./speed.module.css"
+import ReactEcharts from "echarts-for-react"
 // import { DateRangePicker } from "rsuite";
-import { data2, getData, options } from "../../../../../dummy/optionsB";
-import Image from "next/image";
-import SwitchButton from "../../../../../components/inputs/switchButton";
-import { DateRangePicker } from "../../../../../components/inputs/dateRange";
+import { data2, getData, options } from "../../../../../dummy/optionsB"
+import Image from "next/image"
+import SwitchButton from "../../../../../components/inputs/switchButton"
+import { DateRangePicker } from "../../../../../components/inputs/dateRange"
 
-export const Speed = () => {
-  const [pos, setPos] = useState(0);
-  const [count, setCount] = useState(0);
-  const [comparison, setComparison] = useState([]);
-  const filterTime = ["Hourly", "Weekly", "Monthly"];
-  const [startDate, setStartDate] = useState();
-  const [endDate, setEndDate] = useState();
-  const [option, setOption] = useState(options);
-  const newData = useRef();
-  const [dateRange, setDateRange] = useState("");
-  
+export const Speed = ({
+  startDate,
+  setStartDate,
+  endDate,
+  setEndDate,
+  ComparedstartDate,
+  setComparedStartDate,
+  ComparedendDate,
+  setComparedEndDate,
+  CongestionData,
+  setCongestionData,
+  ComparedCongestionData,
+  setComparedCongestionData,
+  isCompare,
+  setIsCompare,
+  speedPos,
+  setSpeedPos,
+}) => {
+  const [count, setCount] = useState(0)
+  const [comparison, setComparison] = useState([])
+  const filter = ["Hourly", "Weekly", "Monthly"]
+
+  const [option, setOption] = useState(options)
+  const newData = useRef()
+  const [dateRange, setDateRange] = useState("")
+
   const showHideValue = (key) => {
-    console.log(key);
-    console.log(option.series);
     setOption((prevData) => ({
       ...prevData,
       legend: {
@@ -30,121 +43,345 @@ export const Speed = () => {
           [key]: !option.legend.selected[key],
         },
       },
-    }));
-  };
+    }))
+  }
+
+  function convertToAMPM(time) {
+    const hour = parseInt(time, 10)
+
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+
+    if (hour === 0) {
+      return "12 AM"
+    } else if (hour < 12) {
+      return formattedHour + " AM"
+    } else if (hour === 12) {
+      return "12 PM"
+    } else {
+      return hour - 12 < 10
+        ? `0${hour - 12} PM`
+        : (hour - 12).toString() + " PM"
+    }
+  }
 
   useEffect(() => {
-    setOption((prevOption) => ({
-      ...prevOption,
-      xAxis: {
-        ...prevOption.xAxis,
-        data: data2().xAxis,
-      },
-    }));
+    if (!startDate & !endDate) {
+      setIsCompare(false)
+      console.log("fill the date range first")
+    }
 
-    const newData = option.series.map((serie) => ({
-      ...serie,
-      data: data2().yAxis[serie.name],
-    }));
-    setOption((prevData) => ({
-      ...prevData,
-      series: newData,
-    }));
-  }, []);
+    if (CongestionData) {
+      if (startDate & endDate) {
+        addValueOnly()
+      } else {
+        setOption((prevOption) => ({
+          ...options,
+          xAxis: {
+            ...options.xAxis,
+            data: ["0"],
+          },
+        }))
 
-  const addComparisonValue = () => {
-    const data = ["Inbound", "Outbound", "Combine"];
-    data.map((item) => {
+        const newData = option.series.map((serie) => ({
+          ...serie,
+          data: [0],
+        }))
+        setOption((prevData) => ({
+          ...prevData,
+          series: newData,
+        }))
+      }
+    } else {
       setOption((prevOption) => ({
-        ...prevOption,
-        legend: {
-          ...prevOption.legend,
-          data: [
-            ...prevOption.legend.data,
-            `${item}_${
-              option.legend.data[option.legend.data.length - 1].split("_")[1]
-                ? `${
-                    parseInt(
-                      option.legend.data[option.legend.data.length - 1].split(
-                        "_"
-                      )[1]
-                    ) + 1
-                  }`
-                : `1`
-            }`,
-          ],
-          selected: prevOption.legend.selected[item]
-            ? {
-                ...prevOption.legend.selected,
-                [`${item}_${
-                  option.legend.data[option.legend.data.length - 1].split(
-                    "_"
-                  )[1]
-                    ? `${
-                        parseInt(
-                          option.legend.data[
-                            option.legend.data.length - 1
-                          ].split("_")[1]
-                        ) + 1
-                      }`
-                    : `1`
-                }`]: true,
-              }
-            : {
-                ...prevOption.legend.selected,
-              },
+        ...options,
+        xAxis: {
+          ...options.xAxis,
+          data: ["0"],
         },
-        series: [
-          ...prevOption.series,
-          {
-            name: `${item}_${
-              option.legend.data[option.legend.data.length - 1].split("_")[1]
-                ? `${
-                    parseInt(
-                      option.legend.data[option.legend.data.length - 1].split(
-                        "_"
-                      )[1]
-                    ) + 1
-                  }`
-                : `1`
-            }`,
-            areaStyle: {
-              opacity: 0.1,
-              color:
-                item == "Inbound"
-                  ? "#625ADF"
-                  : item == "Outbound"
-                  ? "#7ACAF4"
-                  : "#FDB022",
-            },
-            data: data2().yAxis[item],
-            type: "line",
-            smooth: true,
-            showSymbol: false,
-            lineStyle: {
-              normal: {
-                type: "dashed",
-                color:
-                  item == "Inbound"
-                    ? "#625ADF"
-                    : item == "Outbound"
-                    ? "#7ACAF4"
-                    : "#FDB022",
-              },
+      }))
+
+      const newData = option.series.map((serie) => ({
+        ...serie,
+        data: [0],
+      }))
+      setOption((prevData) => ({
+        ...prevData,
+        series: newData,
+      }))
+    }
+    if (isCompare === true) {
+      console.log(ComparedstartDate, ComparedendDate)
+      if (ComparedstartDate & ComparedendDate) {
+        if (ComparedCongestionData) {
+          addComparisonValue()
+        }
+        console.log("tes", option)
+      } else {
+        removeComparisonValue()
+      }
+    }
+  }, [
+    CongestionData,
+    speedPos,
+    ComparedCongestionData,
+    isCompare,
+    startDate,
+    endDate,
+    ComparedstartDate,
+    ComparedendDate,
+  ])
+
+  const addValueOnly = () => {
+    const newOption = {
+      ...options,
+      xAxis: {
+        ...options.xAxis,
+        data:
+          filter[speedPos] === "Hourly"
+            ? CongestionData.speed[0].map((a) => {
+                return convertToAMPM(a.slice(11, 13))
+              })
+            : filter[speedPos] === "Weekly"
+            ? CongestionData.speed[0].map((a) => {
+                const date = new Date(a)
+                const options = { weekday: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName
+              })
+            : CongestionData.speed[0].map((a) => {
+                const date = new Date(a)
+                const options = { month: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName
+              }),
+      },
+    }
+
+    const tryData = {
+      ...newOption,
+      legend: {
+        data: [`Inbound`, `Outbound`, `Combine`],
+        selected: {
+          Inbound: true,
+          Outbound: true,
+          Combine: true,
+        },
+        show: false,
+      },
+      series: [
+        {
+          name: `Inbound`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#625ADF",
+          },
+          data: CongestionData.speed[1]["Inbound"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#625ADF",
             },
           },
-        ],
-      }));
-    });
-    console.log(option.legend.selected);
-  };
+        },
+        {
+          name: `Outbound`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#7ACAF4",
+          },
+          data: CongestionData.speed[1]["Outbound"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#7ACAF4",
+            },
+          },
+        },
+        {
+          name: `Combine`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#FDB022",
+          },
+          data: CongestionData.speed[1]["Combine"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#FDB022",
+            },
+          },
+        },
+      ],
+    }
+    console.log("value only", tryData)
+    setOption(tryData)
+  }
 
-  const removeComparisonValue = (item) => {
-    const data = [
-      `Inbound_${item.split("_")[1]}`,
-      `Outbound_${item.split("_")[1]}`,
-      `Combine_${item.split("_")[1]}`,
-    ];
+  const addComparisonValue = () => {
+    const newOption = {
+      ...options,
+      xAxis: {
+        ...options.xAxis,
+        data:
+          filter[speedPos] === "Hourly"
+            ? CongestionData.speed[0].map((a) => {
+                return convertToAMPM(a.slice(11, 13))
+              })
+            : filter[speedPos] === "Weekly"
+            ? CongestionData.speed[0].map((a) => {
+                const date = new Date(a)
+                const options = { weekday: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName
+              })
+            : CongestionData.speed[0].map((a) => {
+                const date = new Date(a)
+                const options = { month: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName
+              }),
+      },
+    }
+    console.log(newOption)
+    // console.log(ComparedCongestionData.speed[1])
+    // console.log(newOption)
+    const tryData = {
+      ...newOption,
+      legend: {
+        data: [
+          `Inbound`,
+          `Outbound`,
+          `Combine`,
+          `Inbound_1`,
+          `Outbound_1`,
+          `Combine_1`,
+        ],
+        selected: {
+          Inbound: true,
+          Outbound: true,
+          Combine: true,
+          Inbound_1: true,
+          Outbound_1: true,
+          Combine_1: true,
+        },
+        show: false,
+      },
+      series: [
+        {
+          name: `Inbound`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#625ADF",
+          },
+          data: CongestionData.speed[1]["Inbound"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#625ADF",
+            },
+          },
+        },
+        {
+          name: `Outbound`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#7ACAF4",
+          },
+          data: CongestionData.speed[1]["Outbound"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#7ACAF4",
+            },
+          },
+        },
+        {
+          name: `Combine`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#FDB022",
+          },
+          data: CongestionData.speed[1]["Combine"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#FDB022",
+            },
+          },
+        },
+        {
+          name: `Inbound_1`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#625ADF",
+          },
+          data: CongestionData.speed[1]["Inbound"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              type: "dashed",
+              color: "#625ADF",
+            },
+          },
+        },
+        {
+          name: `Outbound_1`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#7ACAF4",
+          },
+          data: CongestionData.speed[1]["Outbound"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              type: "dashed",
+              color: "#7ACAF4",
+            },
+          },
+        },
+        {
+          name: `Combine_1`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#FDB022",
+          },
+          data: CongestionData.speed[1]["Combine"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              type: "dashed",
+              color: "#FDB022",
+            },
+          },
+        },
+      ],
+    }
+    // console.log(tryData)
+    setOption(tryData)
+  }
+
+  const removeComparisonValue = () => {
+    const data = [`Inbound_1`, `Outbound_1`, `Combine_1`]
+    const newOption = option
+    console.log("removed", option)
     data.map((getItem) => {
       setOption((prevData) => ({
         ...prevData,
@@ -156,33 +393,36 @@ export const Speed = () => {
             [getItem]: false,
           },
         },
-        series: [...prevData.series.filter((get) => get.name !== getItem)],
-      }));
-    });
-  };
+        series: newOption.series
+          .filter((a) => a.name !== "Inbound_1")
+          .filter((a) => a.name !== "Outbound_1")
+          .filter((a) => a.name !== "Combine_1"),
+      }))
+    })
+  }
 
   const groupByUnderscore = (arr) => {
-    const result = {};
+    const result = {}
 
     arr.forEach((item) => {
-      const parts = item.split("_");
-      const index = parts[1] || 0;
+      const parts = item.split("_")
+      const index = parts[1] || 0
 
       if (!result[`group${index}`]) {
-        result[`group${index}`] = [];
+        result[`group${index}`] = []
       }
 
-      result[`group${index}`].push(item);
-    });
-    return result;
-  };
+      result[`group${index}`].push(item)
+    })
+    return result
+  }
 
   return (
     <div className={``}>
       <div className={`${styles.containerHeader}`}>
         <div className={`${styles.leftContent}`}>
           <div className={`${styles.switchButton}`}>
-            <SwitchButton items={filterTime} pos={pos} setPos={setPos} />
+            <SwitchButton items={filter} pos={speedPos} setPos={setSpeedPos} />
           </div>
 
           <div className={`${styles.dateRange}`}>
@@ -191,6 +431,10 @@ export const Speed = () => {
               setStartDate={setStartDate}
               endDate={endDate}
               setEndDate={setEndDate}
+              CongestionData={CongestionData}
+              setCongestionData={setCongestionData}
+              condition={filter[speedPos]}
+              based={true}
             />
           </div>
           <div className={`${styles.compare}`}>
@@ -212,13 +456,13 @@ export const Speed = () => {
                 <div>
                   <Image
                     onClick={() => {
-                      console.log("test");
+                      console.log("test")
                       option.legend.data.map((item) => {
                         if (item === "Inbound_1") {
-                          removeComparisonValue(item);
-                          setDateRange("");
+                          removeComparisonValue(item)
+                          setDateRange("")
                         }
-                      });
+                      })
                     }}
                     src={`/icons/${
                       dateRange ? "dropdownExit.svg" : "dropdownIcon.svg"
@@ -237,19 +481,19 @@ export const Speed = () => {
                     className="dropdown-item"
                     href="#"
                     onClick={() => {
-                      addComparisonValue();
-                      setDateRange("to 24 Feb - 30 Dec");
-                      setComparison((prevComparison) => [
-                        ...prevComparison,
-                        `Compare_${
-                          comparison[comparison.length - 1] != undefined
-                            ? parseInt(
-                                comparison[comparison.length - 1].split("_")[1]
-                              ) + 1
-                            : 1
-                        }`,
-                      ]);
-                      setCount(count + 1);
+                      addComparisonValue()
+                      setDateRange("to 24 Feb - 30 Dec")
+                      // setComparison((prevComparison) => [
+                      //   ...prevComparison,
+                      //   `Compare_${
+                      //     comparison[comparison.length - 1] != undefined
+                      //       ? parseInt(
+                      //           comparison[comparison.length - 1].split("_")[1]
+                      //         ) + 1
+                      //       : 1
+                      //   }`,
+                      // ])
+                      setCount(count + 1)
                     }}
                   >
                     Previous Week
@@ -308,77 +552,77 @@ export const Speed = () => {
       <div className="d-flex justify-content-center mt-4">
         {/* {getData().toString()} */}
         {Object.keys(groupByUnderscore(option.legend.data)).map((key) => (
-            <div className="d-flex justify-content-center" key={key}>
-              <div className="d-flex">
-                {option.legend.data.length > 3 ? (
-                  <span
-                    className="me-3 fw-bolder text-center"
-                    onClick={() =>
-                      groupByUnderscore(option.legend.data)[key].map((item) => {
-                        console.log(item)
-                        showHideValue(item)
-                      })
-                    }
+          <div className="d-flex justify-content-center" key={key}>
+            <div className="d-flex">
+              {option.legend.data.length > 3 ? (
+                <span
+                  className="me-3 fw-bolder text-center"
+                  onClick={() =>
+                    groupByUnderscore(option.legend.data)[key].map((item) => {
+                      console.log(item)
+                      showHideValue(item)
+                    })
+                  }
+                >
+                  {key === "group1" ? (
+                    <span className="me-3 text-muted opacity-25">|</span>
+                  ) : (
+                    ""
+                  )}
+
+                  {key == "group0" ? "Selected:" : "Compared"}
+                </span>
+              ) : (
+                ""
+              )}
+              <div className="d-flex align-items-center" key={key}>
+                {groupByUnderscore(option.legend.data)[key].map((item) => (
+                  <div
+                    onClick={() => showHideValue(item)}
+                    className="d-flex align-items-center"
+                    key={item}
                   >
-                    {key === "group1" ? (
-                      <span className="me-3 text-muted opacity-25">|</span>
-                    ) : (
-                      ""
-                    )}
+                    <Image
+                      src={`/icons/${
+                        key == "group0"
+                          ? item == "Inbound"
+                            ? "circlepurple.svg"
+                            : item == "Outbound"
+                            ? "circleblue.svg"
+                            : "circleyellow.svg"
+                          : item.split("_")[0] == "Inbound"
+                          ? "circlepurpledashed.svg"
+                          : item.split("_")[0] == "Outbound"
+                          ? "circlebluedashed.svg"
+                          : "circleyellowdashed.svg"
+                      }`}
+                      width={15}
+                      height={15}
+                      alt={`/icons/${
+                        key == "group0"
+                          ? item == "Inbound"
+                            ? "circlepurple.svg"
+                            : item == "Outbound"
+                            ? "circleblue.svg"
+                            : "circleyellow.svg"
+                          : item.split("_")[0] == "Inbound"
+                          ? "circlepurpledashed.svg"
+                          : item.split("_")[0] == "Outbound"
+                          ? "circlebluedashed.svg"
+                          : "circleyellowdashed.svg"
+                      }`}
+                      className="me-2"
+                    />
 
-                    {key == "group0" ? "Selected:" : "Compared"}
-                  </span>
-                ) : (
-                  ""
-                )}
-                <div className="d-flex align-items-center" key={key}>
-                  {groupByUnderscore(option.legend.data)[key].map((item) => (
-                    <div
-                      onClick={() => showHideValue(item)}
-                      className="d-flex align-items-center"
-                      key={item}
-                    >
-                      <Image
-                        src={`/icons/${
-                          key == "group0"
-                            ? item == "Inbound"
-                              ? "circlepurple.svg"
-                              : item == "Outbound"
-                              ? "circleblue.svg"
-                              : "circleyellow.svg"
-                            : item.split("_")[0] == "Inbound"
-                            ? "circlepurpledashed.svg"
-                            : item.split("_")[0] == "Outbound"
-                            ? "circlebluedashed.svg"
-                            : "circleyellowdashed.svg"
-                        }`}
-                        width={15}
-                        height={15}
-                        alt={`/icons/${
-                          key == "group0"
-                            ? item == "Inbound"
-                              ? "circlepurple.svg"
-                              : item == "Outbound"
-                              ? "circleblue.svg"
-                              : "circleyellow.svg"
-                            : item.split("_")[0] == "Inbound"
-                            ? "circlepurpledashed.svg"
-                            : item.split("_")[0] == "Outbound"
-                            ? "circlebluedashed.svg"
-                            : "circleyellowdashed.svg"
-                        }`}
-                        className="me-2"
-                      />
-
-                      <div className="me-3" key={item}>
-                        {item.split("_")[0]}
-                      </div>
+                    <div className="me-3" key={item}>
+                      {item.split("_")[0]}
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
             </div>
-          ))}
+          </div>
+        ))}
       </div>
       <div style={{ margin: 0, padding: 0 }}>
         <ReactEcharts
@@ -438,5 +682,5 @@ export const Speed = () => {
     //     </div>
     //   </div>
     // </div>
-  );
-};
+  )
+}

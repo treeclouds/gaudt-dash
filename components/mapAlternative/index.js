@@ -26,7 +26,6 @@ export default function MapAlternative({ submenu, menu }) {
       const data = await liveTraffic()
       // const getSpeed = []
       const getVolume = []
-      console.log("map console", data.features)
       // getSpeed.push(
       //   {
       //     type: "FeatureCollection",

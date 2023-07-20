@@ -178,6 +178,7 @@ export const Speed = ({
           },
           data: CongestionData.speed[1]["Inbound"],
           type: "line",
+
           smooth: true,
           showSymbol: false,
           lineStyle: {
@@ -220,7 +221,6 @@ export const Speed = ({
         },
       ],
     }
-    console.log("value only", tryData)
     setOption(tryData)
   }
 
@@ -249,9 +249,7 @@ export const Speed = ({
               }),
       },
     }
-    console.log(newOption)
-    // console.log(ComparedCongestionData.speed[1])
-    // console.log(newOption)
+
     const tryData = {
       ...newOption,
       legend: {
@@ -328,7 +326,8 @@ export const Speed = ({
             opacity: 0.1,
             color: "#625ADF",
           },
-          data: ComparedCongestionData.speed[1]["Inbound"],
+          // data: ComparedCongestionData.speed[1]["Inbound"],
+          data: data2(CongestionData.speed[0].length).yAxis["Inbound"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -345,7 +344,8 @@ export const Speed = ({
             opacity: 0.1,
             color: "#7ACAF4",
           },
-          data: ComparedCongestionData.speed[1]["Outbound"],
+          // data: ComparedCongestionData.speed[1]["Outbound"],
+          data: data2(CongestionData.speed[0].length).yAxis["Outbound"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -362,7 +362,8 @@ export const Speed = ({
             opacity: 0.1,
             color: "#FDB022",
           },
-          data: ComparedCongestionData.speed[1]["Combine"],
+          // data: ComparedCongestionData.speed[1]["Combine"],
+          data: data2(CongestionData.speed[0].length).yAxis["Combine"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -596,8 +597,8 @@ export const Speed = ({
                 >
                   <div className={`${styles.icon}`}>
                     <Image
-                      alt="/icons/circlepurple.svg"
-                      src={"/icons/circlepurple.svg"}
+                      alt="/icons/circlepurpledashed.svg"
+                      src={"/icons/circlepurpledashed.svg"}
                       width={12}
                       height={12}
                     />
@@ -612,8 +613,8 @@ export const Speed = ({
                 >
                   <div className={`${styles.icon}`}>
                     <Image
-                      alt="/icons/circleblue.svg"
-                      src={"/icons/circleblue.svg"}
+                      alt="/icons/circlebluedashed.svg"
+                      src={"/icons/circlebluedashed.svg"}
                       width={12}
                       height={12}
                     />
@@ -628,8 +629,8 @@ export const Speed = ({
                 >
                   <div className={`${styles.icon}`}>
                     <Image
-                      alt="/icons/circleyellow.svg"
-                      src={"/icons/circleyellow.svg"}
+                      alt="/icons/circleyellowdashed.svg"
+                      src={"/icons/circleyellowdashed.svg"}
                       width={12}
                       height={12}
                     />

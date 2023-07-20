@@ -129,3 +129,12 @@ export const MonitorTable = async (page, dataTable) => {
     return data.slice(5, 10)
   }
 }
+
+export const ForecastTraffic = async (pos, period) => {
+  const submenu = ["speed", "vol"]
+  const res = await fetch(
+    `http://api-dev.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=Balikpapan&direction=all&type=${submenu[pos]}&period=${period}`
+  )
+  const data = await res.json()
+  return data.dataset.source
+}

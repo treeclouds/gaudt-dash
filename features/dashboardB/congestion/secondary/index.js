@@ -1,16 +1,16 @@
-import React, { useState } from "react";
-import styles from "./sencondary.module.css";
-import Image from "next/image";
-import { Table } from "../../../../components/table";
-import { MonitorTable } from "../../../../dummy/monitorTable";
-import { CraouselMap } from "../../../../components/carousel/map";
+import React, { useEffect, useState } from "react"
+import styles from "./sencondary.module.css"
+import Image from "next/image"
+import { Table } from "../../../../components/table"
+import { MonitorTable } from "../../../../dummy/monitorTable"
+import { CraouselMap } from "../../../../components/carousel/map"
 
 // Static Variable
 // const headers = ["Pos", "Street Name", "Per Hour"];
 
 const headers = [
   {
-    name: "Pos",
+    name: "Rank",
     width: "20%",
   },
   {
@@ -21,13 +21,21 @@ const headers = [
     name: "Per Hour",
     width: "25%",
   },
-];
+]
 
 export const CongestionSecondary = () => {
-  const [pageTable, setPageTable] = useState(1);
-  const data = MonitorTable(pageTable);
-  const totalPage = 2; // Dummy total Page
+  const [pageTable, setPageTable] = useState(1)
+  const [data, setData] = useState(undefined)
 
+  const totalPage = 2 // Dummy total Page
+  useEffect(() => {
+    async function monitorTable() {
+      const getData = await MonitorTable(pageTable)
+      setData(getData)
+    }
+    console.log(pageTable)
+    monitorTable()
+  }, [pageTable])
 
   return (
     <div className={`${styles.summary}`}>
@@ -41,7 +49,7 @@ export const CongestionSecondary = () => {
             src={"/icons/options.svg"}
             width={20}
             height={20}
-            style={{cursor: "pointer"}}
+            style={{ cursor: "pointer" }}
           />
         </div>
       </div>
@@ -57,11 +65,9 @@ export const CongestionSecondary = () => {
           setPage={setPageTable}
         />
       </div>
-      <div
-        className={`${styles.body} justify-content-between px-4 mb-1 pt-3`}
-      >
+      <div className={`${styles.body} justify-content-between px-4 mb-1 pt-3`}>
         <CraouselMap />
       </div>
     </div>
-  );
-};
+  )
+}

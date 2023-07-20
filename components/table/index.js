@@ -25,7 +25,7 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
           </tr>
         </thead>
         <tbody>
-          {data != undefined ? (
+          {data !== undefined ? (
             data.map((item, index) => (
               <tr
                 key={index}
