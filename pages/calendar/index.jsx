@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Calendar as CalenderTC } from "react-multi-date-picker";
 import { Navbar } from "../../components/navbar";
-import { WrapperCalender } from "./_element";
+import { WrapperCalender } from "../../components/Calendar/calenderStyle";
 //ini baca documentation punya multi date picker.. mungkin pakai moment atau new Date() biasa juga bisa... (MUNGKIN)
 import DateObject from "react-date-object"; 
 
