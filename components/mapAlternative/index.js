@@ -21,80 +21,49 @@ export default function MapAlternative({ submenu, menu }) {
     lat: -6.20008,
   })
 
-  async function getLiveTraffic() {
-    try {
-      const data = await liveTraffic()
-      // const getSpeed = []
-      const getVolume = []
-      // getSpeed.push(
-      //   {
-      //     type: "FeatureCollection",
-      //     features: data.features.filter((a) => {
-      //       return a.properties.ave_speed.value < 50
-      //     }),
-      //   },
-      //   {
-      //     type: "FeatureCollection",
-      //     features: data.features.filter((a) => {
-      //       return (
-      //         (a.properties.ave_speed.value >= 50) &
-      //         (a.properties.ave_speed.value < 75)
-      //       )
-      //     }),
-      //   },
-      //   {
-      //     type: "FeatureCollection",
-      //     features: data.features.filter((a) => {
-      //       return (
-      //         (a.properties.ave_speed.value >= 75) &
-      //         (a.properties.ave_speed.value < 100)
-      //       )
-      //     }),
-      //   },
-      //   {
-      //     type: "FeatureCollection",
-      //     features: data.features.filter((a) => {
-      //       return a.properties.ave_speed.value >= 100
-      //     }),
-      //   }
-      // )
-      getVolume.push(
-        {
-          type: "FeatureCollection",
-          features: data.features.filter((a) => {
-            return a.properties.traffic.value === 1
-          }),
-        },
-        {
-          type: "FeatureCollection",
-          features: data.features.filter((a) => {
-            return a.properties.traffic.value === 2
-          }),
-        },
-        {
-          type: "FeatureCollection",
-          features: data.features.filter((a) => {
-            return a.properties.traffic.value === 3
-          }),
-        },
-        {
-          type: "FeatureCollection",
-          features: data.features.filter((a) => {
-            return a.properties.traffic.value === 4
-          }),
-        }
-      )
-      // submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
-      setVolume(getVolume)
-    } catch (error) {
-      console.log("error di mapAlternative", error)
-    }
-  }
-
   useEffect(() => {
+    async function getLiveTraffic() {
+      try {
+        const data = await liveTraffic()
+        const getVolume = []
+        getVolume.push(
+          {
+            type: "FeatureCollection",
+            features: data.features.filter((a) => {
+              return a.properties.traffic.value === 1
+            }),
+          },
+          {
+            type: "FeatureCollection",
+            features: data.features.filter((a) => {
+              return a.properties.traffic.value === 2
+            }),
+          },
+          {
+            type: "FeatureCollection",
+            features: data.features.filter((a) => {
+              return a.properties.traffic.value === 3
+            }),
+          },
+          {
+            type: "FeatureCollection",
+            features: data.features.filter((a) => {
+              return a.properties.traffic.value === 4
+            }),
+          }
+        )
+        // submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
+        setVolume(getVolume)
+      } catch (error) {
+        console.log("error di mapAlternative", error)
+      }
+    }
     getLiveTraffic()
     // setSpeed([])
     setVolume([])
+    const interval = setInterval(getLiveTraffic, 20000)
+
+    return () => clearInterval(interval)
   }, [submenu, menu])
 
   const mapRef = useRef()
