@@ -10,7 +10,7 @@ import { MonitorTable } from "../../../../api"
 
 const headers = [
   {
-    name: "Pos",
+    name: "Rank",
     width: "20%",
   },
   {
@@ -25,7 +25,7 @@ const headers = [
 
 export const TrafficSecondary = () => {
   const [pageTable, setPageTable] = useState(1)
-  const [data, setData] = useState([])
+  const [data, setData] = useState(undefined)
 
   const totalPage = 2 // Dummy total Page
   useEffect(() => {
@@ -37,7 +37,6 @@ export const TrafficSecondary = () => {
     monitorTable()
   }, [pageTable])
 
-  totalPage
   return (
     <div className={`${styles.summary}`}>
       <div

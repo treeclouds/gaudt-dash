@@ -26,7 +26,7 @@ const imageListActive = [
 ]
 
 export const DashboardA = () => {
-  const [pos, setPos] = useState(0)
+  const [pos, setPos] = useState(2)
   const [startDate, setStartDate] = useState()
   const [endDate, setEndDate] = useState()
   const [ComparedstartDate, setComparedStartDate] = useState()

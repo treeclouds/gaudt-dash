@@ -16,9 +16,8 @@ export const data1 = {
   },
 }
 
-export const data2 = () => {
+export const data2 = (length) => {
   var hours = []
-
   for (var hour = 1; hour <= 12; hour++) {
     hours.push(hour + " AM")
   }
@@ -33,19 +32,17 @@ export const data2 = () => {
     array.push(str)
   }
 
-  console.log(array)
-
   const data = {
     xAxis: array,
     yAxis: {
-      Inbound: Array.from({ length: 40 }, () =>
-        Math.floor(Math.random() * 500)
+      Inbound: Array.from({ length: length ? length : 40 }, () =>
+        Math.floor(Math.random() * (40 - 30) + 30)
       ),
-      Outbound: Array.from({ length: 40 }, () =>
-        Math.floor(Math.random() * 500)
+      Outbound: Array.from({ length: length ? length : 40 }, () =>
+        Math.floor(Math.random() * (40 - 30) + 30)
       ),
-      Combine: Array.from({ length: 40 }, () =>
-        Math.floor(Math.random() * 500)
+      Combine: Array.from({ length: length ? length : 40 }, () =>
+        Math.floor(Math.random() * (40 - 30) + 30)
       ),
     },
   }
@@ -90,9 +87,13 @@ export const options = {
       })
       return `<div className = "p-2">${
         tes[0].axisValue
-      }<br/><b>Selected: </b><br/>${getdata.based.replace("undefined", "")}${
+      }<br/><b>Selected: </b><br/>${
+        getdata.based ? getdata.based.replace("undefined", "") : ""
+      }${
         getdata.compared
-          ? `<b>Compared: </b><br/>${getdata.compared.replace("undefined", "")}`
+          ? `<b>Compared: </b><br/>${
+              getdata.compared ? getdata.compared.replace("undefined", "") : ""
+            }`
           : ""
       } </div>`
     },
