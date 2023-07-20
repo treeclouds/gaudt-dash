@@ -9,11 +9,18 @@ const Calender = () => {
   const [selectYear, setSelectedYear] = React.useState(null);
   const [value, setValues] = useState([
     new DateObject(),
-    new DateObject().add(7, "days")
+    new DateObject().add(6, "days")
   ])
-  const handleRange = (val)=>{
-    setValues(val)
-  }
+  const handleOnChange = (newValue) => {
+    // If a date is selected, calculate the range and set the values
+    if (newValue.length === 1) {
+      const startDate = newValue[0];
+      const endDate = new DateObject(startDate).add(6, "day"); // Add 6 days to the start date to get the end date (7-day range)
+      setValues([startDate, endDate]);
+    } else {
+      setValues(newValue); // If a range is selected, update the values
+    }
+  };
   const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
   return (
     <div>
@@ -35,13 +42,15 @@ const Calender = () => {
           <p>Type Calender Date range</p>
           <CalenderTC
             value={value}
-            onChange={setValues}
+            onChange={handleOnChange}
             range
             className="tc-custom"
             numberOfMonths={2}
             weekDays={weekDays}
+            rangeHover
+            hideMonthYearPicker
           />
-          Date selected :   {value.length > 1 &&`${value[0].format()} to ${value[1].format()}`  }
+          Date selected :   {value.length > 1 &&`All Dates between ${value[0].format()} and ${value[1].format()}`  }
          
         </div>
 
