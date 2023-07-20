@@ -1,41 +1,41 @@
-import Image from "next/image";
-import styles from "./layer.module.css";
-import { useEffect, useState } from "react";
+import Image from "next/image"
+import styles from "./layer.module.css"
+import { useEffect, useState } from "react"
 
 const Filter = ({ options, value, setValue }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const [filteredData, setFilteredData] = useState([]);
+  const [isOpen, setIsOpen] = useState(false)
+  const [search, setSearch] = useState("")
+  const [filteredData, setFilteredData] = useState([])
 
   useEffect(() => {
-    setFilteredData(options);
-  }, [options]);
+    setFilteredData(options)
+  }, [options])
 
   function filter(_search) {
     const fData = [
       ...options.filter(
         (d) => d.value.toLowerCase().indexOf(_search.toLowerCase()) != -1
       ),
-    ];
-    return fData;
+    ]
+    return fData
   }
 
   function handleChange(event) {
     if (event.length > 0) {
-      setSearch(event);
-      const data = filter(event);
-      setFilteredData(data);
+      setSearch(event)
+      const data = filter(event)
+      setFilteredData(data)
     } else {
-      setSearch("");
-      setFilteredData(options);
+      setSearch("")
+      setFilteredData(options)
     }
   }
 
   function handleSelect(event) {
-    setValue([event]);
-    setIsOpen(false);
-    setSearch("");
-    setFilteredData(options);
+    setValue([event])
+    setIsOpen(false)
+    setSearch("")
+    setFilteredData(options)
   }
 
   return (
@@ -45,9 +45,9 @@ const Filter = ({ options, value, setValue }) => {
           isOpen ? styles.active : styles.nonActive
         }`}
         onClick={() => {
-          setIsOpen(!isOpen);
-          setSearch("");
-          setFilteredData(options);
+          setIsOpen(!isOpen)
+          setSearch("")
+          setFilteredData(options)
         }}
       >
         <div className={`${styles.dropDown}`}>
@@ -109,7 +109,7 @@ const Filter = ({ options, value, setValue }) => {
             <div className={`${styles.listItem}`}>
               {filteredData.map((item, index) => {
                 return (
-                  <div style={{width: '100%'}} key={index}>
+                  <div style={{ width: "100%" }} key={index}>
                     {value[0].label === item.label ? (
                       <div className={`${styles.contentActive}`}>
                         <div className={`${styles.labelActive}`}>
@@ -128,21 +128,21 @@ const Filter = ({ options, value, setValue }) => {
                       <div
                         className={`${styles.contentItem}`}
                         onClick={() => {
-                          handleSelect(item, index);
+                          handleSelect(item, index)
                         }}
                       >
                         {item.label}
                       </div>
                     )}
                   </div>
-                );
+                )
               })}
             </div>
           </div>
         </div>
       ) : null}
     </>
-  );
-};
+  )
+}
 
-export default Filter;
+export default Filter

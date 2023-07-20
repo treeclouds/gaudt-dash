@@ -15,10 +15,10 @@ export default function MapAlternative({ submenu, menu }) {
   const [volume, setVolume] = useState([])
   const [cost, setCost] = useState([])
   const [allRoads, setAllRoads] = useState([])
-  const [zoom, setZoom] = useState(12)
+  const [zoom, setZoom] = useState(10)
   const [lngLat, setlngLat] = useState({
-    lng: 106.79734288671153,
-    lat: -6.256775393506828,
+    lng: 106.80969,
+    lat: -6.20008,
   })
 
   async function getLiveTraffic() {

@@ -20,8 +20,8 @@ export const Map = ({ filter, setFilter }) => {
     const map = new mapboxgl.Map({
       container: "mapoi", // Specify the container ID
       style: "mapbox://styles/mapbox/streets-v12", // Specify which map style to use
-      center: [106.90066337585449, -6.169824990762937],
-      zoom: 11.5, // Specify the starting zoom
+      center: [106.80969, -6.20008],
+      zoom: 10, // Specify the starting zoom
       attributionControl: false,
     })
     map.addControl(new mapboxgl.NavigationControl(), "bottom-left")

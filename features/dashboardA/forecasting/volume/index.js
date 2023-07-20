@@ -123,7 +123,7 @@ export const Volume = () => {
         </ul>
       </div>
       <div className=" mt-4 text-dark fw-bolder">Transportation</div>
-      <div className="mt-2" style={{position: 'relative'}}>
+      <div className="mt-2" style={{ position: "relative" }}>
         <MultipleSelect
           options={[
             { label: "Car", value: "car", check: false },
@@ -186,7 +186,7 @@ export const Volume = () => {
         </div>
         <div className={`${styles.chart}`}>
           <ReactEcharts
-            style={{ margin: 0, padding: 0, width: "100%" }}
+            style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
             option={option}
           />
         </div>
