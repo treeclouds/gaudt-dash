@@ -507,14 +507,14 @@ export const Speed = ({
       )}
 
       <div className="mt-4 text-dark fw-bolder">Central Tendency</div>
-      <div className="mt-2" style={{position: 'relative'}}>
+      <div className="mt-2" style={{ position: "relative" }}>
         <DropDown
           name={filterCentral}
           items={["Average", "Median"]}
           setValue={setFilterCentral}
         />
       </div>
-     
+
       {/* <div className="dropdown mt-2">
         <button
           className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
@@ -546,12 +546,16 @@ export const Speed = ({
       <div className={`${styles.chartContainer}`}>
         <div className={`${styles.legend}`}>
           <div className={`${styles.basedLegend}`}>
-            <div
-              className={`${styles.labelLegend}`}
-              style={{ paddingRight: "16px" }}
-            >
-              Based:{" "}
-            </div>
+            {isCompare ? (
+              <div
+                className={`${styles.labelLegend}`}
+                style={{ paddingRight: "16px" }}
+              >
+                Based:{" "}
+              </div>
+            ) : (
+              <></>
+            )}
             <div className={`${styles.legendImage}`}>
               <div
                 className={`${styles.lebelImage}`}

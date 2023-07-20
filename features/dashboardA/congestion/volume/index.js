@@ -134,12 +134,10 @@ export const Volume = ({
     // }
 
     if (isCompare === true) {
-      console.log(ComparedstartDate, ComparedendDate)
       if (ComparedstartDate & ComparedendDate) {
         if (ComparedCongestionData) {
           addComparisonValue()
         }
-        console.log("tes", option)
       } else {
         removeComparisonValue()
       }
@@ -206,12 +204,11 @@ export const Volume = ({
   }
 
   const addValueOnly = () => {
-    const getFilter = [...new Set(filterTransport)]
+    const getFilter = filterTransport.map((a) => a.value)
     const newgetFilter = getFilter.map(
       (a) => `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
     )
     console.log("vol congestion", CongestionData.volumeTest)
-    console.log(newgetFilter)
     console.log(
       newgetFilter.map((a) => {
         return { [a]: CongestionData.volumeTest[1][a] }
@@ -331,7 +328,7 @@ export const Volume = ({
     setOption(tryData)
   }
   const addComparisonValue = () => {
-    const getFilter = [...new Set(filterTransport)]
+    const getFilter = filterTransport.map((a) => a.value)
     const newgetFilter = getFilter.map(
       (a) => `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
     )
@@ -635,7 +632,7 @@ export const Volume = ({
       )}
 
       <div className="mt-4 text-dark fw-bolder">Traffic</div>
-      <div className="mt-2" style={{position: 'relative'}}>
+      <div className="mt-2" style={{ position: "relative" }}>
         <DropDown
           name={traffic}
           items={["Inbound", "Outbound", "Combine"]}
@@ -653,14 +650,21 @@ export const Volume = ({
       <div className={`${styles.chartContainer}`}>
         <div className={`${styles.legend}`}>
           <div className={`${styles.basedLegend}`}>
-            <div
-              className={`${styles.labelLegend}`}
-              style={{ paddingRight: "16px" }}
-            >
-              Based:{" "}
-            </div>
+            {isCompare ? (
+              <div
+                className={`${styles.labelLegend}`}
+                style={{ paddingRight: "16px" }}
+              >
+                Based:{" "}
+              </div>
+            ) : (
+              <></>
+            )}
             <div className={`${styles.legendImage}`}>
-              <div className={`${styles.lebelImage}`}>
+              <div
+                className={`${styles.lebelImage}`}
+                onClick={() => showHideValue("bustruck")}
+              >
                 <div className={`${styles.icon}`}>
                   <Image
                     alt="/icons/circlepurple.svg"
@@ -669,11 +673,14 @@ export const Volume = ({
                     height={12}
                   />
                 </div>
-                <div className={`${styles.text}`}>Inbound</div>
+                <div className={`${styles.text}`}>Bus</div>
               </div>
             </div>
             <div className={`${styles.legendImage}`}>
-              <div className={`${styles.lebelImage}`}>
+              <div
+                className={`${styles.lebelImage}`}
+                onClick={() => showHideValue("car")}
+              >
                 <div className={`${styles.icon}`}>
                   <Image
                     alt="/icons/circleblue.svg"
@@ -682,11 +689,14 @@ export const Volume = ({
                     height={12}
                   />
                 </div>
-                <div className={`${styles.text}`}>Outbond</div>
+                <div className={`${styles.text}`}>Car</div>
               </div>
             </div>
             <div className={`${styles.legendImage}`}>
-              <div className={`${styles.lebelImage}`}>
+              <div
+                className={`${styles.lebelImage}`}
+                onClick={() => showHideValue("motorcycle")}
+              >
                 <div className={`${styles.icon}`}>
                   <Image
                     alt="/icons/circleyellow.svg"
@@ -695,7 +705,7 @@ export const Volume = ({
                     height={12}
                   />
                 </div>
-                <div className={`${styles.text}`}>Combine</div>
+                <div className={`${styles.text}`}>Motorcycle</div>
               </div>
             </div>
           </div>
@@ -704,42 +714,51 @@ export const Volume = ({
             <div className={`${styles.basedLegend}`}>
               <div className={`${styles.labelLegend}`}>Compare: </div>
               <div className={`${styles.legendImage}`}>
-                <div className={`${styles.lebelImage}`}>
+                <div
+                  className={`${styles.lebelImage}`}
+                  onClick={() => showHideValue("bustruck_1")}
+                >
                   <div className={`${styles.icon}`}>
                     <Image
-                      alt="/icons/circlepurple.svg"
-                      src={"/icons/circlepurple.svg"}
+                      alt="/icons/circlepurpledashed.svg"
+                      src={"/icons/circlepurpledashed.svg"}
                       width={12}
                       height={12}
                     />
                   </div>
-                  <div className={`${styles.text}`}>Outbond</div>
+                  <div className={`${styles.text}`}>Bus</div>
                 </div>
               </div>
               <div className={`${styles.legendImage}`}>
-                <div className={`${styles.lebelImage}`}>
+                <div
+                  className={`${styles.lebelImage}`}
+                  onClick={() => showHideValue("car_1")}
+                >
                   <div className={`${styles.icon}`}>
                     <Image
-                      alt="/icons/circleblue.svg"
-                      src={"/icons/circleblue.svg"}
+                      alt="/icons/circlebluedashed.svg"
+                      src={"/icons/circlebluedashed.svg"}
                       width={12}
                       height={12}
                     />
                   </div>
-                  <div className={`${styles.text}`}>Inbound</div>
+                  <div className={`${styles.text}`}>Car</div>
                 </div>
               </div>
               <div className={`${styles.legendImage}`}>
-                <div className={`${styles.lebelImage}`}>
+                <div
+                  className={`${styles.lebelImage}`}
+                  onClick={() => showHideValue("motorcycle_1")}
+                >
                   <div className={`${styles.icon}`}>
                     <Image
-                      alt="/icons/circleyellow.svg"
-                      src={"/icons/circleyellow.svg"}
+                      alt="/icons/circleyellowdashed.svg"
+                      src={"/icons/circleyellowdashed.svg"}
                       width={12}
                       height={12}
                     />
                   </div>
-                  <div className={`${styles.text}`}>Combine</div>
+                  <div className={`${styles.text}`}>Motorcycle</div>
                 </div>
               </div>
             </div>

@@ -26,14 +26,14 @@ const imageListActive = [
 ]
 
 export const DashboardA = () => {
-  const [pos, setPos] = useState(2)
+  const [pos, setPos] = useState(1)
   const [startDate, setStartDate] = useState()
   const [endDate, setEndDate] = useState()
   const [ComparedstartDate, setComparedStartDate] = useState()
   const [ComparedendDate, setComparedEndDate] = useState()
   const [isCompare, setIsCompare] = useState(false)
   // This fillter to filter using Layer Id using Backend API Response
-  const [filter, setFilter] = useState([{label: "", value: ""}])
+  const [filter, setFilter] = useState([{ label: "", value: "" }])
   const [allData, setAllData] = useState([])
   const [CongestionData, setCongestionData] = useState()
   const [ComparedCongestionData, setComparedCongestionData] = useState()
