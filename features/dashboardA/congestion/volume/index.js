@@ -1,13 +1,16 @@
-import React, { useEffect, useRef, useState } from "react"
-import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsVolume"
-import Image from "next/image"
-import { MultipleSelect } from "../../../../components/inputs/multipleSelect"
-import SwitchButton from "../../../../components/inputs/switchButton"
-import { DateRangePicker } from "../../../../components/inputs/dateRange"
-import styles from "./volume.module.css"
-import { DateRangePicker2 } from "../../../../components/inputs/dateRange2"
-import { DropDown } from "../../../../components/inputs/dropdown"
+import React, { useEffect, useRef, useState } from "react";
+import ReactEcharts from "echarts-for-react";
+import { data2, getData, options } from "../../../../dummy/optionsVolume";
+import Image from "next/image";
+import { MultipleSelect } from "../../../../components/inputs/multipleSelect";
+import SwitchButton from "../../../../components/inputs/switchButton";
+import { DateRangePicker } from "../../../../components/inputs/dateRange";
+import styles from "./volume.module.css";
+import { DateRangePicker2 } from "../../../../components/inputs/dateRange2";
+import { DropDown } from "../../../../components/inputs/dropdown";
+import DailyDatePicker from "../../../../components/daterange/daily";
+import WeeklyDatePicker from "../../../../components/daterange/weekly";
+import YearlyDatePicker from "../../../../components/daterange/yearly";
 export const Volume = ({
   startDate,
   setStartDate,
@@ -26,20 +29,23 @@ export const Volume = ({
   volumePos,
   setVolumePos,
 }) => {
-  const [count, setCount] = useState(0)
-  const [comparison, setComparison] = useState([])
-  const filter = ["Hourly", "Weekly", "Monthly"]
-  const [traffic, setTraffic] = useState("Inbound")
-  const [filterTransport, setFilterTransport] = useState([])
-  const [option, setOption] = useState(options)
-  const newData = useRef()
+  const [count, setCount] = useState(0);
+  const [comparison, setComparison] = useState([]);
+  const filter = ["Hourly", "Weekly", "Monthly"];
+  const [traffic, setTraffic] = useState("Inbound");
+  const [filterTransport, setFilterTransport] = useState([]);
+  const [option, setOption] = useState(options);
+  const [day, setDay] = useState();
+  const newData = useRef();
   const volumeOptions = [
     { label: "car", value: "car", check: false },
     { label: "motorcycle", value: "motorcycle", check: false },
     { label: "bustruck", value: "bustruck", check: false },
   ]
   // TODO: change validation compare with the API data
-
+  function handleDailyPicker() {
+    console.log("DAY", day)
+  }
   function convertToAMPM(time) {
     const hour = parseInt(time, 10)
 
@@ -555,9 +561,8 @@ export const Volume = ({
         <SwitchButton items={filter} pos={volumePos} setPos={setVolumePos} />
       </div>
       <div className=" mt-4 ">
-        <span className="text-dark fw-bolder ">Date Range</span>
         <div style={{ position: "relative" }}>
-          <DateRangePicker
+          {/* <DateRangePicker
             startDate={startDate}
             setStartDate={setStartDate}
             endDate={endDate}
@@ -566,7 +571,51 @@ export const Volume = ({
             setCongestionData={setCongestionData}
             condition={filter[volumePos]}
             based={true}
-          />
+          /> */}
+          {volumePos === 0 ? (
+            <>
+              <span className="text-dark fw-bolder ">Select Date</span>
+              <div
+                style={{
+                  position: "relative",
+                  height: "48px",
+                  marginTop: "8px",
+                }}
+              >
+                <DailyDatePicker
+                  day={day}
+                  setDay={setDay}
+                  handleApply={handleDailyPicker}
+                />
+              </div>
+            </>
+          ) : volumePos === 1 ? (
+            <>
+              <span className="text-dark fw-bolder ">Select Date Range</span>
+              <div
+                style={{
+                  position: "relative",
+                  height: "48px",
+                  marginTop: "8px",
+                }}
+              >
+                <WeeklyDatePicker />
+              </div>
+            </>
+          ) : (
+            <>
+              <span className="text-dark fw-bolder ">Select Year</span>
+              <div
+                style={{
+                  position: "relative",
+                  height: "48px",
+                  marginTop: "8px",
+                }}
+              >
+                <YearlyDatePicker />
+              </div>
+            </>
+          )}
         </div>
 
         {isCompare === false ? (
@@ -602,7 +651,7 @@ export const Volume = ({
       {isCompare ? (
         <div className=" mt-4">
           <span className="text-dark fw-bolder">Compared Date Range</span>
-          <DateRangePicker2
+          {/* <DateRangePicker2
             ComparedstartDate={ComparedstartDate}
             setComparedStartDate={setComparedStartDate}
             ComparedendDate={ComparedendDate}
@@ -611,7 +660,51 @@ export const Volume = ({
             setComparedCongestionData={setComparedCongestionData}
             condition={filter[volumePos]}
             // based={false}
-          />
+          /> */}
+          {volumePos === 0 ? (
+            <>
+              <span className="text-dark fw-bolder ">Select Date</span>
+              <div
+                style={{
+                  position: "relative",
+                  height: "48px",
+                  marginTop: "8px",
+                }}
+              >
+                <DailyDatePicker
+                  day={day}
+                  setDay={setDay}
+                  handleApply={handleDailyPicker}
+                />
+              </div>
+            </>
+          ) : volumePos === 1 ? (
+            <>
+              <span className="text-dark fw-bolder ">Select Date Range</span>
+              <div
+                style={{
+                  position: "relative",
+                  height: "48px",
+                  marginTop: "8px",
+                }}
+              >
+                <WeeklyDatePicker />
+              </div>
+            </>
+          ) : (
+            <>
+              <span className="text-dark fw-bolder ">Select Year</span>
+              <div
+                style={{
+                  position: "relative",
+                  height: "48px",
+                  marginTop: "8px",
+                }}
+              >
+                <YearlyDatePicker />
+              </div>
+            </>
+          )}
           <a href="#">
             <span
               className="fw-bolder "
