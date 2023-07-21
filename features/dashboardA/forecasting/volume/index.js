@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsB"
+import { data2, getData, options } from "../../../../dummy/optionsForecast"
 import Image from "next/image"
 import { MultipleSelect } from "../../../../components/inputs/multipleSelect"
 import SwitchButton from "../../../../components/inputs/switchButton"
 import styles from "./volume.module.css"
 import { DropDown } from "../../../../components/inputs/dropdown"
 
-export const Volume = (
+export const Volume = ({
   inbound,
   outbound,
   total,
@@ -15,17 +15,15 @@ export const Volume = (
   pos,
   startForecast,
   historical,
-  forecasting
-) => {
+  forecasting,
+}) => {
   const [poss, setPoss] = useState(0)
   const filter = ["Hourly", "Daily", "Weekly"]
   const [filterTransport, setFilterTransport] = useState([])
-  const [option, setOption] = useState(options)
+  const [option, setOption] = useState(options())
   const [traffic, setTraffic] = useState("Inbound")
 
   const showHideValue = (key) => {
-    console.log(key)
-    console.log(option.series)
     setOption((prevData) => ({
       ...prevData,
       legend: {
@@ -57,60 +55,156 @@ export const Volume = (
   }
 
   useEffect(() => {
-    setOption((prevOption) => ({
-      ...prevOption,
-      xAxis: {
-        ...prevOption.xAxis,
-        data: data2().xAxis,
-      },
-    }))
+    console.log(time)
+    console.log(historical)
+    time ? addValue() : ""
+  }, [time])
 
-    const newData = option.series.map((serie) => ({
-      ...serie,
-      data: data2().yAxis[serie.name],
-    }))
-    setOption((prevData) => ({
-      ...prevData,
-      series: newData,
-    }))
-  }, [])
-
-  const removeComparisonValue = (item) => {
-    const data = [
-      `Inbound_${item.split("_")[1]}`,
-      `Outbound_${item.split("_")[1]}`,
-      `Combine_${item.split("_")[1]}`,
-    ]
-    data.map((getItem) => {
-      setOption((prevData) => ({
-        ...prevData,
-        legend: {
-          ...prevData.legend,
-          data: [...prevData.legend.data.filter((get) => get !== getItem)],
-          selected: {
-            ...prevData.legend.selected,
-            [getItem]: false,
-          },
-        },
-        series: [...prevData.series.filter((get) => get.name !== getItem)],
-      }))
+  function addValue() {
+    var arr = time.map((a) => {
+      return convertToAMPM(a.slice(11, 13))
     })
-  }
+    var uniqueSigns = []
+    var countDict = {}
 
-  const groupByUnderscore = (arr) => {
-    const result = {}
-
-    arr.forEach((item) => {
-      const parts = item.split("_")
-      const index = parts[1] || 0
-
-      if (!result[`group${index}`]) {
-        result[`group${index}`] = []
+    for (var i = 0; i < arr.length; i++) {
+      var elem = arr[i]
+      if (countDict.hasOwnProperty(elem)) {
+        countDict[elem] += 1
+        uniqueSigns.push(elem + "_" + countDict[elem])
+      } else {
+        countDict[elem] = 0
+        uniqueSigns.push(elem)
       }
+    }
+    const timeFormat = uniqueSigns
+    const newOption = {
+      ...options(timeFormat[startForecast], timeFormat.length, startForecast),
+      xAxis: {
+        ...options(timeFormat[startForecast], timeFormat.length, startForecast)
+          .xAxis,
+        data: timeFormat,
+      },
+    }
 
-      result[`group${index}`].push(item)
-    })
-    return result
+    console.log()
+
+    if (historical) {
+      const tryData = {
+        ...newOption,
+        legend: {
+          data: [`Inbound`, `Outbound`, `Combine`],
+          selected: {
+            Inbound: true,
+            Outbound: true,
+            Combine: true,
+          },
+          show: false,
+        },
+        series: [
+          {
+            name: `Inbound`,
+            markLine: {
+              symbol: "none",
+              silent: true,
+              label: { show: false },
+              data: [
+                {
+                  type: "max",
+                  name: "Line Marker",
+                  valueIndex: 0,
+                },
+              ],
+            },
+            data: historical.inbound,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                width: 2.5,
+                color: "#625ADF",
+              },
+            },
+          },
+          {
+            name: `Outbound`,
+
+            data: historical.outbound,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                width: 2.5,
+                color: "#7ACAF4",
+              },
+            },
+          },
+          {
+            name: `Combine`,
+
+            data: historical.combine,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                width: 2.5,
+                color: "#FDB022",
+              },
+            },
+          },
+          {
+            name: `Inbound_forecasting`,
+
+            data: inbound,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+
+            lineStyle: {
+              normal: {
+                type: "dashed",
+                width: 1.5,
+                color: "#625ADF",
+              },
+            },
+          },
+          {
+            name: `Outbound_forecasting`,
+
+            data: outbound,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                type: "dashed",
+                width: 1.5,
+                color: "#7ACAF4",
+              },
+            },
+          },
+          {
+            name: `Combine_forecasting`,
+
+            data: total,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                type: "dashed",
+                width: 1.5,
+                color: "#FDB022",
+              },
+            },
+          },
+        ],
+      }
+      setOption(tryData)
+    }
   }
 
   return (
