@@ -7,15 +7,20 @@ import SwitchButton from "../../../../components/inputs/switchButton"
 import styles from "./volume.module.css"
 import { DropDown } from "../../../../components/inputs/dropdown"
 
-export const Volume = () => {
-  const [pos, setPos] = useState(0)
-  const [count, setCount] = useState(0)
-  const [comparison, setComparison] = useState([])
-  const filter = ["Daily", "Weekly"]
-  const [datetime, setDatetime] = useState([])
+export const Volume = (
+  inbound,
+  outbound,
+  total,
+  time,
+  pos,
+  startForecast,
+  historical,
+  forecasting
+) => {
+  const [poss, setPoss] = useState(0)
+  const filter = ["Hourly", "Daily", "Weekly"]
   const [filterTransport, setFilterTransport] = useState([])
   const [option, setOption] = useState(options)
-  const newData = useRef()
   const [traffic, setTraffic] = useState("Inbound")
 
   const showHideValue = (key) => {
@@ -31,6 +36,24 @@ export const Volume = () => {
         },
       },
     }))
+  }
+
+  function convertToAMPM(time) {
+    const hour = parseInt(time, 10)
+
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+
+    if (hour === 0) {
+      return "12 AM"
+    } else if (hour < 12) {
+      return formattedHour + " AM"
+    } else if (hour === 12) {
+      return "12 PM"
+    } else {
+      return hour - 12 < 10
+        ? `0${hour - 12} PM`
+        : (hour - 12).toString() + " PM"
+    }
   }
 
   useEffect(() => {
@@ -93,7 +116,7 @@ export const Volume = () => {
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
-        <SwitchButton items={filter} pos={pos} setPos={setPos} />
+        <SwitchButton items={filter} pos={poss} setPos={setPoss} />
       </div>
 
       <div className="mt-4 text-dark fw-bolder">Traffic</div>

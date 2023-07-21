@@ -34,6 +34,8 @@ export const FilterDashboard = ({
     try {
       const data = await fetchData2()
       setGetData(data)
+      console.log("get data", data)
+      setFilter([data[0]])
     } catch (error) {
       console.log(error)
     }
