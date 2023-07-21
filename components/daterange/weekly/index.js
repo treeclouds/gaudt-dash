@@ -65,7 +65,7 @@ const WeeklyDatePicker = () => {
             <div
               className={`${styles.btnClose}`}
               onClick={() => {
-                handleClose();
+                setIsVisible(false);
               }}
             >
               Close

@@ -15,14 +15,14 @@ import Image from "next/image"
 import { liveTraffic } from "../../api"
 // Variable Constant
 const imageList = [
+  "/icons/traffic.svg",
   "/icons/monitor.svg",
-  "/icons/monitor.svg",
-  "/icons/monitor.svg",
+  "/icons/forecasting.svg",
 ]
 const imageListActive = [
+  "/icons/trafficActive.svg",
   "/icons/monitorActive.svg",
-  "/icons/monitorActive.svg",
-  "/icons/monitorActive.svg",
+  "/icons/forecastingActive.svg",
 ]
 
 export const DashboardA = () => {
@@ -82,11 +82,11 @@ export const DashboardA = () => {
                 {index === pos ? (
                   <NavItem
                     item={item}
-                    icon={imageListActive[pos]}
+                    icon={imageListActive[index]}
                     active={true}
                   />
                 ) : (
-                  <NavItem item={item} icon={imageList[pos]} active={false} />
+                  <NavItem item={item} icon={imageList[index]} active={false} />
                 )}
               </div>
             ))}
