@@ -4,6 +4,7 @@ import { Navbar } from "../../components/navbar";
 import { WrapperCalender } from "../../components/Calendar/calenderStyle";
 //ini baca documentation punya multi date picker.. mungkin pakai moment atau new Date() biasa juga bisa... (MUNGKIN)
 import DateObject from "react-date-object"; 
+import DailyDatePicker from "../../components/daterange/daily";
 
 const Calender = () => {
   const [selectedDates, setSelectedDates] = React.useState(null); //state untuk tanggal
@@ -63,6 +64,9 @@ const Calender = () => {
             weekDays={weekDays}
           />
            Date selected : {selectedDates && selectedDates.format()}
+        </div>
+        <div style={{width: '260px', height: '50px', position: 'relative', marginLeft:'200px'}}>
+          <DailyDatePicker/>
         </div>
       </WrapperCalender>
     </div>

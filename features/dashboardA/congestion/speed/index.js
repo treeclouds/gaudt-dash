@@ -1,12 +1,15 @@
-import React, { useEffect, useRef, useState } from "react"
-import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsB"
-import Image from "next/image"
-import { DateRangePicker } from "../../../../components/inputs/dateRange"
-import styles from "./speed.module.css"
-import { DateRangePicker2 } from "../../../../components/inputs/dateRange2"
-import SwitchButton from "../../../../components/inputs/switchButton"
-import { DropDown } from "../../../../components/inputs/dropdown"
+import React, { useEffect, useRef, useState } from "react";
+import ReactEcharts from "echarts-for-react";
+import { data2, getData, options } from "../../../../dummy/optionsB";
+import Image from "next/image";
+import { DateRangePicker } from "../../../../components/inputs/dateRange";
+import styles from "./speed.module.css";
+import { DateRangePicker2 } from "../../../../components/inputs/dateRange2";
+import SwitchButton from "../../../../components/inputs/switchButton";
+import { DropDown } from "../../../../components/inputs/dropdown";
+import DailyDatePicker from "../../../../components/daterange/daily";
+import WeeklyDatePicker from "../../../../components/daterange/weekly";
+import YearlyDatePicker from "../../../../components/daterange/yearly";
 
 export const Speed = ({
   startDate,
@@ -26,6 +29,7 @@ export const Speed = ({
   speedPos,
   setSpeedPos,
 }) => {
+<<<<<<< HEAD
   const [count, setCount] = useState(0)
   const [comparison, setComparison] = useState([])
   const [filterCentral, setFilterCentral] = useState("Average")
@@ -33,8 +37,20 @@ export const Speed = ({
 
   const [option, setOption] = useState(options)
   const newData = useRef()
+=======
+  const [count, setCount] = useState(0);
+  const [comparison, setComparison] = useState([]);
+  const [filterCentral, setFilterCentral] = useState("Average");
+  const filter = ["Hourly", "Weekly", "Monthly"];
+  const [day, setDay] = useState();
+  const [option, setOption] = useState(options);
+  const newData = useRef();
+>>>>>>> origin/fixStyling
   // TODO: change validation compare with the API data
 
+  function handleDailyPicker() {
+    console.log("DAY", day)
+  }
   const showHideValue = (key) => {
     // console.log(key)
     // console.log(option.series)
@@ -222,9 +238,9 @@ export const Speed = ({
           },
         },
       ],
-    }
-    setOption(tryData)
-  }
+    };
+    setOption(tryData);
+  };
 
   const addComparisonValue = () => {
     const newOption = {
@@ -250,7 +266,7 @@ export const Speed = ({
                 return dayName.slice(0, 3)
               }),
       },
-    }
+    };
 
     const tryData = {
       ...newOption,
@@ -425,10 +441,9 @@ export const Speed = ({
       <div className="d-flex mt-4 n border rounded-pill ">
         <SwitchButton items={filter} pos={speedPos} setPos={setSpeedPos} />
       </div>
+
       <div className=" mt-4 ">
-        <span className="text-dark fw-bolder ">Date Range</span>
-        <div style={{ position: "relative" }}>
-          <DateRangePicker
+        {/* <DateRangePicker
             startDate={startDate}
             setStartDate={setStartDate}
             endDate={endDate}
@@ -437,9 +452,29 @@ export const Speed = ({
             setCongestionData={setCongestionData}
             condition={filter[speedPos]}
             based={true}
-          />
-        </div>
-
+          /> */}
+        {speedPos === 0 ? (
+          <>
+            <span className="text-dark fw-bolder ">Select Date</span>
+            <div style={{ position: "relative", height: "48px", marginTop: '8px' }}>
+              <DailyDatePicker day={day} setDay={setDay} handleApply={handleDailyPicker}/>
+            </div>
+          </>
+        ) : speedPos === 1 ? (
+          <>
+            <span className="text-dark fw-bolder ">Select Date Range</span>
+            <div style={{ position: "relative", height: "48px", marginTop: '8px' }}>
+              <WeeklyDatePicker />
+            </div>
+          </>
+        ) : (
+          <>
+            <span className="text-dark fw-bolder ">Select Year</span>
+            <div style={{ position: "relative", height: "48px", marginTop: '8px' }}>
+              <YearlyDatePicker />
+            </div>
+          </>
+        )}
         {isCompare === false ? (
           <span className="text-secondary " style={{ fontSize: 12 }}>
             Add Comparison?{" "}

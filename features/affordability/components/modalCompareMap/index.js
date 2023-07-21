@@ -80,7 +80,7 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
             <div className={`${styles.accordionContent}`}>
               <div className={`${styles.filterContent}`}>
                 <div className={`${styles.filterSearch}`}>
-                  <div className={`${styles.label}`}>Destination</div>
+                  <div className={`${styles.label}`}>Origin</div>
                   <DropDownSearch
                     isOpen={openOrigin1}
                     handleOpen={() => {
@@ -159,7 +159,7 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
             <div className={`${styles.accordionContent2}`}>
               <div className={`${styles.filterContent}`}>
                 <div className={`${styles.filterSearch}`}>
-                  <div className={`${styles.label}`}>Destination</div>
+                  <div className={`${styles.label}`}>Origin</div>
                   <DropDownSearch
                     isOpen={openOrigin2}
                     handleOpen={() => {
