@@ -29,15 +29,6 @@ export const Volume = ({
   volumePos,
   setVolumePos,
 }) => {
-<<<<<<< HEAD
-  const [count, setCount] = useState(0)
-  const [comparison, setComparison] = useState([])
-  const filter = ["Hourly", "Weekly", "Monthly"]
-  const [traffic, setTraffic] = useState("Inbound")
-  const [filterTransport, setFilterTransport] = useState([])
-  const [option, setOption] = useState(options)
-  const newData = useRef()
-=======
   const [count, setCount] = useState(0);
   const [comparison, setComparison] = useState([]);
   const filter = ["Hourly", "Weekly", "Monthly"];
@@ -46,7 +37,6 @@ export const Volume = ({
   const [option, setOption] = useState(options);
   const [day, setDay] = useState();
   const newData = useRef();
->>>>>>> origin/fixStyling
   const volumeOptions = [
     { label: "car", value: "car", check: false },
     { label: "motorcycle", value: "motorcycle", check: false },

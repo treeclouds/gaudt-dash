@@ -29,15 +29,6 @@ export const Speed = ({
   speedPos,
   setSpeedPos,
 }) => {
-<<<<<<< HEAD
-  const [count, setCount] = useState(0)
-  const [comparison, setComparison] = useState([])
-  const [filterCentral, setFilterCentral] = useState("Average")
-  const filter = ["Hourly", "Weekly", "Monthly"]
-
-  const [option, setOption] = useState(options)
-  const newData = useRef()
-=======
   const [count, setCount] = useState(0);
   const [comparison, setComparison] = useState([]);
   const [filterCentral, setFilterCentral] = useState("Average");
@@ -45,7 +36,6 @@ export const Speed = ({
   const [day, setDay] = useState();
   const [option, setOption] = useState(options);
   const newData = useRef();
->>>>>>> origin/fixStyling
   // TODO: change validation compare with the API data
 
   function handleDailyPicker() {
