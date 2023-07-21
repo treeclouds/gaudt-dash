@@ -94,7 +94,7 @@ a {
 
 .tc-custom .rmdp-wrapper {
   border: 1px solid var(--rmdp-secondary-green);
-  box-shadow: 0 0 5px var(--rmdp-secondary-green);
+  box-shadow: 0 0 0 var(--rmdp-secondary-green);
 }
 
 .tc-custom .rmdp-panel-body li {
@@ -207,5 +207,5 @@ a {
 }
 
 .rmdp-shadow {
-  box-shadow: 0 0 2px #8798AC !important;
+  box-shadow: none !important;
 }

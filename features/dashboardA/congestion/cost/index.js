@@ -7,6 +7,8 @@ import { DateRangePicker } from "../../../../components/inputs/dateRange";
 import styles from "./cost.module.css";
 import SwitchButton from "../../../../components/inputs/switchButton";
 import { DateRangePicker2 } from "../../../../components/inputs/dateRange2";
+import YearlyDatePicker from "../../../../components/daterange/yearly";
+import WeeklyDatePicker from "../../../../components/daterange/weekly";
 
 export const Cost = ({
   startDate,
@@ -311,11 +313,8 @@ export const Cost = ({
         <SwitchButton items={filter} pos={costPos} setPos={setCostPos} />
       </div>
       <div className="mt-4 ">
-        <span className="text-dark fw-bolder ">
-          {filter[costPos].split("ly")[0]} Range
-        </span>
         <div style={{ position: "relative" }}>
-          <DateRangePicker
+          {/* <DateRangePicker
             startDate={startDate}
             setStartDate={setStartDate}
             endDate={endDate}
@@ -324,7 +323,34 @@ export const Cost = ({
             setCongestionData={setCongestionData}
             condition={filter[costPos]}
             based={true}
-          />
+          /> */}
+          {costPos === 0 ? (
+            <>
+              <span className="text-dark fw-bolder ">Select Date</span>
+              <div
+                style={{
+                  position: "relative",
+                  height: "48px",
+                  marginTop: "8px",
+                }}
+              >
+                <WeeklyDatePicker />
+              </div>
+            </>
+          ) : (
+            <>
+              <span className="text-dark fw-bolder ">Select Date Range</span>
+              <div
+                style={{
+                  position: "relative",
+                  height: "48px",
+                  marginTop: "8px",
+                }}
+              >
+                <YearlyDatePicker />
+              </div>
+            </>
+          )}
         </div>
 
         {isCompare === false ? (
