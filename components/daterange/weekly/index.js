@@ -7,8 +7,8 @@ import DateObject from "react-date-object";
 
 const WeeklyDatePicker = () => {
   const [value, setValues] = useState([
+    new DateObject().subtract(6, "days"),
     new DateObject(),
-    new DateObject().add(6, "days"),
   ]); //state untuk range date 1 minggu
   const [isVisible, setIsVisible] = useState(false);
   const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
