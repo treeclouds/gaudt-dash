@@ -81,13 +81,13 @@ export const Cost = ({
                     const date = new Date(a)
                     const options = { month: "long" }
                     const dayName = date.toLocaleDateString("en-US", options)
-                    return dayName
+                    return dayName.slice(0, 3)
                   })
                 : CongestionData.cost[0].map((a) => {
                     const date = new Date(a)
                     const options = { year: "numeric" }
                     const dayName = date.toLocaleDateString("en-US", options)
-                    return dayName
+                    return dayName.slice(0, 3)
                   }),
           },
         })
@@ -174,13 +174,13 @@ export const Cost = ({
                 const date = new Date(a)
                 const options = { weekday: "long" }
                 const dayName = date.toLocaleDateString("en-US", options)
-                return dayName
+                return dayName.slice(0, 3)
               })
             : CongestionData.cost[0].map((a) => {
                 const date = new Date(a)
                 const options = { month: "long" }
                 const dayName = date.toLocaleDateString("en-US", options)
-                return dayName
+                return dayName.slice(0, 3)
               }),
       },
     }
