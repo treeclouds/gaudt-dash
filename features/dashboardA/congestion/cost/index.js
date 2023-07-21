@@ -326,7 +326,7 @@ export const Cost = ({
           /> */}
           {costPos === 0 ? (
             <>
-              <span className="text-dark fw-bolder ">Select Date</span>
+              <span className={`${styles.labelDate}`}>Select Date</span>
               <div
                 style={{
                   position: "relative",
@@ -339,7 +339,7 @@ export const Cost = ({
             </>
           ) : (
             <>
-              <span className="text-dark fw-bolder ">Select Date Range</span>
+              <span className={`${styles.labelDate}`}>Select Date Range</span>
               <div
                 style={{
                   position: "relative",

@@ -445,21 +445,21 @@ export const Speed = ({
           /> */}
         {speedPos === 0 ? (
           <>
-            <span className="text-dark fw-bolder ">Select Date</span>
+            <span className={`${styles.labelDate}`}>Select Date</span>
             <div style={{ position: "relative", height: "48px", marginTop: '8px' }}>
               <DailyDatePicker day={day} setDay={setDay} handleApply={handleDailyPicker}/>
             </div>
           </>
         ) : speedPos === 1 ? (
           <>
-            <span className="text-dark fw-bolder ">Select Date Range</span>
+            <span className={`${styles.labelDate}`}>Select Date Range</span>
             <div style={{ position: "relative", height: "48px", marginTop: '8px' }}>
               <WeeklyDatePicker />
             </div>
           </>
         ) : (
           <>
-            <span className="text-dark fw-bolder ">Select Year</span>
+            <span className={`${styles.labelDate}`}>Select Year</span>
             <div style={{ position: "relative", height: "48px", marginTop: '8px' }}>
               <YearlyDatePicker />
             </div>
