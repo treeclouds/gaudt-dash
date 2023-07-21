@@ -16,7 +16,6 @@ export const Speed = ({
   historical,
   forecasting,
 }) => {
-  console.log(startForecast)
   const [poss, setPoss] = useState(0)
   const filter = ["Hourly", "Daily", "Weekly"]
   const [option, setOption] = useState(options())
@@ -53,8 +52,11 @@ export const Speed = ({
   }
 
   useEffect(() => {
+    console.log(time)
+
     addValue()
   }, [time])
+
   function addValue() {
     var arr = time.map((a) => {
       return convertToAMPM(a.slice(11, 13))
@@ -73,7 +75,6 @@ export const Speed = ({
       }
     }
     const timeFormat = uniqueSigns
-    console.log(time)
     const newOption = {
       ...options(timeFormat[startForecast], timeFormat.length, startForecast),
       xAxis: {

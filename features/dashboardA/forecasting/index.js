@@ -14,7 +14,7 @@ export const Forecasting = ({ filter }) => {
   const [outbound, setOutbound] = useState([])
   const [total, setTotal] = useState([])
   const [startForecast, setStartForecast] = useState(0)
-  const [pos, setPos] = useState(0)
+  const [pos, setPos] = useState(1)
   const submenu = ["Speed", "Volume"]
   const [historical, setHistorical] = useState()
   const [forecasting, setForecasting] = useState()
@@ -22,9 +22,10 @@ export const Forecasting = ({ filter }) => {
   useEffect(() => {
     async function getData() {
       const data = await ForecastTraffic(pos, "hour")
-      // console.log(data)
+      console.log(data)
       const newData = data.slice(1)
       const time = newData.map((a) => a[0]).filter((a) => a !== "-")
+      console.log(time)
       setTime(time)
       let getForecast = 0
       newData.map((a, i) => {
@@ -39,7 +40,7 @@ export const Forecasting = ({ filter }) => {
       const total = newData.map((a) => a[3]).filter((a) => a !== "-")
       const inbound_forecast = newData.map((a) => a[4]).filter((a) => a !== "-")
       const outbound_forecast = newData
-        .map((a) => a[5])             
+        .map((a) => a[5])
         .filter((a) => a !== "-")
       const total_forecast = newData.map((a) => a[6]).filter((a) => a !== "-")
       const newInbound = [...inbound, ...inbound_forecast]
@@ -104,7 +105,16 @@ export const Forecasting = ({ filter }) => {
               startForecast={startForecast}
             />
           ) : (
-            <Volume />
+            <Volume
+              inbound={inbound}
+              outbound={outbound}
+              total={total}
+              historical={historical}
+              forecasting={forecasting}
+              time={time}
+              pos={pos}
+              startForecast={startForecast}
+            />
           )}
         </div>
       </div>
