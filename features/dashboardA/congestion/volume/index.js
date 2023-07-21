@@ -1,16 +1,17 @@
-import React, { useEffect, useRef, useState } from "react";
-import ReactEcharts from "echarts-for-react";
-import { data2, getData, options } from "../../../../dummy/optionsVolume";
-import Image from "next/image";
-import { MultipleSelect } from "../../../../components/inputs/multipleSelect";
-import SwitchButton from "../../../../components/inputs/switchButton";
-import { DateRangePicker } from "../../../../components/inputs/dateRange";
-import styles from "./volume.module.css";
-import { DateRangePicker2 } from "../../../../components/inputs/dateRange2";
-import { DropDown } from "../../../../components/inputs/dropdown";
-import DailyDatePicker from "../../../../components/daterange/daily";
-import WeeklyDatePicker from "../../../../components/daterange/weekly";
-import YearlyDatePicker from "../../../../components/daterange/yearly";
+import React, { useEffect, useRef, useState } from "react"
+import ReactEcharts from "echarts-for-react"
+import { data2, getData, options } from "../../../../dummy/optionsVolume"
+import Image from "next/image"
+import { MultipleSelect } from "../../../../components/inputs/multipleSelect"
+import SwitchButton from "../../../../components/inputs/switchButton"
+import { DateRangePicker } from "../../../../components/inputs/dateRange"
+import styles from "./volume.module.css"
+import { DateRangePicker2 } from "../../../../components/inputs/dateRange2"
+import { DropDown } from "../../../../components/inputs/dropdown"
+import DailyDatePicker from "../../../../components/daterange/daily"
+import WeeklyDatePicker from "../../../../components/daterange/weekly"
+import YearlyDatePicker from "../../../../components/daterange/yearly"
+import { getEchartsDummy, volumeData } from "../../../../api"
 export const Volume = ({
   startDate,
   setStartDate,
@@ -29,23 +30,21 @@ export const Volume = ({
   volumePos,
   setVolumePos,
 }) => {
-  const [count, setCount] = useState(0);
-  const [comparison, setComparison] = useState([]);
-  const filter = ["Hourly", "Weekly", "Monthly"];
-  const [traffic, setTraffic] = useState("Inbound");
-  const [filterTransport, setFilterTransport] = useState([]);
-  const [option, setOption] = useState(options);
-  const [day, setDay] = useState();
-  const newData = useRef();
+  const [count, setCount] = useState(0)
+  const [comparison, setComparison] = useState([])
+  const filter = ["Hourly", "Weekly", "Monthly"]
+  const [traffic, setTraffic] = useState("Inbound")
+  const [filterTransport, setFilterTransport] = useState([])
+  const [option, setOption] = useState(options)
+  const [day, setDay] = useState()
+  const newData = useRef()
   const volumeOptions = [
     { label: "car", value: "car", check: false },
     { label: "motorcycle", value: "motorcycle", check: false },
     { label: "bustruck", value: "bustruck", check: false },
   ]
   // TODO: change validation compare with the API data
-  function handleDailyPicker() {
-    console.log("DAY", day)
-  }
+
   function convertToAMPM(time) {
     const hour = parseInt(time, 10)
 
@@ -65,8 +64,6 @@ export const Volume = ({
   }
 
   const showHideValue = (key) => {
-    console.log(key)
-    console.log(option.series)
     setOption((prevData) => ({
       ...prevData,
       legend: {
@@ -79,65 +76,82 @@ export const Volume = ({
     }))
   }
 
+  function handleDailyPicker() {
+    console.log("Tes")
+    console.log(day.calendar)
+    try {
+      const con = filter[volumePos].split("ly")[0].toLowerCase()
+      async function getData() {
+        const data = await Promise.all([
+          getEchartsDummy("vol", con),
+          getEchartsDummy("speed", con),
+          getEchartsDummy("cost", con),
+          volumeData("vol", con),
+        ])
+        console.log(data)
+        if (data) {
+          const cobaData = data[3].dataset.source[0].map((a, i) => {
+            return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
+          })
+
+          setCongestionData({
+            volume: [
+              data[0].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            speed: [
+              data[1].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            cost: [
+              data[2].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            volumeTest: [
+              cobaData[0].Time,
+              {
+                ...cobaData[1],
+                ...cobaData[2],
+                ...cobaData[3],
+                ...cobaData[4],
+                ...cobaData[5],
+                ...cobaData[6],
+                ...cobaData[7],
+                ...cobaData[8],
+                ...cobaData[9],
+              },
+            ],
+          })
+        }
+      }
+      getData()
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
   useEffect(() => {
     if (filterTransport.length > volumeOptions.length) {
       setFilterTransport(["car"])
     }
 
     // setFilterTransport([...new Set(filterTransport)])
-    if (!startDate & !endDate) {
+    if (!day) {
       setIsCompare(false)
       console.log("fill the date range first")
     }
-
-    // if (CongestionData) {
-    //   if (startDate & endDate) {
-    //     addValueOnly()
-    //     console.log("vol congestion", CongestionData.volumeTest)
-    //     console.log("vol congestion", CongestionData)
-    //     const getFilter = [...new Set(filterTransport)]
-    //     const newgetFilter = getFilter.map(
-    //       (a) =>
-    //         `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
-    //     )
-    //     console.log(newgetFilter)
-    //     console.log(option)
-    //   } else {
-    //     setOption((prevOption) => ({
-    //       ...options,
-    //       xAxis: {
-    //         ...options.xAxis,
-    //         data: ["0"],
-    //       },
-    //     }))
-
-    //     const newData = option.series.map((serie) => ({
-    //       ...serie,
-    //       data: [0],
-    //     }))
-    //     setOption((prevData) => ({
-    //       ...prevData,
-    //       series: newData,
-    //     }))
-    //   }
-    // } else {
-    //   setOption((prevOption) => ({
-    //     ...options,
-    //     xAxis: {
-    //       ...options.xAxis,
-    //       data: ["0"],
-    //     },
-    //   }))
-
-    //   const newData = option.series.map((serie) => ({
-    //     ...serie,
-    //     data: [0],
-    //   }))
-    //   setOption((prevData) => ({
-    //     ...prevData,
-    //     series: newData,
-    //   }))
-    // }
 
     if (isCompare === true) {
       if (ComparedstartDate & ComparedendDate) {
@@ -149,7 +163,7 @@ export const Volume = ({
       }
     } else {
       if (CongestionData) {
-        if (startDate & endDate) {
+        if (day) {
           addValueOnly()
         } else {
           setOption((prevOption) => ({

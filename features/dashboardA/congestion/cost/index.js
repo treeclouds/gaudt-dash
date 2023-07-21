@@ -4,11 +4,12 @@ import { data2, getData, options } from "../../../../dummy/optionsB"
 import Image from "next/image"
 import { DateRangePicker } from "../../../../components/inputs/dateRange"
 
-import styles from "./cost.module.css";
-import SwitchButton from "../../../../components/inputs/switchButton";
-import { DateRangePicker2 } from "../../../../components/inputs/dateRange2";
-import YearlyDatePicker from "../../../../components/daterange/yearly";
-import WeeklyDatePicker from "../../../../components/daterange/weekly";
+import styles from "./cost.module.css"
+import SwitchButton from "../../../../components/inputs/switchButton"
+import { DateRangePicker2 } from "../../../../components/inputs/dateRange2"
+import YearlyDatePicker from "../../../../components/daterange/yearly"
+import WeeklyDatePicker from "../../../../components/daterange/weekly"
+import { getEchartsDummy, volumeData } from "../../../../api"
 
 export const Cost = ({
   startDate,
@@ -33,6 +34,72 @@ export const Cost = ({
   // TODO: change validation compare with the API data
   const filter = ["Monthly", "Yearly"]
   const [option, setOption] = useState(options)
+
+  function handleDailyPicker() {
+    console.log("Tes")
+    console.log(day.calendar)
+    try {
+      const con = filter[costPos].split("ly")[0].toLowerCase()
+      async function getData() {
+        const data = await Promise.all([
+          getEchartsDummy("vol", con),
+          getEchartsDummy("speed", con),
+          getEchartsDummy("cost", con),
+          volumeData("vol", con),
+        ])
+        console.log(data)
+        if (data) {
+          const cobaData = data[3].dataset.source[0].map((a, i) => {
+            return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
+          })
+
+          setCongestionData({
+            volume: [
+              data[0].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            speed: [
+              data[1].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            cost: [
+              data[2].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            volumeTest: [
+              cobaData[0].Time,
+              {
+                ...cobaData[1],
+                ...cobaData[2],
+                ...cobaData[3],
+                ...cobaData[4],
+                ...cobaData[5],
+                ...cobaData[6],
+                ...cobaData[7],
+                ...cobaData[8],
+                ...cobaData[9],
+              },
+            ],
+          })
+        }
+      }
+      getData()
+    } catch (error) {
+      console.log(error)
+    }
+  }
 
   const showHideValue = (key) => {
     console.log(key)
@@ -167,11 +234,11 @@ export const Cost = ({
       xAxis: {
         ...options.xAxis,
         data:
-          filter[speedPos] === "Hourly"
+          filter[costPos] === "Hourly"
             ? CongestionData.cost[0].map((a) => {
                 return convertToAMPM(a.slice(11, 13))
               })
-            : filter[speedPos] === "Weekly"
+            : filter[costPos] === "Weekly"
             ? CongestionData.cost[0].map((a) => {
                 const date = new Date(a)
                 const options = { weekday: "long" }
@@ -314,16 +381,6 @@ export const Cost = ({
       </div>
       <div className="mt-4 ">
         <div style={{ position: "relative" }}>
-          {/* <DateRangePicker
-            startDate={startDate}
-            setStartDate={setStartDate}
-            endDate={endDate}
-            setEndDate={setEndDate}
-            CongestionData={CongestionData}
-            setCongestionData={setCongestionData}
-            condition={filter[costPos]}
-            based={true}
-          /> */}
           {costPos === 0 ? (
             <>
               <span className="text-dark fw-bolder ">Select Date</span>
@@ -334,7 +391,17 @@ export const Cost = ({
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker />
+                {/* <WeeklyDatePicker /> */}
+                <DateRangePicker
+                  startDate={startDate}
+                  setStartDate={setStartDate}
+                  endDate={endDate}
+                  setEndDate={setEndDate}
+                  CongestionData={CongestionData}
+                  setCongestionData={setCongestionData}
+                  condition={filter[costPos]}
+                  based={true}
+                />
               </div>
             </>
           ) : (

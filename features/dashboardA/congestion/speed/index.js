@@ -1,15 +1,17 @@
-import React, { useEffect, useRef, useState } from "react";
-import ReactEcharts from "echarts-for-react";
-import { data2, getData, options } from "../../../../dummy/optionsB";
-import Image from "next/image";
-import { DateRangePicker } from "../../../../components/inputs/dateRange";
-import styles from "./speed.module.css";
-import { DateRangePicker2 } from "../../../../components/inputs/dateRange2";
-import SwitchButton from "../../../../components/inputs/switchButton";
-import { DropDown } from "../../../../components/inputs/dropdown";
-import DailyDatePicker from "../../../../components/daterange/daily";
-import WeeklyDatePicker from "../../../../components/daterange/weekly";
-import YearlyDatePicker from "../../../../components/daterange/yearly";
+import React, { useEffect, useRef, useState } from "react"
+import ReactEcharts from "echarts-for-react"
+import { data2, getData, options } from "../../../../dummy/optionsB"
+import Image from "next/image"
+import { DateRangePicker } from "../../../../components/inputs/dateRange"
+import styles from "./speed.module.css"
+import { DateRangePicker2 } from "../../../../components/inputs/dateRange2"
+import SwitchButton from "../../../../components/inputs/switchButton"
+import { DropDown } from "../../../../components/inputs/dropdown"
+import DailyDatePicker from "../../../../components/daterange/daily"
+import WeeklyDatePicker from "../../../../components/daterange/weekly"
+import YearlyDatePicker from "../../../../components/daterange/yearly"
+import { getDate2 } from "../../formatDate"
+import { getEchartsDummy, volumeData } from "../../../../api"
 
 export const Speed = ({
   startDate,
@@ -29,18 +31,82 @@ export const Speed = ({
   speedPos,
   setSpeedPos,
 }) => {
-  const [count, setCount] = useState(0);
-  const [comparison, setComparison] = useState([]);
-  const [filterCentral, setFilterCentral] = useState("Average");
-  const filter = ["Hourly", "Weekly", "Monthly"];
-  const [day, setDay] = useState();
-  const [option, setOption] = useState(options);
-  const newData = useRef();
+  const [count, setCount] = useState(0)
+  const [comparison, setComparison] = useState([])
+  const [filterCentral, setFilterCentral] = useState("Average")
+  const filter = ["Hourly", "Weekly", "Monthly"]
+  const [day, setDay] = useState()
+  const [add, setadd] = useState(false)
+  const [option, setOption] = useState(options)
+  const newData = useRef()
   // TODO: change validation compare with the API data
 
   function handleDailyPicker() {
-    console.log("DAY", day)
+    console.log("Tes")
+    console.log(day.calendar)
+    try {
+      const con = filter[speedPos].split("ly")[0].toLowerCase()
+      async function getData() {
+        const data = await Promise.all([
+          getEchartsDummy("vol", con),
+          getEchartsDummy("speed", con),
+          getEchartsDummy("cost", con),
+          volumeData("vol", con),
+        ])
+        console.log(data)
+        if (data) {
+          const cobaData = data[3].dataset.source[0].map((a, i) => {
+            return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
+          })
+
+          setCongestionData({
+            volume: [
+              data[0].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            speed: [
+              data[1].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            cost: [
+              data[2].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            volumeTest: [
+              cobaData[0].Time,
+              {
+                ...cobaData[1],
+                ...cobaData[2],
+                ...cobaData[3],
+                ...cobaData[4],
+                ...cobaData[5],
+                ...cobaData[6],
+                ...cobaData[7],
+                ...cobaData[8],
+                ...cobaData[9],
+              },
+            ],
+          })
+        }
+      }
+      getData()
+    } catch (error) {
+      console.log(error)
+    }
   }
+  
   const showHideValue = (key) => {
     // console.log(key)
     // console.log(option.series)
@@ -74,14 +140,16 @@ export const Speed = ({
     }
   }
   useEffect(() => {
-    if (!startDate & !endDate) {
+    console.log(CongestionData)
+    if (!day) {
       setIsCompare(false)
       console.log("fill the date range first")
     }
 
     if (CongestionData) {
-      if (startDate & endDate) {
+      if (day) {
         addValueOnly()
+        // handleDailyPicker()
       } else {
         setOption((prevOption) => ({
           ...options,
@@ -130,14 +198,15 @@ export const Speed = ({
       }
     }
   }, [
-    CongestionData,
     speedPos,
+    CongestionData,
     ComparedCongestionData,
     isCompare,
     startDate,
     endDate,
     ComparedstartDate,
     ComparedendDate,
+    day,
   ])
 
   const addValueOnly = () => {
@@ -228,9 +297,9 @@ export const Speed = ({
           },
         },
       ],
-    };
-    setOption(tryData);
-  };
+    }
+    setOption(tryData)
+  }
 
   const addComparisonValue = () => {
     const newOption = {
@@ -256,7 +325,7 @@ export const Speed = ({
                 return dayName.slice(0, 3)
               }),
       },
-    };
+    }
 
     const tryData = {
       ...newOption,
@@ -446,21 +515,31 @@ export const Speed = ({
         {speedPos === 0 ? (
           <>
             <span className="text-dark fw-bolder ">Select Date</span>
-            <div style={{ position: "relative", height: "48px", marginTop: '8px' }}>
-              <DailyDatePicker day={day} setDay={setDay} handleApply={handleDailyPicker}/>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
+              <DailyDatePicker
+                day={day}
+                setDay={setDay}
+                handleApply={handleDailyPicker}
+              />
             </div>
           </>
         ) : speedPos === 1 ? (
           <>
             <span className="text-dark fw-bolder ">Select Date Range</span>
-            <div style={{ position: "relative", height: "48px", marginTop: '8px' }}>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
               <WeeklyDatePicker />
             </div>
           </>
         ) : (
           <>
             <span className="text-dark fw-bolder ">Select Year</span>
-            <div style={{ position: "relative", height: "48px", marginTop: '8px' }}>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
               <YearlyDatePicker />
             </div>
           </>

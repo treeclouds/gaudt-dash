@@ -1,23 +1,30 @@
-import moment from "moment";
-import Image from "next/image";
-import styles from "./daily.module.css";
-import { useState } from "react";
-import { Calendar as CalenderTC } from "react-multi-date-picker";
+import moment from "moment"
+import Image from "next/image"
+import styles from "./daily.module.css"
+import { useEffect, useState } from "react"
+import { Calendar as CalenderTC } from "react-multi-date-picker"
 
 // Daily just select 1 date
-const DailyDatePicker = ({day, setDay, handleApply}) => {
-  const [isVisible, setIsVisible] = useState(false);
-  const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+const DailyDatePicker = ({ day, setDay, handleApply }) => {
+  const [isVisible, setIsVisible] = useState(false)
+  const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+  useEffect(() => {
+    setDay(moment())
+  }, [])
 
   return (
     <>
       <div
         className={`${styles.inputBox}`}
         onClick={() => {
-          setIsVisible(!isVisible);
+          setIsVisible(!isVisible)
         }}
       >
-        <div className={`${styles.content}`}>{day ? day && day.format("DD MMM YYYY") : moment().format('DD MMM YYYY')}</div>
+        <div className={`${styles.content}`}>
+          {day
+            ? day && day.format("DD MMM YYYY")
+            : moment().format("DD MMM YYYY")}
+        </div>
         <div className={`${styles.icon}`}>
           <Image
             alt="/icons/calendar.svg"
@@ -39,7 +46,7 @@ const DailyDatePicker = ({day, setDay, handleApply}) => {
             <div
               className={`${styles.btnClose}`}
               onClick={() => {
-                handleClose();
+                handleClose()
               }}
             >
               Close
@@ -47,8 +54,8 @@ const DailyDatePicker = ({day, setDay, handleApply}) => {
             <div
               className={`${styles.btnApply}`}
               onClick={() => {
-                handleApply();
-                setIsVisible(false);
+                handleApply()
+                setIsVisible(false)
               }}
             >
               Apply
@@ -57,7 +64,7 @@ const DailyDatePicker = ({day, setDay, handleApply}) => {
         </div>
       ) : null}
     </>
-  );
-};
+  )
+}
 
-export default DailyDatePicker;
+export default DailyDatePicker

@@ -1,36 +1,36 @@
-import moment from "moment";
-import Image from "next/image";
-import styles from "./deekly.module.css";
-import { useState } from "react";
-import { Calendar as CalenderTC } from "react-multi-date-picker";
-import DateObject from "react-date-object";
+import moment from "moment"
+import Image from "next/image"
+import styles from "./deekly.module.css"
+import { useState } from "react"
+import { Calendar as CalenderTC } from "react-multi-date-picker"
+import DateObject from "react-date-object"
 
 const WeeklyDatePicker = () => {
   const [value, setValues] = useState([
     new DateObject(),
     new DateObject().add(6, "days"),
-  ]); //state untuk range date 1 minggu
-  const [isVisible, setIsVisible] = useState(false);
-  const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+  ]) //state untuk range date 1 minggu
+  const [isVisible, setIsVisible] = useState(false)
+  const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
 
   const handleOnChange = (newValue) => {
     //function state 1 minggu
     // If a date is selected, calculate the range and set the values
     if (newValue.length === 1) {
-      const startDate = newValue[0];
-      const endDate = new DateObject(startDate).add(6, "day");
-      setValues([startDate, endDate]);
+      const startDate = newValue[0]
+      const endDate = new DateObject(startDate).add(6, "day")
+      setValues([startDate, endDate])
     } else {
-      setValues(newValue);
+      setValues(newValue)
     }
-  };
+  }
 
   return (
     <>
       <div
         className={`${styles.inputBox}`}
         onClick={() => {
-          setIsVisible(!isVisible);
+          setIsVisible(!isVisible)
         }}
       >
         <div className={`${styles.content}`}>
@@ -65,7 +65,7 @@ const WeeklyDatePicker = () => {
             <div
               className={`${styles.btnClose}`}
               onClick={() => {
-                handleClose();
+                handleClose()
               }}
             >
               Close
@@ -73,7 +73,7 @@ const WeeklyDatePicker = () => {
             <div
               className={`${styles.btnApply}`}
               onClick={() => {
-                setIsVisible(false);
+                setIsVisible(false)
               }}
             >
               Apply
@@ -82,7 +82,7 @@ const WeeklyDatePicker = () => {
         </div>
       ) : null}
     </>
-  );
-};
+  )
+}
 
-export default WeeklyDatePicker;
+export default WeeklyDatePicker
