@@ -334,7 +334,7 @@ export const Cost = ({
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker />
+                <YearlyDatePicker />
               </div>
             </>
           ) : (
