@@ -39,7 +39,7 @@ export const Forecasting = ({ filter }) => {
       const total = newData.map((a) => a[3]).filter((a) => a !== "-")
       const inbound_forecast = newData.map((a) => a[4]).filter((a) => a !== "-")
       const outbound_forecast = newData
-        .map((a) => a[5])
+        .map((a) => a[5])             
         .filter((a) => a !== "-")
       const total_forecast = newData.map((a) => a[6]).filter((a) => a !== "-")
       const newInbound = [...inbound, ...inbound_forecast]

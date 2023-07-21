@@ -65,11 +65,7 @@ export const Traffic = ({ filter, menu, allData }) => {
       console.log(error)
     }
   }, [filter, allData, pageTable])
-  console.log(
-    dataPerRoad.length > 0
-      ? dataPerRoad.filter((a) => a.Direction === speedFilter)
-      : 0
-  )
+  console.log(dataPerRoad.length > 0 ? dataPerRoad.map((a) => a.Direction) : 0)
   return (
     <div className={`${styles.body}`}>
       <div className={`${styles.leftContent}`}>
@@ -375,7 +371,10 @@ export const Traffic = ({ filter, menu, allData }) => {
                 dataPerRoad.length > 0
                   ? `${
                       dataPerRoad.filter((a) => a.Direction === "Inbound")[0]
-                        .vol["value"]
+                        ? dataPerRoad.filter(
+                            (a) => a.Direction === "Inbound"
+                          )[0].vol["value"]
+                        : "0"
                     } M`
                   : `0 M`
               }`,
@@ -389,7 +388,10 @@ export const Traffic = ({ filter, menu, allData }) => {
                 dataPerRoad.length > 0
                   ? `${
                       dataPerRoad.filter((a) => a.Direction === "Outbound")[0]
-                        .vol["value"]
+                        ? dataPerRoad.filter(
+                            (a) => a.Direction === "Outbound"
+                          )[0].vol["value"]
+                        : "0"
                     } M`
                   : `0 M`
               }`,
