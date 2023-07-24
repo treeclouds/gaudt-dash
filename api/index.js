@@ -106,7 +106,6 @@ export async function getAllArea(_city) {
       `https://api.gaudt.com/hnt/getlocations?city=${_city}`
     )
     const data = await res.json()
-    console.log("DATA", data)
     return data
   } catch (error) {
     console.log(error)
@@ -122,7 +121,6 @@ export const MonitorTable = async (page, dataTable) => {
     const temp = (a[1] > 0 ? "up" : a[1] < 0 ? "down" : "neutral")
     return { rank: a[0], rank_change: a[1], streetName: a[2], perHour: a[3], status: temp}
   })
-  console.log("DATA", data)
   return data;
   // if (page == 1) {
   //   return data.slice(0, 5)

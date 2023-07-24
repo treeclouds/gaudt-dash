@@ -5,7 +5,6 @@ export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
   const [tempData, setTempData] = useState([]);
   useEffect(() => {
     setTempData(data.slice(0, 5));
-    console.log("DATA as", data);
   }, [data]);
 
   function handleChangePage(_currentPage) {
@@ -13,7 +12,6 @@ export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
     setTempData(
       data.slice((_currentPage - 1) * rowPage, _currentPage * rowPage)
     );
-    console.log("DATA", tempData);
   }
 
   return (
@@ -44,7 +42,6 @@ export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
               >
                 <div className={`${styles.textRank}`}>{item.rank}</div>
                 <span className={`${styles.params}`} style={{ fontSize: 10 }}>
-                  {console.log("STATUS", item.status)}
                   {item.status === "down" ? (
                     <>
                       <Image
