@@ -25,6 +25,7 @@ export default function MapAlternative({ submenu, menu }) {
     async function getLiveTraffic() {
       try {
         const data = await liveTraffic()
+        console.log("live traffic", data)
         const getVolume = []
         getVolume.push(
           {
@@ -87,8 +88,8 @@ export default function MapAlternative({ submenu, menu }) {
           zoom: zoom,
         }}
         style={{ width: "100%", height: "100%" }}
-        mapStyle="mapbox://styles/mapbox/streets-v12"
-        mapboxAccessToken="pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw"
+        mapStyle="mapbox://styles/kyotokal/cljp4269t00r101o48q17er71"
+        mapboxAccessToken="pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ"
       >
         <ScaleControl
           position="bottom-right"
@@ -102,45 +103,6 @@ export default function MapAlternative({ submenu, menu }) {
             border: "0 1px 1px 1px",
           }}
         />
-
-        {/* <>
-          {speed[0] ? (
-            <>
-              <Source id={`speed1`} type="geojson" data={speed[0]}>
-                <Layer {...layerSpeed[0]} />
-              </Source>
-            </>
-          ) : (
-            <></>
-          )}
-          {speed[1] ? (
-            <>
-              <Source id={`speed2`} type="geojson" data={speed[1]}>
-                <Layer {...layerSpeed[1]} />
-              </Source>
-            </>
-          ) : (
-            <></>
-          )}
-          {speed[2] ? (
-            <>
-              <Source id={`speed3`} type="geojson" data={speed[2]}>
-                <Layer {...layerSpeed[2]} />
-              </Source>
-            </>
-          ) : (
-            <></>
-          )}
-          {speed[3] ? (
-            <>
-              <Source id={`speed4`} type="geojson" data={speed[3]}>
-                <Layer {...layerSpeed[3]} />
-              </Source>
-            </>
-          ) : (
-            <></>
-          )}
-        </> */}
 
         <>
           {volume[0] ? (
@@ -225,25 +187,7 @@ export default function MapAlternative({ submenu, menu }) {
           </div>
         </div>
       </div>
-      {/* {menu === "Congestion Trend" ? (
-        submenu == "Speed" ? (
-          <MapSpeed />
-        ) : submenu == "Volume" ? (
-          <MapVolume />
-        ) : (
-          <MapCost />
-        )
-      ) : menu === "Forecasting" ? (
-        submenu == "Speed" ? (
-          <MapSpeed />
-        ) : submenu == "Volume" ? (
-          <MapVolume />
-        ) : (
-          <MapCost />
-        )
-      ) : (
-        <MapCost />
-      )} */}
+
       <MapCost />
     </>
   )
@@ -308,7 +252,7 @@ const layerVolume = [
       "line-cap": "round",
     },
     paint: {
-      "line-color": "#D92D20",
+      "line-color": "#7A271A",
       "line-width": 5,
     },
   },
@@ -320,7 +264,7 @@ const layerVolume = [
       "line-cap": "round",
     },
     paint: {
-      "line-color": "#F79009",
+      "line-color": "#D92D20",
       "line-width": 5,
     },
   },
@@ -332,7 +276,7 @@ const layerVolume = [
       "line-cap": "round",
     },
     paint: {
-      "line-color": "#FEDF89",
+      "line-color": "#F79009",
       "line-width": 5,
     },
   },
@@ -525,7 +469,7 @@ function MapCost() {
             style={{
               width: 124,
               height: 14,
-              backgroundColor: "#FEDF89",
+              backgroundColor: "#F79009",
             }}
           />
           <TextInput fontSize={12} value="Moderate" />
@@ -535,7 +479,7 @@ function MapCost() {
             style={{
               width: 124,
               height: 14,
-              backgroundColor: "#F79009",
+              backgroundColor: "#D92D20",
             }}
           />
           <TextInput fontSize={12} value="Moderate Heavy" />
@@ -546,7 +490,7 @@ function MapCost() {
               width: 124,
               height: 14,
               fontSize: 12,
-              backgroundColor: "#D92D20",
+              backgroundColor: "#7A271A",
             }}
           />
           <TextInput fontSize={12} value="Heavy" />

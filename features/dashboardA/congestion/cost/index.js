@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsB"
+import { data2, getData, options } from "../../../../dummy/optionsA"
 import Image from "next/image"
 import { DateRangePicker } from "../../../../components/inputs/dateRange"
 
@@ -33,7 +33,7 @@ export const Cost = ({
   const [comparison, setComparison] = useState([])
   // TODO: change validation compare with the API data
   const filter = ["Monthly", "Yearly"]
-  const [option, setOption] = useState(options)
+  const [option, setOption] = useState(options("cost"))
 
   function handleDailyPicker() {
     console.log("Tes")
@@ -141,21 +141,21 @@ export const Cost = ({
     if (CongestionData) {
       if (startDate & endDate) {
         setOption({
-          ...options,
+          ...options("cost"),
           xAxis: {
-            ...options.xAxis,
+            ...options("cost").xAxis,
             data:
               filter[costPos] === "Monthly"
                 ? CongestionData.cost[0].map((a) => {
                     const date = new Date(a)
-                    const options = { month: "long" }
-                    const dayName = date.toLocaleDateString("en-US", options)
+                    const optionss = { month: "long" }
+                    const dayName = date.toLocaleDateString("en-US", optionss)
                     return dayName.slice(0, 3)
                   })
                 : CongestionData.cost[0].map((a) => {
                     const date = new Date(a)
-                    const options = { year: "numeric" }
-                    const dayName = date.toLocaleDateString("en-US", options)
+                    const optionss = { year: "numeric" }
+                    const dayName = date.toLocaleDateString("en-US", optionss)
                     return dayName.slice(0, 3)
                   }),
           },
@@ -171,9 +171,9 @@ export const Cost = ({
         }))
       } else {
         setOption((prevOption) => ({
-          ...options,
+          ...options("cost"),
           xAxis: {
-            ...options.xAxis,
+            ...options("cost").xAxis,
             data: ["0"],
           },
         }))
@@ -189,9 +189,9 @@ export const Cost = ({
       }
     } else {
       setOption((prevOption) => ({
-        ...options,
+        ...options("cost"),
         xAxis: {
-          ...options.xAxis,
+          ...options("cost").xAxis,
           data: ["0"],
         },
       }))
@@ -230,9 +230,9 @@ export const Cost = ({
   const addComparisonValue = () => {
     const data = ["Inbound", "Outbound", "Combine"]
     const newOption = {
-      ...options,
+      ...options("cost"),
       xAxis: {
-        ...options.xAxis,
+        ...options("cost").xAxis,
         data:
           filter[costPos] === "Hourly"
             ? CongestionData.cost[0].map((a) => {
@@ -241,14 +241,14 @@ export const Cost = ({
             : filter[costPos] === "Weekly"
             ? CongestionData.cost[0].map((a) => {
                 const date = new Date(a)
-                const options = { weekday: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
+                const optionss = { weekday: "long" }
+                const dayName = date.toLocaleDateString("en-US", optionss)
                 return dayName.slice(0, 3)
               })
             : CongestionData.cost[0].map((a) => {
                 const date = new Date(a)
-                const options = { month: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
+                const optionss = { month: "long" }
+                const dayName = date.toLocaleDateString("en-US", optionss)
                 return dayName.slice(0, 3)
               }),
       },
@@ -452,7 +452,7 @@ export const Cost = ({
               setComparedEndDate={setComparedEndDate}
               ComparedCongestionData={ComparedCongestionData}
               setComparedCongestionData={setComparedCongestionData}
-              condition={filter[speedPos]}
+              condition={filter[costPos]}
               // based={false}
             />
           </div>

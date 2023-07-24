@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsB"
+import { data2, getData, options } from "../../../../dummy/optionsA"
 import Image from "next/image"
 import { DateRangePicker } from "../../../../components/inputs/dateRange"
 import styles from "./speed.module.css"
@@ -37,7 +37,7 @@ export const Speed = ({
   const filter = ["Hourly", "Weekly", "Monthly"]
   const [day, setDay] = useState()
   const [add, setadd] = useState(false)
-  const [option, setOption] = useState(options)
+  const [option, setOption] = useState(options("speed"))
   const newData = useRef()
   // TODO: change validation compare with the API data
 
@@ -106,7 +106,7 @@ export const Speed = ({
       console.log(error)
     }
   }
-  
+
   const showHideValue = (key) => {
     // console.log(key)
     // console.log(option.series)
@@ -152,9 +152,9 @@ export const Speed = ({
         // handleDailyPicker()
       } else {
         setOption((prevOption) => ({
-          ...options,
+          ...options("speed"),
           xAxis: {
-            ...options.xAxis,
+            ...options("speed").xAxis,
             data: ["0"],
           },
         }))
@@ -170,9 +170,9 @@ export const Speed = ({
       }
     } else {
       setOption((prevOption) => ({
-        ...options,
+        ...options("speed"),
         xAxis: {
-          ...options.xAxis,
+          ...options("speed").xAxis,
           data: ["0"],
         },
       }))
@@ -211,9 +211,9 @@ export const Speed = ({
 
   const addValueOnly = () => {
     const newOption = {
-      ...options,
+      ...options("speed"),
       xAxis: {
-        ...options.xAxis,
+        ...options("speed").xAxis,
         data:
           filter[speedPos] === "Hourly"
             ? CongestionData.speed[0].map((a) => {
@@ -222,14 +222,14 @@ export const Speed = ({
             : filter[speedPos] === "Weekly"
             ? CongestionData.speed[0].map((a) => {
                 const date = new Date(a)
-                const options = { weekday: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
+                const optionss = { weekday: "long" }
+                const dayName = date.toLocaleDateString("en-US", optionss)
                 return dayName.slice(0, 3)
               })
             : CongestionData.speed[0].map((a) => {
                 const date = new Date(a)
-                const options = { month: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
+                const optionss = { month: "long" }
+                const dayName = date.toLocaleDateString("en-US", optionss)
                 return dayName.slice(0, 3)
               }),
       },
@@ -303,9 +303,9 @@ export const Speed = ({
 
   const addComparisonValue = () => {
     const newOption = {
-      ...options,
+      ...options("speed"),
       xAxis: {
-        ...options.xAxis,
+        ...options("speed").xAxis,
         data:
           filter[speedPos] === "Hourly"
             ? CongestionData.speed[0].map((a) => {
@@ -314,14 +314,14 @@ export const Speed = ({
             : filter[speedPos] === "Weekly"
             ? CongestionData.speed[0].map((a) => {
                 const date = new Date(a)
-                const options = { weekday: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
+                const optionss = { weekday: "long" }
+                const dayName = date.toLocaleDateString("en-US", optionss)
                 return dayName.slice(0, 3)
               })
             : CongestionData.speed[0].map((a) => {
                 const date = new Date(a)
-                const options = { month: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
+                const optionss = { month: "long" }
+                const dayName = date.toLocaleDateString("en-US", optionss)
                 return dayName.slice(0, 3)
               }),
       },
@@ -515,21 +515,31 @@ export const Speed = ({
         {speedPos === 0 ? (
           <>
             <span className={`${styles.labelDate}`}>Select Date</span>
-            <div style={{ position: "relative", height: "48px", marginTop: '8px' }}>
-              <DailyDatePicker day={day} setDay={setDay} handleApply={handleDailyPicker}/>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
+              <DailyDatePicker
+                day={day}
+                setDay={setDay}
+                handleApply={handleDailyPicker}
+              />
             </div>
           </>
         ) : speedPos === 1 ? (
           <>
             <span className={`${styles.labelDate}`}>Select Date Range</span>
-            <div style={{ position: "relative", height: "48px", marginTop: '8px' }}>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
               <WeeklyDatePicker />
             </div>
           </>
         ) : (
           <>
             <span className={`${styles.labelDate}`}>Select Year</span>
-            <div style={{ position: "relative", height: "48px", marginTop: '8px' }}>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
               <YearlyDatePicker />
             </div>
           </>
