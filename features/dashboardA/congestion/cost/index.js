@@ -34,6 +34,9 @@ export const Cost = ({
   // TODO: change validation compare with the API data
   const filter = ["Monthly", "Yearly"]
   const [option, setOption] = useState(options("cost"))
+  const [day, setDay] = useState();
+  const [selectYear, setSelectedYear] = useState();
+  const [selectedWeekly, setSelectedWeekly] = useState();
 
   function handleDailyPicker() {
     console.log("Tes")
@@ -391,7 +394,7 @@ export const Cost = ({
                   marginTop: "8px",
                 }}
               >
-                <YearlyDatePicker />
+                  <YearlyDatePicker value={selectYear} setValue={setSelectedYear} handleApply={handleYear}/>
               </div>
             </>
           ) : (
@@ -404,7 +407,7 @@ export const Cost = ({
                   marginTop: "8px",
                 }}
               >
-                <YearlyDatePicker />
+                <YearlyDatePicker value={selectYear} setValue={setSelectedYear} handleApply={handleYear}/>
               </div>
             </>
           )}

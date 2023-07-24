@@ -5,6 +5,9 @@ import Image from "next/image"
 import { DateRangePicker } from "../../../../../components/inputs/dateRange"
 import SwitchButton from "../../../../../components/inputs/switchButton"
 import styles from "./volume.module.css"
+import DailyDatePicker from "../../../../../components/daterange/daily"
+import WeeklyDatePicker from "../../../../../components/daterange/weekly"
+import YearlyDatePicker from "../../../../../components/daterange/yearly"
 
 export const Volume = ({
   startDate,
@@ -40,8 +43,20 @@ export const Volume = ({
     { label: "motorcycle", value: "motorcycle" },
     { label: "bustruck", value: "bustruck" },
   ]
+  const [dateRange, setDateRange] = useState("");
+  const [day, setDay] = useState();
+  const [selectYear, setSelectedYear] = useState();
+  const [selectedWeekly, setSelectedWeekly] = useState();
 
-  const [dateRange, setDateRange] = useState("")
+  function handleYear() {
+    console.log("YEAR", selectYear);
+  }
+
+  function handleDailyPicker() {
+    console.log("Tes");
+    console.log(day.calendar);
+  }
+
 
   function convertToAMPM(time) {
     const hour = parseInt(time, 10)
@@ -515,8 +530,32 @@ export const Volume = ({
               setPos={setVolumePos}
             />
           </div>
-
-          <div className={`${styles.dateRange}`}>
+          {volumePos === 0 ? (
+            <div className={`${styles.dateRange}`}>
+              <div style={{ position: "relative", height: "100%" }}>
+                <DailyDatePicker
+                  value={day}
+                  setValue={setDay}
+                  handleApply={handleDailyPicker}
+                />
+              </div>
+            </div>
+          ) : volumePos === 1 ? (
+            <div className={`${styles.dateRange}`}>
+              <WeeklyDatePicker value={selectedWeekly} setValue={setSelectedWeekly}/>
+            </div>
+          ) : (
+            <div className={`${styles.dateRange}`}>
+              <div style={{ position: "relative", height: "100%" }}>
+                <YearlyDatePicker
+                  value={selectYear}
+                  setValue={setSelectedYear}
+                  handleApply={handleYear}
+                />
+              </div>
+            </div>
+          )}
+          {/* <div className={`${styles.dateRange}`}>
             <DateRangePicker
               startDate={startDate}
               setStartDate={setStartDate}
@@ -527,7 +566,7 @@ export const Volume = ({
               condition={filter[volumePos]}
               based={true}
             />
-          </div>
+          </div> */}
           <div className={`${styles.compare}`}>
             <div className="dropdown">
               <button
