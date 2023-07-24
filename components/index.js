@@ -4,13 +4,20 @@ import Showcase from "./Showcase";
 import Insight from "./Insight";
 import Footer from "./footerLogin";
 import LoadingScreen from "./loading";
-import GlossaryList from "./GlossaryList";
+import GlossaryList from "./GlossaryPageDataList";
+import SearchSection from './GlossarySearchSection'
+import MenuNav from './MenuNav'
+import GlossaryComponent from './GlossaryComponent'
+
 export {
   WelcomeHeader,
+  GlossaryComponent,
   DashboardHome,
   Showcase,
   Insight,
   Footer,
   LoadingScreen,
-  GlossaryList
+  GlossaryList,
+  SearchSection,
+  MenuNav
 };
