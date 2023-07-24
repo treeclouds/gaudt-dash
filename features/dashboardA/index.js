@@ -57,7 +57,6 @@ export const DashboardA = () => {
         console.log(error)
       }
     }
-    console.log("get filter", filter)
     fetchData()
     const interval = setInterval(fetchData, 20000)
     return () => clearInterval(interval)

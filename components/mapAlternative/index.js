@@ -25,7 +25,6 @@ export default function MapAlternative({ submenu, menu }) {
     async function getLiveTraffic() {
       try {
         const data = await liveTraffic()
-        console.log("live traffic", data)
         const getVolume = []
         getVolume.push(
           {

@@ -42,8 +42,6 @@ export const Speed = ({
   // TODO: change validation compare with the API data
 
   function handleDailyPicker() {
-    console.log("Tes")
-    console.log(day.calendar)
     try {
       const con = filter[speedPos].split("ly")[0].toLowerCase()
       async function getData() {
@@ -53,7 +51,6 @@ export const Speed = ({
           getEchartsDummy("cost", con),
           volumeData("vol", con),
         ])
-        console.log(data)
         if (data) {
           const cobaData = data[3].dataset.source[0].map((a, i) => {
             return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
@@ -108,8 +105,6 @@ export const Speed = ({
   }
 
   const showHideValue = (key) => {
-    // console.log(key)
-    // console.log(option.series)
     setOption((prevData) => ({
       ...prevData,
       legend: {
@@ -140,10 +135,8 @@ export const Speed = ({
     }
   }
   useEffect(() => {
-    console.log(CongestionData)
     if (!day) {
       setIsCompare(false)
-      console.log("fill the date range first")
     }
 
     if (CongestionData) {
@@ -187,12 +180,10 @@ export const Speed = ({
       }))
     }
     if (isCompare === true) {
-      console.log(ComparedstartDate, ComparedendDate)
       if (ComparedstartDate & ComparedendDate) {
         if (ComparedCongestionData) {
           addComparisonValue()
         }
-        console.log("tes", option)
       } else {
         removeComparisonValue()
       }
@@ -453,14 +444,12 @@ export const Speed = ({
         },
       ],
     }
-    // console.log(tryData)
     setOption(tryData)
   }
 
   const removeComparisonValue = () => {
     const data = [`Inbound_1`, `Outbound_1`, `Combine_1`]
     const newOption = option
-    console.log("removed", option)
     data.map((getItem) => {
       setOption((prevData) => ({
         ...prevData,

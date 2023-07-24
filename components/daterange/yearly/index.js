@@ -1,19 +1,29 @@
-import moment from "moment";
-import Image from "next/image";
-import styles from "./yearly.module.css";
-import { useState } from "react";
-import { Calendar as CalenderTC } from "react-multi-date-picker";
+import moment from "moment"
+import Image from "next/image"
+import styles from "./yearly.module.css"
+import { useState } from "react"
+import { Calendar as CalenderTC } from "react-multi-date-picker"
+import { useEffect } from "react"
 
-const YearlyDatePicker = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const [selectYear, setSelectedYear] = useState(null); //state untuk tahun
+const YearlyDatePicker = ({ selectYear, setSelectedYear, handleApply }) => {
+  const [isVisible, setIsVisible] = useState(false)
+
+  useEffect(() => {
+    if (!selectYear) {
+      setSelectedYear(moment().format("YYYY"))
+    }
+  }, [])
+
+  function setOnChange(params) {
+    setSelectedYear(params)
+  }
 
   return (
     <>
       <div
         className={`${styles.inputBox}`}
         onClick={() => {
-          setIsVisible(!isVisible);
+          setIsVisible(!isVisible)
         }}
       >
         <div className={`${styles.content}`}>
@@ -32,7 +42,7 @@ const YearlyDatePicker = () => {
         <div className={`${styles.calender}`}>
           <CalenderTC
             value={selectYear}
-            onChange={setSelectedYear}
+            onChange={setOnChange}
             onlyYearPicker
             format="YYYY"
             className="tc-custom"
@@ -41,7 +51,7 @@ const YearlyDatePicker = () => {
             <div
               className={`${styles.btnClose}`}
               onClick={() => {
-                setIsVisible(false);
+                setIsVisible(false)
               }}
             >
               Close
@@ -49,7 +59,9 @@ const YearlyDatePicker = () => {
             <div
               className={`${styles.btnApply}`}
               onClick={() => {
-                setIsVisible(false);
+                handleApply()
+
+                setIsVisible(false)
               }}
             >
               Apply
@@ -58,7 +70,7 @@ const YearlyDatePicker = () => {
         </div>
       ) : null}
     </>
-  );
-};
+  )
+}
 
-export default YearlyDatePicker;
+export default YearlyDatePicker

@@ -46,7 +46,7 @@ const DailyDatePicker = ({ day, setDay, handleApply }) => {
             <div
               className={`${styles.btnClose}`}
               onClick={() => {
-                setIsVisible(false);
+                setIsVisible(false)
               }}
             >
               Close

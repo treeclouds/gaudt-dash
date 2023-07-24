@@ -1,4 +1,4 @@
-export const data2 = () => {
+export const data2 = (menu) => {
   var hours = []
 
   for (var hour = 1; hour <= 12; hour++) {
@@ -32,7 +32,7 @@ export const data2 = () => {
   return data
 }
 
-export const options = (middle, length, startForecast) => {
+export const options = (menu) => {
   return {
     legend: {
       show: false,
@@ -58,7 +58,9 @@ export const options = (middle, length, startForecast) => {
                   : "circleyellowdashed.svg"
               }' width={15} height={15}/> ${
                 data.seriesName.split("_")[0]
-              }: <b>${data.value}</b> <br />`)
+              }: <b>${data.value} ${
+                menu === "speed" ? `km / hours` : ``
+              }</b> <br />`)
             : (getdata.based += `<Image src='/icons/${
                 data.seriesName.split("_")[0] == "Inbound"
                   ? "circlepurple.svg"
@@ -67,7 +69,7 @@ export const options = (middle, length, startForecast) => {
                   : "circleyellow.svg"
               }' width={15} height={15}/> ${data.seriesName}: <b>${
                 data.value
-              }</b> <br />`)
+              } ${menu === "speed" ? `km / hours` : ``}</b> <br />`)
         })
         const based = getdata.based
           ? getdata.based.split("<b>")[1].split("</b>")[0]

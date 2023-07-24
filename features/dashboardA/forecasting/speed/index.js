@@ -18,7 +18,7 @@ export const Speed = ({
 }) => {
   const [poss, setPoss] = useState(0)
   const filter = ["Hourly", "Daily", "Weekly"]
-  const [option, setOption] = useState(options())
+  const [option, setOption] = useState(options("speed"))
   const [filterCentral, setFilterCentral] = useState("Average")
 
   const showHideValue = (key) => {
@@ -76,10 +76,9 @@ export const Speed = ({
     }
     const timeFormat = uniqueSigns
     const newOption = {
-      ...options(timeFormat[startForecast], timeFormat.length, startForecast),
+      ...options("speed"),
       xAxis: {
-        ...options(timeFormat[startForecast], timeFormat.length, startForecast)
-          .xAxis,
+        ...options("speed").xAxis,
         data: timeFormat,
       },
     }

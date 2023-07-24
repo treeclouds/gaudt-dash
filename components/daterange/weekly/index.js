@@ -9,12 +9,13 @@ const WeeklyDatePicker = () => {
   const [value, setValues] = useState([
     new DateObject().subtract(6, "days"),
     new DateObject(),
-  ]); //state untuk range date 1 minggu
-  const [isVisible, setIsVisible] = useState(false);
-  const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+  ]) //state untuk range date 1 minggu
+  const [isVisible, setIsVisible] = useState(false)
+  const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
 
   const handleOnChange = (newValue) => {
     //function state 1 minggu
+    console.log("tes")
     // If a date is selected, calculate the range and set the values
     if (newValue.length === 1) {
       const startDate = newValue[0]
@@ -65,7 +66,7 @@ const WeeklyDatePicker = () => {
             <div
               className={`${styles.btnClose}`}
               onClick={() => {
-                setIsVisible(false);
+                setIsVisible(false)
               }}
             >
               Close
