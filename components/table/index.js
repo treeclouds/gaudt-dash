@@ -1,81 +1,110 @@
-import Image from "next/image"
-import styles from "./table.module.css"
-import { useEffect, useState } from "react"
+import Image from "next/image";
+import styles from "./table.module.css";
+import { useEffect, useState } from "react";
 export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
-  const [tempData, setTempData] = useState([])
+  const [tempData, setTempData] = useState([]);
   useEffect(() => {
-    setTempData(data.slice(0, 5))
-    console.log("DATA as", data)
-  }, [data])
+    setTempData(data.slice(0, 5));
+  }, [data]);
 
   function handleChangePage(_currentPage) {
-    setPage(_currentPage)
-    setTempData(data.slice((_currentPage-1)*rowPage, _currentPage*rowPage))
-    console.log("DATA", tempData)
+    setPage(_currentPage);
+    setTempData(
+      data.slice((_currentPage - 1) * rowPage, _currentPage * rowPage)
+    );
   }
 
   return (
     <div style={{ width: "100%" }}>
-      <table className={`table table-borderless ${styles.box}`}>
-        <thead>
-          <tr>
-            {headers.map((header, index) => (
-              <td
-                className={`${styles.head} ${
-                  index === 2 ? styles.lastHeader : null
-                }`}
+      <div className={`${styles.table}`}>
+        <div className={`${styles.header}`}>
+          {headers.map((header, index) => (
+            <div
+              className={`${styles.col}`}
+              style={{
+                width: header.width,
+                textAlign: header.textAlign,
+              }}
+              key={index}
+            >
+              {header.name}
+            </div>
+          ))}
+        </div>
+        <div className={`${styles.dataTable}`}>
+          {tempData.map((item, index) => (
+            <div className={`${index === tempData.length - 1 ? styles.lastRowData : styles.rowData}`} key={index}>
+              <div
+                className={`${styles.colRank}`}
                 style={{
-                  width: header.width,
+                  width: headers[0].width,
                 }}
-                key={index}
               >
-                {header.name}
-              </td>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {tempData !== undefined ? (
-            tempData.map((item, index) => (
-              <tr
-                key={index}
-                style={{ fontSize: "12px" }}
-                className={`${index != data.length - 1 ? styles.test : null}`}
+                <div className={`${styles.textRank}`}>{item.rank}</div>
+                <span className={`${styles.params}`} style={{ fontSize: 10 }}>
+                  {item.status === "down" ? (
+                    <>
+                      <Image
+                        alt={"/icons/downred.svg"}
+                        src={"/icons/downred.svg"}
+                        width={6}
+                        height={6}
+                      />
+                      <div className={`${styles.textdown}`}>
+                        {item.rank_change}
+                      </div>
+                    </>
+                  ) : item.status === "up" ? (
+                    <>
+                      <Image
+                        style={{ marginRight: "3px" }}
+                        alt={"/icons/upgreen.svg"}
+                        src={"/icons/upgreen.svg"}
+                        width={6}
+                        height={6}
+                      />
+                      <div className={`${styles.textup}`}>
+                        {item.rank_change}
+                      </div>
+                    </>
+                  ) : (
+                    <div className={`${styles.icon}`}>
+                      <Image
+                        alt={"/icons/neutral.svg"}
+                        src={"/icons/neutral.svg"}
+                        width={6}
+                        height={6}
+                      />
+                    </div>
+                  )}
+                </span>
+              </div>
+              <div
+                className={`${styles.colStreet}`}
+                style={{
+                  width: headers[1].width,
+                }}
               >
-                <td>
-                  {item.rank}
-                  <span className="text-success ms-2" style={{ fontSize: 10 }}>
-                    <Image
-                      style={{ marginRight: "3px" }}
-                      alt={
-                        item.status == "up"
-                          ? "/icons/upgreen.svg"
-                          : "/icons/downred.svg"
-                      }
-                      src={
-                        item.status == "up"
-                          ? "/icons/upgreen.svg"
-                          : "/icons/downred.svg"
-                      }
-                      width={8}
-                      height={8}
-                    />
-                    {item.rank_change}
-                  </span>
-                </td>
-                <td>{item.streetName}</td>
-                <td style={{ textAlign: "right" }}>{item.perHour} KM</td>
-              </tr>
-            ))
-          ) : (
-            <tr>no data</tr>
-          )}
-        </tbody>
-      </table>
-      <div className="d-flex justify-content-between">
+                {item.streetName}
+              </div>
+              <div
+                className={`${styles.colPerHour}`}
+                style={{
+                  width: headers[2].width,
+                }}
+              >
+                {item.perHour} KM
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className={`${styles.footer}`}>
         {page > 1 ? (
           <div
-            onClick={() => {handleChangePage(page - 1)}}
+            onClick={() => {
+              handleChangePage(page - 1);
+            }}
             className={`${styles.btnPrev}`}
           >
             <Image
@@ -122,7 +151,9 @@ export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
         </div>
         {page < totalPage ? (
           <div
-            onClick={() => {handleChangePage(page + 1)}}
+            onClick={() => {
+              handleChangePage(page + 1);
+            }}
             className={`${styles.btnPrev}`}
           >
             <Image
@@ -144,5 +175,5 @@ export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
         )}
       </div>
     </div>
-  )
-}
+  );
+};

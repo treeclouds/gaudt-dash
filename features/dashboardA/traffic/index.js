@@ -13,14 +13,17 @@ const headers = [
   {
     name: "Rank",
     width: "20%",
+    textAlign: "left",
   },
   {
     name: "Street Name",
     width: "50%",
+    textAlign: "left",
   },
   {
     name: "Per Hour",
-    width: "25%",
+    width: "30%",
+    textAlign: "right",
   },
 ]
 
