@@ -82,8 +82,8 @@ const GlossaryList = ({ list }) => {
         aria-describedby="modal-modal-description"
       >
         <div style={style}>
-          <p id="modal-modal-title">Learn Methodology</p>
-          <p id="modal-modal-description">
+          <p id="modal-modal-title" className="t16-semibold">Learn Methodology</p>
+          <p id="modal-modal-description" className="t14-regular">
             Send us a request and once we receive your request, we will promptly
             share the relevant documents and resources with you via email.
           </p>

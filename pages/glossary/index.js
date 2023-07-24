@@ -10,7 +10,7 @@ const Calender = () => {
     { name: "Transportation", icon: "/icons/monitorActive.svg" },
     { name: "Menu 2 ", icon: "/icons/monitorActive.svg" },
   ];
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   return (
     <Layout>
       {/* ini klo mau MenuNav di taro di global component  */}
