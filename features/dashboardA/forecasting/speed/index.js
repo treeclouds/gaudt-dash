@@ -16,11 +16,10 @@ export const Speed = ({
   historical,
   forecasting,
 }) => {
-  console.log(startForecast)
   const [poss, setPoss] = useState(0)
   const filter = ["Hourly", "Daily", "Weekly"]
   const [option, setOption] = useState(options())
-  const [filterCentral, setFilterCentral] = useState("Average");
+  const [filterCentral, setFilterCentral] = useState("Average")
 
   const showHideValue = (key) => {
     setOption((prevData) => ({
@@ -53,8 +52,11 @@ export const Speed = ({
   }
 
   useEffect(() => {
+    console.log(time)
+
     addValue()
   }, [time])
+
   function addValue() {
     var arr = time.map((a) => {
       return convertToAMPM(a.slice(11, 13))
@@ -73,7 +75,6 @@ export const Speed = ({
       }
     }
     const timeFormat = uniqueSigns
-    console.log(time)
     const newOption = {
       ...options(timeFormat[startForecast], timeFormat.length, startForecast),
       xAxis: {
@@ -100,7 +101,18 @@ export const Speed = ({
         series: [
           {
             name: `Inbound`,
-
+            markLine: {
+              symbol: "none",
+              silent: true,
+              label: { show: false },
+              data: [
+                {
+                  type: "max",
+                  name: "Line Marker",
+                  valueIndex: 0,
+                },
+              ],
+            },
             data: historical.inbound,
             type: "line",
             smooth: true,
@@ -147,18 +159,7 @@ export const Speed = ({
             type: "line",
             smooth: true,
             showSymbol: false,
-            markLine: {
-              symbol: "none",
-              silent: true,
-              label: { show: false },
-              data: [
-                {
-                  type: "average",
-                  name: "Line Marker",
-                  valueIndex: 0,
-                },
-              ],
-            },
+
             lineStyle: {
               normal: {
                 type: "dashed",
@@ -209,7 +210,7 @@ export const Speed = ({
         <SwitchButton items={filter} pos={poss} setPos={setPoss} />
       </div>
       <div className="mt-4 text-dark fw-bolder">Central Tendency</div>
-      <div className="mt-2" style={{position: 'relative'}}>
+      <div className="mt-2" style={{ position: "relative" }}>
         <DropDown
           name={filterCentral}
           items={["Average", "Median"]}

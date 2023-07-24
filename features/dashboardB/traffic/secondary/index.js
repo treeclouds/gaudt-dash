@@ -5,6 +5,7 @@ import { Table } from "../../../../components/table"
 import { CraouselMap } from "../../../../components/carousel/map"
 import { MonitorTable } from "../../../../api"
 
+
 // Static Variable
 // const headers = ["Pos", "Street Name", "Per Hour"];
 
@@ -19,23 +20,24 @@ const headers = [
   },
   {
     name: "Per Hour",
-    width: "25%",
+    width: "30%",
   },
 ]
 
 export const TrafficSecondary = () => {
-  const [pageTable, setPageTable] = useState(1)
-  const [data, setData] = useState(undefined)
+  const [pageTable, setPageTable] = useState(1);
+  const [data, setData] = useState([]);
+  const rowPage = 5;
+  const totalPage = 2; // Dummy total Page
 
-  const totalPage = 2 // Dummy total Page
+  async function monitorTable() {
+    const getData = await MonitorTable(pageTable)
+    setData(getData)
+  }
+
   useEffect(() => {
-    async function monitorTable() {
-      const getData = await MonitorTable(pageTable)
-      setData(getData)
-    }
-    console.log(pageTable)
     monitorTable()
-  }, [pageTable])
+  },[])
 
   return (
     <div className={`${styles.summary}`}>
@@ -63,6 +65,7 @@ export const TrafficSecondary = () => {
           page={pageTable}
           totalPage={totalPage}
           setPage={setPageTable}
+          rowPage={rowPage}
         />
       </div>
       <div className={`${styles.body} justify-content-between px-4 mb-1 pt-3`}>

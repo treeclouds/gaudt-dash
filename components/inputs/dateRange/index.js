@@ -49,23 +49,6 @@ export const DateRangePicker = ({
               return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
             })
 
-            console.log({
-              volumeTest: [
-                cobaData[0].Time,
-                {
-                  ...cobaData[1],
-                  ...cobaData[2],
-                  ...cobaData[3],
-                  ...cobaData[4],
-                  ...cobaData[5],
-                  ...cobaData[6],
-                  ...cobaData[7],
-                  ...cobaData[8],
-                  ...cobaData[9],
-                },
-              ],
-            })
-
             setCongestionData({
               volume: [
                 data[0].dataset.source.map((a) => a[0]).slice(1),

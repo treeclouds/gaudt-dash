@@ -78,8 +78,8 @@ export const Congestion = ({
               />
             </div>
           </div>
-          <div className="px-4">
-            <span style={{ color: "#475467" }}>
+          <div className={`px-4 ${styles.lastUpdate}`}>
+            <span>
               {date ? `Last Update ${date}` : ""}
             </span>
           </div>

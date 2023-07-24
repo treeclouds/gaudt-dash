@@ -106,7 +106,6 @@ export async function getAllArea(_city) {
       `https://api.gaudt.com/hnt/getlocations?city=${_city}`
     )
     const data = await res.json()
-    console.log("DATA", data)
     return data
   } catch (error) {
     console.log(error)
@@ -118,22 +117,22 @@ export const MonitorTable = async (page, dataTable) => {
     "https://api.gaudt.com/tcnf/gettop10?type=speed&sort=asc&options=in"
   )
   const res = await getData.json()
-
   const data = res.dataset.source.slice(1).map((a) => {
-    return { rank: a[0], streetName: a[2], perHour: a[3], status: "down" }
+    const temp = (a[1] > 0 ? "up" : a[1] < 0 ? "down" : "neutral")
+    return { rank: a[0], rank_change: a[1], streetName: a[2], perHour: a[3], status: temp}
   })
-
-  if (page == 1) {
-    return data.slice(0, 5)
-  } else {
-    return data.slice(5, 10)
-  }
+  return data;
+  // if (page == 1) {
+  //   return data.slice(0, 5)
+  // } else {
+  //   return data.slice(5, 10)
+  // }
 }
 
 export const ForecastTraffic = async (pos, period) => {
   const submenu = ["speed", "vol"]
   const res = await fetch(
-    `http://api-dev.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=Balikpapan&direction=all&type=${submenu[pos]}&period=${period}`
+    `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=Balikpapan&direction=all&type=${submenu[pos]}&period=${period}`
   )
   const data = await res.json()
   return data.dataset.source

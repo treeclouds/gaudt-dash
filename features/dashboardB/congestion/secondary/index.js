@@ -2,8 +2,8 @@ import React, { useEffect, useState } from "react"
 import styles from "./sencondary.module.css"
 import Image from "next/image"
 import { Table } from "../../../../components/table"
-import { MonitorTable } from "../../../../dummy/monitorTable"
 import { CraouselMap } from "../../../../components/carousel/map"
+import { MonitorTable } from "../../../../api"
 
 // Static Variable
 // const headers = ["Pos", "Street Name", "Per Hour"];
@@ -12,30 +12,34 @@ const headers = [
   {
     name: "Rank",
     width: "20%",
+    textAlign: "left",
   },
   {
     name: "Street Name",
     width: "50%",
+    textAlign: "left",
   },
   {
     name: "Per Hour",
-    width: "25%",
+    width: "30%",
+    textAlign: "right",
   },
 ]
 
 export const CongestionSecondary = () => {
   const [pageTable, setPageTable] = useState(1)
-  const [data, setData] = useState(undefined)
+  const [data, setData] = useState([])
+  const rowPage = 5;
+  const totalPage = 2; // Dummy total Page
+  
+  async function monitorTable() {
+    const getData = await MonitorTable(pageTable)
+    setData(getData)
+  }
 
-  const totalPage = 2 // Dummy total Page
   useEffect(() => {
-    async function monitorTable() {
-      const getData = await MonitorTable(pageTable)
-      setData(getData)
-    }
-    console.log(pageTable)
     monitorTable()
-  }, [pageTable])
+  },[])
 
   return (
     <div className={`${styles.summary}`}>
@@ -63,6 +67,7 @@ export const CongestionSecondary = () => {
           page={pageTable}
           totalPage={totalPage}
           setPage={setPageTable}
+          rowPage={rowPage}
         />
       </div>
       <div className={`${styles.body} justify-content-between px-4 mb-1 pt-3`}>
