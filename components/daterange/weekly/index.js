@@ -1,15 +1,19 @@
 import moment from "moment"
 import Image from "next/image"
-import styles from "./deekly.module.css"
-import { useState } from "react"
+import styles from "./weekly.module.css"
+import { useEffect, useState } from "react"
 import { Calendar as CalenderTC } from "react-multi-date-picker"
 import DateObject from "react-date-object"
 
-const WeeklyDatePicker = () => {
-  const [value, setValues] = useState([
-    new DateObject().subtract(6, "days"),
-    new DateObject(),
-  ]); //state untuk range date 1 minggu
+const WeeklyDatePicker = ({value, setValue}) => {
+  useEffect(() => {
+    const defaultValue = [
+      new DateObject().subtract(6, "days"),
+      new DateObject()
+    ]
+    setValue(defaultValue)
+  }, [])
+
   const [isVisible, setIsVisible] = useState(false);
   const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
@@ -19,9 +23,9 @@ const WeeklyDatePicker = () => {
     if (newValue.length === 1) {
       const startDate = newValue[0]
       const endDate = new DateObject(startDate).add(6, "day")
-      setValues([startDate, endDate])
+      setValue([startDate, endDate])
     } else {
-      setValues(newValue)
+      setValue(newValue)
     }
   }
 

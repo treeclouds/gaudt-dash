@@ -35,7 +35,9 @@ export const Speed = ({
   const [comparison, setComparison] = useState([])
   const [filterCentral, setFilterCentral] = useState("Average")
   const filter = ["Hourly", "Weekly", "Monthly"]
-  const [day, setDay] = useState()
+  const [day, setDay] = useState();
+  const [selectYear, setSelectedYear] = useState();
+  const [selectedWeekly, setSelectedWeekly] = useState();
   const [add, setadd] = useState(false)
   const [option, setOption] = useState(options("speed"))
   const newData = useRef()
@@ -519,8 +521,8 @@ export const Speed = ({
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
               <DailyDatePicker
-                day={day}
-                setDay={setDay}
+                value={day}
+                setValue={setDay}
                 handleApply={handleDailyPicker}
               />
             </div>
@@ -531,7 +533,7 @@ export const Speed = ({
             <div
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
-              <WeeklyDatePicker />
+              <WeeklyDatePicker value={selectedWeekly} setValue={setSelectedWeekly}/>
             </div>
           </>
         ) : (
@@ -540,7 +542,7 @@ export const Speed = ({
             <div
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
-              <YearlyDatePicker />
+              <YearlyDatePicker value={selectYear} setValue={setSelectedYear} handleApply={handleYear}/>
             </div>
           </>
         )}

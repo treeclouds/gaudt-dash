@@ -83,12 +83,12 @@ export const TrafficMain = ({ filter, setFilter, allRoads }) => {
             <Image
               alt="/icons/monitorActive.svg"
               src={"/icons/monitorActive.svg"}
-              width={20}
-              height={20}
+              width={16}
+              height={16}
             />
           </div>
           <div className={`${styles.title} mx-1`}>
-            {t("dashboardb:trafficPolicy.congestionNow")}
+            {t("dashboardb:trafficPolicy.realTimeCongestion")}
           </div>
         </div>
         <div>
@@ -137,8 +137,8 @@ export const TrafficMain = ({ filter, setFilter, allRoads }) => {
             <Image
               alt="/icons/monitorActiveBlue.svg"
               src={"/icons/monitorActiveBlue.svg"}
-              width={20}
-              height={20}
+              width={16}
+              height={16}
             />
           </div>
           <div className={`${styles.title} mx-1`}>{t("dashboardb:speed")}</div>
@@ -229,8 +229,8 @@ export const TrafficMain = ({ filter, setFilter, allRoads }) => {
             <Image
               alt="/icons/monitorActiveGreen.svg"
               src={"/icons/monitorActiveGreen.svg"}
-              width={20}
-              height={20}
+              width={16}
+              height={16}
             />
           </div>
           <div className={`${styles.title} mx-1`}>

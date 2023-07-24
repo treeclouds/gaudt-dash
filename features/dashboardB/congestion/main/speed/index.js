@@ -1,11 +1,15 @@
-import React, { useEffect, useRef, useState } from "react"
-import styles from "./speed.module.css"
-import ReactEcharts from "echarts-for-react"
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./speed.module.css";
+import ReactEcharts from "echarts-for-react";
 // import { DateRangePicker } from "rsuite";
-import { data2, getData, options } from "../../../../../dummy/optionsB"
-import Image from "next/image"
-import SwitchButton from "../../../../../components/inputs/switchButton"
-import { DateRangePicker } from "../../../../../components/inputs/dateRange"
+import { data2, getData, options } from "../../../../../dummy/optionsB";
+import Image from "next/image";
+import SwitchButton from "../../../../../components/inputs/switchButton";
+import { DateRangePicker } from "../../../../../components/inputs/dateRange";
+import DailyDatePicker from "../../../../../components/daterange/daily";
+import WeeklyDatePicker from "../../../../../components/daterange/weekly";
+import YearlyDatePicker from "../../../../../components/daterange/yearly";
+import { DropDown } from "../../../../../components/inputs/dropdown";
 
 export const Speed = ({
   startDate,
@@ -25,13 +29,26 @@ export const Speed = ({
   speedPos,
   setSpeedPos,
 }) => {
-  const [count, setCount] = useState(0)
-  const [comparison, setComparison] = useState([])
-  const filter = ["Hourly", "Weekly", "Monthly"]
+  const [count, setCount] = useState(0);
+  const [filterCentral, setFilterCentral] = useState("Average");
+  const [comparison, setComparison] = useState();
+  const filter = ["Hourly", "Weekly", "Monthly"];
 
-  const [option, setOption] = useState(options)
-  const newData = useRef()
-  const [dateRange, setDateRange] = useState("")
+  const [option, setOption] = useState(options);
+  // const newData = useRef();
+  // const [dateRange, setDateRange] = useState("");
+  const [day, setDay] = useState();
+  const [selectYear, setSelectedYear] = useState();
+  const [selectedWeekly, setSelectedWeekly] = useState();
+
+  function handleYear() {
+    console.log("YEAR", selectYear);
+  }
+
+  function handleDailyPicker() {
+    console.log("Tes");
+    console.log(day.calendar);
+  }
 
   const showHideValue = (key) => {
     setOption((prevData) => ({
@@ -43,36 +60,36 @@ export const Speed = ({
           [key]: !option.legend.selected[key],
         },
       },
-    }))
-  }
+    }));
+  };
 
   function convertToAMPM(time) {
-    const hour = parseInt(time, 10)
+    const hour = parseInt(time, 10);
 
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString();
 
     if (hour === 0) {
-      return "12 AM"
+      return "12 AM";
     } else if (hour < 12) {
-      return formattedHour + " AM"
+      return formattedHour + " AM";
     } else if (hour === 12) {
-      return "12 PM"
+      return "12 PM";
     } else {
       return hour - 12 < 10
         ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM"
+        : (hour - 12).toString() + " PM";
     }
   }
 
   useEffect(() => {
     if (!startDate & !endDate) {
-      setIsCompare(false)
-      console.log("fill the date range first")
+      setIsCompare(false);
+      console.log("fill the date range first");
     }
 
     if (CongestionData) {
       if (startDate & endDate) {
-        addValueOnly()
+        addValueOnly();
       } else {
         setOption((prevOption) => ({
           ...options,
@@ -80,16 +97,16 @@ export const Speed = ({
             ...options.xAxis,
             data: ["0"],
           },
-        }))
+        }));
 
         const newData = option.series.map((serie) => ({
           ...serie,
           data: [0],
-        }))
+        }));
         setOption((prevData) => ({
           ...prevData,
           series: newData,
-        }))
+        }));
       }
     } else {
       setOption((prevOption) => ({
@@ -98,26 +115,26 @@ export const Speed = ({
           ...options.xAxis,
           data: ["0"],
         },
-      }))
+      }));
 
       const newData = option.series.map((serie) => ({
         ...serie,
         data: [0],
-      }))
+      }));
       setOption((prevData) => ({
         ...prevData,
         series: newData,
-      }))
+      }));
     }
     if (isCompare === true) {
-      console.log(ComparedstartDate, ComparedendDate)
+      console.log(ComparedstartDate, ComparedendDate);
       if (ComparedstartDate & ComparedendDate) {
         if (ComparedCongestionData) {
-          addComparisonValue()
+          addComparisonValue();
         }
-        console.log("tes", option)
+        console.log("tes", option);
       } else {
-        removeComparisonValue()
+        removeComparisonValue();
       }
     }
   }, [
@@ -129,7 +146,7 @@ export const Speed = ({
     endDate,
     ComparedstartDate,
     ComparedendDate,
-  ])
+  ]);
 
   const addValueOnly = () => {
     const newOption = {
@@ -139,23 +156,23 @@ export const Speed = ({
         data:
           filter[speedPos] === "Hourly"
             ? CongestionData.speed[0].map((a) => {
-                return convertToAMPM(a.slice(11, 13))
+                return convertToAMPM(a.slice(11, 13));
               })
             : filter[speedPos] === "Weekly"
             ? CongestionData.speed[0].map((a) => {
-                const date = new Date(a)
-                const options = { weekday: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
-                return dayName
+                const date = new Date(a);
+                const options = { weekday: "long" };
+                const dayName = date.toLocaleDateString("en-US", options);
+                return dayName;
               })
             : CongestionData.speed[0].map((a) => {
-                const date = new Date(a)
-                const options = { month: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
-                return dayName
+                const date = new Date(a);
+                const options = { month: "long" };
+                const dayName = date.toLocaleDateString("en-US", options);
+                return dayName;
               }),
       },
-    }
+    };
 
     const tryData = {
       ...newOption,
@@ -218,10 +235,10 @@ export const Speed = ({
           },
         },
       ],
-    }
-    console.log("value only", tryData)
-    setOption(tryData)
-  }
+    };
+    console.log("value only", tryData);
+    setOption(tryData);
+  };
 
   const addComparisonValue = () => {
     const newOption = {
@@ -231,24 +248,24 @@ export const Speed = ({
         data:
           filter[speedPos] === "Hourly"
             ? CongestionData.speed[0].map((a) => {
-                return convertToAMPM(a.slice(11, 13))
+                return convertToAMPM(a.slice(11, 13));
               })
             : filter[speedPos] === "Weekly"
             ? CongestionData.speed[0].map((a) => {
-                const date = new Date(a)
-                const options = { weekday: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
-                return dayName
+                const date = new Date(a);
+                const options = { weekday: "long" };
+                const dayName = date.toLocaleDateString("en-US", options);
+                return dayName;
               })
             : CongestionData.speed[0].map((a) => {
-                const date = new Date(a)
-                const options = { month: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
-                return dayName
+                const date = new Date(a);
+                const options = { month: "long" };
+                const dayName = date.toLocaleDateString("en-US", options);
+                return dayName;
               }),
       },
-    }
-    console.log(newOption)
+    };
+    console.log(newOption);
     // console.log(ComparedCongestionData.speed[1])
     // console.log(newOption)
     const tryData = {
@@ -373,15 +390,15 @@ export const Speed = ({
           },
         },
       ],
-    }
+    };
     // console.log(tryData)
-    setOption(tryData)
-  }
+    setOption(tryData);
+  };
 
   const removeComparisonValue = () => {
-    const data = [`Inbound_1`, `Outbound_1`, `Combine_1`]
-    const newOption = option
-    console.log("removed", option)
+    const data = [`Inbound_1`, `Outbound_1`, `Combine_1`];
+    const newOption = option;
+    console.log("removed", option);
     data.map((getItem) => {
       setOption((prevData) => ({
         ...prevData,
@@ -397,25 +414,25 @@ export const Speed = ({
           .filter((a) => a.name !== "Inbound_1")
           .filter((a) => a.name !== "Outbound_1")
           .filter((a) => a.name !== "Combine_1"),
-      }))
-    })
-  }
+      }));
+    });
+  };
 
   const groupByUnderscore = (arr) => {
-    const result = {}
+    const result = {};
 
     arr.forEach((item) => {
-      const parts = item.split("_")
-      const index = parts[1] || 0
+      const parts = item.split("_");
+      const index = parts[1] || 0;
 
       if (!result[`group${index}`]) {
-        result[`group${index}`] = []
+        result[`group${index}`] = [];
       }
 
-      result[`group${index}`].push(item)
-    })
-    return result
-  }
+      result[`group${index}`].push(item);
+    });
+    return result;
+  };
 
   return (
     <div className={``}>
@@ -425,7 +442,32 @@ export const Speed = ({
             <SwitchButton items={filter} pos={speedPos} setPos={setSpeedPos} />
           </div>
 
-          <div className={`${styles.dateRange}`}>
+          {speedPos === 0 ? (
+            <div className={`${styles.dateRange}`}>
+              <div style={{ position: "relative", height: "100%" }}>
+                <DailyDatePicker
+                  value={day}
+                  setValue={setDay}
+                  handleApply={handleDailyPicker}
+                />
+              </div>
+            </div>
+          ) : speedPos === 1 ? (
+            <div className={`${styles.dateRange}`}>
+              <WeeklyDatePicker value={selectedWeekly} setValue={setSelectedWeekly}/>
+            </div>
+          ) : (
+            <div className={`${styles.dateRange}`}>
+              <div style={{ position: "relative", height: "100%" }}>
+                <YearlyDatePicker
+                  value={selectYear}
+                  setValue={setSelectedYear}
+                  handleApply={handleYear}
+                />
+              </div>
+            </div>
+          )}
+          {/* <div className={`${styles.dateRange}`}>
             <DateRangePicker
               startDate={startDate}
               setStartDate={setStartDate}
@@ -436,9 +478,28 @@ export const Speed = ({
               condition={filter[speedPos]}
               based={true}
             />
-          </div>
+          </div> */}
           <div className={`${styles.compare}`}>
-            <div className="dropdown">
+            <div
+              style={{
+                position: "relative",
+                height: "100%",
+                minWidth: "180px",
+              }}
+            >
+              <DropDown
+                name={comparison}
+                items={[
+                  "Previous Week",
+                  "Previous Month",
+                  "Previous Year",
+                  "Custom Date Range",
+                ]}
+                setValue={setComparison}
+                placeholder={"Compare"}
+              />
+            </div>
+            {/* <div className="dropdown">
               <button
                 style={{
                   minWidth: "180px",
@@ -456,13 +517,13 @@ export const Speed = ({
                 <div>
                   <Image
                     onClick={() => {
-                      console.log("test")
+                      console.log("test");
                       option.legend.data.map((item) => {
                         if (item === "Inbound_1") {
-                          removeComparisonValue(item)
-                          setDateRange("")
+                          removeComparisonValue(item);
+                          setDateRange("");
                         }
-                      })
+                      });
                     }}
                     src={`/icons/${
                       dateRange ? "dropdownExit.svg" : "dropdownIcon.svg"
@@ -481,8 +542,8 @@ export const Speed = ({
                     className="dropdown-item"
                     href="#"
                     onClick={() => {
-                      addComparisonValue()
-                      setDateRange("to 24 Feb - 30 Dec")
+                      addComparisonValue();
+                      setDateRange("to 24 Feb - 30 Dec");
                       // setComparison((prevComparison) => [
                       //   ...prevComparison,
                       //   `Compare_${
@@ -493,7 +554,7 @@ export const Speed = ({
                       //       : 1
                       //   }`,
                       // ])
-                      setCount(count + 1)
+                      setCount(count + 1);
                     }}
                   >
                     Previous Week
@@ -514,37 +575,19 @@ export const Speed = ({
 
             <a href="#">
               <span className="fw-bolder " style={{ color: "#625ADF" }}></span>
-            </a>
+            </a> */}
           </div>
         </div>
         <div className={`${styles.rightContent}`}>
-          <div className="dropdown">
-            <button
-              className="d-flex justify-content-between align-items-center  border btn dropdown-toggle "
-              style={{ width: "180px", height: "48px" }}
-              type="button"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-            >
-              Average
-            </button>
-            <ul className="dropdown-menu" style={{ width: "100%" }}>
-              <li>
-                <a className="dropdown-item" href="#">
-                  Action
-                </a>
-              </li>
-              <li>
-                <a className="dropdown-item" href="#">
-                  Another action
-                </a>
-              </li>
-              <li>
-                <a className="dropdown-item" href="#">
-                  Something else here
-                </a>
-              </li>
-            </ul>
+          <div
+            style={{ position: "relative", height: "100%", minWidth: "180px" }}
+          >
+            <DropDown
+              name={filterCentral}
+              items={["Average", "Median"]}
+              setValue={setFilterCentral}
+              placeholder={""}
+            />
           </div>
         </div>
       </div>
@@ -559,8 +602,8 @@ export const Speed = ({
                   className="me-3 fw-bolder text-center"
                   onClick={() =>
                     groupByUnderscore(option.legend.data)[key].map((item) => {
-                      console.log(item)
-                      showHideValue(item)
+                      console.log(item);
+                      showHideValue(item);
                     })
                   }
                 >
@@ -682,5 +725,5 @@ export const Speed = ({
     //     </div>
     //   </div>
     // </div>
-  )
-}
+  );
+};

@@ -5,19 +5,33 @@ import Image from "next/image";
 import SwitchButton from "../../../../../components/inputs/switchButton";
 import { DateRangePicker } from "../../../../../components/inputs/dateRange";
 import styles from "./cost.module.css";
+import DailyDatePicker from "../../../../../components/daterange/daily";
+import WeeklyDatePicker from "../../../../../components/daterange/weekly";
+import YearlyDatePicker from "../../../../../components/daterange/yearly";
 
 export const Cost = () => {
   const [pos, setPos] = useState(0);
   const [count, setCount] = useState(0);
   const [comparison, setComparison] = useState([]);
   const filterTime = ["Monthly", "Yearly"];
-  const [startDate, setStartDate] = useState();
-  const [endDate, setEndDate] = useState();
-  const [datetime, setDatetime] = useState([]);
+  // const [startDate, setStartDate] = useState();
+  // const [endDate, setEndDate] = useState();
+  // const [datetime, setDatetime] = useState([]);
   const [option, setOption] = useState(options);
+  const [day, setDay] = useState();
+  const [selectYear, setSelectedYear] = useState();
+  const [selectedWeekly, setSelectedWeekly] = useState();
   const [dateRange, setDateRange] = useState("");
-  const newData = useRef();
+  // const newData = useRef();
+  function handleYear() {
+    console.log("YEAR", selectYear);
+  }
 
+  function handleDailyPicker() {
+    console.log("Tes");
+    console.log(day.calendar);
+  }
+  
   const showHideValue = (key) => {
     console.log(key);
     console.log(option.series);
@@ -184,15 +198,39 @@ export const Cost = () => {
           <div className={`${styles.switchButton}`}>
             <SwitchButton items={filterTime} pos={pos} setPos={setPos} />
           </div>
-
-          <div className={`${styles.dateRange}`}>
+          {pos === 0 ? (
+            <div className={`${styles.dateRange}`}>
+              <div style={{ position: "relative", height: "100%" }}>
+                <DailyDatePicker
+                  value={day}
+                  setValue={setDay}
+                  handleApply={handleDailyPicker}
+                />
+              </div>
+            </div>
+          ) : pos === 1 ? (
+            <div className={`${styles.dateRange}`}>
+              <WeeklyDatePicker value={selectedWeekly} setValue={setSelectedWeekly}/>
+            </div>
+          ) : (
+            <div className={`${styles.dateRange}`}>
+              <div style={{ position: "relative", height: "100%" }}>
+                <YearlyDatePicker
+                  value={selectYear}
+                  setValue={setSelectedYear}
+                  handleApply={handleYear}
+                />
+              </div>
+            </div>
+          )}
+          {/* <div className={`${styles.dateRange}`}>
             <DateRangePicker
               startDate={startDate}
               setStartDate={setStartDate}
               endDate={endDate}
               setEndDate={setEndDate}
             />
-          </div>
+          </div> */}
           <div className={`${styles.compare}`}>
             <div className="dropdown">
               <button
