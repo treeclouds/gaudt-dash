@@ -26,20 +26,27 @@ const headers = [
 
 export const Traffic = ({ filter, menu, allData }) => {
   const [pageTable, setPageTable] = useState(1)
+  const [allDataTable, setAllDataTable] = useState();
   const [data, setData] = useState([])
-  const totalPage = 2
+  const totalPage = 2;
+  const rowPage = 5;
   const [speedFilter, setSpeedFilter] = useState("Inbound")
   const [date, setDate] = useState("")
   const [dataPerRoad, setDataPerRoad] = useState([])
 
+  async function monitorTable() {
+    const getData = await MonitorTable(pageTable)
+    setData(getData)
+  }
+
+  useEffect(() => {
+    monitorTable()
+  },[])
+
   useEffect(() => {
     try {
       // setData(MonitorTable(pageTable))
-      async function monitorTable() {
-        const getData = await MonitorTable(pageTable)
-        setData(getData)
-      }
-      monitorTable()
+     
       if (allData.features) {
         const date = formatDate(allData.features[0].properties.ts_unix * 1000)
         setDate(
@@ -64,8 +71,8 @@ export const Traffic = ({ filter, menu, allData }) => {
     } catch (error) {
       console.log(error)
     }
-  }, [filter, allData, pageTable])
-  console.log(dataPerRoad.length > 0 ? dataPerRoad.map((a) => a.Direction) : 0)
+  }, [filter, allData])
+
   return (
     <div className={`${styles.body}`}>
       <div className={`${styles.leftContent}`}>
@@ -116,6 +123,7 @@ export const Traffic = ({ filter, menu, allData }) => {
             page={pageTable}
             totalPage={totalPage}
             setPage={setPageTable}
+            rowPage={rowPage}
           />
         </div>
         <div className={`${styles.content}`}>
