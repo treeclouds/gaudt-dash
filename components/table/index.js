@@ -1,8 +1,18 @@
 import Image from "next/image"
 import styles from "./table.module.css"
-import { useEffect } from "react"
-export const Table = ({ headers, data, page, setPage, totalPage }) => {
-  useEffect(() => {}, [data])
+import { useEffect, useState } from "react"
+export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
+  const [tempData, setTempData] = useState([])
+  useEffect(() => {
+    setTempData(data.slice(0, 5))
+    console.log("DATA as", data)
+  }, [data])
+
+  function handleChangePage(_currentPage) {
+    setPage(_currentPage)
+    setTempData(data.slice((_currentPage-1)*rowPage, _currentPage*rowPage))
+    console.log("DATA", tempData)
+  }
 
   return (
     <div style={{ width: "100%" }}>
@@ -25,8 +35,8 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
           </tr>
         </thead>
         <tbody>
-          {data !== undefined ? (
-            data.map((item, index) => (
+          {tempData !== undefined ? (
+            tempData.map((item, index) => (
               <tr
                 key={index}
                 style={{ fontSize: "12px" }}
@@ -50,7 +60,7 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
                       width={8}
                       height={8}
                     />
-                    1
+                    {item.rank_change}
                   </span>
                 </td>
                 <td>{item.streetName}</td>
@@ -65,7 +75,7 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
       <div className="d-flex justify-content-between">
         {page > 1 ? (
           <div
-            onClick={() => setPage(page - 1)}
+            onClick={() => {handleChangePage(page - 1)}}
             className={`${styles.btnPrev}`}
           >
             <Image
@@ -101,7 +111,7 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
                   className={`${styles.btnFooter} fw-bolder`}
                   key={item}
                   onClick={() => {
-                    setPage(index + 1)
+                    handleChangePage(index + 1);
                   }}
                 >
                   {index + 1}
@@ -112,7 +122,7 @@ export const Table = ({ headers, data, page, setPage, totalPage }) => {
         </div>
         {page < totalPage ? (
           <div
-            onClick={() => setPage(page + 1)}
+            onClick={() => {handleChangePage(page + 1)}}
             className={`${styles.btnPrev}`}
           >
             <Image
