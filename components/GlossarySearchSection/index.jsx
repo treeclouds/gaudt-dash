@@ -41,7 +41,9 @@ const Search = ({ setSearchTerm, searchTerm, setOpen }) => {
       <PopularSection>
         {popularSearch.map((val, index) => {
           return (
-            <PopularItem onClick={() => setSearchTerm(val)}>{val}</PopularItem>
+            <div key={index}>
+              <PopularItem onClick={() => setSearchTerm(val)}>{val}</PopularItem>
+            </div>
           );
         })}
       </PopularSection>
