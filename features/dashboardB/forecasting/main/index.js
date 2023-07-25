@@ -1,15 +1,27 @@
-import Image from "next/image";
-import React, { useState } from "react";
-import styles from "./main.module.css";
-import { SwithButtonUnderline } from "../../../../components/inputs/swithButtonUnderline";
-import { Volume } from "./volume";
-import { Speed } from "./speed";
-import { FilterDashboard } from "../../../../components/filter/dashboard";
+import Image from "next/image"
+import React, { useState } from "react"
+import styles from "./main.module.css"
+import { SwithButtonUnderline } from "../../../../components/inputs/swithButtonUnderline"
+import { Volume } from "./volume"
+import { Speed } from "./speed"
+import { FilterDashboard } from "../../../../components/filter/dashboard"
 
-const filterFeature = ["Speed", "Volume"];
+const filterFeature = ["Speed", "Volume"]
 
-export const ForecastingMain = ({ filter, setFilter, allRoads }) => {
-  const [pos, setPos] = useState(0);
+export const ForecastingMain = ({
+  filter,
+  setFilter,
+  allRoads,
+  inbound,
+  outbound,
+  total,
+  time,
+  pos,
+  setPos,
+  startForecast,
+  historical,
+  forecasting,
+}) => {
   return (
     <div className={`${styles.container} my-2`}>
       <FilterDashboard filter={filter} setFilter={setFilter} />
@@ -22,7 +34,7 @@ export const ForecastingMain = ({ filter, setFilter, allRoads }) => {
               src={"/icons/options.svg"}
               width={20}
               height={20}
-              style={{cursor: "pointer"}}
+              style={{ cursor: "pointer" }}
             />
           </div>
         </div>
@@ -34,7 +46,29 @@ export const ForecastingMain = ({ filter, setFilter, allRoads }) => {
         <SwithButtonUnderline items={filterFeature} pos={pos} setPos={setPos} />
       </div>
       <div className={`${styles.divider}`} />
-      {pos == 0 ? <Speed /> : <Volume />}
+      {pos == 0 ? (
+        <Speed
+          inbound={inbound}
+          outbound={outbound}
+          total={total}
+          historical={historical}
+          forecasting={forecasting}
+          time={time}
+          pos={pos}
+          startForecast={startForecast}
+        />
+      ) : (
+        <Volume
+          inbound={inbound}
+          outbound={outbound}
+          total={total}
+          historical={historical}
+          forecasting={forecasting}
+          time={time}
+          pos={pos}
+          startForecast={startForecast}
+        />
+      )}
     </div>
-  );
-};
+  )
+}

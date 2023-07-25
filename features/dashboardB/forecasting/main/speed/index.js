@@ -1,22 +1,27 @@
 import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
 
-import { data2, getData, options } from "../../../../../dummy/optionsB";
-import Image from "next/image";
+import { data2, getData, options } from "../../../../../dummy/optionsForecast"
+import Image from "next/image"
 import { MyIcon } from "../../../../../components/icon"
 import SwitchButton from "../../../../../components/inputs/switchButton"
 import { DateRangePicker } from "../../../../../components/inputs/dateRange"
 import styles from "./speed.module.css"
-export const Speed = () => {
-  const [pos, setPos] = useState(0)
-  const [count, setCount] = useState(0)
-  const [comparison, setComparison] = useState([])
-  const filterTime = ["Daily", "Weekly"]
-  const [startDate, setStartDate] = useState();
-  const [endDate, setEndDate] = useState();
-  const [option, setOption] = useState(options)
-  const newData = useRef()
-  console.log("test")
+export const Speed = ({
+  inbound,
+  outbound,
+  total,
+  time,
+  pos,
+  startForecast,
+  historical,
+  forecasting,
+}) => {
+  const [poss, setPoss] = useState(0)
+  const filter = ["Hourly", "Daily", "Weekly"]
+  const [option, setOption] = useState(options("speed"))
+  const [filterCentral, setFilterCentral] = useState("Average")
+
   const showHideValue = (key) => {
     console.log(key)
     console.log(option.series)
@@ -32,132 +37,174 @@ export const Speed = () => {
     }))
   }
 
+  function convertToAMPM(time) {
+    const hour = parseInt(time, 10)
+
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+
+    if (hour === 0) {
+      return "12 AM"
+    } else if (hour < 12) {
+      return formattedHour + " AM"
+    } else if (hour === 12) {
+      return "12 PM"
+    } else {
+      return hour - 12 < 10
+        ? `0${hour - 12} PM`
+        : (hour - 12).toString() + " PM"
+    }
+  }
+
   useEffect(() => {
-    setOption((prevOption) => ({
-      ...prevOption,
+    console.log(time)
+
+    addValue()
+  }, [time])
+
+  function addValue() {
+    var arr = time.map((a) => {
+      return convertToAMPM(a.slice(11, 13))
+    })
+    var uniqueSigns = []
+    var countDict = {}
+
+    for (var i = 0; i < arr.length; i++) {
+      var elem = arr[i]
+      if (countDict.hasOwnProperty(elem)) {
+        countDict[elem] += 1
+        uniqueSigns.push(elem + "_" + countDict[elem])
+      } else {
+        countDict[elem] = 0
+        uniqueSigns.push(elem)
+      }
+    }
+    const timeFormat = uniqueSigns
+    const newOption = {
+      ...options("speed"),
       xAxis: {
-        ...prevOption.xAxis,
-        data: data2().xAxis,
+        ...options("speed").xAxis,
+        data: timeFormat,
       },
-    }))
+    }
 
-    const newData = option.series.map((serie) => ({
-      ...serie,
-      data: data2().yAxis[serie.name],
-    }))
-    setOption((prevData) => ({
-      ...prevData,
-      series: newData,
-    }))
-  }, [])
+    console.log()
 
-  const addComparisonValue = () => {
-    const data = ["Inbound", "Outbound", "Combine"]
-    data.map((item) => {
-      setOption((prevOption) => ({
-        ...prevOption,
+    if (historical) {
+      const tryData = {
+        ...newOption,
         legend: {
-          ...prevOption.legend,
-          data: [
-            ...prevOption.legend.data,
-            `${item}_${
-              option.legend.data[option.legend.data.length - 1].split("_")[1]
-                ? `${
-                    parseInt(
-                      option.legend.data[option.legend.data.length - 1].split(
-                        "_"
-                      )[1]
-                    ) + 1
-                  }`
-                : `1`
-            }`,
-          ],
-          selected: prevOption.legend.selected[item]
-            ? {
-                ...prevOption.legend.selected,
-                [`${item}_${
-                  option.legend.data[option.legend.data.length - 1].split(
-                    "_"
-                  )[1]
-                    ? `${
-                        parseInt(
-                          option.legend.data[
-                            option.legend.data.length - 1
-                          ].split("_")[1]
-                        ) + 1
-                      }`
-                    : `1`
-                }`]: true,
-              }
-            : {
-                ...prevOption.legend.selected,
-              },
+          data: [`Inbound`, `Outbound`, `Combine`],
+          selected: {
+            Inbound: true,
+            Outbound: true,
+            Combine: true,
+          },
+          show: false,
         },
         series: [
-          ...prevOption.series,
           {
-            name: `${item}_${
-              option.legend.data[option.legend.data.length - 1].split("_")[1]
-                ? `${
-                    parseInt(
-                      option.legend.data[option.legend.data.length - 1].split(
-                        "_"
-                      )[1]
-                    ) + 1
-                  }`
-                : `1`
-            }`,
-            areaStyle: {
-              opacity: 0.1,
-              color:
-                item == "Inbound"
-                  ? "#625ADF"
-                  : item == "Outbound"
-                  ? "#7ACAF4"
-                  : "#FDB022",
+            name: `Inbound`,
+            markLine: {
+              symbol: "none",
+              silent: true,
+              label: { show: false },
+              data: [
+                {
+                  type: "max",
+                  name: "Line Marker",
+                  valueIndex: 0,
+                },
+              ],
             },
-            data: data2().yAxis[item],
+            data: historical.inbound,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                width: 2.5,
+                color: "#625ADF",
+              },
+            },
+          },
+          {
+            name: `Outbound`,
+
+            data: historical.outbound,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                width: 2.5,
+                color: "#7ACAF4",
+              },
+            },
+          },
+          {
+            name: `Combine`,
+
+            data: historical.combine,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                width: 2.5,
+                color: "#FDB022",
+              },
+            },
+          },
+          {
+            name: `Inbound_forecasting`,
+
+            data: inbound,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+
+            lineStyle: {
+              normal: {
+                type: "dashed",
+                width: 1.5,
+                color: "#625ADF",
+              },
+            },
+          },
+          {
+            name: `Outbound_forecasting`,
+
+            data: outbound,
             type: "line",
             smooth: true,
             showSymbol: false,
             lineStyle: {
               normal: {
                 type: "dashed",
-                color:
-                  item == "Inbound"
-                    ? "#625ADF"
-                    : item == "Outbound"
-                    ? "#7ACAF4"
-                    : "#FDB022",
+                width: 1.5,
+                color: "#7ACAF4",
+              },
+            },
+          },
+          {
+            name: `Combine_forecasting`,
+
+            data: total,
+            type: "line",
+            smooth: true,
+            showSymbol: false,
+            lineStyle: {
+              normal: {
+                type: "dashed",
+                width: 1.5,
+                color: "#FDB022",
               },
             },
           },
         ],
-      }))
-    })
-    console.log(option.legend.selected)
-  }
-
-  const removeComparisonValue = (item) => {
-    const data = [
-      `Inbound_${item.split("_")[1]}`,
-      `Outbound_${item.split("_")[1]}`,
-      `Combine_${item.split("_")[1]}`,
-    ]
-    data.map((getItem) => {
-      setOption((prevData) => ({
-        ...prevData,
-        legend: {
-          ...prevData.legend,
-          data: [...prevData.legend.data.filter((get) => get !== getItem)],
-          selected: {
-            ...prevData.legend.selected,
-            [getItem]: false,
-          },
-        },
-        series: [...prevData.series.filter((get) => get.name !== getItem)],
-      }))
-    })
+      }
+      setOption(tryData)
+    }
   }
 
   const groupByUnderscore = (arr) => {
@@ -181,16 +228,16 @@ export const Speed = () => {
       <div className={`${styles.containerHeader}`}>
         <div className={`${styles.leftContent}`}>
           <div className={`${styles.switchButton}`}>
-            <SwitchButton items={filterTime} pos={pos} setPos={setPos} />
+            <SwitchButton items={filter} pos={poss} setPos={setPoss} />
           </div>
-          <div className={`${styles.dateRange}`}>
+          {/* <div className={`${styles.dateRange}`}>
             <DateRangePicker
               startDate={startDate}
               setStartDate={setStartDate}
               endDate={endDate}
               setEndDate={setEndDate}
             />
-          </div>
+          </div> */}
         </div>
         <div className={`${styles.rightContent}`}>
           <div className="dropdown">
@@ -234,8 +281,8 @@ export const Speed = () => {
                   className="me-3 fw-bolder text-center"
                   onClick={() =>
                     groupByUnderscore(option.legend.data)[key].map((item) => {
-                      console.log(item);
-                      showHideValue(item);
+                      console.log(item)
+                      showHideValue(item)
                     })
                   }
                 >

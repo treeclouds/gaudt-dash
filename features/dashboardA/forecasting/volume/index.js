@@ -55,8 +55,6 @@ export const Volume = ({
   }
 
   useEffect(() => {
-    console.log(time)
-    console.log(historical)
     time ? addValue() : ""
   }, [time])
 
