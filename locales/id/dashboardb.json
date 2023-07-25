@@ -4,6 +4,7 @@
     "speed": "Kecepatan",
     "trafficPolicy": {
         "congestionNow": "Kemacetan Sekarang",
+        "realTimeCongestion": "Real-time Congestion",
         "medianIncome": "Nilai tengah Penghasilan",
         "totalCongestedCost": "Total Biaya Kemacetan",
         "inbound": "Masuk",

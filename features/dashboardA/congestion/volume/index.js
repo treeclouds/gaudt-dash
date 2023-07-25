@@ -36,7 +36,9 @@ export const Volume = ({
   const [traffic, setTraffic] = useState("Inbound")
   const [filterTransport, setFilterTransport] = useState([])
   const [option, setOption] = useState(options)
-  const [day, setDay] = useState()
+  const [day, setDay] = useState();
+  const [selectYear, setSelectedYear] = useState();
+  const [selectedWeekly, setSelectedWeekly] = useState();
   const newData = useRef()
   const volumeOptions = [
     { label: "car", value: "car", check: false },
@@ -573,8 +575,8 @@ export const Volume = ({
                 }}
               >
                 <DailyDatePicker
-                  day={day}
-                  setDay={setDay}
+                  value={day}
+                  setValue={setDay}
                   handleApply={handleDailyPicker}
                 />
               </div>
@@ -589,7 +591,7 @@ export const Volume = ({
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker />
+                <WeeklyDatePicker value={selectedWeekly} setValue={setSelectedWeekly}/>
               </div>
             </>
           ) : (
@@ -602,7 +604,7 @@ export const Volume = ({
                   marginTop: "8px",
                 }}
               >
-                <YearlyDatePicker />
+                 <YearlyDatePicker value={selectYear} setValue={setSelectedYear} handleApply={handleYear}/>
               </div>
             </>
           )}
@@ -662,8 +664,8 @@ export const Volume = ({
                 }}
               >
                 <DailyDatePicker
-                  day={day}
-                  setDay={setDay}
+                  value={day}
+                  setValue={setDay}
                   handleApply={handleDailyPicker}
                 />
               </div>
@@ -678,7 +680,7 @@ export const Volume = ({
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker />
+                <WeeklyDatePicker value={selectedWeekly} setValue={setSelectedWeekly}/>
               </div>
             </>
           ) : (
@@ -691,7 +693,7 @@ export const Volume = ({
                   marginTop: "8px",
                 }}
               >
-                <YearlyDatePicker />
+                 <YearlyDatePicker value={selectYear} setValue={setSelectedYear} handleApply={handleYear}/>
               </div>
             </>
           )}

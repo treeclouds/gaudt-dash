@@ -32,10 +32,13 @@ export const Speed = ({
   setSpeedPos,
 }) => {
   const [count, setCount] = useState(0)
+  const [initialData, setInitialData] = useState()
   const [comparison, setComparison] = useState([])
   const [filterCentral, setFilterCentral] = useState("Average")
   const filter = ["Hourly", "Weekly", "Monthly"]
   const [day, setDay] = useState()
+  const [selectYear, setSelectedYear] = useState()
+  const [selectedWeekly, setSelectedWeekly] = useState()
   const [add, setadd] = useState(false)
   const [option, setOption] = useState(options("speed"))
   const newData = useRef()
@@ -57,6 +60,72 @@ export const Speed = ({
           })
 
           setCongestionData({
+            volume: [
+              data[0].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            speed: [
+              data[1].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            cost: [
+              data[2].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            volumeTest: [
+              cobaData[0].Time,
+              {
+                ...cobaData[1],
+                ...cobaData[2],
+                ...cobaData[3],
+                ...cobaData[4],
+                ...cobaData[5],
+                ...cobaData[6],
+                ...cobaData[7],
+                ...cobaData[8],
+                ...cobaData[9],
+              },
+            ],
+          })
+        }
+      }
+      getData()
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  function handleYear() {
+    console.log("tes")
+  }
+  function handleInitialData() {
+    try {
+      const con = filter[speedPos].split("ly")[0].toLowerCase()
+      async function getData() {
+        const data = await Promise.all([
+          getEchartsDummy("vol", con),
+          getEchartsDummy("speed", con),
+          getEchartsDummy("cost", con),
+          volumeData("vol", con),
+        ])
+        if (data) {
+          const cobaData = data[3].dataset.source[0].map((a, i) => {
+            return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
+          })
+
+          setInitialData({
             volume: [
               data[0].dataset.source.map((a) => a[0]).slice(1),
               {
@@ -134,12 +203,15 @@ export const Speed = ({
         : (hour - 12).toString() + " PM"
     }
   }
+
   useEffect(() => {
     if (!day) {
       setIsCompare(false)
     }
 
+    console.log(day?.format("DD MM YYYY"), selectYear, selectedWeekly)
     if (CongestionData) {
+      console.log(CongestionData)
       if (day) {
         addValueOnly()
         // handleDailyPicker()
@@ -162,6 +234,7 @@ export const Speed = ({
         }))
       }
     } else {
+      // handleDailyPicker()
       setOption((prevOption) => ({
         ...options("speed"),
         xAxis: {
@@ -491,16 +564,6 @@ export const Speed = ({
       </div>
 
       <div className=" mt-4 ">
-        {/* <DateRangePicker
-            startDate={startDate}
-            setStartDate={setStartDate}
-            endDate={endDate}
-            setEndDate={setEndDate}
-            CongestionData={CongestionData}
-            setCongestionData={setCongestionData}
-            condition={filter[speedPos]}
-            based={true}
-          /> */}
         {speedPos === 0 ? (
           <>
             <span className={`${styles.labelDate}`}>Select Date</span>
@@ -508,8 +571,8 @@ export const Speed = ({
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
               <DailyDatePicker
-                day={day}
-                setDay={setDay}
+                value={day}
+                setValue={setDay}
                 handleApply={handleDailyPicker}
               />
             </div>
@@ -520,7 +583,10 @@ export const Speed = ({
             <div
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
-              <WeeklyDatePicker />
+              <WeeklyDatePicker
+                value={selectedWeekly}
+                setValue={setSelectedWeekly}
+              />
             </div>
           </>
         ) : (
@@ -529,7 +595,11 @@ export const Speed = ({
             <div
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
-              <YearlyDatePicker />
+              <YearlyDatePicker
+                value={selectYear}
+                setValue={setSelectedYear}
+                handleApply={handleYear}
+              />
             </div>
           </>
         )}
@@ -608,34 +678,6 @@ export const Speed = ({
         />
       </div>
 
-      {/* <div className="dropdown mt-2">
-        <button
-          className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
-          style={{ width: "100%" }}
-          type="button"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-        >
-          Average
-        </button>
-        <ul className="dropdown-menu" style={{ width: "100%" }}>
-          <li>
-            <a className="dropdown-item" href="#">
-              Action
-            </a>
-          </li>
-          <li>
-            <a className="dropdown-item" href="#">
-              Another action
-            </a>
-          </li>
-          <li>
-            <a className="dropdown-item" href="#">
-              Something else here
-            </a>
-          </li>
-        </ul>
-      </div> */}
       <div className={`${styles.chartContainer}`}>
         <div className={`${styles.legend}`}>
           <div className={`${styles.basedLegend}`}>

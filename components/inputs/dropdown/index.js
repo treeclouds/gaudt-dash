@@ -1,6 +1,6 @@
 import Image from "next/image";
 import styles from "./dropdown.module.css";
-export const DropDown = ({ name, items, setValue }) => {
+export const DropDown = ({ name, items, setValue, placeholder }) => {
   return (
     <div className={`dropdown ${styles.container}`}>
        <style jsx>{`
@@ -17,7 +17,7 @@ export const DropDown = ({ name, items, setValue }) => {
         id="dropdownMenuButton1"
         data-bs-toggle="dropdown"
       >
-        <div className={`${styles.label}`}>{name}</div>
+        <div className={`${styles.label}`}>{name ? name : placeholder}</div>
         <div className={`${styles.icon}`}>
           <Image
             alt="/icons/drop.svg"
@@ -33,7 +33,7 @@ export const DropDown = ({ name, items, setValue }) => {
         aria-labelledby="dropdownMenuButton1"
       >
         {items.map((data, index) => (
-          <li  key={index}>
+          <li key={index}>
             {data === name ? (
               <a className={`dropdown-item ${styles.dropDownContentActive}`} onClick={() => setValue(data)}>
                 <div>{data}</div>

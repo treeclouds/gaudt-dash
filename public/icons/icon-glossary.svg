@@ -1,0 +1,13 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="36" height="36" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M23 12.5H21.5V11.5H23C24.933 11.5 26.5 13.067 26.5 15V19.5H25.5V15C25.5 13.6193 24.3807 12.5 23 12.5ZM12.5 15.5V23C12.5 24.3807 13.6193 25.5 15 25.5H16V26.5H15C13.067 26.5 11.5 24.933 11.5 23V15.5H12.5Z" fill="#625ADF"/>
+<rect x="15.25" y="16.25" width="15.5" height="15.5" fill="white"/>
+<rect x="16.5" y="17.5" width="13" height="13" rx="3.5" fill="white"/>
+<path d="M20.7752 27.0001V26.27L23.6786 22.1961H20.7695V21.1819H25.2241V21.912L22.3178 25.9859H25.2298V27.0001H20.7752Z" fill="#625ADF"/>
+<rect x="16.5" y="17.5" width="13" height="13" rx="3.5" stroke="#625ADF"/>
+<rect x="15.25" y="16.25" width="15.5" height="15.5" stroke="white" stroke-width="1.5"/>
+<rect x="5.25" y="4.25" width="15.5" height="15.5" fill="white"/>
+<rect x="6" y="5" width="14" height="14" rx="4" fill="#625ADF"/>
+<path d="M11.5167 15.0001H10.1985L12.207 9.18188H13.7922L15.7979 15.0001H14.4797L13.0224 10.5114H12.9769L11.5167 15.0001ZM11.4343 12.7131H14.5479V13.6734H11.4343V12.7131Z" fill="white"/>
+<rect x="5.25" y="4.25" width="15.5" height="15.5" stroke="white" stroke-width="1.5"/>
+</svg>

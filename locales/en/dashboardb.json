@@ -4,6 +4,7 @@
     "speed": "Speed",
     "trafficPolicy": {
         "congestionNow": "Congestion Now",
+        "realTimeCongestion": "Real-time Congestion",
         "medianIncome": "Median Income",
         "totalCongestedCost": "Total Congested Cost",
         "inbound": "Inbound",

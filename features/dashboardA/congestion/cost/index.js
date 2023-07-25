@@ -35,6 +35,12 @@ export const Cost = ({
   const filter = ["Monthly", "Yearly"]
   const [option, setOption] = useState(options("cost"))
   const [day, setDay] = useState()
+  const [selectYear, setSelectedYear] = useState()
+  const [selectedWeekly, setSelectedWeekly] = useState()
+
+  function handleYear() {
+    console.log("tes")
+  }
 
   function handleDailyPicker() {
     try {
@@ -443,9 +449,9 @@ export const Cost = ({
                 }}
               >
                 <YearlyDatePicker
-                  selectYear={day}
-                  setSelectedYear={setDay}
-                  handleApply={handleDailyPicker}
+                  value={selectYear}
+                  setValue={setSelectedYear}
+                  handleApply={handleYear}
                 />
               </div>
             </>
@@ -459,7 +465,11 @@ export const Cost = ({
                   marginTop: "8px",
                 }}
               >
-                <YearlyDatePicker />
+                <YearlyDatePicker
+                  value={selectYear}
+                  setValue={setSelectedYear}
+                  handleApply={handleYear}
+                />
               </div>
             </>
           )}

@@ -20,7 +20,7 @@ const headers = [
   },
   {
     name: "Per Hour",
-    width: "25%",
+    width: "30%",
   },
 ]
 

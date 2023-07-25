@@ -1,22 +1,11 @@
 import moment from "moment"
 import Image from "next/image"
 import styles from "./yearly.module.css"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Calendar as CalenderTC } from "react-multi-date-picker"
-import { useEffect } from "react"
 
-const YearlyDatePicker = ({ selectYear, setSelectedYear, handleApply }) => {
+const YearlyDatePicker = ({ value, setValue ,handleApply}) => {
   const [isVisible, setIsVisible] = useState(false)
-
-  useEffect(() => {
-    if (!selectYear) {
-      setSelectedYear(moment().format("YYYY"))
-    }
-  }, [])
-
-  function setOnChange(params) {
-    setSelectedYear(params)
-  }
 
   return (
     <>
@@ -27,7 +16,7 @@ const YearlyDatePicker = ({ selectYear, setSelectedYear, handleApply }) => {
         }}
       >
         <div className={`${styles.content}`}>
-          {selectYear ? selectYear?.year : moment().format("YYYY")}
+          {value ? value && value.format("YYYY") : moment().format("YYYY")}
         </div>
         <div className={`${styles.icon}`}>
           <Image
@@ -41,8 +30,8 @@ const YearlyDatePicker = ({ selectYear, setSelectedYear, handleApply }) => {
       {isVisible ? (
         <div className={`${styles.calender}`}>
           <CalenderTC
-            value={selectYear}
-            onChange={setOnChange}
+            value={value}
+            onChange={setValue}
             onlyYearPicker
             format="YYYY"
             className="tc-custom"
@@ -59,8 +48,6 @@ const YearlyDatePicker = ({ selectYear, setSelectedYear, handleApply }) => {
             <div
               className={`${styles.btnApply}`}
               onClick={() => {
-                handleApply()
-
                 setIsVisible(false)
               }}
             >
