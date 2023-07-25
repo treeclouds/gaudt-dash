@@ -82,9 +82,14 @@ export default function Home() {
           </div>
         </div>
         <div className={`row m-2`}>
-          <div className="col-4">
+          <div className="col-3">
             <Link className={`${styles.btn}`} href="/calendar" locale="en">
               Calendar Component Example
+            </Link>
+          </div>
+          <div className="col-2">
+            <Link className={`${styles.btn}`} href="/glossary" locale="en">
+            Glossary page
             </Link>
           </div>
           <div className="col-2">
