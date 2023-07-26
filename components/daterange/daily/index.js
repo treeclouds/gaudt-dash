@@ -3,14 +3,14 @@ import Image from "next/image"
 import styles from "./daily.module.css"
 import { useEffect, useState } from "react"
 import { Calendar as CalenderTC } from "react-multi-date-picker"
-
+import DateObject from "react-date-object"
 // Daily just select 1 date
 const DailyDatePicker = ({ value, setValue, handleApply }) => {
   const [isVisible, setIsVisible] = useState(false)
   const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
 
-  useEffect(() => {
-    setValue(moment())
+  useEffect(() => { 
+    setValue(new DateObject())
   }, [])
 
   return (

@@ -457,7 +457,7 @@ export const Cost = ({
             </>
           ) : (
             <>
-              <span className={`${styles.labelDate}`}>Select Year Range</span>
+              <span className={`${styles.labelDate}`}>Select Year</span>
               <div
                 style={{
                   position: "relative",
@@ -508,7 +508,7 @@ export const Cost = ({
       </div>
       {isCompare ? (
         <div className=" mt-4">
-          <span className="text-dark fw-bolder">Compared Date Range</span>
+          <span className="text-dark fw-bolder">Compared Date</span>
           <div style={{ position: "relative" }}>
             <DateRangePicker2
               ComparedstartDate={ComparedstartDate}

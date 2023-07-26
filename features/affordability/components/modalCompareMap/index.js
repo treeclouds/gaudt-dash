@@ -3,10 +3,17 @@ import { useEffect, useState } from "react";
 import styles from "./modalCompareMap.module.css";
 import DropDownSearch from "../../../../components/inputs/dropDownSearch";
 import SelectMode from "../selectMode";
+import { DropDown } from "../../../../components/inputs/dropdown";
 
 const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
   const [data, setData] = useState([]);
-
+  const transportData = [
+    "Public Transport",
+    "Ride Hailing Car",
+    "Ride Hailing Motorcycle",
+    "Private Car",
+    "Private Motorcycle",
+  ];
   // Variable Accordion
   const [openLayer1, setOpenLayer1] = useState(true);
   const [openLayer2, setOpenLayer2] = useState(false);
@@ -16,14 +23,14 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
   const [openDestination1, setOpenDestination1] = useState(false);
   const [destination1, setDestination1] = useState();
   const [openMode1, setOpenMode1] = useState(false);
-  const [mode1, setMode1] = useState("");
+  const [mode1, setMode1] = useState(transportData[0]);
 
   const [openOrigin2, setOpenOrigin2] = useState(false);
   const [origin2, setOrigin2] = useState();
   const [openDestination2, setOpenDestination2] = useState(false);
   const [destination2, setDestination2] = useState();
   const [openMode2, setOpenMode2] = useState(false);
-  const [mode2, setMode2] = useState("");
+  const [mode2, setMode2] = useState(transportData[0]);
 
   async function getData() {
     await fetch("https://api.gaudt.com/hnt/getlocations?city=Jakarta").then(
@@ -55,7 +62,7 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
               setOpenLayer1(!openLayer1);
             }}
           >
-           Layer 1
+            Layer 1
             <div className={`${styles.image}`}>
               {openLayer1 ? (
                 <Image
@@ -113,12 +120,10 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
               <div className={`${styles.filterContent}`}>
                 <div className={`${styles.filterSearch}`}>
                   <div className={`${styles.label}`}>Mode Choices</div>
-                  <SelectMode
-                    isOpen={openMode1}
-                    handleOpen={() => {
-                      setOpenMode1(!openMode1);
-                    }}
-                    setData={setMode1}
+                  <DropDown
+                    name={mode1}
+                    items={transportData}
+                    setValue={setMode1}
                   />
                 </div>
               </div>
@@ -134,7 +139,7 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
               setOpenLayer2(!openLayer2);
             }}
           >
-           Layer 2
+            Layer 2
             <div className={`${styles.image}`}>
               {openLayer2 ? (
                 <Image
@@ -192,12 +197,10 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
               <div className={`${styles.filterContent}`}>
                 <div className={`${styles.filterSearch}`}>
                   <div className={`${styles.label}`}>Mode Choices</div>
-                  <SelectMode
-                    isOpen={openMode2}
-                    handleOpen={() => {
-                      setOpenMode2(!openMode2);
-                    }}
-                    setData={setMode2}
+                  <DropDown
+                    name={mode2}
+                    items={transportData}
+                    setValue={setMode2}
                   />
                 </div>
               </div>
@@ -206,12 +209,23 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
         </div>
 
         <div className={`${styles.modalAction}`}>
-            <div className={`${styles.btnCancel}`} onClick={() => {setOpenModal(false)}}>
-                Cancel
-            </div>
-            <div className={`${styles.btnApply}`} onClick={() => {setOpenModal(false); setIsCompare(true)}}>
-                Apply
-            </div>
+          <div
+            className={`${styles.btnCancel}`}
+            onClick={() => {
+              setOpenModal(false);
+            }}
+          >
+            Cancel
+          </div>
+          <div
+            className={`${styles.btnApply}`}
+            onClick={() => {
+              setOpenModal(false);
+              setIsCompare(true);
+            }}
+          >
+            Apply
+          </div>
         </div>
       </div>
     </div>
