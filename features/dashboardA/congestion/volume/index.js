@@ -41,9 +41,9 @@ export const Volume = ({
   const [selectedWeekly, setSelectedWeekly] = useState();
   const newData = useRef()
   const volumeOptions = [
-    { label: "car", value: "car", check: false },
-    { label: "motorcycle", value: "motorcycle", check: false },
-    { label: "bustruck", value: "bustruck", check: false },
+    { label: "Bus / Truck", value: "bustruck", check: false },
+    { label: "Car", value: "car", check: false },
+    { label: "Motorcycle", value: "motorcycle", check: false },
   ]
   // TODO: change validation compare with the API data
   function convertToAMPM(time) {
@@ -75,6 +75,10 @@ export const Volume = ({
         },
       },
     }))
+  }
+
+  function handleYear() {
+    console.log("tes")
   }
 
   function handleDailyPicker() {
@@ -642,7 +646,7 @@ export const Volume = ({
       </div>
       {isCompare ? (
         <div className=" mt-4">
-          <span className="text-dark fw-bolder">Compared Date Range</span>
+          <span className="text-dark fw-bolder">Compared Date</span>
           {/* <DateRangePicker2
             ComparedstartDate={ComparedstartDate}
             setComparedStartDate={setComparedStartDate}

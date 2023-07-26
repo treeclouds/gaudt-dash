@@ -4,6 +4,7 @@ import SelectMode from "../selectMode";
 import { useState } from "react";
 import Image from "next/image";
 import ModalCompareMap from "../modalCompareMap";
+import { DropDown } from "../../../../components/inputs/dropdown";
 const FilterComponent = ({setIsCompare}) => {
   const [isOpenLocation, setIsOpenLocation] = useState(false);
   const [isOpenMode, setIsOpenMode] = useState(false);
@@ -11,7 +12,13 @@ const FilterComponent = ({setIsCompare}) => {
   const [openModal, setOpenModal] = useState(false);
   const [location, setLocation] = useState([]); // index 0 = origin, index 1 = destination
   const [mode, setMode] = useState("");
-
+  const transportData = [
+    "Public Transport",
+    "Ride Hailing Car",
+    "Ride Hailing Motorcycle",
+    "Private Car",
+    "Private Motorcycle",
+  ];
   function handleLocationOpen() {
     setIsOpenLocation(!isOpenLocation);
     setIsOpenMode(false);
@@ -37,10 +44,10 @@ const FilterComponent = ({setIsCompare}) => {
         />
       </div>
       <div className={`${styles.inputContainer}`}>
-        <SelectMode
-          handleOpen={handleModeOpen}
-          isOpen={isOpenMode}
-          setData={setMode}
+        <DropDown
+           name={mode}
+           items={transportData}
+           setValue={setMode}
         />
       </div>
       <div className={`${styles.rightContent}`}>
