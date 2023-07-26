@@ -1,0 +1,175 @@
+import React from "react"
+import styles from "./carbonEmission.module.css"
+import DropDownSearch from "../../../components/inputs/dropDownSearch"
+import { DropDown } from "../../../components/inputs/dropdown"
+import MapEnvironment from "../mapEnvironment"
+import TrendCarbonEmission from "../trendCarbonEmission"
+import ForecastingCarbonEmission from "../forecastingCarbonEmission"
+import Image from "next/image"
+import { useEffect } from "react"
+import { useState } from "react"
+
+export const GetOpenSummary = ({
+  isOpenLayer1,
+  handleOpenOrigin,
+  handleCloseDropDown,
+  data,
+  setLayer1,
+  mode1,
+  transportData,
+  setMode1,
+  menuList,
+  pos,
+  setPos,
+  setOpenSummary,
+  openSummary,
+  layer1,
+}) => {
+  const [search, setSearch] = useState("")
+
+  useEffect(() => {
+    setOpenSummary(true)
+  }, [layer1])
+
+  return (
+    <div>
+      {openSummary ? (
+        <div className={`${styles.container}`}>
+          <div className={`${styles.main}`}>
+            <div className={`${styles.filterContainer}`}>
+              <div className={`${styles.labelFilter}`}>Layer</div>
+              <div className={`${styles.filterSplit}`}>
+                <DropDownSearch
+                  isOpen={isOpenLayer1}
+                  handleOpen={handleOpenOrigin}
+                  handleClose={handleCloseDropDown}
+                  listData={data}
+                  label="Origin"
+                  setData={setLayer1}
+                  setLayer={setLayer1}
+                  layer={layer1}
+                  search={search}
+                  setSearch={setSearch}
+                />
+              </div>
+              <div className={`${styles.filterSplit}`}>
+                <DropDown
+                  name={mode1}
+                  items={transportData}
+                  setValue={setMode1}
+                />
+              </div>
+              <div
+                className={`${styles.btn}`}
+                onClick={() => setOpenSummary(false)}
+              >
+                <Image
+                  alt="/icons/cancel.svg"
+                  src={"/icons/cancel.svg"}
+                  width={10}
+                  height={10}
+                />
+              </div>
+            </div>
+            <div className={`${styles.map}`}>
+              <MapEnvironment />
+            </div>
+          </div>
+          <div className={`${styles.summaryContainer}`}>
+            <div className={`${styles.summary}`}>
+              <div className={`${styles.summaryBtn}`}>
+                <div className={`${styles.labelSummary}`}>Summary</div>
+                <Image
+                  alt="/icons/options.svg"
+                  src={"/icons/options.svg"}
+                  width={20}
+                  height={20}
+                />
+              </div>
+              <div>
+                <div className={`${styles.btnCompare}`}>Compare Summary</div>
+              </div>
+            </div>
+            <div className={`${styles.desc}`}>
+              <div className={`${styles.titelDesc}`}>
+                {search}
+                <div className={`${styles.valueDesc}`}>500m2</div>
+              </div>
+              {search} carbon emissions has a modest annual growth rate of
+              approximately 2%. This upward trajectory indicates a concerning
+              pattern of rising carbon emissions on the road. Urgent measures
+              are required to curb this trend
+            </div>
+            <div className={`${styles.dateContainer}`}>
+              <div className={`${styles.labelDate}`}>
+                Trend and Forecasting Data
+              </div>
+              <div className={`${styles.dateUpdate}`}>
+                Last Update 11:53 AM, 24 Apr 2023
+              </div>
+            </div>
+            <div className={`${styles.switching}`}>
+              {menuList.map((item, index) => (
+                <div
+                  className={`${styles.navItem}`}
+                  key={index}
+                  onClick={() => setPos(index)}
+                >
+                  <div
+                    className={`${styles.barHeader}  ${
+                      index === pos ? styles.active : styles.nonactive
+                    }`}
+                  >
+                    <div className={`${styles.box} `}>
+                      <div className={`${styles.label}`}>{item}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className={`${styles.menuContent}`}>
+              {/* Switch */}
+              {pos === 0 ? (
+                <TrendCarbonEmission />
+              ) : (
+                <ForecastingCarbonEmission />
+              )}
+            </div>
+          </div>
+        </div>
+      ) : (
+        // If Open Summary is False
+        <div>
+          <div className={`${styles.filterContainer}`}>
+            <div className={`${styles.labelFilter}`}>Layer</div>
+            <div className={`${styles.filter}`}>
+              <DropDownSearch
+                isOpen={isOpenLayer1}
+                handleOpen={handleOpenOrigin}
+                handleClose={handleCloseDropDown}
+                listData={data}
+                label="Origin"
+                setData={setLayer1}
+                setLayer={setLayer1}
+                layer={layer1}
+                search={search}
+                setSearch={setSearch}
+              />
+            </div>
+            <div className={`${styles.filter}`}>
+              <DropDown
+                name={mode1}
+                items={transportData}
+                setValue={setMode1}
+              />
+            </div>
+          </div>
+
+          <div className={`${styles.map}`}>
+            <MapEnvironment />
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

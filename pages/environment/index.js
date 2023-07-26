@@ -1,29 +1,25 @@
-import { useState } from "react";
-import Image from "next/image";
-import { Navbar } from "../../components/navbar";
-import NavItem from "../../components/navitem";
-import styles from "./environment.module.css";
-import CarbonEmission from "../../features/environment/carbonEmission";
+import { useState } from "react"
+import Image from "next/image"
+import { Navbar } from "../../components/navbar"
+import NavItem from "../../components/navitem"
+import styles from "./environment.module.css"
+import CarbonEmission from "../../features/environment/carbonEmission"
 
 // TODO: Translation
-const menuList = ["Carbon Emission"];
+const menuList = ["Carbon Emission"]
 
 const Environment = () => {
-  const imageList = [
-    "/icons/environment/carbonEmissionActive.svg",
-  ];
+  const imageList = ["/icons/environment/carbonEmissionActive.svg"]
 
-  const imageListActive = [
-    "/icons/environment/carbonEmissionActive.svg",
-  ];
+  const imageListActive = ["/icons/environment/carbonEmissionActive.svg"]
 
-  const [pos, setPos] = useState(0);
+  const [pos, setPos] = useState(0)
   return (
     <div style={{ minWidth: "1280px", minHeight: "720px" }}>
-      <Navbar title="Affordability" />
+      <Navbar title="Environment" />
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
-        <div className={`${styles.navBox}`}>
+          <div className={`${styles.navBox}`}>
             {menuList.map((item, index) => (
               <div
                 className={`${styles.navItem}`}
@@ -55,9 +51,9 @@ const Environment = () => {
           </div>
         </div>
       </div>
-      {pos == 0 ? <CarbonEmission/> : null}
+      {pos == 0 ? <CarbonEmission /> : null}
     </div>
-  );
-};
+  )
+}
 
-export default Environment;
+export default Environment

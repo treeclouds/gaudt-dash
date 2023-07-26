@@ -66,7 +66,7 @@ const Calender = () => {
            Date selected : {selectedDates && selectedDates.format()}
         </div>
         <div style={{width: '260px', height: '50px', position: 'relative', marginLeft:'200px'}}>
-          <DailyDatePicker/>
+          <DailyDatePicker value={value}/>
         </div>
       </WrapperCalender>
     </div>

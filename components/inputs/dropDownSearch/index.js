@@ -1,6 +1,6 @@
-import Image from "next/image";
-import styles from "./dropDownSearch.module.css";
-import { useEffect, useState } from "react";
+import Image from "next/image"
+import styles from "./dropDownSearch.module.css"
+import { useEffect, useState } from "react"
 
 const DropDownSearch = ({
   isOpen,
@@ -9,53 +9,57 @@ const DropDownSearch = ({
   handleClose,
   label,
   setData,
+  search,
+  setSearch,
+  layer,
 }) => {
-  const [search, setSearch] = useState("");
-  const [filteredData, setFilteredData] = useState([]);
+  const [filteredData, setFilteredData] = useState([])
 
   useEffect(() => {
-    setFilteredData(listData);
-  }, [listData]);
+    setFilteredData(listData)
+  }, [listData])
 
   function filter(_search) {
     const fData = [
       ...listData.filter(
         (d) => d.toLowerCase().indexOf(_search.toLowerCase()) != -1
       ),
-    ];
-    return fData;
+    ]
+    return fData
   }
 
   function handleChange(event) {
+    console.log("tes")
     if (event.length > 0) {
-      setSearch(event);
-      const data = filter(event);
-      setFilteredData(data);
+      setSearch(event)
+      const data = filter(event)
+      setFilteredData(data)
     } else {
-      setSearch("");
-      setFilteredData(listData);
+      setSearch("")
+      setFilteredData(listData)
     }
   }
 
   function handleClick(_value) {
-    setSearch(_value);
-    setData(_value.split(",")[0]);
-    handleClose();
+    console.log(_value)
+    setSearch(_value)
+    setData(_value.split(",")[0] === layer ? "" : _value.split(",")[0])
+    handleClose()
   }
 
   return (
     <div className={styles.dropDownSearch}>
-       <style jsx>{`
-          ::placeholder {
-            color: var(--gray-400, #98a2b3);
-            font-size: 14px;
-            line-height: 20px;
-          }
-        `}</style>
+      <style jsx>{`
+        ::placeholder {
+          color: var(--gray-400, #98a2b3);
+          font-size: 14px;
+          line-height: 20px;
+        }
+      `}</style>
       <div
         className={`${isOpen ? styles.dropBoxActive : styles.dropBox}`}
         onClick={() => {
-          handleOpen();
+          handleOpen()
         }}
       >
         <input
@@ -92,7 +96,7 @@ const DropDownSearch = ({
       </div>
       <div style={{ position: "relative" }}>
         {isOpen ? (
-          <div style={{ position: "absolute", zIndex: 1, width: '100%' }}>
+          <div style={{ position: "absolute", zIndex: 1, width: "100%" }}>
             {filteredData.length > 0 ? (
               <div className={styles.containerList}>
                 {filteredData.map((val, index) => {
@@ -101,7 +105,7 @@ const DropDownSearch = ({
                       className={`${styles.itemList}`}
                       key={index}
                       onClick={() => {
-                        handleClick(val);
+                        handleClick(val)
                       }}
                     >
                       <Image
@@ -113,7 +117,7 @@ const DropDownSearch = ({
                       />
                       <div className={`${styles.textList}`}>{val}</div>
                     </div>
-                  );
+                  )
                 })}
               </div>
             ) : (
@@ -125,7 +129,7 @@ const DropDownSearch = ({
         ) : null}
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default DropDownSearch;
+export default DropDownSearch
