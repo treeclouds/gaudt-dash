@@ -24,7 +24,7 @@ const Affordability = () => {
     "/icons/affordability/affordabilityActive.svg",
   ];
 
-  const [pos, setPos] = useState(1);
+  const [pos, setPos] = useState(0);
   return (
     <div style={{ minWidth: "1280px", minHeight: "720px" }}>
       <Navbar title="Affordability" />
@@ -63,7 +63,7 @@ const Affordability = () => {
         </div>
 
       </div>
-      {pos == 0 ? <HousingCost /> : pos == 1 ? <TransportationCost /> : <AffordabilityCost />}
+      {pos === 0 ? <HousingCost/> : pos === 1 ? <TransportationCost /> : <AffordabilityCost />}
     </div>
   );
 };

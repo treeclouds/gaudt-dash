@@ -1,3 +1,11 @@
+export async function getDataAffordability() { 
+  const res = await fetch(
+    "http://api-dev.gaudt.com/hnt/getinsights?location=Jakarta%20DKI"
+  )
+  const data = await res.json()
+  return data
+  
+}
 export async function fetchData() {
   const res = await fetch(
     "https://api.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all"
