@@ -2,7 +2,7 @@ import Image from "next/image"
 import styles from "./layer.module.css"
 import { useEffect, useState } from "react"
 
-const Filter = ({ options, value, setValue }) => {
+const Filter = ({ options, value, setValue, searchBar="true" }) => {
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState("")
   const [filteredData, setFilteredData] = useState([])
@@ -50,7 +50,7 @@ const Filter = ({ options, value, setValue }) => {
           setFilteredData(options)
         }}
       >
-        <div className={`${styles.dropDown}`}>
+        <div className={`${styles.dropDown} `}>
           {value[0].label.length < 1 ? (
             <div className={styles.placeholder}> Layer </div>
           ) : (
@@ -78,8 +78,9 @@ const Filter = ({ options, value, setValue }) => {
         </div>
       </div>
       {isOpen ? (
-        <div className={`${styles.dropDownContainer}`}>
-          <div className={`${styles.dropDownContent}`}>
+        <div className={`${styles.dropDownContainer} `}>
+          <div className={`${styles.dropDownContent} `}>
+            {searchBar==="true" ? 
             <div className={`${styles.searchBar}`}>
               <div className={`${styles.searchIcon}`}>
                 <Image
@@ -106,7 +107,8 @@ const Filter = ({ options, value, setValue }) => {
                 />
               </div>
             </div>
-            <div className={`${styles.listItem}`}>
+            :null}
+            <div className={`${styles.listItem} ${styles.dropDownContent}`}>
               {filteredData.map((item, index) => {
                 return (
                   <div style={{ width: "100%" }} key={index}>

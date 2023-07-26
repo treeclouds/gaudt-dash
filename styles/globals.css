@@ -85,6 +85,25 @@ a {
   line-height: 28px;
 }
 
+.label-dropdown {
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.css-kk1bwy-MuiButtonBase-root-MuiMenuItem-root.Mui-selected {
+  background-color: #efeefc;
+  color: #625ADF;
+  border-radius: 8px;
+}
+
+.Mui-focused .MuiOutlinedInput-notchedOutline {
+  box-shadow: 0px 0px 0px 4px #f4ebff, 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  border: 1px solid #625ADF !important;
+}
+
 .cursor-pointer {
   cursor: pointer;
 }
