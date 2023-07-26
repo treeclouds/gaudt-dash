@@ -273,10 +273,7 @@ export const Volume = ({
       series: [
         {
           name: `bustruck`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#625ADF",
-          },
+  
           data: filterByKey(
             newgetFilter2,
             newgetFilter.filter((a) => a.split("_")[1] === "bustruck")[0]
@@ -292,10 +289,7 @@ export const Volume = ({
         },
         {
           name: `car`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#7ACAF4",
-          },
+   
           data: filterByKey(
             newgetFilter2,
             newgetFilter.filter((a) => a.split("_")[1] === "car")[0]
@@ -311,10 +305,7 @@ export const Volume = ({
         },
         {
           name: `motorcycle`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#FDB022",
-          },
+   
           data: filterByKey(
             newgetFilter2,
             newgetFilter.filter((a) => a.split("_")[1] === "motorcycle")[0]

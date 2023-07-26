@@ -237,10 +237,7 @@ export const Cost = ({
       series: [
         {
           name: `Inbound`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#625ADF",
-          },
+
           data: CongestionData.cost[1]["Inbound"],
           type: "line",
 
@@ -254,10 +251,7 @@ export const Cost = ({
         },
         {
           name: `Outbound`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#7ACAF4",
-          },
+
           data: CongestionData.cost[1]["Outbound"],
           type: "line",
           smooth: true,
@@ -270,10 +264,7 @@ export const Cost = ({
         },
         {
           name: `Combine`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#FDB022",
-          },
+
           data: CongestionData.cost[1]["Combine"],
           type: "line",
           smooth: true,

@@ -130,7 +130,6 @@ export const options = (menu) => {
 
         smooth: true,
         showSymbol: false,
-        areaStyle: { opacity: 0.1, color: "#625ADF" },
         lineStyle: {
           normal: {
             color: "#625ADF",
@@ -142,7 +141,6 @@ export const options = (menu) => {
         type: "line",
         smooth: true,
         showSymbol: false,
-        areaStyle: { opacity: 0.1, color: "#7ACAF4" },
         lineStyle: {
           normal: {
             color: "#7ACAF4",
@@ -154,7 +152,6 @@ export const options = (menu) => {
         type: "line",
         smooth: true,
         showSymbol: false,
-        areaStyle: { opacity: 0.1, color: "#FDB022" },
         lineStyle: {
           normal: {
             color: "#FDB022",
