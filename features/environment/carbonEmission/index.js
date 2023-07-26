@@ -8,14 +8,22 @@ import NavItem from "../../../components/navitem";
 import SwitchButton from "../../../components/inputs/switchButton";
 import TrendCarbonEmission from "../trendCarbonEmission";
 import ForecastingCarbonEmisson from "../forecastingCarbonEmission";
+import { DropDown } from "../../../components/inputs/dropdown";
 
 const CarbonEmission = () => {
   const [openSummary, setOpenSummary] = useState(true);
   const [isOpenLayer1, setIsOpenLayer1] = useState(false);
   const [openMode, setOpenMode] = useState(false);
   const [data, setData] = useState([]);
+  const transportData = [
+    "Public Transport",
+    "Ride Hailing Car",
+    "Ride Hailing Motorcycle",
+    "Private Car",
+    "Private Motorcycle",
+  ];
   const [layer1, setLayer1] = useState("");
-  const [mode1, setMode1] = useState("");
+  const [mode1, setMode1] = useState(transportData[0]);
   const [destination, setDestination] = useState("");
   const menuList = ["Trend", "Forecasting"];
   const filter = ["Daily", "Weekly"];
@@ -64,10 +72,10 @@ const CarbonEmission = () => {
                 />
               </div>
               <div className={`${styles.filterSplit}`}>
-                <SelectMode
-                  handleOpen={handleModeOpen}
-                  isOpen={openMode}
-                  setData={setMode1}
+                <DropDown
+                  name={mode1}
+                  items={transportData}
+                  setValue={setMode1}
                 />
               </div>
               <div
@@ -164,10 +172,10 @@ const CarbonEmission = () => {
               />
             </div>
             <div className={`${styles.filter}`}>
-              <SelectMode
-                handleOpen={handleModeOpen}
-                isOpen={openMode}
-                setData={setMode1}
+              <DropDown
+                name={mode1}
+                items={transportData}
+                setValue={setMode1}
               />
             </div>
           </div>

@@ -545,9 +545,45 @@ export const Speed = ({
       </div>
       {isCompare ? (
         <div className=" mt-4">
-          <span className="text-dark fw-bolder">Compared Date Range</span>
+          <span className="text-dark fw-bolder">Compared Date</span>
           <div style={{ position: "relative" }}>
-            <DateRangePicker2
+          {speedPos === 0 ? (
+          <>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
+              <DailyDatePicker
+                value={day}
+                setValue={setDay}
+                handleApply={handleDailyPicker}
+              />
+            </div>
+          </>
+        ) : speedPos === 1 ? (
+          <>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
+              <WeeklyDatePicker
+                value={selectedWeekly}
+                setValue={setSelectedWeekly}
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
+              <YearlyDatePicker
+                value={selectYear}
+                setValue={setSelectedYear}
+                handleApply={handleYear}
+              />
+            </div>
+          </>
+        )}
+            {/* <DateRangePicker2
               ComparedstartDate={ComparedstartDate}
               setComparedStartDate={setComparedStartDate}
               ComparedendDate={ComparedendDate}
@@ -556,7 +592,7 @@ export const Speed = ({
               setComparedCongestionData={setComparedCongestionData}
               condition={filter[speedPos]}
               // based={false}
-            />
+            /> */}
           </div>
 
           <a href="#">
