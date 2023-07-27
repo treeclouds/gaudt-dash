@@ -18,18 +18,5 @@ export const CustomTimeWrapper = styled.div`
 `;
 export const StyledSelect = styled(Select)`
   border-radius: 8px;
-  font-weight: bold;
-  font-size: 14px !important;
-
-`;
-export const StyledMenuItem = styled(MenuItem)`
-  font-family: "Inter" !important;
-  font-size: 14px !important;
-  font-weight: bold !important;
-`;
-
-export const StyledListItemText = styled(ListItemText)`
-  font-family: "Inter" !important;
-  font-size: 14px !important;
-  font-weight: bold !important;
+  font-size: 14px;
 `;

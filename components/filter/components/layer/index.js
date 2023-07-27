@@ -50,7 +50,7 @@ const Filter = ({ options, value, setValue, searchBar="true" }) => {
           setFilteredData(options)
         }}
       >
-        <div className={`${styles.dropDown} `}>
+        <div className={`${styles.dropDown}`}>
           {value[0].label.length < 1 ? (
             <div className={styles.placeholder}> Layer </div>
           ) : (
@@ -78,9 +78,9 @@ const Filter = ({ options, value, setValue, searchBar="true" }) => {
         </div>
       </div>
       {isOpen ? (
-        <div className={`${styles.dropDownContainer} `}>
-          <div className={`${styles.dropDownContent} `}>
-            {searchBar==="true" ? 
+        <div className={`${styles.dropDownContainer}`}>
+          <div className={`${styles.dropDownContent}`}>
+            {searchBar==="true"? 
             <div className={`${styles.searchBar}`}>
               <div className={`${styles.searchIcon}`}>
                 <Image
@@ -107,8 +107,8 @@ const Filter = ({ options, value, setValue, searchBar="true" }) => {
                 />
               </div>
             </div>
-            :null}
-            <div className={`${styles.listItem} ${styles.dropDownContent}`}>
+             :null}
+            <div className={`${styles.listItem}`}>
               {filteredData.map((item, index) => {
                 return (
                   <div style={{ width: "100%" }} key={index}>
