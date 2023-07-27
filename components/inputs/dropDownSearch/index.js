@@ -29,7 +29,6 @@ const DropDownSearch = ({
   }
 
   function handleChange(event) {
-    console.log("tes")
     if (event.length > 0) {
       setSearch(event)
       const data = filter(event)
@@ -42,7 +41,7 @@ const DropDownSearch = ({
 
   function handleClick(_value) {
     console.log(_value)
-    setSearch(_value)
+    setSearch(_value.split(",")[0])
     setData(_value.split(",")[0] === layer ? "" : _value.split(",")[0])
     handleClose()
   }

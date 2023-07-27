@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react"
-import styles from "./carbonEmission.module.css"
 import DropDownSearch from "../../../components/inputs/dropDownSearch"
 import SelectMode from "../../affordability/components/selectMode"
-import { getAllArea } from "../../../api"
+import { getAllArea, liveTraffic } from "../../../api"
 import Image from "next/image"
 import NavItem from "../../../components/navitem"
 import SwitchButton from "../../../components/inputs/switchButton"
@@ -11,6 +10,7 @@ import ForecastingCarbonEmisson from "../forecastingCarbonEmission"
 import { DropDown } from "../../../components/inputs/dropdown"
 import MapEnvironment from "../mapEnvironment"
 import { GetOpenSummary } from "./openSummary"
+import { ModalCompare } from "./modal"
 
 const CarbonEmission = () => {
   const [openSummary, setOpenSummary] = useState(true)
@@ -33,12 +33,30 @@ const CarbonEmission = () => {
   const [posFilter, setPosFilter] = useState(0)
 
   async function getData() {
-    const temp = await getAllArea("Jakarta")
-    setData(temp.WADMKD.names)
+    try {
+      const temp = await getAllArea("Jakarta")
+      setData(temp.WADMKD.names)
+    } catch (err) {
+      console.log(err)
+    }
+  }
+
+  async function getData2() {
+    try {
+      const temp = await liveTraffic()
+      console.log(
+        "data getData2",
+        temp.features.map((a) => a.properties.Route_Name)
+      )
+      setData(temp.features.map((a) => a.properties.Route_Name))
+    } catch (err) {
+      console.log(err)
+    }
   }
 
   useEffect(() => {
-    getData()
+    // getData()
+    getData2()
   }, [])
 
   function handleOpenOrigin() {

@@ -8,6 +8,7 @@ import ForecastingCarbonEmission from "../forecastingCarbonEmission"
 import Image from "next/image"
 import { useEffect } from "react"
 import { useState } from "react"
+import { ModalCompare } from "./modal"
 
 export const GetOpenSummary = ({
   isOpenLayer1,
@@ -26,6 +27,8 @@ export const GetOpenSummary = ({
   layer1,
 }) => {
   const [search, setSearch] = useState("")
+  const [isCompareSummary, setIsCompareSummary] = useState(false)
+  const [visible, setvisible] = useState(false)
 
   useEffect(() => {
     setOpenSummary(true)
@@ -35,6 +38,12 @@ export const GetOpenSummary = ({
     <div>
       {openSummary ? (
         <div className={`${styles.container}`}>
+          <ModalCompare
+            isCompareSummary={isCompareSummary}
+            setIsCompareSummary={setIsCompareSummary}
+            visible={visible}
+            setvisible={setvisible}
+          />
           <div className={`${styles.main}`}>
             <div className={`${styles.filterContainer}`}>
               <div className={`${styles.labelFilter}`}>Layer</div>
@@ -61,7 +70,9 @@ export const GetOpenSummary = ({
               </div>
               <div
                 className={`${styles.btn}`}
-                onClick={() => setOpenSummary(false)}
+                onClick={() => {
+                  setOpenSummary(false)
+                }}
               >
                 <Image
                   alt="/icons/cancel.svg"
@@ -71,9 +82,61 @@ export const GetOpenSummary = ({
                 />
               </div>
             </div>
-            <div className={`${styles.map}`}>
+
+            <div
+              className={`${
+                isCompareSummary ? styles.mapCompared : styles.map
+              }`}
+            >
               <MapEnvironment />
             </div>
+            {isCompareSummary ? (
+              <>
+                <div className={`${styles.filterContainer}`}>
+                  <div className={`${styles.labelFilter}`}>Layer</div>
+                  <div className={`${styles.filterSplit}`}>
+                    <DropDownSearch
+                      isOpen={isOpenLayer1}
+                      handleOpen={handleOpenOrigin}
+                      handleClose={handleCloseDropDown}
+                      listData={data}
+                      label="Origin"
+                      setData={setLayer1}
+                      setLayer={setLayer1}
+                      layer={layer1}
+                      search={search}
+                      setSearch={setSearch}
+                    />
+                  </div>
+                  <div className={`${styles.filterSplit}`}>
+                    <DropDown
+                      name={mode1}
+                      items={transportData}
+                      setValue={setMode1}
+                    />
+                  </div>
+                  <div
+                    className={`${styles.btn}`}
+                    onClick={() => {
+                      setIsCompareSummary(false)
+                      // setOpenSummary(false)
+                    }}
+                  >
+                    <Image
+                      alt="/icons/cancel.svg"
+                      src={"/icons/cancel.svg"}
+                      width={10}
+                      height={10}
+                    />
+                  </div>
+                </div>
+                <div className={`${styles.mapCompared}`}>
+                  <MapEnvironment />
+                </div>
+              </>
+            ) : (
+              <></>
+            )}
           </div>
           <div className={`${styles.summaryContainer}`}>
             <div className={`${styles.summary}`}>
@@ -87,7 +150,23 @@ export const GetOpenSummary = ({
                 />
               </div>
               <div>
-                <div className={`${styles.btnCompare}`}>Compare Summary</div>
+                {isCompareSummary ? (
+                  <div
+                    className={`${styles.btnCompare2}`}
+                    onClick={() => {
+                      setvisible(true)
+                    }}
+                  />
+                ) : (
+                  <div
+                    className={`${styles.btnCompare}`}
+                    onClick={() => {
+                      setvisible(true)
+                    }}
+                  >
+                    Compare Summary
+                  </div>
+                )}
               </div>
             </div>
             <div className={`${styles.desc}`}>
@@ -140,7 +219,7 @@ export const GetOpenSummary = ({
       ) : (
         // If Open Summary is False
         <div>
-          <div className={`${styles.filterContainer}`}>
+          <div className={`${styles.filterContainer2}`}>
             <div className={`${styles.labelFilter}`}>Layer</div>
             <div className={`${styles.filter}`}>
               <DropDownSearch
