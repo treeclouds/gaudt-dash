@@ -98,6 +98,11 @@ export default function Home() {
             </Link>
           </div>
           <div className="col-2">
+            <Link className={`${styles.btn}`} href="/accessibility" locale="en">
+              Accessibility Page
+            </Link>
+          </div>
+          <div className="col-2">
             <div
               className={`${styles.btn} cursor-pointer`}
               onClick={handleLogout}
