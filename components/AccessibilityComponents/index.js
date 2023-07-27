@@ -272,8 +272,6 @@ const AccessibilityMenu = () => {
             />
           </div>
         </Marker>
-
-{console.log(isoData)}
         {isoData && (
           <Source id="iso" type="geojson" data={isoData}>
             <Layer
@@ -282,11 +280,14 @@ const AccessibilityMenu = () => {
               paint={{
                 "fill-color": [
                   "match",
-                  ["get", "contour"], 
-                  15, "#625ADF", 
-                  30, "#64B6E1", 
-                  60, "#FEC84B", 
-                  "#F79009" 
+                  ["get", "contour"],
+                  15,
+                  "#625ADF",
+                  30,
+                  "#64B6E1",
+                  60,
+                  "#FEC84B",
+                  "#F79009",
                 ],
                 "fill-opacity": 0.2,
               }}
