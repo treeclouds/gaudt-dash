@@ -32,20 +32,19 @@ export const Speed = ({
   setSpeedPos,
 }) => {
   const [count, setCount] = useState(0)
+  const [initialData, setInitialData] = useState()
   const [comparison, setComparison] = useState([])
   const [filterCentral, setFilterCentral] = useState("Average")
   const filter = ["Hourly", "Weekly", "Monthly"]
-  const [day, setDay] = useState();
-  const [selectYear, setSelectedYear] = useState();
-  const [selectedWeekly, setSelectedWeekly] = useState();
+  const [day, setDay] = useState()
+  const [selectYear, setSelectedYear] = useState()
+  const [selectedWeekly, setSelectedWeekly] = useState()
   const [add, setadd] = useState(false)
   const [option, setOption] = useState(options("speed"))
   const newData = useRef()
   // TODO: change validation compare with the API data
 
   function handleDailyPicker() {
-    console.log("Tes")
-    console.log(day.calendar)
     try {
       const con = filter[speedPos].split("ly")[0].toLowerCase()
       async function getData() {
@@ -55,7 +54,6 @@ export const Speed = ({
           getEchartsDummy("cost", con),
           volumeData("vol", con),
         ])
-        console.log(data)
         if (data) {
           const cobaData = data[3].dataset.source[0].map((a, i) => {
             return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
@@ -109,9 +107,11 @@ export const Speed = ({
     }
   }
 
+  function handleYear() {
+    console.log("tes")
+  }
+
   const showHideValue = (key) => {
-    // console.log(key)
-    // console.log(option.series)
     setOption((prevData) => ({
       ...prevData,
       legend: {
@@ -141,11 +141,10 @@ export const Speed = ({
         : (hour - 12).toString() + " PM"
     }
   }
+
   useEffect(() => {
-    console.log(CongestionData)
     if (!day) {
       setIsCompare(false)
-      console.log("fill the date range first")
     }
 
     if (CongestionData) {
@@ -171,6 +170,7 @@ export const Speed = ({
         }))
       }
     } else {
+      // handleDailyPicker()
       setOption((prevOption) => ({
         ...options("speed"),
         xAxis: {
@@ -189,12 +189,10 @@ export const Speed = ({
       }))
     }
     if (isCompare === true) {
-      console.log(ComparedstartDate, ComparedendDate)
       if (ComparedstartDate & ComparedendDate) {
         if (ComparedCongestionData) {
           addComparisonValue()
         }
-        console.log("tes", option)
       } else {
         removeComparisonValue()
       }
@@ -455,14 +453,12 @@ export const Speed = ({
         },
       ],
     }
-    // console.log(tryData)
     setOption(tryData)
   }
 
   const removeComparisonValue = () => {
     const data = [`Inbound_1`, `Outbound_1`, `Combine_1`]
     const newOption = option
-    console.log("removed", option)
     data.map((getItem) => {
       setOption((prevData) => ({
         ...prevData,
@@ -504,16 +500,6 @@ export const Speed = ({
       </div>
 
       <div className=" mt-4 ">
-        {/* <DateRangePicker
-            startDate={startDate}
-            setStartDate={setStartDate}
-            endDate={endDate}
-            setEndDate={setEndDate}
-            CongestionData={CongestionData}
-            setCongestionData={setCongestionData}
-            condition={filter[speedPos]}
-            based={true}
-          /> */}
         {speedPos === 0 ? (
           <>
             <span className={`${styles.labelDate}`}>Select Date</span>
@@ -533,7 +519,10 @@ export const Speed = ({
             <div
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
-              <WeeklyDatePicker value={selectedWeekly} setValue={setSelectedWeekly}/>
+              <WeeklyDatePicker
+                value={selectedWeekly}
+                setValue={setSelectedWeekly}
+              />
             </div>
           </>
         ) : (
@@ -542,7 +531,11 @@ export const Speed = ({
             <div
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
-              <YearlyDatePicker value={selectYear} setValue={setSelectedYear} handleApply={handleYear}/>
+              <YearlyDatePicker
+                value={selectYear}
+                setValue={setSelectedYear}
+                handleApply={handleYear}
+              />
             </div>
           </>
         )}
@@ -579,9 +572,45 @@ export const Speed = ({
       </div>
       {isCompare ? (
         <div className=" mt-4">
-          <span className="text-dark fw-bolder">Compared Date Range</span>
+          <span className="text-dark fw-bolder">Compared Date</span>
           <div style={{ position: "relative" }}>
-            <DateRangePicker2
+          {speedPos === 0 ? (
+          <>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
+              <DailyDatePicker
+                value={day}
+                setValue={setDay}
+                handleApply={handleDailyPicker}
+              />
+            </div>
+          </>
+        ) : speedPos === 1 ? (
+          <>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
+              <WeeklyDatePicker
+                value={selectedWeekly}
+                setValue={setSelectedWeekly}
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
+              <YearlyDatePicker
+                value={selectYear}
+                setValue={setSelectedYear}
+                handleApply={handleYear}
+              />
+            </div>
+          </>
+        )}
+            {/* <DateRangePicker2
               ComparedstartDate={ComparedstartDate}
               setComparedStartDate={setComparedStartDate}
               ComparedendDate={ComparedendDate}
@@ -590,7 +619,7 @@ export const Speed = ({
               setComparedCongestionData={setComparedCongestionData}
               condition={filter[speedPos]}
               // based={false}
-            />
+            /> */}
           </div>
 
           <a href="#">
@@ -621,34 +650,6 @@ export const Speed = ({
         />
       </div>
 
-      {/* <div className="dropdown mt-2">
-        <button
-          className="d-flex justify-content-between align-items-center  border btn btn-light dropdown-toggle "
-          style={{ width: "100%" }}
-          type="button"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-        >
-          Average
-        </button>
-        <ul className="dropdown-menu" style={{ width: "100%" }}>
-          <li>
-            <a className="dropdown-item" href="#">
-              Action
-            </a>
-          </li>
-          <li>
-            <a className="dropdown-item" href="#">
-              Another action
-            </a>
-          </li>
-          <li>
-            <a className="dropdown-item" href="#">
-              Something else here
-            </a>
-          </li>
-        </ul>
-      </div> */}
       <div className={`${styles.chartContainer}`}>
         <div className={`${styles.legend}`}>
           <div className={`${styles.basedLegend}`}>

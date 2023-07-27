@@ -25,7 +25,6 @@ export default function MapAlternative({ submenu, menu }) {
     async function getLiveTraffic() {
       try {
         const data = await liveTraffic()
-        console.log("live traffic", data)
         const getVolume = []
         getVolume.push(
           {
@@ -53,6 +52,7 @@ export default function MapAlternative({ submenu, menu }) {
             }),
           }
         )
+        console.log("GET",getVolume)
         // submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
         setVolume(getVolume)
       } catch (error) {

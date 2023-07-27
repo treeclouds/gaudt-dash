@@ -18,11 +18,19 @@
 
 .dropbox {
   display: flex;
-  width: 320px;
+  width: 100%;
   padding: 14px;
   justify-content: space-between;
   align-items: center;
   cursor: pointer;
+}
+
+.dropboxActive {
+  border-radius: 8px;
+  border: 1px solid var(--primary-300, #625ADF);
+  background: var(--base-white, #FFF);
+  /* Shadow/xs focused 4px primary-100 */
+  box-shadow: 0px 0px 0px 4px #F4EBFF, 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
 }
 
 .label {
@@ -51,7 +59,7 @@
 
 .modalContent {
   display: flex;
-  width: 281px;
+  width: 100%;
   flex-direction: column;
   align-items: flex-start;
   gap: 20px;
@@ -60,7 +68,7 @@
 
 .inputBox {
   display: flex;
-  width: 281px;
+  width: 100%;
   height: 44px;
   justify-content: center;
   align-items: center;
@@ -72,7 +80,7 @@
 }
 
 .containerList {
-  width: 282px;
+  width: 100%;
   height: 100%;
   padding-top: 20px;
   padding-bottom: 20px;
@@ -82,7 +90,7 @@
 
 .btn {
   display: flex;
-  width: 280px;
+  width: 100%;
   padding: 8px 14px;
   justify-content: center;
   align-items: center;

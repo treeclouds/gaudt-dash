@@ -34,23 +34,24 @@ export const Cost = ({
   // TODO: change validation compare with the API data
   const filter = ["Monthly", "Yearly"]
   const [option, setOption] = useState(options("cost"))
-  const [day, setDay] = useState();
-  const [selectYear, setSelectedYear] = useState();
-  const [selectedWeekly, setSelectedWeekly] = useState();
+  const [day, setDay] = useState()
+  const [selectYear, setSelectedYear] = useState()
+  const [selectedWeekly, setSelectedWeekly] = useState()
+
+  function handleYear() {
+    console.log("tes")
+  }
 
   function handleDailyPicker() {
-    console.log("Tes")
-    console.log(day.calendar)
     try {
       const con = filter[costPos].split("ly")[0].toLowerCase()
       async function getData() {
         const data = await Promise.all([
           getEchartsDummy("vol", con),
-          getEchartsDummy("speed", con),
+          getEchartsDummy("cost", con),
           getEchartsDummy("cost", con),
           volumeData("vol", con),
         ])
-        console.log(data)
         if (data) {
           const cobaData = data[3].dataset.source[0].map((a, i) => {
             return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
@@ -99,14 +100,10 @@ export const Cost = ({
         }
       }
       getData()
-    } catch (error) {
-      console.log(error)
-    }
+    } catch (error) {}
   }
 
   const showHideValue = (key) => {
-    console.log(key)
-    console.log(option.series)
     setOption((prevData) => ({
       ...prevData,
       legend: {
@@ -136,42 +133,13 @@ export const Cost = ({
     }
   }
   useEffect(() => {
-    if (!startDate & !endDate) {
+    if (!day) {
       setIsCompare(false)
-      console.log("fill the date range first")
     }
 
     if (CongestionData) {
-      if (startDate & endDate) {
-        setOption({
-          ...options("cost"),
-          xAxis: {
-            ...options("cost").xAxis,
-            data:
-              filter[costPos] === "Monthly"
-                ? CongestionData.cost[0].map((a) => {
-                    const date = new Date(a)
-                    const optionss = { month: "long" }
-                    const dayName = date.toLocaleDateString("en-US", optionss)
-                    return dayName.slice(0, 3)
-                  })
-                : CongestionData.cost[0].map((a) => {
-                    const date = new Date(a)
-                    const optionss = { year: "numeric" }
-                    const dayName = date.toLocaleDateString("en-US", optionss)
-                    return dayName.slice(0, 3)
-                  }),
-          },
-        })
-
-        const newData = option.series.map((serie) => ({
-          ...serie,
-          data: CongestionData.cost[1][serie.name],
-        }))
-        setOption((prevData) => ({
-          ...prevData,
-          series: newData,
-        }))
+      if (day) {
+        addValueOnly()
       } else {
         setOption((prevOption) => ({
           ...options("cost"),
@@ -209,12 +177,10 @@ export const Cost = ({
       }))
     }
     if (isCompare === true) {
-      console.log(ComparedstartDate, ComparedendDate)
       if (ComparedstartDate & ComparedendDate) {
         if (ComparedCongestionData) {
           addComparisonValue()
         }
-        console.log("tes", option)
       } else {
         removeComparisonValue()
       }
@@ -228,7 +194,100 @@ export const Cost = ({
     endDate,
     ComparedstartDate,
     ComparedendDate,
+    day,
   ])
+
+  const addValueOnly = () => {
+    const newOption = {
+      ...options("cost"),
+      xAxis: {
+        ...options("cost").xAxis,
+        data:
+          filter[costPos] === "Hourly"
+            ? CongestionData.cost[0].map((a) => {
+                return convertToAMPM(a.slice(11, 13))
+              })
+            : filter[costPos] === "Weekly"
+            ? CongestionData.cost[0].map((a) => {
+                const date = new Date(a)
+                const optionss = { weekday: "long" }
+                const dayName = date.toLocaleDateString("en-US", optionss)
+                return dayName.slice(0, 3)
+              })
+            : CongestionData.cost[0].map((a) => {
+                const date = new Date(a)
+                const optionss = { month: "long" }
+                const dayName = date.toLocaleDateString("en-US", optionss)
+                return dayName.slice(0, 3)
+              }),
+      },
+    }
+
+    const tryData = {
+      ...newOption,
+      legend: {
+        data: [`Inbound`, `Outbound`, `Combine`],
+        selected: {
+          Inbound: true,
+          Outbound: true,
+          Combine: true,
+        },
+        show: false,
+      },
+      series: [
+        {
+          name: `Inbound`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#625ADF",
+          },
+          data: CongestionData.cost[1]["Inbound"],
+          type: "line",
+
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#625ADF",
+            },
+          },
+        },
+        {
+          name: `Outbound`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#7ACAF4",
+          },
+          data: CongestionData.cost[1]["Outbound"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#7ACAF4",
+            },
+          },
+        },
+        {
+          name: `Combine`,
+          areaStyle: {
+            opacity: 0.1,
+            color: "#FDB022",
+          },
+          data: CongestionData.cost[1]["Combine"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#FDB022",
+            },
+          },
+        },
+      ],
+    }
+    setOption(tryData)
+  }
 
   const addComparisonValue = () => {
     const data = ["Inbound", "Outbound", "Combine"]
@@ -256,9 +315,6 @@ export const Cost = ({
               }),
       },
     }
-    console.log(newOption)
-    // console.log(ComparedCongestionData.cost[1])
-    // console.log(newOption)
     const tryData = {
       ...newOption,
       legend: {
@@ -335,14 +391,12 @@ export const Cost = ({
         },
       ],
     }
-    // console.log(tryData)
     setOption(tryData)
   }
 
   const removeComparisonValue = () => {
     const data = [`Inbound_1`, `Outbound_1`, `Combine_1`]
     const newOption = option
-    console.log("removed", option)
     data.map((getItem) => {
       setOption((prevData) => ({
         ...prevData,
@@ -394,12 +448,16 @@ export const Cost = ({
                   marginTop: "8px",
                 }}
               >
-                  <YearlyDatePicker value={selectYear} setValue={setSelectedYear} handleApply={handleYear}/>
+                <YearlyDatePicker
+                  value={selectYear}
+                  setValue={setSelectedYear}
+                  handleApply={handleYear}
+                />
               </div>
             </>
           ) : (
             <>
-              <span className={`${styles.labelDate}`}>Select Year Range</span>
+              <span className={`${styles.labelDate}`}>Select Year</span>
               <div
                 style={{
                   position: "relative",
@@ -407,7 +465,11 @@ export const Cost = ({
                   marginTop: "8px",
                 }}
               >
-                <YearlyDatePicker value={selectYear} setValue={setSelectedYear} handleApply={handleYear}/>
+                <YearlyDatePicker
+                  value={selectYear}
+                  setValue={setSelectedYear}
+                  handleApply={handleYear}
+                />
               </div>
             </>
           )}
@@ -446,7 +508,7 @@ export const Cost = ({
       </div>
       {isCompare ? (
         <div className=" mt-4">
-          <span className="text-dark fw-bolder">Compared Date Range</span>
+          <span className="text-dark fw-bolder">Compared Date</span>
           <div style={{ position: "relative" }}>
             <DateRangePicker2
               ComparedstartDate={ComparedstartDate}

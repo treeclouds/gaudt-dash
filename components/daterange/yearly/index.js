@@ -1,23 +1,18 @@
-import moment from "moment";
-import Image from "next/image";
-import styles from "./yearly.module.css";
-import { useEffect, useState } from "react";
-import { Calendar as CalenderTC } from "react-multi-date-picker";
+import moment from "moment"
+import Image from "next/image"
+import styles from "./yearly.module.css"
+import { useEffect, useState } from "react"
+import { Calendar as CalenderTC } from "react-multi-date-picker"
 
-const YearlyDatePicker = ({ value, setValue, handleApply }) => {
-  const [isVisible, setIsVisible] = useState(false);
-  // const [selectYear, setSelectedYear] = useState(moment().format("YYYY")); //state untuk tahun
-  useEffect(() => {
-    const defaultData = moment()
-    setValue(defaultData);
-  }, []);
+const YearlyDatePicker = ({ value, setValue ,handleApply}) => {
+  const [isVisible, setIsVisible] = useState(false)
 
   return (
     <>
       <div
         className={`${styles.inputBox}`}
         onClick={() => {
-          setIsVisible(!isVisible);
+          setIsVisible(!isVisible)
         }}
       >
         <div className={`${styles.content}`}>
@@ -45,7 +40,7 @@ const YearlyDatePicker = ({ value, setValue, handleApply }) => {
             <div
               className={`${styles.btnClose}`}
               onClick={() => {
-                setIsVisible(false);
+                setIsVisible(false)
               }}
             >
               Close
@@ -53,8 +48,7 @@ const YearlyDatePicker = ({ value, setValue, handleApply }) => {
             <div
               className={`${styles.btnApply}`}
               onClick={() => {
-                setIsVisible(false);
-                handleApply();
+                setIsVisible(false)
               }}
             >
               Apply
@@ -63,7 +57,7 @@ const YearlyDatePicker = ({ value, setValue, handleApply }) => {
         </div>
       ) : null}
     </>
-  );
-};
+  )
+}
 
-export default YearlyDatePicker;
+export default YearlyDatePicker

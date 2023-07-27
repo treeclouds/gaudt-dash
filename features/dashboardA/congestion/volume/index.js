@@ -41,26 +41,26 @@ export const Volume = ({
   const [selectedWeekly, setSelectedWeekly] = useState();
   const newData = useRef()
   const volumeOptions = [
-    { label: "car", value: "car", check: false },
-    { label: "motorcycle", value: "motorcycle", check: false },
-    { label: "bustruck", value: "bustruck", check: false },
-  ];
+    { label: "Bus / Truck", value: "bustruck", check: false },
+    { label: "Car", value: "car", check: false },
+    { label: "Motorcycle", value: "motorcycle", check: false },
+  ]
   // TODO: change validation compare with the API data
   function convertToAMPM(time) {
-    const hour = parseInt(time, 10);
+    const hour = parseInt(time, 10)
 
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString();
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
 
     if (hour === 0) {
-      return "12 AM";
+      return "12 AM"
     } else if (hour < 12) {
-      return formattedHour + " AM";
+      return formattedHour + " AM"
     } else if (hour === 12) {
-      return "12 PM";
+      return "12 PM"
     } else {
       return hour - 12 < 10
         ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM";
+        : (hour - 12).toString() + " PM"
     }
   }
 
@@ -74,12 +74,14 @@ export const Volume = ({
           [key]: !option.legend.selected[key],
         },
       },
-    }));
-  };
+    }))
+  }
+
+  function handleYear() {
+    console.log("tes")
+  }
 
   function handleDailyPicker() {
-    console.log("Tes")
-    console.log(day.calendar)
     try {
       const con = filter[volumePos].split("ly")[0].toLowerCase()
       async function getData() {
@@ -89,7 +91,6 @@ export const Volume = ({
           getEchartsDummy("cost", con),
           volumeData("vol", con),
         ])
-        console.log(data)
         if (data) {
           const cobaData = data[3].dataset.source[0].map((a, i) => {
             return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
@@ -145,22 +146,21 @@ export const Volume = ({
 
   useEffect(() => {
     if (filterTransport.length > volumeOptions.length) {
-      setFilterTransport(["car"]);
+      setFilterTransport(["car"])
     }
 
     // setFilterTransport([...new Set(filterTransport)])
     if (!day) {
       setIsCompare(false)
-      console.log("fill the date range first")
     }
 
     if (isCompare === true) {
       if (ComparedstartDate & ComparedendDate) {
         if (ComparedCongestionData) {
-          addComparisonValue();
+          addComparisonValue()
         }
       } else {
-        removeComparisonValue();
+        removeComparisonValue()
       }
     } else {
       if (CongestionData) {
@@ -173,16 +173,16 @@ export const Volume = ({
               ...options.xAxis,
               data: ["0"],
             },
-          }));
+          }))
 
           const newData = option.series.map((serie) => ({
             ...serie,
             data: [0],
-          }));
+          }))
           setOption((prevData) => ({
             ...prevData,
             series: newData,
-          }));
+          }))
         }
       } else {
         setOption((prevOption) => ({
@@ -191,16 +191,16 @@ export const Volume = ({
             ...options.xAxis,
             data: ["0"],
           },
-        }));
+        }))
 
         const newData = option.series.map((serie) => ({
           ...serie,
           data: [0],
-        }));
+        }))
         setOption((prevData) => ({
           ...prevData,
           series: newData,
-        }));
+        }))
       }
     }
   }, [
@@ -214,41 +214,29 @@ export const Volume = ({
     ComparedendDate,
     filterTransport,
     traffic,
-  ]);
+  ])
 
   function filterByKey(arr, key) {
     try {
-      return arr.filter((obj) => key in obj)[0][key];
+      return arr.filter((obj) => key in obj)[0][key]
     } catch (error) {
-      return undefined;
+      return undefined
     }
   }
 
   const addValueOnly = () => {
-    const getFilter = filterTransport.map((a) => a.value);
+    const getFilter = filterTransport.map((a) => a.value)
     const newgetFilter = getFilter.map(
       (a) => `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
-    );
-    console.log("vol congestion", CongestionData.volumeTest);
-    console.log(
-      newgetFilter.map((a) => {
-        return { [a]: CongestionData.volumeTest[1][a] };
-      })
-    );
+    )
+
     const newgetFilter2 = newgetFilter.map((a) => {
-      return { [a]: CongestionData.volumeTest[1][a] };
-    });
+      return { [a]: CongestionData.volumeTest[1][a] }
+    })
 
     //dipake untuk naro value array
-    console.log(
-      filterByKey(
-        newgetFilter2,
-        newgetFilter.filter((a) => a.split("_")[1] === "car")[0]
-      )
-    );
 
     //dipake untuk naro di filterByKey
-    console.log(newgetFilter.filter((a) => a.split("_")[1] === "car"));
 
     const newOption = {
       ...options,
@@ -257,23 +245,23 @@ export const Volume = ({
         data:
           filter[volumePos] === "Hourly"
             ? CongestionData.volumeTest[0].map((a) => {
-                return convertToAMPM(a.slice(11, 13));
+                return convertToAMPM(a.slice(11, 13))
               })
             : filter[volumePos] === "Weekly"
             ? CongestionData.volumeTest[0].map((a) => {
-                const date = new Date(a);
-                const options = { weekday: "long" };
-                const dayName = date.toLocaleDateString("en-US", options);
-                return dayName.slice(0, 3);
+                const date = new Date(a)
+                const options = { weekday: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName.slice(0, 3)
               })
             : CongestionData.volumeTest[0].map((a) => {
-                const date = new Date(a);
-                const options = { month: "long" };
-                const dayName = date.toLocaleDateString("en-US", options);
-                return dayName.slice(0, 3);
+                const date = new Date(a)
+                const options = { month: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName.slice(0, 3)
               }),
       },
-    };
+    }
 
     const tryData = {
       ...newOption,
@@ -345,24 +333,18 @@ export const Volume = ({
           },
         },
       ],
-    };
-    setOption(tryData);
-  };
+    }
+    setOption(tryData)
+  }
   const addComparisonValue = () => {
-    const getFilter = filterTransport.map((a) => a.value);
+    const getFilter = filterTransport.map((a) => a.value)
     const newgetFilter = getFilter.map(
       (a) => `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
-    );
-    console.log("vol congestion", CongestionData.volumeTest);
-    console.log(newgetFilter);
-    console.log(
-      newgetFilter.map((a) => {
-        return { [a]: CongestionData.volumeTest[1][a] };
-      })
-    );
+    )
+
     const newgetFilter2 = newgetFilter.map((a) => {
-      return { [a]: CongestionData.volumeTest[1][a] };
-    });
+      return { [a]: CongestionData.volumeTest[1][a] }
+    })
     const newOption = {
       ...options,
       xAxis: {
@@ -370,23 +352,23 @@ export const Volume = ({
         data:
           filter[volumePos] === "Hourly"
             ? CongestionData.volumeTest[0].map((a) => {
-                return convertToAMPM(a.slice(11, 13));
+                return convertToAMPM(a.slice(11, 13))
               })
             : filter[volumePos] === "Weekly"
             ? CongestionData.volumeTest[0].map((a) => {
-                const date = new Date(a);
-                const options = { weekday: "long" };
-                const dayName = date.toLocaleDateString("en-US", options);
-                return dayName.slice(0, 3);
+                const date = new Date(a)
+                const options = { weekday: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName.slice(0, 3)
               })
             : CongestionData.volumeTest[0].map((a) => {
-                const date = new Date(a);
-                const options = { month: "long" };
-                const dayName = date.toLocaleDateString("en-US", options);
-                return dayName.slice(0, 3);
+                const date = new Date(a)
+                const options = { month: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName.slice(0, 3)
               }),
       },
-    };
+    }
     const tryData = {
       ...newOption,
       legend: {
@@ -527,14 +509,13 @@ export const Volume = ({
           },
         },
       ],
-    };
-    setOption(tryData);
-  };
+    }
+    setOption(tryData)
+  }
 
   const removeComparisonValue = () => {
-    const data = [`bustruck_1`, `car_1`, `motorcycle_1`];
-    const newOption = option;
-    console.log("removed", option);
+    const data = [`bustruck_1`, `car_1`, `motorcycle_1`]
+    const newOption = option
     data.map((getItem) => {
       setOption((prevData) => ({
         ...prevData,
@@ -550,25 +531,25 @@ export const Volume = ({
           .filter((a) => a.name !== "bustruck_1")
           .filter((a) => a.name !== "car_1")
           .filter((a) => a.name !== "motorcycle_1"),
-      }));
-    });
-  };
+      }))
+    })
+  }
 
   const groupByUnderscore = (arr) => {
-    const result = {};
+    const result = {}
 
     arr.forEach((item) => {
-      const parts = item.split("_");
-      const index = parts[1] || 0;
+      const parts = item.split("_")
+      const index = parts[1] || 0
 
       if (!result[`group${index}`]) {
-        result[`group${index}`] = [];
+        result[`group${index}`] = []
       }
 
-      result[`group${index}`].push(item);
-    });
-    return result;
-  };
+      result[`group${index}`].push(item)
+    })
+    return result
+  }
 
   return (
     <div className="mx-4">
@@ -650,9 +631,9 @@ export const Volume = ({
                           ) + 1
                         : 1
                     }`,
-                  ]);
-                  setCount(count + 1);
-                  setIsCompare(true);
+                  ])
+                  setCount(count + 1)
+                  setIsCompare(true)
                 }}
               >
                 Compare
@@ -665,7 +646,7 @@ export const Volume = ({
       </div>
       {isCompare ? (
         <div className=" mt-4">
-          <span className="text-dark fw-bolder">Compared Date Range</span>
+          <span className="text-dark fw-bolder">Compared Date</span>
           {/* <DateRangePicker2
             ComparedstartDate={ComparedstartDate}
             setComparedStartDate={setComparedStartDate}
@@ -725,10 +706,10 @@ export const Volume = ({
               className="fw-bolder "
               style={{ color: "#625ADF" }}
               onClick={() => {
-                removeComparisonValue();
-                setIsCompare(false);
-                setComparedStartDate();
-                setComparedEndDate();
+                removeComparisonValue()
+                setIsCompare(false)
+                setComparedStartDate()
+                setComparedEndDate()
               }}
             >
               Remove Comparison
@@ -880,5 +861,5 @@ export const Volume = ({
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

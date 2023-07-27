@@ -9,10 +9,9 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
   const [optionFilter, setOptionFilter] = useState(options);
   const [isSelectedAll, setIsSelectedAll] = useState(false);
 
-
   function handleMultipleSelect(item, index) {
     let newArr = [...optionFilter];
-    let filterTemp = [...filter]; 
+    let filterTemp = [...filter];
     if (item.check) {
       newArr[index].check = false;
       var idx = filterTemp.indexOf(item);
@@ -21,22 +20,21 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
       setIsSelectedAll(false);
     } else {
       // Handle if all selected
-      if (filter.length === options.length - 1){
+      if (filter.length === options.length - 1) {
         setIsSelectedAll(true);
       }
       newArr[index].check = true;
       filterTemp.push(newArr[index]);
       setFilter(filterTemp);
     }
-    
   }
 
   function selectedFormat() {
     if (filter.length === options.length) {
       return "Selected All";
     } else if (filter.length < options.length) {
-      const namesArray = filter.map(item => item.label);
-      return namesArray.join(', ');
+      const namesArray = filter.map((item) => item.label);
+      return namesArray.join(", ");
     } else {
       return "";
     }
@@ -51,17 +49,15 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
     return fData;
   }
 
-
-  function handleSearchIsEmpty () {
+  function handleSearchIsEmpty() {
     let newArr = [...options];
     filter.map((item) => {
-      var idx = newArr.findIndex(i => i.label === item.label);
+      var idx = newArr.findIndex((i) => i.label === item.label);
       if (idx >= 0) {
-        newArr[idx].check = true
+        newArr[idx].check = true;
       }
-    })
+    });
     return newArr;
-   
   }
 
   function handleChange(e) {
@@ -112,7 +108,11 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
           setIsOpen(!isOpen);
         }}
       >
-        <div className={styles.dropbox}>
+        <div
+          className={`${styles.dropbox} ${
+            isOpen ? styles.dropboxActive : null
+          }`}
+        >
           {filter.length < 1 ? (
             <div className={styles.placeholder}> Select... </div>
           ) : (
@@ -125,7 +125,7 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
                 src={"/icons/dropdownOpen.svg"}
                 width={13}
                 height={13}
-                style={{ marginRight: "14px" }}
+                style={{ marginRight: "5px" }}
               />
             ) : (
               <Image
@@ -133,107 +133,115 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
                 src={"/icons/dropdownClose.svg"}
                 width={13}
                 height={13}
-                style={{ marginRight: "14px" }}
+                style={{ marginRight: "5px" }}
               />
             )}
           </div>
         </div>
       </div>
       {isOpen ? (
-        <div
-          className={`${styles.modal}`}
-          style={{ position: "absolute", zIndex: 1 }}
-        >
-          <div className={`${styles.modalContent}`}>
-            <div className={`${styles.inputBox}`}>
-              <Image
-                alt="/icons/searchIcon.svg"
-                src={"/icons/searchIcon.svg"}
-                width={20}
-                height={20}
-                style={{ marginRight: "14px" }}
-              />
-              <input
-                style={{
-                  width: "70%",
-                  height: "100%",
-                  border: "none",
-                  outline: "none",
-                  fontSize: "16px",
-                  lineHeight: "24px",
-                }}
-                onChange={(e) => handleChange(e.target.value)}
-                placeholder="Search"
-              />
-            </div>
-            <div className={`${styles.containerList}`}>
-              {isSelectedAll ? (
-                <div
-                  className={`${styles.checkBoxItemActive}`}
-                  onClick={() => {
-                    handleSelectedAll();
+          <div
+            className={`${styles.modal}`}
+            style={{ position: "absolute", zIndex: 1, width: '100%' }}
+          >
+            <div className={`${styles.modalContent}`}>
+              <div className={`${styles.inputBox}`}>
+                <Image
+                  alt="/icons/searchIcon.svg"
+                  src={"/icons/searchIcon.svg"}
+                  width={20}
+                  height={20}
+                  style={{ marginRight: "14px" }}
+                />
+                <input
+                  style={{
+                    width: "70%",
+                    height: "100%",
+                    border: "none",
+                    outline: "none",
+                    fontSize: "16px",
+                    lineHeight: "24px",
                   }}
-                >
-                  <div className={`${styles.squareActive}`}>
-                    <Image
-                      alt="/icons/check.svg"
-                      src={"/icons/check.svg"}
-                      width={15}
-                      height={15}
-                    />
+                  onChange={(e) => handleChange(e.target.value)}
+                  placeholder="Search"
+                />
+              </div>
+              <div className={`${styles.containerList}`}>
+                {isSelectedAll ? (
+                  <div
+                    className={`${styles.checkBoxItemActive}`}
+                    onClick={() => {
+                      handleSelectedAll();
+                    }}
+                  >
+                    <div className={`${styles.squareActive}`}>
+                      <Image
+                        alt="/icons/check.svg"
+                        src={"/icons/check.svg"}
+                        width={15}
+                        height={15}
+                      />
+                    </div>
+                    <div>Select All</div>
                   </div>
-                  <div>Select All</div>
-                </div>
-              ) : (
-                <div
-                  className={`${styles.checkBoxItemActive}`}
-                  onClick={() => {
-                    handleSelectedAll();
-                  }}
-                >
-                  <div className={`${styles.sqaure}`} />
-                  <div>Select All</div>
-                </div>
-              )}
+                ) : (
+                  <div
+                    className={`${styles.checkBoxItemActive}`}
+                    onClick={() => {
+                      handleSelectedAll();
+                    }}
+                  >
+                    <div className={`${styles.sqaure}`} />
+                    <div>Select All</div>
+                  </div>
+                )}
 
-              {optionFilter.map((item, index) => {
-                return (
-                  <div className="mt-2" key={index}>
-                    {item.check ? (
-                      <div
-                        className={`${styles.checkBoxItemActive}`}
-                        onClick={() => {
-                          handleMultipleSelect(item, index);
-                        }}
-                      >
-                        <div className={`${styles.squareActive}`}>
-                          <Image
-                            alt="/icons/check.svg"
-                            src={"/icons/check.svg"}
-                            width={15}
-                            height={15}
-                          />
+                {optionFilter.map((item, index) => {
+                  return (
+                    <div className="mt-2" key={index}>
+                      {item.check ? (
+                        <div
+                          className={`${styles.checkBoxItemActive}`}
+                          onClick={() => {
+                            handleMultipleSelect(item, index);
+                          }}
+                        >
+                          <div className={`${styles.squareActive}`}>
+                            <Image
+                              alt="/icons/check.svg"
+                              src={"/icons/check.svg"}
+                              width={15}
+                              height={15}
+                            />
+                          </div>
+                          <div>{item.label}</div>
                         </div>
-                        <div>{item.label}</div>
-                      </div>
-                    ) : (
-                      <div
-                        className={`${styles.checkBoxItemActive}`}
-                        onClick={() => {
-                          handleMultipleSelect(item, index);
-                        }}
-                      >
-                        <div className={`${styles.sqaure}`} />
-                        <div>{item.label}</div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                      ) : (
+                        <div
+                          className={`${styles.checkBoxItemActive}`}
+                          onClick={() => {
+                            handleMultipleSelect(item, index);
+                          }}
+                        >
+                          <div className={`${styles.sqaure}`} />
+                          <div>{item.label}</div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <div
+                className={`${styles.btn}`}
+                onClick={() => {
+                  setIsOpen(false);
+                }}
+              >
+                Add to Filter
+              </div>
             </div>
-            <div className={`${styles.btn}`} onClick={() => {setIsOpen(false);}}>Add to Filter</div>
           </div>
-        </div>
+ 
       ) : null}
     </div>
   );

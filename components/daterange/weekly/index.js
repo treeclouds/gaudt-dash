@@ -19,6 +19,7 @@ const WeeklyDatePicker = ({value, setValue}) => {
 
   const handleOnChange = (newValue) => {
     //function state 1 minggu
+    console.log("tes")
     // If a date is selected, calculate the range and set the values
     if (newValue.length === 1) {
       const startDate = newValue[0]
@@ -69,7 +70,7 @@ const WeeklyDatePicker = ({value, setValue}) => {
             <div
               className={`${styles.btnClose}`}
               onClick={() => {
-                setIsVisible(false);
+                setIsVisible(false)
               }}
             >
               Close

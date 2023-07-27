@@ -7,7 +7,7 @@ import CompareMap from "../components/compareMap";
 
 const TransportationCost = () => {
   const [isCompare, setIsCompare] = useState(false);
-  const [data, setData] = useState(["AA"]);
+  const [data, setData] = useState(["A"]);
   const [dataMap1, setDataMap1] = useState([]);
   const [dataMap2, setDataMap2] = useState([]);
   const [option, setOption] = useState({});

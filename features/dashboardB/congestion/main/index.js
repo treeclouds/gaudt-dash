@@ -6,6 +6,8 @@ import { Speed } from "./speed"
 import { Volume } from "./volume"
 import { Cost } from "./cost"
 import { FilterDashboard } from "../../../../components/filter/dashboard"
+import { useEffect } from "react"
+import { getEchartsDummy, volumeData } from "../../../../api"
 
 const filterFeature = ["Speed", "Volume", "Cost"]
 
@@ -38,6 +40,76 @@ export const CongestionMain = ({
   setCostPos,
 }) => {
   const [pos, setPos] = useState(0)
+
+  function handleSpeedMenu() {
+    try {
+      const filter = ["Hourly", "Weekly", "Monthly"]
+
+      const con = filter[speedPos].split("ly")[0].toLowerCase()
+      async function getData() {
+        const data = await Promise.all([
+          getEchartsDummy("vol", con),
+          getEchartsDummy("speed", con),
+          getEchartsDummy("cost", con),
+          volumeData("vol", con),
+        ])
+        if (data) {
+          const cobaData = data[3].dataset.source[0].map((a, i) => {
+            return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
+          })
+
+          setCongestionData({
+            volume: [
+              data[0].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            speed: [
+              data[1].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            cost: [
+              data[2].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            volumeTest: [
+              cobaData[0].Time,
+              {
+                ...cobaData[1],
+                ...cobaData[2],
+                ...cobaData[3],
+                ...cobaData[4],
+                ...cobaData[5],
+                ...cobaData[6],
+                ...cobaData[7],
+                ...cobaData[8],
+                ...cobaData[9],
+              },
+            ],
+          })
+        }
+      }
+      getData()
+    } catch (error) {
+      console.log(error)
+    }
+  }
+  useEffect(() => {
+    // if (!CongestionData) {
+    handleSpeedMenu()
+    // }
+  }, [speedPos])
   return (
     <div className={`${styles.container} my-2`}>
       <FilterDashboard filter={filter} setFilter={setFilter} />
