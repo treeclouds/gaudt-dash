@@ -10,49 +10,10 @@ import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
 import Map, { Layer, Source, Marker } from "react-map-gl";
 import Image from "next/image";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { getIsochroneJsonFunction } from "../../api/saga";
+import { getIsochroneJsonFunction, getPOIFunction } from "../../api/saga";
+import Summary from "./Summary";
 
 const AccessibilityMenu = () => {
-  const token =
-    "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
-
-  const [viewport, setViewport] = useState({
-    longitude: 106.8456,
-    latitude: -6.2088,
-    zoom: 12,
-  });
-  const handleMapClick = (event) => {
-    const clickedLatitude = event.lngLat.lat;
-    const clickedLongitude = event.lngLat.lng;
-
-    setViewport({
-      ...viewport,
-      longitude: clickedLongitude,
-      latitude: clickedLatitude,
-    });
-  };
-  const [time, setTime] = useState(["30 Minutes"]);
-  const [value, setValue] = useState(5);
-  const [customTimeChecked, setCustomTimeChecked] = useState(false);
-  const [filter, setFilter] = useState([
-    { label: "Driving", value: "driving" },
-  ]);
-  const [filterPoi, setFilterPoi] = useState(["Transportation Points"]);
-
-  const handleChangeSlider = (event, newValue) => {
-    setValue(newValue);
-  };
-  const handleChange = (event) => {
-    setTime(event.target.value);
-  };
-  const handleChangePoi = (event) => {
-    setFilterPoi(event.target.value);
-  };
-
-  const handleCustomTimeCheck = (event) => {
-    setCustomTimeChecked(event.target.checked);
-  };
-
   const intialData = [
     { label: "Driving", value: "driving" },
     { label: "Driving-Traffic", value: "driving-traffic" },
@@ -72,7 +33,45 @@ const AccessibilityMenu = () => {
   ];
 
   const [isoData, setIsoData] = useState(null);
+  const [poiData, setPoiData] = useState(null);
+  const token =
+    "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
+  const [time, setTime] = useState(["30 Minutes"]);
+  const [value, setValue] = useState(5);
+  const [summaryTime, setSummaryTime] = useState(null);
 
+  const [customTimeChecked, setCustomTimeChecked] = useState(false);
+  const [filter, setFilter] = useState([
+    { label: "Driving", value: "driving" },
+  ]);
+  const [filterPoi, setFilterPoi] = useState(["Transportation Points"]);
+  const [viewport, setViewport] = useState({
+    longitude: 106.8456,
+    latitude: -6.2088,
+    zoom: 12,
+  });
+  const handleMapClick = (event) => {
+    const clickedLatitude = event.lngLat.lat;
+    const clickedLongitude = event.lngLat.lng;
+
+    setViewport({
+      ...viewport,
+      longitude: clickedLongitude,
+      latitude: clickedLatitude,
+    });
+  };
+  const handleChangeSlider = (event, newValue) => {
+    setValue(newValue);
+  };
+  const handleChange = (event) => {
+    setTime(event.target.value);
+  };
+  const handleChangePoi = (event) => {
+    setFilterPoi(event.target.value);
+  };
+  const handleCustomTimeCheck = (event) => {
+    setCustomTimeChecked(event.target.checked);
+  };
   useEffect(() => {
     const IsoChrone = async function () {
       const newTime = customTimeChecked ? [...time, value] : time;
@@ -87,6 +86,7 @@ const AccessibilityMenu = () => {
         })
         .filter((item) => !isNaN(item));
 
+      setSummaryTime(resultTime);
       let payload = {
         time: resultTime.join(),
         mode: filter[0].value,
@@ -99,7 +99,39 @@ const AccessibilityMenu = () => {
       return result;
     };
 
+    const POI = async function () {
+      const newTime = customTimeChecked ? [...time, value] : time;
+      const resultTime = newTime
+        .map((item) => {
+          if (typeof item === "string") {
+            const valueWithoutMinutes = item.replace(/ minutes/gi, "");
+            return parseInt(valueWithoutMinutes);
+          } else {
+            return item;
+          }
+        })
+        .filter((item) => !isNaN(item));
+
+      let payload2 = {
+        limit: 50,
+        radius: Math.max(...resultTime),
+        location: `${viewport.longitude},${viewport.latitude}`,
+      };
+
+
+      const result = await getPOIFunction(payload2, token);
+      if (result.status === 200) {
+        setPoiData(result.data);
+      }
+      return result;
+    };
+
+    POI();
     IsoChrone();
+    return () => {
+      setIsoData(null);
+      setPoiData(null);
+    };
   }, [time, value, filter, viewport]); // eslint-disable-line
 
   return (
@@ -111,7 +143,7 @@ const AccessibilityMenu = () => {
             options={intialData}
             value={filter}
             setValue={setFilter}
-            searchBar="false"
+            searchBar="hidden"
           />
         </div>
         <div>
@@ -272,6 +304,7 @@ const AccessibilityMenu = () => {
             />
           </div>
         </Marker>
+
         {isoData && (
           <Source id="iso" type="geojson" data={isoData}>
             <Layer
@@ -295,6 +328,13 @@ const AccessibilityMenu = () => {
           </Source>
         )}
       </Map>
+
+      <Summary
+        poiData={poiData}
+        time={time}
+        value={value}
+        customTimeChecked={customTimeChecked}
+      />
     </>
   );
 };

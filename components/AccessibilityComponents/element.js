@@ -5,7 +5,7 @@ import ListItemText from "@mui/material/ListItemText";
 
 export const Wrapper = styled.div`
   display: grid;
-  grid-template-columns: 3% 25% 20% 25%;
+  grid-template-columns: 3% 20% 20% 20%;
   column-gap: 1rem;
   border-bottom: 1px solid #d0d5dd;
   align-items: center;

@@ -33,10 +33,32 @@ a {
   line-height: 20px;
 }
 
+.t14-bold {
+font-family: Inter;
+font-size: 14px;
+font-style: normal;
+font-weight: 700;
+line-height: 20px; /* 142.857% */
+}
+
 .t12-regular {
   font-size: 0.75rem;
   font-family: Inter;
   line-height: 18px;
+}
+.t12-medium{
+  font-family: Inter;
+font-size: 12px;
+font-style: normal;
+font-weight: 500;
+line-height: 18px; /* 150% */
+}
+.t18-semibold{
+  font-family: Inter;
+font-size: 18px;
+font-style: normal;
+font-weight: 600;
+line-height: 28px; /* 155.556% */
 }
 
 .t20-semibold {
