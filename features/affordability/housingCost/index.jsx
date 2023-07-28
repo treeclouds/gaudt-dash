@@ -21,31 +21,32 @@ const HousingCost = () => {
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState(null);
   const [allData, setAllData] = useState(null);
+  const [features, setFeatures] = useState(null);
+  const [layer, setLayer] = useState(null);
   const [temp, setTemp] = useState(null);
+
   const [viewPort, setViewPort] = useState({
     longitude: 106.80969,
     latitude: -6.20008,
     zoom: 12,
-  });
-  const [zoom, setZoom] = useState(10);
-  const [lngLat, setlngLat] = useState({
-    lng: 106.80969,
-    lat: -6.20008,
   });
 
   async function getInitData() {
     await getDataAffordability()
       .then((res) => {
         delete res.crs;
-
-        const temp = res.features[0];
-        const temp2 = res.features[1];
-        console.log("DATA TEST", temp, temp2);
         const result = {
           features: res.features,
           type: "FeatureCollection",
         };
+        let tempFeature = [];
         setAllData(result);
+        res.features.forEach((item) => {
+          tempFeature.push(item.properties)
+        })
+        setFeatures(tempFeature);
+        const unique = [...new Set(tempFeature.map(item => item.H))];
+        setLayer(unique);
         setLoading(false);
       })
       .catch((err) => {
@@ -117,13 +118,6 @@ const HousingCost = () => {
       );
     };
     return <button onClick={onClick}>Go</button>;
-    // if (polygonID) {
-    //   map.removeFeatureState({
-    //     source: "data",
-    //     id: polygonID
-    //   });
-    // }
-    // polygonID = summary.properties.OBJECTID;
   }
 
   if (loading) {
@@ -148,8 +142,8 @@ const HousingCost = () => {
                   <Layer beforeId="waterway-label" {...filterLayer} filter={filter} />
                   <Layer beforeId="waterway-label" {...filterPolygon} filter={filter} />
                 </Source>
-                <NavigateButton />
-                {/* <Marker
+                {/* <NavigateButton /> */}
+                <Marker
                   longitude={viewPort.longitude}
                   latitude={viewPort.latitude}
                 >
@@ -161,7 +155,7 @@ const HousingCost = () => {
                       height={20}
                     />
                   </div>
-                </Marker> */}
+                </Marker>
               </Map>
             </HalfMap>
             <SummaryContent>
