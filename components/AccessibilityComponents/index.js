@@ -12,6 +12,7 @@ import Image from "next/image";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { getIsochroneJsonFunction, getPOIFunction } from "../../api/saga";
 import Summary from "./Summary";
+import Legend from "./Legend";
 
 const AccessibilityMenu = () => {
   const intialData = [
@@ -86,9 +87,9 @@ const AccessibilityMenu = () => {
         })
         .filter((item) => !isNaN(item));
 
-      setSummaryTime(resultTime);
+      const uniqueResultTime = [...new Set(resultTime)]; //remove duplicate minutes
       let payload = {
-        time: resultTime.join(),
+        time: uniqueResultTime.join(),
         mode: filter[0].value,
         location: `${viewport.longitude},${viewport.latitude}`,
       };
@@ -117,7 +118,6 @@ const AccessibilityMenu = () => {
         radius: Math.max(...resultTime),
         location: `${viewport.longitude},${viewport.latitude}`,
       };
-
 
       const result = await getPOIFunction(payload2, token);
       if (result.status === 200) {
@@ -289,7 +289,7 @@ const AccessibilityMenu = () => {
           zoom: viewport.zoom,
         }}
         style={{ height: "100vh", width: "100vw" }}
-        mapStyle="mapbox://styles/mapbox/streets-v11"
+        mapStyle="mapbox://styles/mapbox/light-v10"
         mapboxAccessToken={token}
         onClick={handleMapClick}
       >
@@ -335,6 +335,7 @@ const AccessibilityMenu = () => {
         value={value}
         customTimeChecked={customTimeChecked}
       />
+      <Legend/>
     </>
   );
 };
