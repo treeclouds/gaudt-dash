@@ -12,19 +12,29 @@ import { ModalCompare } from "./modal"
 
 export const GetOpenSummary = ({
   isOpenLayer1,
-  handleOpenOrigin,
-  handleCloseDropDown,
+  isOpenLayer1Modal,
+  isOpenLayer2,
+  handleOpenOrigin1,
+  handleOpenOrigin1Modal,
+  handleCloseDropDown1,
+  handleCloseDropDown1Modal,
+  handleOpenOrigin2,
+  handleCloseDropDown2,
   data,
+  layer1,
   setLayer1,
+  layer2,
+  setLayer2,
   mode1,
-  transportData,
+  mode2,
   setMode1,
+  setMode2,
+  transportData,
   menuList,
   pos,
   setPos,
   setOpenSummary,
   openSummary,
-  layer1,
 }) => {
   const [isCompareSummary, setIsCompareSummary] = useState(false)
   const [visible, setvisible] = useState(false)
@@ -38,10 +48,22 @@ export const GetOpenSummary = ({
       {openSummary ? (
         <div className={`${styles.container}`}>
           <ModalCompare
+            isOpenLayer1={isOpenLayer1Modal}
+            handleOpenOrigin1={handleOpenOrigin1Modal}
+            handleCloseDropDown1={handleCloseDropDown1Modal}
+            data={data}
+            label="Origin"
+            setLayer1={setLayer1}
+            layer1={layer1}
             isCompareSummary={isCompareSummary}
             setIsCompareSummary={setIsCompareSummary}
             visible={visible}
             setvisible={setvisible}
+            isOpenLayer2={isOpenLayer2}
+            handleOpenOrigin2={handleOpenOrigin2}
+            handleCloseDropDown2={handleCloseDropDown2}
+            setLayer2={setLayer2}
+            layer2={layer2}
           />
           <div className={`${styles.main}`}>
             <div className={`${styles.filterContainer}`}>
@@ -49,8 +71,8 @@ export const GetOpenSummary = ({
               <div className={`${styles.filterSplit}`}>
                 <DropDownSearch
                   isOpen={isOpenLayer1}
-                  handleOpen={handleOpenOrigin}
-                  handleClose={handleCloseDropDown}
+                  handleOpen={handleOpenOrigin1}
+                  handleClose={handleCloseDropDown1}
                   listData={data}
                   label="Origin"
                   setData={setLayer1}
@@ -67,9 +89,21 @@ export const GetOpenSummary = ({
               <div
                 className={`${styles.btn}`}
                 onClick={() => {
-                  setOpenSummary(false)
-                  setIsCompareSummary(false)
-                  setLayer1("")
+                  function stillCompare() {
+                    setLayer1(layer2)
+                    setIsCompareSummary(false)
+                    setLayer2("")
+                  }
+
+                  function dontCompare() {
+                    setOpenSummary(false)
+                    setLayer1("")
+                    setLayer2("")
+                  }
+                  isCompareSummary ? stillCompare() : dontCompare()
+
+                  // console.log(layer2)
+                  // setOpenSummary(false)
                 }}
               >
                 <Image
@@ -86,7 +120,7 @@ export const GetOpenSummary = ({
                 isCompareSummary ? styles.mapCompared : styles.map
               }`}
             >
-              <MapEnvironment />
+              <MapEnvironment layer={layer1} />
             </div>
             {isCompareSummary ? (
               <>
@@ -94,26 +128,27 @@ export const GetOpenSummary = ({
                   <div className={`${styles.labelFilter}`}>Layer</div>
                   <div className={`${styles.filterSplit}`}>
                     <DropDownSearch
-                      isOpen={isOpenLayer1}
-                      handleOpen={handleOpenOrigin}
-                      handleClose={handleCloseDropDown}
+                      isOpen={isOpenLayer2}
+                      handleOpen={handleOpenOrigin2}
+                      handleClose={handleCloseDropDown2}
                       listData={data}
                       label="Origin"
-                      setData={setLayer1}
-                      data={layer1}
+                      setData={setLayer2}
+                      data={layer2}
                     />
                   </div>
                   <div className={`${styles.filterSplit}`}>
                     <DropDown
-                      name={mode1}
+                      name={mode2}
                       items={transportData}
-                      setValue={setMode1}
+                      setValue={setMode2}
                     />
                   </div>
                   <div
                     className={`${styles.btn}`}
                     onClick={() => {
                       setIsCompareSummary(false)
+                      setLayer2("")
                       // setOpenSummary(false)
                     }}
                   >
@@ -126,7 +161,7 @@ export const GetOpenSummary = ({
                   </div>
                 </div>
                 <div className={`${styles.mapCompared}`}>
-                  <MapEnvironment />
+                  <MapEnvironment layer={layer2} />
                 </div>
               </>
             ) : (
@@ -219,8 +254,8 @@ export const GetOpenSummary = ({
             <div className={`${styles.filter}`}>
               <DropDownSearch
                 isOpen={isOpenLayer1}
-                handleOpen={handleOpenOrigin}
-                handleClose={handleCloseDropDown}
+                handleOpen={handleOpenOrigin1}
+                handleClose={handleCloseDropDown1}
                 listData={data}
                 label="Origin"
                 setData={setLayer1}

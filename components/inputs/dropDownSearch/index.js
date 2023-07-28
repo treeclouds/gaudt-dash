@@ -40,8 +40,7 @@ const DropDownSearch = ({
 
   function handleClick(_value) {
     setSearch(_value)
-    // setData("")
-    setData(_value.split(",")[0])
+    setData(_value?.split(",")[0])
     handleClose()
   }
 
@@ -68,7 +67,13 @@ const DropDownSearch = ({
             outline: "none",
             fontSize: "14px",
           }}
-          onChange={(e) => handleChange(e.target.value)}
+          onChange={(e) => {
+            try {
+              handleChange(e.target.value)
+            } catch (error) {
+              console.log(error)
+            }
+          }}
           value={search ? search : data}
           placeholder={`Select ${label}`}
         />

@@ -8,11 +8,21 @@ import { useEffect } from "react"
 export const ModalCompare = ({
   visible,
   setvisible,
-  isCompareSummary,
   setIsCompareSummary,
+  isOpenLayer1,
+  isOpenLayer2,
+  data,
+  handleOpenOrigin1,
+  handleOpenOrigin2,
+  handleCloseDropDown1,
+  handleCloseDropDown2,
+  setLayer1,
+  setLayer2,
+  layer1,
+  layer2,
 }) => {
   const [open1, setopen1] = useState(false)
-  const [open2, setopen2] = useState(false)
+  const [open2, setopen2] = useState(true)
   useEffect(() => {}, [visible])
 
   return (
@@ -38,7 +48,15 @@ export const ModalCompare = ({
               {open1 ? (
                 <div className={`${styles.selectRoad}`}>
                   <span className={`${styles.textBold}`}>Select Road</span>
-                  <DropDownSearch label="Origin" />
+                  <DropDownSearch
+                    isOpen={isOpenLayer1}
+                    handleOpen={handleOpenOrigin1}
+                    handleClose={handleCloseDropDown1}
+                    listData={data}
+                    label="Origin"
+                    setData={setLayer1}
+                    data={layer1}
+                  />
                 </div>
               ) : (
                 <></>
@@ -59,7 +77,15 @@ export const ModalCompare = ({
               {open2 ? (
                 <div className={`${styles.selectRoad2}`}>
                   <span className={`${styles.textBold}`}>Select Road</span>
-                  <DropDownSearch label="Origin" />
+                  <DropDownSearch
+                    isOpen={isOpenLayer2}
+                    handleOpen={handleOpenOrigin2}
+                    handleClose={handleCloseDropDown2}
+                    listData={data}
+                    label="Origin"
+                    setData={setLayer2}
+                    data={layer2}
+                  />
                 </div>
               ) : (
                 <></>

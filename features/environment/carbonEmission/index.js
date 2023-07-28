@@ -15,7 +15,8 @@ import { ModalCompare } from "./modal"
 const CarbonEmission = () => {
   const [openSummary, setOpenSummary] = useState(true)
   const [isOpenLayer1, setIsOpenLayer1] = useState(false)
-  const [openMode, setOpenMode] = useState(false)
+  const [isOpenLayer1Modal, setIsOpenLayer1Modal] = useState(false)
+  const [isOpenLayer2, setIsOpenLayer2] = useState(false)
   const [data, setData] = useState([])
   const transportData = [
     "Public Transport",
@@ -25,10 +26,10 @@ const CarbonEmission = () => {
     "Private Motorcycle",
   ]
   const [layer1, setLayer1] = useState("")
+  const [layer2, setLayer2] = useState("")
   const [mode1, setMode1] = useState(transportData[0])
-  const [destination, setDestination] = useState("")
+  const [mode2, setMode2] = useState(transportData[0])
   const menuList = ["Trend", "Forecasting"]
-  const filter = ["Daily", "Weekly"]
   const [pos, setPos] = useState(0)
   const [posFilter, setPosFilter] = useState(0)
 
@@ -44,10 +45,6 @@ const CarbonEmission = () => {
   async function getData2() {
     try {
       const temp = await liveTraffic()
-      console.log(
-        "data getData2",
-        temp.features.map((a) => a.properties.Route_Name)
-      )
       setData(temp.features.map((a) => a.properties.Route_Name))
     } catch (err) {
       console.log(err)
@@ -59,37 +56,57 @@ const CarbonEmission = () => {
     getData2()
   }, [])
 
-  function handleOpenOrigin() {
+  function handleOpenOrigin1() {
     setIsOpenLayer1(!isOpenLayer1)
   }
 
-  function handleCloseDropDown() {
-    console.log(layer1)
+  function handleOpenOrigin1Modal() {
+    setIsOpenLayer1Modal(!isOpenLayer1Modal)
+  }
+
+  function handleCloseDropDown1() {
     setOpenSummary(true)
     setIsOpenLayer1(false)
   }
 
-  function handleModeOpen() {
-    setOpenMode(!openMode)
-    setIsOpenLayer1(false)
+  function handleCloseDropDown1Modal() {
+    setIsOpenLayer1Modal(false)
+  }
+
+  function handleOpenOrigin2() {
+    setIsOpenLayer2(!isOpenLayer2)
+  }
+
+  function handleCloseDropDown2() {
+    setIsOpenLayer2(false)
   }
 
   return (
     <div>
       <GetOpenSummary
         isOpenLayer1={isOpenLayer1}
-        handleOpenOrigin={handleOpenOrigin}
-        handleCloseDropDown={handleCloseDropDown}
+        isOpenLayer1Modal={isOpenLayer1Modal}
+        isOpenLayer2={isOpenLayer2}
+        handleOpenOrigin1={handleOpenOrigin1}
+        handleOpenOrigin1Modal={handleOpenOrigin1Modal}
+        handleOpenOrigin2={handleOpenOrigin2}
+        handleCloseDropDown1={handleCloseDropDown1}
+        handleCloseDropDown1Modal={handleCloseDropDown1Modal}
+        handleCloseDropDown2={handleCloseDropDown2}
         data={data}
+        layer1={layer1}
         setLayer1={setLayer1}
+        layer2={layer2}
+        setLayer2={setLayer2}
         mode1={mode1}
-        transportData={transportData}
+        mode2={mode2}
         setMode1={setMode1}
+        setMode2={setMode2}
+        transportData={transportData}
         menuList={menuList}
         pos={pos}
         setPos={setPos}
         setOpenSummary={setOpenSummary}
-        layer1={layer1}
         openSummary={openSummary}
       />
     </div>

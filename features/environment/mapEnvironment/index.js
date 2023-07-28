@@ -10,9 +10,9 @@ import {
 import "mapbox-gl/dist/mapbox-gl.css"
 import { liveTraffic } from "../../../api"
 
-export default function MapEnvironment({ submenu, menu }) {
+export default function MapEnvironment({ submenu, menu, layer }) {
   const [volume, setVolume] = useState([])
-  const [zoom, setZoom] = useState(10)
+  const [zoom, setZoom] = useState(13)
   const [lngLat, setlngLat] = useState({
     lng: 106.80969,
     lat: -6.20008,
@@ -20,6 +20,10 @@ export default function MapEnvironment({ submenu, menu }) {
 
   const mapRef = useRef()
   const onMapLoad = useCallback(() => {}, [])
+
+  useEffect(() => {
+    console.log(layer)
+  }, [layer])
 
   return (
     <>
