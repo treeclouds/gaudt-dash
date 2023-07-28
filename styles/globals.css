@@ -33,10 +33,32 @@ a {
   line-height: 20px;
 }
 
+.t14-bold {
+font-family: Inter;
+font-size: 14px;
+font-style: normal;
+font-weight: 700;
+line-height: 20px; /* 142.857% */
+}
+
 .t12-regular {
   font-size: 0.75rem;
   font-family: Inter;
   line-height: 18px;
+}
+.t12-medium{
+  font-family: Inter;
+font-size: 12px;
+font-style: normal;
+font-weight: 500;
+line-height: 18px; /* 150% */
+}
+.t18-semibold{
+  font-family: Inter;
+font-size: 18px;
+font-style: normal;
+font-weight: 600;
+line-height: 28px; /* 155.556% */
 }
 
 .t20-semibold {
@@ -83,6 +105,25 @@ a {
   font-style: normal;
   font-weight: 700;
   line-height: 28px;
+}
+
+.label-dropdown {
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.css-kk1bwy-MuiButtonBase-root-MuiMenuItem-root.Mui-selected {
+  background-color: white;
+  color: #625ADF;
+  border-radius: 8px;
+}
+
+.Mui-focused .MuiOutlinedInput-notchedOutline {
+  box-shadow: 0px 0px 0px 4px #f4ebff, 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  border: 1px solid #625ADF !important;
 }
 
 .cursor-pointer {

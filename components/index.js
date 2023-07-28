@@ -8,6 +8,8 @@ import GlossaryList from "./GlossaryPageDataList";
 import SearchSection from './GlossarySearchSection'
 import MenuNav from './MenuNav'
 import GlossaryComponent from './GlossaryComponent'
+import AccessibilityComponents from './AccessibilityComponents'
+
 
 export {
   WelcomeHeader,
@@ -19,5 +21,6 @@ export {
   LoadingScreen,
   GlossaryList,
   SearchSection,
-  MenuNav
+  MenuNav,
+  AccessibilityComponents
 };
