@@ -80,7 +80,7 @@ const TrendCarbonEmission = ({ layer1 }) => {
             setPos={setFilterHour}
           />
         </div>
-        {filterHour === 0 ? (
+        {/* {filterHour === 0 ? (
           <>
             <div className={`${styles.dateRangeBox}`}>
               <DailyDatePicker
@@ -132,7 +132,7 @@ const TrendCarbonEmission = ({ layer1 }) => {
               />
             </div>
           </>
-        )}
+        )} */}
       </div>
 
       <div className={`${styles.chartBox}`}>
