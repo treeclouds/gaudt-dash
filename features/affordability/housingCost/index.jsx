@@ -12,6 +12,8 @@ import SingleCard from "../components/SingleCard";
 import { formatCurrency } from "../../../utils/formatter";
 import MultiCard from "../components/MultiCard";
 import Image from "next/image";
+import Legend from "../components/Legend";
+import SearchControlMap from "../components/SearchControlMap";
 // import { dataLayer } from "./mapStyle";
 
 const MAPBOX_TOKEN =
@@ -23,6 +25,7 @@ const HousingCost = () => {
   const [allData, setAllData] = useState(null);
   const [features, setFeatures] = useState(null);
   const [layer, setLayer] = useState(null);
+  const [dataLocation, setDataLocation] = useState(null);
   const [temp, setTemp] = useState(null);
 
   const [viewPort, setViewPort] = useState({
@@ -47,6 +50,8 @@ const HousingCost = () => {
         setFeatures(tempFeature);
         const unique = [...new Set(tempFeature.map(item => item.H))];
         setLayer(unique);
+        const uniqueData = [...new Set(tempFeature.map(item => item.WADMKD))];
+        setDataLocation(uniqueData);
         setLoading(false);
       })
       .catch((err) => {
@@ -76,24 +81,22 @@ const HousingCost = () => {
     const feature = event.features && event.features[0];
     const clickedLatitude = event.lngLat.lat;
     const clickedLongitude = event.lngLat.lng;
-
-    setViewPort({
-      ...viewPort,
-      longitude: clickedLongitude,
-      latitude: clickedLatitude,
-    });
-
-    setTemp({
-      ...viewPort,
-      longitude: clickedLongitude,
-      latitude: clickedLatitude,
-      WADMKD: feature && feature.properties.WADMKD,
-    });
+    if (feature) {
+      setViewPort({
+        ...viewPort,
+        longitude: clickedLongitude,
+        latitude: clickedLatitude,
+      });
+  
+      setTemp({
+        ...viewPort,
+        longitude: clickedLongitude,
+        latitude: clickedLatitude,
+        WADMKD: feature && feature.properties.WADMKD,
+      });
+      setSummary(feature);
+    }
     
-    console.log("TEMP", temp);
-    // console.log("Click", bbox);
-    // NavigateButton(bbox)
-    setSummary(feature);
   }, []);
 
   const selectedCounty = (temp && temp.WADMKD) || '';
@@ -147,12 +150,12 @@ const HousingCost = () => {
                   longitude={viewPort.longitude}
                   latitude={viewPort.latitude}
                 >
-                  <div style={{ backgroundColor: "blue",  fontSize: "24px" }}>
+                  <div style={{ fontSize: "24px" }}>
                     <Image
-                      alt="/icons/chartMedian.svg"
-                      src="/icons/chartMedian.svg"
-                      width={20}
-                      height={20}
+                      alt="/icons/dotsMap.svg"
+                      src="/icons/dotsMap.svg"
+                      width={44}
+                      height={44}
                     />
                   </div>
                 </Marker>
@@ -167,11 +170,11 @@ const HousingCost = () => {
                 border={true}
                 title={"Median Income"}
                 color={"#625ADF"}
-                value={formatCurrency(summary.properties.H)}
+                value={formatCurrency(summary.properties.income)}
                 param="Month"
                 iconURL="/icons/chartMedian.svg"
               />
-              <MultiCard color={"#625ADF"} />
+              <MultiCard color={"#625ADF"} data={summary.properties} />
             </SummaryContent>
           </SplitContainer>
         ) : (
@@ -190,6 +193,8 @@ const HousingCost = () => {
             </Source>
           </Map>
         )}
+        <Legend/>
+        <SearchControlMap data={dataLocation}/>
       </Container>
     );
   }

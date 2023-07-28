@@ -10,6 +10,7 @@ const DropDownSearch = ({
   label,
   setData,
   data,
+  icon,
 }) => {
   const [search, setSearch] = useState("")
   const [filteredData, setFilteredData] = useState([])
@@ -80,16 +81,16 @@ const DropDownSearch = ({
         <div className={styles.image}>
           {isOpen ? (
             <Image
-              alt="/icons/dropdownOpen.svg"
-              src={"/icons/dropdownOpen.svg"}
+              alt={icon ? icon : '/icons/dropdownOpen.svg'}
+              src={icon ? icon : '/icons/dropdownOpen.svg'}
               width={13}
               height={13}
               style={{ marginRight: "14px" }}
             />
           ) : (
             <Image
-              alt="/icons/dropdownClose.svg"
-              src={"/icons/dropdownClose.svg"}
+              alt={icon ? icon : '/icons/dropdownClose.svg'}
+              src={icon ? icon : '/icons/dropdownClose.svg'}
               width={13}
               height={13}
               style={{ marginRight: "14px" }}
