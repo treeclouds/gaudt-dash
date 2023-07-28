@@ -2,7 +2,7 @@ import Image from "next/image"
 import styles from "./layer.module.css"
 import { useEffect, useState } from "react"
 
-const Filter = ({ options, value, setValue }) => {
+const Filter = ({ options, value, setValue, searchBar="hidden" }) => {
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState("")
   const [filteredData, setFilteredData] = useState([])
@@ -80,6 +80,7 @@ const Filter = ({ options, value, setValue }) => {
       {isOpen ? (
         <div className={`${styles.dropDownContainer}`}>
           <div className={`${styles.dropDownContent}`}>
+            {searchBar!=="hidden"? 
             <div className={`${styles.searchBar}`}>
               <div className={`${styles.searchIcon}`}>
                 <Image
@@ -106,6 +107,7 @@ const Filter = ({ options, value, setValue }) => {
                 />
               </div>
             </div>
+             :null}
             <div className={`${styles.listItem}`}>
               {filteredData.map((item, index) => {
                 return (
