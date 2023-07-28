@@ -1,10 +1,9 @@
-export async function getDataAffordability() { 
+export async function getDataAffordability() {
   const res = await fetch(
     "http://api-dev.gaudt.com/hnt/getinsights?location=Jakarta%20DKI"
   )
   const data = await res.json()
   return data
-  
 }
 export async function fetchData() {
   const res = await fetch(
@@ -126,10 +125,16 @@ export const MonitorTable = async (page, dataTable) => {
   )
   const res = await getData.json()
   const data = res.dataset.source.slice(1).map((a) => {
-    const temp = (a[1] > 0 ? "up" : a[1] < 0 ? "down" : "neutral")
-    return { rank: a[0], rank_change: a[1], streetName: a[2], perHour: a[3], status: temp}
+    const temp = a[1] > 0 ? "up" : a[1] < 0 ? "down" : "neutral"
+    return {
+      rank: a[0],
+      rank_change: a[1],
+      streetName: a[2],
+      perHour: a[3],
+      status: temp,
+    }
   })
-  return data;
+  return data
   // if (page == 1) {
   //   return data.slice(0, 5)
   // } else {
@@ -144,4 +149,16 @@ export const ForecastTraffic = async (pos, period) => {
   )
   const data = await res.json()
   return data.dataset.source
+}
+
+export const getGeoJsonPerRoad = async (a) => {
+  try {
+    const res = await fetch(
+      `https://api.gaudt.com/tcnf/getgeojson?location=${a}&direction=in`
+    )
+    const data = await res.json()
+    return data
+  } catch (error) {
+    console.log(error)
+  }
 }

@@ -8,11 +8,12 @@ import {
   Source,
 } from "react-map-gl"
 import "mapbox-gl/dist/mapbox-gl.css"
-import { liveTraffic } from "../../../api"
+import { getGeoJsonPerRoad, liveTraffic } from "../../../api"
 
-export default function MapEnvironment({ submenu, menu, layer }) {
+export default function MapEnvironment({ submenu, menu, layer1 }) {
   const [volume, setVolume] = useState([])
-  const [zoom, setZoom] = useState(13)
+  const [zoom, setZoom] = useState(12.5)
+  const [source, setSource] = useState({})
   const [lngLat, setlngLat] = useState({
     lng: 106.80969,
     lat: -6.20008,
@@ -22,8 +23,29 @@ export default function MapEnvironment({ submenu, menu, layer }) {
   const onMapLoad = useCallback(() => {}, [])
 
   useEffect(() => {
-    console.log(layer)
-  }, [layer])
+    async function getData(a) {
+      const data = await getGeoJsonPerRoad(a)
+      if (data.features) {
+        mapRef.current?.flyTo({
+          center: [
+            data.features[0].geometry.coordinates[0][4][0],
+            data.features[0].geometry.coordinates[0][4][1],
+          ],
+        })
+      }
+      setSource(data)
+    }
+    getData(layer1)
+  }, [layer1])
+
+  const layer = {
+    id: "vol1",
+    type: "line",
+    paint: {
+      "line-color": "#7A271A",
+      "line-width": 5,
+    },
+  }
 
   return (
     <>
@@ -58,7 +80,9 @@ export default function MapEnvironment({ submenu, menu, layer }) {
             border: "0 1px 1px 1px",
           }}
         />
-
+        <Source id={`source1`} type="geojson" data={source}>
+          <Layer {...layer} />
+        </Source>
         <NavigationControl
           position="bottom-left"
           style={{
