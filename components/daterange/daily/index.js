@@ -24,7 +24,7 @@ const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
         <div className={`${styles.content}`}>
           {!isCompare
             ? value
-              ? value && value.format("DD MMM YYYY")
+              ? value && moment(value).format("DD MMM YYYY")
               : moment().format("DD MMM YYYY")
             : "Compare"}
         </div>
