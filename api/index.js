@@ -1,6 +1,6 @@
 export async function getDataAffordability() { 
   const res = await fetch(
-    "http://api-dev.gaudt.com/hnt/getinsights?location=Jakarta%20DKI"
+    "https://api-dev.gaudt.com/hnt/getinsights?location=Jakarta%20DKI"
   )
   const data = await res.json()
   return data
