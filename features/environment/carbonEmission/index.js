@@ -64,6 +64,8 @@ const CarbonEmission = () => {
   }
 
   function handleCloseDropDown() {
+    console.log(layer1)
+    setOpenSummary(true)
     setIsOpenLayer1(false)
   }
 

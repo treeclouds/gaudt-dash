@@ -9,10 +9,9 @@ const DropDownSearch = ({
   handleClose,
   label,
   setData,
-  search,
-  setSearch,
-  layer,
+  data,
 }) => {
+  const [search, setSearch] = useState("")
   const [filteredData, setFilteredData] = useState([])
 
   useEffect(() => {
@@ -40,9 +39,9 @@ const DropDownSearch = ({
   }
 
   function handleClick(_value) {
-    console.log(_value)
-    setSearch(_value.split(",")[0])
-    setData(_value.split(",")[0] === layer ? "" : _value.split(",")[0])
+    setSearch(_value)
+    // setData("")
+    setData(_value.split(",")[0])
     handleClose()
   }
 
@@ -70,7 +69,7 @@ const DropDownSearch = ({
             fontSize: "14px",
           }}
           onChange={(e) => handleChange(e.target.value)}
-          value={search}
+          value={search ? search : data}
           placeholder={`Select ${label}`}
         />
         <div className={styles.image}>

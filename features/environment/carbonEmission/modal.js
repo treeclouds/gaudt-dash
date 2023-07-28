@@ -13,9 +13,7 @@ export const ModalCompare = ({
 }) => {
   const [open1, setopen1] = useState(false)
   const [open2, setopen2] = useState(false)
-  useEffect(() => {
-    console.log(visible)
-  }, [visible])
+  useEffect(() => {}, [visible])
 
   return (
     <>

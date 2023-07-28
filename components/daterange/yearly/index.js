@@ -4,7 +4,7 @@ import styles from "./yearly.module.css"
 import { useEffect, useState } from "react"
 import { Calendar as CalenderTC } from "react-multi-date-picker"
 
-const YearlyDatePicker = ({ value, setValue ,handleApply}) => {
+const YearlyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
   const [isVisible, setIsVisible] = useState(false)
 
   return (
@@ -16,7 +16,11 @@ const YearlyDatePicker = ({ value, setValue ,handleApply}) => {
         }}
       >
         <div className={`${styles.content}`}>
-          {value ? value && value.format("YYYY") : moment().format("YYYY")}
+          {isCompare
+            ? "Compare"
+            : value
+            ? value && value.format("YYYY")
+            : moment().format("YYYY")}
         </div>
         <div className={`${styles.icon}`}>
           <Image

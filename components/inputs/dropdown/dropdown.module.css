@@ -23,6 +23,7 @@
   align-items: flex-start;
   padding: 0px;
   gap: 6px;
+  font-size: 14px;
 }
 
 .dropDownContainer {

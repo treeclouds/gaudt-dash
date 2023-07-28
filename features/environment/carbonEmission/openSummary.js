@@ -26,13 +26,12 @@ export const GetOpenSummary = ({
   openSummary,
   layer1,
 }) => {
-  const [search, setSearch] = useState("")
   const [isCompareSummary, setIsCompareSummary] = useState(false)
   const [visible, setvisible] = useState(false)
 
   useEffect(() => {
-    setOpenSummary(true)
-  }, [layer1])
+    setLayer1(data[0])
+  }, [data])
 
   return (
     <div>
@@ -55,10 +54,7 @@ export const GetOpenSummary = ({
                   listData={data}
                   label="Origin"
                   setData={setLayer1}
-                  setLayer={setLayer1}
-                  layer={layer1}
-                  search={search}
-                  setSearch={setSearch}
+                  data={layer1}
                 />
               </div>
               <div className={`${styles.filterSplit}`}>
@@ -72,6 +68,8 @@ export const GetOpenSummary = ({
                 className={`${styles.btn}`}
                 onClick={() => {
                   setOpenSummary(false)
+                  setIsCompareSummary(false)
+                  setLayer1("")
                 }}
               >
                 <Image
@@ -102,10 +100,7 @@ export const GetOpenSummary = ({
                       listData={data}
                       label="Origin"
                       setData={setLayer1}
-                      setLayer={setLayer1}
-                      layer={layer1}
-                      search={search}
-                      setSearch={setSearch}
+                      data={layer1}
                     />
                   </div>
                   <div className={`${styles.filterSplit}`}>
@@ -171,10 +166,10 @@ export const GetOpenSummary = ({
             </div>
             <div className={`${styles.desc}`}>
               <div className={`${styles.titelDesc}`}>
-                {search}
+                {layer1}
                 <div className={`${styles.valueDesc}`}>500m2</div>
               </div>
-              {search} carbon emissions has a modest annual growth rate of
+              {layer1} carbon emissions has a modest annual growth rate of
               approximately 2%. This upward trajectory indicates a concerning
               pattern of rising carbon emissions on the road. Urgent measures
               are required to curb this trend
@@ -209,7 +204,7 @@ export const GetOpenSummary = ({
             <div className={`${styles.menuContent}`}>
               {/* Switch */}
               {pos === 0 ? (
-                <TrendCarbonEmission />
+                <TrendCarbonEmission layer1={layer1} />
               ) : (
                 <ForecastingCarbonEmission />
               )}
@@ -231,8 +226,6 @@ export const GetOpenSummary = ({
                 setData={setLayer1}
                 setLayer={setLayer1}
                 layer={layer1}
-                search={search}
-                setSearch={setSearch}
               />
             </div>
             <div className={`${styles.filter}`}>

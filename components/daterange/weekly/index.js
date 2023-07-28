@@ -5,21 +5,20 @@ import { useEffect, useState } from "react"
 import { Calendar as CalenderTC } from "react-multi-date-picker"
 import DateObject from "react-date-object"
 
-const WeeklyDatePicker = ({value, setValue}) => {
+const WeeklyDatePicker = ({ value, setValue, isCompare }) => {
   useEffect(() => {
     const defaultValue = [
       new DateObject().subtract(6, "days"),
-      new DateObject()
+      new DateObject(),
     ]
     setValue(defaultValue)
   }, [])
 
-  const [isVisible, setIsVisible] = useState(false);
-  const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+  const [isVisible, setIsVisible] = useState(false)
+  const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
 
   const handleOnChange = (newValue) => {
     //function state 1 minggu
-    console.log("tes")
     // If a date is selected, calculate the range and set the values
     if (newValue.length === 1) {
       const startDate = newValue[0]
@@ -39,11 +38,13 @@ const WeeklyDatePicker = ({value, setValue}) => {
         }}
       >
         <div className={`${styles.content}`}>
-          {value
-            ? value[0].format("DD MMM YYYY") +
-              " - " +
-              value[1].format("DD MMM YYYY")
-            : moment().format("DD MMM YYYY")}
+          {!isCompare
+            ? value
+              ? value[0].format("DD MMM YYYY") +
+                " - " +
+                value[1].format("DD MMM YYYY")
+              : moment().format("DD MMM YYYY")
+            : "Compare"}
         </div>
         <div className={`${styles.icon}`}>
           <Image
