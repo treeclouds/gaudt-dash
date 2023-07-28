@@ -23,6 +23,7 @@ export const ModalCompare = ({
 }) => {
   const [open1, setopen1] = useState(false)
   const [open2, setopen2] = useState(true)
+  const [warning, setWarning] = useState("")
   useEffect(() => {}, [visible])
 
   return (
@@ -31,6 +32,14 @@ export const ModalCompare = ({
         <div className={`${styles.modal}`}>
           <div className={`${styles.modalContent}`}>
             <span className={`${styles.textBolder}`}>Compare Map</span>
+            {warning.length > 0 ? (
+              <>
+                <br />
+                {warning}
+              </>
+            ) : (
+              ""
+            )}
             <div className={`${styles.content}`}>
               <div
                 className={`${styles.layer1}`}
@@ -96,6 +105,7 @@ export const ModalCompare = ({
                 className={`${styles.cancel}`}
                 onClick={() => {
                   setvisible(false)
+                  setWarning("")
                 }}
               >
                 Cancel
@@ -103,8 +113,14 @@ export const ModalCompare = ({
               <div
                 className={`${styles.apply}`}
                 onClick={() => {
-                  setvisible(false)
-                  setIsCompareSummary(true)
+                  function doSet() {
+                    setvisible(false)
+                    setIsCompareSummary(true)
+                    setWarning("")
+                  }
+                  layer2 === ""
+                    ? setWarning("please fill the layer 2")
+                    : doSet()
                 }}
               >
                 Apply
