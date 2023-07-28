@@ -2,7 +2,7 @@ import Image from "next/image";
 import { formatCurrency } from "../../../../utils/formatter";
 import { Body, Box, Divider, IconTitle, Label, Row, Value } from "./element";
 
-const MultiCard = ({ color }) => {
+const MultiCard = ({ color, data }) => {
   return (
     <Box>
       <Body>
@@ -16,10 +16,32 @@ const MultiCard = ({ color }) => {
           Average Home Price
         </IconTitle>
         <Row>
-          <Value>Rp1.442.001.255</Value>
+          <Value>{formatCurrency(data.H)}</Value>
         </Row>
       </Body>
-      <Divider/>
+      <Divider />
+      <Body>
+        <IconTitle color={color}>
+          <Image
+            alt="/icons/rentalRates.svg"
+            src="/icons/rentalRates.svg"
+            width={20}
+            height={20}
+          />
+          Rental Rates
+        </IconTitle>
+        <Row>
+          <Label>Apartment:</Label>
+          <Value>Rp0</Value>
+          <Label>/ Month</Label>
+        </Row>
+        <Row>
+          <Label>House:</Label>
+          <Value>Rp0</Value>
+          <Label>/ Month</Label>
+        </Row>
+      </Body>
+      <Divider />
       <Body>
         <IconTitle color={color}>
           <Image
@@ -28,12 +50,10 @@ const MultiCard = ({ color }) => {
             width={20}
             height={20}
           />
-            Rental Rates
+          Mortgage
         </IconTitle>
         <Row>
-            <Label>Apartment:</Label>
-          <Value>Rp1.442.001.255</Value>
-          <Label>/ Month</Label>
+          <Value>Rp0</Value>
         </Row>
       </Body>
     </Box>
