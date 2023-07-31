@@ -15,7 +15,7 @@ export const Wrapper = styled.div`
 
 export const SummaryWrapper = styled.div`
   display: grid;
-  grid-template-columns: 10% 1fr auto;
+  grid-template-columns: 7% 1fr auto;
   .route-wrapper {
     display: flex;
     flex-direction: row;
@@ -40,7 +40,7 @@ export const SummaryWrapper = styled.div`
 export const ContentWrapper = styled.div`
   display: grid;
   overflow-y: auto;
-  height: 33vmax;
+  max-height: 33vmax;
   margin-top: 1rem;
 
   &::-webkit-scrollbar {
