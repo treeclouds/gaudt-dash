@@ -249,10 +249,7 @@ export const Speed = ({
       series: [
         {
           name: `Inbound`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#625ADF",
-          },
+
           data: CongestionData.speed[1]["Inbound"],
           type: "line",
 
@@ -266,10 +263,7 @@ export const Speed = ({
         },
         {
           name: `Outbound`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#7ACAF4",
-          },
+
           data: CongestionData.speed[1]["Outbound"],
           type: "line",
           smooth: true,
@@ -282,10 +276,7 @@ export const Speed = ({
         },
         {
           name: `Combine`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#FDB022",
-          },
+
           data: CongestionData.speed[1]["Combine"],
           type: "line",
           smooth: true,
@@ -351,10 +342,7 @@ export const Speed = ({
       series: [
         {
           name: `Inbound`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#625ADF",
-          },
+
           data: CongestionData.speed[1]["Inbound"],
           type: "line",
           smooth: true,
@@ -367,10 +355,7 @@ export const Speed = ({
         },
         {
           name: `Outbound`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#7ACAF4",
-          },
+
           data: CongestionData.speed[1]["Outbound"],
           type: "line",
           smooth: true,
@@ -383,10 +368,7 @@ export const Speed = ({
         },
         {
           name: `Combine`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#FDB022",
-          },
+
           data: CongestionData.speed[1]["Combine"],
           type: "line",
           smooth: true,
@@ -399,10 +381,7 @@ export const Speed = ({
         },
         {
           name: `Inbound_1`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#625ADF",
-          },
+
           // data: ComparedCongestionData.speed[1]["Inbound"],
           data: data2(CongestionData.speed[0].length).yAxis["Inbound"],
           type: "line",
@@ -417,10 +396,7 @@ export const Speed = ({
         },
         {
           name: `Outbound_1`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#7ACAF4",
-          },
+
           // data: ComparedCongestionData.speed[1]["Outbound"],
           data: data2(CongestionData.speed[0].length).yAxis["Outbound"],
           type: "line",
@@ -435,10 +411,7 @@ export const Speed = ({
         },
         {
           name: `Combine_1`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#FDB022",
-          },
+
           // data: ComparedCongestionData.speed[1]["Combine"],
           data: data2(CongestionData.speed[0].length).yAxis["Combine"],
           type: "line",
@@ -574,42 +547,54 @@ export const Speed = ({
         <div className=" mt-4">
           <span className="text-dark fw-bolder">Compared Date</span>
           <div style={{ position: "relative" }}>
-          {speedPos === 0 ? (
-          <>
-            <div
-              style={{ position: "relative", height: "48px", marginTop: "8px" }}
-            >
-              <DailyDatePicker
-                value={day}
-                setValue={setDay}
-                handleApply={handleDailyPicker}
-              />
-            </div>
-          </>
-        ) : speedPos === 1 ? (
-          <>
-            <div
-              style={{ position: "relative", height: "48px", marginTop: "8px" }}
-            >
-              <WeeklyDatePicker
-                value={selectedWeekly}
-                setValue={setSelectedWeekly}
-              />
-            </div>
-          </>
-        ) : (
-          <>
-            <div
-              style={{ position: "relative", height: "48px", marginTop: "8px" }}
-            >
-              <YearlyDatePicker
-                value={selectYear}
-                setValue={setSelectedYear}
-                handleApply={handleYear}
-              />
-            </div>
-          </>
-        )}
+            {speedPos === 0 ? (
+              <>
+                <div
+                  style={{
+                    position: "relative",
+                    height: "48px",
+                    marginTop: "8px",
+                  }}
+                >
+                  <DailyDatePicker
+                    value={day}
+                    setValue={setDay}
+                    handleApply={handleDailyPicker}
+                  />
+                </div>
+              </>
+            ) : speedPos === 1 ? (
+              <>
+                <div
+                  style={{
+                    position: "relative",
+                    height: "48px",
+                    marginTop: "8px",
+                  }}
+                >
+                  <WeeklyDatePicker
+                    value={selectedWeekly}
+                    setValue={setSelectedWeekly}
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                <div
+                  style={{
+                    position: "relative",
+                    height: "48px",
+                    marginTop: "8px",
+                  }}
+                >
+                  <YearlyDatePicker
+                    value={selectYear}
+                    setValue={setSelectedYear}
+                    handleApply={handleYear}
+                  />
+                </div>
+              </>
+            )}
             {/* <DateRangePicker2
               ComparedstartDate={ComparedstartDate}
               setComparedStartDate={setComparedStartDate}

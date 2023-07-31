@@ -5,11 +5,11 @@ import { useEffect, useState } from "react"
 import { Calendar as CalenderTC } from "react-multi-date-picker"
 import DateObject from "react-date-object"
 // Daily just select 1 date
-const DailyDatePicker = ({ value, setValue, handleApply }) => {
+const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
   const [isVisible, setIsVisible] = useState(false)
   const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
 
-  useEffect(() => { 
+  useEffect(() => {
     setValue(new DateObject())
   }, [])
 
@@ -22,9 +22,11 @@ const DailyDatePicker = ({ value, setValue, handleApply }) => {
         }}
       >
         <div className={`${styles.content}`}>
-          {value
-            ? value && value.format("DD MMM YYYY")
-            : moment().format("DD MMM YYYY")}
+          {!isCompare
+            ? value
+              ? value && moment(value).format("DD MMM YYYY")
+              : moment().format("DD MMM YYYY")
+            : "Compare"}
         </div>
         <div className={`${styles.icon}`}>
           <Image

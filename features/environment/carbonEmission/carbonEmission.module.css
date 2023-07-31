@@ -4,6 +4,17 @@
   padding: 16px 20px;
   flex-direction: row;
   align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--gray-300, #d0d5dd);
+  background: var(--base-white, #fff);
+}
+.filterContainer2 {
+  display: flex;
+  width: 100%;
+  padding: 16px 20px;
+  flex-direction: row;
+  align-items: flex-start;
   gap: 10px;
   border-bottom: 1px solid var(--gray-300, #d0d5dd);
   background: var(--base-white, #fff);
@@ -25,8 +36,17 @@
   width: 40%;
 }
 
+.map{
+  height: 804px;
+  width:100%;
+}
+.mapCompared{
+  height: 362px;
+  width:100%;
+}
+
 .summaryContainer {
-  width: 60%;
+  width: 63%;
   height: 500px;
   border-left: 1px solid var(--gray-300, #d0d5dd);
 }
@@ -34,7 +54,7 @@
 .container {
   display: flex;
   width: 100%;
-  height: 884px;
+  height: 100px;
   flex-shrink: 0;
   background: var(--base-white, #fff);
 }
@@ -48,7 +68,7 @@
 
 .filterSplit {
   display: flex;
-  width: 200px;
+  width: 320px;
   flex-direction: column;
   align-items: flex-start;
 }
@@ -97,6 +117,16 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
+  cursor: pointer;
+  height:36px;
+}
+.btnCompare2 {
+  display: flex;
+  padding: 8px 14px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  height:36px;
 }
 
 .desc {

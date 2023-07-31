@@ -52,7 +52,7 @@ export default function MapAlternative({ submenu, menu }) {
             }),
           }
         )
-        console.log("GET",getVolume)
+        console.log("GET", getVolume)
         // submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
         setVolume(getVolume)
       } catch (error) {
@@ -164,31 +164,31 @@ export default function MapAlternative({ submenu, menu }) {
             borderRadius: "5px 5px 0 0",
           }}
         />
-      </Map>
-      <div
-        style={{
-          position: "absolute",
-          bottom: 30,
-          right: "1.5vw",
-          backgroundColor: "white",
-          padding: 10,
-          paddingTop: 10,
-          borderRadius: 15,
-          width: 226,
-        }}
-      >
         <div
-          className="d-flex justify-content-between fw-bolder"
-          style={{ fontSize: 8 }}
+          style={{
+            position: "absolute",
+            bottom: 30,
+            right: "1.5vw",
+            backgroundColor: "white",
+            padding: 10,
+            paddingTop: 10,
+            borderRadius: 15,
+            width: 226,
+          }}
         >
-          <div>Zoom: {zoom}</div>
-          <div>
-            Lat, Long: {lngLat.lat.toFixed(5)}, {lngLat.lng.toFixed(5)}
+          <div
+            className="d-flex justify-content-between fw-bolder"
+            style={{ fontSize: 8 }}
+          >
+            <div>Zoom: {zoom}</div>
+            <div>
+              Lat, Long: {lngLat.lat.toFixed(5)}, {lngLat.lng.toFixed(5)}
+            </div>
           </div>
         </div>
-      </div>
 
-      <MapCost />
+        <MapCost />
+      </Map>
     </>
   )
 }

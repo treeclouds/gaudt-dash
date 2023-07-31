@@ -32,7 +32,7 @@ export const Speed = ({
 }) => {
   const [count, setCount] = useState(0)
   const [initialData, setInitialData] = useState()
-  const [comparison, setComparison] = useState([])
+  const [comparison, setComparison] = useState()
   const [filterCentral, setFilterCentral] = useState("Average")
   const filter = ["Hourly", "Weekly", "Monthly"]
   const [add, setadd] = useState(false)
@@ -530,18 +530,7 @@ export const Speed = ({
               </div>
             </div>
           )}
-          {/* <div className={`${styles.dateRange}`}>
-            <DateRangePicker
-              startDate={startDate}
-              setStartDate={setStartDate}
-              endDate={endDate}
-              setEndDate={setEndDate}
-              CongestionData={CongestionData}
-              setCongestionData={setCongestionData}
-              condition={filter[speedPos]}
-              based={true}
-            />
-          </div> */}
+
           <div className={`${styles.compare}`}>
             <div
               style={{
@@ -562,83 +551,6 @@ export const Speed = ({
                 placeholder={"Compare"}
               />
             </div>
-            {/* <div className="dropdown">
-              <button
-                style={{
-                  minWidth: "180px",
-                  height: "48px",
-                  borderColor: "#DBDBDB",
-                }}
-                className={`btn  d-flex justify-content-between align-items-center`}
-                type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                <div>
-                  Compare <span className="me-3">{dateRange}</span>
-                </div>
-                <div>
-                  <Image
-                    onClick={() => {
-                      console.log("test");
-                      option.legend.data.map((item) => {
-                        if (item === "Inbound_1") {
-                          removeComparisonValue(item);
-                          setDateRange("");
-                        }
-                      });
-                    }}
-                    src={`/icons/${
-                      dateRange ? "dropdownExit.svg" : "dropdownIcon.svg"
-                    }`}
-                    width={dateRange ? 13.33 : 8}
-                    height={dateRange ? 13.33 : 8}
-                    alt={`/icons/${
-                      dateRange ? "dropdownExit.svg" : "dropdownIcon.svg"
-                    }`}
-                  />
-                </div>
-              </button>
-              <ul className="dropdown-menu">
-                <li>
-                  <a
-                    className="dropdown-item"
-                    href="#"
-                    onClick={() => {
-                      addComparisonValue();
-                      setDateRange("to 24 Feb - 30 Dec");
-                      // setComparison((prevComparison) => [
-                      //   ...prevComparison,
-                      //   `Compare_${
-                      //     comparison[comparison.length - 1] != undefined
-                      //       ? parseInt(
-                      //           comparison[comparison.length - 1].split("_")[1]
-                      //         ) + 1
-                      //       : 1
-                      //   }`,
-                      // ])
-                      setCount(count + 1);
-                    }}
-                  >
-                    Previous Week
-                  </a>
-                </li>
-                <li>
-                  <a className="dropdown-item" href="#">
-                    Previous Month
-                  </a>
-                </li>
-                <li>
-                  <a className="dropdown-item" href="#">
-                    Previous Year
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <a href="#">
-              <span className="fw-bolder " style={{ color: "#625ADF" }}></span>
-            </a> */}
           </div>
         </div>
         <div className={`${styles.rightContent}`}>

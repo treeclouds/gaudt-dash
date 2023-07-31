@@ -1,9 +1,9 @@
-import Image from "next/image";
-import styles from "./dropdown.module.css";
+import Image from "next/image"
+import styles from "./dropdown.module.css"
 export const DropDown = ({ name, items, setValue, placeholder }) => {
   return (
     <div className={`dropdown ${styles.container}`}>
-       <style jsx>{`
+      <style jsx>{`
         #dropdownMenuButton1.show {
           border-radius: 8px;
           border: 1px solid var(--primary-300, #625adf);
@@ -35,7 +35,10 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
         {items.map((data, index) => (
           <li key={index}>
             {data === name ? (
-              <a className={`dropdown-item ${styles.dropDownContentActive}`} onClick={() => setValue(data)}>
+              <a
+                className={`dropdown-item ${styles.dropDownContentActive}`}
+                onClick={() => setValue(data)}
+              >
                 <div>{data}</div>
                 <div className={`${styles.imageCheck}`}>
                   <Image
@@ -47,7 +50,10 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
                 </div>
               </a>
             ) : (
-              <a className={`dropdown-item ${styles.dropDownContent}`} onClick={() => setValue(data)}>
+              <a
+                className={`dropdown-item ${styles.dropDownContent}`}
+                onClick={() => setValue(data)}
+              >
                 {data}
               </a>
             )}
@@ -70,5 +76,5 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
         </li> */}
       </ul>
     </div>
-  );
-};
+  )
+}
