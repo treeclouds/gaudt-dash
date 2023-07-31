@@ -281,11 +281,12 @@ const AccessibilityMenu = () => {
         {filteredIconBuildings &&
           filteredIconBuildings?.features?.map((val, index) => {
             return (
+              <div key={index}>
               <Marker
                 latitude={val.geometry.coordinates[1]}
                 longitude={val.geometry.coordinates[0]}
               >
-                <div key={index} style={{ color: "blue", fontSize: "24px" }}>
+                <div style={{ color: "blue", fontSize: "24px" }}>
                   <Image
                     src={`/icons_maki/${val.properties.maki}.svg`}
                     alt="Icon"
@@ -294,6 +295,7 @@ const AccessibilityMenu = () => {
                   />
                 </div>
               </Marker>
+              </div>
             );
           })}
 
