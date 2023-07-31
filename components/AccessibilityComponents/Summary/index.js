@@ -17,13 +17,12 @@ const SummaryList = ({
         {data?.category ? (
           <Image
             src={`/icons_maki/${data?.maki}.svg`}
-            y
             alt="Icon"
             width={20}
             height={20}
           />
         ) : (
-          <Image src="/icons/anchor.svg" y alt="Icon" width={15} height={15} />
+          <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
         )}
       </div>
       <div className="content">
@@ -39,7 +38,6 @@ const SummaryList = ({
         <div className="route-wrapper">
           <Image
             src="/icons/arrow-right.svg"
-            y
             alt="Icon"
             width={10}
             height={10}
@@ -47,7 +45,7 @@ const SummaryList = ({
           <label className="t12-regular">{data?.traveltime}</label>
         </div>
       ) : (
-        <Image src="/icons/dots.svg" y alt="Icon" width={20} height={20} />
+        <Image src="/icons/dots.svg" alt="Icon" width={20} height={20} />
       )}
     </SummaryWrapper>
   );
@@ -89,7 +87,6 @@ const Summary = ({ poiData, time, value, customTimeChecked }) => {
           }
         }}
       />
-      {console.log(poiData?.metadata?.placename?.text)}
       <ContentWrapper>
         {poiData?.dataset?.source?.length === 0 ? (
           <div>No data to show</div>

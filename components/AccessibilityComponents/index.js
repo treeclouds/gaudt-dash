@@ -10,7 +10,11 @@ import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
 import Map, { Layer, Source, Marker } from "react-map-gl";
 import Image from "next/image";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { getIsochroneJsonFunction, getPOIFunction } from "../../api/saga";
+import {
+  getIsochroneJsonFunction,
+  getPOIFunction,
+  getNearByPointIconBuildingFunction,
+} from "../../api/saga";
 import Summary from "./Summary";
 import Legend from "./Legend";
 
@@ -23,29 +27,19 @@ const AccessibilityMenu = () => {
   ];
 
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
-  const poi = [
-    "Transportation Points",
-    "Hospital",
-    "School",
-    "Gas Station",
-    "Mall (Shopping)",
-    "Religious Places (Church, Mosque, etc)",
-    "Public Places (Parks, Administrative Places)",
-  ];
-
+  const [poiDataID, setPoiDataID] = useState("");
   const [isoData, setIsoData] = useState(null);
+  const [iconBuildings, setIconBuildings] = useState(null);
   const [poiData, setPoiData] = useState(null);
   const token =
     "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
   const [time, setTime] = useState(["30 Minutes"]);
   const [value, setValue] = useState(5);
-  const [summaryTime, setSummaryTime] = useState(null);
 
   const [customTimeChecked, setCustomTimeChecked] = useState(false);
   const [filter, setFilter] = useState([
     { label: "Driving", value: "driving" },
   ]);
-  const [filterPoi, setFilterPoi] = useState(["Transportation Points"]);
   const [viewport, setViewport] = useState({
     longitude: 106.8456,
     latitude: -6.2088,
@@ -67,9 +61,7 @@ const AccessibilityMenu = () => {
   const handleChange = (event) => {
     setTime(event.target.value);
   };
-  const handleChangePoi = (event) => {
-    setFilterPoi(event.target.value);
-  };
+
   const handleCustomTimeCheck = (event) => {
     setCustomTimeChecked(event.target.checked);
   };
@@ -122,6 +114,12 @@ const AccessibilityMenu = () => {
       const result = await getPOIFunction(payload2, token);
       if (result.status === 200) {
         setPoiData(result.data);
+        setPoiDataID(result.data.metadata.api_data_id);
+        const encodedUrl = result.data.metadata.api_data_id.replace("+", "%2B");
+        const resultIcon = await getNearByPointIconBuildingFunction(encodedUrl);
+        if (resultIcon.status === 200) {
+          setIconBuildings(resultIcon.data);
+        }
       }
       return result;
     };
@@ -131,8 +129,32 @@ const AccessibilityMenu = () => {
     return () => {
       setIsoData(null);
       setPoiData(null);
+      setIconBuildings(null);
     };
   }, [time, value, filter, viewport]); // eslint-disable-line
+
+  const filteredIconBuildings = {
+    ...iconBuildings,
+    features: iconBuildings?.features?.filter((feature) =>
+      [
+        "Tower",
+        "Restaurant",
+        "Cafe",
+        "Hotel",
+        "Bank",
+        "Convenience Store",
+        "Bakery",
+        "Mosque",
+        "Retail Building",
+        "Car Parking",
+        "Police"
+      ].includes(feature?.properties?.category_en)
+    ),
+  };
+
+  // console.log(filteredIconBuildings);
+  // console.log(iconBuildings);
+
 
   return (
     <>
@@ -238,48 +260,6 @@ const AccessibilityMenu = () => {
             </StyledSelect>
           </FormControl>
         </div>
-        <div>
-          <FormControl fullWidth>
-            <StyledSelect
-              IconComponent={ExpandMoreIcon}
-              native={false}
-              displayEmpty={true}
-              inputProps={{ "aria-label": "Without label" }}
-              multiple
-              fullWidth
-              value={filterPoi}
-              style={{
-                fontWeight: 500,
-                fontFamily: "Inter",
-                fontSize: "14px",
-                lineHeight: "20px",
-              }}
-              onChange={handleChangePoi}
-              renderValue={(selected) => {
-                return selected.join(", ");
-              }}
-            >
-              {poi.map((name) => (
-                <MenuItem className="label-dropdown" key={name} value={name}>
-                  <Checkbox
-                    style={{
-                      color: "#625ADF",
-                    }}
-                    checked={filterPoi.indexOf(name) > -1}
-                  />
-                  <ListItemText
-                    primaryTypographyProps={{
-                      fontSize: "14px",
-                      fontFamily: "Inter",
-                      fontWeight: 600,
-                    }}
-                    primary={name}
-                  />
-                </MenuItem>
-              ))}
-            </StyledSelect>
-          </FormControl>
-        </div>
       </Wrapper>
 
       <Map
@@ -295,15 +275,27 @@ const AccessibilityMenu = () => {
       >
         <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
           <div style={{ color: "blue", fontSize: "24px" }}>
-            <Image
-              src="/icons/anchor.svg"
-              y
-              alt="Icon"
-              width={30}
-              height={30}
-            />
+            <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
           </div>
         </Marker>
+        {filteredIconBuildings &&
+          filteredIconBuildings?.features?.map((val, index) => {
+            return (
+              <Marker
+                latitude={val.geometry.coordinates[1]}
+                longitude={val.geometry.coordinates[0]}
+              >
+                <div key={index} style={{ color: "blue", fontSize: "24px" }}>
+                  <Image
+                    src={`/icons_maki/${val.properties.maki}.svg`}
+                    alt="Icon"
+                    width={15}
+                    height={15}
+                  />
+                </div>
+              </Marker>
+            );
+          })}
 
         {isoData && (
           <Source id="iso" type="geojson" data={isoData}>
@@ -335,7 +327,7 @@ const AccessibilityMenu = () => {
         value={value}
         customTimeChecked={customTimeChecked}
       />
-      <Legend/>
+      <Legend />
     </>
   );
 };
