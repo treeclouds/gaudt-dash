@@ -4,20 +4,36 @@ import { StyledSelect } from "../element";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Image from "next/image";
 
-const SummaryList = ({ display = "appear", type = "title", data, key }) => {
+const SummaryList = ({
+  display = "appear",
+  type = "title",
+  data,
+  key,
+  pinName = "...",
+}) => {
   return (
     <SummaryWrapper id={key}>
       <div>
-        <Image src="/icons/anchor.svg" y alt="Icon" width={15} height={15} />
+        {data?.category ? (
+          <Image
+            src={`/icons_maki/${data?.maki}.svg`}
+            y
+            alt="Icon"
+            width={20}
+            height={20}
+          />
+        ) : (
+          <Image src="/icons/anchor.svg" y alt="Icon" width={15} height={15} />
+        )}
       </div>
       <div className="content">
         <p className="t14-regular grey">{`${
           data?.category ? data?.category : "Selected area"
         }`}</p>
-        <p className="t14-bold">{`${
-          data?.name ? data?.name : "Jalan Thandean"
-        }`}</p>
-        {type === "info" ? <p className="t12-medium">{data.distance}</p> : null}
+        <p className="t14-bold">{`${data?.name ? data?.name : pinName}`}</p>
+        {type === "info" ? (
+          <p className="t12-medium">{data.distance} m</p>
+        ) : null}
       </div>
       {display !== "hidden" ? (
         <div className="route-wrapper">
@@ -30,16 +46,9 @@ const SummaryList = ({ display = "appear", type = "title", data, key }) => {
           />{" "}
           <label className="t12-regular">{data?.traveltime}</label>
         </div>
-      ) : 
-      <Image
-        src="/icons/dots.svg"
-        y
-        alt="Icon"
-        width={20}
-        height={20}
-      />
-     
-      }
+      ) : (
+        <Image src="/icons/dots.svg" y alt="Icon" width={20} height={20} />
+      )}
     </SummaryWrapper>
   );
 };
@@ -48,7 +57,10 @@ const Summary = ({ poiData, time, value, customTimeChecked }) => {
   return (
     <Wrapper>
       <p className="t18-semibold">Data Isochrone</p>
-      <SummaryList display="hidden" />
+      <SummaryList
+        display="hidden"
+        pinName={poiData?.metadata?.placename?.text}
+      />
       <hr />
       <p className="t14-bold">Isochrone Minutes</p>
       <StyledSelect
@@ -77,6 +89,7 @@ const Summary = ({ poiData, time, value, customTimeChecked }) => {
           }
         }}
       />
+      {console.log(poiData?.metadata?.placename?.text)}
       <ContentWrapper>
         {poiData?.dataset?.source?.length === 0 ? (
           <div>No data to show</div>
