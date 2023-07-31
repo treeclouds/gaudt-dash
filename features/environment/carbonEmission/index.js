@@ -45,7 +45,7 @@ const CarbonEmission = () => {
   async function getData2() {
     try {
       const temp = await liveTraffic()
-      setData(temp.features.map((a) => a.properties.Route_Name))
+      setData([...new Set(temp.features.map((a) => a.properties.Route_Name))])
     } catch (err) {
       console.log(err)
     }
