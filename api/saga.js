@@ -29,7 +29,6 @@ export async function getPOIFunction(payload,token) {
   });
 }
 export async function getNearByPointIconBuildingFunction(api_id) {
- // https://api-dev.gaudt.com/acc/getgeojson?api_data_id=mbox_tilequery_20230731-095807%2B0700.geojson
  return new Promise(async resolve => {
     axios
       .get(`${BASE_URL_DEV}/acc/getgeojson?api_data_id=${api_id}`, {})
