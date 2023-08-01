@@ -18,6 +18,9 @@ import {
 import Summary from "./Summary";
 import Legend from "./Legend";
 
+import SearchControlMap from "../../features/affordability/components/SearchControlMap";
+import { getDataAffordability } from "../../api";
+
 const AccessibilityMenu = () => {
   const intialData = [
     { label: "Driving", value: "driving" },
@@ -25,7 +28,7 @@ const AccessibilityMenu = () => {
     { label: "Walking", value: "walking" },
     { label: "Cycling", value: "cycling" },
   ];
-
+  const [dataLocation, setDataLocation] = useState(null);
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
   const [poiDataID, setPoiDataID] = useState("");
   const [isoData, setIsoData] = useState(null);
@@ -124,6 +127,18 @@ const AccessibilityMenu = () => {
       return result;
     };
 
+    const ListLocation = async function () {
+      const results = await getDataAffordability();
+      if (results) {
+        let tempFeature = [];
+        results.features.forEach((item) => {
+          tempFeature.push(item.properties);
+        });
+        const uniqueData = [...new Set(tempFeature.map((item) => item.WADMKD))];
+        setDataLocation(uniqueData);
+      }
+    };
+    ListLocation();
     POI();
     IsoChrone();
     return () => {
@@ -147,14 +162,13 @@ const AccessibilityMenu = () => {
         "Mosque",
         "Retail Building",
         "Car Parking",
-        "Police"
+        "Police",
       ].includes(feature?.properties?.category_en)
     ),
   };
 
   // console.log(filteredIconBuildings);
   // console.log(iconBuildings);
-
 
   return (
     <>
@@ -282,19 +296,19 @@ const AccessibilityMenu = () => {
           filteredIconBuildings?.features?.map((val, index) => {
             return (
               <div key={index}>
-              <Marker
-                latitude={val.geometry.coordinates[1]}
-                longitude={val.geometry.coordinates[0]}
-              >
-                <div style={{ color: "blue", fontSize: "24px" }}>
-                  <Image
-                    src={`/icons_maki/${val.properties.maki}.svg`}
-                    alt="Icon"
-                    width={15}
-                    height={15}
-                  />
-                </div>
-              </Marker>
+                <Marker
+                  latitude={val.geometry.coordinates[1]}
+                  longitude={val.geometry.coordinates[0]}
+                >
+                  <div style={{ color: "blue", fontSize: "24px" }}>
+                    <Image
+                      src={`/icons_maki/${val.properties.maki}.svg`}
+                      alt="Icon"
+                      width={15}
+                      height={15}
+                    />
+                  </div>
+                </Marker>
               </div>
             );
           })}
@@ -330,6 +344,8 @@ const AccessibilityMenu = () => {
         customTimeChecked={customTimeChecked}
       />
       <Legend />
+
+      <SearchControlMap data={dataLocation} positionTop={"210px"} />
     </>
   );
 };
