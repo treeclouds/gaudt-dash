@@ -20,9 +20,11 @@
 
 .inputContainer {
   display: flex;
+  height: 48px;
   width: 320px;
   align-items: center;
 }
+
 
 .rightContent {
   margin-left: auto;

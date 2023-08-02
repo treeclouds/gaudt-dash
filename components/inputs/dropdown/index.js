@@ -4,6 +4,12 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
   return (
     <div className={`dropdown ${styles.container}`}>
       <style jsx>{`
+        .dropdown {
+          height: 100%;
+        }
+        #dropdownMenuButton1 {
+          height: 100%;
+        }
         #dropdownMenuButton1.show {
           border-radius: 8px;
           border: 1px solid var(--primary-300, #625adf);
@@ -17,7 +23,12 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
         id="dropdownMenuButton1"
         data-bs-toggle="dropdown"
       >
-        <div className={`${styles.label}`}>{name ? name : placeholder}</div>
+         {name === "" ? (
+            <div className={styles.placeholder}>{placeholder}</div>
+          ) : (
+            <div className={`${styles.label} t14-medium`}>{name}</div>
+          )}
+  
         <div className={`${styles.icon}`}>
           <Image
             alt="/icons/drop.svg"
