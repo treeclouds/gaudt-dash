@@ -6,6 +6,7 @@ import { useState } from "react";
 const SearchControlMap = ({ data, positionTop }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedData, setSelectedData] = useState("");
+  
   return (
     <Wrapper positionTop={positionTop}>
       <DropDownSearch

@@ -1,17 +1,21 @@
 import styles from "./filterAffordability.module.css";
 import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
 import SelectMode from "../selectMode";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import ModalCompareMap from "../modalCompareMap";
 import { DropDown } from "../../../../components/inputs/dropdown";
-const FilterComponent = ({setIsCompare}) => {
+const FilterComponent = ({ setIsCompare, origin, setOrigin, destination, setDestination, transport, setTransport }) => {
   const [isOpenLocation, setIsOpenLocation] = useState(false);
   const [isOpenMode, setIsOpenMode] = useState(false);
-  const [isOpenCompare, setIsOpenCompare] = useState(false);
   const [openModal, setOpenModal] = useState(false);
-  const [location, setLocation] = useState([]); // index 0 = origin, index 1 = destination
-  const [mode, setMode] = useState("");
+  // const [location, setLocation] = useState([]); // index 0 = origin, index 1 = destination
+  // const [mode, setMode] = useState("");
+  useEffect(() => {
+    console.log("Origin Test", origin)
+    console.log("Transportation", transport)
+   
+  }, [origin, destination, transport])
   const transportData = [
     "Public Transport",
     "Ride Hailing Car",
@@ -22,7 +26,6 @@ const FilterComponent = ({setIsCompare}) => {
   function handleLocationOpen() {
     setIsOpenLocation(!isOpenLocation);
     setIsOpenMode(false);
-    setIsOpenCompare(false);
   }
 
   function handleModeOpen() {
@@ -33,9 +36,17 @@ const FilterComponent = ({setIsCompare}) => {
   return (
     <div className={`${styles.container}`}>
       <div className={`${styles.label}`}>Layer</div>
-      <div className={`${styles.inputContainer}`}>
+      <div
+        className={`${styles.inputContainer}`}
+        style={{ height: "48px", zIndex: "1" }}
+      >
         <DropDownCardAfforadbility
-          setFilter={setLocation}
+          placeholder={"Select Origin and Destination"}
+          origin={origin}
+          setOrigin={setOrigin}
+          destination={destination}
+          setDestination={setDestination}
+          // setFilter={setLocation}
           isOpen={isOpenLocation}
           handleOpen={handleLocationOpen}
           handleClose={() => {
@@ -44,17 +55,13 @@ const FilterComponent = ({setIsCompare}) => {
         />
       </div>
       <div className={`${styles.inputContainer}`}>
-        <DropDown
-           name={mode}
-           items={transportData}
-           setValue={setMode}
-        />
+        <DropDown placeholder={"Select Mode"} name={transport} items={transportData} setValue={setTransport} />
       </div>
       <div className={`${styles.rightContent}`}>
         <div
           className={`${styles.btnCompare}`}
           onClick={() => {
-            setIsOpenCompare(!isOpenCompare);
+            setOpenModal(true);
           }}
         >
           Compare Map
@@ -66,29 +73,13 @@ const FilterComponent = ({setIsCompare}) => {
               height={13}
             />
           </div>
-          
         </div>
-        {isOpenCompare ? (
-          <div className={`${styles.compareContainer}`}>
-            <div
-              className={`${styles.compareList}`}
-              onClick={() => {
-                setOpenModal(!openModal);
-              }}
-            >
-              Compare Modes in Same Area
-            </div>
-            <div
-              className={`${styles.compareList}`}
-              onClick={() => {
-                setOpenModal(!openModal);
-              }}
-            >
-              Compare Different Area
-            </div>
-          </div>
+        {openModal ? (
+          <ModalCompareMap
+            setOpenModal={setOpenModal}
+            setIsCompare={setIsCompare}
+          />
         ) : null}
-        {openModal ? <ModalCompareMap setOpenModal={setOpenModal} setIsCompare={setIsCompare}/> : null}
       </div>
     </div>
   );

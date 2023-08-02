@@ -9,12 +9,16 @@ const DropDownCardAfforadbility = ({
   isOpen,
   handleOpen,
   handleClose,
+  origin,
+  setOrigin,
+  destination,
+  setDestination,
 }) => {
   const [isOpenOrigin, setIsOpenOrigin] = useState(false);
   const [isOpenDestination, setIsOpenDestination] = useState(false);
   const [data, setData] = useState([]);
-  const [origin, setOrigin] = useState("");
-  const [destination, setDestination] = useState("");
+  // const [origin, setOrigin] = useState("");
+  // const [destination, setDestination] = useState("");
 
   async function getData() {
     await fetch("https://api.gaudt.com/hnt/getlocations?city=Jakarta").then(
@@ -55,7 +59,13 @@ const DropDownCardAfforadbility = ({
   function selectedFormat() {
     return (
       <div className={styles.filterData}>
-        {handleText(origin)} &#8594; {handleText(destination)}
+        {origin && destination ? (
+          <>
+            {origin?.WADMKD} &#8594; {destination?.WADMKD}
+          </>
+        ) : origin ? (
+          <>{origin?.WADMKD} &#8594;</>
+        ) : null}
       </div>
     );
   }

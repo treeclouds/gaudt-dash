@@ -24,7 +24,7 @@ const Affordability = () => {
     "/icons/affordability/affordabilityActive.svg",
   ];
 
-  const [pos, setPos] = useState(0);
+  const [pos, setPos] = useState(1);
   return (
     <div style={{ minWidth: "1280px", minHeight: "720px" }}>
       <Navbar title="Affordability" />
