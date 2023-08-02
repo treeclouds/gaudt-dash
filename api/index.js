@@ -1,16 +1,36 @@
 export async function getDataAffordability() {
-  const res = await fetch(
-    "https://api-dev.gaudt.com/hnt/getinsights?location=Jakarta%20DKI"
-  )
-  const data = await res.json()
-  return data
+  try {
+    const res = await fetch(
+      "https://api-dev.gaudt.com/hnt/getinsights?location=Jakarta%20DKI"
+    )
+    if (!res.ok) {
+      throw new Error("Failed to fetch data")
+    } else {
+      const data = await res.json()
+      return data
+    }
+  } catch (error) {
+    console.log("[ERROR]", error)
+  }
+ 
 }
+
 export async function fetchData() {
-  const res = await fetch(
-    "https://api.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all"
-  )
-  const data = await res.json()
-  return data
+  try {
+    const res = await fetch(
+      "https://api.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all"
+    )
+    if (!res.ok) {
+      throw new Error("Failed to fetch data")
+    } else {
+      const data = await res.json()
+      return data
+    }
+  } catch (error) {
+    console.log("[ERROR]", error)
+  }
+ 
+ 
 }
 
 //MApAlternative, Traffic Policy
