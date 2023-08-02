@@ -21,7 +21,7 @@ export const dataLayer = {
     },
   };
   export const originLayer = {
-    id: "outline",
+    id: "oriOutline",
     type: "line",
     source: "maine",
     layout: {},
@@ -49,7 +49,7 @@ export const dataLayer = {
 }
 
   export const filterLayer = {
-    id: "oriOutline",
+    id: "desOutline",
     type: "line",
     source: "maine",
     layout: {},
@@ -61,7 +61,7 @@ export const dataLayer = {
   };
   
   export const filterPolygon = {
-      id: "poly",
+      id: "desPoly",
       type: "fill",
       source: "maine",
       layout: {},

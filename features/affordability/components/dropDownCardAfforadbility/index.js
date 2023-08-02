@@ -17,16 +17,19 @@ const DropDownCardAfforadbility = ({
   const [isOpenOrigin, setIsOpenOrigin] = useState(false);
   const [isOpenDestination, setIsOpenDestination] = useState(false);
   const [data, setData] = useState([]);
+  const [temp, setTemp] = useState("");
+  const [temp2, setTemp2] = useState("");
+
   // const [origin, setOrigin] = useState("");
   // const [destination, setDestination] = useState("");
 
   async function getData() {
-    await fetch("https://api.gaudt.com/hnt/getlocations?city=Jakarta").then(
-      async (res) => {
-        const data = await res.json();
-        setData(data.WADMKD.names);
-      }
-    );
+    try {
+      const temp = await getAllArea("Jakarta")
+      setData(temp.WADMKD.names)
+    } catch (err) {
+      console.log(err)
+    }
   }
 
   useEffect(() => {
@@ -76,6 +79,23 @@ const DropDownCardAfforadbility = ({
     handleClose();
   }
 
+  function handleApply() {
+    setOrigin({
+      longitude: 106.8456,
+      latitude: -6.2088,
+      zoom: 12,
+      WADMKD: temp,
+    });
+    setDestination({
+      longitude:  106.86802649700007,
+      latitude: -6.181212738999932,
+      zoom: 12,
+      WADMKD: temp2,
+    });
+    setTemp("");
+    setTemp2("");
+    handleOpen(false);
+  }
   return (
     <div className={`${styles.container}`}>
       <div
@@ -123,7 +143,8 @@ const DropDownCardAfforadbility = ({
                   handleClose={handleCloseDropDown}
                   listData={data}
                   label="Origin"
-                  setData={setOrigin}
+                  data={temp}
+                  setData={setTemp}
                 />
               </div>
             </div>
@@ -136,7 +157,8 @@ const DropDownCardAfforadbility = ({
                   handleClose={handleCloseDropDown}
                   listData={data}
                   label="Destination"
-                  setData={setDestination}
+                  data={temp2}
+                  setData={setTemp2}
                 />
               </div>
             </div>
@@ -152,8 +174,7 @@ const DropDownCardAfforadbility = ({
               <div
                 className={`${styles.btn}`}
                 onClick={() => {
-                  setFilter([origin, destination]);
-                  handleOpen(false);
+                  handleApply();
                 }}
               >
                 Apply
