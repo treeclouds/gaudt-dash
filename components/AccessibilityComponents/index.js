@@ -20,6 +20,7 @@ import Legend from "./Legend";
 
 import SearchControlMap from "../../features/affordability/components/SearchControlMap";
 import { getDataAffordability } from "../../api";
+import EmptyComponent from "./EmptyContent";
 
 const AccessibilityMenu = () => {
   const intialData = [
@@ -174,7 +175,7 @@ const AccessibilityMenu = () => {
     <>
       <Wrapper>
         <div>Layer</div>
-        <div>
+        <div style={{ zIndex: "200" }}>
           <Filter
             options={intialData}
             value={filter}
@@ -201,7 +202,9 @@ const AccessibilityMenu = () => {
               onChange={handleChange}
               renderValue={(selected) => {
                 let selectedValue = selected.filter((el) => el !== undefined);
-                if (selectedValue.length === 0 && customTimeChecked) {
+                if (selectedValue.length === 0) {
+                  return <em>Select time</em>;
+                } else if (selectedValue.length === 0 && customTimeChecked) {
                   return `${value} minutes`; // Show custom time text directly
                 } else if (customTimeChecked && selectedValue.length > 0) {
                   return `${selectedValue.join(", ")}, ${value} Minutes`;
@@ -337,12 +340,17 @@ const AccessibilityMenu = () => {
         )}
       </Map>
 
-      <Summary
-        poiData={poiData}
-        time={time}
-        value={value}
-        customTimeChecked={customTimeChecked}
-      />
+      {time?.length === 0 ? (
+        <EmptyComponent />
+      ) : (
+        <Summary
+          poiData={poiData}
+          time={time}
+          value={value}
+          customTimeChecked={customTimeChecked}
+          setTime={setTime}
+        />
+      )}
       <Legend />
 
       <SearchControlMap data={dataLocation} positionTop={"210px"} />

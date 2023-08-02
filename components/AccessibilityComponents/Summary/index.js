@@ -10,6 +10,7 @@ const SummaryList = ({
   data,
   key,
   pinName = "...",
+  setTime
 }) => {
   return (
     <SummaryWrapper id={key}>
@@ -45,19 +46,22 @@ const SummaryList = ({
           <label className="t12-regular">{data?.traveltime}</label>
         </div>
       ) : (
-        <Image src="/icons/dots.svg" alt="Icon" width={20} height={20} />
+        <Image src="/icons/dots.svg" alt="Icon" width={20} height={20} 
+        style={{cursor:"pointer"}}
+        onClick={()=>setTime([])}/>
       )}
     </SummaryWrapper>
   );
 };
 
-const Summary = ({ poiData, time, value, customTimeChecked }) => {
+const Summary = ({ poiData, time, value, customTimeChecked, setTime }) => {
   return (
     <Wrapper>
       <p className="t18-semibold">Data Isochrone</p>
       <SummaryList
         display="hidden"
         pinName={poiData?.metadata?.placename?.text}
+        setTime={setTime}
       />
       <hr />
       <p className="t14-bold">Isochrone Minutes</p>
