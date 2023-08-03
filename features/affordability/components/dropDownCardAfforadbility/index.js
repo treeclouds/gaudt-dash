@@ -2,6 +2,7 @@ import Image from "next/image";
 import styles from "./dropDownCardAfforadbility.module.css";
 import DropDownSearch from "../../../../components/inputs/dropDownSearch";
 import { useEffect, useState } from "react";
+import { getAllArea } from "../../../../api";
 
 const DropDownCardAfforadbility = ({
   placeholder,
@@ -26,6 +27,7 @@ const DropDownCardAfforadbility = ({
   async function getData() {
     try {
       const temp = await getAllArea("Jakarta")
+      console.log("TEMP")
       setData(temp.WADMKD.names)
     } catch (err) {
       console.log(err)
@@ -94,7 +96,7 @@ const DropDownCardAfforadbility = ({
     });
     setTemp("");
     setTemp2("");
-    handleOpen(false);
+    handleOpen();
   }
   return (
     <div className={`${styles.container}`}>

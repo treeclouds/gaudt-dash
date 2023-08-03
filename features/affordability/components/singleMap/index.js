@@ -21,8 +21,14 @@ const SingleMap = ({
   setOrigin,
   destination,
   setDestination,
+  origin2,
+  setOrigin2,
+  destination2,
+  setDestination2,
   transport,
-  setTransport
+  setTransport,
+  transport2,
+  setTransport2,
 }) => {
   const [location, setLocation] = useState([]); // index 0 = origin, index 1 = destination
   const [viewPort, setViewPort] = useState({
@@ -97,8 +103,14 @@ const SingleMap = ({
         setOrigin={setOrigin}
         destination={destination}
         setDestination={setDestination}
+        origin2={origin2}
+        setOrigin2={setOrigin2}
+        destination2={destination2}
+        setDestination2={setDestination2}
         transport={transport}
         setTransport={setTransport}
+        transport2={transport2}
+        setTransport2={setTransport2}
       />
       <Map
         mapboxAccessToken={MAPBOX_TOKEN}
