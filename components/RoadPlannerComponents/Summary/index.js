@@ -12,14 +12,14 @@ const Summary = ({ poiData, time, value, customTimeChecked, setTime }) => {
         <p className="t18-semibold">Summary</p>
         <div className="current-destination">
           <div>
-            <Image src={`/icons/blue-dot.svg`}  width={24} height={24} alt="start-icon"/>
+            <Image src={`/icons/blue-dot.svg`}  width={12} height={12} alt="start-icon"/>
             <span className="t14-semibold">Kedoya</span>
           </div>
           <div>
           <spa>&#10140;</spa>
           </div>
           <div>
-            <Image src={`/icons/anchor.svg`}  width={18} height={18} alt="start-icon"/>
+            <Image src={`/icons/anchor.svg`}  width={14} height={14} alt="start-icon"/>
             <span className="t14-semibold">Tomang</span>
           </div>
         </div>

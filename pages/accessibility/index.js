@@ -8,7 +8,7 @@ const Accessibility = () => {
     { name: "Road Planner ", icon: "/icons/monitorActive.svg" },
   ];
   const [open, setOpen] = useState(true); //klo false div pas klik tombol icon glossary akan hilang
-  const [section, setSection] = useState(0);
+  const [section, setSection] = useState(1);
 
   const menuNavProps = {
     MenuList,

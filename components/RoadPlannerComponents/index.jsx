@@ -1,72 +1,96 @@
-import React,{useState} from "react";
+import React, { useState, useEffect } from "react";
 import DropDownCardAfforadbility from "../../features/affordability/components/dropDownCardAfforadbility";
 import { Wrapper } from "./element";
 import Summary from "./Summary";
 import Map, { Layer, Source, Marker } from "react-map-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
+import { getDirectionAPIFunction } from "../../api/saga";
+import Image from "next/image";
 
 const RoadPlanner = () => {
+  const [direction, setDirection] = useState(null);
+  const [startPoint, setStartPoint] = useState(null);
+  const [endPoint, setEndPoint] = useState(null);
+  const [clickMode, setClickMode] = useState("start");
+  const [loading, setLoading] = useState(false);
+
+  const handleMapClick = (event) => {
+    if (clickMode === "start") {
+      const newStartPoint = [event?.lngLat.lat, event?.lngLat.lng];
+      setStartPoint(newStartPoint);
+      setClickMode("end");
+    } else if (clickMode === "end") {
+      const newEndPoint = [event?.lngLat.lat, event?.lngLat.lng];
+      setEndPoint(newEndPoint);
+      setClickMode("start");
+    }
+  };
+  useEffect(() => {
+    setLoading(true);
+    const GetDirection = async function () {
+      let payload = {
+        start: startPoint?.join(","),
+        end: endPoint?.join(","),
+        mode: "transit",
+      };
+      const result = await getDirectionAPIFunction(
+        payload.start,
+        payload.end,
+        payload.mode
+      );
+      console.log(result);
+      if (result.status === 200) {
+        setDirection(result.data);
+        setLoading(false);
+      }
+      return result;
+    };
+
+    GetDirection();
+    return () => {
+      setDirection(null);
+    };
+  }, [startPoint, endPoint]); // eslint-disable-line
+
   const token =
-  "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
-  const [viewport, setViewport] = useState({
-    longitude: 106.8456,
-    latitude: -6.2088,
-    zoom: 12,
-  });
-  
+    "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
+
   const [origin, setOrigin] = useState(null);
   const [destination, setDestination] = useState(null);
   const [isOpenLocation, setIsOpenLocation] = useState(false);
   const [isOpenMode, setIsOpenMode] = useState(false);
+
   function handleLocationOpen() {
     setIsOpenLocation(!isOpenLocation);
     setIsOpenMode(false);
   }
- 
-  const dummyData = {
-    type: 'Feature',
-    geometry: {
-      type: 'LineString',
-      coordinates: [
-        [106.8456, -6.2088], // Updated coordinates near the specified location
-        [106.815186, -6.239880], // Point B - Jakarta coordinates
-      ],
-    },
-    properties: {},
-  };
-  const walkingDots = [
-    [106.8400, -6.2085], // Closer coordinate
-    [106.8375, -6.2087], // Closer coordinate
-    [106.8358, -6.2090], // Closer coordinate
-    [106.8339, -6.2095], // Closer coordinate
-  
-  ];
-  const dotsData = {
-    type: 'Feature',
-    geometry: {
-      type: 'MultiPoint',
-      coordinates: walkingDots,
-    },
-    properties: {},
-  };
+
+  const [viewport, setViewport] = useState({
+    width: "100%",
+    height: "100vh",
+    latitude: -6.17468, // Replace with the latitude of your starting point
+    longitude: 106.82744, // Replace with the longitude of your starting point
+    zoom: 15,
+  });
+
   return (
     <div>
       <Wrapper>
-      <div>Layer</div>
+        <div>Layer</div>
         <div style={{ zIndex: "200" }}>
-        <DropDownCardAfforadbility
-          placeholder={"Select Origin and Destination"}
-          origin={origin}
-          setOrigin={setOrigin}
-          destination={destination}
-          setDestination={setDestination}
-          // setFilter={setLocation}
-          isOpen={isOpenLocation}
-          handleOpen={handleLocationOpen}
-          handleClose={() => {
-            setIsOpenLocation(false);
-          }}
-        />
+          <DropDownCardAfforadbility
+            placeholder={"Select Origin and Destination"}
+            origin={origin}
+            setOrigin={setOrigin}
+            destination={destination}
+            setDestination={setDestination}
+            // setFilter={setLocation}
+            isOpen={isOpenLocation}
+            handleOpen={handleLocationOpen}
+            handleClose={() => {
+              setIsOpenLocation(false);
+            }}
+          />
         </div>
       </Wrapper>
 
@@ -79,30 +103,58 @@ const RoadPlanner = () => {
         style={{ height: "100vh", width: "100vw" }}
         mapStyle="mapbox://styles/mapbox/streets-v12"
         mapboxAccessToken={token}
-        
+        onClick={handleMapClick}
       >
-         <Source id="iso" type="geojson" data={dummyData}>
-         <Layer
-          id="isoLayer"
-          type="line"
-          paint={{
-            'line-color': '#FF5733',
-            'line-width': 2,
-          }}
-        />
+        {startPoint && (
+          <Marker
+            latitude={startPoint[0]}
+            longitude={startPoint[1]}
+            offsetTop={-20}
+            offsetLeft={-10}
+          >
+            <div style={{ color: "blue", fontSize: "24px" }}>
+              <Image
+                src="/icons/blue-dot.svg"
+                alt="Icon"
+                width={20}
+                height={20}
+              />
+            </div>
+          </Marker>
+        )}
 
-         </Source>
-         <Source id="dots" type="geojson" data={dotsData}>
-        <Layer
-          id="dotsLayer"
-          type="circle"
-          paint={{
-            'circle-radius': 5,
-            'circle-color': '#625ADF', // Green color for dots
-          }}
-        />
-      </Source>
-    
+        {endPoint && (
+          <Marker
+            latitude={endPoint[0]}
+            longitude={endPoint[1]}
+            offsetTop={-20}
+            offsetLeft={-10}
+          >
+            <div style={{ color: "blue", fontSize: "24px" }}>
+              <Image
+                src="/icons/anchor.svg"
+                alt="Icon"
+                width={20}
+                height={20}
+              />
+            </div>
+          </Marker>
+        )}
+
+        {loading ? (
+          <p>Generate Route</p>
+        ) : (
+          <Source id="iso" type="geojson" data={direction}>
+            <Layer
+              id="isoLayer"
+              type="line"
+              paint={{
+                "line-color": "#FF5733",
+                "line-width": 2,
+              }}
+            />
+          </Source>
+        )}
       </Map>
 
       <Summary />
