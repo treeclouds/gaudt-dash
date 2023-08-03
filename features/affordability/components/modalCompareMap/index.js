@@ -7,6 +7,7 @@ import { DropDown } from "../../../../components/inputs/dropdown";
 
 const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
   const [data, setData] = useState([]);
+
   const transportData = [
     "Public Transport",
     "Ride Hailing Car",
@@ -14,22 +15,23 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
     "Private Car",
     "Private Motorcycle",
   ];
+
   // Variable Accordion
   const [openLayer1, setOpenLayer1] = useState(true);
   const [openLayer2, setOpenLayer2] = useState(false);
 
   const [openOrigin1, setOpenOrigin1] = useState(false);
-  const [origin1, setOrigin1] = useState();
+  // const [origin1, setOrigin1] = useState();
   const [openDestination1, setOpenDestination1] = useState(false);
   const [destination1, setDestination1] = useState();
-  const [openMode1, setOpenMode1] = useState(false);
+  // const [openMode1, setOpenMode1] = useState(false);
   const [mode1, setMode1] = useState(transportData[0]);
 
   const [openOrigin2, setOpenOrigin2] = useState(false);
-  const [origin2, setOrigin2] = useState();
+  // const [origin2, setOrigin2] = useState();
   const [openDestination2, setOpenDestination2] = useState(false);
   const [destination2, setDestination2] = useState();
-  const [openMode2, setOpenMode2] = useState(false);
+  // const [openMode2, setOpenMode2] = useState(false);
   const [mode2, setMode2] = useState(transportData[0]);
 
   async function getData() {

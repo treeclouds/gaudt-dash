@@ -98,7 +98,6 @@ const TransportationCost = () => {
             setDestination={setDestination}
             transport={transport}
             setTransport={setTransport}
-
           />
         )}
         <div className={`${styles.secondary}`}>
