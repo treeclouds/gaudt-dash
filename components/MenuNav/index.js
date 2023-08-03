@@ -3,8 +3,7 @@ import { WrapperMenu } from "./element";
 import Image from "next/image";
 import NavItem from "../navitem";
 
-const Menu = ({MenuList, setOpen}) => {
-  const [section, setSection] =useState(0)
+const Menu = ({MenuList, setOpen, section, setSection}) => {
 
   return (
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
