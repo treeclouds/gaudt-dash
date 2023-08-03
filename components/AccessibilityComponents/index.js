@@ -128,18 +128,18 @@ const AccessibilityMenu = () => {
       return result;
     };
 
-    // const ListLocation = async function () {
-    //   const results = await getDataAffordability();
-    //   if (results) {
-    //     let tempFeature = [];
-    //     results.features.forEach((item) => {
-    //       tempFeature.push(item.properties);
-    //     });
-    //     const uniqueData = [...new Set(tempFeature.map((item) => item.WADMKD))];
-    //     setDataLocation(uniqueData);
-    //   }
-    // };
-    // ListLocation();
+    const ListLocation = async function () {
+      const results = await getDataAffordability();
+      if (results) {
+        let tempFeature = [];
+        results.features.forEach((item) => {
+          tempFeature.push(item.properties);
+        });
+        const uniqueData = [...new Set(tempFeature.map((item) => item.WADMKD))];
+        setDataLocation(uniqueData);
+      }
+    };
+    ListLocation();
     POI();
     IsoChrone();
     return () => {
