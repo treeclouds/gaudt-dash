@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const BASE_URL = 'https://api.mapbox.com/isochrone/v1'
-const BASE_URL_DEV = 'http://api-dev.gaudt.com'
+const BASE_URL_DEV = 'https://api-dev.gaudt.com'
 export async function getIsochroneJsonFunction(payload, token) {
   return new Promise(async resolve => {
     axios
