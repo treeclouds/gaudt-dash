@@ -26,31 +26,38 @@ const RoadPlanner = () => {
     }
   };
   useEffect(() => {
-    setLoading(true);
-    const GetDirection = async function () {
-      let payload = {
-        start: startPoint?.join(","),
-        end: endPoint?.join(","),
-        mode: "transit",
+    // Check if both startPoint and endPoint are not null before proceeding
+    if (startPoint !== null && endPoint !== null) {
+      setLoading(true);
+      
+      const getDirection = async function () {
+        let payload = {
+          start: startPoint.join(","),
+          end: endPoint.join(","),
+          mode: "transit",
+        };
+        
+        try {
+          const result = await getDirectionAPIFunction(payload.start, payload.end, payload.mode);
+          
+          if (result.status === 200) {
+            setDirection(result.data);
+          }
+        } catch (error) {
+          // Handle error appropriately
+          console.error("Error fetching directions:", error);
+        } finally {
+          setLoading(false);
+        }
       };
-      const result = await getDirectionAPIFunction(
-        payload.start,
-        payload.end,
-        payload.mode
-      );
-      console.log(result);
-      if (result.status === 200) {
-        setDirection(result.data);
-        setLoading(false);
-      }
-      return result;
-    };
-
-    GetDirection();
-    return () => {
-      setDirection(null);
-    };
-  }, [startPoint, endPoint]); // eslint-disable-line
+      
+      getDirection();
+      
+      return () => {
+        setDirection(null);
+      };
+    }
+  }, [startPoint, endPoint]);
 
   const token =
     "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
