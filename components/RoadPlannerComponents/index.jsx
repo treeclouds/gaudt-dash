@@ -149,8 +149,9 @@ const RoadPlanner = () => {
               id="isoLayer"
               type="line"
               paint={{
-                "line-color": "#FF5733",
-                "line-width": 2,
+                "line-color": "#0748C7",
+                "line-width": 4,
+                "line-opacity": 1,
               }}
             />
           </Source>
