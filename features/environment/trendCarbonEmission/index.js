@@ -20,7 +20,8 @@ const option = (
   layer,
   line1,
   line2,
-  line3,line4
+  line3,
+  line4
 ) => {
   const getSeries = [
     layer?.layer2 !== undefined
@@ -302,7 +303,7 @@ const option = (
     },
     legend: {
       data: getLegend[0],
-      // show: false,
+      show: false,
       icon: "circle",
       selected: getLegendSelected[0],
     },
@@ -580,7 +581,22 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                   />
                 </>
               ) : (
-                <></>
+                <>
+                  <Legend
+                    svg={`circlepurple`}
+                    line={line1}
+                    setLine={setLine1}
+                    label={layer1}
+                  />
+                  <div style={{ width: "10px" }} />
+
+                  <Legend
+                    svg={`circleblue`}
+                    line={line3}
+                    setLine={setLine3}
+                    label={layer2}
+                  />
+                </>
               )
             ) : isCompare?.showCompareDate ? (
               <>
@@ -685,7 +701,8 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                         { layer1: layer1, layer2: layer2 },
                         line1,
                         line2,
-                        line3,line4
+                        line3,
+                        line4
                       )
                     : option(
                         listFilter[filter] === "Hourly"
