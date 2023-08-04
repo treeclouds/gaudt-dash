@@ -94,6 +94,7 @@ export const ModalCompare = ({
                     label="Origin"
                     setData={setLayer2}
                     data={layer2}
+                    compared={true}
                   />
                 </div>
               ) : (

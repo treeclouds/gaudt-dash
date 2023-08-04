@@ -10,7 +10,7 @@ const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
   const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
 
   useEffect(() => {
-    setValue(new DateObject())
+    // setValue(new DateObject())
   }, [])
 
   return (
@@ -22,11 +22,15 @@ const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
         }}
       >
         <div className={`${styles.content}`}>
-          {!isCompare
-            ? value
-              ? value && moment(value).format("DD MMM YYYY")
-              : moment().format("DD MMM YYYY")
-            : "Compare"}
+          {isCompare
+            ? `Compare  ${
+                isCompare?.showCompareDate
+                  ? `to ${value?.format("DD MMM YYYY")}`
+                  : ""
+              }`
+            : value
+            ? value?.format("DD MMM YYYY")
+            : moment().format("DD MMM YYYY")}
         </div>
         <div className={`${styles.icon}`}>
           <Image

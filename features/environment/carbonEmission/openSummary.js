@@ -40,7 +40,7 @@ export const GetOpenSummary = ({
   const [visible, setvisible] = useState(false)
 
   useEffect(() => {
-    setLayer1(data[0])
+    // setLayer1(data[0])
   }, [data])
 
   return (
@@ -90,15 +90,16 @@ export const GetOpenSummary = ({
                 className={`${styles.btn}`}
                 onClick={() => {
                   function stillCompare() {
-                    setLayer1(layer2)
+                    console.log(localStorage.getItem("layer2"))
+                    setLayer1(localStorage.getItem("layer2"))
                     setIsCompareSummary(false)
-                    setLayer2("")
+                    setLayer2()
                   }
 
                   function dontCompare() {
                     setOpenSummary(false)
-                    setLayer1("")
-                    setLayer2("")
+                    setLayer1()
+                    setLayer2()
                   }
                   isCompareSummary ? stillCompare() : dontCompare()
 
@@ -135,6 +136,7 @@ export const GetOpenSummary = ({
                       label="Origin"
                       setData={setLayer2}
                       data={layer2}
+                      compared={true}
                     />
                   </div>
                   <div className={`${styles.filterSplit}`}>
@@ -148,7 +150,7 @@ export const GetOpenSummary = ({
                     className={`${styles.btn}`}
                     onClick={() => {
                       setIsCompareSummary(false)
-                      setLayer2("")
+                      setLayer2()
                       // setOpenSummary(false)
                     }}
                   >
@@ -239,7 +241,11 @@ export const GetOpenSummary = ({
             <div className={`${styles.menuContent}`}>
               {/* Switch */}
               {pos === 0 ? (
-                <TrendCarbonEmission layer1={layer1} />
+                <TrendCarbonEmission
+                  layer1={layer1}
+                  layer2={layer2}
+                  isCompareSummary={isCompareSummary}
+                />
               ) : (
                 <ForecastingCarbonEmission />
               )}
