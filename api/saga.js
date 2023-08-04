@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const BASE_URL = 'https://api.mapbox.com/isochrone/v1'
-const BASE_URL_DEV = 'http://api-dev.gaudt.com'
+const BASE_URL_DEV = 'https://api-dev.gaudt.com'
 export async function getIsochroneJsonFunction(payload, token) {
   return new Promise(async resolve => {
     axios
@@ -41,3 +41,18 @@ export async function getNearByPointIconBuildingFunction(api_id) {
       });
   });
 }
+
+export async function getDirectionAPIFunction(start,end, mode) {
+  
+  return new Promise(async resolve => {
+     axios
+       .get(`${BASE_URL_DEV}/nkroute_dev?start=${start}&end=${end}&mode=${mode}`, {})
+      //  .get("http://api-dev.gaudt.com/nkroute_dev?start=-6.169824990762937,106.90066337585449&end=-6.2774195885844435,106.79861068725587&mode=transit",{})
+       .then(res => {
+         resolve(res);
+       })
+       .catch(err => {
+         resolve(err);
+       });
+   });
+ }

@@ -81,7 +81,13 @@ a {
   font-weight: 600;
   line-height: 30px;
 }
-
+.t14-semibold{
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px; /* 142.857% */
+}
 .t16-semibold {
   font-size: 1rem;
   font-family: Inter;
