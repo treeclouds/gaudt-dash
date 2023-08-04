@@ -91,4 +91,4 @@ const WeeklyDatePicker = ({ value, setValue, isCompare }) => {
   )
 }
 
-export default WeeklyDatePicker
+export default WeeklyDatePicker;
