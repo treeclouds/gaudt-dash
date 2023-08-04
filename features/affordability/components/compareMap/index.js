@@ -1,7 +1,8 @@
-import { Map } from "react-map-gl";
+import { Layer, Map, Source } from "react-map-gl";
 import FilterCompare from "../filterCompare";
 import styles from "./compareMap.module.css";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { dataLayer, filterLayer, filterPolygon, originLayer, originPolygon } from "./mapStyles";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -30,6 +31,19 @@ const CompareMap = ({
     pitch: 30,
   });
 
+  const selectedOrigin = (origin && origin.WADMKD) || "";
+  const selectedDestination = (destination && destination.WADMKD) || "";
+
+  const filterOrigin = useMemo(
+    () => ["in", "WADMKD", selectedOrigin],
+    [selectedOrigin]
+  );
+  
+  const filterDestination = useMemo(
+    () => ["in", "WADMKD", selectedDestination],
+    [selectedDestination]
+  );
+
   return (
     <div className={`${styles.container}`}>
       <div className={`${styles.map}`}>
@@ -50,7 +64,15 @@ const CompareMap = ({
           }}
           style={{ width: 530, height: 800 }}
           mapStyle="mapbox://styles/mapbox/streets-v9"
-        />
+        >
+          <Source type="geojson" data={allData}>
+            <Layer beforeId="waterway-label" {...dataLayer} />
+            <Layer {...originLayer} filter={filterOrigin} />
+            <Layer {...originPolygon} filter={filterOrigin} />
+            <Layer {...filterLayer} filter={filterDestination} />
+            <Layer {...filterPolygon} filter={filterDestination} />
+          </Source>
+        </Map>
       </div>
       <div className={`${styles.map}`}>
         <FilterCompare
@@ -70,7 +92,15 @@ const CompareMap = ({
           }}
           style={{ width: 530, height: 800 }}
           mapStyle="mapbox://styles/mapbox/streets-v9"
-        />
+        >
+          <Source type="geojson" data={allData}>
+            <Layer beforeId="waterway-label" {...dataLayer} />
+            <Layer {...originLayer} filter={filterOrigin} />
+            <Layer {...originPolygon} filter={filterOrigin} />
+            <Layer {...filterLayer} filter={filterDestination} />
+            <Layer {...filterPolygon} filter={filterDestination} />
+          </Source>
+        </Map>
       </div>
     </div>
   );

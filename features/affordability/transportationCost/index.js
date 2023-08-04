@@ -6,6 +6,7 @@ import ReactEcharts from "echarts-for-react";
 import CompareMap from "../components/compareMap";
 import { LoadingScreen } from "../../../components";
 import { getDataAffordability } from "../../../api";
+import NavItem from "../../../components/navitem";
 
 const TransportationCost = () => {
   const [loading, setLoading] = useState(true);
@@ -21,6 +22,9 @@ const TransportationCost = () => {
   const [destination2, setDestination2] = useState(null);
   const [transport, setTransport] = useState("Public Transport");
   const [transport2, setTransport2] = useState("Public Transport");
+
+  const layerList = ["Layer 1", "Layer 2"];
+  const [pos, setPos] = useState(0); // Hooks for switching layer
 
   const dummy = {
     xAxis: {
@@ -122,7 +126,7 @@ const TransportationCost = () => {
             <div
               className={`${styles.header} d-flex justify-content-between px-4 mb-1 pt-3`}
             >
-              <div className={``}>Summary</div>
+              <div className={``}>Comparative Analysis</div>
               <div>
                 <Image
                   alt="/icons/options.svg"
@@ -134,46 +138,60 @@ const TransportationCost = () => {
               </div>
             </div>
             <div className={`d-flex justify-content-between px-4 mb-1 pt-3`}>
-              {origin ? (
-                <div className={`${styles.content}`}>
-                  <div className={`${styles.location}`}>
-                    <div className={`${styles.labelIcon}`}>
-                      <div className={`${styles.image}`}>
-                        <Image
-                          alt="/icons/affordability/dotPurple.svg"
-                          src={"/icons/affordability/dotPurple.svg"}
-                          width={14}
-                          height={14}
-                          style={{ cursor: "pointer" }}
-                        />
-                      </div>
-                      <div className={`${styles.textLocation}`}>
-                        {origin?.WADMKD}
-                      </div>
+              {layerList.map((item, index) => (
+                <div
+                  className={`${styles.navItem} t16-bold`}
+                  key={index}
+                  onClick={() => setPos(index)}
+                >
+                  {index === pos ? (
+                    <NavItem item={item} active={true} />
+                  ) : (
+                    <NavItem item={item} active={false} />
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className={`d-flex justify-content-between px-4 mb-1 pt-3`}>
+              <div className={`${styles.content}`}>
+                <div className={`${styles.location}`}>
+                  <div className={`${styles.labelIcon}`}>
+                    <div className={`${styles.image}`}>
+                      <Image
+                        alt="/icons/affordability/dotPurple.svg"
+                        src={"/icons/affordability/dotPurple.svg"}
+                        width={14}
+                        height={14}
+                        style={{ cursor: "pointer" }}
+                      />
                     </div>
-                    <div className={`${styles.image}`}>&#8594;</div>
-                    <div className={`${styles.labelIcon}`}>
-                      <div className={`${styles.image}`}>
-                        <Image
-                          alt="/icons/location.svg"
-                          src={"/icons/location.svg"}
-                          width={14}
-                          height={14}
-                          style={{ cursor: "pointer" }}
-                        />
-                      </div>
-                      <div className={`${styles.textLocation}`}>
-                        {destination?.WADMKD}
-                      </div>
+                    <div className={`${styles.textLocation}`}>
+                      {origin?.WADMKD}
                     </div>
                   </div>
-                  <div className={`${styles.description}`}>
-                    Transportation costs are considered affordable if they are
-                    15% or less of household income, or $9,258/yr for the
-                    Regional Typical Household. In this location, estimated
-                    driving costs for this household are $15,419/yr.
+                  <div className={`${styles.image}`}>&#8594;</div>
+                  <div className={`${styles.labelIcon}`}>
+                    <div className={`${styles.image}`}>
+                      <Image
+                        alt="/icons/location.svg"
+                        src={"/icons/location.svg"}
+                        width={14}
+                        height={14}
+                        style={{ cursor: "pointer" }}
+                      />
+                    </div>
+                    <div className={`${styles.textLocation}`}>
+                      {destination?.WADMKD}
+                    </div>
                   </div>
-                  <div className={`${styles.shortDistance}`}>
+                </div>
+                <div className={`${styles.description}`}>
+                  Transportation costs are considered affordable if they are 15%
+                  or less of household income, or $9,258/yr for the Regional
+                  Typical Household. In this location, estimated driving costs
+                  for this household are $15,419/yr.
+                </div>
+                <div className={`${styles.shortDistance}`}>
                     <div className={`${styles.titleShortDistance}`}>
                       Shortest Distance
                     </div>
@@ -226,25 +244,7 @@ const TransportationCost = () => {
                       option={option}
                     />
                   </div>
-                </div>
-              ) : (
-                <div className={`${styles.isEmpty}`}>
-                  <div className={`${styles.contentEmpty}`}>
-                    <div className={`${styles.labelEmpty}`}>
-                      <div className="t14-regular">
-                        To set an origin and destination location:
-                      </div>
-                      <br />
-                      <div className="t14-bold">
-                        &#8226; Input the areas name on layer.
-                      </div>
-                      <div className="t14-bold">
-                        &#8226; Click area on the map directly.
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+              </div>
             </div>
           </div>
         ) : (

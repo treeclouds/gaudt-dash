@@ -1,32 +1,81 @@
 import Image from "next/image";
 import CompareMap from "../components/compareMap";
 import SingleMap from "../components/singleMap";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./affordabilityCost.module.css";
 import SwitchButton from "../../../components/inputs/switchButton";
+import { getDataAffordability } from "../../../api";
 const AffordabilityCost = () => {
   const [isCompare, setIsCompare] = useState(false);
   const [data, setData] = useState(["AA"]);
   const [dataMap1, setDataMap1] = useState([]);
   const [dataMap2, setDataMap2] = useState([]);
   const [pos, setPos] = useState(0);
+  const [allData, setAllData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [origin, setOrigin] = useState(null);
+  const [destination, setDestination] = useState(null);
+  const [origin2, setOrigin2] = useState(null);
+  const [destination2, setDestination2] = useState(null);
+  const [transport, setTransport] = useState("Public Transport");
+  const [transport2, setTransport2] = useState("Public Transport");
 
+
+  async function getInitData() {
+    await getDataAffordability()
+      .then((res) => {
+        delete res.crs;
+        const result = {
+          features: res.features,
+          type: "FeatureCollection",
+        };
+        setAllData(result);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Could not load data", err);
+        setLoading(false);
+      });
+  }
+
+  useEffect(() => {
+    getInitData();
+  }, []);
   return (
     <div className={`${styles.body}`}>
       {isCompare ? (
         <CompareMap
-          data={dataMap1}
-          setData={setDataMap1}
-          data2={dataMap2}
-          setData2={setDataMap2}
           setIsCompare={setIsCompare}
+          allData={allData}
+          origin={origin}
+          setOrigin={setOrigin}
+          destination={destination}
+          destination2={destination2}
+          origin2={origin2}
+          setOrigin2={setOrigin2}
+          setDestination2={setDestination2}
+          setDestination={setDestination}
+          transport={transport}
+          setTransport={setTransport}
+          transport2={transport2}
+          setTransport2={setTransport2}
         />
       ) : (
         <SingleMap
-          data={dataMap1}
-          setData={setDataMap1}
-          isCompare={isCompare}
           setIsCompare={setIsCompare}
+          allData={allData}
+          origin={origin}
+          setOrigin={setOrigin}
+          destination={destination}
+          destination2={destination2}
+          origin2={origin2}
+          setOrigin2={setOrigin2}
+          setDestination2={setDestination2}
+          setDestination={setDestination}
+          transport={transport}
+          setTransport={setTransport}
+          transport2={transport2}
+          setTransport2={setTransport2}
         />
       )}
       <div className={`${styles.secondary}`}>

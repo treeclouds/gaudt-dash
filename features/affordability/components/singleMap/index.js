@@ -78,10 +78,8 @@ const SingleMap = ({
         if (origin) {
           if (destination) {
             setOrigin(temp);
-            setLocation([temp, null]);
             setDestination(null);
           } else {
-            setLocation([location[0], temp]);
             setDestination(temp);
             console.log(temp);
           }

@@ -8,7 +8,7 @@ export const NavItem = ({ item, icon, active }) => {
       }`}
     >
       <div className={`${styles.box} `}>
-        <Image alt={icon} src={icon} width={16} height={16} />
+        {icon ? <Image alt={icon} src={icon} width={16} height={16} /> : null}
         <div className={`${styles.label}`}>{item}</div>
       </div>
     </div>
