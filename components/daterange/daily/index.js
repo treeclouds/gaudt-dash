@@ -25,11 +25,11 @@ const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
           {isCompare
             ? `Compare  ${
                 isCompare?.showCompareDate
-                  ? `to ${value?.format("DD MMM YYYY")}`
+                  ? `to ${moment(value).format("DD MMM YYYY")}`
                   : ""
               }`
             : value
-            ? value?.format("DD MMM YYYY")
+            ? moment(value).format("DD MMM YYYY")
             : moment().format("DD MMM YYYY")}
         </div>
         <div className={`${styles.icon}`}>
