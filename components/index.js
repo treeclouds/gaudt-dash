@@ -9,7 +9,7 @@ import SearchSection from './GlossarySearchSection'
 import MenuNav from './MenuNav'
 import GlossaryComponent from './GlossaryComponent'
 import AccessibilityComponents from './AccessibilityComponents'
-
+import RoadPlanner from './RoadPlannerComponents'
 
 export {
   WelcomeHeader,
@@ -22,5 +22,6 @@ export {
   GlossaryList,
   SearchSection,
   MenuNav,
-  AccessibilityComponents
+  AccessibilityComponents,
+  RoadPlanner
 };

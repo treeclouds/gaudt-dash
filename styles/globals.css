@@ -34,11 +34,12 @@ a {
 }
 
 .t14-bold {
-font-family: Inter;
-font-size: 14px;
-font-style: normal;
-font-weight: 700;
-line-height: 20px; /* 142.857% */
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 20px;
+  /* 142.857% */
 }
 
 .t12-regular {
@@ -46,19 +47,32 @@ line-height: 20px; /* 142.857% */
   font-family: Inter;
   line-height: 18px;
 }
-.t12-medium{
+
+.t12-medium {
   font-family: Inter;
-font-size: 12px;
-font-style: normal;
-font-weight: 500;
-line-height: 18px; /* 150% */
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 18px;
+  /* 150% */
 }
-.t18-semibold{
+
+.t16-medium {
   font-family: Inter;
-font-size: 18px;
-font-style: normal;
-font-weight: 600;
-line-height: 28px; /* 155.556% */
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px;
+  /* 150% */
+}
+
+.t18-semibold {
+  font-family: Inter;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 28px;
+  /* 155.556% */
 }
 
 .t20-semibold {
@@ -67,7 +81,13 @@ line-height: 28px; /* 155.556% */
   font-weight: 600;
   line-height: 30px;
 }
-
+.t14-semibold{
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px; /* 142.857% */
+}
 .t16-semibold {
   font-size: 1rem;
   font-family: Inter;

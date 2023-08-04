@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { AccessibilityComponents, MenuNav } from "../../components";
+import { AccessibilityComponents, MenuNav, RoadPlanner } from "../../components";
 import Layout from "../../components/layout";
-
-import { getIsochroneJsonFunction } from "../../api/saga";
 
 const Accessibility = () => {
   const MenuList = [
@@ -10,13 +8,18 @@ const Accessibility = () => {
     { name: "Road Planner ", icon: "/icons/monitorActive.svg" },
   ];
   const [open, setOpen] = useState(true); //klo false div pas klik tombol icon glossary akan hilang
+  const [section, setSection] = useState(1);
 
-
+  const menuNavProps = {
+    MenuList,
+    setOpen,
+    section,
+    setSection,
+  };
   return (
     <Layout>
-      <MenuNav MenuList={MenuList} setOpen={setOpen} />
-      <AccessibilityComponents />
-   
+      <MenuNav {...menuNavProps} />
+      {section === 0 ? <AccessibilityComponents /> : <RoadPlanner/>}
     </Layout>
   );
 };

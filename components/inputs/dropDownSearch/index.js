@@ -105,9 +105,9 @@ const DropDownSearch = ({
       <div style={{ position: "relative" }}>
         {isOpen ? (
           <div style={{ position: "absolute", zIndex: 1, width: "100%" }}>
-            {filteredData.length > 0 ? (
+            {filteredData?.length > 0 ? (
               <div className={styles.containerList}>
-                {filteredData.map((val, index) => {
+                {filteredData && filteredData?.map((val, index) => {
                   return (
                     <div
                       className={`${styles.itemList}`}
