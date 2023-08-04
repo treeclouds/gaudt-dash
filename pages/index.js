@@ -111,6 +111,13 @@ export default function Home() {
             </div>
           </div>
         </div>
+        <div className={`row m-2`}>
+        <div className="col-2">
+            <Link className={`${styles.btn}`} href="/peoplemovement" locale="en">
+            People Movement
+            </Link>
+          </div>
+        </div>
       </>
     );
   }
