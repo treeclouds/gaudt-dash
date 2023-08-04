@@ -13,7 +13,7 @@
 
 .modalContent {
   margin: auto;
-  width: 50%;
+  width: 60%;
   padding: 20px;
   flex-direction: column;
   align-items: flex-start;
@@ -99,7 +99,7 @@
 
 .modalAction {
   display: flex;
-  width: 696px;
+  width: 100%;
   justify-content: flex-end;
   align-items: flex-start;
   gap: 8px;

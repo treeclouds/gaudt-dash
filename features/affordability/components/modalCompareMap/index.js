@@ -5,7 +5,22 @@ import DropDownSearch from "../../../../components/inputs/dropDownSearch";
 import SelectMode from "../selectMode";
 import { DropDown } from "../../../../components/inputs/dropdown";
 
-const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
+const ModalCompareMap = ({
+  setOpenModal,
+  setIsCompare,
+  origin1,
+  setOrigin1,
+  destination1,
+  setDestination1,
+  origin2,
+  setOrigin2,
+  destination2,
+  setDestination2,
+  transport,
+  setTransport,
+  transport2,
+  setTransport2,
+}) => {
   const [data, setData] = useState([]);
 
   const transportData = [
@@ -21,18 +36,18 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
   const [openLayer2, setOpenLayer2] = useState(false);
 
   const [openOrigin1, setOpenOrigin1] = useState(false);
-  // const [origin1, setOrigin1] = useState();
+  const [tempOrigin1, setTempOrigin1] = useState(origin1?.WADMKD);
   const [openDestination1, setOpenDestination1] = useState(false);
-  const [destination1, setDestination1] = useState();
+  const [tempDestination1, setTempDestination1] = useState(destination1?.WADMKD);
   // const [openMode1, setOpenMode1] = useState(false);
-  const [mode1, setMode1] = useState(transportData[0]);
+  // const [mode1, setMode1] = useState(transportData[0]);
 
   const [openOrigin2, setOpenOrigin2] = useState(false);
-  // const [origin2, setOrigin2] = useState();
+  const [tempOrigin2, setTempOrigin2] = useState(origin2?.WADMKD);
   const [openDestination2, setOpenDestination2] = useState(false);
-  const [destination2, setDestination2] = useState();
+  const [tempDestination2, setTempDestination2] = useState(destination2?.WADMKD);
   // const [openMode2, setOpenMode2] = useState(false);
-  const [mode2, setMode2] = useState(transportData[0]);
+  // const [mode2, setMode2] = useState(transportData[0]);
 
   async function getData() {
     await fetch("https://api.gaudt.com/hnt/getlocations?city=Jakarta").then(
@@ -45,7 +60,25 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
 
   useEffect(() => {
     getData();
-  }, []);
+  }, [origin1, destination1]);
+
+
+  function handleApply() {
+    // Dummy Data
+    let dummyData = 
+    {
+      longitude: 106.8456,
+      latitude: -6.2088,
+      zoom: 12,
+    }
+    setOrigin1({...dummyData, WADMKD: tempOrigin1})
+    setDestination1({...dummyData, WADMKD: tempDestination1})
+    setOrigin2({...dummyData, WADMKD: tempOrigin1})
+    setDestination2({...dummyData, WADMKD: tempDestination2})
+    setOpenModal(false);
+    setIsCompare(true);
+  }
+
 
   return (
     <div className={`${styles.modalCompare}`}>
@@ -98,9 +131,10 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
                     handleClose={() => {
                       setOpenOrigin1(false);
                     }}
+                    data={tempOrigin1}
                     listData={data}
                     label="Origin"
-                    setData={setOrigin1}
+                    setData={setTempOrigin1}
                   />
                 </div>
                 <div className={`${styles.filterSearch}`}>
@@ -114,8 +148,9 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
                       setOpenDestination1(false);
                     }}
                     listData={data}
+                    data={tempDestination1}
                     label="Destination"
-                    setData={setDestination1}
+                    setData={setTempDestination1}
                   />
                 </div>
               </div>
@@ -123,9 +158,9 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
                 <div className={`${styles.filterSearch}`}>
                   <div className={`${styles.label}`}>Mode Choices</div>
                   <DropDown
-                    name={mode1}
+                    name={transport}
                     items={transportData}
-                    setValue={setMode1}
+                    setValue={setTransport}
                   />
                 </div>
               </div>
@@ -177,7 +212,8 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
                     }}
                     listData={data}
                     label="Origin"
-                    setData={setOrigin2}
+                    data={tempOrigin2}
+                    setData={setTempOrigin2}
                   />
                 </div>
                 <div className={`${styles.filterSearch}`}>
@@ -192,7 +228,8 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
                     }}
                     listData={data}
                     label="Destination"
-                    setData={setDestination2}
+                    data={tempDestination2}
+                    setData={setTempDestination2}
                   />
                 </div>
               </div>
@@ -200,9 +237,9 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
                 <div className={`${styles.filterSearch}`}>
                   <div className={`${styles.label}`}>Mode Choices</div>
                   <DropDown
-                    name={mode2}
+                    name={transport2}
                     items={transportData}
-                    setValue={setMode2}
+                    setValue={setTransport2}
                   />
                 </div>
               </div>
@@ -222,8 +259,7 @@ const ModalCompareMap = ({ setOpenModal, setIsCompare }) => {
           <div
             className={`${styles.btnApply}`}
             onClick={() => {
-              setOpenModal(false);
-              setIsCompare(true);
+              handleApply()
             }}
           >
             Apply

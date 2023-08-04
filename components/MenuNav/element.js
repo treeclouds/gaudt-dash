@@ -30,7 +30,7 @@ export const WrapperMenu = styled.div`
 }
 
 .navItem {
-  width: 160px;
+  width: 100%;
   height: 40px;
   /* background-color: blue; */
 }

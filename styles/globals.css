@@ -277,7 +277,7 @@ a {
 }
 
 .rmdp-shadow {
-  box-shadow: 0 0 2px #8798AC !important;
+  box-shadow: none !important;
 }
 
 .button-base {
