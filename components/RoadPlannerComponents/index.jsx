@@ -19,6 +19,9 @@ const RoadPlanner = () => {
       const newStartPoint = [event?.lngLat.lat, event?.lngLat.lng];
       setStartPoint(newStartPoint);
       setClickMode("end");
+      if (endPoint) {
+        setEndPoint(null);
+      }
     } else if (clickMode === "end") {
       const newEndPoint = [event?.lngLat.lat, event?.lngLat.lng];
       setEndPoint(newEndPoint);
@@ -29,17 +32,21 @@ const RoadPlanner = () => {
     // Check if both startPoint and endPoint are not null before proceeding
     if (startPoint !== null && endPoint !== null) {
       setLoading(true);
-      
+
       const getDirection = async function () {
         let payload = {
           start: startPoint.join(","),
           end: endPoint.join(","),
           mode: "transit",
         };
-        
+
         try {
-          const result = await getDirectionAPIFunction(payload.start, payload.end, payload.mode);
-          
+          const result = await getDirectionAPIFunction(
+            payload.start,
+            payload.end,
+            payload.mode
+          );
+
           if (result.status === 200) {
             setDirection(result.data);
           }
@@ -50,9 +57,9 @@ const RoadPlanner = () => {
           setLoading(false);
         }
       };
-      
+
       getDirection();
-      
+
       return () => {
         setDirection(null);
       };
@@ -129,7 +136,6 @@ const RoadPlanner = () => {
             </div>
           </Marker>
         )}
-
         {endPoint && (
           <Marker
             latitude={endPoint[0]}
@@ -147,10 +153,7 @@ const RoadPlanner = () => {
             </div>
           </Marker>
         )}
-
-        {loading ? (
-          <p>Generate Route</p>
-        ) : (
+        {startPoint && endPoint && loading === false ? (
           <Source id="iso" type="geojson" data={direction}>
             <Layer
               id="isoLayer"
@@ -162,7 +165,7 @@ const RoadPlanner = () => {
               }}
             />
           </Source>
-        )}
+        ) : null}
       </Map>
 
       <Summary />
