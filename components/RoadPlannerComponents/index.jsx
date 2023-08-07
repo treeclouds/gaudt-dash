@@ -168,7 +168,7 @@ const RoadPlanner = () => {
         ) : null}
       </Map>
 
-      <Summary />
+      <Summary direction={direction} />
     </div>
   );
 };

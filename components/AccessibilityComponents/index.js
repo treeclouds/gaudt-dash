@@ -123,7 +123,6 @@ const AccessibilityMenu = () => {
         setPoiDataID(result.data.metadata.api_data_id);
         const encodedUrl = result.data.metadata.api_data_id.replace("+", "%2B");
         const resultIcon = await getNearByPointIconBuildingFunction(encodedUrl);
-        console.log("ok", resultIcon);
         if (resultIcon.status === 200) {
           setIconBuildings(resultIcon.data);
         }

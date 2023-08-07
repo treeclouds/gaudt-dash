@@ -92,7 +92,6 @@ const Summary = ({ poiData, time, value, customTimeChecked, setTime }) => {
         }}
       />
       <ContentWrapper>
-        {console.log(poiData)}
         {poiData?.dataset?.source?.length === 0 ? (
           <div>No data to show</div>
         ) : (

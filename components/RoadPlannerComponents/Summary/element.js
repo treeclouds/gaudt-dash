@@ -16,8 +16,8 @@ export const Wrapper = styled.div`
 
   .current-destination{
     display: grid;
-    align-items:center;
-    grid-template-columns: 30% 10%  1fr ;
+    align-items:flex-start;
+    grid-template-columns: 1fr 5%  1fr ;
   }
 `;
 
