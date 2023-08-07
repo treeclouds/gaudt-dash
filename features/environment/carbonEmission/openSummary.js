@@ -247,7 +247,11 @@ export const GetOpenSummary = ({
                   isCompareSummary={isCompareSummary}
                 />
               ) : (
-                <ForecastingCarbonEmission />
+                <ForecastingCarbonEmission
+                  layer1={layer1}
+                  layer2={layer2}
+                  isCompareSummary={isCompareSummary}
+                />
               )}
             </div>
           </div>

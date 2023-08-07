@@ -6,7 +6,6 @@ import { Calendar as CalenderTC } from "react-multi-date-picker"
 import DateObject from "react-date-object"
 // Daily just select 1 date
 const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
-  console.log(value?.toString())
   const [isVisible, setIsVisible] = useState(false)
   const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
 

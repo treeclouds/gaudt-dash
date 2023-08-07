@@ -411,13 +411,15 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
 
       const res = await data.json()
       setTotalData1({
-        xAxis: res.dataset.source.map((a, i) =>
-          a[0].slice(11, 13)
-            ? listFilter[filter] === "Hourly"
-              ? convertToAMPM(a[0].slice(11, 13))
-              : `Day ${i}`
-            : "null"
-        ),
+        xAxis: res.dataset.source
+          .map((a, i) =>
+            a[0].slice(11, 13)
+              ? listFilter[filter] === "Hourly"
+                ? convertToAMPM(a[0].slice(11, 13))
+                : `Day ${i}`
+              : "null"
+          )
+          .slice(1),
         yAxis1: res.dataset.source.map((a) => a[3]).slice(1),
       })
     } catch (error) {
@@ -440,9 +442,11 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
 
       const res = await data.json()
       setTotalData2({
-        xAxis: res.dataset.source.map((a) =>
-          a[0].slice(11, 13) ? convertToAMPM(a[0].slice(11, 13)) : "null"
-        ),
+        xAxis: res.dataset.source
+          .map((a) =>
+            a[0].slice(11, 13) ? convertToAMPM(a[0].slice(11, 13)) : "null"
+          )
+          .slice(1),
         yAxis1: res.dataset.source.map((a) => a[3]).slice(1),
       })
     } catch (error) {
