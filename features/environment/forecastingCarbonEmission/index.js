@@ -343,7 +343,21 @@ const option = (
             type: "line",
             data: getData2 ? getData2.yAxis1 : ["null"],
             showSymbol: false,
-
+            markLine: {
+              symbol: "none",
+              silent: true,
+              label: { show: false },
+              data: [
+                {
+                  type: "max",
+                  name: "Line Marker",
+                  valueIndex: 0,
+                  lineStyle: {
+                    color: "red",
+                  },
+                },
+              ],
+            },
             smooth: true,
             lineStyle: {
               color: "#64B6E1",
@@ -435,19 +449,79 @@ const option = (
     tooltip: {
       trigger: "axis",
       formatter: (a) => {
-        console.log(a)
-        return `<b>${a[0].seriesName
-          .replace(" History", "")
-          .replace(
-            " Forecasting",
-            ""
-          )}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><Image
-          src="/icons/circlepurple.svg"
-          alt="/icons/circlepurple.svg"
-          width={15}
-          height={15}
-          style="margin-right: 5px;"
-        />CO&#178; ${a[0].value}g</b>`
+        const array1 = a[1]?.seriesName.split(" ")
+        const array2 = a[3]?.seriesName.split(" ")
+        if (array2) {
+          if (array2[array2.length - 1] === "dashed") {
+            return `<b>${a[0].seriesName
+              .replace(" History", "")
+              .replace(
+                " Forecasting",
+                ""
+              )}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><Image
+              src="/icons/circlepurple.svg"
+                alt="/icons/circlepurple.svg"
+                width={15}
+                height={15}
+                style="margin-right: 5px;"
+                />${layer?.layer1}: CO&#178; ${a[0].value}g
+                <br/><Image
+              src="/icons/circleblue.svg"
+                alt="/icons/circlepurple.svg"
+                width={15}
+                height={15}
+                style="margin-right: 5px;"
+                />${layer?.layer2}: CO&#178; ${a[2].value}g</b>`
+          }
+        } else if (array1) {
+          if (array1[array1.length - 1] === "dashed") {
+            return `<b>${a[0].seriesName
+              .replace(" History", "")
+              .replace(
+                " Forecasting",
+                ""
+              )}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><Image
+              src="/icons/circlepurpledashed.svg"
+                alt="/icons/circlepurple.svg"
+                width={15}
+                height={15}
+                style="margin-right: 5px;"
+                />${layer?.layer1}: CO&#178; ${a[0].value}g
+                <br/><Image
+              src="/icons/circlebluedashed.svg"
+                alt="/icons/circlepurple.svg"
+                width={15}
+                height={15}
+                style="margin-right: 5px;"
+                />${layer?.layer2}: CO&#178; ${a[1].value}g</b>`
+          } else {
+            return `<b>${a[0].seriesName
+              .replace(" History", "")
+              .replace(
+                " Forecasting",
+                ""
+              )}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><Image
+              src="/icons/circlepurple.svg"
+                alt="/icons/circlepurple.svg"
+                width={15}
+                height={15}
+                style="margin-right: 5px;"
+                />CO&#178; ${a[0].value}g</b>`
+          }
+        } else {
+          return `<b>${a[0].seriesName
+            .replace(" History", "")
+            .replace(
+              " Forecasting",
+              ""
+            )}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><Image
+            src="/icons/circlepurple.svg"
+              alt="/icons/circlepurple.svg"
+              width={15}
+              height={15}
+              style="margin-right: 5px;"
+              />CO&#178; ${a[0].value}g</b>`
+        }
       },
     },
     legend: {

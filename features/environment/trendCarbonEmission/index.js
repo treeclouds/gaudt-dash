@@ -228,7 +228,9 @@ const option = (
               a[1].value
             }g</div></b></div>`
           } else if (a.length === 2) {
-            return `<div style="margin-right:20px;"><b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/></b>
+            return `<div style="margin-right:20px;"><b>${
+              a[0].axisValue
+            }</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/></b>
             <div style="display:flex;align-items:center;">
             <Image
             src="/icons/circlepurple.svg"
@@ -236,14 +238,76 @@ const option = (
             width={15}
             height={15}
             style="margin-right: 5px;"
-          />${a[0].seriesName}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${a[0].value}g</b></div><div style="display:flex;align-items:center;">
+          />${a[0].seriesName.replace(
+            " dashed",
+            ""
+          )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
+              a[0].value
+            }g</b></div><div style="display:flex;align-items:center;">
           <Image
           src="/icons/circleblue.svg"
           alt="/icons/circleblue.svg"
           width={15}
           height={15}
           style="margin-right: 5px;"
-        />${a[1].seriesName}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${a[1].value}g</b></div></div>`
+        />${a[1].seriesName.replace(
+          " dashed",
+          ""
+        )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
+              a[1].value
+            }g</b></div></div>`
+          } else if (a.length === 3) {
+            console.log(
+              a[0].seriesName.split(" ")[a[0].seriesName.split(" ").length - 1]
+            )
+            if (
+              a[0].seriesName.split(" ")[
+                a[0].seriesName.split(" ").length - 1
+              ] === "dashed"
+            ) {
+              console.log(a)
+              return `<div style="margin-right:20px;"><b>${
+                a[0].axisValue
+              }</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><div style="display:flex;align-items:center;">
+            <Image
+            src="/icons/circleblue.svg"
+            alt="/icons/circleblue.svg"
+            width={15}
+            height={15}
+            style="margin-right: 5px;"
+          /></b>${a[1].seriesName.replace(
+            " dashed",
+            ""
+          )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
+                a[1].value
+              }g</b></b></div><br/><b>Compared:<br/></b>
+              <div style="display:flex;align-items:center;">
+              <Image
+              src="/icons/circlepurpledashed.svg"
+              alt="/icons/circlepurpledashed.svg"
+              width={15}
+              height={15}
+              style="margin-right: 5px;"
+            />${a[0].seriesName.replace(
+              " dashed",
+              ""
+            )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
+                a[0].value
+              }g</b></div><div style="display:flex;align-items:center;">
+              <Image
+              src="/icons/circlebluedashed.svg"
+              alt="/icons/circlebluedashed.svg"
+              width={15}
+              height={15}
+              style="margin-right: 5px;"
+            />${a[2].seriesName.replace(
+              " dashed",
+              ""
+            )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
+                a[2].value
+              }g</b></div></div>`
+            }
+            return "tes"
           } else if (a.length === 4) {
             return `<div style="margin-right:20px;"><b>${
               a[0].axisValue
@@ -254,9 +318,10 @@ const option = (
             width={15}
             height={15}
             style="margin-right: 5px;"
-          /></b>${
-            a[0].seriesName
-          }:<b><span style="visibility: hidden;">t</span> CO&#178; ${
+          /></b>${a[0].seriesName.replace(
+            " dashed",
+            ""
+          )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
               a[0].value
             }g</div><div style="display:flex;align-items:center;">
           <Image
@@ -265,9 +330,10 @@ const option = (
           width={15}
           height={15}
           style="margin-right: 5px;"
-        /></b>${
-          a[2].seriesName
-        }:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
+        /></b>${a[2].seriesName.replace(
+          " dashed",
+          ""
+        )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
               a[2].value
             }g</b></b></div><br/><b>Compared:<br/></b>
             <div style="display:flex;align-items:center;">
