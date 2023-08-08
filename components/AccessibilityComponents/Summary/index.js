@@ -10,7 +10,7 @@ const SummaryList = ({
   data,
   key,
   pinName = "...",
-  setTime
+  setTime,
 }) => {
   return (
     <SummaryWrapper id={key}>
@@ -28,9 +28,13 @@ const SummaryList = ({
       </div>
       <div className="content">
         <p className="t14-regular grey">{`${
-          data?.category ? `${data?.count_in_category} ${data?.category}` : "Selected area"
+          data?.category
+            ? `${data?.count_in_category} ${data?.category}`
+            : "Selected area"
         }`}</p>
-        <p className="t14-bold">{`${data?.name ? `Terdekat adalah ${data?.name}` : pinName}`}</p>
+        <p className="t14-bold">{`${
+          data?.name ? `Terdekat adalah ${data?.name}` : pinName
+        }`}</p>
         {type === "info" ? (
           <p className="t12-medium">{data.distance} m</p>
         ) : null}
@@ -46,9 +50,14 @@ const SummaryList = ({
           <label className="t12-regular">{data?.traveltime}</label>
         </div>
       ) : (
-        <Image src="/icons/dots.svg" alt="Icon" width={20} height={20} 
-        style={{cursor:"pointer"}}
-        onClick={()=>setTime([])}/>
+        <Image
+          src="/icons/dots.svg"
+          alt="Icon"
+          width={20}
+          height={20}
+          style={{ cursor: "pointer" }}
+          onClick={() => setTime([])}
+        />
       )}
     </SummaryWrapper>
   );
@@ -96,7 +105,11 @@ const Summary = ({ poiData, time, value, customTimeChecked, setTime }) => {
           <div>No data to show</div>
         ) : (
           poiData?.dataset?.source?.map((val, index) => {
-            return <SummaryList key={index} data={val} type="info" />;
+            return (
+              <React.Fragment key={index}>
+                <SummaryList data={val} type="info" />
+              </React.Fragment>
+            );
           })
         )}
       </ContentWrapper>

@@ -31,7 +31,7 @@ export async function getPOIFunction(payload,token) {
 export async function getNearByPointIconBuildingFunction(api_id) {
  return new Promise(async resolve => {
     axios
-      .get(`${BASE_URL_DEV}/acc/getgeojson?api_data_id=${api_id}`, {})
+      .get(`${BASE_URL_DEV}/acc/getgeojson?json_id=${api_id}`, {})
       // .get("https://api-dev.gaudt.com/acc/getgeojson?api_data_id=mbox_tilequery_20230725-150256%2B0700.geojson",{})
       .then(res => {
         resolve(res);
@@ -74,6 +74,19 @@ export async function getDirectionAPIFunction(start,end, mode) {
   return new Promise(async resolve => {
      axios
        .get(`https://api.mapbox.com/search/searchbox/v1/retrieve/${payload.metaID}?session_token=${payload.session}&access_token=${payload.token}`, {})
+       .then(res => {
+         resolve(res);
+       })
+       .catch(err => {
+         resolve(err);
+       });
+   });
+ }
+
+ export async function getDirectionDetailsTransitOrDrivingFunction(fileName) {
+  return new Promise(async resolve => {
+     axios
+     .get(`${BASE_URL_DEV}/nkroute_file?filename=${fileName}`, {})
        .then(res => {
          resolve(res);
        })

@@ -30,7 +30,6 @@ const AccessibilityMenu = () => {
   ];
 
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
-  const [poiDataID, setPoiDataID] = useState("");
   const [isoData, setIsoData] = useState(null);
   const [iconBuildings, setIconBuildings] = useState(null);
   const [poiData, setPoiData] = useState(null);
@@ -118,13 +117,15 @@ const AccessibilityMenu = () => {
       };
 
       const result = await getPOIFunction(payload2, token);
-      if (result.status === 200) {
-        setPoiData(result.data);
-        setPoiDataID(result.data.metadata.api_data_id);
-        const encodedUrl = result.data.metadata.api_data_id.replace("+", "%2B");
-        const resultIcon = await getNearByPointIconBuildingFunction(encodedUrl);
-        if (resultIcon.status === 200) {
-          setIconBuildings(resultIcon.data);
+      if (result?.status === 200) {
+        setPoiData(result?.data);
+        let poiDataID = result?.data?.metadata?.json_id
+        if(poiDataID){
+          const encodedUrl = poiDataID.replace("+", "%2B");
+          const resultIcon = await getNearByPointIconBuildingFunction(encodedUrl);
+          if (resultIcon?.status === 200) {
+            setIconBuildings(resultIcon.data);
+          }
         }
       }
       return result;
@@ -154,6 +155,7 @@ const AccessibilityMenu = () => {
         "Retail Building",
         "Car Parking",
         "Police",
+        "Residential Area",
       ].includes(feature?.properties?.category_en)
     ),
   };

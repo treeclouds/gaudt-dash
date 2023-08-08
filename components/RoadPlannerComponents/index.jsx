@@ -47,6 +47,7 @@ const RoadPlanner = () => {
             payload.mode
           );
 
+          console.log(result.data)
           if (result.status === 200) {
             setDirection(result.data);
           }
@@ -154,21 +155,29 @@ const RoadPlanner = () => {
           </Marker>
         )}
         {startPoint && endPoint && loading === false ? (
-          <Source id="iso" type="geojson" data={direction}>
+            <Source id="iso" type="geojson" data={direction}>
             <Layer
               id="isoLayer"
               type="line"
               paint={{
-                "line-color": "#0748C7",
+                "line-color": [
+                  "match",
+                  ["get", "travel_mode"],
+                  "WALKING",
+                  "#625ADF",
+                  "TRANSIT",
+                  "#FDA29B",
+                  "green", 
+                ],
                 "line-width": 4,
                 "line-opacity": 1,
               }}
             />
-          </Source>
+            </Source>
         ) : null}
       </Map>
 
-      <Summary direction={direction} />
+      <Summary direction={direction}/>
     </div>
   );
 };
