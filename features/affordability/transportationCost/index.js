@@ -5,7 +5,7 @@ import SingleMap from "../components/singleMap";
 import ReactEcharts from "echarts-for-react";
 import CompareMap from "../components/compareMap";
 import { LoadingScreen } from "../../../components";
-import { getDataAffordability } from "../../../api";
+import { getDataAffordability, getDataAffordabilityMaps, getDummy, getStaticProps } from "../../../api";
 import NavItem from "../../../components/navitem";
 
 const TransportationCost = () => {
@@ -22,6 +22,7 @@ const TransportationCost = () => {
   const [destination2, setDestination2] = useState(null);
   const [transport, setTransport] = useState("Public Transport");
   const [transport2, setTransport2] = useState("Public Transport");
+  const [selectedData, setSelectedData] = useState();
 
   const layerList = ["Layer 1", "Layer 2"];
   const [pos, setPos] = useState(0); // Hooks for switching layer
@@ -57,21 +58,89 @@ const TransportationCost = () => {
       },
     ],
   };
+
+  const geoJSONURLs = [
+    'https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw.js',
+    'https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-selatan-rw.js',
+    'https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-barat-rw.js',
+    'https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-timur-rw.js',
+    'https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-utara-rw.js',
+  ];
+  function extractJSONFromResponse(responseText) {
+    try {
+      // Remove the variable declaration part (e.g., "var jpusatData =")
+      const jsonString = responseText.replace(/^[^{]*({[\s\S]*)/, '$1');
+      return JSON.parse(jsonString);
+    } catch (error) {
+      console.error('Error extracting JSON from response:', error);
+      return null;
+    }
+  }
+  async function addGeoJSONLayers(geoJSONURLs) {
+    const result = [];
+    try {
+      for (const url of geoJSONURLs) {
+        console.log('Fetching data from:', url);
+  
+        const response = await fetch(url);
+        const responseText = await response.text();
+        const geojsonData = extractJSONFromResponse(responseText);
+  
+  
+        // Check if geojsonData is not null before adding it to the map
+        if (geojsonData) {
+          // Add GeoJSON source
+          result.push(...geojsonData.features);
+        }
+      }
+      const bigJson = {
+        features: result,
+        type: "FeatureCollection",
+      };
+      setAllData(bigJson);
+      console.log("RESULT APPEND", bigJson)
+    } catch (error) {
+      console.error('Error adding GeoJSON layer:', error);
+      const errorMessage = `Error adding GeoJSON layer: ${error.message}`;
+  
+      // Display the error message on the webpage
+      const errorMessageElement = document.createElement('p');
+      errorMessageElement.textContent = errorMessage;
+      errorMessageElement.classList.add('error-message');
+      document.body.appendChild(errorMessageElement);
+    }
+  }
   async function getInitData() {
-    await getDataAffordability()
-      .then((res) => {
-        delete res.crs;
-        const result = {
-          features: res.features,
-          type: "FeatureCollection",
-        };
-        setAllData(result);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Could not load data", err);
-        setLoading(false);
-      });
+    await addGeoJSONLayers(geoJSONURLs);
+    setLoading(false);
+    // await getDummy()
+    // .then((res) => {
+    //   const result = {
+    //     features: res.features,
+    //     type: "FeatureCollection",
+    //   };
+    //   setAllData(result);
+    //   console.log("RESULT", result);
+    //   setLoading(false);
+    // })
+    // .catch((err) => {
+    //   console.error("Could not load data", err);
+    //   setLoading(false);
+    // });
+    // await getDataAffordabilityMaps()
+    //   .then((res) => {
+    //     const result = {
+    //       features: res.features,
+    //       type: "FeatureCollection",
+    //     };
+    //     console.log("RESULT", result);
+    //     setAllData(result);
+    //     setLoading(false);
+    //   })
+    //   .catch((err) => {
+    //     console.error("Could not load data", err);
+    //     setLoading(false);
+    //   });
   }
 
   useEffect(() => {
@@ -118,6 +187,8 @@ const TransportationCost = () => {
             setTransport={setTransport}
             transport2={transport2}
             setTransport2={setTransport2}
+            setLoading={setLoading}
+            setSelectedData={setSelectedData}
           />
         )}
         {isCompare ? (
@@ -212,7 +283,7 @@ const TransportationCost = () => {
                         </div>
                       </div>
                       <div className={`${styles.cardContent}`}>
-                        <div className={`${styles.cardValue}`}>4.5 KM</div>
+                        <div className={`${styles.cardValue}`}>{selectedData["T driving"]}</div>
                         <div className={`${styles.cardParam}`}>/ Hour</div>
                       </div>
                       <div className={`${styles.dashed}`} />
@@ -325,7 +396,7 @@ const TransportationCost = () => {
                         </div>
                       </div>
                       <div className={`${styles.cardContent}`}>
-                        <div className={`${styles.cardValue}`}>4.5 KM</div>
+                      <div className={`${styles.cardValue}`}>{ selectedData ? selectedData["T driving"] : 0}</div>
                         <div className={`${styles.cardParam}`}>/ Hour</div>
                       </div>
                       <div className={`${styles.dashed}`} />
@@ -345,7 +416,7 @@ const TransportationCost = () => {
                         </div>
                       </div>
                       <div className={`${styles.cardContent}`}>
-                        <div className={`${styles.cardValue}`}>4.5 KM</div>
+                      <div className={`${styles.cardValue}`}>{ selectedData ? selectedData["T transit"] : 0}</div>
                         <div className={`${styles.cardParam}`}>/ Hour</div>
                       </div>
                     </div>

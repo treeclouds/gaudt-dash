@@ -1,3 +1,22 @@
+import axios from 'axios'
+
+const BASE_URL = 'https://api.mapbox.com/isochrone/v1'
+const BASE_URL_DEV = 'https://api-dev.gaudt.com'
+
+export async function getDataAffordabilityMaps() {
+  return new Promise(async resolve => {
+    axios
+      .get(`https://api-dev.gaudt.com/hnt/getdata?location=Jakarta%20Pusat&level=rw`)
+      .then(res => {
+        resolve(res);
+      })
+      .catch(err => {
+        resolve(err);
+      });
+  });
+}
+
+
 export async function getDataAffordability() {
   try {
     const res = await fetch(
