@@ -28,6 +28,21 @@ const AccessibilityMenu = () => {
     { label: "Walking", value: "walking" },
     { label: "Cycling", value: "cycling" },
   ];
+  const buildingCategoryAccepted =   [
+    "Tower",
+    "Restaurant",
+    "Cafe",
+    "Hotel",
+    "Bank",
+    "Convenience Store",
+    "Bakery",
+    "Mosque",
+    "Retail Building",
+    "Car Parking",
+    "Police",
+    "Residential Area",
+    "Government"
+  ]
 
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
   const [isoData, setIsoData] = useState(null);
@@ -143,20 +158,7 @@ const AccessibilityMenu = () => {
   const filteredIconBuildings = {
     ...iconBuildings,
     features: iconBuildings?.features?.filter((feature) =>
-      [
-        "Tower",
-        "Restaurant",
-        "Cafe",
-        "Hotel",
-        "Bank",
-        "Convenience Store",
-        "Bakery",
-        "Mosque",
-        "Retail Building",
-        "Car Parking",
-        "Police",
-        "Residential Area",
-      ].includes(feature?.properties?.category_en)
+    buildingCategoryAccepted.includes(feature?.properties?.category_en)
     ),
   };
 
@@ -344,6 +346,7 @@ const AccessibilityMenu = () => {
           value={value}
           customTimeChecked={customTimeChecked}
           setTime={setTime}
+          buildingCategoryAccepted={buildingCategoryAccepted}
         />
       )}
       <Legend />

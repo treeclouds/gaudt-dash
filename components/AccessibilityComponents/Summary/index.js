@@ -11,6 +11,7 @@ const SummaryList = ({
   key,
   pinName = "...",
   setTime,
+
 }) => {
   return (
     <SummaryWrapper id={key}>
@@ -63,7 +64,7 @@ const SummaryList = ({
   );
 };
 
-const Summary = ({ poiData, time, value, customTimeChecked, setTime }) => {
+const Summary = ({ poiData, time, value, customTimeChecked, setTime,buildingCategoryAccepted }) => {
   return (
     <Wrapper>
       <p className="t18-semibold">Data Isochrone</p>
@@ -101,10 +102,10 @@ const Summary = ({ poiData, time, value, customTimeChecked, setTime }) => {
         }}
       />
       <ContentWrapper>
-        {poiData?.dataset?.source?.length === 0 ? (
+        {poiData?.dataset?.source?.filter(item => buildingCategoryAccepted.includes(item.category)).length === 0 ? (
           <div>No data to show</div>
         ) : (
-          poiData?.dataset?.source?.map((val, index) => {
+          poiData?.dataset?.source?.filter(item => buildingCategoryAccepted.includes(item.category)).map((val, index) => {
             return (
               <React.Fragment key={index}>
                 <SummaryList data={val} type="info" />
