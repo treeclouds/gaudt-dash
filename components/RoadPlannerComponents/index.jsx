@@ -13,6 +13,11 @@ const RoadPlanner = () => {
   const [endPoint, setEndPoint] = useState(null);
   const [clickMode, setClickMode] = useState("start");
   const [loading, setLoading] = useState(false);
+  const [filter, setFilter] = useState([
+    { label: "Transit", value: "transit" },
+  ]);
+
+
 
   const handleMapClick = (event) => {
     if (clickMode === "start") {
@@ -37,7 +42,7 @@ const RoadPlanner = () => {
         let payload = {
           start: startPoint.join(","),
           end: endPoint.join(","),
-          mode: "transit",
+          mode: filter?.[0].value,
         };
 
         try {
@@ -46,10 +51,9 @@ const RoadPlanner = () => {
             payload.end,
             payload.mode
           );
-
-          console.log(result.data)
           if (result.status === 200) {
             setDirection(result.data);
+            setLoading(false);
           }
         } catch (error) {
           // Handle error appropriately
@@ -65,7 +69,7 @@ const RoadPlanner = () => {
         setDirection(null);
       };
     }
-  }, [startPoint, endPoint]);
+  }, [startPoint, endPoint, filter]);
 
   const token =
     "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
@@ -154,6 +158,7 @@ const RoadPlanner = () => {
             </div>
           </Marker>
         )}
+ 
         {startPoint && endPoint && loading === false ? (
             <Source id="iso" type="geojson" data={direction}>
             <Layer
@@ -163,21 +168,20 @@ const RoadPlanner = () => {
                 "line-color": [
                   "match",
                   ["get", "travel_mode"],
-                  "WALKING",
-                  "#625ADF",
-                  "TRANSIT",
-                  "#FDA29B",
-                  "green", 
+                  "WALKING", "#625ADF",
+                  "TRANSIT", "#FDA29B",
+                  "DRIVING", "#FF5733", 
+                  "green" 
                 ],
                 "line-width": 4,
                 "line-opacity": 1,
-              }}
+              }} 
             />
             </Source>
         ) : null}
       </Map>
 
-      <Summary direction={direction}/>
+      <Summary direction={direction} filter={filter} setFilter={setFilter}/>
     </div>
   );
 };

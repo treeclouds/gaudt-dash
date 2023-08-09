@@ -126,6 +126,13 @@ a {
   font-weight: 700;
   line-height: 28px;
 }
+.t12-semibold{
+  font-family: Inter;
+font-size: 12px;
+font-style: normal;
+font-weight: 600;
+line-height: 18px; /* 150% */
+}
 
 .label-dropdown {
   font-family: Inter;
