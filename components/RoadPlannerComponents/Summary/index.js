@@ -3,10 +3,18 @@ import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { getDirectionDetailsTransitOrDrivingFunction } from "../../../api/saga";
 import Filter from "../../filter/components/layer";
+import Walking from "../Components/Walking";
+import Transit from "../Components/Transit";
+
 import {
-  CO2Wrapper, DrivingWrapper, EstimateWrapper,
-  SummaryMenu, TransitCardWrapper, TravelDetailWrapper,
-  WalkingCardWrapper, Wrapper
+  CO2Wrapper,
+  DrivingWrapper,
+  EstimateWrapper,
+  SummaryMenu,
+  TransitCardWrapper,
+  TravelDetailWrapper,
+  WalkingCardWrapper,
+  Wrapper,
 } from "./element";
 
 const Summary = ({ direction, filter, setFilter }) => {
@@ -79,15 +87,7 @@ const Summary = ({ direction, filter, setFilter }) => {
       <div>
         <p className="t14-bold">Public Transit vs Driving</p>
       </div>
-      <div>
-        <Filter
-          options={intialData}
-          value={filter}
-          setValue={setFilter}
-          searchBar="hidden"
-        />
-      </div>
-      <br />
+
       <CO2Wrapper>
         <div className="border-dotted">
           <div className="icon-label">
@@ -126,9 +126,7 @@ const Summary = ({ direction, filter, setFilter }) => {
           </div>
           <p>
             {Co2_details?.cost_savings
-              ? `Saved ${Co2_details?.cost_savings?.text
-                  .replace(/^-/, "")
-                  .trim()}`
+              ? `Saved ${Co2_details?.cost_savings?.text}`
               : null}
           </p>
         </div>
@@ -147,7 +145,7 @@ const Summary = ({ direction, filter, setFilter }) => {
               <label className="t14-semibold">Distance</label>
             </div>
           </div>
-          <p>{Co2_details?.dist_saved?.text.replace(/^-/, "").trim() || ""}</p>
+          <p>{Co2_details?.dist_saved?.text || ""}</p>
         </div>
 
         <div>
@@ -164,7 +162,7 @@ const Summary = ({ direction, filter, setFilter }) => {
               <label className="t14-semibold">Total Time</label>
             </div>
           </div>
-          <p>{Co2_details?.time_saved?.text?.replace(/^-/, "").trim() || ""}</p>
+          <p>{Co2_details?.time_saved?.text || ""}</p>
         </div>
       </CO2Wrapper>
 
@@ -204,27 +202,29 @@ const Summary = ({ direction, filter, setFilter }) => {
         </div>
       </SummaryMenu>
 
+      {console.log("abc:", routeData)}
+
       {routeData?.length > 0 &&
         routeData?.map((val, index) => {
           return (
             <TravelDetailWrapper key={index}>
-              {val?.fare?.text ? 
-              <EstimateWrapper>
-                <div>
-                  <Image
-                    src={`/icons/about_filled.svg`}
-                    width={24}
-                    height={24}
-                    alt="about_filled"
-                  />
-                </div>
-                <div>
-                  <label className="t12-regular">Estimated Fare Cost</label>
-                  <br />
-                  <label className="t12-semibold">{val?.fare?.text}</label>
-                </div>
-              </EstimateWrapper>
-              :null}
+              {val?.fare?.text ? (
+                <EstimateWrapper>
+                  <div>
+                    <Image
+                      src={`/icons/about_filled.svg`}
+                      width={24}
+                      height={24}
+                      alt="about_filled"
+                    />
+                  </div>
+                  <div>
+                    <label className="t12-regular">Estimated Fare Cost</label>
+                    <br />
+                    <label className="t12-semibold">{val?.fare?.text}</label>
+                  </div>
+                </EstimateWrapper>
+              ) : null}
               {val.legs.map((info, index2) => {
                 return (
                   <div key={index2}>
@@ -236,66 +236,40 @@ const Summary = ({ direction, filter, setFilter }) => {
                         height={24}
                         alt="start-icon"
                       />{" "}
-                      {`Origin : ${shortenAddress(info?.start_address)}`}
+                      <p className="t14-regular">
+                        {`Origin : ${shortenAddress(info?.start_address)}`}
+                      </p>
                     </WalkingCardWrapper>
 
-                  
-                        {info.steps.map((steps, index3) => {
-                          if (steps?.travel_mode === "WALKING") {
-                            return (
-                              <WalkingCardWrapper key={index3}>
-                                <Image
-                                  src={`/icons/walking-icon.svg`}
-                                  width={22}
-                                  height={22}
-                                  alt="start-icon"
-                                />
+                    {info.steps.map((steps, index3) => {
+                      if (steps?.travel_mode === "WALKING") {
+                        return (
+                          <div key={index3}>
+                            <Walking steps={steps} />
+                          </div>
+                        );
+                      } else if (steps?.travel_mode === "DRIVING") {
+                        return (
+                          <DrivingWrapper key={index3 + "_driving"}>
+                            <ul class="direction-list">
+                              <li>
                                 <div
                                   dangerouslySetInnerHTML={{
                                     __html: sanitize(steps?.html_instructions),
                                   }}
                                 />
-                              </WalkingCardWrapper>
-                            );
-                          } else if (steps?.travel_mode === "DRIVING") {
-                            return (
-                              <DrivingWrapper>
-                                  <ul class="direction-list">
-                                    <li>
-                                      <div
-                                        dangerouslySetInnerHTML={{
-                                          __html: sanitize(steps?.html_instructions),
-                                        }}
-                                      />
-                                    </li>
-                                  </ul>
-                              </DrivingWrapper>
-                            );
-                          } else {
-                            return (
-                              <TransitCardWrapper>
-                                <div>
-                                  <Image
-                                    src={`/icons/bus.svg`}
-                                    width={20}
-                                    height={20}
-                                    alt="bus-icon"
-                                  />
-                                </div>
-                                <div>
-                                  <div
-                                    dangerouslySetInnerHTML={{
-                                      __html: sanitize(steps?.html_instructions),
-                                    }}
-                                  />
-                                </div>
-                              </TransitCardWrapper>
-                            );
-                          }
-                        })}
-
-
-                  
+                              </li>
+                            </ul>
+                          </DrivingWrapper>
+                        );
+                      } else {
+                        return (
+                          <div key={index3 + "_transit"}>
+                            <Transit steps={steps} />
+                          </div>
+                        );
+                      }
+                    })}
 
                     <WalkingCardWrapper>
                       {" "}
@@ -305,7 +279,9 @@ const Summary = ({ direction, filter, setFilter }) => {
                         height={18}
                         alt="start-icon"
                       />{" "}
-                      {`Destination : ${shortenAddress(info?.end_address)}`}
+                      <p className="t14-regular">
+                        {`Destination : ${shortenAddress(info?.end_address)}`}
+                      </p>
                     </WalkingCardWrapper>
                   </div>
                 );

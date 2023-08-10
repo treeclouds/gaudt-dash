@@ -1,0 +1,21 @@
+import styled from 'styled-components'
+
+export const Wrapper = styled.div`
+  display: grid;
+  grid-template-columns:10% 1fr auto;
+
+  margin: 2% 0;
+  .testing{
+    border: 1px solid ;
+  }
+`;
+
+export const DetailSteps = styled.div`
+  display: grid;
+  margin: 1% 1%;
+  grid-template-columns:10% 1fr auto;
+  align-items: center;
+
+
+`;
+
