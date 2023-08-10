@@ -174,7 +174,7 @@ const Summary = ({ direction, filter, setFilter }) => {
             />
             <label>Transit</label>
           </div>
-          <div className="summary-detail">
+          <div className="summary-detail t12-regular">
             {direction?.features?.[0]?.properties?.duration?.text},{" "}
             {direction?.features?.[0]?.properties?.distance?.text}{" "}
           </div>
@@ -192,7 +192,7 @@ const Summary = ({ direction, filter, setFilter }) => {
             />
             <label>Driving</label>
           </div>
-          <div className="summary-detail">
+          <div className="summary-detail t12-regular">
             {
               direction?.features?.[0]?.properties?.baseline_driving?.duration
                 ?.text
