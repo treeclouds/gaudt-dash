@@ -4,7 +4,10 @@ import { Wrapper } from "./element";
 import Summary from "./Summary";
 import Map, { Layer, Source, Marker } from "react-map-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { getDirectionAPIFunction } from "../../api/saga";
+import {
+  getDirectionAPIFunction,
+  getDirectionDetailsTransitOrDrivingFunction,
+} from "../../api/saga";
 import Image from "next/image";
 
 const RoadPlanner = () => {
@@ -31,18 +34,18 @@ const RoadPlanner = () => {
       const newEndPoint = [event?.lngLat.lat, event?.lngLat.lng];
       setEndPoint(newEndPoint);
       setClickMode("start");
+      setFilter([{ label: "Transit", value: "transit" }])
     }
   };
   useEffect(() => {
     // Check if both startPoint and endPoint are not null before proceeding
     if (startPoint !== null && endPoint !== null) {
       setLoading(true);
-
       const getDirection = async function () {
         let payload = {
           start: startPoint.join(","),
           end: endPoint.join(","),
-          mode: filter?.[0].value,
+          mode: "transit",
         };
 
         try {
@@ -51,9 +54,24 @@ const RoadPlanner = () => {
             payload.end,
             payload.mode
           );
+         
           if (result.status === 200) {
             setDirection(result.data);
-            setLoading(false);
+            let geoJsonFileName =
+              result?.data?.features?.[0]?.properties?.geojson_filename;
+            if (geoJsonFileName) {
+              const replacedString = geoJsonFileName
+                ?.replace(/\+/g, "%2B")
+                ?.replace("_transit", "_driving");
+              const drivingResult =
+                await getDirectionDetailsTransitOrDrivingFunction(
+                  replacedString
+                );
+              if (drivingResult.status === 200) {
+                setMapDirectionDriving(drivingResult.data);
+
+              }
+            }
           }
         } catch (error) {
           // Handle error appropriately
@@ -67,9 +85,10 @@ const RoadPlanner = () => {
 
       return () => {
         setDirection(null);
+        setMapDirectionDriving(null);
       };
     }
-  }, [startPoint, endPoint, filter]);
+  }, [startPoint, endPoint]);
 
   const token =
     "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
@@ -158,9 +177,15 @@ const RoadPlanner = () => {
             </div>
           </Marker>
         )}
- 
+
         {startPoint && endPoint && loading === false ? (
-            <Source id="iso" type="geojson" data={direction}>
+          <Source
+            id="iso"
+            type="geojson"
+            data={
+              filter[0].value === "transit" ? direction : mapDirectionDriving
+            }
+          >
             <Layer
               id="isoLayer"
               type="line"
@@ -168,20 +193,23 @@ const RoadPlanner = () => {
                 "line-color": [
                   "match",
                   ["get", "travel_mode"],
-                  "WALKING", "#625ADF",
-                  "TRANSIT", "#FDA29B",
-                  "DRIVING", "#FF5733", 
-                  "green" 
+                  "WALKING",
+                  "#625ADF",
+                  "TRANSIT",
+                  "#FDA29B",
+                  "DRIVING",
+                  "#45B2EF",
+                  "green",
                 ],
                 "line-width": 4,
                 "line-opacity": 1,
-              }} 
+              }}
             />
-            </Source>
+          </Source>
         ) : null}
       </Map>
 
-      <Summary direction={direction} filter={filter} setFilter={setFilter}/>
+      <Summary direction={direction} filter={filter} setFilter={setFilter} />
     </div>
   );
 };

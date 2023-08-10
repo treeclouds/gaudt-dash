@@ -1,20 +1,16 @@
-import { sanitize } from "dompurify";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { getDirectionDetailsTransitOrDrivingFunction } from "../../../api/saga";
-import Filter from "../../filter/components/layer";
-import Walking from "../Components/Walking";
+
+import Driving from "../Components/Driving";
 import Transit from "../Components/Transit";
+import Walking from "../Components/Walking";
 
 import {
-  CO2Wrapper,
-  DrivingWrapper,
-  EstimateWrapper,
-  SummaryMenu,
-  TransitCardWrapper,
-  TravelDetailWrapper,
+  CO2Wrapper, EstimateWrapper,
+  SummaryMenu, TravelDetailWrapper,
   WalkingCardWrapper,
-  Wrapper,
+  Wrapper
 } from "./element";
 
 const Summary = ({ direction, filter, setFilter }) => {
@@ -22,7 +18,6 @@ const Summary = ({ direction, filter, setFilter }) => {
   let start_address = direction?.features?.[0].properties?.start_address || "";
   let Co2_details = direction?.features?.[0].properties?.co2_emissions || {};
   let geo_file = direction?.features?.[0].properties?.geojson_filename || "";
-  console.log("abbaa", direction)
   const [routeData, setRouteData] = useState([]);
   useEffect(() => {
     const GetRouteJSON = async function () {
@@ -45,7 +40,7 @@ const Summary = ({ direction, filter, setFilter }) => {
     return () => {
       setRouteData(null);
     };
-  }, [geo_file]); // eslint-disable-line
+  }, [geo_file, filter]); // eslint-disable-line
 
   function shortenAddress(address) {
     const parts = address.split(", ");
@@ -178,9 +173,11 @@ const Summary = ({ direction, filter, setFilter }) => {
               alt="about_filled"
             />
             <label>Transit</label>
-            
           </div>
-          <div className="summary-detail">{direction?.features?.[0]?.properties?.duration?.text}, {direction?.features?.[0]?.properties?.distance?.text} </div>
+          <div className="summary-detail">
+            {direction?.features?.[0]?.properties?.duration?.text},{" "}
+            {direction?.features?.[0]?.properties?.distance?.text}{" "}
+          </div>
         </div>
         <div
           className={filter[0].value === "driving" ? "active" : ""}
@@ -195,11 +192,19 @@ const Summary = ({ direction, filter, setFilter }) => {
             />
             <label>Driving</label>
           </div>
-          <div className="summary-detail">{direction?.features?.[0]?.properties?.baseline_driving?.duration?.text}, { direction?.features?.[0]?.properties?.baseline_driving?.distance?.text}</div>
+          <div className="summary-detail">
+            {
+              direction?.features?.[0]?.properties?.baseline_driving?.duration
+                ?.text
+            }
+            ,{" "}
+            {
+              direction?.features?.[0]?.properties?.baseline_driving?.distance
+                ?.text
+            }
+          </div>
         </div>
       </SummaryMenu>
-
-      {console.log("abc:", routeData)}
 
       {routeData?.length > 0 &&
         routeData?.map((val, index) => {
@@ -226,18 +231,16 @@ const Summary = ({ direction, filter, setFilter }) => {
                 return (
                   <div key={index2}>
                     <WalkingCardWrapper>
-                      {" "}
                       <Image
                         src={`/icons/start-point.svg`}
-                        width={24}
-                        height={24}
+                        width={20}
+                        height={20}
                         alt="start-icon"
-                      />{" "}
+                      />
                       <p className="t14-regular">
                         {`Origin : ${shortenAddress(info?.start_address)}`}
                       </p>
                     </WalkingCardWrapper>
-
                     {info.steps.map((steps, index3) => {
                       if (steps?.travel_mode === "WALKING") {
                         return (
@@ -247,17 +250,9 @@ const Summary = ({ direction, filter, setFilter }) => {
                         );
                       } else if (steps?.travel_mode === "DRIVING") {
                         return (
-                          <DrivingWrapper key={index3 + "_driving"}>
-                            <ul class="direction-list">
-                              <li>
-                                <div
-                                  dangerouslySetInnerHTML={{
-                                    __html: sanitize(steps?.html_instructions),
-                                  }}
-                                />
-                              </li>
-                            </ul>
-                          </DrivingWrapper>
+                          <div key={index3 + "_driving"}>
+                            <Driving steps={steps} />
+                          </div>
                         );
                       } else {
                         return (
@@ -269,13 +264,13 @@ const Summary = ({ direction, filter, setFilter }) => {
                     })}
 
                     <WalkingCardWrapper>
-                      {" "}
+                  
                       <Image
                         src={`/icons/anchor.svg`}
-                        width={18}
-                        height={18}
+                        width={20}
+                        height={20}
                         alt="start-icon"
-                      />{" "}
+                      />
                       <p className="t14-regular">
                         {`Destination : ${shortenAddress(info?.end_address)}`}
                       </p>

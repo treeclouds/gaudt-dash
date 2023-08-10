@@ -52,7 +52,8 @@ export const TravelDetailWrapper = styled.div`
 export const WalkingCardWrapper = styled.div`
   display: grid;
   grid-template-columns: 10% 1fr;
-  margin: 2% 0;
+  
+  margin: 1% 1% -3% 1%;
 `;
 export const WalkingCardDetailWrapper = styled.div`
   display: grid;
