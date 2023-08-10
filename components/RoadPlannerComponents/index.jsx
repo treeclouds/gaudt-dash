@@ -9,6 +9,8 @@ import Image from "next/image";
 
 const RoadPlanner = () => {
   const [direction, setDirection] = useState(null);
+  const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
+
   const [startPoint, setStartPoint] = useState(null);
   const [endPoint, setEndPoint] = useState(null);
   const [clickMode, setClickMode] = useState("start");
@@ -16,8 +18,6 @@ const RoadPlanner = () => {
   const [filter, setFilter] = useState([
     { label: "Transit", value: "transit" },
   ]);
-
-
 
   const handleMapClick = (event) => {
     if (clickMode === "start") {

@@ -4,11 +4,21 @@ import { sanitize } from "dompurify";
 import { Wrapper, DetailSteps } from "./element";
 
 const index = ({ steps }) => {
-  console.log("trans", steps);
   return (
     <>
-      <Wrapper>
-        <Image src={`/icons/bus.svg`} width={22} height={22} alt="start-icon" />
+      <Wrapper  type={steps?.transit_details?.line?.vehicle?.name}>
+        <div className="header">
+          <Image
+            src={
+              steps?.transit_details?.line?.vehicle?.name === "Train"
+                ? `/icons/train.svg`
+                : `/icons/bus.svg`
+            }
+            width={ steps?.transit_details?.line?.vehicle?.name === "Train"?20 : 20}
+            height={ steps?.transit_details?.line?.vehicle?.name === "Train"?20 : 20}
+            alt="vehicle-icon"
+          />
+        </div>
         <div
           className="t14-regular"
           dangerouslySetInnerHTML={{
@@ -17,18 +27,22 @@ const index = ({ steps }) => {
         />
         <div className="t12-medium">{steps?.distance?.text}</div>
       </Wrapper>
-      <DetailSteps>
-        <Image
-          src={`/icons/grey-dot.svg`}
-          width={12}
-          height={12}
-          alt="start-icon"
-        />
-        <div className="t12-medium">
-          Headsign - {steps?.transit_details?.headsign}
+      <DetailSteps type={steps?.transit_details?.line?.vehicle?.name}>
+        <div className="background-custom">
+          <Image
+            src={`/icons/white-dot.svg`}
+            width={12}
+            height={12}
+            alt="start-icon"
+          />
         </div>
-        <div className="t12-medium">
-          {steps?.transit_details?.departure_time?.text}
+        <div className="t12-medium space-between">
+          <div>{steps?.transit_details?.departure_stop?.name}</div>
+          <div>{steps?.transit_details?.arrival_stop?.name}</div>
+        </div>
+        <div className="t12-medium space-between">
+          <div>{steps?.transit_details?.departure_time?.text}</div>
+          <div>{steps?.transit_details?.arrival_time?.text}</div>
         </div>
       </DetailSteps>
     </>

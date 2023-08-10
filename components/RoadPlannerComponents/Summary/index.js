@@ -22,7 +22,7 @@ const Summary = ({ direction, filter, setFilter }) => {
   let start_address = direction?.features?.[0].properties?.start_address || "";
   let Co2_details = direction?.features?.[0].properties?.co2_emissions || {};
   let geo_file = direction?.features?.[0].properties?.geojson_filename || "";
-
+  console.log("abbaa", direction)
   const [routeData, setRouteData] = useState([]);
   useEffect(() => {
     const GetRouteJSON = async function () {
@@ -46,10 +46,6 @@ const Summary = ({ direction, filter, setFilter }) => {
       setRouteData(null);
     };
   }, [geo_file]); // eslint-disable-line
-  const intialData = [
-    { label: "Driving", value: "driving" },
-    { label: "Transit", value: "transit" },
-  ];
 
   function shortenAddress(address) {
     const parts = address.split(", ");
@@ -182,8 +178,9 @@ const Summary = ({ direction, filter, setFilter }) => {
               alt="about_filled"
             />
             <label>Transit</label>
+            
           </div>
-          {/* <div className="summary-detail">30 min, 9 Km</div> */}
+          <div className="summary-detail">{direction?.features?.[0]?.properties?.duration?.text}, {direction?.features?.[0]?.properties?.distance?.text} </div>
         </div>
         <div
           className={filter[0].value === "driving" ? "active" : ""}
@@ -198,7 +195,7 @@ const Summary = ({ direction, filter, setFilter }) => {
             />
             <label>Driving</label>
           </div>
-          {/* <div className="summary-detail">30 min, 9 Km</div> */}
+          <div className="summary-detail">{direction?.features?.[0]?.properties?.baseline_driving?.duration?.text}, { direction?.features?.[0]?.properties?.baseline_driving?.distance?.text}</div>
         </div>
       </SummaryMenu>
 
