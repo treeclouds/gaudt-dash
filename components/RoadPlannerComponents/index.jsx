@@ -13,7 +13,9 @@ import Image from "next/image";
 const RoadPlanner = () => {
   const [direction, setDirection] = useState(null);
   const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
-
+  const [pointStartTransit, setTransitStartPoint] = useState([]);
+  const [pointEndTransit, setTransitEndPoint] = useState([]);
+console.log("dir", direction)
   const [startPoint, setStartPoint] = useState(null);
   const [endPoint, setEndPoint] = useState(null);
   const [clickMode, setClickMode] = useState("start");
@@ -34,7 +36,7 @@ const RoadPlanner = () => {
       const newEndPoint = [event?.lngLat.lat, event?.lngLat.lng];
       setEndPoint(newEndPoint);
       setClickMode("start");
-      setFilter([{ label: "Transit", value: "transit" }])
+      setFilter([{ label: "Transit", value: "transit" }]);
     }
   };
   useEffect(() => {
@@ -54,9 +56,50 @@ const RoadPlanner = () => {
             payload.end,
             payload.mode
           );
-         
+
           if (result.status === 200) {
             setDirection(result.data);
+            let filteredTransitPoints = result?.data?.features.filter(
+              (obj) =>
+                obj?.properties.travel_mode === "TRANSIT" &&
+                (obj?.properties.mode === "BUS" ||
+                  obj?.properties.mode === "TRAIN")
+            );
+
+            const startPoint = filteredTransitPoints?.map((point) => {
+              const firstCoordinate = point.geometry.coordinates[0];
+
+              return {
+                geometry: {
+                  coordinates: [firstCoordinate[0], firstCoordinate[1]],
+                },
+                properties: {
+                  travel_mode: point.properties.travel_mode,
+                  mode: point.properties.mode,
+                },
+              };
+            });
+
+            const lastPoint = filteredTransitPoints?.map((point) => {
+              const lastCoordinate =
+                point.geometry.coordinates[
+                  point.geometry.coordinates.length - 1
+                ];
+
+              return {
+                geometry: {
+                  coordinates: [lastCoordinate[0], lastCoordinate[1]],
+                },
+                properties: {
+                  travel_mode: point.properties.travel_mode,
+                  mode: point.properties.mode,
+                },
+              };
+            });
+
+            setTransitStartPoint(startPoint);
+            setTransitEndPoint(lastPoint);
+
             let geoJsonFileName =
               result?.data?.features?.[0]?.properties?.geojson_filename;
             if (geoJsonFileName) {
@@ -69,7 +112,6 @@ const RoadPlanner = () => {
                 );
               if (drivingResult.status === 200) {
                 setMapDirectionDriving(drivingResult.data);
-
               }
             }
           }
@@ -177,6 +219,61 @@ const RoadPlanner = () => {
             </div>
           </Marker>
         )}
+          {pointStartTransit.length > 0 && filter[0].value === "transit"
+          ? pointStartTransit.map((point, index) => {
+              return (
+                <div key={index}>
+                  <Marker
+                    longitude={point.geometry.coordinates[0]}
+                    latitude={point.geometry.coordinates[1]}
+                    offsetTop={-20}
+                    offsetLeft={-10}
+                  >
+                    <div style={{ color: "blue", fontSize: "24px" }}>
+                      <Image
+                       src={
+                        point.properties.mode === "BUS"
+                          ? "/icons/bus-blue-icon-map.svg"
+                          : "/icons/train-red-icon-map.svg"
+                      }
+                        alt="Icon"
+                        width={30}
+                        height={30}
+                      />
+                    </div>
+                  </Marker>
+                </div>
+              );
+            })
+          : null}
+
+        {pointEndTransit.length > 0 && filter[0].value === "transit"
+          ? pointEndTransit.map((point, index) => {
+              return (
+                <div key={index}>
+                  <Marker
+                    longitude={point.geometry.coordinates[0]}
+                    latitude={point.geometry.coordinates[1]}
+                    offsetTop={-20}
+                    offsetLeft={-10}
+                  >
+                    <div style={{ color: "blue", fontSize: "24px" }}>
+                      <Image
+                        src={
+                          point.properties.mode === "BUS"
+                            ? "/icons/bus-blue-icon-map.svg"
+                            : "/icons/train-red-icon-map.svg"
+                        }
+                        alt="Icon"
+                        width={30}
+                        height={30}
+                      />
+                    </div>
+                  </Marker>
+                </div>
+              );
+            })
+          : null}
 
         {startPoint && endPoint && loading === false ? (
           <Source
@@ -193,13 +290,16 @@ const RoadPlanner = () => {
                 "line-color": [
                   "match",
                   ["get", "travel_mode"],
-                  "WALKING",
-                  "#625ADF",
-                  "TRANSIT",
-                  "#FDA29B",
-                  "DRIVING",
-                  "#45B2EF",
-                  "green",
+                  "WALKING", "green",
+                  "DRIVING", "#45B2EF",
+                  "TRANSIT", [
+                    "match",
+                    ["get", "mode"],
+                    "BUS", "#3064B9",
+                    "TRAIN", "#F04438",
+                    "#AAAAAA" 
+                  ],
+                  "#AAAAAA" 
                 ],
                 "line-width": 4,
                 "line-opacity": 1,
