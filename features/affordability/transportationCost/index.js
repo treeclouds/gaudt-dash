@@ -5,8 +5,15 @@ import SingleMap from "../components/singleMap";
 import ReactEcharts from "echarts-for-react";
 import CompareMap from "../components/compareMap";
 import { LoadingScreen } from "../../../components";
-import { getDataAffordability } from "../../../api";
+import {
+  getDataAffordability,
+  getDataAffordabilityMaps,
+  getDataVizhints,
+  getDummy,
+  getStaticProps,
+} from "../../../api";
 import NavItem from "../../../components/navitem";
+import ChartComponent from "../components/ChartComponent";
 
 const TransportationCost = () => {
   const [loading, setLoading] = useState(true);
@@ -22,9 +29,11 @@ const TransportationCost = () => {
   const [destination2, setDestination2] = useState(null);
   const [transport, setTransport] = useState("Public Transport");
   const [transport2, setTransport2] = useState("Public Transport");
+  const [selectedData, setSelectedData] = useState();
 
   const layerList = ["Layer 1", "Layer 2"];
   const [pos, setPos] = useState(0); // Hooks for switching layer
+  const [colorLayer, setColorLayer] = useState([null]);
 
   const dummy = {
     xAxis: {
@@ -57,21 +66,86 @@ const TransportationCost = () => {
       },
     ],
   };
+
+  function getColor(d) {
+    return d > 23000
+      ? "#800026"
+      : d > 19000
+      ? "#BD0026"
+      : d > 16000
+      ? "#E31A1C"
+      : d > 13000
+      ? "#FC4E2A"
+      : d > 10000
+      ? "#FD8D3C"
+      : d > 5000
+      ? "#FEB24C"
+      : d > 3000
+      ? "#FED976"
+      : "#FFEDA0";
+  }
+  
+
+  const geoJSONURLs = [
+    "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw.js",
+    "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-selatan-rw.js",
+    "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-barat-rw.js",
+    "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-timur-rw.js",
+    "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-utara-rw.js",
+  ];
+
+  function extractJSONFromResponse(responseText) {
+    try {
+      // Remove the variable declaration part (e.g., "var jpusatData =")
+      const jsonString = responseText.replace(/^[^{]*({[\s\S]*)/, "$1");
+      return JSON.parse(jsonString);
+    } catch (error) {
+      console.error("Error extracting JSON from response:", error);
+      return null;
+    }
+  }
+  async function addGeoJSONLayers(geoJSONURLs) {
+    const result = [];
+    try {
+      for (const url of geoJSONURLs) {
+        console.log("Fetching data from:", url);
+
+        const response = await fetch(url);
+        const responseText = await response.text();
+        const geojsonData = extractJSONFromResponse(responseText);
+
+        // Check if geojsonData is not null before adding it to the map
+        if (geojsonData) {
+          // Add GeoJSON source
+          result.push(...geojsonData.features);
+        }
+      }
+      const bigJson = {
+        features: result,
+        type: "FeatureCollection",
+      };
+      setAllData(bigJson);
+      console.log("RESULT APPEND", bigJson);
+    } catch (error) {
+      console.error("Error adding GeoJSON layer:", error);
+      const errorMessage = `Error adding GeoJSON layer: ${error.message}`;
+
+      // Display the error message on the webpage
+      const errorMessageElement = document.createElement("p");
+      errorMessageElement.textContent = errorMessage;
+      errorMessageElement.classList.add("error-message");
+      document.body.appendChild(errorMessageElement);
+    }
+  }
   async function getInitData() {
-    await getDataAffordability()
-      .then((res) => {
-        delete res.crs;
-        const result = {
-          features: res.features,
-          type: "FeatureCollection",
-        };
-        setAllData(result);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Could not load data", err);
-        setLoading(false);
-      });
+    await addGeoJSONLayers(geoJSONURLs);
+    await getDataVizhints().then((res) => {
+      setColorLayer(res.data.metadata)
+    }).catch((err) => {
+      console.log(err)
+    });
+    setLoading(false);
+    
   }
 
   useEffect(() => {
@@ -118,6 +192,10 @@ const TransportationCost = () => {
             setTransport={setTransport}
             transport2={transport2}
             setTransport2={setTransport2}
+            setLoading={setLoading}
+            setSelectedData={setSelectedData}
+            colorLayer={colorLayer}
+            label={"Transportation Cost"}
           />
         )}
         {isCompare ? (
@@ -192,58 +270,56 @@ const TransportationCost = () => {
                   for this household are $15,419/yr.
                 </div>
                 <div className={`${styles.shortDistance}`}>
-                    <div className={`${styles.titleShortDistance}`}>
-                      Shortest Distance
-                    </div>
-                    <div className={`${styles.contentCard}`}>
-                      <div className={`${styles.cardTitle}`}>
-                        <div className={`${styles.labelIcon}`}>
-                          <div className={`${styles.image}`}>
-                            <Image
-                              alt="/icons/affordability/directionsCar.svg"
-                              src={"/icons/affordability/directionsCar.svg"}
-                              width={16}
-                              height={16}
-                            />
-                          </div>
-                          <div className={`${styles.textTitleCard}`}>
-                            Driving
-                          </div>
+                  <div className={`${styles.titleShortDistance}`}>
+                    Shortest Distance
+                  </div>
+                  <div className={`${styles.contentCard}`}>
+                    <div className={`${styles.cardTitle}`}>
+                      <div className={`${styles.labelIcon}`}>
+                        <div className={`${styles.image}`}>
+                          <Image
+                            alt="/icons/affordability/directionsCar.svg"
+                            src={"/icons/affordability/directionsCar.svg"}
+                            width={16}
+                            height={16}
+                          />
                         </div>
-                      </div>
-                      <div className={`${styles.cardContent}`}>
-                        <div className={`${styles.cardValue}`}>4.5 KM</div>
-                        <div className={`${styles.cardParam}`}>/ Hour</div>
-                      </div>
-                      <div className={`${styles.dashed}`} />
-                      <div className={`${styles.cardTitle}`}>
-                        <div className={`${styles.labelIcon}`}>
-                          <div className={`${styles.image}`}>
-                            <Image
-                              alt="/icons/affordability/directionsBus.svg"
-                              src={"/icons/affordability/directionsBus.svg"}
-                              width={16}
-                              height={16}
-                            />
-                          </div>
-                          <div className={`${styles.textTitleCard}`}>
-                            Transit
-                          </div>
-                        </div>
-                      </div>
-                      <div className={`${styles.cardContent}`}>
-                        <div className={`${styles.cardValue}`}>4.5 KM</div>
-                        <div className={`${styles.cardParam}`}>/ Hour</div>
+                        <div className={`${styles.textTitleCard}`}>Driving</div>
                       </div>
                     </div>
+                    <div className={`${styles.cardContent}`}>
+                      <div className={`${styles.cardValue}`}>
+                        {selectedData["T driving"]}
+                      </div>
+                      <div className={`${styles.cardParam}`}>/ Hour</div>
+                    </div>
+                    <div className={`${styles.dashed}`} />
+                    <div className={`${styles.cardTitle}`}>
+                      <div className={`${styles.labelIcon}`}>
+                        <div className={`${styles.image}`}>
+                          <Image
+                            alt="/icons/affordability/directionsBus.svg"
+                            src={"/icons/affordability/directionsBus.svg"}
+                            width={16}
+                            height={16}
+                          />
+                        </div>
+                        <div className={`${styles.textTitleCard}`}>Transit</div>
+                      </div>
+                    </div>
+                    <div className={`${styles.cardContent}`}>
+                      <div className={`${styles.cardValue}`}>4.5 KM</div>
+                      <div className={`${styles.cardParam}`}>/ Hour</div>
+                    </div>
                   </div>
-                  <div className={`${styles.chart}`}>
-                    <div className={`${styles.chartTitle}`}>Average Cost</div>
-                    <ReactEcharts
-                      style={{ margin: 0, padding: 0, width: "100%" }}
-                      option={option}
-                    />
-                  </div>
+                </div>
+                <div className={`${styles.chart}`}>
+                  <div className={`${styles.chartTitle}`}>Average Cost</div>
+                  <ReactEcharts
+                    style={{ margin: 0, padding: 0, width: "100%" }}
+                    option={option}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -325,7 +401,9 @@ const TransportationCost = () => {
                         </div>
                       </div>
                       <div className={`${styles.cardContent}`}>
-                        <div className={`${styles.cardValue}`}>4.5 KM</div>
+                        <div className={`${styles.cardValue}`}>
+                          {selectedData ? selectedData["T driving"] : 0}
+                        </div>
                         <div className={`${styles.cardParam}`}>/ Hour</div>
                       </div>
                       <div className={`${styles.dashed}`} />
@@ -345,17 +423,16 @@ const TransportationCost = () => {
                         </div>
                       </div>
                       <div className={`${styles.cardContent}`}>
-                        <div className={`${styles.cardValue}`}>4.5 KM</div>
+                        <div className={`${styles.cardValue}`}>
+                          {selectedData ? selectedData["T transit"] : 0}
+                        </div>
                         <div className={`${styles.cardParam}`}>/ Hour</div>
                       </div>
                     </div>
                   </div>
                   <div className={`${styles.chart}`}>
                     <div className={`${styles.chartTitle}`}>Average Cost</div>
-                    <ReactEcharts
-                      style={{ margin: 0, padding: 0, width: "100%" }}
-                      option={option}
-                    />
+                    <ChartComponent data={selectedData} style={{padding: '20px'}}/>
                   </div>
                 </div>
               ) : (

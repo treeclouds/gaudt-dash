@@ -193,7 +193,7 @@ const HousingCost = () => {
             </Source>
           </Map>
         )}
-        <Legend/>
+        <Legend label={"Housing Cost"}/>
         <SearchControlMap data={dataLocation}/>
       </Container>
     );
