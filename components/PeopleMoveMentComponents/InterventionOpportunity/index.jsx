@@ -1,7 +1,7 @@
 import fetch from "node-fetch";
 import React, { use, useEffect } from 'react';
 import DeckGL from '@deck.gl/react';
-import {LineLayer, ScatterplotLayer } from '@deck.gl/layers';
+import {ArcLayer, LineLayer, ScatterplotLayer } from '@deck.gl/layers';
 import { Map } from 'react-map-gl';
 import { useState } from 'react';
 import { Container } from './element';
@@ -56,19 +56,16 @@ const InterventionOpportunity = ({  data = DATA_URL
       getFillColor: [255, 200, 0]
     }),
     
-  //   new ScatterplotLayer({
-  //   id: 'scatter-plot',
-  //   data:data,
-  //   radiusScale: radius,
-  //   radiusMinPixels: 0.25,
-  //   getPosition: d => [d[0], d[1], 0],
-  //   getFillColor: d => (d[2] === 1 ? maleColor : femaleColor),
-  //   getRadius: d => Math.pow(2, radius),
-  //   getRadius:1,
-  //   updateTriggers: {
-  //     getFillColor: [maleColor, femaleColor]
-  //   }
-  // }),
+    new ArcLayer({
+      id: 'arc-layer',
+      data:getJson?getJson:[],
+      pickable:true,
+      getWidth: 1,
+      getSourcePosition: d => [parseFloat(d.O_lon),parseFloat(d.O_lat) ],
+      getTargetPosition: d => [parseFloat(d.D_lon),parseFloat(d.D_lat) ],
+      // getFillColor: [255, 200, 0]
+
+    })
     
   ]
 
