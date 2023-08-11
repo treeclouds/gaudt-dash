@@ -15,7 +15,6 @@ const RoadPlanner = () => {
   const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
   const [pointStartTransit, setTransitStartPoint] = useState([]);
   const [pointEndTransit, setTransitEndPoint] = useState([]);
-console.log("dir", direction)
   const [startPoint, setStartPoint] = useState(null);
   const [endPoint, setEndPoint] = useState(null);
   const [clickMode, setClickMode] = useState("start");
@@ -180,7 +179,7 @@ console.log("dir", direction)
           latitude: viewport.latitude,
           zoom: viewport.zoom,
         }}
-        style={{ height: "70vh", width: "100%" }}
+        style={{ height: "80vh", width: "100vw" }}
         mapStyle="mapbox://styles/mapbox/streets-v12"
         mapboxAccessToken={token}
         onClick={handleMapClick}
