@@ -31,8 +31,10 @@ const load = ({setGetJson})=>{
       header: true,
       download: true,
       complete: (result) => {
-        setGetJson(result.data);
-        console.log(result.data);
+        // setGetJson(result.data.filter(d=>d.D_lon!==""||d.D_lat!=="")||d.O_lon!==""||d.O_lat!=="");
+        setGetJson(result.data.filter(d=>d.D_lat!=="").filter(d=>d.O_lat!==""));
+        // console.log("tes",result.data.filter(d=>d.D_lat!==""));
+        // console.log(result.data)
       }
     }
   );
@@ -44,7 +46,7 @@ const InterventionOpportunity = ({  data = DATA_URL
   femaleColor = FEMALE_COLOR}) => {
   const [selectedWeekly, setSelectedWeekly] = useState();
   const [cluster, setCluster] = useState("Cluster 1");
-  const [radius, setRadius] = useState(8);
+  const [radius, setRadius] = useState(10);
   const [ getJson, setGetJson ] = useState();
   const layers = [
     new ScatterplotLayer({
@@ -70,7 +72,7 @@ const InterventionOpportunity = ({  data = DATA_URL
   ]
 
   useEffect(() => {
-    load({setGetJson})
+    load({ setGetJson })
   }, [])
   
 
