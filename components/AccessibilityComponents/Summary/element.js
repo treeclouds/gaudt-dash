@@ -40,7 +40,7 @@ export const SummaryWrapper = styled.div`
 export const ContentWrapper = styled.div`
   display: grid;
   overflow-y: auto;
-  max-height: 33vmax;
+  height: 280px;
   margin-top: 1rem;
 
   &::-webkit-scrollbar {

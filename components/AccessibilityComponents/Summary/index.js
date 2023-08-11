@@ -11,7 +11,6 @@ const SummaryList = ({
   key,
   pinName = "...",
   setTime,
-
 }) => {
   return (
     <SummaryWrapper id={key}>
@@ -64,7 +63,17 @@ const SummaryList = ({
   );
 };
 
-const Summary = ({ poiData, time, value, customTimeChecked, setTime,buildingCategoryAccepted }) => {
+const Summary = ({
+  poiData,
+  time,
+  value,
+  customTimeChecked,
+  setTime,
+  buildingCategoryAccepted,
+}) => {
+  console.log("poi", poiData);
+  console.log("buildingCategoryAccepted", buildingCategoryAccepted);
+
   return (
     <Wrapper>
       <p className="t18-semibold">Data Isochrone</p>
@@ -102,16 +111,22 @@ const Summary = ({ poiData, time, value, customTimeChecked, setTime,buildingCate
         }}
       />
       <ContentWrapper>
-        {poiData?.dataset?.source?.filter(item => buildingCategoryAccepted.includes(item.category)).length === 0 ? (
+        {poiData?.dataset?.source?.length === 0 ? (
           <div>No data to show</div>
         ) : (
-          poiData?.dataset?.source?.filter(item => buildingCategoryAccepted.includes(item.category)).map((val, index) => {
-            return (
-              <React.Fragment key={index}>
-                <SummaryList data={val} type="info" />
-              </React.Fragment>
-            );
-          })
+          poiData?.dataset?.source?.filter((item) => {
+              if (buildingCategoryAccepted?.length === 0) {
+                return true; 
+              }
+             else{ return buildingCategoryAccepted.includes(item.category);}
+            })
+            .map((val, index) => {
+              return (
+                <React.Fragment key={index}>
+                  <SummaryList data={val} type="info" />
+                </React.Fragment>
+              );
+            })
         )}
       </ContentWrapper>
     </Wrapper>

@@ -29,19 +29,19 @@ const AccessibilityMenu = () => {
     { label: "Cycling", value: "cycling" },
   ];
   const buildingCategoryAccepted =   [
-    "Tower",
-    "Restaurant",
-    "Cafe",
-    "Hotel",
-    "Bank",
-    "Convenience Store",
-    "Bakery",
-    "Mosque",
-    "Retail Building",
-    "Car Parking",
-    "Police",
-    "Residential Area",
-    "Government"
+    // "Tower",
+    // "Restaurant",
+    // "Cafe",
+    // "Hotel",
+    // "Bank",
+    // "Convenience Store",
+    // "Bakery",
+    // "Mosque",
+    // "Retail Building",
+    // "Car Parking",
+    // "Police",
+    // "Residential Area",
+    // "Government"
   ]
 
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
@@ -127,7 +127,7 @@ const AccessibilityMenu = () => {
 
       let payload2 = {
         limit: 50,
-        radius: Math.max(...resultTime),
+        radius: 1000,
         location: `${viewport.longitude},${viewport.latitude}`,
       };
 
@@ -157,9 +157,11 @@ const AccessibilityMenu = () => {
 
   const filteredIconBuildings = {
     ...iconBuildings,
-    features: iconBuildings?.features?.filter((feature) =>
-    buildingCategoryAccepted.includes(feature?.properties?.category_en)
-    ),
+    features: buildingCategoryAccepted.length === 0
+      ? iconBuildings?.features
+      : iconBuildings?.features?.filter((feature) =>
+          buildingCategoryAccepted.includes(feature?.properties?.category_en)
+        ),
   };
 
   const commonMapView = (
@@ -169,7 +171,7 @@ const AccessibilityMenu = () => {
         latitude: viewport.latitude,
         zoom: viewport.zoom,
       }}
-      style={{ height: "72vh", width: "100%" }}
+      style={{ height: "72vh", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/light-v10"
       mapboxAccessToken={token}
       onClick={handleMapClick}
