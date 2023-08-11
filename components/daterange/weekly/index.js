@@ -42,7 +42,7 @@ const WeeklyDatePicker = ({ value, setValue, isCompare }) => {
             ? value
               ? value[0].format("DD MMM YYYY") +
                 " - " +
-                value[1].format("DD MMM YYYY")
+                value[1].format("DD MMM YYYY").slice(0,9)+"..."
               : moment().format("DD MMM YYYY")
             : "Compare"}
         </div>

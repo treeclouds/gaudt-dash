@@ -56,16 +56,16 @@ const InterventionOpportunity = ({  data = DATA_URL
       getFillColor: [255, 200, 0]
     }),
     
-    // new ArcLayer({
-    //   id: 'arc-layer',
-    //   data:getJson?getJson:[],
-    //   pickable:true,
-    //   getWidth: 1,
-    //   getSourcePosition: d => [parseFloat(d.O_lon),parseFloat(d.O_lat) ],
-    //   getTargetPosition: d => [parseFloat(d.D_lon),parseFloat(d.D_lat) ],
-    //   // getFillColor: [255, 200, 0]
+    new ArcLayer({
+      id: 'arc-layer',
+      data:getJson?getJson:[],
+      pickable:true,
+      getWidth: 1,
+      getSourcePosition: d => [parseFloat(d.O_lon),parseFloat(d.O_lat) ],
+      getTargetPosition: d => [parseFloat(d.D_lon),parseFloat(d.D_lat) ],
+      // getFillColor: [255, 200, 0]
 
-    // })
+    })
     
   ]
 
