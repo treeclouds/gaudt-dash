@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { AccessibilityComponents, MenuNav, RoadPlanner } from "../../components";
 import Layout from "../../components/layout";
+import { Navbar } from "../../components/navbar";
 
 const Accessibility = () => {
   const MenuList = [
@@ -17,10 +18,12 @@ const Accessibility = () => {
     setSection,
   };
   return (
-    <Layout>
+    <>
+    <Navbar/>
       <MenuNav {...menuNavProps} />
       {section === 0 ? <AccessibilityComponents /> : <RoadPlanner/>}
-    </Layout>
+    </>
+
   );
 };
 

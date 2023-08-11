@@ -138,7 +138,7 @@ const RoadPlanner = () => {
           latitude: viewport.latitude,
           zoom: viewport.zoom,
         }}
-        style={{ height: "100vh", width: "100vw" }}
+        style={{ height: "70vh", width: "100%" }}
         mapStyle="mapbox://styles/mapbox/streets-v12"
         mapboxAccessToken={token}
         onClick={handleMapClick}

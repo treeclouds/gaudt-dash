@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" height="21" width="21"><title>school.svg</title><rect fill="none" x="0" y="0" width="21" height="21"></rect><rect x="1" y="1" width="19" height="19" rx="4" ry="4" fill="#f5f4fd"></rect><path fill="#625adf" transform="translate(3 3)" d="M11,13v-1h2v-1H9.5v-1H13V9h-2V8h2V7h-2V6h2V5H9.5V4H13V3h-2V2h2V1H8v13h5v-1H11z M6,11H2V1h4V11z M6,12l-2,2l-2-2H6z"></path></svg>
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_5174_2490)">
+<path d="M13.6846 15.7895V14.7368H15.7899V13.6842H12.1057V12.6316H15.7899V11.5789H13.6846V10.5263H15.7899V9.47369H13.6846V8.42105H15.7899V7.36842H12.1057V6.31579H15.7899V5.26316H13.6846V4.21053H15.7899V3.1579H10.5267V16.8421H15.7899V15.7895H13.6846ZM8.42146 13.6842H4.21094V3.1579H8.42146V13.6842ZM8.42146 14.7368L6.3162 16.8421L4.21094 14.7368H8.42146Z" fill="#388EBC"/>
+</g>
+<defs>
+<clipPath id="clip0_5174_2490">
+<rect width="20" height="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>
