@@ -5,7 +5,7 @@
 .secondary {
   width: 25%;
   overflow: scroll;
-  height: 70%;
+  min-height: 884px;
   flex-shrink: 0;
   border-left: 1px solid var(--gray-300, #d0d5dd);
   background: var(--base-white, #fff);

@@ -1,10 +1,10 @@
 import React from "react";
 import { ContentWrapper, Wrapper } from "./element";
 
-const Legend = () => {
+const Legend = ({label}) => {
   return (
     <Wrapper>
-      <p className="t14-bold">Housing Cost</p>
+      <p className="t14-bold">{label}</p>
       <ContentWrapper>
         <div className="l1"> </div>
         <div className="l2"></div>

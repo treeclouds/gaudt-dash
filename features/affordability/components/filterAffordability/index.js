@@ -20,6 +20,7 @@ const FilterComponent = ({
   setTransport,
   transport2,
   setTransport2,
+  handleApply,
 }) => {
   const [isOpenLocation, setIsOpenLocation] = useState(false);
   const [isOpenMode, setIsOpenMode] = useState(false);
@@ -34,6 +35,7 @@ const FilterComponent = ({
     "Private Car",
     "Private Motorcycle",
   ];
+
   function handleLocationOpen() {
     setIsOpenLocation(!isOpenLocation);
     setIsOpenMode(false);
@@ -44,6 +46,7 @@ const FilterComponent = ({
     setIsOpenLocation(false);
     setIsOpenCompare(false);
   }
+  
   return (
     <div className={`${styles.container}`}>
       <div className={`${styles.label}`}>Layer</div>
@@ -62,6 +65,7 @@ const FilterComponent = ({
           handleClose={() => {
             setIsOpenLocation(false);
           }}
+          handleApply={handleApply}
         />
       </div>
       <div className={`${styles.inputContainer}`}>
