@@ -9,7 +9,7 @@ export const Navbar = ({ title }) => {
   const router = useRouter();
   let { t } = useTranslation();
   const currentTime = moment().tz("Asia/Jakarta").format("h:mm A");
-  const jakartaTime = `${currentTime} Jakarta Time (UTC/GMT +7 hours)`;
+  const jakartaTime = `${currentTime} Jakarta Time (UTC+07:00)`;
 
   return (
     <div className={`${styles.navbar}`} style={{ backgroundColor: "#141049" }}>

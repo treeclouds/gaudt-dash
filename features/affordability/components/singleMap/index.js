@@ -9,10 +9,13 @@ import {
   destinationLayer,
   filterLayer,
   filterPolygon,
+  highlightLayer,
   originLayer,
   originPolygon,
+  label,
 } from "./mapStyles";
 import { AddAPhoto } from "@mui/icons-material";
+import Legend from "../Legend";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -34,6 +37,8 @@ const SingleMap = ({
   setTransport2,
   setLoading,
   setSelectedData,
+  colorLayer,
+  label,
 }) => {
   const [location, setLocation] = useState({}); // index 0 = origin, index 1 = destination
   const [viewPort, setViewPort] = useState({
@@ -44,45 +49,64 @@ const SingleMap = ({
 
   const [summary, setSummary] = useState(null);
   const [layer, setLayer] = useState({});
+  const [listColor, setListColor] = useState([]);
+  const [listGrade, setListGrade] = useState([]);
+  const [fillOriginStyle, setFillOriginStyle] = useState(originPolygon);
+  const [fillDestinationStyle, setFillDestinationStyle] = useState(filterPolygon);
+
   const [hoverInfo, setHoverInfo] = useState({
     longitude: null,
-    latitude:  null,
-    countyName: ""
+    latitude: null,
+    countyName: "",
   });
 
   function getColor(d) {
-    return d > 23000
-      ? "#800026"
-      : d > 19000
-      ? "#BD0026"
-      : d > 16000
-      ? "#E31A1C"
-      : d > 13000
-      ? "#FC4E2A"
-      : d > 10000
-      ? "#FD8D3C"
-      : d > 5000
-      ? "#FEB24C"
-      : d > 3000
-      ? "#FED976"
-      : "#FFEDA0";
+    return d > listGrade[7]
+      ? listColor[7]
+      : d > listGrade[6]
+      ? listColor[6]
+      : d > listGrade[5]
+      ? listColor[5]
+      : d > listGrade[4]
+      ? listColor[4]
+      : d > listGrade[3]
+      ? listColor[3]
+      : d > listGrade[2]
+      ? listColor[2]
+      : d > listGrade[1]
+      ? listColor[1]
+      : d > listGrade[0]
+      ? listColor[0]
+      : "#FFF";
   }
 
-  function styleLayer(feature) {
-    return {
-      weight: 1,
-      opacity: 1,
-      //color: 'white',
-      color: "#666" /* #666 - dark grey */,
-      dashArray: "3",
-      fillOpacity: 0.7,
-      fillColor: getColor(feature.properties["T driving"]),
-    };
-  }
+ 
   useEffect(() => {
+    console.log("ALL", allData)
     setLocation(allData);
-    setLayer(dataLayer);
-  }, [allData]);
+    const values = [];
+    const tempColor = colorLayer["transit cost"]["color"];
+    const tempGrade = colorLayer["transit cost"]["grades"];
+    // 
+    setListColor(tempColor);
+    setListGrade(tempGrade);
+    for (let i = 0, len = tempColor.length; i < len; i++) {
+      values.push(tempGrade[i]);
+      values.push(tempColor[i]);
+    }
+    const temp = ["interpolate", ["linear"], ["get", "T driving"]];
+    const styleLayer = {
+      id: "data",
+      type: "fill",
+      source: "data",
+      paint: {
+        "fill-color": temp.concat(values),
+        "fill-opacity": 0.5,
+      },
+    };
+    console.log("STYLE LAYER", styleLayer)
+    setLayer(styleLayer)
+  }, [allData, colorLayer]);
 
   // const [origin, setOrigin] = useState(null);
   // const [destination, setDestination] = useState(null);
@@ -98,9 +122,12 @@ const SingleMap = ({
     [selectedDestination]
   );
 
-  const mapRef = useRef();
-  const onMapLoad = useCallback(() => {}, []);
-  const selectedCounty = (hoverInfo && hoverInfo.countyName) || "";
+  const selectedCounty = (hoverInfo && hoverInfo.OBJECTID) || "";
+  const hoverHighlight = useMemo(
+    () => ["in", "OBJECTID", selectedCounty],
+    [selectedCounty]
+  );
+
   const data = useMemo(() => {
     return allData;
   }, [allData]);
@@ -124,23 +151,44 @@ const SingleMap = ({
         item.properties["T transit"] = parseFloat(
           _fromOrigin[item.properties["WADMKD"]]["T transit"]
         );
+        item.properties["color"] = getColor(parseFloat(
+          _fromOrigin[item.properties["WADMKD"]]["CO2e transit"]
+        ))
       } else {
         item.properties["T driving"] = 0;
         item.properties["CO2e driving"] = 0;
         item.properties["CO2e transit"] = 0;
         item.properties["T ridehail"] = 0;
         item.properties["T transit"] = 0;
+        item.properties["color"] = "#FFF";
       }
     });
-    setLayer(dataLayer);
+    
     setLoading(false);
-    console.log("ITEM", location);
+  }
+
+  function updateStyleClick(_id, _color) {
+    console.log("UPDATE", _id, _color)
+    return {
+      id: _id,
+      type: "fill",
+      source: "maine",
+      layout: {},
+      paint: {
+        "fill-color": [
+          "interpolate",
+          ["linear"],
+          ["get", "WADMKD"],
+          1,
+          _color,
+        ],
+      },
+    }
   }
 
   const onClick = useCallback(
     (event) => {
       const feature = event.features && event.features[0];
-      console.log("Feature", feature);
       if (feature) {
         const coordinate = JSON.parse(feature.properties.centroid);
         setViewPort({
@@ -154,22 +202,27 @@ const SingleMap = ({
           latitude: coordinate.lat,
           OBJECTID: feature && feature.properties.OBJECTID,
           WADMKD: feature && feature.properties.WADMKD,
+          price: feature && feature.properties["T driving"]
         };
         const from_origin = JSON.parse(feature.properties.from_origin);
+  
         if (origin) {
           if (destination) {
             setOrigin(temp);
             updateDataMap(from_origin);
+            setFillOriginStyle(updateStyleClick("originStyle", feature.properties.color));
             setDestination(null);
             setSelectedData(null);
           } else {
             setDestination(temp);
             setSelectedData(feature.properties);
+            setFillDestinationStyle(updateStyleClick("destinationStyle", feature.properties.color));
             console.log("SELECTED DATA", feature.properties);
             console.log(temp);
           }
         } else {
           setOrigin(temp);
+          setFillOriginStyle(updateStyleClick("originStyle", feature.properties.color));
           updateDataMap(from_origin);
         }
         setSummary(feature);
@@ -183,9 +236,44 @@ const SingleMap = ({
     setHoverInfo({
       longitude: event.lngLat.lng,
       latitude: event.lngLat.lat,
-      countyName: county && county.properties.WADMKD
+      OBJECTID: county && county.properties.OBJECTID,
+      countyName: county && county.properties.WADMKD,
     });
   }, []);
+
+
+
+  async function handleApplyFilter() {
+    setLoading(true);
+    console.log("ALL DATA APPLY", location, origin, destination);
+    let temp1;
+    let temp2;
+    data["features"].forEach( async (res) => {
+      if (res.properties.WADMKD === origin?.WADMKD) {
+        temp1 = res.properties;
+      }
+
+      if (res.properties.WADMKD === destination?.WADMKD) {
+        temp2 = res.properties;
+      }
+    });
+  
+    await updateDataMap(temp1.from_origin);
+    // setOrigin({
+    //   longitude: temp1.centroid.lng,
+    //   latitude: temp1.centroid.lat,
+    //   zoom: 12,
+    //   WADMKD: temp1.WADMKD,
+    // });
+   
+    // setDestination({
+    //   longitude: temp2.centroid.lng,
+    //   latitude: temp2.centroid.lat,
+    //   zoom: 12,
+    //   WADMKD: temp2.WADMKD,
+    // });
+    setLoading(false);
+  }
 
   return (
     <div className={`${styles.container}`}>
@@ -203,44 +291,26 @@ const SingleMap = ({
         setTransport={setTransport}
         transport2={transport2}
         setTransport2={setTransport2}
+        handleApply={handleApplyFilter}
       />
       <Map
         mapboxAccessToken={MAPBOX_TOKEN}
         initialViewState={viewPort}
         onClick={onClick}
         style={{ width: "100%", height: "100%" }}
-        mapStyle="mapbox://styles/mapbox/outdoors-v12"
+        mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
         interactiveLayerIds={["data"]}
         onMouseMove={onHover}
       >
         <Source type="geojson" data={location}>
           <Layer beforeId="waterway-label" {...layer} />
           <Layer beforeId="waterway-label" {...filterLayer} />
+          <Layer {...highlightLayer} filter={hoverHighlight} />
           <Layer {...originLayer} filter={filterOrigin} />
-          <Layer {...originPolygon} filter={filterOrigin} />
+          <Layer {...fillOriginStyle} filter={filterOrigin} />
           <Layer {...destinationLayer} filter={filterDestination} />
-          <Layer {...filterPolygon} filter={filterDestination} />
+          <Layer {...fillDestinationStyle} filter={filterDestination} />
         </Source>
-        {/* <Source type="geojson" data={allData}>
-          <Layer beforeId="waterway-label" {...dataLayer} />
-          <Layer {...originLayer} filter={filterOrigin} />
-          <Layer {...originPolygon} filter={filterOrigin} />
-          <Layer {...filterLayer} filter={filterDestination} />
-          <Layer {...filterPolygon} filter={filterDestination} />
-        </Source> */}
-        {/* <Source type="geojson" data={allData}>
-          <Layer beforeId="waterway-label" {...dataLayer} />
-          <Layer
-            {...filterLayer}
-            filter={filterDestination}
-          />
-          <Layer
-            {...filterPolygon}
-            filter={filterDestination}
-          />
-        </Source> */}
-
-        {/* <NavigateButton /> */}
         {origin ? (
           <Marker longitude={origin.longitude} latitude={origin.latitude}>
             <div style={{ fontSize: "24px" }}>
@@ -269,16 +339,19 @@ const SingleMap = ({
             </div>
           </Marker>
         ) : null}
-        <Popup
-          longitude={hoverInfo?.longitude}
-          latitude={hoverInfo?.latitude}
-          offset={[0, -10]}
-          closeButton={false}
-          className="county-info"
-        >
-          {selectedCounty}
-        </Popup>
+        {selectedCounty && (
+          <Popup
+            longitude={hoverInfo?.longitude}
+            latitude={hoverInfo?.latitude}
+            offset={[0, -10]}
+            closeButton={false}
+            className="county-info"
+          >
+            {hoverInfo.countyName}
+          </Popup>
+        )}
       </Map>
+      <Legend label={label}/>
     </div>
   );
 };

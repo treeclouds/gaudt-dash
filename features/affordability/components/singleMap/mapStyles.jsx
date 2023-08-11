@@ -1,4 +1,4 @@
-export const commonLayer= {
+export const commonLayer = {
   id: "commonLayer",
   type: "fill",
   paint: {
@@ -6,36 +6,48 @@ export const commonLayer= {
     "fill-opacity": 0.5,
   },
 }
+// Highlighted county polygons
+export const highlightLayer = {
+  id: 'counties-highlighted',
+  type: "line",
+  source: "maine",
+  layout: {},
+  paint: {
+    "line-color": "#F04438",
+    "line-dasharray": [2, 1],
+    "line-width": 3,
+  },
+};
 
-export const dataLayer = {
-    id: "data",
-    type: "fill",
-    source: "data",
-    paint: {
-      "fill-color": [
-        "interpolate",
-        ["linear"],
-        ["get", "T driving"],
-        0,
-        "#F2F4F7",
-        2000,
-        "#DAEED1",
-        8000,
-        "#C2E3C6",
-        10000,
-        "#A5D6D1",
-        50000,
-        "#9ACBE0",
-        100000,
-        "#3DDEA9",
-        500000,
-        "#3D4EA9",
+// export const dataLayer = {
+//     id: "data",
+//     type: "fill",
+//     source: "data",
+//     paint: {
+//       "fill-color": [
+//         "interpolate",
+//         ["linear"],
+//         ["get", "T driving"],
+//         0,
+//         "#F2F4F7",
+//         2000,
+//         "#DAEED1",
+//         8000,
+//         "#C2E3C6",
+//         10000,
+//         "#A5D6D1",
+//         50000,
+//         "#9ACBE0",
+//         100000,
+//         "#3DDEA9",
+//         500000,
+//         "#3D4EA9",
         
-      ],
-      // "fill-outline-color": "#FFF",
-      "fill-opacity": 1,
-    },
-  };
+//       ],
+//       // "fill-outline-color": "#FFF",
+//       "fill-opacity": 1,
+//     },
+//   };
 
 export const originLayer = {
   id: "oriOutline",
@@ -60,7 +72,7 @@ export const originPolygon = {
       ["linear"],
       ["get", "WADMKD"],
       1,
-      "#DAEED1",
+      "#f7fcf0",
     ],
     "fill-opacity": 1,
   },
