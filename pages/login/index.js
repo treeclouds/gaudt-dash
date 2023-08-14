@@ -23,7 +23,7 @@ const Login = () => {
     e.preventDefault();
     if (email === "admin" && password === "admin") {
       cookies.set("getUserInfo", "tokenValueHex64");
-      router.push("/");
+      router.push("/home");
     } else {
       cookies.remove("getUserInfo")
       alert("invalid credential");

@@ -1,8 +1,6 @@
-import React from "react";
-import { Wrapper, SummaryWrapper, ContentWrapper } from "./element";
-import { StyledSelect } from "../element";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Image from "next/image";
+import React from "react";
+import { ContentWrapper, SummaryWrapper, Wrapper } from "./element";
 
 const SummaryList = ({
   display = "appear",
@@ -84,32 +82,7 @@ const Summary = ({
       />
       <hr />
       <p className="t14-bold">Isochrone Minutes</p>
-      <StyledSelect
-        disabled={true}
-        IconComponent={ExpandMoreIcon}
-        native={false}
-        displayEmpty={true}
-        inputProps={{ "aria-label": "Without label" }}
-        multiple
-        fullWidth
-        value={time}
-        style={{
-          fontWeight: 500,
-          fontFamily: "Inter",
-          fontSize: "14px",
-          lineHeight: "20px",
-        }}
-        renderValue={(selected) => {
-          let selectedValue = selected.filter((el) => el !== undefined);
-          if (selectedValue.length === 0 && customTimeChecked) {
-            return `${value} minutes`; // Show custom time text directly
-          } else if (customTimeChecked && selectedValue.length > 0) {
-            return `${selectedValue.join(", ")}, ${value} Minutes`;
-          } else {
-            return selectedValue.join(", ");
-          }
-        }}
-      />
+
       <ContentWrapper>
         {poiData?.dataset?.source?.length === 0 ? (
           <div>No data to show</div>

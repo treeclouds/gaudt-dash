@@ -94,7 +94,7 @@ const Summary = ({ direction, filter, setFilter }) => {
               <label className="t14-semibold">Carbon Emission</label>
             </div>
           </div>
-          <p>
+          <p className="t14-bold">
             {" "}
             {Co2_details?.co2e_saved?.text
               ? `Saved ${Co2_details?.co2e_saved?.text}`
@@ -115,7 +115,8 @@ const Summary = ({ direction, filter, setFilter }) => {
               <label className="t14-semibold">Fuel</label>
             </div>
           </div>
-          <p>
+          <p className="t14-bold">
+
             {Co2_details?.cost_savings
               ? `Saved ${Co2_details?.cost_savings?.text}`
               : null}
@@ -136,7 +137,8 @@ const Summary = ({ direction, filter, setFilter }) => {
               <label className="t14-semibold">Distance</label>
             </div>
           </div>
-          <p>{Co2_details?.dist_saved?.text || ""}</p>
+          <p className="t14-bold">
+{Co2_details?.dist_saved?.text || ""}</p>
         </div>
 
         <div>
@@ -153,7 +155,8 @@ const Summary = ({ direction, filter, setFilter }) => {
               <label className="t14-semibold">Total Time</label>
             </div>
           </div>
-          <p>{Co2_details?.time_saved?.text || ""}</p>
+          <p className="t14-bold">
+{Co2_details?.time_saved?.text || ""}</p>
         </div>
       </CO2Wrapper>
 

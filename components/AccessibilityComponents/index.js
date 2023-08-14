@@ -42,6 +42,7 @@ const AccessibilityMenu = () => {
     // "Police",
     // "Residential Area",
     // "Government"
+    // "Hospital"
   ]
 
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
