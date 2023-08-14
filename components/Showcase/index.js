@@ -2,8 +2,11 @@ import React from "react";
 import { Wrapper, ContentWrapper, CardItem } from "./element";
 import Image from "next/image";
 import { Tooltip } from "@nextui-org/react";
+import { useRouter } from 'next/router'
 
 const DashboardHome = () => {
+  const router = useRouter()
+
   const dummyData = [
     {
       id: 1,
@@ -36,7 +39,7 @@ const DashboardHome = () => {
         </div>
         {dummyData.map((val, index) => {
           return (
-            <CardItem key={index} disable={val.disable}>
+            <CardItem key={index} disable={val.disable} onClick={()=> router.push(val.location)}>
               <div className="header-card">
                 <div>
                   <Image
