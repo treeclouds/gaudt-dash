@@ -14,7 +14,9 @@ export const Wrapper = styled.div`
 
   }
 
-
+.description{
+  padding: 0 2%;
+}
   .header{
     text-align:center ;
     background-color:#45B2EF;

@@ -11,7 +11,7 @@ const index = ({ steps }) => {
       
         </div>
         <div
-          className="t14-regular"
+          className="t14-regular description"
           dangerouslySetInnerHTML={{
             __html: sanitize(steps?.html_instructions),
           }}
