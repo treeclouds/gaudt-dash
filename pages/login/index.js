@@ -18,14 +18,23 @@ const Login = () => {
   const handlePasswordChange = (e) => {
     setPassword(e.target.value);
   };
+  const validCredentials = [
+    { email: "admin", password: "admin", cookieKey: "tokenValueHex64" },
+    { email: "adminb", password: "adminb", cookieKey: "tokenValueHex64B" }
+  ];
+  
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (email === "admin" && password === "admin") {
-      cookies.set("getUserInfo", "tokenValueHex64");
+    const validCredential = validCredentials.find(
+      cred => cred.email === email && cred.password === password
+    );
+    console.log(validCredential)
+    if (validCredential) {
+      cookies.set("getUserInfo", validCredential.cookieKey);
       router.push("/home");
     } else {
-      cookies.remove("getUserInfo")
+      cookies.remove("getUserInfo");
       alert("invalid credential");
       setEmail("");
       setPassword("");

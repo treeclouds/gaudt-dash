@@ -5,9 +5,8 @@ import { Tooltip } from "@nextui-org/react";
 import moment from "moment";
 import { useRouter } from "next/router";
 
-const DashboardHome = () => {
+const DashboardHome = ({ token }) => {
   const router = useRouter();
-
   const today = moment();
   const EconomyDummy = [
     {
@@ -18,7 +17,10 @@ const DashboardHome = () => {
       logo: "/icons/traffic-logo.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/",
+      location:
+        token === "tokenValueHex64B"
+          ? "/dashboard?user=B"
+          : "/dashboard?user=A",
     },
     {
       id: 2,
@@ -28,7 +30,7 @@ const DashboardHome = () => {
       logo: "/icons/afford-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/",
+      location: "/affordability",
     },
     {
       id: 3,
@@ -38,7 +40,7 @@ const DashboardHome = () => {
       logo: "/icons/transport-market-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/",
+      location: "/affordability",
     },
   ];
 
@@ -51,7 +53,7 @@ const DashboardHome = () => {
       logo: "/icons/multi-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/",
+      location: "/environment",
     },
     {
       id: 2,
@@ -61,7 +63,7 @@ const DashboardHome = () => {
       logo: "/icons/environmental-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/",
+      location: "/environment",
     },
     {
       id: 3,
@@ -71,7 +73,7 @@ const DashboardHome = () => {
       logo: "/icons/transport-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/",
+      location: "/environment",
     },
   ];
 
@@ -111,11 +113,16 @@ const DashboardHome = () => {
         </div>
         {EconomyDummy.map((val, index) => {
           return (
-            <CardItem key={index} disable={val.disable}>
-              <div
-                className="header-card"
-                onClick={() => router.push(val.location)}
-              >
+            <CardItem
+              key={index}
+              disable={val.disable}
+              onClick={() => {
+                if (!val.disable) {
+                  router.push(val.location);
+                }
+              }}
+            >
+              <div className="header-card">
                 <div>
                   <Image
                     className="image-logo"
@@ -159,11 +166,16 @@ const DashboardHome = () => {
         </div>
         {InfraDummy.map((val, index) => {
           return (
-            <CardItem key={index} disable={val.disable}>
-              <div
-                className="header-card"
-                onClick={() => router.push(val.location)}
-              >
+            <CardItem
+              key={index}
+              disable={val.disable}
+              onClick={() => {
+                if (!val.disable) {
+                  router.push(val.location);
+                }
+              }}
+            >
+              <div className="header-card">
                 <div>
                   <Image
                     className="image-logo"
@@ -205,11 +217,16 @@ const DashboardHome = () => {
         </div>
         {PeopleDummy.map((val, index) => {
           return (
-            <CardItem key={index} disable={val.disable}>
-              <div
-                className="header-card"
-                onClick={() => router.push(val.location)}
-              >
+            <CardItem
+              key={index}
+              disable={val.disable}
+              onClick={() => {
+                if (!val.disable) {
+                  router.push(val.location);
+                }
+              }}
+            >
+              <div className="header-card">
                 <div>
                   <Image
                     className="image-logo"
