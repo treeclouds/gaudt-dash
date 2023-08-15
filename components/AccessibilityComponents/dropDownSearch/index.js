@@ -6,7 +6,12 @@ import {
   getDataAccessibilityFunction,
 } from "../../../api/saga";
 import { Wrapper } from "./element";
-const DropDownSearch = ({ setViewport, isOpen, setIsopen, setMiniReload }) => {
+const DropDownSearch = ({
+  setViewport,
+  isOpen,
+  setIsopen,
+  setMiniReload,
+}) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
 
@@ -21,9 +26,9 @@ const DropDownSearch = ({ setViewport, isOpen, setIsopen, setMiniReload }) => {
           token: token,
         };
         const results = await getDataAccessibilityFunction(payload);
-        console.log(results);
         if (results) {
           setDataSuggestion(results?.data?.features);
+          setMiniReload(true);
         }
       };
       ListLocation();
@@ -45,6 +50,8 @@ const DropDownSearch = ({ setViewport, isOpen, setIsopen, setMiniReload }) => {
     setIsopen(false);
   };
   const handleClick = (value) => {
+    setMiniReload(false);
+
     setSearch(value.text);
     handleClose();
     const updatedViewPort = {
@@ -53,7 +60,6 @@ const DropDownSearch = ({ setViewport, isOpen, setIsopen, setMiniReload }) => {
       zoom: 13,
     };
     setViewport(updatedViewPort);
-    setMiniReload(true)
   };
 
   return (
