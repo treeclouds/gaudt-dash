@@ -148,7 +148,7 @@ const RoadPlanner = () => {
     height: "100vh",
     latitude: -6.17468,
     longitude: 106.82744,
-    zoom: 15,
+    zoom: 13,
   });
 
   return (
@@ -171,8 +171,8 @@ const RoadPlanner = () => {
 
       <Map
         initialViewState={{
-          longitude: viewport.longitude,
-          latitude: viewport.latitude,
+          longitude: viewport.longitude || startPoint?.longitude,
+          latitude: viewport.latitude|| endpoint?.longitude,
           zoom: viewport.zoom,
         }}
         style={{ height: "80vh", width: "100vw" }}
@@ -214,7 +214,7 @@ const RoadPlanner = () => {
             </div>
           </Marker>
         )}
-        {pointStartTransit.length > 0 && filter[0].value === "transit"
+        {startPoint !==null && endPoint !==null && pointStartTransit.length > 0 && filter[0].value === "transit"
           ? pointStartTransit.map((point, index) => {
               return (
                 <div key={index}>
@@ -242,7 +242,7 @@ const RoadPlanner = () => {
             })
           : null}
 
-        {pointEndTransit.length > 0 && filter[0].value === "transit"
+        {startPoint !==null && endPoint !==null && pointEndTransit.length > 0 && filter[0].value === "transit"
           ? pointEndTransit.map((point, index) => {
               return (
                 <div key={index}>

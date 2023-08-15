@@ -1,8 +1,7 @@
 import Image from "next/image";
-import styles from "./dropDownCardAfforadbility.module.css";
+import { useState } from "react";
 import DropDownSearch from "../dropDownSearch";
-import { useEffect, useState } from "react";
-import { getDataAccessibilityFunction } from "../../../../api/saga";
+import styles from "./dropDownCardAfforadbility.module.css";
 
 const DropDownCardAfforadbility = ({
   placeholder,
@@ -14,9 +13,6 @@ const DropDownCardAfforadbility = ({
 }) => {
   const [isOpenOrigin, setIsOpenOrigin] = useState(false);
   const [isOpenDestination, setIsOpenDestination] = useState(false);
-  const [data, setData] = useState([]);
-  const [temp, setTemp] = useState("");
-  const [temp2, setTemp2] = useState("");
   const [origin, setOrigin] = useState(null);
   const [destination, setDestination] = useState(null);
 
@@ -38,6 +34,8 @@ const DropDownCardAfforadbility = ({
   function handleCancel() {
     setOrigin("");
     setDestination("");
+    setStartPoint(null);
+    setEndPoint(null);
     handleClose();
   }
 
@@ -48,8 +46,6 @@ const DropDownCardAfforadbility = ({
     setStartPoint(searchStart);
     setEndPoint(searchEnd);
     handleOpen(false);
- 
-
   }
   return (
     <div className={`${styles.container}`}>
