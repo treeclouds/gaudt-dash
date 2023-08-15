@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import DropDownCardAfforadbility from "../../features/affordability/components/dropDownCardAfforadbility";
+import DropDownCardAfforadbility from "./Components/dropDownCardAfforadbility";
 import { Wrapper } from "./element";
 import Summary from "./Summary";
 import Map, { Layer, Source, Marker } from "react-map-gl";
@@ -135,8 +135,6 @@ const RoadPlanner = () => {
   const token =
     "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
 
-  const [origin, setOrigin] = useState(null);
-  const [destination, setDestination] = useState(null);
   const [isOpenLocation, setIsOpenLocation] = useState(false);
   const [isOpenMode, setIsOpenMode] = useState(false);
 
@@ -148,8 +146,8 @@ const RoadPlanner = () => {
   const [viewport, setViewport] = useState({
     width: "100%",
     height: "100vh",
-    latitude: -6.17468, // Replace with the latitude of your starting point
-    longitude: 106.82744, // Replace with the longitude of your starting point
+    latitude: -6.17468,
+    longitude: 106.82744,
     zoom: 15,
   });
 
@@ -160,11 +158,8 @@ const RoadPlanner = () => {
         <div style={{ zIndex: "200" }}>
           <DropDownCardAfforadbility
             placeholder={"Select Origin and Destination"}
-            origin={origin}
-            setOrigin={setOrigin}
-            destination={destination}
-            setDestination={setDestination}
-            // setFilter={setLocation}
+            setStartPoint={setStartPoint}
+            setEndPoint={setEndPoint}
             isOpen={isOpenLocation}
             handleOpen={handleLocationOpen}
             handleClose={() => {
