@@ -148,7 +148,7 @@ const RoadPlanner = () => {
     height: "100vh",
     latitude: -6.17468,
     longitude: 106.82744,
-    zoom: 13,
+    zoom: 12,
   });
 
   return (
