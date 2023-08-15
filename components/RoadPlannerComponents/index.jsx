@@ -3,6 +3,7 @@ import DropDownCardAfforadbility from "../../features/affordability/components/d
 import { Wrapper } from "./element";
 import Summary from "./Summary";
 import Map, { Layer, Source, Marker } from "react-map-gl";
+import EmptyContent from "./Components/EmptyContent";
 import "mapbox-gl/dist/mapbox-gl.css";
 import {
   getDirectionAPIFunction,
@@ -218,7 +219,7 @@ const RoadPlanner = () => {
             </div>
           </Marker>
         )}
-          {pointStartTransit.length > 0 && filter[0].value === "transit"
+        {pointStartTransit.length > 0 && filter[0].value === "transit"
           ? pointStartTransit.map((point, index) => {
               return (
                 <div key={index}>
@@ -230,11 +231,11 @@ const RoadPlanner = () => {
                   >
                     <div style={{ color: "blue", fontSize: "24px" }}>
                       <Image
-                       src={
-                        point.properties.mode === "BUS"
-                          ? "/icons/bus-blue-icon-map.svg"
-                          : "/icons/train-red-icon-map.svg"
-                      }
+                        src={
+                          point.properties.mode === "BUS"
+                            ? "/icons/bus-blue-icon-map.svg"
+                            : "/icons/train-red-icon-map.svg"
+                        }
                         alt="Icon"
                         width={30}
                         height={30}
@@ -289,16 +290,21 @@ const RoadPlanner = () => {
                 "line-color": [
                   "match",
                   ["get", "travel_mode"],
-                  "WALKING", "green",
-                  "DRIVING", "#45B2EF",
-                  "TRANSIT", [
+                  "WALKING",
+                  "green",
+                  "DRIVING",
+                  "#45B2EF",
+                  "TRANSIT",
+                  [
                     "match",
                     ["get", "mode"],
-                    "BUS", "#3064B9",
-                    "TRAIN", "#F04438",
-                    "#AAAAAA" 
+                    "BUS",
+                    "#3064B9",
+                    "TRAIN",
+                    "#F04438",
+                    "#AAAAAA",
                   ],
-                  "#AAAAAA" 
+                  "#AAAAAA",
                 ],
                 "line-width": 4,
                 "line-opacity": 1,
@@ -308,7 +314,11 @@ const RoadPlanner = () => {
         ) : null}
       </Map>
 
-      <Summary direction={direction} filter={filter} setFilter={setFilter} />
+      {startPoint && endPoint ? (
+        <Summary direction={direction} filter={filter} setFilter={setFilter} />
+      ) : (
+        <EmptyContent />
+      )}
     </div>
   );
 };
