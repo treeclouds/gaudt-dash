@@ -21,7 +21,7 @@ const Walking = ({ steps }) => {
         />
         <div className="t12-medium">{steps?.distance?.text}</div>
       </Wrapper>
-      <DetailSteps>
+      {/* <DetailSteps>
         {steps?.steps?.length > 0 &&
           steps?.steps?.map((val, index) => {
             if (val?.html_instructions) {
@@ -46,7 +46,7 @@ const Walking = ({ steps }) => {
               return null;
             }
           })}
-      </DetailSteps>
+      </DetailSteps> */}
     </>
   );
 };
