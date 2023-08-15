@@ -6,63 +6,29 @@ import {
   getDataAccessibilityFunction,
 } from "../../../api/saga";
 import { Wrapper } from "./element";
-const DropDownSearch = ({
-  setViewport,
-  viewport,
-  miniReload,
-  isOpen,
-  setIsopen,
-}) => {
+const DropDownSearch = ({ setViewport, isOpen, setIsopen, setMiniReload }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
-  const [metaIdSuggestion, setMetaSuggestion] = useState(null);
+
   const token =
     "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
-  const session = "434366f8-7e17-4f2a-a47e-285f150dc130";
   useEffect(() => {
     if (search !== "") {
       const ListLocation = async function () {
+        const stringWithoutSpaces = search?.replace(/ /g, "%20");
         let payload = {
-          name: search || "",
-          limit: 5,
+          name: stringWithoutSpaces || "",
           token: token,
-          session: session,
         };
         const results = await getDataAccessibilityFunction(payload);
+        console.log(results);
         if (results) {
-          setDataSuggestion(results?.data?.suggestions);
+          setDataSuggestion(results?.data?.features);
         }
       };
       ListLocation();
     }
   }, [search]);
-
-  useEffect(() => {
-    miniReload(false);
-
-    if (metaIdSuggestion) {
-      const ListLocation = async function () {
-        let payload = {
-          metaID: metaIdSuggestion,
-          token: token,
-          session: session,
-        };
-
-        const results = await getCoordinateAccessibilityFunction(payload);
-        if (results) {
-          miniReload(true);
-          let geo = results?.data?.features?.[0]?.geometry?.coordinates;
-
-          setViewport({
-            ...viewport,
-            longitude: geo?.[0],
-            latitude: geo?.[1],
-          });
-        }
-      };
-      ListLocation();
-    }
-  }, [metaIdSuggestion]);
 
   function handleChange(event) {
     if (event.length > 0) {
@@ -79,10 +45,17 @@ const DropDownSearch = ({
     setIsopen(false);
   };
   const handleClick = (value) => {
-    setMetaSuggestion(value.mapbox_id);
-    setSearch(value.name);
+    setSearch(value.text);
     handleClose();
+    const updatedViewPort = {
+      latitude: value?.center[1],
+      longitude: value?.center[0],
+      zoom: 13,
+    };
+    setViewport(updatedViewPort);
+    setMiniReload(true)
   };
+
   return (
     <Wrapper>
       <div className={styles.dropDownSearch}>
@@ -158,10 +131,10 @@ const DropDownSearch = ({
                             />
                           </div>
                           <div>
-                            <label className={`t14-bold`}>{val.name}</label>
+                            <label className={`t14-bold`}>{val.text}</label>
                             <br />
                             <label className="t12-medium">
-                              {val.place_formatted}
+                              {val.place_name}
                             </label>
                           </div>
                         </div>

@@ -64,7 +64,7 @@ const AccessibilityMenu = () => {
   const [viewport, setViewport] = useState({
     longitude: 106.8456,
     latitude: -6.2088,
-    zoom: 12,
+    zoom: 13,
   });
   const handleMapClick = (event) => {
     const clickedLatitude = event.lngLat.lat;
@@ -359,7 +359,7 @@ const AccessibilityMenu = () => {
         setIsopen={setIsopen}
         setViewport={setViewport}
         viewport={viewport}
-        miniReload={setMiniReload}
+        setMiniReload={setMiniReload}
       />
     </>
   );

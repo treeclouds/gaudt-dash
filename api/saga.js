@@ -60,7 +60,7 @@ export async function getDirectionAPIFunction(start,end, mode) {
  export async function getDataAccessibilityFunction(payload) {
   return new Promise(async resolve => {
      axios
-       .get(`https://api.mapbox.com/search/searchbox/v1/suggest?q=${payload.name}&session_token=${payload.session}&access_token=${payload.token}&limit=${payload.limit}&language=en&types=neighborhood%2Cplace%2Cpoi%2Caddress%2Cstreet%2Cregion%2Cdistrict%2Cpostcode%2Clocality&proximity=106.8802132%2C-6.2233982`, {})
+       .get(`https://api.mapbox.com/geocoding/v5/mapbox.places/${payload.name}.json?country=id&access_token=${payload.token}`, {})
        .then(res => {
          resolve(res);
        })
