@@ -3,11 +3,10 @@ import { Wrapper, ContentWrapper, CardItem, DisableWrapper } from "./element";
 import Image from "next/image";
 import { Tooltip } from "@nextui-org/react";
 import moment from "moment";
-import { useRouter } from 'next/router'
-
+import { useRouter } from "next/router";
 
 const DashboardHome = () => {
-  const router = useRouter()
+  const router = useRouter();
 
   const today = moment();
   const EconomyDummy = [
@@ -113,7 +112,10 @@ const DashboardHome = () => {
         {EconomyDummy.map((val, index) => {
           return (
             <CardItem key={index} disable={val.disable}>
-              <div className="header-card" onClick={()=>router.push(val.location)}>
+              <div
+                className="header-card"
+                onClick={() => router.push(val.location)}
+              >
                 <div>
                   <Image
                     className="image-logo"
@@ -158,7 +160,10 @@ const DashboardHome = () => {
         {InfraDummy.map((val, index) => {
           return (
             <CardItem key={index} disable={val.disable}>
-              <div className="header-card" onClick={()=>router.push(val.location)}>
+              <div
+                className="header-card"
+                onClick={() => router.push(val.location)}
+              >
                 <div>
                   <Image
                     className="image-logo"
@@ -201,8 +206,10 @@ const DashboardHome = () => {
         {PeopleDummy.map((val, index) => {
           return (
             <CardItem key={index} disable={val.disable}>
-              <div className="header-card" onClick={()=>router.push(val.location)}>
-
+              <div
+                className="header-card"
+                onClick={() => router.push(val.location)}
+              >
                 <div>
                   <Image
                     className="image-logo"
