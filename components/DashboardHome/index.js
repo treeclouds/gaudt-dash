@@ -3,8 +3,10 @@ import { Wrapper, ContentWrapper, CardItem, DisableWrapper } from "./element";
 import Image from "next/image";
 import { Tooltip } from "@nextui-org/react";
 import moment from "moment";
+import { useRouter } from "next/router";
 
-const DashboardHome = () => {
+const DashboardHome = ({ token }) => {
+  const router = useRouter();
   const today = moment();
   const EconomyDummy = [
     {
@@ -15,6 +17,10 @@ const DashboardHome = () => {
       logo: "/icons/traffic-logo.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+      location:
+        token === "tokenValueHex64B"
+          ? "/dashboard?user=B"
+          : "/dashboard?user=A",
     },
     {
       id: 2,
@@ -24,6 +30,7 @@ const DashboardHome = () => {
       logo: "/icons/afford-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+      location: "/affordability",
     },
     {
       id: 3,
@@ -33,6 +40,7 @@ const DashboardHome = () => {
       logo: "/icons/transport-market-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+      location: "/affordability",
     },
   ];
 
@@ -45,6 +53,7 @@ const DashboardHome = () => {
       logo: "/icons/multi-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+      location: "/environment",
     },
     {
       id: 2,
@@ -54,6 +63,7 @@ const DashboardHome = () => {
       logo: "/icons/environmental-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+      location: "/environment",
     },
     {
       id: 3,
@@ -63,6 +73,7 @@ const DashboardHome = () => {
       logo: "/icons/transport-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+      location: "/environment",
     },
   ];
 
@@ -75,6 +86,7 @@ const DashboardHome = () => {
       logo: "/icons/people-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+      location: "/",
     },
 
     {
@@ -85,6 +97,7 @@ const DashboardHome = () => {
       logo: "/icons/policy-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+      location: "/",
     },
   ];
   return (
@@ -100,7 +113,15 @@ const DashboardHome = () => {
         </div>
         {EconomyDummy.map((val, index) => {
           return (
-            <CardItem key={index} disable={val.disable}>
+            <CardItem
+              key={index}
+              disable={val.disable}
+              onClick={() => {
+                if (!val.disable) {
+                  router.push(val.location);
+                }
+              }}
+            >
               <div className="header-card">
                 <div>
                   <Image
@@ -121,11 +142,15 @@ const DashboardHome = () => {
                 </Tooltip>
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
-              {val.date==="Coming soon"?
-                   <button className="btn-comingsoon t12-regular">Coming soon</button>
-              :
-              <div className="t12-regular footer-card">Viewed: {val.date}</div>
-              }
+              {val.date === "Coming soon" ? (
+                <button className="btn-comingsoon t12-regular">
+                  Coming soon
+                </button>
+              ) : (
+                <div className="t12-regular footer-card">
+                  Viewed: {val.date}
+                </div>
+              )}
             </CardItem>
           );
         })}
@@ -141,7 +166,15 @@ const DashboardHome = () => {
         </div>
         {InfraDummy.map((val, index) => {
           return (
-            <CardItem key={index} disable={val.disable}>
+            <CardItem
+              key={index}
+              disable={val.disable}
+              onClick={() => {
+                if (!val.disable) {
+                  router.push(val.location);
+                }
+              }}
+            >
               <div className="header-card">
                 <div>
                   <Image
@@ -162,11 +195,15 @@ const DashboardHome = () => {
                 </Tooltip>
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
-              {val.date==="Coming soon"?
-                   <button className="btn-comingsoon t12-regular">Coming soon</button>
-              :
-              <div className="t12-regular footer-card">Viewed: {val.date}</div>
-              }
+              {val.date === "Coming soon" ? (
+                <button className="btn-comingsoon t12-regular">
+                  Coming soon
+                </button>
+              ) : (
+                <div className="t12-regular footer-card">
+                  Viewed: {val.date}
+                </div>
+              )}
             </CardItem>
           );
         })}
@@ -180,7 +217,15 @@ const DashboardHome = () => {
         </div>
         {PeopleDummy.map((val, index) => {
           return (
-            <CardItem key={index} disable={val.disable}>
+            <CardItem
+              key={index}
+              disable={val.disable}
+              onClick={() => {
+                if (!val.disable) {
+                  router.push(val.location);
+                }
+              }}
+            >
               <div className="header-card">
                 <div>
                   <Image
@@ -201,11 +246,15 @@ const DashboardHome = () => {
                 </Tooltip>
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
-              {val.date==="Coming soon"?
-                   <button className="btn-comingsoon t12-regular">Coming soon</button>
-              :
-              <div className="t12-regular footer-card">Viewed: {val.date}</div>
-              }
+              {val.date === "Coming soon" ? (
+                <button className="btn-comingsoon t12-regular">
+                  Coming soon
+                </button>
+              ) : (
+                <div className="t12-regular footer-card">
+                  Viewed: {val.date}
+                </div>
+              )}
             </CardItem>
           );
         })}

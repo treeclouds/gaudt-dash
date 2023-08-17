@@ -4,23 +4,22 @@ import FormControl from "@mui/material/FormControl";
 import ListItemText from "@mui/material/ListItemText";
 import MenuItem from "@mui/material/MenuItem";
 import Slider from "@mui/material/Slider";
-import React, { useState, useEffect } from "react";
-import Filter from "../filter/components/layer";
-import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
-import Map, { Layer, Source, Marker } from "react-map-gl";
-import Image from "next/image";
 import "mapbox-gl/dist/mapbox-gl.css";
+import Image from "next/image";
+import React, { useEffect, useState } from "react";
+import Map, { Layer, Marker, Source } from "react-map-gl";
 import {
   getIsochroneJsonFunction,
-  getPOIFunction,
   getNearByPointIconBuildingFunction,
+  getPOIFunction,
 } from "../../api/saga";
-import Summary from "./Summary";
+import Filter from "../filter/components/layer";
+import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
 import Legend from "./Legend";
+import Summary from "./Summary";
 
-import SearchControlMap from "../../features/affordability/components/SearchControlMap";
-import { getDataAffordability } from "../../api";
 import EmptyComponent from "./EmptyContent";
+import Search from "./dropDownSearch";
 
 const AccessibilityMenu = () => {
   const intialData = [
@@ -29,14 +28,32 @@ const AccessibilityMenu = () => {
     { label: "Walking", value: "walking" },
     { label: "Cycling", value: "cycling" },
   ];
-  const [dataLocation, setDataLocation] = useState(null);
+  const buildingCategoryAccepted =   [
+    // "Tower",
+    // "Restaurant",
+    // "Cafe",
+    // "Hotel",
+    // "Bank",
+    // "Convenience Store",
+    // "Bakery",
+    // "Mosque",
+    // "Retail Building",
+    // "Car Parking",
+    // "Police",
+    // "Residential Area",
+    // "Government"
+    // "Hospital"
+  ]
+
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
-  const [poiDataID, setPoiDataID] = useState("");
   const [isoData, setIsoData] = useState(null);
   const [iconBuildings, setIconBuildings] = useState(null);
   const [poiData, setPoiData] = useState(null);
+  const [miniReload, setMiniReload] = useState(false);
+  const [isOpen, setIsopen] = useState(false);
   const token =
-    "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
+    "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
+
   const [time, setTime] = useState(["30 Minutes"]);
   const [value, setValue] = useState(5);
 
@@ -47,12 +64,12 @@ const AccessibilityMenu = () => {
   const [viewport, setViewport] = useState({
     longitude: 106.8456,
     latitude: -6.2088,
-    zoom: 12,
+    zoom: 13,
   });
   const handleMapClick = (event) => {
     const clickedLatitude = event.lngLat.lat;
     const clickedLongitude = event.lngLat.lng;
-
+    setIsopen(false)
     setViewport({
       ...viewport,
       longitude: clickedLongitude,
@@ -111,35 +128,25 @@ const AccessibilityMenu = () => {
 
       let payload2 = {
         limit: 50,
-        radius: Math.max(...resultTime),
+        radius: 1000,
         location: `${viewport.longitude},${viewport.latitude}`,
       };
 
       const result = await getPOIFunction(payload2, token);
-      if (result.status === 200) {
-        setPoiData(result.data);
-        setPoiDataID(result.data.metadata.api_data_id);
-        const encodedUrl = result.data.metadata.api_data_id.replace("+", "%2B");
-        const resultIcon = await getNearByPointIconBuildingFunction(encodedUrl);
-        if (resultIcon.status === 200) {
-          setIconBuildings(resultIcon.data);
+      if (result?.status === 200) {
+        setPoiData(result?.data);
+        let poiDataID = result?.data?.metadata?.json_id
+        if(poiDataID){
+          const encodedUrl = poiDataID.replace("+", "%2B");
+          const resultIcon = await getNearByPointIconBuildingFunction(encodedUrl);
+          if (resultIcon?.status === 200) {
+            setIconBuildings(resultIcon.data);
+          }
         }
       }
       return result;
     };
 
-    const ListLocation = async function () {
-      const results = await getDataAffordability();
-      if (results) {
-        let tempFeature = [];
-        results.features.forEach((item) => {
-          tempFeature.push(item.properties);
-        });
-        const uniqueData = [...new Set(tempFeature.map((item) => item.WADMKD))];
-        setDataLocation(uniqueData);
-      }
-    };
-    ListLocation();
     POI();
     IsoChrone();
     return () => {
@@ -151,26 +158,73 @@ const AccessibilityMenu = () => {
 
   const filteredIconBuildings = {
     ...iconBuildings,
-    features: iconBuildings?.features?.filter((feature) =>
-      [
-        "Tower",
-        "Restaurant",
-        "Cafe",
-        "Hotel",
-        "Bank",
-        "Convenience Store",
-        "Bakery",
-        "Mosque",
-        "Retail Building",
-        "Car Parking",
-        "Police",
-      ].includes(feature?.properties?.category_en)
-    ),
+    features: buildingCategoryAccepted.length === 0
+      ? iconBuildings?.features
+      : iconBuildings?.features?.filter((feature) =>
+          buildingCategoryAccepted.includes(feature?.properties?.category_en)
+        ),
   };
 
-  // console.log(filteredIconBuildings);
-  // console.log(iconBuildings);
+  const commonMapView = (
+    <Map
+      initialViewState={{
+        longitude: viewport.longitude,
+        latitude: viewport.latitude,
+        zoom: viewport.zoom,
+      }}
+      style={{ height: "72vh", width: "100vw" }}
+      mapStyle="mapbox://styles/mapbox/light-v10"
+      mapboxAccessToken={token}
+      onClick={handleMapClick}
+    >
+      <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
+        <div style={{ color: "blue", fontSize: "24px" }}>
+          <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
+        </div>
+      </Marker>
+      {filteredIconBuildings &&
+        filteredIconBuildings?.features?.map((val, index) => (
+          <div key={index}>
+            <Marker
+              latitude={val.geometry.coordinates[1]}
+              longitude={val.geometry.coordinates[0]}
+            >
+              <div style={{ color: "blue", fontSize: "24px" }}>
+                <Image
+                  src={`/icons_maki/${val.properties.maki}.svg`}
+                  alt="Icon"
+                  width={15}
+                  height={15}
+                />
+              </div>
+            </Marker>
+          </div>
+        ))}
 
+      {isoData && (
+        <Source id="iso" type="geojson" data={isoData}>
+          <Layer
+            id="isoLayer"
+            type="fill"
+            paint={{
+              "fill-color": [
+                "match",
+                ["get", "contour"],
+                15,
+                "#625ADF",
+                30,
+                "#64B6E1",
+                60,
+                "#FEC84B",
+                "#F79009",
+              ],
+              "fill-opacity": 0.2,
+            }}
+          />
+        </Source>
+      )}
+    </Map>
+  );
   return (
     <>
       <Wrapper>
@@ -278,67 +332,13 @@ const AccessibilityMenu = () => {
           </FormControl>
         </div>
       </Wrapper>
-
-      <Map
-        initialViewState={{
-          longitude: viewport.longitude,
-          latitude: viewport.latitude,
-          zoom: viewport.zoom,
-        }}
-        style={{ height: "100vh", width: "100vw" }}
-        mapStyle="mapbox://styles/mapbox/light-v10"
-        mapboxAccessToken={token}
-        onClick={handleMapClick}
-      >
-        <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
-          <div style={{ color: "blue", fontSize: "24px" }}>
-            <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
-          </div>
-        </Marker>
-        {filteredIconBuildings &&
-          filteredIconBuildings?.features?.map((val, index) => {
-            return (
-              <div key={index}>
-                <Marker
-                  latitude={val.geometry.coordinates[1]}
-                  longitude={val.geometry.coordinates[0]}
-                >
-                  <div style={{ color: "blue", fontSize: "24px" }}>
-                    <Image
-                      src={`/icons_maki/${val.properties.maki}.svg`}
-                      alt="Icon"
-                      width={15}
-                      height={15}
-                    />
-                  </div>
-                </Marker>
-              </div>
-            );
-          })}
-
-        {isoData && (
-          <Source id="iso" type="geojson" data={isoData}>
-            <Layer
-              id="isoLayer"
-              type="fill"
-              paint={{
-                "fill-color": [
-                  "match",
-                  ["get", "contour"],
-                  15,
-                  "#625ADF",
-                  30,
-                  "#64B6E1",
-                  60,
-                  "#FEC84B",
-                  "#F79009",
-                ],
-                "fill-opacity": 0.2,
-              }}
-            />
-          </Source>
+      <div>
+        {miniReload ? (
+          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+        ) : (
+          commonMapView
         )}
-      </Map>
+      </div>
 
       {time?.length === 0 ? (
         <EmptyComponent />
@@ -349,11 +349,18 @@ const AccessibilityMenu = () => {
           value={value}
           customTimeChecked={customTimeChecked}
           setTime={setTime}
+          buildingCategoryAccepted={buildingCategoryAccepted}
         />
       )}
       <Legend />
 
-      <SearchControlMap data={dataLocation} positionTop={"210px"} />
+      <Search
+        isOpen={isOpen}
+        setIsopen={setIsopen}
+        setViewport={setViewport}
+        viewport={viewport}
+        setMiniReload={setMiniReload}
+      />
     </>
   );
 };

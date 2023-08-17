@@ -1,7 +1,5 @@
-import styled from "styled-components";
 import Select from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
-import ListItemText from "@mui/material/ListItemText";
+import styled from "styled-components";
 
 export const Wrapper = styled.div`
   display: grid;

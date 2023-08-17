@@ -31,7 +31,7 @@ export async function getPOIFunction(payload,token) {
 export async function getNearByPointIconBuildingFunction(api_id) {
  return new Promise(async resolve => {
     axios
-      .get(`${BASE_URL_DEV}/acc/getgeojson?api_data_id=${api_id}`, {})
+      .get(`${BASE_URL_DEV}/acc/getgeojson?json_id=${api_id}`, {})
       // .get("https://api-dev.gaudt.com/acc/getgeojson?api_data_id=mbox_tilequery_20230725-150256%2B0700.geojson",{})
       .then(res => {
         resolve(res);
@@ -48,6 +48,45 @@ export async function getDirectionAPIFunction(start,end, mode) {
      axios
        .get(`${BASE_URL_DEV}/nkroute_dev?start=${start}&end=${end}&mode=${mode}`, {})
       //  .get("http://api-dev.gaudt.com/nkroute_dev?start=-6.169824990762937,106.90066337585449&end=-6.2774195885844435,106.79861068725587&mode=transit",{})
+       .then(res => {
+         resolve(res);
+       })
+       .catch(err => {
+         resolve(err);
+       });
+   });
+ }
+
+ export async function getDataAccessibilityFunction(payload) {
+  return new Promise(async resolve => {
+     axios
+       .get(`https://api.mapbox.com/geocoding/v5/mapbox.places/${payload.name}.json?country=id&access_token=${payload.token}`, {})
+       .then(res => {
+         resolve(res);
+       })
+       .catch(err => {
+         resolve(err);
+       });
+   });
+ }
+
+ export async function getCoordinateAccessibilityFunction(payload) {
+  return new Promise(async resolve => {
+     axios
+       .get(`https://api.mapbox.com/search/searchbox/v1/retrieve/${payload.metaID}?session_token=${payload.session}&access_token=${payload.token}`, {})
+       .then(res => {
+         resolve(res);
+       })
+       .catch(err => {
+         resolve(err);
+       });
+   });
+ }
+
+ export async function getDirectionDetailsTransitOrDrivingFunction(fileName) {
+  return new Promise(async resolve => {
+     axios
+     .get(`${BASE_URL_DEV}/nkroute_file?filename=${fileName}`, {})
        .then(res => {
          resolve(res);
        })

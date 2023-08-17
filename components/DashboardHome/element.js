@@ -18,7 +18,7 @@ export const ContentWrapper = styled.div`
 
 export const CardItem = styled.div`
   display: grid;
-
+  cursor:  ${(props) => (props.disable ? "no-drop" : "pointer")};;
   padding: 5%;
   background-color: black;
   border: ${(props) =>

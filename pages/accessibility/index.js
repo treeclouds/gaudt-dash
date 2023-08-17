@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { AccessibilityComponents, MenuNav, RoadPlanner } from "../../components";
 import Layout from "../../components/layout";
+import { Navbar } from "../../components/navbar";
 
 const Accessibility = () => {
   const MenuList = [
     { name: "Accessiblity", icon: "/icons/monitorActive.svg" },
-    { name: "Road Planner ", icon: "/icons/monitorActive.svg" },
+    { name: "Route Planner ", icon: "/icons/monitorActive.svg" },
   ];
   const [open, setOpen] = useState(true); //klo false div pas klik tombol icon glossary akan hilang
   const [section, setSection] = useState(1);
@@ -17,10 +18,12 @@ const Accessibility = () => {
     setSection,
   };
   return (
-    <Layout>
+    <>
+    <Navbar/>
       <MenuNav {...menuNavProps} />
       {section === 0 ? <AccessibilityComponents /> : <RoadPlanner/>}
-    </Layout>
+    </>
+
   );
 };
 

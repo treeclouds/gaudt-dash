@@ -2,16 +2,25 @@ import React, {useState} from "react";
 import { WrapperMenu } from "./element";
 import Image from "next/image";
 import NavItem from "../navitem";
+import { useRouter } from 'next/router'
 
-const Menu = ({MenuList, setOpen, section, setSection}) => {
+const Menu = ({MenuList, setOpen}) => {
+  const router = useRouter()
+  const handleClick=(index)=>{
+    if(index===0){
+      router.push('/accessibility/main');
+    }else{
+      router.push('/accessibility/route-planner');
+    }
+  }
 
   return (
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
       <div className={`navBox`}>
         {MenuList?.map((val, index)=>{
           return(
-            <div className="navItem" key={index} onClick={()=>setSection(index)}>
-              <NavItem item={val.name} icon={val.icon} active={section === index} />
+            <div className="navItem" key={index} onClick={()=>handleClick(index)}>
+              <NavItem item={val.name} icon={val.icon} active={router.query.slug===val.slug} />
             </div>
           )
         })}

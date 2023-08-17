@@ -18,7 +18,7 @@ export const ContentWrapper = styled.div`
 
 export const CardItem = styled.div`
   display: grid;
-
+  cursor: pointer;
   padding: 5%;
 
   border-radius: 12px;

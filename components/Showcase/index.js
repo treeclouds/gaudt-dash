@@ -2,15 +2,19 @@ import React from "react";
 import { Wrapper, ContentWrapper, CardItem } from "./element";
 import Image from "next/image";
 import { Tooltip } from "@nextui-org/react";
+import { useRouter } from 'next/router'
 
 const DashboardHome = () => {
+  const router = useRouter()
+
   const dummyData = [
     {
       id: 1,
-      title: "Road Planner",
+      title: "Route Planner",
       description: "Road Planner description.",
       disable: false,
       logo: "/icons/road-planner-icon.svg",
+      location:'/accessibility/route-planner'
     },
     {
       id: 2,
@@ -18,6 +22,7 @@ const DashboardHome = () => {
       description: "Accessibility description.",
       disable: false,
       logo: "/icons/accessibility-icon.svg",
+      location:'/accessibility/main'
     },
   ];
 
@@ -34,7 +39,7 @@ const DashboardHome = () => {
         </div>
         {dummyData.map((val, index) => {
           return (
-            <CardItem key={index} disable={val.disable}>
+            <CardItem key={index} disable={val.disable} onClick={()=> router.push(val.location)}>
               <div className="header-card">
                 <div>
                   <Image
