@@ -1,0 +1,74 @@
+import { useState } from "react";
+import styles from "./peoplemovement.module.css";
+import Layout from "../../components/layout";
+import NavItem from "../../components/navitem";
+import Image from "next/image";
+import ActivityDistribution from "../../components/PeopleMoveMentComponents/ActivityDistribution";
+import InterventionOpportunity from "../../components/PeopleMoveMentComponents/InterventionOpportunity";
+
+const PoepleMovement = () => {
+  const [pos, setPos] = useState(1);
+  const menuList = [
+    "Commuting Pattern",
+    "Activity Distribution",
+    "Infrastructure Planning",
+    "Intervention Opportunity",
+  ];
+  const imageList = [
+    "/icons/commutingPattern.svg",
+    "/icons/affordability/transportation.svg",
+    "/icons/affordability/affordability.svg",
+    "/icons/affordability/affordability.svg",
+    "/icons/affordability/affordability.svg",
+  ];
+
+  const imageListActive = [
+    "/icons/affordability/housingCostActive.svg",
+    "/icons/activityDistributionActive.svg",
+    "/icons/affordability/affordabilityActive.svg",
+    "/icons/affordability/affordabilityActive.svg",
+    "/icons/affordability/affordabilityActive.svg",
+  ];
+
+  return (
+    <Layout>
+      <div className={`${styles.container}`}>
+        <div className="d-flex border-bottom" style={{ height: "60px" }}>
+          <div className={`${styles.navBox}`}>
+            {menuList.map((item, index) => (
+              <div
+                className={`${styles.navItem}`}
+                key={index}
+                onClick={() => setPos(index)}
+              >
+                {index === pos ? (
+                  <NavItem
+                    item={item}
+                    icon={imageListActive[index]}
+                    active={true}
+                  />
+                ) : (
+                  <NavItem item={item} icon={imageList[index]} active={false} />
+                )}
+              </div>
+            ))}
+          </div>
+          <div className={`${styles.rightContent}`}>
+            <div className={`${styles.btnIcon}`}>
+              <Image
+                alt={"/icons/affordability/rightNavbar.svg"}
+                src={"/icons/affordability/rightNavbar.svg"}
+                width={24}
+                height={24}
+              />
+            </div>
+            <div className={`${styles.btn}`}>Insight</div>
+          </div>
+        </div>
+      </div>
+      {pos === 1 ? <ActivityDistribution/> : pos === 3 ? <InterventionOpportunity/> : null}
+    </Layout>
+  );
+};
+
+export default PoepleMovement;

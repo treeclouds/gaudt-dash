@@ -13,7 +13,7 @@ import { GetOpenSummary } from "./openSummary"
 import { ModalCompare } from "./modal"
 
 const CarbonEmission = () => {
-  const [openSummary, setOpenSummary] = useState(true)
+  const [openSummary, setOpenSummary] = useState(false)
   const [isOpenLayer1, setIsOpenLayer1] = useState(false)
   const [isOpenLayer1Modal, setIsOpenLayer1Modal] = useState(false)
   const [isOpenLayer2, setIsOpenLayer2] = useState(false)
@@ -25,8 +25,8 @@ const CarbonEmission = () => {
     "Private Car",
     "Private Motorcycle",
   ]
-  const [layer1, setLayer1] = useState("")
-  const [layer2, setLayer2] = useState("")
+  const [layer1, setLayer1] = useState()
+  const [layer2, setLayer2] = useState()
   const [mode1, setMode1] = useState(transportData[0])
   const [mode2, setMode2] = useState(transportData[0])
   const menuList = ["Trend", "Forecasting"]

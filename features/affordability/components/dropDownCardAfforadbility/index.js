@@ -2,6 +2,7 @@ import Image from "next/image";
 import styles from "./dropDownCardAfforadbility.module.css";
 import DropDownSearch from "../../../../components/inputs/dropDownSearch";
 import { useEffect, useState } from "react";
+import { getAllArea } from "../../../../api";
 
 const DropDownCardAfforadbility = ({
   placeholder,
@@ -13,6 +14,7 @@ const DropDownCardAfforadbility = ({
   setOrigin,
   destination,
   setDestination,
+  handleApply
 }) => {
   const [isOpenOrigin, setIsOpenOrigin] = useState(false);
   const [isOpenDestination, setIsOpenDestination] = useState(false);
@@ -25,10 +27,11 @@ const DropDownCardAfforadbility = ({
 
   async function getData() {
     try {
-      const temp = await getAllArea("Jakarta")
-      setData(temp.WADMKD.names)
+      const temp = await getAllArea("Jakarta");
+      console.log("TEMP");
+      setData(temp.WADMKD.names);
     } catch (err) {
-      console.log(err)
+      console.log(err);
     }
   }
 
@@ -79,7 +82,7 @@ const DropDownCardAfforadbility = ({
     handleClose();
   }
 
-  function handleApply() {
+  async function handleApplyLocal() {
     setOrigin({
       longitude: 106.8456,
       latitude: -6.2088,
@@ -94,7 +97,7 @@ const DropDownCardAfforadbility = ({
     });
     setTemp("");
     setTemp2("");
-    handleOpen(false);
+    handleOpen();
   }
   return (
     <div className={`${styles.container}`}>
@@ -174,7 +177,7 @@ const DropDownCardAfforadbility = ({
               <div
                 className={`${styles.btn}`}
                 onClick={() => {
-                  handleApply();
+                  handleApplyLocal();
                 }}
               >
                 Apply

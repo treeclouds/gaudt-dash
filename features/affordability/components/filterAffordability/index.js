@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import ModalCompareMap from "../modalCompareMap";
 import { DropDown } from "../../../../components/inputs/dropdown";
+
 const FilterComponent = ({
   setIsCompare,
   origin,
@@ -17,6 +18,9 @@ const FilterComponent = ({
   setDestination2,
   transport,
   setTransport,
+  transport2,
+  setTransport2,
+  handleApply,
 }) => {
   const [isOpenLocation, setIsOpenLocation] = useState(false);
   const [isOpenMode, setIsOpenMode] = useState(false);
@@ -31,6 +35,7 @@ const FilterComponent = ({
     "Private Car",
     "Private Motorcycle",
   ];
+
   function handleLocationOpen() {
     setIsOpenLocation(!isOpenLocation);
     setIsOpenMode(false);
@@ -41,6 +46,7 @@ const FilterComponent = ({
     setIsOpenLocation(false);
     setIsOpenCompare(false);
   }
+  
   return (
     <div className={`${styles.container}`}>
       <div className={`${styles.label}`}>Layer</div>
@@ -54,12 +60,12 @@ const FilterComponent = ({
           setOrigin={setOrigin}
           destination={destination}
           setDestination={setDestination}
-          // setFilter={setLocation}
           isOpen={isOpenLocation}
           handleOpen={handleLocationOpen}
           handleClose={() => {
             setIsOpenLocation(false);
           }}
+          handleApply={handleApply}
         />
       </div>
       <div className={`${styles.inputContainer}`}>
@@ -75,7 +81,7 @@ const FilterComponent = ({
           className={`${styles.btnCompare}`}
           onClick={() => {
             setOpenModal(true);
-            setIsCompare(true);
+            // setIsCompare(true);
           }}
         >
           Compare Map
@@ -92,14 +98,18 @@ const FilterComponent = ({
           <ModalCompareMap
             setOpenModal={setOpenModal}
             setIsCompare={setIsCompare}
-            origin={origin}
-            setOrigin={setOrigin}
+            origin1={origin}
+            setOrigin1={setOrigin}
             origin2={origin2}
             setOrigin2={setOrigin2}
-            destination={destination}
-            setDestination={setDestination}
+            destination1={destination}
+            setDestination1={setDestination}
             destination2={destination2}
             setDestination2={setDestination2}
+            transport={transport}
+            setTransport={setTransport}
+            transport2={transport2}
+            setTransport2={setTransport2}
           />
         ) : null}
       </div>

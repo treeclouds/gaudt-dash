@@ -11,13 +11,14 @@ const DropDownSearch = ({
   setData,
   data,
   icon,
+  compared,
 }) => {
   const [search, setSearch] = useState("")
   const [filteredData, setFilteredData] = useState([])
 
   useEffect(() => {
     setFilteredData(listData)
-  }, [listData])
+  }, [listData, data])
 
   function filter(_search) {
     const fData = [
@@ -40,6 +41,9 @@ const DropDownSearch = ({
   }
 
   function handleClick(_value) {
+    if (compared) {
+      localStorage.setItem("layer2", _value)
+    }
     setSearch(_value)
     setData(_value?.split(",")[0])
     handleClose()
@@ -81,16 +85,16 @@ const DropDownSearch = ({
         <div className={styles.image}>
           {isOpen ? (
             <Image
-              alt={icon ? icon : '/icons/dropdownOpen.svg'}
-              src={icon ? icon : '/icons/dropdownOpen.svg'}
+              alt={icon ? icon : "/icons/dropdownOpen.svg"}
+              src={icon ? icon : "/icons/dropdownOpen.svg"}
               width={13}
               height={13}
               style={{ marginRight: "14px" }}
             />
           ) : (
             <Image
-              alt={icon ? icon : '/icons/dropdownClose.svg'}
-              src={icon ? icon : '/icons/dropdownClose.svg'}
+              alt={icon ? icon : "/icons/dropdownClose.svg"}
+              src={icon ? icon : "/icons/dropdownClose.svg"}
               width={13}
               height={13}
               style={{ marginRight: "14px" }}
