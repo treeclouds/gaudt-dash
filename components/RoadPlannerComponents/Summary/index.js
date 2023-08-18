@@ -1,32 +1,289 @@
-import React from "react";
-import { Wrapper, SummaryWrapper, ContentWrapper } from "./element";
-import { StyledSelect } from "../element";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Image from "next/image";
+import React, { useEffect, useState } from "react";
+import { getDirectionDetailsTransitOrDrivingFunction } from "../../../api/saga";
 
+import Driving from "../Components/Driving";
+import Transit from "../Components/Transit";
+import Walking from "../Components/Walking";
 
+import {
+  CO2Wrapper, EstimateWrapper,
+  SummaryMenu, TravelDetailWrapper,
+  WalkingCardWrapper,
+  Wrapper
+} from "./element";
 
-const Summary = ({ poiData, time, value, customTimeChecked, setTime }) => {
+const Summary = ({ direction, filter, setFilter }) => {
+  let end_address = direction?.features?.[0].properties?.end_address || "";
+  let start_address = direction?.features?.[0].properties?.start_address || "";
+  let Co2_details = direction?.features?.[0].properties?.co2_emissions || {};
+  let geo_file = direction?.features?.[0].properties?.geojson_filename || "";
+  const [routeData, setRouteData] = useState([]);
+  useEffect(() => {
+    const GetRouteJSON = async function () {
+      let type = filter?.[0].value;
+      let deconded = geo_file?.replace(/\+/g, "%2B");
+      let finalUrl =
+        type === "transit"
+          ? deconded + "&f=json"
+          : deconded.replace(/_transit/, `_driving&f=json`);
+      const result = await getDirectionDetailsTransitOrDrivingFunction(
+        finalUrl
+      );
+      if (result.status === 200) {
+        setRouteData(result?.data);
+      }
+    };
+
+    GetRouteJSON();
+
+    return () => {
+      setRouteData(null);
+    };
+  }, [geo_file, filter]); // eslint-disable-line
+
+  function shortenAddress(address) {
+    const parts = address.split(", ");
+    return parts[0];
+  }
   return (
     <Wrapper>
-        <p className="t18-semibold">Summary</p>
-        <div className="current-destination">
-          <div>
-            <Image src={`/icons/blue-dot.svg`}  width={12} height={12} alt="start-icon"/>
-            <span className="t14-semibold">Kedoya</span>
-          </div>
-          <div>
-          <spa>&#10140;</spa>
-          </div>
-          <div>
-            <Image src={`/icons/anchor.svg`}  width={14} height={14} alt="start-icon"/>
-            <span className="t14-semibold">Tomang</span>
-          </div>
-        </div>
-        <br/>
+      <p className="t18-semibold">Summary </p>
+      <p>{routeData?.[0]?.warnings?.[0]}</p>
+
+      <div className="current-destination">
         <div>
-          <p className="t14-bold">Public Transit vs Driving</p>
+          <Image
+            src={`/icons/blue-dot.svg`}
+            width={12}
+            height={12}
+            alt="start-icon"
+          />
+          <span className="t14-semibold">{start_address || "Point Start"}</span>
         </div>
+        <div>
+          <spa>&#10140;</spa>
+        </div>
+        <div>
+          <Image
+            src={`/icons/anchor.svg`}
+            width={14}
+            height={14}
+            alt="start-icon"
+          />
+          <span className="t14-semibold">{end_address || "Point End"}</span>
+        </div>
+      </div>
+      <br />
+      <div>
+        <p className="t14-bold">Public Transit vs Driving</p>
+      </div>
+
+      <CO2Wrapper>
+        <div className="border-dotted">
+          <div className="icon-label">
+            <div>
+              <Image
+                src={`/icons/co2.svg`}
+                width={24}
+                height={24}
+                alt="start-icon"
+              />
+            </div>
+            <div>
+              <label className="t14-semibold">Carbon Emission</label>
+            </div>
+          </div>
+          <p className="t14-bold">
+            {" "}
+            {Co2_details?.co2e_saved?.text
+              ? `Saved ${Co2_details?.co2e_saved?.text}`
+              : null}
+          </p>
+        </div>
+        <div className="border-dotted">
+          <div className="icon-label">
+            <div>
+              <Image
+                src={`/icons/fuel.svg`}
+                width={16}
+                height={16}
+                alt="start-icon"
+              />
+            </div>
+            <div>
+              <label className="t14-semibold">Fuel</label>
+            </div>
+          </div>
+          <p className="t14-bold">
+
+            {Co2_details?.cost_savings
+              ? `Saved ${Co2_details?.cost_savings?.text}`
+              : null}
+          </p>
+        </div>
+
+        <div className="border-dotted">
+          <div className="icon-label">
+            <div>
+              <Image
+                src={`/icons/distance.svg`}
+                width={24}
+                height={24}
+                alt="start-icon"
+              />
+            </div>
+            <div>
+              <label className="t14-semibold">Distance</label>
+            </div>
+          </div>
+          <p className="t14-bold">
+{Co2_details?.dist_saved?.text || ""}</p>
+        </div>
+
+        <div>
+          <div className="icon-label">
+            <div>
+              <Image
+                src={`/icons/time.svg`}
+                width={18}
+                height={18}
+                alt="start-icon"
+              />
+            </div>
+            <div>
+              <label className="t14-semibold">Total Time</label>
+            </div>
+          </div>
+          <p className="t14-bold">
+{Co2_details?.time_saved?.text || ""}</p>
+        </div>
+      </CO2Wrapper>
+
+      <br />
+      <p className="t14-bold">Trip detail</p>
+
+      <SummaryMenu>
+        <div
+          className={filter[0].value === "transit" ? "active" : ""}
+          onClick={() => setFilter([{ label: "Transit", value: "transit" }])}
+        >
+          <div className="header-summary">
+            <Image
+              src={`/icons/bus.svg`}
+              width={20}
+              height={20}
+              alt="about_filled"
+            />
+            <label>Transit</label>
+          </div>
+          <div className="summary-detail t12-regular">
+            {direction?.features?.[0]?.properties?.duration?.text},{" "}
+            {direction?.features?.[0]?.properties?.distance?.text}{" "}
+          </div>
+        </div>
+        <div
+          className={filter[0].value === "driving" ? "active" : ""}
+          onClick={() => setFilter([{ label: "Driving", value: "driving" }])}
+        >
+          <div className="header-summary">
+            <Image
+              src={`/icons/car.svg`}
+              width={20}
+              height={20}
+              alt="about_filled"
+            />
+            <label>Driving</label>
+          </div>
+          <div className="summary-detail t12-regular">
+            {
+              direction?.features?.[0]?.properties?.baseline_driving?.duration
+                ?.text
+            }
+            ,{" "}
+            {
+              direction?.features?.[0]?.properties?.baseline_driving?.distance
+                ?.text
+            }
+          </div>
+        </div>
+      </SummaryMenu>
+
+      {routeData?.length > 0 &&
+        routeData?.map((val, index) => {
+          return (
+            <TravelDetailWrapper key={index}>
+              {val?.fare?.text ? (
+                <EstimateWrapper>
+                  <div>
+                    <Image
+                      src={`/icons/about_filled.svg`}
+                      width={24}
+                      height={24}
+                      alt="about_filled"
+                    />
+                  </div>
+                  <div>
+                    <label className="t12-regular">Estimated Fare Cost</label>
+                    <br />
+                    <label className="t12-semibold">{val?.fare?.text}</label>
+                  </div>
+                </EstimateWrapper>
+              ) : null}
+              {val.legs.map((info, index2) => {
+                return (
+                  <div key={index2}>
+                    <WalkingCardWrapper>
+                      <Image
+                        src={`/icons/start-point.svg`}
+                        width={20}
+                        height={20}
+                        alt="start-icon"
+                      />
+                      <p className="t14-regular">
+                        {`Origin : ${shortenAddress(info?.start_address)}`}
+                      </p>
+                    </WalkingCardWrapper>
+                    {info.steps.map((steps, index3) => {
+                      if (steps?.travel_mode === "WALKING") {
+                        return (
+                          <div key={index3}>
+                            <Walking steps={steps} />
+                          </div>
+                        );
+                      } else if (steps?.travel_mode === "DRIVING") {
+                        return (
+                          <div key={index3 + "_driving"}>
+                            <Driving steps={steps} />
+                          </div>
+                        );
+                      } else {
+                        return (
+                          <div key={index3 + "_transit"}>
+                            <Transit steps={steps} />
+                          </div>
+                        );
+                      }
+                    })}
+
+                    <WalkingCardWrapper>
+                  
+                      <Image
+                        src={`/icons/anchor.svg`}
+                        width={20}
+                        height={20}
+                        alt="start-icon"
+                      />
+                      <p className="t14-regular">
+                        {`Destination : ${shortenAddress(info?.end_address)}`}
+                      </p>
+                    </WalkingCardWrapper>
+                  </div>
+                );
+              })}
+            </TravelDetailWrapper>
+          );
+        })}
     </Wrapper>
   );
 };

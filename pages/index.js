@@ -11,6 +11,7 @@ export default function Home() {
   const token = cookies.get("getUserInfo");
   const handleLogout = () => {
     cookies.remove("getUserInfo");
+    cookies.remove("getUserInfoB");
     router.push("/login");
   };
 

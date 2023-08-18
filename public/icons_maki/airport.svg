@@ -1,3 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" height="21" width="21"><title>airport.svg</title><rect fill="none" x="0" y="0" width="21" height="21"></rect><rect x="1" y="1" width="19" height="19" rx="4" ry="4" fill="#f5f4fd"></rect><path fill="#625adf" transform="translate(3 3)" d="M15,6.8182L15,8.5l-6.5-1
-	l-0.3182,4.7727L11,14v1l-3.5-0.6818L4,15v-1l2.8182-1.7273L6.5,7.5L0,8.5V6.8182L6.5,4.5v-3c0,0,0-1.5,1-1.5s1,1.5,1,1.5v2.8182
-	L15,6.8182z"></path></svg>
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_5174_2471)">
+<path d="M17.895 9.28233V11.0526L11.0528 10L10.7179 15.0239L13.6844 16.8421V17.8948L10.0002 17.1771L6.316 17.8948V16.8421L9.28253 15.0239L8.94758 10L2.10547 11.0526V9.28233L8.94758 6.84212V3.68422C8.94758 3.68422 8.94758 2.10527 10.0002 2.10527C11.0528 2.10527 11.0528 3.68422 11.0528 3.68422V6.65075L17.895 9.28233Z" fill="#625ADF"/>
+</g>
+<defs>
+<clipPath id="clip0_5174_2471">
+<rect width="20" height="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>
