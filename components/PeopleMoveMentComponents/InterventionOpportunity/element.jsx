@@ -12,10 +12,8 @@ export const FilterComponent = styled.div `
 `
 export const Filter = styled.div`
     display: flex;
-    width: 25%;
     padding: 16px 20px;
     flex-direction: row;
-    justify-content: center;
     align-items: center;
     gap: 10px;  
 `;
@@ -75,3 +73,29 @@ export const Divider = styled.div`
     background: var(--gray-200, #E4E7EC);
 
 `
+
+export const Box = styled.div`
+    height:  ${props => props.height};
+    width:  ${props => props.width};
+    background: var(--gray-200, #E4E7EC);
+
+`
+
+export const Test = styled.div`
+    height: 100%;
+    width: ${props => props.width};
+    background: var(--gray-200, #E4E7EC);
+
+`
+export const ComponentBox = styled.div`
+    background-color:white;
+    display:flex;
+    align-items:center;
+    height:${props => props.height};
+    width:280px;
+    border: 1px solid #e4e7ec;
+    border-radius: 8px;
+
+
+`
+

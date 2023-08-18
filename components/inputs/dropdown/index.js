@@ -1,6 +1,11 @@
 import Image from "next/image"
 import styles from "./dropdown.module.css"
 export const DropDown = ({ name, items, setValue, placeholder }) => {
+  if (items) {
+    if (!name) {
+      setValue(items[0])
+    }
+  }
   return (
     <div className={`dropdown ${styles.container}`}>
       <style jsx>{`
@@ -23,12 +28,12 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
         id="dropdownMenuButton1"
         data-bs-toggle="dropdown"
       >
-         {name === "" ? (
-            <div className={styles.placeholder}>{placeholder}</div>
-          ) : (
-            <div className={`${styles.label} t14-medium`}>{name}</div>
-          )}
-  
+        {name === "" ? (
+          <div className={styles.placeholder}>{placeholder}</div>
+        ) : (
+          <div className={`${styles.label} t14-medium`}>{name}</div>
+        )}
+
         <div className={`${styles.icon}`}>
           <Image
             alt="/icons/drop.svg"
@@ -43,33 +48,37 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
         className={`dropdown-menu ${styles.dropDownContainer}`}
         aria-labelledby="dropdownMenuButton1"
       >
-        {items.map((data, index) => (
-          <li key={index}>
-            {data === name ? (
-              <a
-                className={`dropdown-item ${styles.dropDownContentActive}`}
-                onClick={() => setValue(data)}
-              >
-                <div>{data}</div>
-                <div className={`${styles.imageCheck}`}>
-                  <Image
-                    alt="/icons/affordability/check.svg"
-                    src={"/icons/affordability/check.svg"}
-                    width={14}
-                    height={14}
-                  />
-                </div>
-              </a>
-            ) : (
-              <a
-                className={`dropdown-item ${styles.dropDownContent}`}
-                onClick={() => setValue(data)}
-              >
-                {data}
-              </a>
-            )}
-          </li>
-        ))}
+        {items ? (
+          items.map((data, index) => (
+            <li key={index}>
+              {data === name ? (
+                <a
+                  className={`dropdown-item ${styles.dropDownContentActive}`}
+                  onClick={() => setValue(data)}
+                >
+                  <div>{data}</div>
+                  <div className={`${styles.imageCheck}`}>
+                    <Image
+                      alt="/icons/affordability/check.svg"
+                      src={"/icons/affordability/check.svg"}
+                      width={14}
+                      height={14}
+                    />
+                  </div>
+                </a>
+              ) : (
+                <a
+                  className={`dropdown-item ${styles.dropDownContent}`}
+                  onClick={() => setValue(data)}
+                >
+                  {data}
+                </a>
+              )}
+            </li>
+          ))
+        ) : (
+          <></>
+        )}
         {/* <li>
           <a className="dropdown-item">
             Action

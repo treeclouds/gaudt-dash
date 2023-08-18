@@ -5,6 +5,7 @@ import NavItem from "../../components/navitem";
 import Image from "next/image";
 import ActivityDistribution from "../../components/PeopleMoveMentComponents/ActivityDistribution";
 import InterventionOpportunity from "../../components/PeopleMoveMentComponents/InterventionOpportunity";
+import InfrastructurePlanning from "../../components/PeopleMoveMentComponents/InfrastructurePlanning";
 
 const PoepleMovement = () => {
   const [pos, setPos] = useState(1);
@@ -66,7 +67,7 @@ const PoepleMovement = () => {
           </div>
         </div>
       </div>
-      {pos === 1 ? <ActivityDistribution/> : pos === 3 ? <InterventionOpportunity/> : null}
+      {pos === 1 ? <ActivityDistribution/> : pos === 2 ? <InfrastructurePlanning/> :pos === 3 ? <InterventionOpportunity/> : null}
     </Layout>
   );
 };
