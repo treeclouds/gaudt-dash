@@ -31,7 +31,7 @@ const SummaryList = ({
             : "Selected area"
         }`}</p>
         <p className="t14-bold">{`${
-          data?.name ? `Terdekat adalah ${data?.name}` : pinName
+          data?.name ? `Nearest ${data?.name}` : pinName
         }`}</p>
         {type === "info" ? (
           <p className="t12-medium">{data.distance} m</p>
