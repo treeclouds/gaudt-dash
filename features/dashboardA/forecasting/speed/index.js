@@ -208,7 +208,8 @@ export const Speed = ({
       <div className="d-flex mt-4 n border rounded-pill ">
         <SwitchButton items={filter} pos={poss} setPos={setPoss} />
       </div>
-      <div className="mt-4 text-dark fw-bolder">Central Tendency</div>
+      <br/>
+      <div className={`${styles.labelDate}`}>Central Tendency</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <DropDown
           name={filterCentral}

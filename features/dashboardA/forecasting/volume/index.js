@@ -211,7 +211,8 @@ export const Volume = ({
         <SwitchButton items={filter} pos={poss} setPos={setPoss} />
       </div>
 
-      <div className="mt-4 text-dark fw-bolder">Traffic</div>
+      <br />
+      <div className={`${styles.labelDate}`}>Traffic</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <DropDown
           name={traffic}
@@ -219,7 +220,8 @@ export const Volume = ({
           setValue={setTraffic}
         />
       </div>
-      <div className=" mt-4 text-dark fw-bolder">Transportation</div>
+      <br />
+      <div className={`${styles.labelDate}`}>Transportation</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <MultipleSelect
           options={[
