@@ -29,10 +29,10 @@ const headers = [
 
 export const Traffic = ({ filter, menu, allData }) => {
   const [pageTable, setPageTable] = useState(1)
-  const [allDataTable, setAllDataTable] = useState();
+  const [allDataTable, setAllDataTable] = useState()
   const [data, setData] = useState([])
-  const totalPage = 2;
-  const rowPage = 5;
+  const totalPage = 2
+  const rowPage = 5
   const [speedFilter, setSpeedFilter] = useState("Inbound")
   const [date, setDate] = useState("")
   const [dataPerRoad, setDataPerRoad] = useState([])
@@ -44,12 +44,12 @@ export const Traffic = ({ filter, menu, allData }) => {
 
   useEffect(() => {
     monitorTable()
-  },[])
+  }, [])
 
   useEffect(() => {
     try {
       // setData(MonitorTable(pageTable))
-     
+
       if (allData.features) {
         const date = formatDate(allData.features[0].properties.ts_unix * 1000)
         setDate(

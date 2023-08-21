@@ -625,8 +625,8 @@ export const Speed = ({
       ) : (
         <></>
       )}
-
-      <div className="mt-4 text-dark fw-bolder">Central Tendency</div>
+      <br />
+      <div className={`${styles.labelDate}`}>Central Tendency</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <DropDown
           name={filterCentral}
