@@ -10,7 +10,7 @@ export const Wrapper = styled.div`
     align-items: center ;
     display: flex;
     justify-content:center ;
-    height: 3rem ;
+    height: 2rem ;
   }
 `;
 
