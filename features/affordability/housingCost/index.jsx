@@ -3,8 +3,8 @@ import { Container, HalfMap, SplitContainer, SummaryContent } from "./element";
 import "react-map-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import "mapbox-gl/dist/mapbox-gl.css";
 
-import { dataLayer, filterLayer, filterPolygon } from "./mapStyles";
-import { Layer, Map, Marker, Source, useMap } from "react-map-gl";
+import { dataLayer, filterLayerMain, highlightLayer } from "./mapStyles";
+import { Layer, Map, Marker, Popup, Source, useMap } from "react-map-gl";
 import { getDataAffordability } from "../../../api";
 import { LoadingScreen } from "../../../components";
 import { TitleOption } from "../../../components/TitleOption";
@@ -14,19 +14,31 @@ import MultiCard from "../components/MultiCard";
 import Image from "next/image";
 import Legend from "../components/Legend";
 import SearchControlMap from "../components/SearchControlMap";
+import EmptyComponent from "../components/EmptyContent";
+
 // import { dataLayer } from "./mapStyle";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 
-const HousingCost = () => {
+const HousingCost = ({ allData, listData }) => {
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState(null);
-  const [allData, setAllData] = useState(null);
+  // const [allData, setAllData] = useState(null);
+  const [economicData, setEconomicData] = useState(null);
   const [features, setFeatures] = useState(null);
-  const [layer, setLayer] = useState(null);
+  const [layer, setLayer] = useState();
+  const [filterLayer, setFilterLayer] = useState();
+  const [filterPolygon, setFilterPolygon] = useState();
   const [dataLocation, setDataLocation] = useState(null);
+  const [housingData, setHousingData] = useState(null);
   const [temp, setTemp] = useState(null);
+
+  const [hoverInfo, setHoverInfo] = useState({
+    longitude: null,
+    latitude: null,
+    countyName: "",
+  });
 
   const [viewPort, setViewPort] = useState({
     longitude: 106.80969,
@@ -34,30 +46,97 @@ const HousingCost = () => {
     zoom: 12,
   });
 
+  const listGrade = [
+    0, 2000000, 4000000, 600000000, 800000000, 11000000000, 12000000000,
+    14000000000,
+  ];
+  const listColor = [
+    "#FFD068",
+    "#FFDF9A",
+    "#FFEFCD",
+    "#FFF7E4",
+    "#F6EDEB",
+    "#F5C7BD",
+    "#F1AD9E",
+    "#EC6763",
+  ];
+
+  function getColor(d) {
+    return d > listGrade[7]
+      ? listColor[7]
+      : d > listGrade[6]
+      ? listColor[6]
+      : d > listGrade[5]
+      ? listColor[5]
+      : d > listGrade[4]
+      ? listColor[4]
+      : d > listGrade[3]
+      ? listColor[3]
+      : d > listGrade[2]
+      ? listColor[2]
+      : d > listGrade[1]
+      ? listColor[1]
+      : d > listGrade[0]
+      ? listColor[0]
+      : "#FFD068";
+  }
+
+  function styleMap() {
+    const values = [];
+
+    for (let i = 0, len = listColor.length; i < len; i++) {
+      values.push(listGrade[i]);
+      values.push(listColor[i]);
+    }
+    const temp = ["interpolate", ["linear"], ["get", "H"]];
+    const styleLayer = {
+      id: "data",
+      type: "fill",
+      source: "data",
+      paint: {
+        "fill-color": temp.concat(values),
+        "fill-opacity": 0.5,
+      },
+    };
+    setLayer(styleLayer);
+  }
+
   async function getInitData() {
-    await getDataAffordability()
-      .then((res) => {
-        delete res.crs;
-        const result = {
-          features: res.features,
-          type: "FeatureCollection",
-        };
-        let tempFeature = [];
-        setAllData(result);
-        res.features.forEach((item) => {
-          tempFeature.push(item.properties)
-        })
-        setFeatures(tempFeature);
-        const unique = [...new Set(tempFeature.map(item => item.H))];
-        setLayer(unique);
-        const uniqueData = [...new Set(tempFeature.map(item => item.WADMKD))];
-        setDataLocation(uniqueData);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Could not load data", err);
-        setLoading(false);
+    setLoading(true);
+    const temp = allData;
+    await getDataAffordability().then(async (res) => {
+      const economicDataTemp = res.dataset;
+      setEconomicData(economicDataTemp);
+      await temp.features.forEach((item) => {
+        const H =
+          economicDataTemp[item.properties.WADMKK]["ave home price"]["house"][
+            "price"
+          ]["value"];
+        item.properties["color"] = getColor(H);
+        item.properties["H"] = H;
+        item.properties["income"] =
+          economicDataTemp[item.properties.WADMKK]["income"]["value"];
+        item.properties["averageHp"] =
+          economicDataTemp[item.properties.WADMKK]["ave home price"]["house"][
+            "price"
+          ]["value"] * 10;
+
+        item.properties["mortgage"] =
+          economicDataTemp[item.properties.WADMKK]["ave home price"]["house"][
+            "mortgage"
+          ]["value"];
+        item.properties["rentalApart"] =
+          economicDataTemp[item.properties.WADMKK]["rental cost"]["apartment"][
+            "value"
+          ];
+        item.properties["rentalHouse"] =
+          economicDataTemp[item.properties.WADMKK]["rental cost"]["house"][
+            "value"
+          ];
       });
+      setHousingData(temp);
+    });
+    setLoading(false);
   }
 
   const data = useMemo(() => {
@@ -65,47 +144,81 @@ const HousingCost = () => {
   }, [allData]);
 
   const onHover = useCallback((event) => {
-    const {
-      features,
-      point: { x, y },
-    } = event;
-    console.log("FEATURES", features);
+    const county = event.features && event.features[0];
+    setHoverInfo({
+      longitude: event.lngLat.lng,
+      latitude: event.lngLat.lat,
+      OBJECTID: county && county.properties.OBJECTID,
+      countyName: county && county.properties.WADMKD,
+    });
   }, []);
 
   useEffect(() => {
-    /* global fetch */
     getInitData();
-  }, []);
+    styleMap();
+  }, [allData]);
 
   const onClick = useCallback((event) => {
     const feature = event.features && event.features[0];
-    const clickedLatitude = event.lngLat.lat;
-    const clickedLongitude = event.lngLat.lng;
     if (feature) {
+      const coordinate = JSON.parse(feature.properties["centroid"]);
+      const tempFilter = {
+        id: "outline",
+        type: "line",
+        source: "maine",
+        layout: {},
+        paint: {
+          "line-color": "#FFF",
+          "line-dasharray": [2, 1],
+          "line-width": 3,
+        },
+      };
+
+      const tempFilterPolygon = {
+        id: "poly",
+        type: "fill",
+        source: "maine",
+        layout: {},
+        paint: {
+          "fill-color": [
+            "interpolate",
+            ["linear"],
+            ["get", "OBJECTID"],
+            1,
+            feature.properties.color,
+          ],
+          "fill-opacity": 1,
+        },
+      };
+      setFilterPolygon(tempFilterPolygon);
+      setFilterLayer(tempFilter);
       setViewPort({
         ...viewPort,
-        longitude: clickedLongitude,
-        latitude: clickedLatitude,
+        longitude: coordinate["lng"],
+        latitude: coordinate["lat"],
       });
-  
-      setTemp({
+      const updateTemp = {
         ...viewPort,
-        longitude: clickedLongitude,
-        latitude: clickedLatitude,
+        longitude: coordinate["lng"],
+        latitude: coordinate["lat"],
         WADMKD: feature && feature.properties.WADMKD,
-      });
+      };
+      setTemp(updateTemp);
       setSummary(feature);
     }
-    
   }, []);
 
-  const selectedCounty = (temp && temp.WADMKD) || '';
-  const filter = useMemo(() => ['in', 'WADMKD', selectedCounty], [selectedCounty]);
-  // function handleClick (event) {
-  //   const feature = event.features && event.features[0];
-  //   console.log("FEATURE", feature)
-  // }
+  const selectedCounty = (temp && temp.WADMKD) || "";
+  const filter = useMemo(
+    () => ["in", "WADMKD", selectedCounty],
+    [selectedCounty]
+  );
 
+  const selectedHover = (hoverInfo && hoverInfo.OBJECTID) || "";
+  const hoverHighlight = useMemo(
+    () => ["in", "OBJECTID", selectedCounty],
+    [selectedCounty]
+  );
   function NavigateButton() {
     const { current: map } = useMap();
     console.log("SUMMARY DATA ", summary.properties.OBJECTID);
@@ -128,6 +241,7 @@ const HousingCost = () => {
   } else {
     return (
       <Container>
+        <SearchControlMap data={[]} positionTop={"150px"} />
         {summary ? (
           <SplitContainer>
             <HalfMap>
@@ -138,13 +252,25 @@ const HousingCost = () => {
                 style={{ width: "100%", height: "100%" }}
                 mapStyle="mapbox://styles/mapbox/outdoors-v12"
                 interactiveLayerIds={["data"]}
-                // onMouseMove={onHover}
+                onMouseMove={onHover}
               >
-                <Source type="geojson" data={allData}>
-                  <Layer beforeId="waterway-label" {...dataLayer} />
-                  <Layer beforeId="waterway-label" {...filterLayer} filter={filter} />
-                  <Layer beforeId="waterway-label" {...filterPolygon} filter={filter} />
-                </Source>
+                {housingData ? (
+                  <Source type="geojson" data={housingData}>
+                    <Layer beforeId="waterway-label" {...layer} />
+                    <Layer beforeId="waterway-label" {...filterLayerMain} />
+                    <Layer
+                      beforeId="waterway-label"
+                      {...filterLayer}
+                      filter={filter}
+                    />
+                    <Layer
+                      beforeId="waterway-label"
+                      {...filterPolygon}
+                      filter={filter}
+                    />
+                  </Source>
+                ) : null}
+
                 {/* <NavigateButton /> */}
                 <Marker
                   longitude={viewPort.longitude}
@@ -159,6 +285,17 @@ const HousingCost = () => {
                     />
                   </div>
                 </Marker>
+                {selectedHover && (
+                    <Popup
+                      longitude={hoverInfo?.longitude}
+                      latitude={hoverInfo?.latitude}
+                      offset={[0, -10]}
+                      closeButton={false}
+                      className="county-info"
+                    >
+                      {hoverInfo.countyName}
+                    </Popup>
+                  )}
               </Map>
             </HalfMap>
             <SummaryContent>
@@ -178,23 +315,43 @@ const HousingCost = () => {
             </SummaryContent>
           </SplitContainer>
         ) : (
-          <Map
-            mapboxAccessToken={MAPBOX_TOKEN}
-            initialViewState={viewPort}
-            onClick={onClick}
-            style={{ width: "100%", height: "100%" }}
-            mapStyle="mapbox://styles/mapbox/streets-v9"
-            interactiveLayerIds={["data"]}
-            generateId={true}
-            // onMouseMove={onHover}
-          >
-            <Source type="geojson" data={allData}>
-              <Layer beforeId="waterway-label" {...dataLayer} />
-            </Source>
-          </Map>
+          <>
+            <EmptyComponent />
+            {housingData ? (
+              <>
+                <Map
+                  mapboxAccessToken={MAPBOX_TOKEN}
+                  initialViewState={viewPort}
+                  onClick={onClick}
+                  style={{ width: "100%", height: "100%" }}
+                  mapStyle="mapbox://styles/mapbox/streets-v9"
+                  interactiveLayerIds={["data"]}
+                  generateId={true}
+                  onMouseMove={onHover}
+                >
+                  <Source type="geojson" data={housingData}>
+                    <Layer beforeId="waterway-label" {...dataLayer} />
+                    <Layer beforeId="waterway-label" {...filterLayerMain} />
+                    <Layer {...highlightLayer} filter={hoverHighlight} />
+                  </Source>
+                  {selectedHover && (
+                    <Popup
+                      longitude={hoverInfo?.longitude}
+                      latitude={hoverInfo?.latitude}
+                      offset={[0, -10]}
+                      closeButton={false}
+                      className="county-info"
+                    >
+                      {hoverInfo.countyName}
+                    </Popup>
+                  )}
+                </Map>
+              </>
+            ) : null}
+          </>
         )}
-        <Legend label={"Housing Cost"}/>
-        <SearchControlMap data={dataLocation}/>
+
+        <Legend label={"Housing Cost"} pos={0} />
       </Container>
     );
   }

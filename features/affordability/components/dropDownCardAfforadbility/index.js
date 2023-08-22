@@ -3,8 +3,10 @@ import styles from "./dropDownCardAfforadbility.module.css";
 import DropDownSearch from "../../../../components/inputs/dropDownSearch";
 import { useEffect, useState } from "react";
 import { getAllArea } from "../../../../api";
+import DropDownOriginDestination from "../../../../components/DropDownOriginDestination";
 
 const DropDownCardAfforadbility = ({
+  listData,
   placeholder,
   setFilter,
   isOpen,
@@ -14,13 +16,15 @@ const DropDownCardAfforadbility = ({
   setOrigin,
   destination,
   setDestination,
-  handleApply
+  handleApply,
 }) => {
   const [isOpenOrigin, setIsOpenOrigin] = useState(false);
   const [isOpenDestination, setIsOpenDestination] = useState(false);
   const [data, setData] = useState([]);
-  const [temp, setTemp] = useState("");
-  const [temp2, setTemp2] = useState("");
+  const [allData, setAllData] = useState([]);
+
+  const [temp, setTemp] = useState({});
+  const [temp2, setTemp2] = useState({});
 
   // const [origin, setOrigin] = useState("");
   // const [destination, setDestination] = useState("");
@@ -28,8 +32,11 @@ const DropDownCardAfforadbility = ({
   async function getData() {
     try {
       const temp = await getAllArea("Jakarta");
-      console.log("TEMP");
-      setData(temp.WADMKD.names);
+      const names = temp.kelurahan.names.map(
+        (obj) => obj.WADMKD + ", " + obj.WADMKK
+      );
+      setAllData(temp.kelurahan.names);
+      setData(names);
     } catch (err) {
       console.log(err);
     }
@@ -38,7 +45,10 @@ const DropDownCardAfforadbility = ({
   useEffect(() => {
     getData();
   }, []);
-
+  
+  useEffect(() => {
+    console.log("CHILD COMPONENT", origin, destination)
+  }, [origin, destination]);
   function handleOpenOrigin() {
     setIsOpenDestination(false);
     setIsOpenOrigin(!isOpenOrigin);
@@ -77,28 +87,28 @@ const DropDownCardAfforadbility = ({
   }
 
   function handleCancel() {
-    setOrigin("");
-    setDestination("");
     handleClose();
   }
 
-  async function handleApplyLocal() {
-    setOrigin({
-      longitude: 106.8456,
-      latitude: -6.2088,
-      zoom: 12,
-      WADMKD: temp,
-    });
-    setDestination({
-      longitude:  106.86802649700007,
-      latitude: -6.181212738999932,
-      zoom: 12,
-      WADMKD: temp2,
-    });
-    setTemp("");
-    setTemp2("");
-    handleOpen();
+  function getDataByWADMKD(WADMKD) {
+    return allData.find((obj) => obj.WADMKD === WADMKD);
   }
+
+  function validate() {
+    if (temp && temp2) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  function handleApplyLocal() {
+    setOrigin(temp);
+    setDestination(temp2);
+    handleOpen();
+    handleApply();
+  }
+
   return (
     <div className={`${styles.container}`}>
       <div
@@ -140,7 +150,7 @@ const DropDownCardAfforadbility = ({
             <div className={`${styles.modalContent}`}>
               <div className={`${styles.labelModal}`}>Origin</div>
               <div style={{ width: "100%" }}>
-                <DropDownSearch
+                {/* <DropDownSearch
                   isOpen={isOpenOrigin}
                   handleOpen={handleOpenOrigin}
                   handleClose={handleCloseDropDown}
@@ -148,13 +158,19 @@ const DropDownCardAfforadbility = ({
                   label="Origin"
                   data={temp}
                   setData={setTemp}
+                /> */}
+                <DropDownOriginDestination
+                  data={temp}
+                  setData={setTemp}
+                  listData={listData}
+                  label="Origin"
                 />
               </div>
             </div>
             <div className={`${styles.modalContent}`}>
               <div className={`${styles.labelModal}`}>Destination</div>
               <div style={{ width: "100%" }}>
-                <DropDownSearch
+                {/* <DropDownSearch
                   isOpen={isOpenDestination}
                   handleOpen={handleOpenDestination}
                   handleClose={handleCloseDropDown}
@@ -162,6 +178,12 @@ const DropDownCardAfforadbility = ({
                   label="Destination"
                   data={temp2}
                   setData={setTemp2}
+                /> */}
+                <DropDownOriginDestination
+                  data={temp2}
+                  setData={setTemp2}
+                  listData={listData}
+                  label="Destination"
                 />
               </div>
             </div>
@@ -176,9 +198,7 @@ const DropDownCardAfforadbility = ({
               </div>
               <div
                 className={`${styles.btn}`}
-                onClick={() => {
-                  handleApplyLocal();
-                }}
+                onClick={() => {handleApplyLocal()}}
               >
                 Apply
               </div>
