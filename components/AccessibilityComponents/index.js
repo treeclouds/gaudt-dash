@@ -134,7 +134,29 @@ const AccessibilityMenu = () => {
 
       const result = await getPOIFunction(payload2, token);
       if (result?.status === 200) {
+
+            const minDistances = {};
+
+            const filteredArray = result?.data?.dataset.source.reduce((result, item) => {
+              const category = item.category;
+              const distance = item.distance;
+
+              if (!minDistances[category] || distance < minDistances[category]) {
+                minDistances[category] = distance;
+                result[category] = [item];
+              } else if (distance === minDistances[category]) {
+                result[category].push(item);
+              }
+
+              return result;
+            }, {});
+
+        const finalResult = Object.values(filteredArray).flatMap(items => items);
+
+        result.data.dataset.source = finalResult;
+
         setPoiData(result?.data);
+        
         let poiDataID = result?.data?.metadata?.json_id
         if(poiDataID){
           const encodedUrl = poiDataID.replace("+", "%2B");
@@ -172,7 +194,7 @@ const AccessibilityMenu = () => {
         latitude: viewport.latitude,
         zoom: viewport.zoom,
       }}
-      style={{ height: "72vh", width: "100vw" }}
+      style={{ height: "75vh", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/light-v10"
       mapboxAccessToken={token}
       onClick={handleMapClick}
@@ -256,7 +278,7 @@ const AccessibilityMenu = () => {
               onChange={handleChange}
               renderValue={(selected) => {
                 let selectedValue = selected.filter((el) => el !== undefined);
-                if (selectedValue.length === 0) {
+                if (selectedValue.length === 0 && customTimeChecked ===false) {
                   return <em>Select time</em>;
                 } else if (selectedValue.length === 0 && customTimeChecked) {
                   return `${value} minutes`; // Show custom time text directly
