@@ -4,7 +4,7 @@ export const Wrapper = styled.div`
   position: absolute;
   top: 115px;
   right: 0;
-  height: 85vh;
+  height: 110vh;
   width: 30vw;
   background-color: white;
   z-index: 101;
@@ -40,7 +40,7 @@ export const SummaryWrapper = styled.div`
 export const ContentWrapper = styled.div`
   display: grid;
   overflow-y: auto;
-  height: 25rem;
+  height: 80%;
   margin-top: 1rem;
 
   &::-webkit-scrollbar {

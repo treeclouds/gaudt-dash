@@ -172,11 +172,11 @@ const AccessibilityMenu = () => {
             let modifiedFeatures;
 
             if (viewport.zoom < 11) {
-              modifiedFeatures = resultIcon.data.features.slice(0, 4);
+              modifiedFeatures = resultIcon?.data?.features?.slice(0, 4);
             } else if (viewport.zoom >= 11 && viewport.zoom <= 14) {
-              modifiedFeatures = resultIcon.data.features.slice(0, 10);
+              modifiedFeatures = resultIcon?.data?.features?.slice(0, 10);
             } else {
-              modifiedFeatures = resultIcon.data.features;
+              modifiedFeatures = resultIcon?.data?.features;
             }
 
             const modifiedResultIcon = {
@@ -223,7 +223,7 @@ const AccessibilityMenu = () => {
         latitude: viewport.latitude,
         zoom: viewport.zoom,
       }}
-      style={{ height: "75vh", width: "100vw" }}
+      style={{ height: "100vh", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/light-v10"
       mapboxAccessToken={token}
       onClick={handleMapClick}
