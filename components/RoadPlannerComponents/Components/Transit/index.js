@@ -14,8 +14,8 @@ const index = ({ steps }) => {
                 ? `/icons/train.svg`
                 : `/icons/bus.svg`
             }
-            width={ steps?.transit_details?.line?.vehicle?.name === "Train"?20 : 20}
-            height={ steps?.transit_details?.line?.vehicle?.name === "Train"?20 : 20}
+            width={ steps?.transit_details?.line?.vehicle?.name === "Train"? 39 :  39}
+            height={ steps?.transit_details?.line?.vehicle?.name === "Train"? 39 :  39}
             alt="vehicle-icon"
           />
         </div>

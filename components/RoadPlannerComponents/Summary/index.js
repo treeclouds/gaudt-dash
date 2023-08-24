@@ -170,7 +170,7 @@ const Summary = ({ direction, filter, setFilter }) => {
         >
           <div className="header-summary">
             <Image
-              src={`/icons/bus.svg`}
+              src={`/icons/bus-grey.svg`}
               width={20}
               height={20}
               alt="about_filled"
