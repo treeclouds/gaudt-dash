@@ -41,6 +41,7 @@ export const DashboardA = () => {
   const [speedPos, setSpeedPos] = useState(0)
   const [volumePos, setVolumePos] = useState(0)
   const [costPos, setCostPos] = useState(0)
+  const [active, setActive] = useState()
   let { t } = useTranslation()
   const menuList = [
     t("common:trafficPolicy"),
@@ -67,6 +68,12 @@ export const DashboardA = () => {
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
+  function handleMouseEnter(item) {
+    setActive({ ...active, [item]: true })
+  }
+  function handleMouseLeave(item) {
+    setActive({ ...active, [item]: false })
+  }
   return (
     <Layout>
       <div className={`${styles.container}`}>
@@ -77,6 +84,8 @@ export const DashboardA = () => {
                 className={`${styles.navItem}`}
                 key={index}
                 onClick={() => changePos(index)}
+                onMouseEnter={() => handleMouseEnter(item)}
+                onMouseLeave={() => handleMouseLeave(item)}
               >
                 {index === pos ? (
                   <NavItem
@@ -85,7 +94,17 @@ export const DashboardA = () => {
                     active={true}
                   />
                 ) : (
-                  <NavItem item={item} icon={imageList[index]} active={false} />
+                  <NavItem
+                    item={item}
+                    icon={
+                      active
+                        ? active[item] === true
+                          ? imageListActive[index]
+                          : imageList[index]
+                        : imageList[index]
+                    }
+                    active={false}
+                  />
                 )}
               </div>
             ))}

@@ -22,10 +22,10 @@ export const Forecasting = ({ filter }) => {
   useEffect(() => {
     async function getData() {
       const data = await ForecastTraffic(pos, "hour")
-      console.log(data)
+      // console.log(data)
       const newData = data.slice(1)
       const time = newData.map((a) => a[0]).filter((a) => a !== "-")
-      console.log(time)
+      // console.log(time)
       setTime(time)
       let getForecast = 0
       newData.map((a, i) => {

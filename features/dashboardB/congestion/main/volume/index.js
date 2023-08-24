@@ -43,20 +43,19 @@ export const Volume = ({
     { label: "motorcycle", value: "motorcycle" },
     { label: "bustruck", value: "bustruck" },
   ]
-  const [dateRange, setDateRange] = useState("");
-  const [day, setDay] = useState();
-  const [selectYear, setSelectedYear] = useState();
-  const [selectedWeekly, setSelectedWeekly] = useState();
+  const [dateRange, setDateRange] = useState("")
+  const [day, setDay] = useState()
+  const [selectYear, setSelectedYear] = useState()
+  const [selectedWeekly, setSelectedWeekly] = useState()
 
   function handleYear() {
-    console.log("YEAR", selectYear);
+    console.log("YEAR", selectYear)
   }
 
   function handleDailyPicker() {
-    console.log("Tes");
-    console.log(day.calendar);
+    console.log("Tes")
+    console.log(day.calendar)
   }
-
 
   function convertToAMPM(time) {
     const hour = parseInt(time, 10)
@@ -95,61 +94,63 @@ export const Volume = ({
     }
 
     // setFilterTransport([...new Set(filterTransport)])
-    if (!startDate & !endDate) {
-      setIsCompare(false)
-      console.log("fill the date range first")
-    }
+    // if (!startDate & !endDate) {
+    //   setIsCompare(false)
+    //   console.log("fill the date range first")
+    // }
 
     if (isCompare === true) {
-      console.log(ComparedstartDate, ComparedendDate)
-      if (ComparedstartDate & ComparedendDate) {
-        if (ComparedCongestionData) {
-          addComparisonValue()
-        }
-        console.log("tes", option)
-      } else {
-        removeComparisonValue()
-      }
+      addComparisonValue()
+
+      // if (ComparedstartDate & ComparedendDate) {
+      //   if (ComparedCongestionData) {
+      //     addComparisonValue()
+      //   }
+      //   console.log("tes", option)
+      // } else {
+      //   removeComparisonValue()
+      // }
     } else {
-      if (CongestionData) {
-        if (startDate & endDate) {
-          addValueOnly()
-        } else {
-          setOption((prevOption) => ({
-            ...options,
-            xAxis: {
-              ...options.xAxis,
-              data: ["0"],
-            },
-          }))
+      // if (CongestionData) {
+      //   if (startDate & endDate) {
+      //     addValueOnly()
+      //   } else {
+      //     setOption((prevOption) => ({
+      //       ...options,
+      //       xAxis: {
+      //         ...options.xAxis,
+      //         data: ["0"],
+      //       },
+      //     }))
 
-          const newData = option.series.map((serie) => ({
-            ...serie,
-            data: [0],
-          }))
-          setOption((prevData) => ({
-            ...prevData,
-            series: newData,
-          }))
-        }
-      } else {
-        setOption((prevOption) => ({
-          ...options,
-          xAxis: {
-            ...options.xAxis,
-            data: ["0"],
-          },
-        }))
+      //     const newData = option.series.map((serie) => ({
+      //       ...serie,
+      //       data: [0],
+      //     }))
+      //     setOption((prevData) => ({
+      //       ...prevData,
+      //       series: newData,
+      //     }))
+      //   }
+      // } else {
+      //   setOption((prevOption) => ({
+      //     ...options,
+      //     xAxis: {
+      //       ...options.xAxis,
+      //       data: ["0"],
+      //     },
+      //   }))
 
-        const newData = option.series.map((serie) => ({
-          ...serie,
-          data: [0],
-        }))
-        setOption((prevData) => ({
-          ...prevData,
-          series: newData,
-        }))
-      }
+      //   const newData = option.series.map((serie) => ({
+      //     ...serie,
+      //     data: [0],
+      //   }))
+      //   setOption((prevData) => ({
+      //     ...prevData,
+      //     series: newData,
+      //   }))
+      // }
+      addValueOnly()
     }
   }, [
     CongestionData,
@@ -542,7 +543,10 @@ export const Volume = ({
             </div>
           ) : volumePos === 1 ? (
             <div className={`${styles.dateRange}`}>
-              <WeeklyDatePicker value={selectedWeekly} setValue={setSelectedWeekly}/>
+              <WeeklyDatePicker
+                value={selectedWeekly}
+                setValue={setSelectedWeekly}
+              />
             </div>
           ) : (
             <div className={`${styles.dateRange}`}>

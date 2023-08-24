@@ -2,7 +2,7 @@ import Image from "next/image"
 import styles from "./layer.module.css"
 import { useEffect, useState } from "react"
 
-const Filter = ({ options, value, setValue, searchBar="hidden" }) => {
+const Filter = ({ options, value, setValue, searchBar = "hidden" }) => {
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState("")
   const [filteredData, setFilteredData] = useState([])
@@ -80,34 +80,34 @@ const Filter = ({ options, value, setValue, searchBar="hidden" }) => {
       {isOpen ? (
         <div className={`${styles.dropDownContainer}`}>
           <div className={`${styles.dropDownContent}`}>
-            {searchBar!=="hidden"? 
-            <div className={`${styles.searchBar}`}>
-              <div className={`${styles.searchIcon}`}>
-                <Image
-                  alt="/icons/searchIcon.svg"
-                  src={"/icons/searchIcon.svg"}
-                  width={20}
-                  height={20}
-                />
+            {searchBar !== "hidden" ? (
+              <div className={`${styles.searchBar}`}>
+                <div className={`${styles.searchIcon}`}>
+                  <Image
+                    alt="/icons/searchIcon.svg"
+                    src={"/icons/searchIcon.svg"}
+                    width={20}
+                    height={20}
+                  />
+                </div>
+                <div className={`${styles.labelSearch}`}>
+                  <input
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      border: "none",
+                      outline: "none",
+                      fontSize: "16px",
+                      color: "#101828",
+                      fontWeight: "400",
+                    }}
+                    onChange={(e) => handleChange(e.target.value)}
+                    value={search}
+                    placeholder={`Select`}
+                  />
+                </div>
               </div>
-              <div className={`${styles.labelSearch}`}>
-                <input
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    border: "none",
-                    outline: "none",
-                    fontSize: "16px",
-                    color: "#101828",
-                    fontWeight: "400",
-                  }}
-                  onChange={(e) => handleChange(e.target.value)}
-                  value={search}
-                  placeholder={`Select`}
-                />
-              </div>
-            </div>
-             :null}
+            ) : null}
             <div className={`${styles.listItem}`}>
               {filteredData.map((item, index) => {
                 return (

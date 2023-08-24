@@ -9,6 +9,15 @@
   margin-top: 20px;
 }
 
+.compare{
+  color: #625ADF;
+  font-weight: bold;
+}
+
+.compare:hover{
+  color:#817BE5;
+}
+
 .legend {
   display: flex;
   flex-direction: column;

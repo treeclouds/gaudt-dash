@@ -130,6 +130,10 @@
   cursor: pointer;
 }
 
+.btnPrev:hover{
+background-color: #F9FAFB;
+}
+
 /* Btn Prev Disabled */
 .btnPrevDisabled {
   display: flex;
@@ -185,6 +189,9 @@
   color: #475467;
   border-radius: 4px;
   cursor: pointer;
+}
+.btnFooter:hover{
+background-color: #F9FAFB;
 }
 
 .btnFooterActive {

@@ -36,9 +36,9 @@ export const Volume = ({
   const [traffic, setTraffic] = useState("Inbound")
   const [filterTransport, setFilterTransport] = useState([])
   const [option, setOption] = useState(options)
-  const [day, setDay] = useState();
-  const [selectYear, setSelectedYear] = useState();
-  const [selectedWeekly, setSelectedWeekly] = useState();
+  const [day, setDay] = useState()
+  const [selectYear, setSelectedYear] = useState()
+  const [selectedWeekly, setSelectedWeekly] = useState()
   const newData = useRef()
   const volumeOptions = [
     { label: "Bus / Truck", value: "bustruck", check: false },
@@ -150,58 +150,55 @@ export const Volume = ({
     }
 
     // setFilterTransport([...new Set(filterTransport)])
-    if (!day) {
-      setIsCompare(false)
-    }
+    // if (!day) {
+    //   setIsCompare(false)
+    // }
 
     if (isCompare === true) {
-      if (ComparedstartDate & ComparedendDate) {
-        if (ComparedCongestionData) {
-          addComparisonValue()
-        }
-      } else {
-        removeComparisonValue()
-      }
+      addComparisonValue()
     } else {
-      if (CongestionData) {
-        if (day) {
-          addValueOnly()
-        } else {
-          setOption((prevOption) => ({
-            ...options,
-            xAxis: {
-              ...options.xAxis,
-              data: ["0"],
-            },
-          }))
+      removeComparisonValue()
+      addValueOnly()
 
-          const newData = option.series.map((serie) => ({
-            ...serie,
-            data: [0],
-          }))
-          setOption((prevData) => ({
-            ...prevData,
-            series: newData,
-          }))
-        }
-      } else {
-        setOption((prevOption) => ({
-          ...options,
-          xAxis: {
-            ...options.xAxis,
-            data: ["0"],
-          },
-        }))
+      // if (CongestionData) {
+      //   if (day) {
+      //     addValueOnly()
+      //   } else {
+      //     setOption((prevOption) => ({
+      //       ...options,
+      //       xAxis: {
+      //         ...options.xAxis,
+      //         data: ["0"],
+      //       },
+      //     }))
 
-        const newData = option.series.map((serie) => ({
-          ...serie,
-          data: [0],
-        }))
-        setOption((prevData) => ({
-          ...prevData,
-          series: newData,
-        }))
-      }
+      //     const newData = option.series.map((serie) => ({
+      //       ...serie,
+      //       data: [0],
+      //     }))
+      //     setOption((prevData) => ({
+      //       ...prevData,
+      //       series: newData,
+      //     }))
+      //   }
+      // } else {
+      //   setOption((prevOption) => ({
+      //     ...options,
+      //     xAxis: {
+      //       ...options.xAxis,
+      //       data: ["0"],
+      //     },
+      //   }))
+
+      //   const newData = option.series.map((serie) => ({
+      //     ...serie,
+      //     data: [0],
+      //   }))
+      //   setOption((prevData) => ({
+      //     ...prevData,
+      //     series: newData,
+      //   }))
+      // }
     }
   }, [
     CongestionData,
@@ -277,7 +274,7 @@ export const Volume = ({
       series: [
         {
           name: `bustruck`,
-  
+
           data: filterByKey(
             newgetFilter2,
             newgetFilter.filter((a) => a.split("_")[1] === "bustruck")[0]
@@ -293,7 +290,7 @@ export const Volume = ({
         },
         {
           name: `car`,
-   
+
           data: filterByKey(
             newgetFilter2,
             newgetFilter.filter((a) => a.split("_")[1] === "car")[0]
@@ -309,7 +306,7 @@ export const Volume = ({
         },
         {
           name: `motorcycle`,
-   
+
           data: filterByKey(
             newgetFilter2,
             newgetFilter.filter((a) => a.split("_")[1] === "motorcycle")[0]
@@ -586,7 +583,10 @@ export const Volume = ({
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker value={selectedWeekly} setValue={setSelectedWeekly}/>
+                <WeeklyDatePicker
+                  value={selectedWeekly}
+                  setValue={setSelectedWeekly}
+                />
               </div>
             </>
           ) : (
@@ -599,7 +599,11 @@ export const Volume = ({
                   marginTop: "8px",
                 }}
               >
-                 <YearlyDatePicker value={selectYear} setValue={setSelectedYear} handleApply={handleYear}/>
+                <YearlyDatePicker
+                  value={selectYear}
+                  setValue={setSelectedYear}
+                  handleApply={handleYear}
+                />
               </div>
             </>
           )}
@@ -610,8 +614,7 @@ export const Volume = ({
             Add Comparison?{" "}
             <a href="#">
               <span
-                className="fw-bolder "
-                style={{ color: "#625ADF" }}
+                className={`${styles.compare}`}
                 onClick={() => {
                   setComparison((prevComparison) => [
                     ...prevComparison,
@@ -637,7 +640,7 @@ export const Volume = ({
       </div>
       {isCompare ? (
         <div className=" mt-4">
-          <span className="text-dark fw-bolder">Compared Date</span>
+          <span className={`${styles.labelDate}`}>Compared</span>
           {/* <DateRangePicker2
             ComparedstartDate={ComparedstartDate}
             setComparedStartDate={setComparedStartDate}
@@ -650,7 +653,7 @@ export const Volume = ({
           /> */}
           {volumePos === 0 ? (
             <>
-              <span className="text-dark fw-bolder ">Select Date</span>
+              <span className={`${styles.labelDate}`}> Date</span>
               <div
                 style={{
                   position: "relative",
@@ -667,7 +670,7 @@ export const Volume = ({
             </>
           ) : volumePos === 1 ? (
             <>
-              <span className="text-dark fw-bolder ">Select Date Range</span>
+              <span className={`${styles.labelDate}`}> Date Range</span>
               <div
                 style={{
                   position: "relative",
@@ -675,12 +678,15 @@ export const Volume = ({
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker value={selectedWeekly} setValue={setSelectedWeekly}/>
+                <WeeklyDatePicker
+                  value={selectedWeekly}
+                  setValue={setSelectedWeekly}
+                />
               </div>
             </>
           ) : (
             <>
-              <span className="text-dark fw-bolder ">Select Year</span>
+              <span className={`${styles.labelDate}`}> Year</span>
               <div
                 style={{
                   position: "relative",
@@ -688,14 +694,17 @@ export const Volume = ({
                   marginTop: "8px",
                 }}
               >
-                 <YearlyDatePicker value={selectYear} setValue={setSelectedYear} handleApply={handleYear}/>
+                <YearlyDatePicker
+                  value={selectYear}
+                  setValue={setSelectedYear}
+                  handleApply={handleYear}
+                />
               </div>
             </>
           )}
           <a href="#">
             <span
-              className="fw-bolder "
-              style={{ color: "#625ADF" }}
+              className={`${styles.compare}`}
               onClick={() => {
                 removeComparisonValue()
                 setIsCompare(false)
@@ -710,7 +719,7 @@ export const Volume = ({
       ) : (
         <></>
       )}
-      <br/>
+      <br />
       <div className={`${styles.labelDate}`}>Traffic</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <DropDown
@@ -719,7 +728,7 @@ export const Volume = ({
           setValue={setTraffic}
         />
       </div>
-      <br/>
+      <br />
       <div className={`${styles.labelDate}`}>Transportation</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <MultipleSelect
