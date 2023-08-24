@@ -312,7 +312,7 @@ const AccessibilityMenu = () => {
               renderValue={(selected) => {
                 let selectedValue = selected.filter((el) => el !== undefined);
                 if (selectedValue.length === 0 && customTimeChecked === false) {
-                  return <em>Select time</em>;
+                  return <label>Select time</label>;
                 } else if (selectedValue.length === 0 && customTimeChecked) {
                   return `${value} minutes`; // Show custom time text directly
                 } else if (customTimeChecked && selectedValue.length > 0) {
