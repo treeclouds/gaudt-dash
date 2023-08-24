@@ -41,6 +41,11 @@
   cursor: pointer;
 }
 
+.btn:hover{
+  background-color: #F9FAFB;
+  color: #514ABC;
+}
+
 .active {
   background: #625adf;
   color: var(--base-white, #FFF);

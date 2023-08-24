@@ -7,6 +7,11 @@
   gap: 6px;
   align-self: stretch;
   border-radius: 8px;
+  cursor: pointer;
+}
+
+.container:hover{
+background-color: #F9FAFB;
 }
 
 .placeholder {
@@ -155,5 +160,8 @@
 
 .contentItem:hover {
   border-radius: 6px;
-  background: var(--primary-25, #efeefc);
+  background-color: #F9FAFB;
+
 }
+
+

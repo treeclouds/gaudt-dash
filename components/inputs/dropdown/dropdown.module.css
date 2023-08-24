@@ -4,6 +4,9 @@
   background: #ffffff;
 }
 
+.container:hover{
+  background-color: #F9FAFB;
+}
 
 .btn {
   display: flex;
@@ -50,11 +53,7 @@
   background: var(--primary-25, #EFEEFC);
 }
 
-.dropDownContent:hover {
-  border-radius: 6px;
-  background: var(--primary-25, #EFEEFC);
-  color: var(--primary-300, #625ADF);
-}
+
 
 .dropDownContentActive {
   padding: 10px;
@@ -79,6 +78,10 @@
   line-height: 20px; /* 142.857% */
   font-weight: 500;
   cursor: pointer;
+}
+
+.dropDownContent:hover {
+  background: #F9FAFB;
 }
 
 .imageCheck {

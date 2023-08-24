@@ -154,7 +154,13 @@ export const Speed = ({
           {
             name: `Inbound_forecasting`,
 
-            data: inbound,
+            data: [
+              ...historical.inbound
+                .map((a) => "-")
+                .slice(0, historical.inbound.length - 1),
+              historical.inbound[historical.inbound.length - 1],
+              ...forecasting.inbound,
+            ],
             type: "line",
             smooth: true,
             showSymbol: false,
@@ -170,7 +176,13 @@ export const Speed = ({
           {
             name: `Outbound_forecasting`,
 
-            data: outbound,
+            data: [
+              ...historical.outbound
+                .map((a) => "-")
+                .slice(0, historical.outbound.length - 1),
+              historical.outbound[historical.outbound.length - 1],
+              ...forecasting.outbound,
+            ],
             type: "line",
             smooth: true,
             showSymbol: false,
@@ -185,7 +197,13 @@ export const Speed = ({
           {
             name: `Combine_forecasting`,
 
-            data: total,
+            data: [
+              ...historical.combine
+                .map((a) => "-")
+                .slice(0, historical.combine.length - 1),
+              historical.combine[historical.combine.length - 1],
+              ...forecasting.combine,
+            ],
             type: "line",
             smooth: true,
             showSymbol: false,
@@ -208,7 +226,7 @@ export const Speed = ({
       <div className="d-flex mt-4 n border rounded-pill ">
         <SwitchButton items={filter} pos={poss} setPos={setPoss} />
       </div>
-      <br/>
+      <br />
       <div className={`${styles.labelDate}`}>Central Tendency</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <DropDown

@@ -4,6 +4,7 @@
   padding: 0;
 }
 
+
 .box {
   display: flex;
   flex-direction: column;
@@ -15,6 +16,11 @@
   background: var(--base-white, #fff);
   box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
 }
+
+.box:hover {
+  background: #F9FAFB;
+}
+
 
 .dropbox {
   display: flex;
@@ -113,6 +119,10 @@
   align-items: center;
   gap: 12px;
   cursor: pointer;
+}
+
+.checkBoxItemActive:hover{
+  background: #F9FAFB;
 }
 
 .squareActive {

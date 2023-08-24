@@ -133,57 +133,50 @@ export const Cost = ({
     }
   }
   useEffect(() => {
-    if (!day) {
-      setIsCompare(false)
-    }
+    // if (CongestionData) {
+    //   if (day) {
+    //     addValueOnly()
+    //   } else {
+    //     setOption((prevOption) => ({
+    //       ...options("cost"),
+    //       xAxis: {
+    //         ...options("cost").xAxis,
+    //         data: ["0"],
+    //       },
+    //     }))
 
-    if (CongestionData) {
-      if (day) {
-        addValueOnly()
-      } else {
-        setOption((prevOption) => ({
-          ...options("cost"),
-          xAxis: {
-            ...options("cost").xAxis,
-            data: ["0"],
-          },
-        }))
+    //     const newData = option.series.map((serie) => ({
+    //       ...serie,
+    //       data: [0],
+    //     }))
+    //     setOption((prevData) => ({
+    //       ...prevData,
+    //       series: newData,
+    //     }))
+    //   }
+    // } else {
+    //   setOption((prevOption) => ({
+    //     ...options("cost"),
+    //     xAxis: {
+    //       ...options("cost").xAxis,
+    //       data: ["0"],
+    //     },
+    //   }))
 
-        const newData = option.series.map((serie) => ({
-          ...serie,
-          data: [0],
-        }))
-        setOption((prevData) => ({
-          ...prevData,
-          series: newData,
-        }))
-      }
-    } else {
-      setOption((prevOption) => ({
-        ...options("cost"),
-        xAxis: {
-          ...options("cost").xAxis,
-          data: ["0"],
-        },
-      }))
-
-      const newData = option.series.map((serie) => ({
-        ...serie,
-        data: [0],
-      }))
-      setOption((prevData) => ({
-        ...prevData,
-        series: newData,
-      }))
-    }
+    //   const newData = option.series.map((serie) => ({
+    //     ...serie,
+    //     data: [0],
+    //   }))
+    //   setOption((prevData) => ({
+    //     ...prevData,
+    //     series: newData,
+    //   }))
+    // }
     if (isCompare === true) {
-      if (ComparedstartDate & ComparedendDate) {
-        if (ComparedCongestionData) {
-          addComparisonValue()
-        }
-      } else {
-        removeComparisonValue()
-      }
+      addComparisonValue()
+    } else {
+      removeComparisonValue()
+      addValueOnly()
     }
   }, [
     CongestionData,
@@ -335,7 +328,7 @@ export const Cost = ({
             opacity: 0.1,
             color: "#625ADF",
           },
-          data: ComparedCongestionData.cost[1]["Inbound"],
+          data: ComparedCongestionData?.cost[1]["Inbound"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -352,7 +345,7 @@ export const Cost = ({
             opacity: 0.1,
             color: "#7ACAF4",
           },
-          data: ComparedCongestionData.cost[1]["Outbound"],
+          data: ComparedCongestionData?.cost[1]["Outbound"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -369,7 +362,7 @@ export const Cost = ({
             opacity: 0.1,
             color: "#FDB022",
           },
-          data: ComparedCongestionData.cost[1]["Combine"],
+          data: ComparedCongestionData?.cost[1]["Combine"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -471,8 +464,7 @@ export const Cost = ({
             Add Comparison?{" "}
             <a href="#">
               <span
-                className="fw-bolder "
-                style={{ color: "#625ADF" }}
+                className={`${styles.compare}`}
                 onClick={() => {
                   // addComparisonValue()
                   setComparison((prevComparison) => [
@@ -499,7 +491,7 @@ export const Cost = ({
       </div>
       {isCompare ? (
         <div className=" mt-4">
-          <span className="text-dark fw-bolder">Compared Date</span>
+          <span className={`${styles.labelDate}`}>Compared Year</span>
           <div style={{ position: "relative" }}>
             <DateRangePicker2
               ComparedstartDate={ComparedstartDate}
@@ -515,8 +507,7 @@ export const Cost = ({
 
           <a href="#">
             <span
-              className="fw-bolder "
-              style={{ color: "#625ADF" }}
+              className={`${styles.compare}`}
               onClick={() => {
                 removeComparisonValue()
                 setIsCompare(false)

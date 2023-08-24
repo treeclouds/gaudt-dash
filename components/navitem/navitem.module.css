@@ -1,5 +1,7 @@
 .barHeader {
   box-sizing: border-box;
+  cursor: pointer;
+
 
   /* Auto layout */
   
@@ -14,6 +16,10 @@
   height: 40px;
 }
 
+.barHeader:hover {
+  color: #667085;
+}
+
 .box {
   display: flex;
   flex-direction: row;
@@ -21,7 +27,6 @@
   padding: 0px;
   gap: 8px;
 
-  cursor: pointer;
 }
 
 .label {
@@ -29,6 +34,7 @@
   font-size: 14px;
   line-height: 20px;
 }
+
 
 .non_active {
   background-color: #f2f4f7;

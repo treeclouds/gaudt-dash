@@ -52,7 +52,7 @@ export default function MapAlternative({ submenu, menu }) {
             }),
           }
         )
-        console.log("GET", getVolume)
+        // console.log("GET", getVolume)
         // submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
         setVolume(getVolume)
       } catch (error) {

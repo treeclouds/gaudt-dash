@@ -48,31 +48,7 @@ export const FilterDashboard = ({
       <div className={`${styles.box}`}>
         <div className={`${styles.label}`}>Layer</div>
         <div className={`${styles.filter}`}>
-          {/* <DropDownSearch
-            isOpen={isOpenLayer}
-            handleOpen={handleOpenLayer}
-            handleClose={handleCloseLayer}
-            listData={getData}
-            filteredData={filteredData}
-            setFilteredData={setFilteredData}
-            label="Select..."
-            setData={setFilter}
-          /> */}
-          {/* <MultipleSelect
-            options={getData}
-            filter={filter}
-            setFilter={setFilter}
-          /> */}
           <Filter options={getData} value={filter} setValue={setFilter} />
-          {/* <MultiSelect
-            hasSelectAll={false}
-            options={getData}
-            value={filter.length > 1 ? [filter[1]] : filter}
-            onChange={(a) => {
-              setFilter(a)
-            }}
-            required={true}
-          /> */}
         </div>
       </div>
       <div className={`${styles.rightText}`}>

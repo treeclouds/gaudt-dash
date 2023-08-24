@@ -1,5 +1,5 @@
-import styles from "./navitem.module.css";
-import Image from "next/image";
+import styles from "./navitem.module.css"
+import Image from "next/image"
 export const NavItem = ({ item, icon, active }) => {
   return (
     <div
@@ -12,7 +12,7 @@ export const NavItem = ({ item, icon, active }) => {
         <div className={`${styles.label}`}>{item}</div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default NavItem;
+export default NavItem
