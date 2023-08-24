@@ -69,8 +69,7 @@ const Summary = ({
   setTime,
   buildingCategoryAccepted,
 }) => {
-  console.log("poi", poiData);
-  console.log("buildingCategoryAccepted", buildingCategoryAccepted);
+
 
   return (
     <Wrapper>

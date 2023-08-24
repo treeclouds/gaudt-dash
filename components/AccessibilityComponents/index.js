@@ -28,7 +28,7 @@ const AccessibilityMenu = () => {
     { label: "Walking", value: "walking" },
     { label: "Cycling", value: "cycling" },
   ];
-  const buildingCategoryAccepted =   [
+  const buildingCategoryAccepted = [
     // "Tower",
     // "Restaurant",
     // "Cafe",
@@ -43,7 +43,7 @@ const AccessibilityMenu = () => {
     // "Residential Area",
     // "Government"
     // "Hospital"
-  ]
+  ];
 
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
   const [isoData, setIsoData] = useState(null);
@@ -66,10 +66,11 @@ const AccessibilityMenu = () => {
     latitude: -6.2088,
     zoom: 13,
   });
+
   const handleMapClick = (event) => {
     const clickedLatitude = event.lngLat.lat;
     const clickedLongitude = event.lngLat.lng;
-    setIsopen(false)
+    setIsopen(false);
     setViewport({
       ...viewport,
       longitude: clickedLongitude,
@@ -134,13 +135,56 @@ const AccessibilityMenu = () => {
 
       const result = await getPOIFunction(payload2, token);
       if (result?.status === 200) {
+        const minDistances = {};
+
+        const filteredArray = result?.data?.dataset.source.reduce(
+          (result, item) => {
+            const category = item.category;
+            const distance = item.distance;
+
+            if (!minDistances[category] || distance < minDistances[category]) {
+              minDistances[category] = distance;
+              result[category] = [item];
+            } else if (distance === minDistances[category]) {
+              result[category].push(item);
+            }
+
+            return result;
+          },
+          {}
+        );
+
+        const finalResult = Object.values(filteredArray).flatMap(
+          (items) => items
+        );
+
+        result.data.dataset.source = finalResult;
+
         setPoiData(result?.data);
-        let poiDataID = result?.data?.metadata?.json_id
-        if(poiDataID){
+
+        let poiDataID = result?.data?.metadata?.json_id;
+        if (poiDataID) {
           const encodedUrl = poiDataID.replace("+", "%2B");
-          const resultIcon = await getNearByPointIconBuildingFunction(encodedUrl);
+          const resultIcon = await getNearByPointIconBuildingFunction(
+            encodedUrl
+          );
           if (resultIcon?.status === 200) {
-            setIconBuildings(resultIcon.data);
+            let modifiedFeatures;
+
+            if (viewport.zoom < 11) {
+              modifiedFeatures = resultIcon.data.features.slice(0, 4);
+            } else if (viewport.zoom >= 11 && viewport.zoom <= 14) {
+              modifiedFeatures = resultIcon.data.features.slice(0, 10);
+            } else {
+              modifiedFeatures = resultIcon.data.features;
+            }
+
+            const modifiedResultIcon = {
+              ...resultIcon.data,
+              features: modifiedFeatures,
+            };
+
+            setIconBuildings(modifiedResultIcon);
           }
         }
       }
@@ -156,13 +200,20 @@ const AccessibilityMenu = () => {
     };
   }, [time, value, filter, viewport]); // eslint-disable-line
 
+  const handleZoom = (newZoom) => {
+    setViewport({
+      ...viewport,
+      zoom: Number(newZoom.toFixed(2)),
+    });
+  };
   const filteredIconBuildings = {
     ...iconBuildings,
-    features: buildingCategoryAccepted.length === 0
-      ? iconBuildings?.features
-      : iconBuildings?.features?.filter((feature) =>
-          buildingCategoryAccepted.includes(feature?.properties?.category_en)
-        ),
+    features:
+      buildingCategoryAccepted.length === 0
+        ? iconBuildings?.features
+        : iconBuildings?.features?.filter((feature) =>
+            buildingCategoryAccepted.includes(feature?.properties?.category_en)
+          ),
   };
 
   const commonMapView = (
@@ -172,11 +223,15 @@ const AccessibilityMenu = () => {
         latitude: viewport.latitude,
         zoom: viewport.zoom,
       }}
-      style={{ height: "72vh", width: "100vw" }}
+      style={{ height: "75vh", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/light-v10"
       mapboxAccessToken={token}
       onClick={handleMapClick}
+      onZoom={(e) => handleZoom(e.viewState.zoom)}
     >
+      <div style={{ position: "absolute", bottom: 100, left: 10, zIndex: 999 }}>
+        Zoom Level: {viewport.zoom.toFixed(2)}
+      </div>
       <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
         <div style={{ color: "blue", fontSize: "24px" }}>
           <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
@@ -256,7 +311,7 @@ const AccessibilityMenu = () => {
               onChange={handleChange}
               renderValue={(selected) => {
                 let selectedValue = selected.filter((el) => el !== undefined);
-                if (selectedValue.length === 0) {
+                if (selectedValue.length === 0 && customTimeChecked === false) {
                   return <em>Select time</em>;
                 } else if (selectedValue.length === 0 && customTimeChecked) {
                   return `${value} minutes`; // Show custom time text directly
