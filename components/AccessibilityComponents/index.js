@@ -171,14 +171,20 @@ const AccessibilityMenu = () => {
           if (resultIcon?.status === 200) {
             let modifiedFeatures;
 
-            if (viewport.zoom < 11) {
-              modifiedFeatures = resultIcon?.data?.features?.slice(0, 4);
-            } else if (viewport.zoom >= 11 && viewport.zoom <= 14) {
-              modifiedFeatures = resultIcon?.data?.features?.slice(0, 10);
-            } else {
-              modifiedFeatures = resultIcon?.data?.features;
-            }
-
+            // if (viewport.zoom < 11) {
+            //   modifiedFeatures = resultIcon?.data?.features?.slice(0, 4);
+            // } else if (viewport.zoom >= 11 && viewport.zoom <= 14) {
+            //   modifiedFeatures = resultIcon?.data?.features?.slice(0, 10);
+            // } else {
+            //   modifiedFeatures = resultIcon?.data?.features;
+            // }
+            modifiedFeatures = resultIcon?.data?.features?.filter((val)=> {
+              if (viewport.zoom > 16) {
+                return true;
+              } else {
+                return Math.round(viewport.zoom) === Number(val.properties.sizerank);
+              }
+            })
             const modifiedResultIcon = {
               ...resultIcon.data,
               features: modifiedFeatures,
@@ -230,7 +236,7 @@ const AccessibilityMenu = () => {
       onZoom={(e) => handleZoom(e.viewState.zoom)}
     >
       <div style={{ position: "fixed", bottom: 100, left: 10, zIndex: 999 }}>
-        Zoom Level: {viewport.zoom.toFixed(2)}
+        Zoom Level: {Math.round(viewport.zoom)}
       </div>
       <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
         <div style={{ color: "blue", fontSize: "24px" }}>
@@ -244,13 +250,14 @@ const AccessibilityMenu = () => {
               latitude={val.geometry.coordinates[1]}
               longitude={val.geometry.coordinates[0]}
             >
-              <div style={{ color: "blue", fontSize: "24px" }}>
+              <div style={{ color: "black", fontSize:'12px', fontFamily:"Inter" }}>
                 <Image
                   src={`/icons_maki/${val.properties.maki}.svg`}
                   alt="Icon"
                   width={15}
                   height={15}
-                />
+                /> 
+               <label> {val?.properties?.name || ""}</label>
               </div>
             </Marker>
           </div>
