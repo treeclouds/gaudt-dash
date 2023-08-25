@@ -229,7 +229,7 @@ const AccessibilityMenu = () => {
       onClick={handleMapClick}
       onZoom={(e) => handleZoom(e.viewState.zoom)}
     >
-      <div style={{ position: "absolute", bottom: 100, left: 10, zIndex: 999 }}>
+      <div style={{ position: "fixed", bottom: 100, left: 10, zIndex: 999 }}>
         Zoom Level: {viewport.zoom.toFixed(2)}
       </div>
       <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
