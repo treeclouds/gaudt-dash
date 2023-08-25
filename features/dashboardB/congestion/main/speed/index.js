@@ -218,17 +218,17 @@ export const Speed = ({
         ...options.xAxis,
         data:
           filter[speedPos] === "Hourly"
-            ? CongestionData.speed[0].map((a) => {
+            ? CongestionData?.speed[0].map((a) => {
                 return convertToAMPM(a.slice(11, 13))
               })
             : filter[speedPos] === "Weekly"
-            ? CongestionData.speed[0].map((a) => {
+            ? CongestionData?.speed[0].map((a) => {
                 const date = new Date(a)
                 const options = { weekday: "long" }
                 const dayName = date.toLocaleDateString("en-US", options)
                 return dayName
               })
-            : CongestionData.speed[0].map((a) => {
+            : CongestionData?.speed[0].map((a) => {
                 const date = new Date(a)
                 const options = { month: "long" }
                 const dayName = date.toLocaleDateString("en-US", options)
@@ -255,7 +255,7 @@ export const Speed = ({
             opacity: 0.1,
             color: "#625ADF",
           },
-          data: CongestionData.speed[1]["Inbound"],
+          data: CongestionData?.speed[1]["Inbound"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -271,7 +271,7 @@ export const Speed = ({
             opacity: 0.1,
             color: "#7ACAF4",
           },
-          data: CongestionData.speed[1]["Outbound"],
+          data: CongestionData?.speed[1]["Outbound"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -287,7 +287,7 @@ export const Speed = ({
             opacity: 0.1,
             color: "#FDB022",
           },
-          data: CongestionData.speed[1]["Combine"],
+          data: CongestionData?.speed[1]["Combine"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -310,17 +310,17 @@ export const Speed = ({
         ...options.xAxis,
         data:
           filter[speedPos] === "Hourly"
-            ? CongestionData.speed[0].map((a) => {
+            ? CongestionData?.speed[0].map((a) => {
                 return convertToAMPM(a.slice(11, 13))
               })
             : filter[speedPos] === "Weekly"
-            ? CongestionData.speed[0].map((a) => {
+            ? CongestionData?.speed[0].map((a) => {
                 const date = new Date(a)
                 const options = { weekday: "long" }
                 const dayName = date.toLocaleDateString("en-US", options)
                 return dayName
               })
-            : CongestionData.speed[0].map((a) => {
+            : CongestionData?.speed[0].map((a) => {
                 const date = new Date(a)
                 const options = { month: "long" }
                 const dayName = date.toLocaleDateString("en-US", options)
@@ -328,7 +328,7 @@ export const Speed = ({
               }),
       },
     }
-    // console.log(ComparedCongestionData.speed[1])
+    // console.log(ComparedCongestionData?.speed[1])
     // console.log(newOption)
     const tryData = {
       ...newOption,
@@ -358,7 +358,7 @@ export const Speed = ({
             opacity: 0.1,
             color: "#625ADF",
           },
-          data: CongestionData.speed[1]["Inbound"],
+          data: CongestionData?.speed[1]["Inbound"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -374,7 +374,7 @@ export const Speed = ({
             opacity: 0.1,
             color: "#7ACAF4",
           },
-          data: CongestionData.speed[1]["Outbound"],
+          data: CongestionData?.speed[1]["Outbound"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -390,7 +390,7 @@ export const Speed = ({
             opacity: 0.1,
             color: "#FDB022",
           },
-          data: CongestionData.speed[1]["Combine"],
+          data: CongestionData?.speed[1]["Combine"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -406,7 +406,7 @@ export const Speed = ({
             opacity: 0.1,
             color: "#625ADF",
           },
-          data: CongestionData.speed[1]["Inbound"],
+          data: CongestionData?.speed[1]["Inbound"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -423,7 +423,7 @@ export const Speed = ({
             opacity: 0.1,
             color: "#7ACAF4",
           },
-          data: CongestionData.speed[1]["Outbound"],
+          data: CongestionData?.speed[1]["Outbound"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -440,7 +440,7 @@ export const Speed = ({
             opacity: 0.1,
             color: "#FDB022",
           },
-          data: CongestionData.speed[1]["Combine"],
+          data: CongestionData?.speed[1]["Combine"],
           type: "line",
           smooth: true,
           showSymbol: false,

@@ -137,7 +137,8 @@ if (time1<=time2) {
   
   return (
     <Container>
-      <FilterComponent>
+      <iframe src="https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/pmvt_data/kepler_Heatmap.html" width="100%" height="820px"></iframe>
+      {/* <FilterComponent>
         <Filter>
           <div className="t14-medium">Layer</div>
           <Box width={"280px"}>
@@ -215,7 +216,7 @@ if (time1<=time2) {
         </DeckGL>
             <LegendMap />
             <TimeFrame/>
-          </div>
+          </div> */}
     </Container>
   );
 };
