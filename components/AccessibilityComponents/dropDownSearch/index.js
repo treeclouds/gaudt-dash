@@ -93,7 +93,7 @@ const DropDownSearch = ({
             placeholder="Search location"
           />
           <div className={styles.image}>
-            {isOpen ? (
+            {isOpen && search.length >0 ? (
               <Image
                 alt={"/icons/dropdownOpen.svg"}
                 src={"/icons/dropdownOpen.svg"}
@@ -113,7 +113,7 @@ const DropDownSearch = ({
           </div>
         </div>
         <div style={{ position: "relative" }}>
-          {isOpen ? (
+          {isOpen && search.length >0 ? (
             <div style={{ position: "absolute", zIndex: 1, width: "100%" }}>
               {dataSuggestion?.length > 0 ? (
                 <div className={styles.containerList}>

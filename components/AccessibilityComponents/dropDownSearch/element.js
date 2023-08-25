@@ -1,9 +1,9 @@
 import styled from "styled-components";
 
 export const Wrapper = styled.div`
-  position: fixed;
+  position: absolute;
   width: 320px;
-  top: 200px;
+  top: 220px;
   left: 20px;
   z-index: 101;
 `;
