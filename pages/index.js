@@ -118,6 +118,11 @@ export default function Home() {
             People Movement
             </Link>
           </div>
+        <div className="col-2">
+            <Link className={`${styles.btn}`} href="/transportdemandcapacity" locale="en">
+            Trasport Demand & Capacity
+            </Link>
+          </div>
         </div>
       </>
     );
