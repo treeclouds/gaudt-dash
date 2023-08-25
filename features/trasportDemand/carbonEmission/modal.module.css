@@ -1,0 +1,148 @@
+/* The Modal (background) */
+.modal {
+  display: block  ; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 1000; /* Sit on top */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgb(0,0,0); /* Fallback color */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content/Box */
+.modalContent {
+  background-color: #fefefe;
+  margin: 15% auto; /* 15% from the top and centered */
+  padding: 20px;
+  width: 736px; /* Could be more or less, depending on screen size */
+  border-radius: 10px;
+}
+
+.textBolder {
+  font-weight: bolder;
+}
+
+.textBold{
+  font-weight: 600;
+}
+
+.content{
+  background-color: #fefefe;
+  width: 696px;
+  margin-top: 20px;
+}
+
+.layer1{
+  border: 1px solid var(--gray-300, #d0d5dd);
+  padding: 10px 20px;
+  padding-right: 8px;
+  height: 44px;
+  cursor: pointer;
+  flex-direction: row;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 10px 10px 0px 0px;
+
+}
+
+.layer2{
+  border: 1px solid var(--gray-300, #d0d5dd);
+  padding: 10px 20px;
+  border-top: 0;
+  padding-right: 8px;
+  height: 44px;
+  cursor: pointer;
+  flex-direction: row;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 0px 0px 10px 10px;
+
+}
+.layer2Click{
+  border: 1px solid var(--gray-300, #d0d5dd);
+  padding: 10px 20px;
+  border-top: 0;
+  padding-right: 8px;
+  height: 44px;
+  cursor: pointer;
+  flex-direction: row;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+}
+
+
+.selectRoad{
+  background-color: #fefefe;
+  border: 1px solid var(--gray-300, #d0d5dd);
+  border-top: 0px;
+  padding: 10px 20px;
+
+}
+.selectRoad2{
+  background-color: #fefefe;
+  border: 1px solid var(--gray-300, #d0d5dd);
+  border-top: 0px;
+  padding: 10px 20px;
+  border-radius: 0px 0px 10px 10px;
+
+}
+
+
+.boxRoad{
+  width: 656px;
+  height: 48px;
+  border: 1px solid #888;
+  border-radius: 10px;
+  padding: 10px 10px;
+
+}
+
+.cancelApply{
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.cancel {
+  width: 140px;
+  margin-right: 20px;
+  display: flex;
+  padding: 8px 14px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 24px;
+  border: 1px solid var(--primary-300, #625adf);
+  background: var(--base-white, #fff);
+  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  color: var(--primary-300, #625adf);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.apply {
+  width: 140px;
+  display: flex;
+  padding: 8px 14px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 24px;
+  border: 1px solid var(--primary-300, #625adf);
+  background: var(--primary-300, #625adf);
+  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  color: var(--base-white, #fff);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+}
