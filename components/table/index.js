@@ -148,6 +148,7 @@ export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
               )}
             </div>
           ))}
+          
         </div>
         {page < totalPage ? (
           <div

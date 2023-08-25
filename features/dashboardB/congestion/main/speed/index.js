@@ -142,60 +142,62 @@ export const Speed = ({
   }
 
   useEffect(() => {
-    if (!day) {
-      setIsCompare(false)
-      console.log("fill the date range first")
-    }
+    // if (!day) {
+    //   setIsCompare(false)
+    //   console.log("fill the date range first")
+    // }
 
-    if (CongestionData) {
-      if (day) {
-        addValueOnly()
-      } else {
-        setOption((prevOption) => ({
-          ...options,
-          xAxis: {
-            ...options.xAxis,
-            data: ["0"],
-          },
-        }))
+    // if (CongestionData) {
+    //   if (day) {
+    //     addValueOnly()
+    //   } else {
+    //     setOption((prevOption) => ({
+    //       ...options,
+    //       xAxis: {
+    //         ...options.xAxis,
+    //         data: ["0"],
+    //       },
+    //     }))
 
-        const newData = option.series.map((serie) => ({
-          ...serie,
-          data: [0],
-        }))
-        setOption((prevData) => ({
-          ...prevData,
-          series: newData,
-        }))
-      }
-    } else {
-      setOption((prevOption) => ({
-        ...options,
-        xAxis: {
-          ...options.xAxis,
-          data: ["0"],
-        },
-      }))
+    //     const newData = option.series.map((serie) => ({
+    //       ...serie,
+    //       data: [0],
+    //     }))
+    //     setOption((prevData) => ({
+    //       ...prevData,
+    //       series: newData,
+    //     }))
+    //   }
+    // } else {
+    //   setOption((prevOption) => ({
+    //     ...options,
+    //     xAxis: {
+    //       ...options.xAxis,
+    //       data: ["0"],
+    //     },
+    //   }))
 
-      const newData = option.series.map((serie) => ({
-        ...serie,
-        data: [0],
-      }))
-      setOption((prevData) => ({
-        ...prevData,
-        series: newData,
-      }))
-    }
+    //   const newData = option.series.map((serie) => ({
+    //     ...serie,
+    //     data: [0],
+    //   }))
+    //   setOption((prevData) => ({
+    //     ...prevData,
+    //     series: newData,
+    //   }))
+    // }
     if (isCompare === true) {
-      console.log(ComparedstartDate, ComparedendDate)
+      // console.log(ComparedstartDate, ComparedendDate)
       if (ComparedstartDate & ComparedendDate) {
         if (ComparedCongestionData) {
           addComparisonValue()
         }
-        console.log("tes", option)
       } else {
         removeComparisonValue()
+        addValueOnly()
       }
+    } else {
+      addValueOnly()
     }
   }, [
     CongestionData,

@@ -5,7 +5,9 @@ const SwitchButton = ({ items, pos, setPos }) => {
     <div className={`${style.box}`}>
       {items.map((item, index) => (
         <div
-          className={`${style.btn}  ${index === pos ? style.active : style.nonActive}`}
+          className={`${style.btn}  ${
+            index === pos ? style.active : style.nonActive
+          }`}
           key={index}
           onClick={() => setPos(index)}
         >
@@ -16,4 +18,4 @@ const SwitchButton = ({ items, pos, setPos }) => {
   )
 }
 
-export default SwitchButton;
+export default SwitchButton

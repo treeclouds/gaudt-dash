@@ -143,59 +143,63 @@ export const Speed = ({
   }
 
   useEffect(() => {
-    if (!day) {
-      setIsCompare(false)
-    }
+    //  console.log(CongestionData)
 
-    if (CongestionData) {
-      if (day) {
-        addValueOnly()
-        // handleDailyPicker()
-      } else {
-        setOption((prevOption) => ({
-          ...options("speed"),
-          xAxis: {
-            ...options("speed").xAxis,
-            data: ["0"],
-          },
-        }))
+    // if (CongestionData) {
+    //   if (day) {
+    //     addValueOnly()
+    //     // handleDailyPicker()
+    //   } else {
+    //     setOption((prevOption) => ({
+    //       ...options("speed"),
+    //       xAxis: {
+    //         ...options("speed").xAxis,
+    //         data: ["0"],
+    //       },
+    //     }))
 
-        const newData = option.series.map((serie) => ({
-          ...serie,
-          data: [0],
-        }))
-        setOption((prevData) => ({
-          ...prevData,
-          series: newData,
-        }))
-      }
-    } else {
-      // handleDailyPicker()
-      setOption((prevOption) => ({
-        ...options("speed"),
-        xAxis: {
-          ...options("speed").xAxis,
-          data: ["0"],
-        },
-      }))
+    //     const newData = option.series.map((serie) => ({
+    //       ...serie,
+    //       data: [0],
+    //     }))
+    //     setOption((prevData) => ({
+    //       ...prevData,
+    //       series: newData,
+    //     }))
+    //   }
+    // } else {
+    //   // handleDailyPicker()
+    //   setOption((prevOption) => ({
+    //     ...options("speed"),
+    //     xAxis: {
+    //       ...options("speed").xAxis,
+    //       data: ["0"],
+    //     },
+    //   }))
 
-      const newData = option.series.map((serie) => ({
-        ...serie,
-        data: [0],
-      }))
-      setOption((prevData) => ({
-        ...prevData,
-        series: newData,
-      }))
-    }
+    //   const newData = option.series.map((serie) => ({
+    //     ...serie,
+    //     data: [0],
+    //   }))
+    //   setOption((prevData) => ({
+    //     ...prevData,
+    //     series: newData,
+    //   }))
+    // }
+    // if (isCompare === true) {
+    //   if (ComparedstartDate & ComparedendDate) {
+    //     if (ComparedCongestionData) {
+    //       addComparisonValue()
+    //     }
+    //   } else {
+    //     removeComparisonValue()
+    //   }
+    // }
     if (isCompare === true) {
-      if (ComparedstartDate & ComparedendDate) {
-        if (ComparedCongestionData) {
-          addComparisonValue()
-        }
-      } else {
-        removeComparisonValue()
-      }
+      addComparisonValue()
+    } else {
+      removeComparisonValue()
+      addValueOnly()
     }
   }, [
     speedPos,
@@ -216,17 +220,17 @@ export const Speed = ({
         ...options("speed").xAxis,
         data:
           filter[speedPos] === "Hourly"
-            ? CongestionData.speed[0].map((a) => {
+            ? CongestionData?.speed[0].map((a) => {
                 return convertToAMPM(a.slice(11, 13))
               })
             : filter[speedPos] === "Weekly"
-            ? CongestionData.speed[0].map((a) => {
+            ? CongestionData?.speed[0].map((a) => {
                 const date = new Date(a)
                 const optionss = { weekday: "long" }
                 const dayName = date.toLocaleDateString("en-US", optionss)
                 return dayName.slice(0, 3)
               })
-            : CongestionData.speed[0].map((a) => {
+            : CongestionData?.speed[0].map((a) => {
                 const date = new Date(a)
                 const optionss = { month: "long" }
                 const dayName = date.toLocaleDateString("en-US", optionss)
@@ -250,7 +254,7 @@ export const Speed = ({
         {
           name: `Inbound`,
 
-          data: CongestionData.speed[1]["Inbound"],
+          data: CongestionData?.speed[1]["Inbound"],
           type: "line",
 
           smooth: true,
@@ -264,7 +268,7 @@ export const Speed = ({
         {
           name: `Outbound`,
 
-          data: CongestionData.speed[1]["Outbound"],
+          data: CongestionData?.speed[1]["Outbound"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -277,7 +281,7 @@ export const Speed = ({
         {
           name: `Combine`,
 
-          data: CongestionData.speed[1]["Combine"],
+          data: CongestionData?.speed[1]["Combine"],
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -517,8 +521,7 @@ export const Speed = ({
             Add Comparison?{" "}
             <a href="#">
               <span
-                className="fw-bolder "
-                style={{ color: "#625ADF" }}
+                className={`${styles.compare}`}
                 onClick={() => {
                   // addComparisonValue()
                   setComparison((prevComparison) => [
@@ -545,10 +548,10 @@ export const Speed = ({
       </div>
       {isCompare ? (
         <div className=" mt-4">
-          <span className="text-dark fw-bolder">Compared Date</span>
-          <div style={{ position: "relative" }}>
+          <span className={`${styles.labelDate}`}>Compared</span>
             {speedPos === 0 ? (
               <>
+              <span className={`${styles.labelDate}`}> Date</span>
                 <div
                   style={{
                     position: "relative",
@@ -565,6 +568,8 @@ export const Speed = ({
               </>
             ) : speedPos === 1 ? (
               <>
+              <span className={`${styles.labelDate}`}> Date Range</span>
+                
                 <div
                   style={{
                     position: "relative",
@@ -579,7 +584,9 @@ export const Speed = ({
                 </div>
               </>
             ) : (
-              <>
+                <>
+              <span className={`${styles.labelDate}`}> Year</span>
+                  
                 <div
                   style={{
                     position: "relative",
@@ -605,12 +612,10 @@ export const Speed = ({
               condition={filter[speedPos]}
               // based={false}
             /> */}
-          </div>
 
           <a href="#">
             <span
-              className="fw-bolder "
-              style={{ color: "#625ADF" }}
+              className={`${styles.compare}`}
               onClick={() => {
                 removeComparisonValue()
                 setIsCompare(false)
@@ -625,8 +630,8 @@ export const Speed = ({
       ) : (
         <></>
       )}
-
-      <div className="mt-4 text-dark fw-bolder">Central Tendency</div>
+      <br />
+      <div className={`${styles.labelDate}`}>Central Tendency</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <DropDown
           name={filterCentral}

@@ -156,7 +156,13 @@ export const Volume = ({
           {
             name: `Inbound_forecasting`,
 
-            data: inbound,
+            data: [
+              ...historical.inbound
+                .map((a) => "-")
+                .slice(0, historical.inbound.length - 1),
+              historical.inbound[historical.inbound.length - 1],
+              ...forecasting.inbound,
+            ],
             type: "line",
             smooth: true,
             showSymbol: false,
@@ -172,7 +178,13 @@ export const Volume = ({
           {
             name: `Outbound_forecasting`,
 
-            data: outbound,
+            data: [
+              ...historical.outbound
+                .map((a) => "-")
+                .slice(0, historical.outbound.length - 1),
+              historical.outbound[historical.outbound.length - 1],
+              ...forecasting.outbound,
+            ],
             type: "line",
             smooth: true,
             showSymbol: false,
@@ -187,7 +199,13 @@ export const Volume = ({
           {
             name: `Combine_forecasting`,
 
-            data: total,
+            data: [
+              ...historical.combine
+                .map((a) => "-")
+                .slice(0, historical.combine.length - 1),
+              historical.combine[historical.combine.length - 1],
+              ...forecasting.combine,
+            ],
             type: "line",
             smooth: true,
             showSymbol: false,
@@ -211,7 +229,8 @@ export const Volume = ({
         <SwitchButton items={filter} pos={poss} setPos={setPoss} />
       </div>
 
-      <div className="mt-4 text-dark fw-bolder">Traffic</div>
+      <br />
+      <div className={`${styles.labelDate}`}>Traffic</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <DropDown
           name={traffic}
@@ -219,7 +238,8 @@ export const Volume = ({
           setValue={setTraffic}
         />
       </div>
-      <div className=" mt-4 text-dark fw-bolder">Transportation</div>
+      <br />
+      <div className={`${styles.labelDate}`}>Transportation</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <MultipleSelect
           options={[

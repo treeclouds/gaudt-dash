@@ -48,6 +48,7 @@ export const options = (menu) => {
       trigger: "axis",
       formatter: (tes, tes2) => {
         let getdata = {}
+        console.log(tes)
         tes.map((data) => {
           data.seriesName.split("_")[1]
             ? (getdata.compared += ` <Image src='/icons/${
@@ -75,20 +76,19 @@ export const options = (menu) => {
           ? getdata.based.split("<b>")[1].split("</b>")[0]
           : ""
         const compared = getdata.compared.split("<b>")[1].split("</b>")[0]
+        console.log(compared)
         return `<div className = "p-2">${tes[0].axisValue}${
           getdata.based
-            ? "<br/><b>Selected: </b><br/>" +
+            ? "<br/><b>History: </b><br/>" +
               getdata.based.replace("undefined", "")
             : ""
         }${
-          compared !== based
-            ? getdata.compared
-              ? `<br/><b>Forecast: </b><br/>${
-                  getdata.compared
-                    ? getdata.compared.replace("undefined", "")
-                    : ""
-                }`
-              : ""
+          compared.split(" ")[0] !== "-"
+            ? compared!==based?`<br/><b>Forecast: </b><br/>${
+              getdata.compared
+                ? getdata.compared.replace("undefined", "")
+                : ""
+            }`:""
             : ""
         } </div>`
       },
