@@ -10,6 +10,10 @@ const DropDownCardAfforadbility = ({
   handleClose,
   setStartPoint,
   setEndPoint,
+  startAddress,
+  endAddress,
+  setMiniReload,
+  miniReload
 }) => {
   const [isOpenOrigin, setIsOpenOrigin] = useState(false);
   const [isOpenDestination, setIsOpenDestination] = useState(false);
@@ -46,6 +50,18 @@ const DropDownCardAfforadbility = ({
     setStartPoint(searchStart);
     setEndPoint(searchEnd);
     handleOpen(false);
+    setMiniReload(!miniReload);
+
+  }
+
+  function shortenAddress(longAddress) {
+    const words = longAddress.split(", ");
+
+    if (words[0].length < 5) {
+      return words[0] + ", " + words[1];
+    } else {
+      return words[0];
+    }
   }
   return (
     <div className={`${styles.container}`}>
@@ -57,8 +73,10 @@ const DropDownCardAfforadbility = ({
       >
         <div className={styles.dropbox}>
           <div className={styles.label}>
-            {origin?.name && destination?.name
-              ? `${origin?.name} → ${destination?.name}`
+            {origin?.name || destination?.name || startAddress || endAddress
+              ? `${shortenAddress(
+                  origin?.name ?? startAddress
+                )} → ${shortenAddress(destination?.name ?? endAddress)}`
               : placeholder}
           </div>
 
@@ -122,7 +140,9 @@ const DropDownCardAfforadbility = ({
                 Cancel
               </div>
               <div
-                className={`${styles.btn}`}
+                className={`${
+                  origin?.name && destination?.name ? styles.btn : styles.disabled
+                }`}
                 onClick={() => {
                   handleApply();
                 }}

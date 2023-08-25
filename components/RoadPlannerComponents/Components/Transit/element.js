@@ -2,7 +2,7 @@ import styled from "styled-components";
 
 export const Wrapper = styled.div`
   display: grid;
-  grid-template-columns: 7.7% 1fr auto;
+  grid-template-columns: 7.1% 1fr auto;
   column-gap: 0.7rem;
   margin: 3% 0 0 1%;
   .header{
@@ -11,6 +11,14 @@ export const Wrapper = styled.div`
     display: flex;
     justify-content:center ;
     height: 2rem ;
+    position:relative ;
+  }
+  .color-div{
+    position: absolute;
+    width: 15px ;
+    background-color:${props => props.type==="Train" ? ' #f04438' : '#3064B9'};
+    bottom:-9px;
+    height: 10px;
   }
 `;
 
@@ -20,7 +28,6 @@ export const DetailSteps = styled.div`
   grid-template-columns: 5% 1fr auto;
   column-gap: 1rem;
   align-items: center;
-  margin-top:-5px ;
 
   .background-custom {
     display: flex;

@@ -107,7 +107,7 @@ const DropDownSearch = ({
         </div>
       </div>
       <div style={{ position: "relative" }}>
-        {isOpen ? (
+        {isOpen && search.length >0  ? (
           <div style={{ position: "absolute", zIndex: 1, width: "100%" }}>
             {dataSuggestion?.length > 0 ? (
               <div className={styles.containerList}>

@@ -2,9 +2,9 @@ import styled from "styled-components";
 
 export const Wrapper = styled.div`
   position: absolute;
-  top: 195px;
+  top: 115px;
   right: 0;
-  height: 80vh;
+  height: 92vh;
   width: 30vw;
   background-color: white;
   z-index: 101;
@@ -32,7 +32,7 @@ export const Wrapper = styled.div`
 export const CO2Wrapper = styled.div`
   display: grid;
   border: 1px solid #d0d5dd;
-  padding: 16px 14px;
+  padding: 1% 5%;
   border-radius: 6px;
   .icon-label {
     color: #625adf;
@@ -87,7 +87,7 @@ export const SummaryMenu = styled.div`
     align-items: center; /* Vertically center items */
     justify-content: center; /* Horizontally center items */
 
-    padding: 15% 0;
+    padding: 5% 0;
     text-align: center;
   }
   .summary-detail {
