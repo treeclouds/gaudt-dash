@@ -14,6 +14,8 @@ const CardChart = ({ title, icon, option }) => {
       <ReactEcharts
         style={{ margin: 0, padding: 0, width: "100%", height: "364px" }}
         option={option}
+        notMerge={true}
+
       />
     </Card>
   );

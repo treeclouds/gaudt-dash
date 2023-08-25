@@ -137,7 +137,9 @@ if (time1<=time2) {
   
   return (
     <Container>
-      <iframe src="https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/pmvt_data/kepler_Heatmap.html" width="100%" height="820px"></iframe>
+      <div style={{height:"90vh"}}>
+      <iframe src="https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/pmvt_data/kepler_Heatmap.html" width="100%" height="100%"></iframe>
+      </div>
       {/* <FilterComponent>
         <Filter>
           <div className="t14-medium">Layer</div>

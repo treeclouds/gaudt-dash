@@ -15,12 +15,18 @@ import {
 import Image from "next/image";
 import CardChart from "../../CardChart";
 import { DropDown } from "../../inputs/dropdown";
+import { useEffect } from "react";
+import { getClusterDistribution } from "./getAPI";
 
 const dummyOption1 = {
+  legend: {
+    data: ["Inbound", "Outbound", "Combine"],
+  },
   xAxis: {},
   yAxis: {},
   series: [
     {
+      name:"Outbound",
       symbolSize: 20,
       data: [
         [10.0, 8.04],
@@ -43,6 +49,64 @@ const dummyOption1 = {
         [6.03, 7.24],
         [12.0, 6.26],
         [12.0, 8.84],
+        [7.08, 5.82],
+        [5.02, 5.68],
+      ],
+      type: "scatter",
+    },
+    {
+      name:"Inbound",
+      symbolSize: 20,
+      data: [
+        [20.0, 8.04],
+        [8.07, 6.95],
+        [23.0, 7.58],
+        [9.05, 8.81],
+        [21.0, 8.33],
+        [24.0, 7.66],
+        [23.4, 6.81],
+        [20.0, 6.33],
+        [24.0, 8.96],
+        [22.5, 6.82],
+        [9.15, 7.2],
+        [21.5, 7.2],
+        [3.03, 4.23],
+        [22.2, 7.83],
+        [2.02, 4.47],
+        [2.05, 3.33],
+        [4.05, 4.96],
+        [6.03, 7.24],
+        [22.0, 6.26],
+        [22.0, 8.84],
+        [7.08, 5.82],
+        [5.02, 5.68],
+      ],
+      type: "scatter",
+    },
+    {
+      name:"Combine",
+      symbolSize: 20,
+      data: [
+        [30.0, 8.04],
+        [8.07, 6.95],
+        [33.0, 7.58],
+        [9.05, 8.81],
+        [31.0, 8.33],
+        [34.0, 7.66],
+        [33.4, 6.81],
+        [30.0, 6.33],
+        [34.0, 8.96],
+        [32.5, 6.82],
+        [9.15, 7.2],
+        [31.5, 7.2],
+        [3.03, 4.23],
+        [32.2, 7.83],
+        [3.02, 4.47],
+        [3.05, 3.33],
+        [4.05, 4.96],
+        [6.03, 7.24],
+        [32.0, 6.26],
+        [32.0, 8.84],
         [7.08, 5.82],
         [5.02, 5.68],
       ],
@@ -71,7 +135,7 @@ const dummyOption2 = {
   },
   series: [
     {
-      data: [100, 230, 300, 370, 410, 460, 500, 680, 720],
+      data: [200, 230, 300, 370, 410, 460, 500, 680, 720],
       type: "bar",
       showBackground: true,
       backgroundStyle: {
@@ -116,6 +180,44 @@ const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"];
 const ActivityDistribution = () => {
   const [selectedWeekly, setSelectedWeekly] = useState();
   const [cluster, setCluster] = useState("Cluster 1");
+  const [clusterData,setClusterData] = useState()
+  useEffect(() => {
+  async function getCluster() {
+    const data = await getClusterDistribution()
+    const newData = data.source.slice(1, data.source.length)
+    const clusters = newData.map(a=>a[2]).filter((value, index, self) => {
+      return self.indexOf(value) === index;
+    })
+    const getData = clusters.map(a => {
+      const b = newData.filter(c => c[2] == a).map(d=>d[1])
+      return {
+        name: "C"+(a+1).toString(),
+        symbolSize: 20,
+        data: b,
+         type: "scatter",
+      }
+    })
+    // console.log("getdata", getData)
+    setClusterData({
+      xAxis: {},
+      yAxis: {},
+      legend: {
+      data: clusters.map(a=>`C${a+1}`),
+      },
+      series:getData
+    })
+    console.log({
+      legend: {
+      data: clusters.map(a=>`C${a+1}`),
+      },
+      series:getData
+    })
+    console.log(dummyOption1)
+    }
+    getCluster()
+  }, [])
+  
+
 
   return (
     <Container>
@@ -145,11 +247,11 @@ const ActivityDistribution = () => {
           <div className="t14-regular">Last Update 11:53 AM, 24 Apr 2023</div>
         </DistributionContent>
         <ChartsContainer>
-          <CardChart
+       {clusterData?   <CardChart
             title="Cluster Distribution"
             icon={"/icons/reportIcon.svg"}
-            option={dummyOption1}
-          />
+            option={clusterData}
+          />:<></>}
           <CardChart title="Persona" option={dummyOption2} />
           <CardChart title="Trip Purpose" option={dummyOption3} />
         </ChartsContainer>
