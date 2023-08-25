@@ -32,7 +32,7 @@ export const DetailSteps = styled.div`
   .background-custom {
     display: flex;
     padding: 5% 10%;
-    border: 2.2px solid ${props => props.type==="Train" ? ' #f04438' : '#3064B9'};
+    border: 1px solid ${props => props.type==="Train" ? ' #f04438' : '#3064B9'};
     background-color:${props => props.type==="Train" ? ' #f04438' : '#3064B9'};
     height: 100%;
     align-items: flex-end;

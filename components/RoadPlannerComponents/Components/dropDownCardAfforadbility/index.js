@@ -112,6 +112,8 @@ const DropDownCardAfforadbility = ({
                   handleOpen={handleOpenOrigin}
                   handleClose={handleCloseDropDown}
                   setOrigin={setOrigin}
+                  origin={origin}
+                  destination={destination}
                   setDestination={setDestination}
                   label="Origin"
                 />
@@ -127,6 +129,8 @@ const DropDownCardAfforadbility = ({
                   setOrigin={setOrigin}
                   setDestination={setDestination}
                   label="Destination"
+                  origin={origin}
+                  destination={destination}
                 />
               </div>
             </div>

@@ -12,6 +12,7 @@ const DropDownSearch = ({
   setDestination,
   data,
   icon,
+  origin,destination
 }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
