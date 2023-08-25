@@ -7,10 +7,12 @@ import Transit from "../Components/Transit";
 import Walking from "../Components/Walking";
 
 import {
-  CO2Wrapper, EstimateWrapper,
-  SummaryMenu, TravelDetailWrapper,
+  CO2Wrapper,
+  EstimateWrapper,
+  SummaryMenu,
+  TravelDetailWrapper,
   WalkingCardWrapper,
-  Wrapper
+  Wrapper,
 } from "./element";
 
 const Summary = ({ direction, filter, setFilter }) => {
@@ -116,7 +118,6 @@ const Summary = ({ direction, filter, setFilter }) => {
             </div>
           </div>
           <p className="t14-bold">
-
             {Co2_details?.cost_savings
               ? `Saved ${Co2_details?.cost_savings?.text}`
               : null}
@@ -137,8 +138,7 @@ const Summary = ({ direction, filter, setFilter }) => {
               <label className="t14-semibold">Distance</label>
             </div>
           </div>
-          <p className="t14-bold">
-{Co2_details?.dist_saved?.text || ""}</p>
+          <p className="t14-bold">{Co2_details?.dist_saved?.text || ""}</p>
         </div>
 
         <div>
@@ -155,8 +155,7 @@ const Summary = ({ direction, filter, setFilter }) => {
               <label className="t14-semibold">Total Time</label>
             </div>
           </div>
-          <p className="t14-bold">
-{Co2_details?.time_saved?.text || ""}</p>
+          <p className="t14-bold">{Co2_details?.time_saved?.text || ""}</p>
         </div>
       </CO2Wrapper>
 
@@ -267,7 +266,6 @@ const Summary = ({ direction, filter, setFilter }) => {
                     })}
 
                     <WalkingCardWrapper>
-                  
                       <Image
                         src={`/icons/anchor.svg`}
                         width={20}

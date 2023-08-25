@@ -1,0 +1,58 @@
+.summaryContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 4px;
+
+  margin-left: 20px;
+  width: 100%;
+  height: 52px;
+  left: 20px;
+  top: 20px;
+}
+.header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px;
+  gap: 11px;
+
+  width: 320px;
+  height: 28px;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 28px;
+
+  text-align: right;
+
+  color: #101828;
+}
+
+.update {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: #475467;
+  width: 100%;
+  background-color: #F5F4FF;
+}
+
+.swithButtonUnderline {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 10%;
+  width: 320px;
+  height: 32px;
+  left: 24px;
+}
+
+.divider {
+  width: 100%;
+  border: 1px solid #d0d5dd;
+}
