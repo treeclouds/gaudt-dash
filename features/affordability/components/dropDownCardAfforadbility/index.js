@@ -1,10 +1,12 @@
 import Image from "next/image";
 import styles from "./dropDownCardAfforadbility.module.css";
-import DropDownSearch from "../../../../components/inputs/dropDownSearch";
+
 import { useEffect, useState } from "react";
 import { getAllArea } from "../../../../api";
+import DropDownSearch from "../dropDownSearch";
 
 const DropDownCardAfforadbility = ({
+  listData,
   placeholder,
   setFilter,
   isOpen,
@@ -83,22 +85,20 @@ const DropDownCardAfforadbility = ({
   }
 
   async function handleApplyLocal() {
-    setOrigin({
-      longitude: 106.8456,
-      latitude: -6.2088,
-      zoom: 12,
-      WADMKD: temp,
-    });
-    setDestination({
-      longitude:  106.86802649700007,
-      latitude: -6.181212738999932,
-      zoom: 12,
-      WADMKD: temp2,
-    });
+    const coordinate = temp.properties.centroid
+    let tempOrigin = temp.properties;
+    tempOrigin["longitude"] = coordinate.lng;
+    tempOrigin["latitude"] = coordinate.lat;
+    const coordinate2 = temp2.properties.centroid
+    let tempDestination = temp2.properties;
+    tempDestination["longitude"] = coordinate2.lng;
+    tempDestination["latitude"] = coordinate2.lat;
+    handleApply(tempOrigin, tempDestination);
     setTemp("");
     setTemp2("");
     handleOpen();
   }
+  
   return (
     <div className={`${styles.container}`}>
       <div
@@ -134,7 +134,7 @@ const DropDownCardAfforadbility = ({
           </div>
         </div>
       </div>
-      <div style={{ position: "relative" }}>
+      <div style={{ position: "relative", zIndex: '1' }}>
         {isOpen ? (
           <div className={`${styles.modal}`}>
             <div className={`${styles.modalContent}`}>
@@ -144,7 +144,7 @@ const DropDownCardAfforadbility = ({
                   isOpen={isOpenOrigin}
                   handleOpen={handleOpenOrigin}
                   handleClose={handleCloseDropDown}
-                  listData={data}
+                  listData={listData}
                   label="Origin"
                   data={temp}
                   setData={setTemp}
@@ -158,7 +158,7 @@ const DropDownCardAfforadbility = ({
                   isOpen={isOpenDestination}
                   handleOpen={handleOpenDestination}
                   handleClose={handleCloseDropDown}
-                  listData={data}
+                  listData={listData}
                   label="Destination"
                   data={temp2}
                   setData={setTemp2}

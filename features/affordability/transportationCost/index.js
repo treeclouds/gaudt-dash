@@ -14,12 +14,12 @@ import {
 } from "../../../api";
 import NavItem from "../../../components/navitem";
 import ChartComponent from "../components/ChartComponent";
+import MapTransportationCost from "../components/MapTransportationCost";
 
-const TransportationCost = () => {
+const TransportationCost = ({allData, listData, colorLayer}) => {
   const [loading, setLoading] = useState(true);
   const [isCompare, setIsCompare] = useState(false);
   const [data, setData] = useState();
-  const [allData, setAllData] = useState(null);
   const [dataMap1, setDataMap1] = useState([]);
   const [dataMap2, setDataMap2] = useState([]);
   const [option, setOption] = useState({});
@@ -33,7 +33,6 @@ const TransportationCost = () => {
 
   const layerList = ["Layer 1", "Layer 2"];
   const [pos, setPos] = useState(0); // Hooks for switching layer
-  const [colorLayer, setColorLayer] = useState([null]);
 
   const dummy = {
     xAxis: {
@@ -67,90 +66,84 @@ const TransportationCost = () => {
     ],
   };
 
-  function getColor(d) {
-    return d > 23000
-      ? "#800026"
-      : d > 19000
-      ? "#BD0026"
-      : d > 16000
-      ? "#E31A1C"
-      : d > 13000
-      ? "#FC4E2A"
-      : d > 10000
-      ? "#FD8D3C"
-      : d > 5000
-      ? "#FEB24C"
-      : d > 3000
-      ? "#FED976"
-      : "#FFEDA0";
-  }
   
 
-  const geoJSONURLs = [
-    "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw.js",
-    "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-selatan-rw.js",
-    "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-barat-rw.js",
-    "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-timur-rw.js",
-    "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-utara-rw.js",
-  ];
+  // // "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw_v2.js",
+  // // "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-selatan-rw_v2.js",
+  // // "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-barat-rw_v2.js",
+  // // "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-timur-rw_v2.js",
+  // // "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-utara-rw_v2.js",
+  // const geoJSONURLs = [
+  //   "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw.js",
+  //   "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-selatan-rw.js",
+  //   "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-barat-rw.js",
+  //   "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-timur-rw.js",
+  //   "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-utara-rw.js",
+  // ];
 
-  function extractJSONFromResponse(responseText) {
-    try {
-      // Remove the variable declaration part (e.g., "var jpusatData =")
-      const jsonString = responseText.replace(/^[^{]*({[\s\S]*)/, "$1");
-      return JSON.parse(jsonString);
-    } catch (error) {
-      console.error("Error extracting JSON from response:", error);
-      return null;
-    }
-  }
-  async function addGeoJSONLayers(geoJSONURLs) {
-    const result = [];
-    try {
-      for (const url of geoJSONURLs) {
-        console.log("Fetching data from:", url);
+  // function extractJSONFromResponse(responseText) {
+  //   try {
+  //     // Remove the variable declaration part (e.g., "var jpusatData =")
+  //     const jsonString = responseText.replace(/^[^{]*({[\s\S]*)/, "$1");
+  //     return JSON.parse(jsonString);
+  //   } catch (error) {
+  //     console.error("Error extracting JSON from response:", error);
+  //     return null;
+  //   }
+  // }
+  // async function addGeoJSONLayers(geoJSONURLs) {
+  //   const result = [];
+  //   try {
+  //     for (const url of geoJSONURLs) {
+  //       console.log("Fetching data from:", url);
 
-        const response = await fetch(url);
-        const responseText = await response.text();
-        const geojsonData = extractJSONFromResponse(responseText);
+  //       const response = await fetch(url);
+  //       const responseText = await response.text();
+  //       const geojsonData = extractJSONFromResponse(responseText);
 
-        // Check if geojsonData is not null before adding it to the map
-        if (geojsonData) {
-          // Add GeoJSON source
-          result.push(...geojsonData.features);
-        }
-      }
-      const bigJson = {
-        features: result,
-        type: "FeatureCollection",
-      };
-      setAllData(bigJson);
-      console.log("RESULT APPEND", bigJson);
-    } catch (error) {
-      console.error("Error adding GeoJSON layer:", error);
-      const errorMessage = `Error adding GeoJSON layer: ${error.message}`;
+  //       // Check if geojsonData is not null before adding it to the map
+  //       if (geojsonData) {
+  //         // Add GeoJSON source
+  //         result.push(...geojsonData.features);
+  //       }
+  //     }
+  //     const bigJson = {
+  //       features: result,
+  //       type: "FeatureCollection",
+  //     };
+     
+  //     const listData = result.filter((obj, index) => {
+  //       return index === result.findIndex(o => obj.properties.WADMKD === o.properties.WADMKD);
+  //     });
+  //     setListData(listData)
+  //     console.log("Filter data", listData)
+  //     setAllData(bigJson);
+  //     console.log("RESULT APPEND", bigJson);
+  //   } catch (error) {
+  //     console.error("Error adding GeoJSON layer:", error);
+  //     const errorMessage = `Error adding GeoJSON layer: ${error.message}`;
 
-      // Display the error message on the webpage
-      const errorMessageElement = document.createElement("p");
-      errorMessageElement.textContent = errorMessage;
-      errorMessageElement.classList.add("error-message");
-      document.body.appendChild(errorMessageElement);
-    }
-  }
-  async function getInitData() {
-    await addGeoJSONLayers(geoJSONURLs);
-    await getDataVizhints().then((res) => {
-      setColorLayer(res.data.metadata)
-    }).catch((err) => {
-      console.log(err)
-    });
-    setLoading(false);
+  //     // Display the error message on the webpage
+  //     const errorMessageElement = document.createElement("p");
+  //     errorMessageElement.textContent = errorMessage;
+  //     errorMessageElement.classList.add("error-message");
+  //     document.body.appendChild(errorMessageElement);
+  //   }
+  // }
+  // async function getInitData() {
+  //   await addGeoJSONLayers(geoJSONURLs);
+  //   await getDataVizhints().then((res) => {
+  //     setColorLayer(res.data.metadata)
+  //   }).catch((err) => {
+  //     console.log(err)
+  //   });
+  //   setLoading(false);
     
-  }
+  // }
 
   useEffect(() => {
     setOption(dummy);
-    getInitData();
+    setLoading(false);
   }, []);
 
   if (loading) {
@@ -160,47 +153,49 @@ const TransportationCost = () => {
       <div className={`${styles.body}`}>
         {/* Is Compare Spliting map */}
         {isCompare ? (
-          <CompareMap
-            setIsCompare={setIsCompare}
-            allData={allData}
-            origin={origin}
-            setOrigin={setOrigin}
-            destination={destination}
-            destination2={destination2}
-            origin2={origin2}
-            setOrigin2={setOrigin2}
-            setDestination2={setDestination2}
-            setDestination={setDestination}
-            transport={transport}
-            setTransport={setTransport}
-            transport2={transport2}
-            setTransport2={setTransport2}
-          />
+          null
+          // <CompareMap
+          //   setIsCompare={setIsCompare}
+          //   allData={allData}
+          //   origin={origin}
+          //   setOrigin={setOrigin}
+          //   destination={destination}
+          //   destination2={destination2}
+          //   origin2={origin2}
+          //   setOrigin2={setOrigin2}
+          //   setDestination2={setDestination2}
+          //   setDestination={setDestination}
+          //   transport={transport}
+          //   setTransport={setTransport}
+          //   transport2={transport2}
+          //   setTransport2={setTransport2}
+          // />
         ) : (
-          <SingleMap
-            setIsCompare={setIsCompare}
-            allData={allData}
-            origin={origin}
-            setOrigin={setOrigin}
-            destination={destination}
-            destination2={destination2}
-            origin2={origin2}
-            setOrigin2={setOrigin2}
-            setDestination2={setDestination2}
-            setDestination={setDestination}
-            transport={transport}
-            setTransport={setTransport}
-            transport2={transport2}
-            setTransport2={setTransport2}
-            setLoading={setLoading}
-            setSelectedData={setSelectedData}
-            colorLayer={colorLayer}
-            label={"Transportation Cost"}
-          />
+          <MapTransportationCost allData={allData} listData={listData} colorLayer={colorLayer} />
+          // <SingleMap
+          //   setIsCompare={setIsCompare}
+          //   allData={allData}
+          //   listData={listData}
+          //   origin={origin}
+          //   setOrigin={setOrigin}
+          //   destination={destination}
+          //   destination2={destination2}
+          //   origin2={origin2}
+          //   setOrigin2={setOrigin2}
+          //   setDestination2={setDestination2}
+          //   setDestination={setDestination}
+          //   transport={transport}
+          //   setTransport={setTransport}
+          //   transport2={transport2}
+          //   setTransport2={setTransport2}
+          //   setLoading={setLoading}
+          //   setSelectedData={setSelectedData}
+          //   colorLayer={colorLayer}
+          //   label={"Transportation Cost"}
+          // />
         )}
-        {isCompare ? (
+        {/* {isCompare ? (
           <div className={`${styles.secondary}`}>
-            {/* Header */}
             <div
               className={`${styles.header} d-flex justify-content-between px-4 mb-1 pt-3`}
             >
@@ -325,7 +320,7 @@ const TransportationCost = () => {
           </div>
         ) : (
           <div className={`${styles.secondary}`}>
-            {/* Header */}
+           
             <div
               className={`${styles.header} d-flex justify-content-between px-4 mb-1 pt-3`}
             >
@@ -455,7 +450,7 @@ const TransportationCost = () => {
               )}
             </div>
           </div>
-        )}
+        )} */}
       </div>
     );
   }

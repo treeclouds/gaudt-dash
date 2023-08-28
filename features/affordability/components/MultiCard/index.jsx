@@ -16,7 +16,7 @@ const MultiCard = ({ color, data }) => {
           Average Home Price
         </IconTitle>
         <Row>
-          <Value>{formatCurrency(data.H)}</Value>
+          <Value>{formatCurrency(data.averageHp)}</Value>
         </Row>
       </Body>
       <Divider />
@@ -32,12 +32,12 @@ const MultiCard = ({ color, data }) => {
         </IconTitle>
         <Row>
           <Label>Apartment:</Label>
-          <Value>Rp0</Value>
+          <Value>{formatCurrency(data.rentalApart)}</Value>
           <Label>/ Month</Label>
         </Row>
         <Row>
           <Label>House:</Label>
-          <Value>Rp0</Value>
+          <Value>{formatCurrency(data.rentalHouse)}</Value>
           <Label>/ Month</Label>
         </Row>
       </Body>
@@ -53,7 +53,7 @@ const MultiCard = ({ color, data }) => {
           Mortgage
         </IconTitle>
         <Row>
-          <Value>Rp0</Value>
+          <Value>{formatCurrency(data.mortgage)}</Value>
         </Row>
       </Body>
     </Box>

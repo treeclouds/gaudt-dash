@@ -7,6 +7,7 @@ import ModalCompareMap from "../modalCompareMap";
 import { DropDown } from "../../../../components/inputs/dropdown";
 
 const FilterComponent = ({
+  listData,
   setIsCompare,
   origin,
   setOrigin,
@@ -26,8 +27,10 @@ const FilterComponent = ({
   const [isOpenMode, setIsOpenMode] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   // const [location, setLocation] = useState([]); // index 0 = origin, index 1 = destination
-  // const [mode, setMode] = useState("");
-
+  useEffect(() => {
+    console.log("ORIGIN", destination)
+  }, [origin, destination]);
+  
   const transportData = [
     "Public Transport",
     "Ride Hailing Car",
@@ -46,7 +49,7 @@ const FilterComponent = ({
     setIsOpenLocation(false);
     setIsOpenCompare(false);
   }
-  
+
   return (
     <div className={`${styles.container}`}>
       <div className={`${styles.label}`}>Layer</div>
@@ -56,6 +59,7 @@ const FilterComponent = ({
       >
         <DropDownCardAfforadbility
           placeholder={"Select Origin and Destination"}
+          listData={listData}
           origin={origin}
           setOrigin={setOrigin}
           destination={destination}

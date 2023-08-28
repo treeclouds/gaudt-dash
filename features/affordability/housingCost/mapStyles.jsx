@@ -7,13 +7,21 @@ export const dataLayer = {
       "interpolate",
       ["linear"],
       ["get", "H"],
-      728109.74,
-      "#FFEFCD",
-      757004.63,
+      0,
+      "#FFD068",
+      2000000,
+      "#FFDF9A",
+      4000000,
+      "#FFDF9A",
+      600000000,
+      "#FFF7E4",
+      800000000,
+      "#F6EDEB",
+      11000000000,
       "#F5C7BD",
-      797014.78,
-      "#F1AD9E",
-      1237300.61,
+      12000000000,
+      "#FFF7E4",
+      14000000000,
       "#EC6763",
     ],
     "fill-outline-color": "#FFF",
@@ -21,15 +29,14 @@ export const dataLayer = {
   },
 };
 
-export const filterLayer = {
-  id: "outline",
+export const filterLayerMain = {
+  id: "outlineMain",
   type: "line",
   source: "maine",
   layout: {},
   paint: {
     "line-color": "#FFF",
-    'line-dasharray': [2, 1],
-    "line-width": 3,
+    "line-width": 2,
   },
 };
 
@@ -49,3 +56,16 @@ export const filterPolygon = {
       "fill-opacity": 1,
     },
 }
+
+
+export const highlightLayer = {
+  id: 'counties-highlighted',
+  type: "line",
+  source: "maine",
+  layout: {},
+  paint: {
+    "line-color": "#F04438",
+    "line-dasharray": [2, 1],
+    "line-width": 3,
+  },
+};
