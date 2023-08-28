@@ -37,6 +37,28 @@ export const FilterContainer = styled.div`
     width: 320px;
     align-items: center;
   }
+  .rightContent {
+    margin-left: auto;
+    position: relative;
+  }
+  .btnCompare {
+    cursor: pointer;
+    display: flex;
+    padding: 12px 20px;
+    justify-content: center;
+    align-items: flex-end;
+    color: white;
+    gap: 8px;
+    border-radius: 40px;
+    border: 1px solid var(--primary-300, #625adf);
+    background: var(--primary-300, #625adf);
+    /* Shadow/xs */
+    box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  }
+  
+  .btn {
+    cursor: pointer;
+  }
 `;
 
 export const Summary = styled.div`

@@ -1,6 +1,6 @@
-import Image from "next/image"
-import styles from "./dropDownSearch.module.css"
-import { useEffect, useState } from "react"
+import Image from "next/image";
+import styles from "./dropDownSearch.module.css";
+import { useEffect, useState } from "react";
 
 const DropDownSearch = ({
   isOpen,
@@ -13,42 +13,45 @@ const DropDownSearch = ({
   icon,
   compared,
 }) => {
-  const [search, setSearch] = useState("")
-  const [filteredData, setFilteredData] = useState([])
+  const [search, setSearch] = useState("");
+  const [filteredData, setFilteredData] = useState([]);
 
   useEffect(() => {
-    console.log("LIST DATA", listData)
-    setFilteredData(listData)
-  }, [listData, data])
+    if (data) {
+      setSearch(data.WADMKD);
+    }
+    setFilteredData(listData);
+  }, [listData, data]);
 
   function filter(_search) {
     const fData = [
       ...listData.filter(
-        (d) => d.properties.WADMKD.toLowerCase().indexOf(_search.toLowerCase()) != -1
+        (d) =>
+          d.properties.WADMKD.toLowerCase().indexOf(_search.toLowerCase()) != -1
       ),
-    ]
-    return fData
+    ];
+    return fData;
   }
 
   function handleChange(event) {
     if (event.length > 0) {
-      setSearch(event)
-      const data = filter(event)
-      setFilteredData(data)
+      setSearch(event);
+      const data = filter(event);
+      setFilteredData(data);
     } else if (event.length === 0) {
-      setSearch("")
-      setFilteredData(listData)
+      setSearch("");
+      setFilteredData(listData);
     } else {
-      setSearch("")
-      setFilteredData(listData)
+      setSearch("");
+      setFilteredData(listData);
     }
   }
 
   function handleClick(_value) {
-    console.log("VALUE", _value)
-    setSearch(_value.properties.WADMKD)
-    setData(_value)
-    handleClose()
+    console.log("VALUE", _value);
+    setSearch(_value?.properties.WADMKD);
+    setData(_value);
+    handleClose();
   }
 
   return (
@@ -63,7 +66,7 @@ const DropDownSearch = ({
       <div
         className={`${isOpen ? styles.dropBoxActive : styles.dropBox}`}
         onClick={() => {
-          handleOpen()
+          handleOpen();
         }}
       >
         <input
@@ -76,12 +79,12 @@ const DropDownSearch = ({
           }}
           onChange={(e) => {
             try {
-              handleChange(e.target.value)
+              handleChange(e.target.value);
             } catch (error) {
-              console.log(error)
+              console.log(error);
             }
           }}
-          value={search ? search : data.properties?.WADMKD}
+          value={search ? search : data?.properties?.WADMKD}
           placeholder={`Select ${label}`}
         />
         <div className={styles.image}>
@@ -109,26 +112,29 @@ const DropDownSearch = ({
           <div style={{ position: "absolute", zIndex: 1, width: "100%" }}>
             {filteredData?.length > 0 ? (
               <div className={styles.containerList}>
-                {filteredData && filteredData?.map((val, index) => {
-                  return (
-                    <div
-                      className={`${styles.itemList}`}
-                      key={index}
-                      onClick={() => {
-                        handleClick(val)
-                      }}
-                    >
-                      <Image
-                        alt="/icons/affordability/location.svg"
-                        src={"/icons/affordability/location.svg"}
-                        width={12}
-                        height={12}
-                        style={{ marginRight: "14px" }}
-                      />
-                      <div className={`${styles.textList}`}>{val.properties.WADMKD}</div>
-                    </div>
-                  )
-                })}
+                {filteredData &&
+                  filteredData?.map((val, index) => {
+                    return (
+                      <div
+                        className={`${styles.itemList}`}
+                        key={index}
+                        onClick={() => {
+                          handleClick(val);
+                        }}
+                      >
+                        <Image
+                          alt="/icons/affordability/location.svg"
+                          src={"/icons/affordability/location.svg"}
+                          width={12}
+                          height={12}
+                          style={{ marginRight: "14px" }}
+                        />
+                        <div className={`${styles.textList}`}>
+                          {val?.properties?.WADMKD}
+                        </div>
+                      </div>
+                    );
+                  })}
               </div>
             ) : (
               <div className={`${styles.notFound}`}>
@@ -139,7 +145,7 @@ const DropDownSearch = ({
         ) : null}
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default DropDownSearch
+export default DropDownSearch;

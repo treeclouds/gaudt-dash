@@ -13,6 +13,7 @@ import { DropDown } from "../../../../components/inputs/dropdown";
 import ReactEcharts from "echarts-for-react";
 import Image from "next/image";
 import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
+import ModalCompareMap from "../modalCompareMap";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -114,20 +115,34 @@ const dummy = {
   ],
 };
 
-const MapTransportationCost = ({ allData, listData, colorLayer }) => {
+const MapTransportationCost = ({
+  setIsCompare,
+  allData,
+  listData,
+  colorLayer,
+  origin,
+  setOrigin,
+  origin2,
+  setOrigin2,
+  destination,
+  setDestination,
+  destination2,
+  setDestination2,
+  transport,
+  setTransport,
+  transport2,
+  setTransport2,
+}) => {
   const mapRef = useRef();
   const [allLocation, setAllLocation] = useState();
   const [layer, setLayer] = useState({});
   const [listColor, setListColor] = useState([]);
   const [listGrade, setListGrade] = useState([]);
-  const [origin, setOrigin] = useState(null);
-  const [destination, setDestination] = useState(null);
-  const [origin2, setOrigin2] = useState(null);
-  const [destination2, setDestination2] = useState(null);
   const [isOpenLocation, setIsOpenLocation] = useState(false);
   const [option, setOption] = useState(dummy);
-  const [transport, setTransport] = useState("Public Transport");
+  // const [transport, setTransport] = useState("Public Transport");
   const [fillOriginStyle, setFillOriginStyle] = useState(originPolygon);
+  const [openModal, setOpenModal] = useState(false);
 
   const [fillDestinationStyle, setFillDestinationStyle] =
     useState(filterPolygon);
@@ -140,7 +155,6 @@ const MapTransportationCost = ({ allData, listData, colorLayer }) => {
 
   function styleMap() {
     const values = [];
-    console.log("COLOR LAYER", colorLayer);
     const filterLayer =
       transport === "Public Transport"
         ? "transit cost"
@@ -197,76 +211,69 @@ const MapTransportationCost = ({ allData, listData, colorLayer }) => {
   }, [transport, origin, destination, filterOrigin, filterDestination]);
 
   useEffect(() => {
-    console.log("ALL DATA", allData);
     setAllLocation(allData);
   }, [allData]);
 
-  // const onChangeOriginDestination = useCallback(() => {
-  //   // const from_origin = JSON.parse(feature.properties.from_origin);
-  //   console.log("ORIGIN", origin)
-  // }, []);
+
 
   function handleApply(tempOrigin, tempDestination) {
     if (tempOrigin) {
       setOrigin(tempOrigin);
-      console.log("FEATURE", tempOrigin);
-      console.log("Change Origin from_origin", tempOrigin.from_origin);
-
       setAllLocation(null);
       updateDataMap(tempOrigin.from_origin);
       setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
       if (tempDestination) {
-        console.log("SET DESTINATION", tempDestination);
-            const dummy = {
-              xAxis: {
-                type: "category",
-                data: ["Driving", "Ride Hailing", "Transit"],
-              },
-              yAxis: {
-                type: "value",
-                axisLabel: {
-                  formatter: "{value}K",
-                },
-              },
-              series: [
+        const dummy = {
+          xAxis: {
+            type: "category",
+            data: ["Driving", "Ride Hailing", "Transit"],
+          },
+          yAxis: {
+            type: "value",
+            axisLabel: {
+              formatter: "{value}K",
+            },
+          },
+          series: [
+            {
+              data: [
                 {
-                  data: [
-                    {
-                      value: tempDestination["rh.gocar"] / 1000,
-                      itemStyle: {
-                        color: "#625ADF",
-                        barBorderRadius: [10, 10, 0, 0],
-                      },
-                    },
-                    {
-                      value: tempDestination["rh.tw.gojek"] / 1000,
-                      itemStyle: {
-                        color: "#7ACAF4",
-                        barBorderRadius: [10, 10, 0, 0],
-                      },
-                    },
-                    {
-                      value: tempDestination["t.fare"] / 1000,
-                      itemStyle: {
-                        color: "#FDB022",
-                        barBorderRadius: [10, 10, 0, 0],
-                      },
-                    },
-                  ],
-                  type: "bar",
+                  value: tempDestination["rh.gocar"] / 1000,
+                  itemStyle: {
+                    color: "#625ADF",
+                    barBorderRadius: [10, 10, 0, 0],
+                  },
+                },
+                {
+                  value: tempDestination["rh.tw.gojek"] / 1000,
+                  itemStyle: {
+                    color: "#7ACAF4",
+                    barBorderRadius: [10, 10, 0, 0],
+                  },
+                },
+                {
+                  value: tempDestination["t.fare"] / 1000,
+                  itemStyle: {
+                    color: "#FDB022",
+                    barBorderRadius: [10, 10, 0, 0],
+                  },
                 },
               ],
-            };
-            setOption(dummy);
-            setDestination(tempDestination);
-            setFillDestinationStyle(
-              updateStyleClick("destinationStyle", tempDestination.color)
-            );
+              type: "bar",
+            },
+          ],
+        };
+        setOption(dummy);
+        setDestination(tempDestination);
+        setFillDestinationStyle(
+          updateStyleClick("destinationStyle", tempDestination.color)
+        );
+      } else {
+        setDestination(null);
       }
     }
-    
   }
-  
+
   function updateStyleClick(_id, _color) {
     return {
       id: _id,
@@ -311,6 +318,7 @@ const MapTransportationCost = ({ allData, listData, colorLayer }) => {
       ? listColor[0]
       : listColor[0];
   }
+
   async function updateDataMap(_fromOrigin) {
     let temp = allData;
     const filterBy =
@@ -346,8 +354,6 @@ const MapTransportationCost = ({ allData, listData, colorLayer }) => {
     });
     setAllLocation(temp);
     styleMap();
-    console.log("LAYER", layer);
-    console.log("All Data Update", allLocation);
   }
 
   const onClick = useCallback(
@@ -368,14 +374,10 @@ const MapTransportationCost = ({ allData, listData, colorLayer }) => {
           if (destination) {
             setDestination(null);
             setOrigin(tempProperties);
-            console.log("FEATURE", tempProperties);
-            console.log("Change Origin from_origin", from_origin);
-
             setAllLocation(null);
             updateDataMap(from_origin);
             setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
           } else {
-            console.log("SET DESTINATION", tempProperties);
             const dummy = {
               xAxis: {
                 type: "category",
@@ -467,6 +469,44 @@ const MapTransportationCost = ({ allData, listData, colorLayer }) => {
               items={transportData}
               setValue={setTransport}
             />
+          </div>
+          <div className={`rightContent`}>
+            <div
+              className={`btnCompare`}
+              onClick={() => {
+                setOpenModal(true);
+                // setIsCompare(true);
+              }}
+            >
+              Compare Map
+              <div>
+                <Image
+                  alt="/icons/dropdownCloseWhite.svg"
+                  src={"/icons/dropdownCloseWhite.svg"}
+                  width={13}
+                  height={13}
+                />
+              </div>
+            </div>
+            {openModal ? (
+              <ModalCompareMap
+                listData={listData}
+                setOpenModal={setOpenModal}
+                setIsCompare={setIsCompare}
+                origin={origin}
+                setOrigin={setOrigin}
+                origin2={origin2}
+                setOrigin2={setOrigin2}
+                destination={destination}
+                setDestination={setDestination}
+                destination2={destination2}
+                setDestination2={setDestination2}
+                transport={transport}
+                setTransport={setTransport}
+                transport2={transport2}
+                setTransport2={setTransport2}
+              />
+            ) : null}
           </div>
         </FilterContainer>
         {/* <FilterComponent

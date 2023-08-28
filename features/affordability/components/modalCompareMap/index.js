@@ -1,17 +1,17 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import styles from "./modalCompareMap.module.css";
-import DropDownSearch from "../../../../components/inputs/dropDownSearch";
+import DropDownSearch from "../dropDownSearch";
 import SelectMode from "../selectMode";
 import { DropDown } from "../../../../components/inputs/dropdown";
 
 const ModalCompareMap = ({
   setOpenModal,
   setIsCompare,
-  origin1,
-  setOrigin1,
-  destination1,
-  setDestination1,
+  origin,
+  setOrigin,
+  destination,
+  setDestination,
   origin2,
   setOrigin2,
   destination2,
@@ -20,6 +20,7 @@ const ModalCompareMap = ({
   setTransport,
   transport2,
   setTransport2,
+  listData,
 }) => {
   const [data, setData] = useState([]);
 
@@ -36,57 +37,71 @@ const ModalCompareMap = ({
   const [openLayer2, setOpenLayer2] = useState(false);
 
   const [openOrigin1, setOpenOrigin1] = useState(false);
-  const [tempOrigin1, setTempOrigin1] = useState(origin1?.WADMKD);
+  const [tempOrigin1, setTempOrigin1] = useState(origin?.properties?.WADMKD);
   const [openDestination1, setOpenDestination1] = useState(false);
-  const [tempDestination1, setTempDestination1] = useState(destination1?.WADMKD);
+  const [tempDestination1, setTempDestination1] = useState(
+    destination?.properties?.WADMKD
+  );
   // const [openMode1, setOpenMode1] = useState(false);
   // const [mode1, setMode1] = useState(transportData[0]);
 
   const [openOrigin2, setOpenOrigin2] = useState(false);
-  const [tempOrigin2, setTempOrigin2] = useState(origin2?.WADMKD);
+  const [tempOrigin2, setTempOrigin2] = useState(origin2?.properties?.WADMKD);
   const [openDestination2, setOpenDestination2] = useState(false);
-  const [tempDestination2, setTempDestination2] = useState(destination2?.WADMKD);
+  const [tempDestination2, setTempDestination2] = useState(
+    destination2?.properties?.WADMKD
+  );
   // const [openMode2, setOpenMode2] = useState(false);
   // const [mode2, setMode2] = useState(transportData[0]);
-
-  async function getData() {
-    await fetch("https://api.gaudt.com/hnt/getlocations?city=Jakarta").then(
-      async (res) => {
-        const data = await res.json();
-        setData(data.WADMKD.names);
-      }
-    );
-  }
-
+ 
   useEffect(() => {
-    getData();
-  }, [origin1, destination1]);
-
+    setTempOrigin1(origin);
+    setTempDestination1(destination);
+  }, [origin, destination]);
 
   function handleApply() {
     // Dummy Data
-    let dummyData = 
-    {
-      longitude: 106.8456,
-      latitude: -6.2088,
-      zoom: 12,
+    const coordinate = tempOrigin1.properties.centroid
+    let temp = tempOrigin1.properties;
+    temp["longitude"] = coordinate.lng;
+    temp["latitude"] = coordinate.lat;
+    
+    const coordinate2 = tempOrigin2.properties.centroid
+    let temp2 = tempOrigin2.properties;
+    temp2["longitude"] = coordinate2.lng;
+    temp2["latitude"] = coordinate2.lat;
+    let tempD;
+    if (tempDestination1) {
+      const coordinate2 = tempDestination1.properties.centroid
+      tempD = tempDestination1.properties;
+      tempD["longitude"] = coordinate2.lng;
+      tempD["latitude"] = coordinate2.lat;
+    } else {
+      tempD = null;
     }
-    setOrigin1({...dummyData, WADMKD: tempOrigin1})
-    setDestination1({...dummyData, WADMKD: tempDestination1})
-    setOrigin2({...dummyData, WADMKD: tempOrigin1})
-    setDestination2({...dummyData, WADMKD: tempDestination2})
+
+    let tempD2;
+    if (tempDestination1) {
+      const coordinate2 = tempDestination2.properties.centroid
+      tempD2 = tempDestination2.properties;
+      tempD2["longitude"] = coordinate2.lng;
+      tempD2["latitude"] = coordinate2.lat;
+    } else {
+      tempD2 = null;
+    }
+    
+    setOrigin(temp);
+    setDestination(temp2);
+    setOrigin2(tempD);
+    setDestination2(tempD2);
     setOpenModal(false);
     setIsCompare(true);
   }
-
 
   return (
     <div className={`${styles.modalCompare}`}>
       <div
         className={`${styles.modalContent}`}
-        onClick={() => {
-          //   setOpenModal(false);
-        }}
       >
         <div className={`${styles.modalHeader}`}>Compare Map</div>
         {/* Accordion 1*/}
@@ -132,7 +147,7 @@ const ModalCompareMap = ({
                       setOpenOrigin1(false);
                     }}
                     data={tempOrigin1}
-                    listData={data}
+                    listData={listData}
                     label="Origin"
                     setData={setTempOrigin1}
                   />
@@ -147,7 +162,7 @@ const ModalCompareMap = ({
                     handleClose={() => {
                       setOpenDestination1(false);
                     }}
-                    listData={data}
+                    listData={listData}
                     data={tempDestination1}
                     label="Destination"
                     setData={setTempDestination1}
@@ -210,7 +225,7 @@ const ModalCompareMap = ({
                     handleClose={() => {
                       setOpenOrigin2(false);
                     }}
-                    listData={data}
+                    listData={listData}
                     label="Origin"
                     data={tempOrigin2}
                     setData={setTempOrigin2}
@@ -226,7 +241,7 @@ const ModalCompareMap = ({
                     handleClose={() => {
                       setOpenDestination2(false);
                     }}
-                    listData={data}
+                    listData={listData}
                     label="Destination"
                     data={tempDestination2}
                     setData={setTempDestination2}
@@ -256,14 +271,25 @@ const ModalCompareMap = ({
           >
             Cancel
           </div>
-          <div
-            className={`${styles.btnApply}`}
-            onClick={() => {
-              handleApply()
-            }}
-          >
-            Apply
-          </div>
+          {tempOrigin1 &&
+          tempOrigin2 &&
+          tempDestination1 &&
+          tempDestination2 ? (
+            <div
+              className={`${styles.btnApply}`}
+              onClick={() => {
+                handleApply();
+              }}
+            >
+              Apply
+            </div>
+          ) : (
+            <div
+              className={`${styles.btnDisabled}`}
+            >
+              Apply
+            </div>
+          )}
         </div>
       </div>
     </div>

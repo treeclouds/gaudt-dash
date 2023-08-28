@@ -16,9 +16,9 @@ import NavItem from "../../../components/navitem";
 import ChartComponent from "../components/ChartComponent";
 import MapTransportationCost from "../components/MapTransportationCost";
 
-const TransportationCost = ({allData, listData, colorLayer}) => {
+const TransportationCost = ({ allData, listData, colorLayer }) => {
   const [loading, setLoading] = useState(true);
-  const [isCompare, setIsCompare] = useState(false);
+  const [isCompare, setIsCompare] = useState(true);
   const [data, setData] = useState();
   const [dataMap1, setDataMap1] = useState([]);
   const [dataMap2, setDataMap2] = useState([]);
@@ -66,8 +66,6 @@ const TransportationCost = ({allData, listData, colorLayer}) => {
     ],
   };
 
-  
-
   // // "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw_v2.js",
   // // "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-selatan-rw_v2.js",
   // // "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-barat-rw_v2.js",
@@ -111,7 +109,7 @@ const TransportationCost = ({allData, listData, colorLayer}) => {
   //       features: result,
   //       type: "FeatureCollection",
   //     };
-     
+
   //     const listData = result.filter((obj, index) => {
   //       return index === result.findIndex(o => obj.properties.WADMKD === o.properties.WADMKD);
   //     });
@@ -138,7 +136,7 @@ const TransportationCost = ({allData, listData, colorLayer}) => {
   //     console.log(err)
   //   });
   //   setLoading(false);
-    
+
   // }
 
   useEffect(() => {
@@ -153,25 +151,43 @@ const TransportationCost = ({allData, listData, colorLayer}) => {
       <div className={`${styles.body}`}>
         {/* Is Compare Spliting map */}
         {isCompare ? (
-          null
-          // <CompareMap
-          //   setIsCompare={setIsCompare}
-          //   allData={allData}
-          //   origin={origin}
-          //   setOrigin={setOrigin}
-          //   destination={destination}
-          //   destination2={destination2}
-          //   origin2={origin2}
-          //   setOrigin2={setOrigin2}
-          //   setDestination2={setDestination2}
-          //   setDestination={setDestination}
-          //   transport={transport}
-          //   setTransport={setTransport}
-          //   transport2={transport2}
-          //   setTransport2={setTransport2}
-          // />
+          <CompareMap
+            setIsCompare={setIsCompare}
+            allData={allData}
+            listData={listData}
+            colorLayer={colorLayer}
+            origin={origin}
+            setOrigin={setOrigin}
+            destination={destination}
+            destination2={destination2}
+            origin2={origin2}
+            setOrigin2={setOrigin2}
+            setDestination2={setDestination2}
+            setDestination={setDestination}
+            transport={transport}
+            setTransport={setTransport}
+            transport2={transport2}
+            setTransport2={setTransport2}
+          />
         ) : (
-          <MapTransportationCost allData={allData} listData={listData} colorLayer={colorLayer} />
+          <MapTransportationCost
+            setIsCompare={setIsCompare}
+            origin={origin}
+            setOrigin={setOrigin}
+            destination={destination}
+            destination2={destination2}
+            origin2={origin2}
+            setOrigin2={setOrigin2}
+            setDestination2={setDestination2}
+            setDestination={setDestination}
+            allData={allData}
+            listData={listData}
+            colorLayer={colorLayer}
+            transport={transport}
+            setTransport={setTransport}
+            transport2={transport2}
+            setTransport2={setTransport2}
+          />
           // <SingleMap
           //   setIsCompare={setIsCompare}
           //   allData={allData}
