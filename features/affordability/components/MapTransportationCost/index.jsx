@@ -1,59 +1,649 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css"
+import "mapbox-gl/dist/mapbox-gl.css";
+import {
+  Container,
+  FilterContainer,
+  MapContainer,
+  Summary,
+  SummaryEmpty,
+} from "./element";
+import { Layer, Map, Marker, Source } from "react-map-gl";
+import { DropDown } from "../../../../components/inputs/dropdown";
+import ReactEcharts from "echarts-for-react";
+import Image from "next/image";
+import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
 
-mapboxgl.accessToken = "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ"
+const MAPBOX_TOKEN =
+  "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 
+const transportData = [
+  "Public Transport",
+  "Ride Hailing Car",
+  "Ride Hailing Motorcycle",
+  "Private Car",
+  "Private Motorcycle",
+];
 
-const MapTransportationCost = ({ allData, colorLayer }) => {
-  const mapContainer = useRef()
-  
-  // const map = L.map('map').setView([-6.174012965235774, 106.83833091052753], 13);
+const filterLayer = {
+  id: "outline",
+  type: "line",
+  source: "maine",
+  layout: {},
+  paint: {
+    "line-color": "#98A2B3",
+    "line-width": 2,
+  },
+};
+
+const originLayer = {
+  id: "oriOutline",
+  type: "line",
+  source: "maine",
+  layout: {},
+  paint: {
+    "line-color": "#F04438",
+    "line-dasharray": [2, 1],
+    "line-width": 3,
+  },
+};
+
+const originPolygon = {
+  id: "oriPoly",
+  type: "fill",
+  source: "maine",
+  layout: {},
+  paint: {
+    "fill-color": ["interpolate", ["linear"], ["get", "WADMKD"], 1, "#f7fcf0"],
+    "fill-opacity": 1,
+  },
+};
+
+const destinationLayer = {
+  id: "destinationLayer",
+  type: "line",
+  source: "maine",
+  layout: {},
+  paint: {
+    "line-color": "#F04438",
+    "line-dasharray": [2, 1],
+    "line-width": 3,
+  },
+};
+
+const filterPolygon = {
+  id: "desPoly",
+  type: "fill",
+  source: "maine",
+  layout: {},
+  paint: {
+    "fill-color": ["interpolate", ["linear"], ["get", "WADMKD"], 1, "#DAEED1"],
+    "fill-opacity": 1,
+  },
+};
+
+const dummy = {
+  xAxis: {
+    type: "category",
+    data: ["Driving", "Ride Hailing", "Transit"],
+  },
+  yAxis: {
+    type: "value",
+    axisLabel: {
+      formatter: "{value}K",
+    },
+  },
+  series: [
+    {
+      data: [
+        {
+          value: 0,
+          itemStyle: { color: "#625ADF", barBorderRadius: [10, 10, 0, 0] },
+        },
+        {
+          value: 0,
+          itemStyle: { color: "#7ACAF4", barBorderRadius: [10, 10, 0, 0] },
+        },
+        {
+          value: 0,
+          itemStyle: { color: "#FDB022", barBorderRadius: [10, 10, 0, 0] },
+        },
+      ],
+      type: "bar",
+    },
+  ],
+};
+
+const MapTransportationCost = ({ allData, listData, colorLayer }) => {
+  const mapRef = useRef();
+  const [allLocation, setAllLocation] = useState();
+  const [layer, setLayer] = useState({});
+  const [listColor, setListColor] = useState([]);
+  const [listGrade, setListGrade] = useState([]);
+  const [origin, setOrigin] = useState(null);
+  const [destination, setDestination] = useState(null);
+  const [origin2, setOrigin2] = useState(null);
+  const [destination2, setDestination2] = useState(null);
+  const [isOpenLocation, setIsOpenLocation] = useState(false);
+  const [option, setOption] = useState(dummy);
+  const [transport, setTransport] = useState("Public Transport");
+  const [fillOriginStyle, setFillOriginStyle] = useState(originPolygon);
+
+  const [fillDestinationStyle, setFillDestinationStyle] =
+    useState(filterPolygon);
+
+  const [viewPort, setViewPort] = useState({
+    longitude: 106.80969,
+    latitude: -6.20008,
+    zoom: 12,
+  });
+
+  function styleMap() {
+    const values = [];
+    console.log("COLOR LAYER", colorLayer);
+    const filterLayer =
+      transport === "Public Transport"
+        ? "transit cost"
+        : transport === "Ride Hailing Car"
+        ? "ridehail car cost"
+        : transport === "Ride Hailing Motorcycle"
+        ? "motorcycle cost"
+        : transport === "Private Car"
+        ? "driving cost"
+        : transport === "Private Motorcycle"
+        ? "motorcycle cost"
+        : "transit cost";
+    const tempColor = colorLayer[filterLayer]["color"];
+    const tempGrade = colorLayer[filterLayer]["grades"];
+
+    setListColor(tempColor);
+    setListGrade(tempGrade);
+
+    for (let i = 0, len = tempColor.length; i < len; i++) {
+      values.push(tempGrade[i]);
+      values.push(tempColor[i]);
+    }
+
+    const filterBy =
+      transport === "Public Transport"
+        ? "t.fare"
+        : transport === "Ride Hailing Car"
+        ? "rh.gocar"
+        : transport === "Ride Hailing Motorcycle"
+        ? "rh.tw.gojek"
+        : transport === "Private Car"
+        ? "d.cost"
+        : transport === "Private Motorcycle"
+        ? "tw.cost"
+        : "fare_standard";
+
+    const temp = ["interpolate", ["linear"], ["get", filterBy]];
+    const styleLayer = {
+      id: "data",
+      type: "fill",
+      source: "data",
+      paint: {
+        "fill-color": temp.concat(values),
+        "fill-opacity": 0.5,
+      },
+    };
+    setLayer(styleLayer);
+  }
+
+  // Handle if Transportation is changing
   useEffect(() => {
-      console.log("ALL DATA", allData)
+    styleMap();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [transport, origin, destination, filterOrigin, filterDestination]);
+
+  useEffect(() => {
+    console.log("ALL DATA", allData);
+    setAllLocation(allData);
   }, [allData]);
 
-  function updateData(_fromOrigin) {
-    const temp = data;
-    temp.features.forEach((item) => {
-      if (_fromOrigin[item.properties["WADMKD"]]) {
-        item.properties["T driving"] = parseFloat(
-          _fromOrigin[item.properties["WADMKD"]]["T driving"]
-        );
-        item.properties["CO2e driving"] = parseFloat(
-          _fromOrigin[item.properties["WADMKD"]]["CO2e driving"]
-        );
-        item.properties["CO2e transit"] = parseFloat(
-          _fromOrigin[item.properties["WADMKD"]]["CO2e transit"]
-        );
-        item.properties["T ridehail"] = parseFloat(
-          _fromOrigin[item.properties["WADMKD"]]["T ridehail"]
-        );
-        item.properties["T transit"] = parseFloat(
-          _fromOrigin[item.properties["WADMKD"]]["T transit"]
-        );
+  // const onChangeOriginDestination = useCallback(() => {
+  //   // const from_origin = JSON.parse(feature.properties.from_origin);
+  //   console.log("ORIGIN", origin)
+  // }, []);
+
+  function handleApply(tempOrigin, tempDestination) {
+    if (tempOrigin) {
+      setOrigin(tempOrigin);
+      console.log("FEATURE", tempOrigin);
+      console.log("Change Origin from_origin", tempOrigin.from_origin);
+
+      setAllLocation(null);
+      updateDataMap(tempOrigin.from_origin);
+      setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
+      if (tempDestination) {
+        console.log("SET DESTINATION", tempDestination);
+            const dummy = {
+              xAxis: {
+                type: "category",
+                data: ["Driving", "Ride Hailing", "Transit"],
+              },
+              yAxis: {
+                type: "value",
+                axisLabel: {
+                  formatter: "{value}K",
+                },
+              },
+              series: [
+                {
+                  data: [
+                    {
+                      value: tempDestination["rh.gocar"] / 1000,
+                      itemStyle: {
+                        color: "#625ADF",
+                        barBorderRadius: [10, 10, 0, 0],
+                      },
+                    },
+                    {
+                      value: tempDestination["rh.tw.gojek"] / 1000,
+                      itemStyle: {
+                        color: "#7ACAF4",
+                        barBorderRadius: [10, 10, 0, 0],
+                      },
+                    },
+                    {
+                      value: tempDestination["t.fare"] / 1000,
+                      itemStyle: {
+                        color: "#FDB022",
+                        barBorderRadius: [10, 10, 0, 0],
+                      },
+                    },
+                  ],
+                  type: "bar",
+                },
+              ],
+            };
+            setOption(dummy);
+            setDestination(tempDestination);
+            setFillDestinationStyle(
+              updateStyleClick("destinationStyle", tempDestination.color)
+            );
+      }
+    }
+    
+  }
   
+  function updateStyleClick(_id, _color) {
+    return {
+      id: _id,
+      type: "fill",
+      source: "maine",
+      layout: {},
+      paint: {
+        "fill-color": ["interpolate", ["linear"], ["get", "WADMKD"], 1, _color],
+        "fill-opacity": 1,
+      },
+    };
+  }
+  const selectedOrigin = (origin && origin.OBJECTID) || "";
+  const selectedDestination = (destination && destination.OBJECTID) || "";
+
+  const filterOrigin = useMemo(
+    () => ["in", "OBJECTID", selectedOrigin],
+    [selectedOrigin]
+  );
+
+  const filterDestination = useMemo(
+    () => ["in", "OBJECTID", selectedDestination],
+    [selectedDestination]
+  );
+
+  function getColor(d) {
+    return d > listGrade[7]
+      ? listColor[7]
+      : d > listGrade[6]
+      ? listColor[6]
+      : d > listGrade[5]
+      ? listColor[5]
+      : d > listGrade[4]
+      ? listColor[4]
+      : d > listGrade[3]
+      ? listColor[3]
+      : d > listGrade[2]
+      ? listColor[2]
+      : d > listGrade[1]
+      ? listColor[1]
+      : d > listGrade[0]
+      ? listColor[0]
+      : listColor[0];
+  }
+  async function updateDataMap(_fromOrigin) {
+    let temp = allData;
+    const filterBy =
+      transport === "Public Transport"
+        ? "t.fare"
+        : transport === "Ride Hailing Car"
+        ? "rh.gocar"
+        : transport === "Ride Hailing Motorcycle"
+        ? "rh.tw.gojek"
+        : transport === "Private Car"
+        ? "d.cost"
+        : transport === "Private Motorcycle"
+        ? "tw.cost"
+        : "fare_standard";
+
+    await temp.features.forEach((item) => {
+      const tempItem = _fromOrigin[item.properties["WADMKD"]];
+      if (tempItem) {
+        item.properties["t.fare"] = parseFloat(tempItem["t.fare"]);
+        item.properties["rh.gocar"] = parseFloat(tempItem["rh.gocar"]);
+        item.properties["rh.tw.gojek"] = parseFloat(tempItem["rh.tw.gojek"]);
+        item.properties["d.cost"] = parseFloat(tempItem["d.cost"]);
+        item.properties["tw.cost"] = parseFloat(tempItem["tw.cost"]);
+        item.properties["color"] = getColor(parseFloat(tempItem[filterBy]));
       } else {
-        item.properties["T driving"] = 0;
-        item.properties["CO2e driving"] = 0;
-        item.properties["CO2e transit"] = 0;
-        item.properties["T ridehail"] = 0;
-        item.properties["T transit"] = 0;
-      
+        item.properties["t.fare"] = 0;
+        item.properties["rh.gocar"] = 0;
+        item.properties["rh.tw.gojek"] = 0;
+        item.properties["d.cost"] = 0;
+        item.properties["tw.cost"] = 0;
+        item.properties["color"] = getColor(0);
       }
     });
+    setAllLocation(temp);
+    styleMap();
+    console.log("LAYER", layer);
+    console.log("All Data Update", allLocation);
   }
+
+  const onClick = useCallback(
+    (event) => {
+      const feature = event.features && event.features[0];
+      if (feature) {
+        const from_origin = JSON.parse(feature.properties.from_origin);
+        const coordinate = JSON.parse(feature.properties.centroid);
+        setViewPort({
+          ...viewPort,
+          longitude: coordinate.lng,
+          latitude: coordinate.lat,
+        });
+        let tempProperties = feature.properties;
+        tempProperties["longitude"] = coordinate.lng;
+        tempProperties["latitude"] = coordinate.lat;
+        if (origin) {
+          if (destination) {
+            setDestination(null);
+            setOrigin(tempProperties);
+            console.log("FEATURE", tempProperties);
+            console.log("Change Origin from_origin", from_origin);
+
+            setAllLocation(null);
+            updateDataMap(from_origin);
+            setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
+          } else {
+            console.log("SET DESTINATION", tempProperties);
+            const dummy = {
+              xAxis: {
+                type: "category",
+                data: ["Driving", "Ride Hailing", "Transit"],
+              },
+              yAxis: {
+                type: "value",
+                axisLabel: {
+                  formatter: "{value}K",
+                },
+              },
+              series: [
+                {
+                  data: [
+                    {
+                      value: tempProperties["rh.gocar"] / 1000,
+                      itemStyle: {
+                        color: "#625ADF",
+                        barBorderRadius: [10, 10, 0, 0],
+                      },
+                    },
+                    {
+                      value: tempProperties["rh.tw.gojek"] / 1000,
+                      itemStyle: {
+                        color: "#7ACAF4",
+                        barBorderRadius: [10, 10, 0, 0],
+                      },
+                    },
+                    {
+                      value: tempProperties["t.fare"] / 1000,
+                      itemStyle: {
+                        color: "#FDB022",
+                        barBorderRadius: [10, 10, 0, 0],
+                      },
+                    },
+                  ],
+                  type: "bar",
+                },
+              ],
+            };
+            setOption(dummy);
+            setDestination(tempProperties);
+            setFillDestinationStyle(
+              updateStyleClick("destinationStyle", feature.properties.color)
+            );
+          }
+        } else {
+          setDestination(null);
+          setOrigin(tempProperties);
+          setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
+          // updateDataMap(from_origin);
+          setAllLocation(null);
+          updateDataMap(from_origin);
+        }
+      }
+    },
+    [allLocation, origin, destination]
+  );
+
+  function handleLocationOpen() {
+    setIsOpenLocation(!isOpenLocation);
+  }
+
   return (
-    <div style={{ width: "80%", position: "relative" }}>
-      <div>
-        <h1>AA</h1>
-      </div>
-      <div
-        id="mapoi"
-        style={{ height: "100%" }}
-        className="mapboxgl-ctrl-fullscreen"
-      />
-    </div>
+    <Container>
+      <MapContainer>
+        <FilterContainer>
+          <div className={`label`}>Layer</div>
+          <div className={`inputContainer`}>
+            <DropDownCardAfforadbility
+              placeholder={"Select Origin and Destination"}
+              listData={listData}
+              origin={origin}
+              setOrigin={setOrigin}
+              destination={destination}
+              setDestination={setDestination}
+              isOpen={isOpenLocation}
+              handleOpen={handleLocationOpen}
+              handleClose={() => {
+                setIsOpenLocation(false);
+              }}
+              handleApply={handleApply}
+            />
+          </div>
+          <div className={`inputContainer`}>
+            <DropDown
+              placeholder={"Select Mode"}
+              name={transport}
+              items={transportData}
+              setValue={setTransport}
+            />
+          </div>
+        </FilterContainer>
+        {/* <FilterComponent
+          setIsCompare={false}
+          listData={listData}
+          origin={origin}
+          setOrigin={setOrigin}
+          destination={destination}
+          setDestination={setDestination}
+          origin2={origin2}
+          setOrigin2={setOrigin2}
+          destination2={destination2}
+          setDestination2={setDestination2}
+          transport={transport}
+          setTransport={setTransport}
+          transport2={transport2}
+          setTransport2={setTransport2}
+          handleApply={handleApplyFilter}
+        /> */}
+        <Map
+          ref={mapRef}
+          onClick={onClick}
+          mapboxAccessToken={MAPBOX_TOKEN}
+          initialViewState={viewPort}
+          style={{ width: "100%", height: "100%" }}
+          mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
+          interactiveLayerIds={["data"]}
+        >
+          {allLocation ? (
+            <Source type="geojson" data={allLocation}>
+              <Layer beforeId="waterway-label" {...layer} />
+              <Layer beforeId="waterway-label" {...filterLayer} />
+              <Layer {...originLayer} filter={filterOrigin} />
+              <Layer {...fillOriginStyle} filter={filterOrigin} />
+              <Layer {...destinationLayer} filter={filterDestination} />
+              <Layer {...fillDestinationStyle} filter={filterDestination} />
+            </Source>
+          ) : null}
+
+          {origin ? (
+            <Marker longitude={origin.longitude} latitude={origin.latitude}>
+              <div style={{ fontSize: "24px" }}>
+                <Image
+                  alt="/icons/dotsMap.svg"
+                  src="/icons/dotsMap.svg"
+                  width={44}
+                  height={44}
+                />
+              </div>
+            </Marker>
+          ) : null}
+
+          {destination ? (
+            <Marker
+              longitude={destination.longitude}
+              latitude={destination.latitude}
+            >
+              <div style={{ fontSize: "24px" }}>
+                <Image
+                  alt="/icons/location.svg"
+                  src="/icons/location.svg"
+                  width={30}
+                  height={30}
+                />
+              </div>
+            </Marker>
+          ) : null}
+        </Map>
+      </MapContainer>
+      <Summary>
+        <div className={`title t16-semibold`}>
+          Summary
+          <Image
+            alt="/icons/options.svg"
+            src={"/icons/options.svg"}
+            width={20}
+            height={20}
+            style={{ cursor: "pointer" }}
+          />
+        </div>
+        {origin && destination ? (
+          <>
+            <div className={`location`}>
+              <div className={`iconLabel t14-semibold`}>
+                <Image
+                  alt="/icons/affordability/dotPurple.svg"
+                  src={"/icons/affordability/dotPurple.svg"}
+                  width={14}
+                  height={14}
+                  style={{ cursor: "pointer" }}
+                />
+                {origin?.WADMKD}
+              </div>
+              <div className={`iconLabel`}>
+                <Image
+                  alt="/icons/arrow.svg"
+                  src={"/icons/arrow.svg"}
+                  width={14}
+                  height={14}
+                />
+              </div>
+              <div className={`iconLabel t14-semibold`}>
+                <Image
+                  alt="/icons/location.svg"
+                  src={"/icons/location.svg"}
+                  width={14}
+                  height={14}
+                />
+                {destination?.WADMKD}
+              </div>
+            </div>
+            <div className={`description t14-regular`}>
+              Transportation costs are considered affordable if they are 15% or
+              less of household income, or $9,258/yr for the Regional Typical
+              Household. In this location, estimated driving costs for this
+              household are $15,419/yr.
+            </div>
+            <div className={`shortDistance`}>
+              <div className={`t14-semibold`}>Shortest Distance</div>
+              <div className={`contentCard`}>
+                <div className={`cardTitle`}>
+                  <Image
+                    alt="/icons/affordability/directionsBus.svg"
+                    src={"/icons/affordability/directionsBus.svg"}
+                    width={16}
+                    height={16}
+                  />
+
+                  <div className={`textTitleCard`}>Transit</div>
+                </div>
+                <div className={`cardContent`}>
+                  <div className={`cardValue`}>
+                    {destination?.["rh.gocar"] ?? 0}
+                  </div>
+                  <div className={`cardParam`}>/ Hour</div>
+                </div>
+                <div className={`dashed`} />
+                <div className={`cardTitle`}>
+                  <Image
+                    alt="/icons/affordability/directionsBus.svg"
+                    src={"/icons/affordability/directionsBus.svg"}
+                    width={16}
+                    height={16}
+                  />
+                  <div className={`textTitleCard`}>Transit</div>
+                </div>
+                <div className={`cardContent`}>
+                  <div className={`cardValue`}>
+                    {destination?.["t.fare"] ?? 0}
+                  </div>
+                  <div className={`cardParam`}>/ Hour</div>
+                </div>
+              </div>
+            </div>
+            <div className={`chart`}>
+              <div className={`t14-semibold`}>Average Cost</div>
+              <ReactEcharts
+                style={{ margin: 0, padding: 0, width: "100%" }}
+                option={option}
+              />
+            </div>
+          </>
+        ) : (
+          <SummaryEmpty>
+            <div className="t14-regular">
+              To set an origin and destination location:
+            </div>
+            <div className="t14-semibold">
+              &#8226; Input the areas name on layer.
+            </div>
+            <div className="t14-semibold">
+              &#8226; Click area on the map directly.
+            </div>
+          </SummaryEmpty>
+        )}
+      </Summary>
+    </Container>
   );
 };
 

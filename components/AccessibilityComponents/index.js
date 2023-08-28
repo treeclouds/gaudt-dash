@@ -6,7 +6,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Slider from "@mui/material/Slider";
 import React, { useState, useEffect } from "react";
 import Filter from "../filter/components/layer";
-import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
+import { CustomTimeWrapper, StyledFormControl, StyledSelect, Wrapper } from "./element";
 import Map, { Layer, Source, Marker } from "react-map-gl";
 import Image from "next/image";
 import "mapbox-gl/dist/mapbox-gl.css";

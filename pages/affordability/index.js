@@ -28,7 +28,7 @@ const Affordability = () => {
   const [listData, setListData] = useState([]);
   const [allData, setAllData] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [pos, setPos] = useState(0);
+  const [pos, setPos] = useState(1);
 
   
   // const geoJSONURLs = [
@@ -157,6 +157,7 @@ const Affordability = () => {
           </div>
         </div>
         {pos === 0 ? <HousingCost allData={allData} listData={listData}/> : pos === 1 ? <TransportationCost allData={allData} listData={listData} colorLayer={colorLayer} /> : <AffordabilityCost />}
+       
       </div>
     );
   }

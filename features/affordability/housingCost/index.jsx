@@ -161,6 +161,8 @@ const HousingCost = ({ allData, listData }) => {
   const onClick = useCallback((event) => {
     const feature = event.features && event.features[0];
     if (feature) {
+      console.log("economicDataTemp", economicData)
+      console.log("FEATURE", feature)
       const coordinate = JSON.parse(feature.properties["centroid"]);
       const tempFilter = {
         id: "outline",

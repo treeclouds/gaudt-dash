@@ -30,6 +30,7 @@ const FilterComponent = ({
   useEffect(() => {
     console.log("ORIGIN", destination)
   }, [origin, destination]);
+  
   const transportData = [
     "Public Transport",
     "Ride Hailing Car",

@@ -5,7 +5,7 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
     <div className={`dropdown ${styles.container}`}>
       <style jsx>{`
         .dropdown {
-          height: 100%;
+          height: 105%;
         }
         #dropdownMenuButton1 {
           height: 100%;
@@ -39,7 +39,7 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
         </div>
       </div>
 
-      <ul
+      <div
         className={`dropdown-menu ${styles.dropDownContainer}`}
         aria-labelledby="dropdownMenuButton1"
       >
@@ -85,7 +85,7 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
             Something else here
           </a>
         </li> */}
-      </ul>
+      </div>
     </div>
   )
 }

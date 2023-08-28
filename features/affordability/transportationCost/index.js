@@ -153,24 +153,25 @@ const TransportationCost = ({allData, listData, colorLayer}) => {
       <div className={`${styles.body}`}>
         {/* Is Compare Spliting map */}
         {isCompare ? (
-          <CompareMap
-            setIsCompare={setIsCompare}
-            allData={allData}
-            origin={origin}
-            setOrigin={setOrigin}
-            destination={destination}
-            destination2={destination2}
-            origin2={origin2}
-            setOrigin2={setOrigin2}
-            setDestination2={setDestination2}
-            setDestination={setDestination}
-            transport={transport}
-            setTransport={setTransport}
-            transport2={transport2}
-            setTransport2={setTransport2}
-          />
+          null
+          // <CompareMap
+          //   setIsCompare={setIsCompare}
+          //   allData={allData}
+          //   origin={origin}
+          //   setOrigin={setOrigin}
+          //   destination={destination}
+          //   destination2={destination2}
+          //   origin2={origin2}
+          //   setOrigin2={setOrigin2}
+          //   setDestination2={setDestination2}
+          //   setDestination={setDestination}
+          //   transport={transport}
+          //   setTransport={setTransport}
+          //   transport2={transport2}
+          //   setTransport2={setTransport2}
+          // />
         ) : (
-          <MapTransportationCost allData={allData}  colorLayer={colorLayer} />
+          <MapTransportationCost allData={allData} listData={listData} colorLayer={colorLayer} />
           // <SingleMap
           //   setIsCompare={setIsCompare}
           //   allData={allData}
@@ -193,9 +194,8 @@ const TransportationCost = ({allData, listData, colorLayer}) => {
           //   label={"Transportation Cost"}
           // />
         )}
-        {isCompare ? (
+        {/* {isCompare ? (
           <div className={`${styles.secondary}`}>
-            {/* Header */}
             <div
               className={`${styles.header} d-flex justify-content-between px-4 mb-1 pt-3`}
             >
@@ -320,7 +320,7 @@ const TransportationCost = ({allData, listData, colorLayer}) => {
           </div>
         ) : (
           <div className={`${styles.secondary}`}>
-            {/* Header */}
+           
             <div
               className={`${styles.header} d-flex justify-content-between px-4 mb-1 pt-3`}
             >
@@ -450,7 +450,7 @@ const TransportationCost = ({allData, listData, colorLayer}) => {
               )}
             </div>
           </div>
-        )}
+        )} */}
       </div>
     );
   }
