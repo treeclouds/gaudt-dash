@@ -18,7 +18,7 @@ import MapTransportationCost from "../components/MapTransportationCost";
 
 const TransportationCost = ({ allData, listData, colorLayer }) => {
   const [loading, setLoading] = useState(true);
-  const [isCompare, setIsCompare] = useState(true);
+  const [isCompare, setIsCompare] = useState(false);
   const [data, setData] = useState();
   const [dataMap1, setDataMap1] = useState([]);
   const [dataMap2, setDataMap2] = useState([]);
