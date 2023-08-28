@@ -11,6 +11,7 @@ const DropDownSearch = ({
   isOpen,
   setIsopen,
   setMiniReload,
+  locationClicked,
 }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
@@ -36,6 +37,7 @@ const DropDownSearch = ({
   }, [search]);
 
   function handleChange(event) {
+    setIsopen(true);
     if (event.length > 0) {
       setSearch(event);
     } else {
@@ -79,21 +81,15 @@ const DropDownSearch = ({
           }}
         >
           <input
-            style={{
-              width: "100%",
-              height: "100%",
-              border: "none",
-              outline: "none",
-              fontSize: "14px",
-            }}
+            className="text-search"
             onChange={(e) => {
               handleChange(e.target.value);
             }}
             value={search}
-            placeholder="Search location"
+            placeholder={locationClicked}
           />
           <div className={styles.image}>
-            {isOpen && search.length >0 ? (
+            {isOpen && search.length > 0 ? (
               <Image
                 alt={"/icons/dropdownOpen.svg"}
                 src={"/icons/dropdownOpen.svg"}
@@ -113,7 +109,7 @@ const DropDownSearch = ({
           </div>
         </div>
         <div style={{ position: "relative" }}>
-          {isOpen && search.length >0 ? (
+          {isOpen && search.length > 0 ? (
             <div style={{ position: "absolute", zIndex: 1, width: "100%" }}>
               {dataSuggestion?.length > 0 ? (
                 <div className={styles.containerList}>

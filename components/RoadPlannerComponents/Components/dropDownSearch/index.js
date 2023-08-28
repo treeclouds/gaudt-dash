@@ -5,6 +5,7 @@ import { getDataAccessibilityFunction } from "../../../../api/saga";
 
 const DropDownSearch = ({
   isOpen,
+  setIsOpen,
   setOrigin,
   handleOpen,
   handleClose,
@@ -37,6 +38,7 @@ const DropDownSearch = ({
   }, [search]);
 
   function handleChange(event) {
+    setIsOpen(true)
     if (event.length > 0) {
       setSearch(event);
     } else {

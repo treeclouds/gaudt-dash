@@ -24,7 +24,9 @@ const RoadPlanner = () => {
     { label: "Transit", value: "transit" },
   ]);
   const [miniReload, setMiniReload] = useState(false);
+  const [isClick, setIsClick] = useState(false)
   const handleMapClick = (event) => {
+    setIsClick(true)
     if (clickMode === "start") {
       const newStartPoint = [event?.lngLat.lat, event?.lngLat.lng];
       setStartPoint(newStartPoint);
@@ -311,6 +313,7 @@ const RoadPlanner = () => {
             startAddress={direction?.features?.[0].properties?.start_address || ""}
             setMiniReload={setMiniReload}
             miniReload={miniReload}
+            clickState ={[isClick, setIsClick]}
           />
         </div>
       </Wrapper>

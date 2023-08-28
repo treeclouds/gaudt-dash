@@ -15,7 +15,7 @@ export const Wrapper = styled.div`
   }
   .color-div{
     position: absolute;
-    width: 15px ;
+    width: 1rem ;
     background-color:${props => props.type==="Train" ? ' #f04438' : '#3064B9'};
     bottom:-9px;
     height: 10px;
@@ -31,13 +31,11 @@ export const DetailSteps = styled.div`
 
   .background-custom {
     display: flex;
-    padding: 5% 10%;
-    border: 1px solid ${props => props.type==="Train" ? ' #f04438' : '#3064B9'};
+    padding: 15% 10%;
     background-color:${props => props.type==="Train" ? ' #f04438' : '#3064B9'};
     height: 100%;
     align-items: flex-end;
     border-radius: 0 0 15px 15px;
-    
   }
 
   .space-between{
