@@ -85,14 +85,14 @@ const DropDownCardAfforadbility = ({
   }
 
   async function handleApplyLocal() {
-    const coordinate = temp.properties.centroid
-    let tempOrigin = temp.properties;
+    const coordinate = temp.centroid
+    let tempOrigin = temp;
     tempOrigin["longitude"] = coordinate.lng;
     tempOrigin["latitude"] = coordinate.lat;
     let tempDestination;
     if (temp2) {
-      const coordinate2 = temp2.properties.centroid
-      tempDestination = temp2.properties;
+      const coordinate2 = temp2.centroid
+      tempDestination = temp2;
       tempDestination["longitude"] = coordinate2.lng;
       tempDestination["latitude"] = coordinate2.lat;
     } else {

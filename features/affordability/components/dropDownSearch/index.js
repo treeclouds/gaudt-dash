@@ -48,9 +48,9 @@ const DropDownSearch = ({
   }
 
   function handleClick(_value) {
-    console.log("VALUE", _value);
+    console.log("VALUE", _value.properties);
     setSearch(_value?.properties.WADMKD);
-    setData(_value);
+    setData(_value.properties);
     handleClose();
   }
 

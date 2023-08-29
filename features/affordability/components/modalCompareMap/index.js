@@ -61,19 +61,20 @@ const ModalCompareMap = ({
 
   function handleApply() {
     // Dummy Data
-    const coordinate = tempOrigin1.properties.centroid
-    let temp = tempOrigin1.properties;
+    const coordinate = tempOrigin1.centroid
+    let temp = tempOrigin1;
+
     temp["longitude"] = coordinate.lng;
     temp["latitude"] = coordinate.lat;
     
-    const coordinate2 = tempOrigin2.properties.centroid
-    let temp2 = tempOrigin2.properties;
+    const coordinate2 = tempOrigin2.centroid
+    let temp2 = tempOrigin2;
     temp2["longitude"] = coordinate2.lng;
     temp2["latitude"] = coordinate2.lat;
     let tempD;
     if (tempDestination1) {
-      const coordinate2 = tempDestination1.properties.centroid
-      tempD = tempDestination1.properties;
+      const coordinate2 = tempDestination1.centroid
+      tempD = tempDestination1;
       tempD["longitude"] = coordinate2.lng;
       tempD["latitude"] = coordinate2.lat;
     } else {
@@ -82,14 +83,13 @@ const ModalCompareMap = ({
 
     let tempD2;
     if (tempDestination1) {
-      const coordinate2 = tempDestination2.properties.centroid
-      tempD2 = tempDestination2.properties;
+      const coordinate2 = tempDestination2.centroid
+      tempD2 = tempDestination2;
       tempD2["longitude"] = coordinate2.lng;
       tempD2["latitude"] = coordinate2.lat;
     } else {
       tempD2 = null;
     }
-    
     setOrigin(temp);
     setDestination(temp2);
     setOrigin2(tempD);
