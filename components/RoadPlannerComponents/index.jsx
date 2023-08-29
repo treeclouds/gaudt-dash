@@ -174,7 +174,7 @@ const RoadPlanner = () => {
         >
           <div style={{ color: "blue", fontSize: "24px" }}>
             <Image
-              src="/icons/blue-dot.svg"
+              src="/icons/start-point.svg"
               alt="Icon"
               width={20}
               height={20}

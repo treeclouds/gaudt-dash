@@ -64,13 +64,12 @@ const Summary = ({ direction, filter, setFilter }) => {
       <div className="current-destination">
         <div>
           <Image
-            src={`/icons/blue-dot.svg`}
-            width={12}
-            height={12}
+             src="/icons/start-point.svg"
+            width={18}
+            height={18}
             alt="start-icon"
           />
           <span className="t14-regular">Origin</span>
-
           <p className="t14-bold">
             {shortenAddress(start_address) || "Point Start"}
           </p>
@@ -223,7 +222,6 @@ const Summary = ({ direction, filter, setFilter }) => {
           </div>
         </div>
       </SummaryMenu>
-            {console.log("abc",routeData)}
       {routeData?.length > 0 &&
         routeData?.map((val, index) => {
           return (

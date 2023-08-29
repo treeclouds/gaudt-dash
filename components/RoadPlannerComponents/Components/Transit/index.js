@@ -74,7 +74,7 @@ const index = ({ steps }) => {
         </div>
         <div className="t12-medium space-between">
           <div>
-            <label>{steps?.transit_details?.headsign}</label>
+            <label className="t12-medium">{steps?.transit_details?.headsign}</label>
             <br />
             <label className="t12-medium">
               {`${steps?.transit_details?.num_stops} Stops, (${differenceTime(
