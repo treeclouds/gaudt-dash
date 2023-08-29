@@ -266,7 +266,7 @@ const CompareMap = ({
                   height={16}
                 />
 
-                <div className={`textTitleCard`}>Transit</div>
+                <div className={`textTitleCard`}>Driving</div>
               </div>
               <div className={`cardContent`}>
                 <div className={`cardValue`}>

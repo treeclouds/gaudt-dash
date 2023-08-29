@@ -119,6 +119,7 @@ const MapTransportationCost = ({
   setIsCompare,
   allData,
   listData,
+  setListData,
   colorLayer,
   origin,
   setOrigin,
@@ -218,10 +219,12 @@ const MapTransportationCost = ({
 
   function handleApply(tempOrigin, tempDestination) {
     if (tempOrigin) {
+      console.log("TEMP", tempOrigin)
       setOrigin(tempOrigin);
       setAllLocation(null);
       updateDataMap(tempOrigin.from_origin);
       setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
+      console.log("tempDestination", tempDestination)
       if (tempDestination) {
         const dummy = {
           xAxis: {
@@ -268,8 +271,6 @@ const MapTransportationCost = ({
         setFillDestinationStyle(
           updateStyleClick("destinationStyle", tempDestination.color)
         );
-      } else {
-        setDestination(null);
       }
     }
   }
@@ -352,9 +353,18 @@ const MapTransportationCost = ({
         item.properties["color"] = getColor(0);
       }
     });
+    const listData = temp.features.filter((obj, index) => {
+      return (
+        index ===
+        temp.features.findIndex((o) => obj.properties.WADMKD === o.properties.WADMKD)
+      );
+    });
+
+    setListData(listData);
     setAllLocation(temp);
     styleMap();
   }
+
 
   const onClick = useCallback(
     (event) => {
@@ -441,6 +451,10 @@ const MapTransportationCost = ({
     setIsOpenLocation(!isOpenLocation);
   }
 
+  function handleOpenModal() {
+    setOpenModal(true);
+    console.log("ORIGIN", origin)
+  }
   return (
     <Container>
       <MapContainer>
@@ -474,7 +488,8 @@ const MapTransportationCost = ({
             <div
               className={`btnCompare`}
               onClick={() => {
-                setOpenModal(true);
+                handleOpenModal();
+                
                 // setIsCompare(true);
               }}
             >
@@ -634,8 +649,7 @@ const MapTransportationCost = ({
                     width={16}
                     height={16}
                   />
-
-                  <div className={`textTitleCard`}>Transit</div>
+                  <div className={`textTitleCard`}>Driving</div>
                 </div>
                 <div className={`cardContent`}>
                   <div className={`cardValue`}>
