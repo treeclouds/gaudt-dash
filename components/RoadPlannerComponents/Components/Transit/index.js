@@ -14,10 +14,11 @@ const index = ({ steps }) => {
                 ? `/icons/train.svg`
                 : `/icons/bus.svg`
             }
-            width={ steps?.transit_details?.line?.vehicle?.name === "Train"? 39 :  39}
-            height={ steps?.transit_details?.line?.vehicle?.name === "Train"? 39 :  39}
+            width={ steps?.transit_details?.line?.vehicle?.name === "Train"? 35 :  35}
+            height={ steps?.transit_details?.line?.vehicle?.name === "Train"? 35 :  35}
             alt="vehicle-icon"
           />
+          <div className="color-div"></div>
         </div>
         <div
           className="t14-regular"

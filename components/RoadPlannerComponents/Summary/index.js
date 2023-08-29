@@ -44,9 +44,14 @@ const Summary = ({ direction, filter, setFilter }) => {
     };
   }, [geo_file, filter]); // eslint-disable-line
 
-  function shortenAddress(address) {
-    const parts = address.split(", ");
-    return parts[0];
+  function shortenAddress(longAddress) {
+    const words = longAddress.split(", ");
+
+    if (words[0].length < 5) {
+      return words[0] + ", " + words[1];
+    } else {
+      return words[0];
+    }
   }
   return (
     <Wrapper>
@@ -61,7 +66,7 @@ const Summary = ({ direction, filter, setFilter }) => {
             height={12}
             alt="start-icon"
           />
-          <span className="t14-semibold">{start_address || "Point Start"}</span>
+          <span className="t14-semibold">{shortenAddress(start_address)  || "Point Start"}</span>
         </div>
         <div>
           <spa>&#10140;</spa>
@@ -73,7 +78,7 @@ const Summary = ({ direction, filter, setFilter }) => {
             height={14}
             alt="start-icon"
           />
-          <span className="t14-semibold">{end_address || "Point End"}</span>
+          <span className="t14-semibold">{shortenAddress(end_address)  || "Point End"}</span>
         </div>
       </div>
       <br />

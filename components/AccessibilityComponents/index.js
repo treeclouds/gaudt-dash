@@ -236,7 +236,7 @@ const AccessibilityMenu = () => {
       onZoom={(e) => handleZoom(e.viewState.zoom)}
     >
       <div style={{ position: "fixed", bottom: 100, left: 10, zIndex: 999 }}>
-        Zoom Level: {Math.round(viewport.zoom)}
+        Zoom Level: {viewport.zoom}
       </div>
       <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
         <div style={{ color: "blue", fontSize: "24px" }}>
@@ -407,9 +407,9 @@ const AccessibilityMenu = () => {
       ) : (
         <Summary
           poiData={poiData}
-          time={time}
-          value={value}
-          customTimeChecked={customTimeChecked}
+          // time={time}
+          // value={value}
+          // customTimeChecked={customTimeChecked}
           setTime={setTime}
           buildingCategoryAccepted={buildingCategoryAccepted}
         />
@@ -417,6 +417,7 @@ const AccessibilityMenu = () => {
       <Legend />
 
       <Search
+        locationClicked={poiData?.metadata?.placename?.text}
         isOpen={isOpen}
         setIsopen={setIsopen}
         setViewport={setViewport}
