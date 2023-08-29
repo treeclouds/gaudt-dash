@@ -2,11 +2,43 @@ import React from "react";
 import Image from "next/image";
 import { sanitize } from "dompurify";
 import { Wrapper, DetailSteps } from "./element";
+import moment from "moment";
 
 const index = ({ steps }) => {
+  function formatTimeDifference(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+
+    let formattedDifference = "";
+    if (hours > 0) {
+      formattedDifference += `${hours} hour${hours > 1 ? "s" : ""}`;
+      if (remainingMinutes > 0) {
+        formattedDifference += ` ${remainingMinutes} minute${
+          remainingMinutes > 1 ? "s" : ""
+        }`;
+      }
+    } else {
+      formattedDifference = `${remainingMinutes} minute${
+        remainingMinutes > 1 ? "s" : ""
+      }`;
+    }
+
+    return formattedDifference;
+  }
+  const differenceTime = (arrival, depart) => {
+    const format = "h:mmA"; // Format for parsing time strings
+    const momentTime1 = moment(arrival, format);
+    const momentTime2 = moment(depart, format);
+
+    const differenceInMinutes = Math.abs(
+      momentTime2.diff(momentTime1, "minutes")
+    );
+
+    return formatTimeDifference(differenceInMinutes);
+  };
   return (
     <>
-      <Wrapper  type={steps?.transit_details?.line?.vehicle?.name}>
+      <Wrapper type={steps?.transit_details?.line?.vehicle?.name}>
         <div className="header">
           <Image
             src={
@@ -14,19 +46,22 @@ const index = ({ steps }) => {
                 ? `/icons/train.svg`
                 : `/icons/bus.svg`
             }
-            width={ steps?.transit_details?.line?.vehicle?.name === "Train"? 35 :  35}
-            height={ steps?.transit_details?.line?.vehicle?.name === "Train"? 35 :  35}
+            width={
+              steps?.transit_details?.line?.vehicle?.name === "Train" ? 35 : 35
+            }
+            height={
+              steps?.transit_details?.line?.vehicle?.name === "Train" ? 35 : 35
+            }
             alt="vehicle-icon"
           />
           <div className="color-div"></div>
         </div>
-        <div
-          className="t14-regular"
-          dangerouslySetInnerHTML={{
-            __html: sanitize(steps?.html_instructions),
-          }}
-        />
-        <div className="t12-medium">{steps?.distance?.text}</div>
+        <div className="t14-semibold">
+          {steps?.transit_details?.departure_stop?.name}
+        </div>
+        <div className="t14-semibold">
+          {steps?.transit_details?.departure_time?.text}
+        </div>
       </Wrapper>
       <DetailSteps type={steps?.transit_details?.line?.vehicle?.name}>
         <div className="background-custom">
@@ -38,12 +73,27 @@ const index = ({ steps }) => {
           />
         </div>
         <div className="t12-medium space-between">
-          <div>{steps?.transit_details?.departure_stop?.name}</div>
-          <div>{steps?.transit_details?.arrival_stop?.name}</div>
+          <div>
+            <label>{steps?.transit_details?.headsign}</label>
+            <br />
+            <label className="t12-medium">
+              {`${steps?.transit_details?.num_stops} Stops, (${differenceTime(
+                steps?.transit_details?.arrival_time?.text,
+                steps?.transit_details?.departure_time?.text
+              )})`}
+
+              {}
+            </label>
+          </div>
+          <div className="t14-semibold">
+            {steps?.transit_details?.arrival_stop?.name}
+          </div>
         </div>
         <div className="t12-medium space-between">
-          <div>{steps?.transit_details?.departure_time?.text}</div>
-          <div>{steps?.transit_details?.arrival_time?.text}</div>
+          <div></div>
+          <div className="t14-semibold">
+            {steps?.transit_details?.arrival_time?.text}
+          </div>
         </div>
       </DetailSteps>
     </>
