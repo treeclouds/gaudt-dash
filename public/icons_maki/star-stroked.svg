@@ -1,3 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" height="21" width="21"><title>star-stroked.svg</title><rect fill="none" x="0" y="0" width="21" height="21"></rect><rect x="1" y="1" width="19" height="19" rx="4" ry="4" fill="#f5f4fd"></rect><path fill="#625adf" transform="translate(3 3)" d="M7.5,3.19l1.07,2.68L8.82,6.5h3l-2,1.75l-0.5,0.44l0.23,0.63l1,3.13l-2.48-1.77
-	l-0.57-0.4l-0.57,0.4l-2.52,1.77l1-3.13l0.21-0.63l-0.5-0.44l-2-1.75h3l0.25-0.63L7.5,3.19 M7.5,0.5l-2,5h-5l4,3.5l-2,6l5-3.5l5,3.5
-	l-2-6l4-3.5h-5L7.5,0.5L7.5,0.5z"></path></svg>
+<svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_320_28330)">
+<path d="M9.5 5.19L10.57 7.87L10.82 8.5H13.82L11.82 10.25L11.32 10.69L11.55 11.32L12.55 14.45L10.07 12.68L9.5 12.28L8.93 12.68L6.41 14.45L7.41 11.32L7.62 10.69L7.12 10.25L5.12 8.5H8.12L8.37 7.87L9.5 5.19ZM9.5 2.5L7.5 7.5H2.5L6.5 11L4.5 17L9.5 13.5L14.5 17L12.5 11L16.5 7.5H11.5L9.5 2.5Z" fill="#F79009"/>
+</g>
+<defs>
+<clipPath id="clip0_320_28330">
+<rect width="19" height="19" fill="white"/>
+</clipPath>
+</defs>
+</svg>

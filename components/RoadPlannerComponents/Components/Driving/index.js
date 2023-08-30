@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { sanitize } from "dompurify";
-import { Wrapper, DetailSteps } from "./element";
+import { Wrapper } from "./element";
 
 const index = ({ steps }) => {
   return (

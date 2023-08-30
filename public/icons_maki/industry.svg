@@ -1,3 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" height="21" width="21"><title>industry.svg</title><rect fill="none" x="0" y="0" width="21" height="21"></rect><rect x="1" y="1" width="19" height="19" rx="4" ry="4" fill="#f5f4fd"></rect><path fill="#625adf" transform="translate(3 3)" d="M14,1v12H1V8.72c0.0016-0.1419,0.0634-0.2764,0.17-0.37l3-3.22c0.2074-0.1823,0.5234-0.1618,0.7056,0.0456
-	C4.9568,5.268,5.0011,5.387,5,5.51v3l3.16-3.37c0.2025-0.1878,0.5188-0.1759,0.7066,0.0266C8.9532,5.2599,9.0009,5.3827,9,5.51V11h3
-	V1H14z"></path></svg>
+<svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_320_28072)">
+<path d="M16 3V15H3V10.72C3.0016 10.5781 3.0634 10.4436 3.17 10.35L6.17 7.13C6.3774 6.9477 6.6934 6.9682 6.8756 7.1756C6.9568 7.268 7.0011 7.387 7 7.51V10.51L10.16 7.14C10.3625 6.9522 10.6788 6.9641 10.8666 7.1666C10.9532 7.2599 11.0009 7.3827 11 7.51V13H14V3H16Z" fill="#475467"/>
+</g>
+<defs>
+<clipPath id="clip0_320_28072">
+<rect width="19" height="19" fill="white"/>
+</clipPath>
+</defs>
+</svg>

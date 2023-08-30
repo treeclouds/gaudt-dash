@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" height="21" width="21"><title>commercial.svg</title><rect fill="none" x="0" y="0" width="21" height="21"></rect><rect x="1" y="1" width="19" height="19" rx="4" ry="4" fill="#f5f4fd"></rect><path fill="#625adf" transform="translate(3 3)" d="M14,7H1c0.0881-1.3829,0.427-2.7383,1-4h11C13.5731,4.2617,13.9119,5.6171,14,7z M3,8h9v6h-1V9H8v5H3V8z M4,11h3V9H4V11z"></path></svg>
+<svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_320_27913)">
+<path d="M16 9H3C3.0881 7.6171 3.427 6.2617 4 5H15C15.5731 6.2617 15.9119 7.6171 16 9ZM5 10H14V16H13V11H10V16H5V10ZM6 13H9V11H6V13Z" fill="#F04438"/>
+</g>
+<defs>
+<clipPath id="clip0_320_27913">
+<rect width="19" height="19" fill="white"/>
+</clipPath>
+</defs>
+</svg>
