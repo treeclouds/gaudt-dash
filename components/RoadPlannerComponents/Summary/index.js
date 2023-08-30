@@ -74,7 +74,7 @@ const Summary = ({ direction, filter, setFilter }) => {
             {shortenAddress(start_address) || "Point Start"}
           </p>
         </div>
-        <hr className="dotted-line" />
+        <div>→</div>
         <div>
           <Image
             src={`/icons/anchor.svg`}
@@ -89,7 +89,6 @@ const Summary = ({ direction, filter, setFilter }) => {
           </p>
         </div>
       </div>
-      <br />
       <div>
         <p className="t14-bold">Public Transit vs Driving</p>
       </div>

@@ -24,11 +24,10 @@ export const Wrapper = styled.div`
 
   .current-destination {
     display: grid;
-    align-items: flex-start;
+    grid-template-columns: 1fr 10% 1fr;
+    align-items: center;
     border-radius: 6px;
-    border: 1px solid var(--gray-300, #d0d5dd);
-    background: var(--base-white, #fff);
-    padding: 14px;
+  
   }
   .dotted-line {
     border: none;
