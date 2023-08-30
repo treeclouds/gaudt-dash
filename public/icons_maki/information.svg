@@ -1,3 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" height="21" width="21"><title>information.svg</title><rect fill="none" x="0" y="0" width="21" height="21"></rect><rect x="1" y="1" width="19" height="19" rx="4" ry="4" fill="#f5f4fd"></rect><path fill="#625adf" transform="translate(3 3)" d="M7.5,1
-	C6.7,1,6,1.7,6,2.5S6.7,4,7.5,4S9,3.3,9,2.5S8.3,1,7.5,1z M4,5v1c0,0,2,0,2,2v2c0,2-2,2-2,2v1h7v-1c0,0-2,0-2-2V6c0-0.5-0.5-1-1-1H4
-	z"></path></svg>
+<svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_320_28075)">
+<path d="M9.5 3C8.7 3 8 3.7 8 4.5C8 5.3 8.7 6 9.5 6C10.3 6 11 5.3 11 4.5C11 3.7 10.3 3 9.5 3ZM6 7V8C6 8 8 8 8 10V12C8 14 6 14 6 14V15H13V14C13 14 11 14 11 12V8C11 7.5 10.5 7 10 7H6Z" fill="#514ABC"/>
+</g>
+<defs>
+<clipPath id="clip0_320_28075">
+<rect width="19" height="19" fill="white"/>
+</clipPath>
+</defs>
+</svg>

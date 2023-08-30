@@ -1,3 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" height="21" width="21"><title>triangle.svg</title><rect fill="none" x="0" y="0" width="21" height="21"></rect><rect x="1" y="1" width="19" height="19" rx="4" ry="4" fill="#f5f4fd"></rect><path fill="#625adf" transform="translate(3 3)" d="M7.5385,2
-	C7.2437,2,7.0502,2.1772,6.9231,2.3846l-5.8462,9.5385C1,12,1,12.1538,1,12.3077C1,12.8462,1.3846,13,1.6923,13h11.6154
-	C13.6923,13,14,12.8462,14,12.3077c0-0.1538,0-0.2308-0.0769-0.3846L8.1538,2.3846C8.028,2.1765,7.7882,2,7.5385,2z"></path></svg>
+<svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_320_28372)">
+<path d="M9.5385 4C9.2437 4 9.0502 4.1772 8.9231 4.3846L3.0769 13.9231C3 14 3 14.1538 3 14.3077C3 14.8462 3.3846 15 3.6923 15H15.3077C15.6923 15 16 14.8462 16 14.3077C16 14.1539 16 14.0769 15.9231 13.9231L10.1538 4.3846C10.028 4.1765 9.7882 4 9.5385 4Z" fill="#514ABC"/>
+</g>
+<defs>
+<clipPath id="clip0_320_28372">
+<rect width="19" height="19" fill="white"/>
+</clipPath>
+</defs>
+</svg>

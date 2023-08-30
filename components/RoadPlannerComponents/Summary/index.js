@@ -13,7 +13,8 @@ import {
   TravelDetailWrapper,
   WalkingCardWrapper,
   Wrapper,
-  EmptyCO2
+  EmptyCO2,
+  DrivingWrapperImage,
 } from "./element";
 
 const Summary = ({ direction, filter, setFilter }) => {
@@ -64,7 +65,7 @@ const Summary = ({ direction, filter, setFilter }) => {
       <div className="current-destination">
         <div>
           <Image
-             src="/icons/start-point.svg"
+            src="/icons/start-point.svg"
             width={18}
             height={18}
             alt="start-icon"
@@ -169,7 +170,10 @@ const Summary = ({ direction, filter, setFilter }) => {
         </CO2Wrapper>
       ) : (
         <EmptyCO2>
-        <label className="t14-regular">Sorry, your search appears to be outside our current coverage area for transit.</label>
+          <label className="t14-regular">
+            Sorry, your search appears to be outside our current coverage area
+            for transit.
+          </label>
         </EmptyCO2>
       )}
 
@@ -245,17 +249,30 @@ const Summary = ({ direction, filter, setFilter }) => {
               {val.legs.map((info, index2) => {
                 return (
                   <div key={index2}>
-                    <WalkingCardWrapper>
-                      <Image
-                        src={`/icons/start-point.svg`}
-                        width={20}
-                        height={20}
-                        alt="start-icon"
-                      />
+                    <WalkingCardWrapper type={filter[0].value}>
+                      {filter[0].value === "driving" ? (
+                        <DrivingWrapperImage>
+                          <div className="blue-driving blue-driving-start"></div>
+                          <Image
+                            src={`/icons/ic_origin.svg`}
+                            width={34}
+                            height={34}
+                            alt="start-icon"
+                          />
+                        </DrivingWrapperImage>
+                      ) : (
+                        <Image
+                          src={`/icons/start-point.svg`}
+                          width={20}
+                          height={20}
+                          alt="start-icon"
+                        />
+                      )}
                       <p className="t14-regular">
                         {`Origin : ${shortenAddress(info?.start_address)}`}
                       </p>
                     </WalkingCardWrapper>
+
                     {info.steps.map((steps, index3) => {
                       if (steps?.travel_mode === "WALKING") {
                         return (
@@ -279,12 +296,24 @@ const Summary = ({ direction, filter, setFilter }) => {
                     })}
 
                     <WalkingCardWrapper>
-                      <Image
-                        src={`/icons/anchor.svg`}
-                        width={20}
-                        height={20}
-                        alt="start-icon"
-                      />
+                      {filter[0].value === "driving" ? (
+                        <DrivingWrapperImage>
+                          <div className="blue-driving blue-driving-end"></div>
+                          <Image
+                            src={`/icons/ic_destination.svg`}
+                            width={34}
+                            height={34}
+                            alt="start-icon"
+                          />
+                        </DrivingWrapperImage>
+                      ) : (
+                        <Image
+                          src={`/icons/anchor.svg`}
+                          width={20}
+                          height={20}
+                          alt="start-icon"
+                        />
+                      )}
                       <p className="t14-regular">
                         {`Destination : ${shortenAddress(info?.end_address)}`}
                       </p>

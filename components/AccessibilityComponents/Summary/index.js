@@ -69,7 +69,25 @@ const Summary = ({
   setTime,
   buildingCategoryAccepted,
 }) => {
-
+  const customCategoryOrder = [
+    "Mall",
+    "Hospital",
+    "Clinic",
+    "University",
+    "College",
+    "School",
+    "Kindergarten",
+    "Park",
+    "Mosque",
+    "Church",
+    "Place of Worship",
+    "Car Parking",
+    "Gas Station",
+    "Playground",
+    "Commercial Area",
+    "Convenience Store",
+    "Marketplace",
+  ];
 
   return (
     <Wrapper>
@@ -86,11 +104,30 @@ const Summary = ({
         {poiData?.dataset?.source?.length === 0 ? (
           <div>No data to show</div>
         ) : (
-          poiData?.dataset?.source?.filter((item) => {
+          poiData?.dataset?.source
+            ?.filter((item) => {
               if (buildingCategoryAccepted?.length === 0) {
-                return true; 
+                return true;
+              } else {
+                return buildingCategoryAccepted.includes(item.category);
               }
-             else{ return buildingCategoryAccepted.includes(item.category);}
+            })
+            .sort((a, b) => {
+              const indexA = customCategoryOrder.indexOf(a.category);
+              const indexB = customCategoryOrder.indexOf(b.category);
+
+              if (indexA !== -1 && indexB !== -1) {
+                return indexA - indexB;
+              }
+
+              if (indexA !== -1) {
+                return -1;
+              }
+              if (indexB !== -1) {
+                return 1;
+              }
+
+              return 0;
             })
             .map((val, index) => {
               return (

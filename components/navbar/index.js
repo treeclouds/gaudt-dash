@@ -15,7 +15,7 @@ export const Navbar = ({ title }) => {
     <div className={`${styles.navbar}`} style={{ backgroundColor: "#141049" }}>
       <div className={`${styles.container}`}>
         <div className={`${styles.logo}`}>
-          <a href={`/dashboard?user=${router.query.user}`}>
+          <a href={`/home`}>
             <Image
               alt="/icons/menu.svg"
               src={"/icons/menu.svg"}
@@ -27,14 +27,12 @@ export const Navbar = ({ title }) => {
         <div className={`${styles.verticalDivider}`} />
         <div className={`${styles.navContent}`}>
           <div className={`${styles.navLogo}`}>
-            <a href={`/dashboard?user=${router.query.user}`}>
               <Image
                 alt="/icons/goudt.svg"
                 src={"/icons/goudt.svg"}
                 width={107.49}
                 height={24}
               />
-            </a>
           </div>
           {title ? (
             <div className={`${styles.navText}`}>{title}</div>
