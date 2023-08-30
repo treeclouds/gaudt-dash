@@ -28,21 +28,26 @@ const AccessibilityMenu = () => {
     { label: "Walking", value: "walking" },
     { label: "Cycling", value: "cycling" },
   ];
+
+  //if u want to display selected category just uncomment the one that you wanted to display
   const buildingCategoryAccepted = [
-    // "Tower",
-    // "Restaurant",
-    // "Cafe",
-    // "Hotel",
-    // "Bank",
-    // "Convenience Store",
-    // "Bakery",
-    // "Mosque",
-    // "Retail Building",
-    // "Car Parking",
-    // "Police",
-    // "Residential Area",
-    // "Government"
-    // "Hospital"
+  // "Mall",
+  // "Hospital",
+  // "Clinic",
+  // "University",
+  // "College",
+  // "School",
+  // "Kindergarten",
+  // "Park",
+  // "Mosque",
+  // "Church",
+  // "Place of Worship",
+  // "Car Parking",
+  // "Gas Station",
+  // "Playground",
+  // "Commercial Area",
+  // "Convenience Store",
+  // "Marketplace"
   ];
 
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
@@ -52,7 +57,7 @@ const AccessibilityMenu = () => {
   const [miniReload, setMiniReload] = useState(false);
   const [isOpen, setIsopen] = useState(false);
   const token =
-    "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
+    "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 
   const [time, setTime] = useState(["30 Minutes"]);
   const [value, setValue] = useState(5);
@@ -230,20 +235,21 @@ const AccessibilityMenu = () => {
         zoom: viewport.zoom,
       }}
       style={{ height: "100vh", width: "100vw" }}
-      mapStyle="mapbox://styles/mapbox/light-v10"
+      mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
       mapboxAccessToken={token}
       onClick={handleMapClick}
       onZoom={(e) => handleZoom(e.viewState.zoom)}
     >
-      <div style={{ position: "fixed", bottom: 100, left: 10, zIndex: 999 }}>
+      {/* <div style={{ position: "fixed", bottom: 100, left: 10, zIndex: 999 }}>
         Zoom Level: {viewport.zoom}
-      </div>
+      </div> */}
       <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
         <div style={{ color: "blue", fontSize: "24px" }}>
           <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
         </div>
       </Marker>
-      {filteredIconBuildings &&
+      {/* comment this first just in case */}
+      {/* {filteredIconBuildings &&
         filteredIconBuildings?.features?.map((val, index) => (
           <div key={index}>
             <Marker
@@ -261,7 +267,7 @@ const AccessibilityMenu = () => {
               </div>
             </Marker>
           </div>
-        ))}
+        ))} */}
 
       {isoData && (
         <Source id="iso" type="geojson" data={isoData}>
