@@ -25,7 +25,7 @@ export const Wrapper = styled.div`
   .current-destination {
     display: grid;
     grid-template-columns: 1fr 10% 1fr;
-    align-items: center;
+    align-items: flex-start;
     border-radius: 6px;
   }
   .dotted-line {
