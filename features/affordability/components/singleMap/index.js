@@ -16,6 +16,7 @@ import {
 } from "./mapStyles";
 import { AddAPhoto } from "@mui/icons-material";
 import Legend from "../Legend";
+import { all } from "axios";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -146,9 +147,9 @@ const SingleMap = ({
   async function updateDataMap(_fromOrigin) {
     // setLoading(true);
  
-
+    const temp = allData;
     setLocation({ features: [], type: "FeatureCollection" });
-    await allData.features.forEach((item) => {
+    await temp.features.forEach((item) => {
       if (_fromOrigin[item.properties["WADMKD"]]) {
         item.properties["T driving"] = parseFloat(
           _fromOrigin[item.properties["WADMKD"]]["T driving"]

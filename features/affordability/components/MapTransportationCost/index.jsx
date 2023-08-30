@@ -211,7 +211,32 @@ const MapTransportationCost = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transport, origin, destination, filterOrigin, filterDestination]);
 
+  function IsJsonString(str) {
+    try {
+      var json = JSON.parse(str);
+      return (typeof json === 'object');
+    } catch (e) {
+      return false;
+    }
+  }
   useEffect(() => {
+    const temp = JSON.parse(localStorage.getItem("origin"));
+    if(temp) {
+      setOrigin(temp);
+      let from_origin;
+      if (IsJsonString(temp.from_origin)) {
+        from_origin = JSON.parse(temp.from_origin);
+      } else {
+        from_origin = temp.from_origin;
+      }
+    
+      updateDataMap(from_origin)
+      const tempDestiantion = JSON.parse(localStorage.getItem("destination"));
+      if (tempDestiantion) {
+        setDestination(tempDestiantion)
+      }
+    }
+    // styleMap();
     setAllLocation(allData);
   }, [allData]);
 
@@ -219,12 +244,11 @@ const MapTransportationCost = ({
 
   function handleApply(tempOrigin, tempDestination) {
     if (tempOrigin) {
-      console.log("TEMP", tempOrigin)
       setOrigin(tempOrigin);
+      localStorage.setItem("origin", JSON.stringify(tempOrigin));
       setAllLocation(null);
       updateDataMap(tempOrigin.from_origin);
       setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
-      console.log("tempDestination", tempDestination)
       if (tempDestination) {
         const dummy = {
           xAxis: {
@@ -268,6 +292,7 @@ const MapTransportationCost = ({
         };
         setOption(dummy);
         setDestination(tempDestination);
+        localStorage.setItem("destination", JSON.stringify(tempDestination));
         setFillDestinationStyle(
           updateStyleClick("destinationStyle", tempDestination.color)
         );
@@ -338,6 +363,8 @@ const MapTransportationCost = ({
     await temp.features.forEach((item) => {
       const tempItem = _fromOrigin[item.properties["WADMKD"]];
       if (tempItem) {
+        item.properties["t.dist"] = parseFloat(tempItem["t.dist"]);
+        item.properties["d.dist"] = parseFloat(tempItem["d.dist"]);
         item.properties["t.fare"] = parseFloat(tempItem["t.fare"]);
         item.properties["rh.gocar"] = parseFloat(tempItem["rh.gocar"]);
         item.properties["rh.tw.gojek"] = parseFloat(tempItem["rh.tw.gojek"]);
@@ -345,6 +372,8 @@ const MapTransportationCost = ({
         item.properties["tw.cost"] = parseFloat(tempItem["tw.cost"]);
         item.properties["color"] = getColor(parseFloat(tempItem[filterBy]));
       } else {
+        item.properties["t.dist"] = 0;
+        item.properties["d.dist"] = 0;
         item.properties["t.fare"] = 0;
         item.properties["rh.gocar"] = 0;
         item.properties["rh.tw.gojek"] = 0;
@@ -382,8 +411,10 @@ const MapTransportationCost = ({
         tempProperties["latitude"] = coordinate.lat;
         if (origin) {
           if (destination) {
+            localStorage.setItem("destination", null);
             setDestination(null);
             setOrigin(tempProperties);
+            localStorage.setItem("origin", JSON.stringify(tempProperties));
             setAllLocation(null);
             updateDataMap(from_origin);
             setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
@@ -430,13 +461,16 @@ const MapTransportationCost = ({
             };
             setOption(dummy);
             setDestination(tempProperties);
+            localStorage.setItem("destination", JSON.stringify(tempProperties));
             setFillDestinationStyle(
               updateStyleClick("destinationStyle", feature.properties.color)
             );
           }
         } else {
+          localStorage.setItem("destination", null);
           setDestination(null);
           setOrigin(tempProperties);
+          localStorage.setItem("origin", JSON.stringify(tempProperties));
           setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
           // updateDataMap(from_origin);
           setAllLocation(null);
@@ -453,7 +487,6 @@ const MapTransportationCost = ({
 
   function handleOpenModal() {
     setOpenModal(true);
-    console.log("ORIGIN", origin)
   }
   return (
     <Container>
@@ -653,9 +686,9 @@ const MapTransportationCost = ({
                 </div>
                 <div className={`cardContent`}>
                   <div className={`cardValue`}>
-                    {destination?.["rh.gocar"] ?? 0}
+                    {(destination?.["d.dist"]/1000).toFixed(2) ?? 0}
                   </div>
-                  <div className={`cardParam`}>/ Hour</div>
+                  <div className={`cardParam`}> KM / Hour</div>
                 </div>
                 <div className={`dashed`} />
                 <div className={`cardTitle`}>
@@ -669,9 +702,9 @@ const MapTransportationCost = ({
                 </div>
                 <div className={`cardContent`}>
                   <div className={`cardValue`}>
-                    {destination?.["t.fare"] ?? 0}
+                    {(destination?.["t.dist"]/1000).toFixed(2) ?? 0}
                   </div>
-                  <div className={`cardParam`}>/ Hour</div>
+                  <div className={`cardParam`}> KM / Hour</div>
                 </div>
               </div>
             </div>

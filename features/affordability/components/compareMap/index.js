@@ -133,6 +133,7 @@ const CompareMap = ({
       setOption({})
     }
   }, [destination, destination2, posLayer]);
+  
   const filterOrigin = useMemo(
     () => ["in", "WADMKD", selectedOrigin],
     [selectedOrigin]

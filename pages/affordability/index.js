@@ -105,6 +105,8 @@ const Affordability = () => {
       .catch((err) => {
         console.log(err);
       });
+    localStorage.removeItem("origin");
+    localStorage.removeItem("destination");
     setLoading(false);
   }
 
@@ -156,7 +158,7 @@ const Affordability = () => {
             </div>
           </div>
         </div>
-        {pos === 0 ? <HousingCost allData={allData} listData={listData}/> : pos === 1 ? <TransportationCost allData={allData} listData={listData} setListData={setListData} colorLayer={colorLayer} /> : <AffordabilityCost />}
+        {pos === 0 ? <HousingCost allData={allData} listData={listData} colorLayer={colorLayer}/> : pos === 1 ? <TransportationCost allData={allData} listData={listData} setListData={setListData} colorLayer={colorLayer} /> : <AffordabilityCost />}
        
       </div>
     );

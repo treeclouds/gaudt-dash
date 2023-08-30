@@ -21,7 +21,7 @@ import EmptyComponent from "../components/EmptyContent";
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 
-const HousingCost = ({ allData, listData }) => {
+const HousingCost = ({ allData, listData, colorLayer }) => {
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState(null);
   // const [allData, setAllData] = useState(null);
@@ -33,6 +33,8 @@ const HousingCost = ({ allData, listData }) => {
   const [dataLocation, setDataLocation] = useState(null);
   const [housingData, setHousingData] = useState(null);
   const [temp, setTemp] = useState(null);
+  const [listColor, setListColor] = useState([]);
+  const [listGrade, setListGrade] = useState([]);
 
   const [hoverInfo, setHoverInfo] = useState({
     longitude: null,
@@ -46,20 +48,20 @@ const HousingCost = ({ allData, listData }) => {
     zoom: 12,
   });
 
-  const listGrade = [
-    0, 2000000, 4000000, 600000000, 800000000, 11000000000, 12000000000,
-    14000000000,
-  ];
-  const listColor = [
-    "#FFD068",
-    "#FFDF9A",
-    "#FFEFCD",
-    "#FFF7E4",
-    "#F6EDEB",
-    "#F5C7BD",
-    "#F1AD9E",
-    "#EC6763",
-  ];
+  // const listGrade = [
+  //   0, 2000000, 4000000, 600000000, 800000000, 11000000000, 12000000000,
+  //   14000000000,
+  // ];
+  // const listColor = [
+  //   "#FFD068",
+  //   "#FFDF9A",
+  //   "#FFEFCD",
+  //   "#FFF7E4",
+  //   "#F6EDEB",
+  //   "#F5C7BD",
+  //   "#F1AD9E",
+  //   "#EC6763",
+  // ];
 
   function getColor(d) {
     return d > listGrade[7]
@@ -78,15 +80,20 @@ const HousingCost = ({ allData, listData }) => {
       ? listColor[1]
       : d > listGrade[0]
       ? listColor[0]
-      : "#FFD068";
+      : listColor[0];
   }
-
+  
   function styleMap() {
     const values = [];
+    const tempColor = colorLayer["affordability housing"]["color"];
+    const tempGrade = colorLayer["affordability housing"]["grades"];
 
-    for (let i = 0, len = listColor.length; i < len; i++) {
-      values.push(listGrade[i]);
-      values.push(listColor[i]);
+    setListColor(tempColor);
+    setListGrade(tempGrade);
+
+    for (let i = 0, len = tempColor.length; i < len; i++) {
+      values.push(tempGrade[i]);
+      values.push(tempColor[i]);
     }
     const temp = ["interpolate", ["linear"], ["get", "H"]];
     const styleLayer = {
@@ -104,10 +111,10 @@ const HousingCost = ({ allData, listData }) => {
   async function getInitData() {
     setLoading(true);
     const temp = allData;
-    await getDataAffordability().then(async (res) => {
+    await getDataAffordability().then((res) => {
       const economicDataTemp = res.dataset;
       setEconomicData(economicDataTemp);
-      await temp.features.forEach((item) => {
+      temp.features.forEach((item) => {
         const H =
           economicDataTemp[item.properties.WADMKK]["ave home price"]["house"][
             "price"
@@ -155,14 +162,15 @@ const HousingCost = ({ allData, listData }) => {
 
   useEffect(() => {
     getInitData();
-    styleMap();
   }, [allData]);
 
+  useEffect(() => {
+    styleMap();
+  }, [housingData]);
+  
   const onClick = useCallback((event) => {
     const feature = event.features && event.features[0];
     if (feature) {
-      console.log("economicDataTemp", economicData)
-      console.log("FEATURE", feature)
       const coordinate = JSON.parse(feature.properties["centroid"]);
       const tempFilter = {
         id: "outline",
@@ -176,6 +184,7 @@ const HousingCost = ({ allData, listData }) => {
         },
       };
 
+      const temp =  getColor(feature.properties.H);
       const tempFilterPolygon = {
         id: "poly",
         type: "fill",
@@ -187,7 +196,7 @@ const HousingCost = ({ allData, listData }) => {
             ["linear"],
             ["get", "OBJECTID"],
             1,
-            feature.properties.color,
+            temp,
           ],
           "fill-opacity": 1,
         },
@@ -223,7 +232,6 @@ const HousingCost = ({ allData, listData }) => {
   );
   function NavigateButton() {
     const { current: map } = useMap();
-    console.log("SUMMARY DATA ", summary.properties.OBJECTID);
     const onClick = () => {
       map.setFeatureState(
         {
@@ -332,7 +340,7 @@ const HousingCost = ({ allData, listData }) => {
                   onMouseMove={onHover}
                 >
                   <Source type="geojson" data={housingData}>
-                    <Layer beforeId="waterway-label" {...dataLayer} />
+                    <Layer beforeId="waterway-label" {...layer} />
                     <Layer beforeId="waterway-label" {...filterLayerMain} />
                     <Layer {...highlightLayer} filter={hoverHighlight} />
                   </Source>
