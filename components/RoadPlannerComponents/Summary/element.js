@@ -24,8 +24,14 @@ export const Wrapper = styled.div`
 
   .current-destination {
     display: grid;
-    align-items: flex-start;
-    grid-template-columns: 1fr 5% 1fr;
+    grid-template-columns: 1fr 10% 1fr;
+    align-items: center;
+    border-radius: 6px;
+  
+  }
+  .dotted-line {
+    border: none;
+    border-top: 2px dashed #000; /* Set the color and style of the dots */
   }
 `;
 
@@ -52,7 +58,7 @@ export const TravelDetailWrapper = styled.div`
 export const WalkingCardWrapper = styled.div`
   display: grid;
   grid-template-columns: 10% 1fr;
-  
+
   margin: 1% 1% -3% 1%;
 `;
 export const WalkingCardDetailWrapper = styled.div`
@@ -100,8 +106,8 @@ export const SummaryMenu = styled.div`
 `;
 
 export const DrivingWrapper = styled.div`
-  border-left: 5px solid #45B2EF ;
-  margin-left: 0.6rem ;
+  border-left: 5px solid #45b2ef;
+  margin-left: 0.6rem;
 
   .direction-list {
     list-style: none;
@@ -117,4 +123,14 @@ export const DrivingWrapper = styled.div`
   .step:last-child {
     border-left: none;
   }
+`;
+
+export const EmptyCO2 = styled.div`
+  display:flex;
+  align-items:center ;
+  padding: 5% ;
+  border-radius: 6px;
+  border: 1px dashed var(--warning-600, #dc6803);
+  background: var(--warning-25, #fffcf5);
+  color: var(--warning-600, #dc6803);
 `;
