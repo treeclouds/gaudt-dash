@@ -384,11 +384,16 @@ const ActivityDistribution = () => {
       // const newData =  data.source.slice(1,data.source.length)
       const newData =  data.source.slice(1,data.source.length)
       setPersonaData({
+        
         legend: { data: newData.map(a => `Cluster ${a[0]}`) }, series: newData.map((a, i) => { return { name: `Cluster ${a[0]}`, type: 'bar', stack: 'stack', data: newData.map((b, j) => { return j == i ? b[1] : "-" }).reverse() } }),
         yAxis : [
           {
               type : 'category',
-              data : newData.map(a => `Cluster ${a[0]}`).reverse(),
+            data: newData.map(a => `Cluster ${a[0]}`).reverse(),
+            axisLabel: {
+              interval: 0,
+              rotate: 45,
+            }
           }
         ],
         xAxis : [
@@ -420,6 +425,12 @@ const ActivityDistribution = () => {
       const data = await getActivityDiagram()
       console.log(data.dataset.source)
       setSunburst({
+        tooltip: {
+          trigger: 'item',
+          formatter:  '<b>{b0}</b><br/>Total: <b>{c0} users</b>'
+        },
+        color: ['#3398DB', '#5528DB', '#ff00DB'],
+
         series: {
           type: 'sunburst',
           // emphasis: {
@@ -428,7 +439,11 @@ const ActivityDistribution = () => {
           data: data.dataset.source,
           radius: [0, '90%'],
           label: {
-            rotate: 'tangential'
+            textBorderColor: 'black',
+            textBorderWidth: 2,
+            fontSize:10,
+            rotate: 'tangential',
+            color:"white"
           }
         }
       })
@@ -501,13 +516,15 @@ const ActivityDistribution = () => {
               </span>
               <span style={{fontWeight:"bolder",fontSize:16, alignItems:"center", display:"flex",gap:5}} >
                 25 - 30 Years Old
-              </span><br/>
+              </span><br />
+              <div style={{borderTop:"2px dashed #D0D5DD",width:"100%",marginBottom:20}}/>
               <span style={{fontWeight:"bolder",fontSize:16, color:"#625ADF",alignItems:"center", display:"flex",gap:5}} >
                 <Image src={"/icons/circlepurple.svg"} alt={"/icons/circlepurple.svg"} width={16} height={16}/>Income
               </span>
               <span style={{fontWeight:"bolder",fontSize:16, alignItems:"center", display:"flex",gap:5}} >
                 Rp8.000.000 - Rp15.000.000 <span style={{fontWeight:"normal",fontSize:14}}>/ Month</span>
-              </span><br/>
+              </span><br />
+              <div style={{borderTop:"2px dashed #D0D5DD",width:"100%",marginBottom:20}}/>
               <span style={{fontWeight:"bolder",fontSize:16, color:"#625ADF",alignItems:"center", display:"flex",gap:5}} >
                 <Image src={"/icons/circlepurple.svg"} alt={"/icons/circlepurple.svg"} width={16} height={16}/>Gender
               </span>
@@ -515,7 +532,7 @@ const ActivityDistribution = () => {
                 40%<span style={{fontWeight:"normal",fontSize:14}}>Male</span>
               </span>  <span style={{fontWeight:"bolder",fontSize:16, alignItems:"center", display:"flex",gap:5}} >
                 60%<span style={{fontWeight:"normal",fontSize:14}}>Female</span>
-              </span><br/>
+              </span>
               
           </PesonaContainer>
             <PesonaContainer>
@@ -529,7 +546,7 @@ const ActivityDistribution = () => {
               Living in a fast-paced and dynamic city, young professionals exhibit resilience and adaptability with value personal well-being and actively engage in activities outside of work, such as fitness, hobbies, and socializing with friends and family.
               </div>
               <div style={{width:"60%", display:"flex", justifyContent:"center", alignItems:"center"}}>
-                  {sunburst ?<CardChart  option={sunburst} />:<></>}
+                  {sunburst ?<CardChart height={400} option={sunburst} />:<></>}
                 </div>
               </div>
           </PesonaContainer>
