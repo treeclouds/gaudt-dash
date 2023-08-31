@@ -399,22 +399,36 @@ const MapTransportationCost = ({
     (event) => {
       const feature = event.features && event.features[0];
       if (feature) {
-        const from_origin = JSON.parse(feature.properties.from_origin);
-        const coordinate = JSON.parse(feature.properties.centroid);
+        let from_origin;
+        let coordinate;
+        const temp = feature.properties;
+        if (IsJsonString(temp.from_origin)) {
+          from_origin = JSON.parse(temp.from_origin);
+          temp["from_origin"] = from_origin;
+        } else {
+          from_origin = temp.from_origin;
+        }
+        if (IsJsonString(temp.centroid)) {
+          coordinate = JSON.parse(temp.centroid);
+          temp["centroid"] = coordinate
+        } else {
+          coordinate = temp.centroid;
+        }
+      
         setViewPort({
           ...viewPort,
           longitude: coordinate.lng,
           latitude: coordinate.lat,
         });
-        let tempProperties = feature.properties;
-        tempProperties["longitude"] = coordinate.lng;
-        tempProperties["latitude"] = coordinate.lat;
+       
+        temp["longitude"] = coordinate.lng;
+        temp["latitude"] = coordinate.lat;
         if (origin) {
           if (destination) {
             localStorage.setItem("destination", null);
             setDestination(null);
-            setOrigin(tempProperties);
-            localStorage.setItem("origin", JSON.stringify(tempProperties));
+            setOrigin(temp);
+            localStorage.setItem("origin", JSON.stringify(temp));
             setAllLocation(null);
             updateDataMap(from_origin);
             setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
@@ -434,21 +448,21 @@ const MapTransportationCost = ({
                 {
                   data: [
                     {
-                      value: tempProperties["rh.gocar"] / 1000,
+                      value: temp["rh.gocar"] / 1000,
                       itemStyle: {
                         color: "#625ADF",
                         barBorderRadius: [10, 10, 0, 0],
                       },
                     },
                     {
-                      value: tempProperties["rh.tw.gojek"] / 1000,
+                      value: temp["rh.tw.gojek"] / 1000,
                       itemStyle: {
                         color: "#7ACAF4",
                         barBorderRadius: [10, 10, 0, 0],
                       },
                     },
                     {
-                      value: tempProperties["t.fare"] / 1000,
+                      value: temp["t.fare"] / 1000,
                       itemStyle: {
                         color: "#FDB022",
                         barBorderRadius: [10, 10, 0, 0],
@@ -460,8 +474,8 @@ const MapTransportationCost = ({
               ],
             };
             setOption(dummy);
-            setDestination(tempProperties);
-            localStorage.setItem("destination", JSON.stringify(tempProperties));
+            setDestination(temp);
+            localStorage.setItem("destination", JSON.stringify(temp));
             setFillDestinationStyle(
               updateStyleClick("destinationStyle", feature.properties.color)
             );
@@ -469,8 +483,8 @@ const MapTransportationCost = ({
         } else {
           localStorage.setItem("destination", null);
           setDestination(null);
-          setOrigin(tempProperties);
-          localStorage.setItem("origin", JSON.stringify(tempProperties));
+          setOrigin(temp);
+          localStorage.setItem("origin", JSON.stringify(temp));
           setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
           // updateDataMap(from_origin);
           setAllLocation(null);

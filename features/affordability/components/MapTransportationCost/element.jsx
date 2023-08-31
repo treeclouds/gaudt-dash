@@ -181,4 +181,5 @@ export const SummaryEmpty = styled.div`
   border-radius: 6px;
   border: 1px dashed var(--gray-400, #98A2B3);
   background: var(--base-white, #FFF);
+  color: var(--gray-400, #98A2B3);
 `

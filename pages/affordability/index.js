@@ -28,9 +28,8 @@ const Affordability = () => {
   const [listData, setListData] = useState([]);
   const [allData, setAllData] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [pos, setPos] = useState(1);
+  const [pos, setPos] = useState(2);
 
-  
   // const geoJSONURLs = [
   //   "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw.js",
   //   "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-selatan-rw.js",
@@ -105,6 +104,8 @@ const Affordability = () => {
       .catch((err) => {
         console.log(err);
       });
+    localStorage.removeItem("originAffordability");
+    localStorage.removeItem("destinationAffordability");
     localStorage.removeItem("origin");
     localStorage.removeItem("destination");
     setLoading(false);
@@ -113,7 +114,7 @@ const Affordability = () => {
   useEffect(() => {
     getInitData();
   }, []);
-  
+
   if (loading) {
     return <LoadingScreen />;
   } else {
@@ -158,8 +159,27 @@ const Affordability = () => {
             </div>
           </div>
         </div>
-        {pos === 0 ? <HousingCost allData={allData} listData={listData} colorLayer={colorLayer}/> : pos === 1 ? <TransportationCost allData={allData} listData={listData} setListData={setListData} colorLayer={colorLayer} /> : <AffordabilityCost />}
-       
+        {pos === 0 ? (
+          <HousingCost
+            allData={allData}
+            listData={listData}
+            colorLayer={colorLayer}
+          />
+        ) : pos === 1 ? (
+          <TransportationCost
+            allData={allData}
+            listData={listData}
+            setListData={setListData}
+            colorLayer={colorLayer}
+          />
+        ) : (
+          <AffordabilityCost
+            allData={allData}
+            listData={listData}
+            setListData={setListData}
+            colorLayer={colorLayer}
+          />
+        )}
       </div>
     );
   }
