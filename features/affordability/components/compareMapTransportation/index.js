@@ -278,7 +278,7 @@ const CompareMapTransportation = ({
                     ? (destination?.["d.dist"]/1000).toFixed(2)  ?? 0
                     : (destination2?.["d.dist"]/1000).toFixed(2)  ?? 0}
                 </div>
-                <div className={`cardParam`}> KM / Hour</div>
+                <div className={`cardParam`}> KM</div>
               </div>
               <div className={`dashed`} />
               <div className={`cardTitle`}>
@@ -296,7 +296,7 @@ const CompareMapTransportation = ({
                     ? (destination?.["t.dist"]/1000).toFixed(2) ?? 0
                     : (destination2?.["t.dist"]/1000).toFixed(2)?? 0}
                 </div>
-                <div className={`cardParam`}> KM / Hour</div>
+                <div className={`cardParam`}> KM</div>
               </div>
             </div>
           </div>

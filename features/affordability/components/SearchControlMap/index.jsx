@@ -1,12 +1,19 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Wrapper } from "./element";
-import DropDownSearch from "../../../../components/inputs/dropDownSearch";
+// import DropDownSearch from "../../../../components/inputs/dropDownSearch";
 import { useState } from "react";
+import DropDownSearch from "../dropDownSearch";
 
-const SearchControlMap = ({ data, positionTop }) => {
+const SearchControlMap = ({ data, positionTop, selectedData, setSelectedData }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedData, setSelectedData] = useState("");
-  
+  // const [selectedData, setSelectedData] = useState("");
+  useEffect(() => {
+    console.log("DATA", data)
+  }, [data])
+
+  useEffect(() => {
+    console.log("selectedData", selectedData)
+  }, [selectedData])
   return (
     <Wrapper positionTop={positionTop}>
       <DropDownSearch
@@ -19,7 +26,7 @@ const SearchControlMap = ({ data, positionTop }) => {
           setIsOpen(false);
         }}
         listData={data}
-        label=""
+        label="Location"
         data={selectedData}
         setData={setSelectedData}
       />

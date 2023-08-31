@@ -237,6 +237,7 @@ const MapAffordabilityCost = ({
       },
     };
   }
+  
   const selectedOrigin = (origin && origin.OBJECTID) || "";
   const selectedDestination = (destination && destination.OBJECTID) || "";
 
