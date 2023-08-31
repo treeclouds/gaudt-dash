@@ -211,12 +211,12 @@ const AccessibilityMenu = () => {
     };
   }, [time, value, filter, viewport]); // eslint-disable-line
 
-  const handleZoom = (newZoom) => {
-    setViewport({
-      ...viewport,
-      zoom: Number(newZoom.toFixed(2)),
-    });
-  };
+  // const handleZoom = (newZoom) => {
+  //   setViewport({
+  //     ...viewport,
+  //     zoom: Number(newZoom.toFixed(2)),
+  //   });
+  // };
   const filteredIconBuildings = {
     ...iconBuildings,
     features:
@@ -238,7 +238,7 @@ const AccessibilityMenu = () => {
       mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
       mapboxAccessToken={token}
       onClick={handleMapClick}
-      onZoom={(e) => handleZoom(e.viewState.zoom)}
+      // onZoom={(e) => handleZoom(e.viewState.zoom)}
     >
       {/* <div style={{ position: "fixed", bottom: 100, left: 10, zIndex: 999 }}>
         Zoom Level: {viewport.zoom}
