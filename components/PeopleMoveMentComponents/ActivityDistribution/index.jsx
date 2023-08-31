@@ -16,7 +16,7 @@ import Image from "next/image";
 import CardChart from "../../CardChart";
 import { DropDown } from "../../inputs/dropdown";
 import { useEffect } from "react";
-import { getClusterDistribution } from "./getAPI";
+import { getActivityDiagram, getClusterDistribution, getPersonaGroups, getTripPurpose } from "./getAPI";
 
 const dummyOption1 = {
   legend: {
@@ -116,33 +116,55 @@ const dummyOption1 = {
 };
 
 const dummyOption2 = {
-  yAxis: {
-    type: "category",
-    data: [
-      "Cluster 1",
-      "Cluster 2",
-      "Cluster 3",
-      "Cluster 4",
-      "Cluster 5",
-      "Cluster 6",
-      "Cluster 7",
-      "Cluster 8",
-      "Cluster 9",
-    ],
-  },
-  xAxis: {
-    type: "value",
-  },
-  series: [
-    {
-      data: [200, 230, 300, 370, 410, 460, 500, 680, 720],
-      type: "bar",
-      showBackground: true,
-      backgroundStyle: {
-        color: "rgba(180, 180, 180, 0.2)",
-      },
-    },
+  // color: ['#3398DB', '#5528DB', '#ff00DB', '#3300DB', '#de3423'],
+
+  yAxis : [
+      {
+          type : 'category',
+          data : ['Cluster 1', 'Cluster 2', 'Cluster 3', 'Cluster 4', 'Cluster 5', 'Cluster 6' ].reverse(),
+      }
   ],
+  legend: {
+    data: ['Cluster 1', 'Cluster 2', 'Cluster 3', 'Cluster 4', 'Cluster 5', 'Cluster 6' ]
+  },
+  xAxis : [
+      {
+          type : 'value'
+      }
+  ],
+  series : [
+    {
+          name:'Cluster 6',
+          type:'bar',
+          stack: 'stack',
+          data:[10, , , , ,"-","-",]
+      },  {
+        name:'Cluster 5',
+        type:'bar',
+        stack: 'stack',
+        data:[, 22, , , ,"-","-",]
+    },  {
+          name:'Cluster 4',
+          type:'bar',
+          stack: 'stack',
+          data:[, , 35, , ,"-","-",]
+      }, {
+          name:'Cluster 3',
+          type:'bar',
+          stack: 'stack',
+          data:[, , , 70, ,"-","-",]
+      }, {
+          name:'Cluster 2',
+          type:'bar',
+          stack: 'stack',
+          data:[, , , , 155,"-","-",]
+      },  {
+          name:'Cluster 1',
+          type:'bar',
+          stack: 'stack',
+          data:[, , , , ,40,,]
+      }
+  ]
 };
 
 const dummyOption3 = {
@@ -176,11 +198,160 @@ const dummyOption3 = {
   ],
 };
 
+const dummyOption4 =  {
+  tooltip: {
+    trigger: 'item'
+  },
+  series: [
+    {
+      name: 'Access From',
+      type: 'pie',
+      radius: ['40%', '70%'],
+      // center: ['50%', '70%'],
+      // adjust the start angle
+      // startAngle: 180,
+      labelLine: {
+        show: false
+      },
+      label: {
+        // show: false,
+        position: 'inner',
+        // fontSize: 10
+        color:"white"
+      },
+      data: [
+        { value: 1048, name: 'Search Engine' },
+        { value: 735, name: 'Direct' },
+        { value: 580, name: 'Email' },
+        { value: 484, name: 'Union Ads' },
+        { value: 300, name: 'Video Ads' },
+        {
+          // make an record to fill the bottom 50%
+          value: 300,
+          itemStyle: {
+            // stop the chart from rendering this piece
+            color: 'none',
+            decal: {
+              symbol: 'none'
+            }
+          },
+          label: {
+            show: false
+          }
+        }
+      ]
+    },
+    {
+      name: 'Access From 2',
+      type: 'pie',
+      radius: [0, '40%'],
+      // center: ['50%', '70%'],
+      // adjust the start angle
+      // startAngle: 180,
+      labelLine: {
+        show: false
+      },
+      label: {
+        // show: false,
+        position: 'inner',
+        color:"white"
+      },
+      data: [
+        { value: 1048, name: 'Search Engine' },
+        { value: 735, name: 'Direct' },
+        { value: 580, name: 'Email' },
+        { value: 484, name: 'Union Ads' },
+        { value: 300, name: 'Video Ads' },
+
+      ]
+    }
+  ]
+}
+
+const dummyOption5 = {
+  series: {
+    type: 'sankey',
+    layout: 'none',
+    emphasis: {
+      focus: 'adjacency'
+    },
+    data: [
+      {
+        name: 'a'
+      },
+      {
+        name: 'b'
+      },
+      {
+        name: 'a1'
+      },
+      {
+        name: 'a2'
+      },
+      {
+        name: 'b1'
+      },
+      {
+        name: 'c'
+      }
+    ],
+    links: [
+      {
+        source: 'a',
+        target: 'a1',
+        value: 5
+      },
+      {
+        source: 'a',
+        target: 'a2',
+        value: 3
+      },
+      {
+        source: 'b',
+        target: 'b1',
+        value: 8
+      },
+      {
+        source: 'a',
+        target: 'b1',
+        value: 3
+      },
+      {
+        source: 'b1',
+        target: 'a1',
+        value: 1
+      },
+      {
+        source: 'b1',
+        target: 'c',
+        value: 2
+      }
+    ]
+  }
+}
+
 const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"];
 const ActivityDistribution = () => {
   const [selectedWeekly, setSelectedWeekly] = useState();
   const [cluster, setCluster] = useState("Cluster 1");
-  const [clusterData,setClusterData] = useState()
+  const [clusterData, setClusterData] = useState()
+  const [personaData, setPersonaData] = useState()
+  const [tripData, setTripData] = useState()
+  const [sunburst,setSunburst] = useState()
+  
+
+  function createObjects(names, values) {
+    const objectsArray = [];
+    for (let i = 0; i < names.length; i++) {
+      const objectPair = names[i].map((name, index) => ({
+        name,
+        value: values[i][index]
+      }));
+      objectsArray.push(objectPair);
+    }
+    return objectsArray;
+  }
+
   useEffect(() => {
   async function getCluster() {
     const data = await getClusterDistribution()
@@ -192,7 +363,7 @@ const ActivityDistribution = () => {
       const b = newData.filter(c => c[2] == a).map(d=>d[1])
       return {
         name: "C"+(a+1).toString(),
-        symbolSize: 20,
+        symbolSize: 5,
         data: b,
          type: "scatter",
       }
@@ -206,14 +377,67 @@ const ActivityDistribution = () => {
       },
       series:getData
     })
-    console.log({
-      legend: {
-      data: clusters.map(a=>`C${a+1}`),
-      },
-      series:getData
-    })
-    console.log(dummyOption1)
+   
     }
+    async function getPersona() {
+      const data = await getPersonaGroups()
+      // const newData =  data.source.slice(1,data.source.length)
+      const newData =  data.source.slice(1,data.source.length)
+      setPersonaData({
+        legend: { data: newData.map(a => `Cluster ${a[0]}`) }, series: newData.map((a, i) => { return { name: `Cluster ${a[0]}`, type: 'bar', stack: 'stack', data: newData.map((b, j) => { return j == i ? b[1] : "-" }).reverse() } }),
+        yAxis : [
+          {
+              type : 'category',
+              data : newData.map(a => `Cluster ${a[0]}`).reverse(),
+          }
+        ],
+        xAxis : [
+          {
+              type : 'value'
+          }
+      ],
+      })
+    }
+    async function getTrip() {
+      const data = await getTripPurpose()
+      // const newData = data.source.slice(1, data.source.length)
+      const newData = data.source.slice(1, 10)
+      setTripData({
+        yAxis: { axisLabel: {
+          interval: 0,
+          rotate: 60,
+          fontSize:10
+        },data: newData.map(a => a[0]), type: "category" }, xAxis: { type: "value" }, series: [
+          {
+            data: newData.map(a=>a[1]),
+            type: "bar"
+          }
+        ]})
+    }
+
+
+    async function getDiagram() {
+      const data = await getActivityDiagram()
+      console.log(data.dataset.source)
+      setSunburst({
+        series: {
+          type: 'sunburst',
+          // emphasis: {
+          //     focus: 'ancestor'
+          // },
+          data: data.dataset.source,
+          radius: [0, '90%'],
+          label: {
+            rotate: 'tangential'
+          }
+        }
+      })
+
+    }
+
+    getDiagram()
+    getTrip()
+    getPersona()
     getCluster()
   }, [])
   
@@ -249,11 +473,11 @@ const ActivityDistribution = () => {
         <ChartsContainer>
        {clusterData?   <CardChart
             title="Cluster Distribution"
-            icon={"/icons/reportIcon.svg"}
+            // icon={"/icons/reportIcon.svg"}
             option={clusterData}
           />:<></>}
-          <CardChart title="Persona" option={dummyOption2} />
-          <CardChart title="Trip Purpose" option={dummyOption3} />
+          {personaData ? <CardChart title="Persona" option={personaData} /> : <></>}
+          {tripData?<CardChart title="Trip Purpose" option={tripData} />:<></>}
         </ChartsContainer>
         <Divider />
         <Content>
@@ -265,9 +489,60 @@ const ActivityDistribution = () => {
               setValue={setCluster}
             />
           </div>
-          <PesonaContainer>
-
+          <div style={{display:"flex", gap:20}}>
+            <PesonaContainer>
+              <span style={{fontWeight:"bolder",fontSize:16}}>
+                Cluster 1 Persona
+              </span>
+                <br /><br />
+              Living in a fast-paced and dynamic city, young professionals exhibit resilience and adaptability with value personal well-being and actively engage in activities outside of work, such as fitness, hobbies, and socializing with friends and family.<br /><br />
+              <span style={{fontWeight:"bolder",fontSize:16, color:"#625ADF",alignItems:"center", display:"flex",gap:5}} >
+                <Image src={"/icons/circlepurple.svg"} alt={"/icons/circlepurple.svg"} width={16} height={16}/>Age
+              </span>
+              <span style={{fontWeight:"bolder",fontSize:16, alignItems:"center", display:"flex",gap:5}} >
+                25 - 30 Years Old
+              </span><br/>
+              <span style={{fontWeight:"bolder",fontSize:16, color:"#625ADF",alignItems:"center", display:"flex",gap:5}} >
+                <Image src={"/icons/circlepurple.svg"} alt={"/icons/circlepurple.svg"} width={16} height={16}/>Income
+              </span>
+              <span style={{fontWeight:"bolder",fontSize:16, alignItems:"center", display:"flex",gap:5}} >
+                Rp8.000.000 - Rp15.000.000 <span style={{fontWeight:"normal",fontSize:14}}>/ Month</span>
+              </span><br/>
+              <span style={{fontWeight:"bolder",fontSize:16, color:"#625ADF",alignItems:"center", display:"flex",gap:5}} >
+                <Image src={"/icons/circlepurple.svg"} alt={"/icons/circlepurple.svg"} width={16} height={16}/>Gender
+              </span>
+              <span style={{fontWeight:"bolder",fontSize:16, alignItems:"center", display:"flex",gap:5}} >
+                40%<span style={{fontWeight:"normal",fontSize:14}}>Male</span>
+              </span>  <span style={{fontWeight:"bolder",fontSize:16, alignItems:"center", display:"flex",gap:5}} >
+                60%<span style={{fontWeight:"normal",fontSize:14}}>Female</span>
+              </span><br/>
+              
           </PesonaContainer>
+            <PesonaContainer>
+              <div style={{display:"flex"}}>
+
+              <div style={{width:"40%"}}>
+              <span style={{fontWeight:"bolder",fontSize:16}}>
+              Activity Diagram
+              </span>
+                <br /><br />
+              Living in a fast-paced and dynamic city, young professionals exhibit resilience and adaptability with value personal well-being and actively engage in activities outside of work, such as fitness, hobbies, and socializing with friends and family.
+              </div>
+              <div style={{width:"60%", display:"flex", justifyContent:"center", alignItems:"center"}}>
+                  {sunburst ?<CardChart  option={sunburst} />:<></>}
+                </div>
+              </div>
+          </PesonaContainer>
+          </div>
+        </Content>
+        <Divider />
+        <Content>
+        <span style={{fontWeight:"bolder",fontSize:16}}>
+             Trip Chaining
+              </span>
+          <div style={{width:"100%"}}>
+        <CardChart option={dummyOption5} />
+          </div>
         </Content>
       </Body>
     </Container>

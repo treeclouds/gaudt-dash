@@ -13,9 +13,8 @@ export const FilterComponent = styled.div `
 export const Filter = styled.div`
     display: flex;
     width: 25%;
-    padding: 16px 20px;
+    padding: 16px 16px;
     flex-direction: row;
-    justify-content: center;
     align-items: center;
     gap: 10px;  
 `;
@@ -27,9 +26,6 @@ export const Body = styled.div
 
 export const Content = styled.div`
     padding: 20px 24px;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: flex-start;
     gap: 4px; 
 `
 
@@ -57,16 +53,18 @@ export const ChartsContainer = styled.div`
     border-bottom: 1px solid #d0d5dd;
     align-items: center;
     padding-left: 2%;
+    width:99%;
 `
 
 
 export const PesonaContainer = styled.div`
-    display: grid;
-    grid-template-columns: 50% 50%;
     column-gap: 1rem;
-    border-bottom: 1px solid #d0d5dd;
+    border: 1px solid #d0d5dd;
     align-items: center;
-    padding-left: 2%;
+    padding: 15px;
+    border-radius:10px;
+    width:100%;
+    margin-top: 20px;
 `
 
 export const Divider = styled.div`
