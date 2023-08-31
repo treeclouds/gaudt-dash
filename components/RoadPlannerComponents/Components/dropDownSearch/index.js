@@ -5,6 +5,7 @@ import { getDataAccessibilityFunction } from "../../../../api/saga";
 
 const DropDownSearch = ({
   isOpen,
+  setIsOpen,
   setOrigin,
   handleOpen,
   handleClose,
@@ -12,6 +13,7 @@ const DropDownSearch = ({
   setDestination,
   data,
   icon,
+  origin,destination
 }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
@@ -36,6 +38,7 @@ const DropDownSearch = ({
   }, [search]);
 
   function handleChange(event) {
+    setIsOpen(true)
     if (event.length > 0) {
       setSearch(event);
     } else {
@@ -107,7 +110,7 @@ const DropDownSearch = ({
         </div>
       </div>
       <div style={{ position: "relative" }}>
-        {isOpen ? (
+        {isOpen && search.length >0  ? (
           <div style={{ position: "absolute", zIndex: 1, width: "100%" }}>
             {dataSuggestion?.length > 0 ? (
               <div className={styles.containerList}>

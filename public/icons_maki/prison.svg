@@ -1,3 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" height="21" width="21"><title>prison.svg</title><rect fill="none" x="0" y="0" width="21" height="21"></rect><rect x="1" y="1" width="19" height="19" rx="4" ry="4" fill="#f5f4fd"></rect><path fill="#625adf" transform="translate(3 3)" d="M3.5,1v13H12V1H3.5z M9.5,2H11v3.5H9.5V2z M4.5,2.0547H6V7H4.5V2.0547z M7,2.0547h1.5V7H7V2.0547z M10.25,6.5
-	C10.6642,6.5,11,6.8358,11,7.25S10.6642,8,10.25,8l0,0C9.8358,8,9.5,7.6642,9.5,7.25l0,0C9.5,6.8358,9.8358,6.5,10.25,6.5z M7,8
-	h1.4727L8.5,13H7.0273L7,8z M4.5,8.166H6V13H4.5V8.166z M9.5,9H11v4H9.5V9z"></path></svg>
+<svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_320_28201)">
+<path d="M5.5 3V16H14V3H5.5ZM11.5 4H13V7.5H11.5V4ZM6.5 4.0547H8V9H6.5V4.0547ZM9 4.0547H10.5V9H9V4.0547ZM12.25 8.5C12.6642 8.5 13 8.8358 13 9.25C13 9.6642 12.6642 10 12.25 10C11.8358 10 11.5 9.6642 11.5 9.25C11.5 8.8358 11.8358 8.5 12.25 8.5ZM9 10H10.4727L10.5 15H9.0273L9 10ZM6.5 10.166H8V15H6.5V10.166ZM11.5 11H13V15H11.5V11Z" fill="#475467"/>
+</g>
+<defs>
+<clipPath id="clip0_320_28201">
+<rect width="19" height="19" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import FilterComponent from "../filterAffordability";
 import styles from "./singleMap.module.css";
-import { Layer, Map, Marker, Popup, Source } from "react-map-gl";
+import { Layer, Map, Marker, Popup, Source, useMap } from "react-map-gl";
 import Image from "next/image";
 import {
   commonLayer,
@@ -16,6 +16,7 @@ import {
 } from "./mapStyles";
 import { AddAPhoto } from "@mui/icons-material";
 import Legend from "../Legend";
+import { all } from "axios";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -23,6 +24,7 @@ const MAPBOX_TOKEN =
 const SingleMap = ({
   setIsCompare,
   allData,
+  listData,
   origin,
   setOrigin,
   destination,
@@ -40,7 +42,8 @@ const SingleMap = ({
   colorLayer,
   label,
 }) => {
-  const [location, setLocation] = useState({}); // index 0 = origin, index 1 = destination
+  
+  const [location, setLocation] = useState(); // index 0 = origin, index 1 = destination
   const [viewPort, setViewPort] = useState({
     longitude: 106.80969,
     latitude: -6.20008,
@@ -52,7 +55,9 @@ const SingleMap = ({
   const [listColor, setListColor] = useState([]);
   const [listGrade, setListGrade] = useState([]);
   const [fillOriginStyle, setFillOriginStyle] = useState(originPolygon);
-  const [fillDestinationStyle, setFillDestinationStyle] = useState(filterPolygon);
+
+  const [fillDestinationStyle, setFillDestinationStyle] =
+    useState(filterPolygon);
 
   const [hoverInfo, setHoverInfo] = useState({
     longitude: null,
@@ -80,16 +85,15 @@ const SingleMap = ({
       : "#FFF";
   }
 
- 
-  useEffect(() => {
-    console.log("ALL", allData)
-    setLocation(allData);
+  function styleMap() {
+    console.log("colorLayer", colorLayer)
     const values = [];
     const tempColor = colorLayer["transit cost"]["color"];
     const tempGrade = colorLayer["transit cost"]["grades"];
-    // 
+
     setListColor(tempColor);
     setListGrade(tempGrade);
+
     for (let i = 0, len = tempColor.length; i < len; i++) {
       values.push(tempGrade[i]);
       values.push(tempColor[i]);
@@ -104,12 +108,14 @@ const SingleMap = ({
         "fill-opacity": 0.5,
       },
     };
-    console.log("STYLE LAYER", styleLayer)
-    setLayer(styleLayer)
-  }, [allData, colorLayer]);
+    setLayer(styleLayer);
+  }
 
-  // const [origin, setOrigin] = useState(null);
-  // const [destination, setDestination] = useState(null);
+  useEffect(() => {
+    setLocation(allData);
+    styleMap();
+  }, [origin, destination, colorLayer, mapRef]);
+
   const selectedOrigin = (origin && origin.OBJECTID) || "";
   const selectedDestination = (destination && destination.OBJECTID) || "";
 
@@ -132,9 +138,18 @@ const SingleMap = ({
     return allData;
   }, [allData]);
 
+  const mapRef = useRef();
+  const onMapLoad = useCallback(() => {}, []);
+
+  const [testTemp, setTestTemp] = useState({});
+  const [testTemp2, setTestTemp2] = useState({});
+
   async function updateDataMap(_fromOrigin) {
-    setLoading(true);
-    await data.features.forEach((item) => {
+    // setLoading(true);
+ 
+    const temp = allData;
+    setLocation({ features: [], type: "FeatureCollection" });
+    await temp.features.forEach((item) => {
       if (_fromOrigin[item.properties["WADMKD"]]) {
         item.properties["T driving"] = parseFloat(
           _fromOrigin[item.properties["WADMKD"]]["T driving"]
@@ -151,9 +166,9 @@ const SingleMap = ({
         item.properties["T transit"] = parseFloat(
           _fromOrigin[item.properties["WADMKD"]]["T transit"]
         );
-        item.properties["color"] = getColor(parseFloat(
-          _fromOrigin[item.properties["WADMKD"]]["CO2e transit"]
-        ))
+        item.properties["color"] = getColor(
+          parseFloat(_fromOrigin[item.properties["WADMKD"]]["CO2e transit"])
+        );
       } else {
         item.properties["T driving"] = 0;
         item.properties["CO2e driving"] = 0;
@@ -163,31 +178,25 @@ const SingleMap = ({
         item.properties["color"] = "#FFF";
       }
     });
-    
-    setLoading(false);
+    styleMap();
+    setLocation(data);
   }
 
   function updateStyleClick(_id, _color) {
-    console.log("UPDATE", _id, _color)
     return {
       id: _id,
       type: "fill",
       source: "maine",
       layout: {},
       paint: {
-        "fill-color": [
-          "interpolate",
-          ["linear"],
-          ["get", "WADMKD"],
-          1,
-          _color,
-        ],
+        "fill-color": ["interpolate", ["linear"], ["get", "WADMKD"], 1, _color],
       },
-    }
+    };
   }
 
   const onClick = useCallback(
     (event) => {
+      console.log("ALL DATA", allData);
       const feature = event.features && event.features[0];
       if (feature) {
         const coordinate = JSON.parse(feature.properties.centroid);
@@ -202,27 +211,31 @@ const SingleMap = ({
           latitude: coordinate.lat,
           OBJECTID: feature && feature.properties.OBJECTID,
           WADMKD: feature && feature.properties.WADMKD,
-          price: feature && feature.properties["T driving"]
+          price: feature && feature.properties["T driving"],
         };
+        console.log("FEATURE", feature);
         const from_origin = JSON.parse(feature.properties.from_origin);
-  
         if (origin) {
           if (destination) {
             setOrigin(temp);
             updateDataMap(from_origin);
-            setFillOriginStyle(updateStyleClick("originStyle", feature.properties.color));
+            setFillOriginStyle(
+              updateStyleClick("originStyle", feature.properties.color)
+            );
             setDestination(null);
             setSelectedData(null);
           } else {
             setDestination(temp);
             setSelectedData(feature.properties);
-            setFillDestinationStyle(updateStyleClick("destinationStyle", feature.properties.color));
-            console.log("SELECTED DATA", feature.properties);
-            console.log(temp);
+            setFillDestinationStyle(
+              updateStyleClick("destinationStyle", feature.properties.color)
+            );
           }
         } else {
           setOrigin(temp);
-          setFillOriginStyle(updateStyleClick("originStyle", feature.properties.color));
+          setFillOriginStyle(
+            updateStyleClick("originStyle", feature.properties.color)
+          );
           updateDataMap(from_origin);
         }
         setSummary(feature);
@@ -241,44 +254,28 @@ const SingleMap = ({
     });
   }, []);
 
-
-
   async function handleApplyFilter() {
-    setLoading(true);
-    console.log("ALL DATA APPLY", location, origin, destination);
-    let temp1;
-    let temp2;
-    data["features"].forEach( async (res) => {
-      if (res.properties.WADMKD === origin?.WADMKD) {
-        temp1 = res.properties;
+    await location["features"].forEach(async (res) => {
+      if (res.properties.WADMKD === origin.WADMKD) {
+        await updateDataMap(res.properties.from_origin);
+        await setFillOriginStyle(
+          updateStyleClick("originStyle", res.properties.color)
+        );
       }
 
-      if (res.properties.WADMKD === destination?.WADMKD) {
-        temp2 = res.properties;
+      if (res.properties.WADMKD === destination.WADMKD) {
+        await setFillDestinationStyle(
+          updateStyleClick("destinationStyle", res.properties.color)
+        );
       }
     });
-  
-    await updateDataMap(temp1.from_origin);
-    // setOrigin({
-    //   longitude: temp1.centroid.lng,
-    //   latitude: temp1.centroid.lat,
-    //   zoom: 12,
-    //   WADMKD: temp1.WADMKD,
-    // });
-   
-    // setDestination({
-    //   longitude: temp2.centroid.lng,
-    //   latitude: temp2.centroid.lat,
-    //   zoom: 12,
-    //   WADMKD: temp2.WADMKD,
-    // });
-    setLoading(false);
   }
 
   return (
     <div className={`${styles.container}`}>
       <FilterComponent
         setIsCompare={setIsCompare}
+        listData={listData}
         origin={origin}
         setOrigin={setOrigin}
         destination={destination}
@@ -294,6 +291,8 @@ const SingleMap = ({
         handleApply={handleApplyFilter}
       />
       <Map
+        onLoad={onMapLoad}
+        ref={mapRef}
         mapboxAccessToken={MAPBOX_TOKEN}
         initialViewState={viewPort}
         onClick={onClick}
@@ -302,15 +301,29 @@ const SingleMap = ({
         interactiveLayerIds={["data"]}
         onMouseMove={onHover}
       >
-        <Source type="geojson" data={location}>
-          <Layer beforeId="waterway-label" {...layer} />
-          <Layer beforeId="waterway-label" {...filterLayer} />
-          <Layer {...highlightLayer} filter={hoverHighlight} />
-          <Layer {...originLayer} filter={filterOrigin} />
-          <Layer {...fillOriginStyle} filter={filterOrigin} />
-          <Layer {...destinationLayer} filter={filterDestination} />
-          <Layer {...fillDestinationStyle} filter={filterDestination} />
-        </Source>
+         {location && origin && destination  ? (
+          <Source type="geojson" data={location}>
+            <Layer beforeId="waterway-label" {...layer} />
+            <Layer beforeId="waterway-label" {...filterLayer} />
+            <Layer {...highlightLayer} filter={hoverHighlight} />
+            <Layer {...originLayer} filter={filterOrigin} />
+            <Layer {...fillOriginStyle} filter={filterOrigin} />
+            <Layer {...destinationLayer} filter={filterDestination} />
+            <Layer {...fillDestinationStyle} filter={filterDestination} />
+          </Source>
+        ) : null}
+        {/* {location ? (
+          <Source type="geojson" data={location}>
+            <Layer beforeId="waterway-label" {...layer} />
+            <Layer beforeId="waterway-label" {...filterLayer} />
+            <Layer {...highlightLayer} filter={hoverHighlight} />
+            <Layer {...originLayer} filter={filterOrigin} />
+            <Layer {...fillOriginStyle} filter={filterOrigin} />
+            <Layer {...destinationLayer} filter={filterDestination} />
+            <Layer {...fillDestinationStyle} filter={filterDestination} />
+          </Source>
+        ) : null} */}
+
         {origin ? (
           <Marker longitude={origin.longitude} latitude={origin.latitude}>
             <div style={{ fontSize: "24px" }}>
@@ -351,7 +364,7 @@ const SingleMap = ({
           </Popup>
         )}
       </Map>
-      <Legend label={label}/>
+      <Legend label={label} />
     </div>
   );
 };

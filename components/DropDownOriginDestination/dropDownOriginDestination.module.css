@@ -1,0 +1,138 @@
+.container {
+  width: 100%;
+  height: 10%;
+  background: #ffffff;
+}
+
+
+.btn {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  gap: 7px;
+  border: 1px solid #e4e7ec;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.placeholder {
+  color: var(--gray-400, #98a2b3);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.label {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.dropDownContainer {
+  width: 100%;
+  padding: 16px 10px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contentItem {
+  width: 100%;
+  padding: 5px;
+}
+
+.contentItemActive {
+  width: 100%;
+  padding: 5px;
+  background: var(--primary-25, #EFEEFC);
+}
+
+.dropDownContent:hover {
+  border-radius: 6px;
+  background: var(--primary-25, #EFEEFC);
+  color: var(--primary-300, #625ADF);
+}
+
+.dropDownContentActive {
+  padding: 10px;
+  display: flex;
+  flex-direction: row;
+  border-radius: 6px;
+  background: var(--primary-25, #EFEEFC);
+  color: var(--primary-300, #625ADF);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px; /* 142.857% */
+  cursor: pointer;
+}
+
+.dropDownContent {
+  padding: 10px;
+  display: flex;
+  flex-direction: row;
+  border-radius: 6px;
+  
+  font-size: 14px;
+  line-height: 20px; /* 142.857% */
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.imageCheck {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+}
+
+.containerList {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 264px;
+  overflow: scroll;
+  padding: 20px;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 0px 0px 8px 8px;
+  background: var(--base-white, #fff);
+  /* Shadow/L */
+  box-shadow: 0px 4px 6px -2px rgba(16, 24, 40, 0.05),
+    0px 12px 16px -4px rgba(16, 24, 40, 0.1);
+}
+
+.notFound {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 20px;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 0px 0px 8px 8px;
+  background: var(--base-white, #fff);
+  /* Shadow/L */
+  box-shadow: 0px 4px 6px -2px rgba(16, 24, 40, 0.05),
+    0px 12px 16px -4px rgba(16, 24, 40, 0.1);
+}
+.itemList {
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  color: var(--gray-700, #344054);
+  cursor: pointer;
+}
+
+.itemList:hover {
+  color: #625adf;
+}
+
+.textList {
+  font-size: 14px;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px;
+}

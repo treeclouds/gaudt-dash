@@ -2,9 +2,9 @@ import styled from "styled-components";
 
 export const Wrapper = styled.div`
   position: absolute;
-  top: 195px;
+  top: 115px;
   right: 0;
-  height: 80vh;
+  height: 92vh;
   width: 30vw;
   background-color: white;
   z-index: 101;
@@ -24,15 +24,20 @@ export const Wrapper = styled.div`
 
   .current-destination {
     display: grid;
+    grid-template-columns: 1fr 10% 1fr;
     align-items: flex-start;
-    grid-template-columns: 1fr 5% 1fr;
+    border-radius: 6px;
+  }
+  .dotted-line {
+    border: none;
+    border-top: 2px dashed #000; /* Set the color and style of the dots */
   }
 `;
 
 export const CO2Wrapper = styled.div`
   display: grid;
   border: 1px solid #d0d5dd;
-  padding: 16px 14px;
+  padding: 1% 5%;
   border-radius: 6px;
   .icon-label {
     color: #625adf;
@@ -51,8 +56,8 @@ export const TravelDetailWrapper = styled.div`
 `;
 export const WalkingCardWrapper = styled.div`
   display: grid;
-  grid-template-columns: 10% 1fr;
-  
+  grid-template-columns: 13% 1fr;
+
   margin: 1% 1% -3% 1%;
 `;
 export const WalkingCardDetailWrapper = styled.div`
@@ -87,7 +92,7 @@ export const SummaryMenu = styled.div`
     align-items: center; /* Vertically center items */
     justify-content: center; /* Horizontally center items */
 
-    padding: 15% 0;
+    padding: 5% 0;
     text-align: center;
   }
   .summary-detail {
@@ -99,22 +104,32 @@ export const SummaryMenu = styled.div`
   }
 `;
 
-export const DrivingWrapper = styled.div`
-  border-left: 5px solid #45B2EF ;
-  margin-left: 0.6rem ;
+export const EmptyCO2 = styled.div`
+  display: flex;
+  align-items: center;
+  padding: 5%;
+  border-radius: 6px;
+  border: 1px dashed var(--warning-600, #dc6803);
+  background: var(--warning-25, #fffcf5);
+  color: var(--warning-600, #dc6803);
+`;
 
-  .direction-list {
-    list-style: none;
-    padding: 1% 5%;
-  }
-  .step {
-    display: flex;
-    align-items: flex-start;
-    border: 1px solid #45b2ef; /* Add a left border to simulate the route line */
+export const DrivingWrapperImage = styled.div`
+  position: relative;
+  .blue-driving {
+    position: absolute;
+    background-color: #45b2ef;
+    width: 16px;
+    right: 16px;
+    height: 20px;
   }
 
-  /* Style for the last step */
-  .step:last-child {
-    border-left: none;
+  .blue-driving-end {
+    top: -10px;
+  }
+
+  .blue-driving-start {
+    top: 23px;
+    z-index: 20;
   }
 `;

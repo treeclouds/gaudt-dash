@@ -10,11 +10,17 @@ const DropDownCardAfforadbility = ({
   handleClose,
   setStartPoint,
   setEndPoint,
+  startAddress,
+  endAddress,
+  setMiniReload,
+  miniReload,
+  clickState
 }) => {
   const [isOpenOrigin, setIsOpenOrigin] = useState(false);
   const [isOpenDestination, setIsOpenDestination] = useState(false);
   const [origin, setOrigin] = useState(null);
   const [destination, setDestination] = useState(null);
+  const [isClick, setIsClick]= clickState
 
   function handleOpenOrigin() {
     setIsOpenDestination(false);
@@ -42,11 +48,29 @@ const DropDownCardAfforadbility = ({
   function handleApply() {
     let searchStart = [origin?.latitude, origin?.longitude];
     let searchEnd = [destination?.latitude, destination?.longitude];
-
+    setIsClick(false)
     setStartPoint(searchStart);
     setEndPoint(searchEnd);
     handleOpen(false);
+    setMiniReload(!miniReload);
   }
+
+  function shortenAddress(longAddress) {
+    const [firstPart, secondPart] = longAddress.split(", ");
+  
+    return firstPart.length < 5 ? 
+      secondPart ? `${firstPart}, ${secondPart}` : longAddress 
+      : firstPart;
+  }
+  const displayContent = () => {
+    if (isClick) {
+      return `${shortenAddress(startAddress)} → ${shortenAddress(endAddress)}`;
+    } else {
+      return (
+        origin?.name || destination?.name || startAddress || endAddress
+      ) ? `${shortenAddress(origin?.name ?? startAddress)} → ${shortenAddress(destination?.name ?? endAddress)}` : placeholder;
+    }
+  };
   return (
     <div className={`${styles.container}`}>
       <div
@@ -57,11 +81,9 @@ const DropDownCardAfforadbility = ({
       >
         <div className={styles.dropbox}>
           <div className={styles.label}>
-            {origin?.name && destination?.name
-              ? `${origin?.name} → ${destination?.name}`
-              : placeholder}
+            {displayContent()}
           </div>
-
+              
           <div className={styles.image}>
             {isOpen ? (
               <Image
@@ -91,9 +113,12 @@ const DropDownCardAfforadbility = ({
               <div style={{ width: "100%" }}>
                 <DropDownSearch
                   isOpen={isOpenOrigin}
+                  setIsOpen={setIsOpenDestination}
                   handleOpen={handleOpenOrigin}
                   handleClose={handleCloseDropDown}
                   setOrigin={setOrigin}
+                  origin={origin}
+                  destination={destination}
                   setDestination={setDestination}
                   label="Origin"
                 />
@@ -104,11 +129,14 @@ const DropDownCardAfforadbility = ({
               <div style={{ width: "100%" }}>
                 <DropDownSearch
                   isOpen={isOpenDestination}
+                  setIsOpen={setIsOpenDestination}
                   handleOpen={handleOpenDestination}
                   handleClose={handleCloseDropDown}
                   setOrigin={setOrigin}
                   setDestination={setDestination}
                   label="Destination"
+                  origin={origin}
+                  destination={destination}
                 />
               </div>
             </div>
@@ -122,7 +150,9 @@ const DropDownCardAfforadbility = ({
                 Cancel
               </div>
               <div
-                className={`${styles.btn}`}
+                className={`${
+                  origin?.name && destination?.name ? styles.btn : styles.disabled
+                }`}
                 onClick={() => {
                   handleApply();
                 }}

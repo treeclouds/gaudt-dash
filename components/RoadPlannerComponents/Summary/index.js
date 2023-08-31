@@ -13,6 +13,8 @@ import {
   TravelDetailWrapper,
   WalkingCardWrapper,
   Wrapper,
+  EmptyCO2,
+  DrivingWrapperImage,
 } from "./element";
 
 const Summary = ({ direction, filter, setFilter }) => {
@@ -44,28 +46,36 @@ const Summary = ({ direction, filter, setFilter }) => {
     };
   }, [geo_file, filter]); // eslint-disable-line
 
-  function shortenAddress(address) {
-    const parts = address.split(", ");
-    return parts[0];
+  function shortenAddress(longAddress) {
+    if (longAddress === "") {
+      return "Area outside coverage";
+    }
+    const words = longAddress.split(", ");
+
+    if (words[0].length < 5) {
+      return words[0] + ", " + words[1];
+    } else {
+      return words[0];
+    }
   }
   return (
     <Wrapper>
       <p className="t18-semibold">Summary </p>
-      <p>{routeData?.[0]?.warnings?.[0]}</p>
 
       <div className="current-destination">
         <div>
           <Image
-            src={`/icons/blue-dot.svg`}
-            width={12}
-            height={12}
+            src="/icons/start-point.svg"
+            width={18}
+            height={18}
             alt="start-icon"
           />
-          <span className="t14-semibold">{start_address || "Point Start"}</span>
+          <span className="t14-regular">Origin</span>
+          <p className="t14-bold">
+            {shortenAddress(start_address) || "Point Start"}
+          </p>
         </div>
-        <div>
-          <spa>&#10140;</spa>
-        </div>
+        <div>→</div>
         <div>
           <Image
             src={`/icons/anchor.svg`}
@@ -73,91 +83,99 @@ const Summary = ({ direction, filter, setFilter }) => {
             height={14}
             alt="start-icon"
           />
-          <span className="t14-semibold">{end_address || "Point End"}</span>
+          <span className="t14-regular">Destination</span>
+
+          <p className="t14-bold">
+            {shortenAddress(end_address) || "Point End"}
+          </p>
         </div>
       </div>
-      <br />
       <div>
         <p className="t14-bold">Public Transit vs Driving</p>
       </div>
 
-      <CO2Wrapper>
-        <div className="border-dotted">
-          <div className="icon-label">
-            <div>
-              <Image
-                src={`/icons/co2.svg`}
-                width={24}
-                height={24}
-                alt="start-icon"
-              />
+      {Co2_details?.co2e_saved?.text ? (
+        <CO2Wrapper>
+          <div className="border-dotted">
+            <div className="icon-label">
+              <div>
+                <Image
+                  src={`/icons/co2.svg`}
+                  width={24}
+                  height={24}
+                  alt="start-icon"
+                />
+              </div>
+              <div>
+                <label className="t14-semibold">Carbon Emission</label>
+              </div>
             </div>
-            <div>
-              <label className="t14-semibold">Carbon Emission</label>
-            </div>
+            <p className="t14-bold">
+              {" "}
+              {`Saved ${Co2_details?.co2e_saved?.text}`}
+            </p>
           </div>
-          <p className="t14-bold">
-            {" "}
-            {Co2_details?.co2e_saved?.text
-              ? `Saved ${Co2_details?.co2e_saved?.text}`
-              : null}
-          </p>
-        </div>
-        <div className="border-dotted">
-          <div className="icon-label">
-            <div>
-              <Image
-                src={`/icons/fuel.svg`}
-                width={16}
-                height={16}
-                alt="start-icon"
-              />
+          <div className="border-dotted">
+            <div className="icon-label">
+              <div>
+                <Image
+                  src={`/icons/fuel.svg`}
+                  width={16}
+                  height={16}
+                  alt="start-icon"
+                />
+              </div>
+              <div>
+                <label className="t14-semibold">Fuel</label>
+              </div>
             </div>
-            <div>
-              <label className="t14-semibold">Fuel</label>
-            </div>
+            <p className="t14-bold">
+              {`Saved ${Co2_details?.cost_savings?.text}`}
+            </p>
           </div>
-          <p className="t14-bold">
-            {Co2_details?.cost_savings
-              ? `Saved ${Co2_details?.cost_savings?.text}`
-              : null}
-          </p>
-        </div>
 
-        <div className="border-dotted">
-          <div className="icon-label">
-            <div>
-              <Image
-                src={`/icons/distance.svg`}
-                width={24}
-                height={24}
-                alt="start-icon"
-              />
+          <div className="border-dotted">
+            <div className="icon-label">
+              <div>
+                <Image
+                  src={`/icons/distance.svg`}
+                  width={24}
+                  height={24}
+                  alt="start-icon"
+                />
+              </div>
+              <div>
+                <label className="t14-semibold">Distance</label>
+              </div>
             </div>
-            <div>
-              <label className="t14-semibold">Distance</label>
-            </div>
+            <p className="t14-bold">{Co2_details?.dist_saved?.text || ""}</p>
           </div>
-          <p className="t14-bold">{Co2_details?.dist_saved?.text || ""}</p>
-        </div>
 
-        <div>
-          <div className="icon-label">
-            <div>
-              <Image
-                src={`/icons/time.svg`}
-                width={18}
-                height={18}
-                alt="start-icon"
-              />
+          <div>
+            <div className="icon-label">
+              <div>
+                <Image
+                  src={`/icons/time.svg`}
+                  width={18}
+                  height={18}
+                  alt="start-icon"
+                />
+              </div>
+              <div>
+                <label className="t14-semibold">Total Time</label>
+              </div>
             </div>
-            <div>
-              <label className="t14-semibold">Total Time</label>
-            </div>
+            <p className="t14-bold">{Co2_details?.time_saved?.text || ""}</p>
           </div>
-          <p className="t14-bold">{Co2_details?.time_saved?.text || ""}</p>
-        </div>
-      </CO2Wrapper>
+        </CO2Wrapper>
+      ) : (
+        <EmptyCO2>
+          <label className="t14-regular">
+            Sorry, your search appears to be outside our current coverage area
+            for transit.
+          </label>
+        </EmptyCO2>
+      )}
 
       <br />
       <p className="t14-bold">Trip detail</p>
@@ -207,7 +225,6 @@ const Summary = ({ direction, filter, setFilter }) => {
           </div>
         </div>
       </SummaryMenu>
-
       {routeData?.length > 0 &&
         routeData?.map((val, index) => {
           return (
@@ -232,17 +249,30 @@ const Summary = ({ direction, filter, setFilter }) => {
               {val.legs.map((info, index2) => {
                 return (
                   <div key={index2}>
-                    <WalkingCardWrapper>
-                      <Image
-                        src={`/icons/start-point.svg`}
-                        width={20}
-                        height={20}
-                        alt="start-icon"
-                      />
+                    <WalkingCardWrapper type={filter[0].value}>
+                      {filter[0].value === "driving" ? (
+                        <DrivingWrapperImage>
+                          <div className="blue-driving blue-driving-start"></div>
+                          <Image
+                            src={`/icons/ic_origin.svg`}
+                            width={34}
+                            height={34}
+                            alt="start-icon"
+                          />
+                        </DrivingWrapperImage>
+                      ) : (
+                        <Image
+                          src={`/icons/start-point.svg`}
+                          width={20}
+                          height={20}
+                          alt="start-icon"
+                        />
+                      )}
                       <p className="t14-regular">
                         {`Origin : ${shortenAddress(info?.start_address)}`}
                       </p>
                     </WalkingCardWrapper>
+
                     {info.steps.map((steps, index3) => {
                       if (steps?.travel_mode === "WALKING") {
                         return (
@@ -266,12 +296,24 @@ const Summary = ({ direction, filter, setFilter }) => {
                     })}
 
                     <WalkingCardWrapper>
-                      <Image
-                        src={`/icons/anchor.svg`}
-                        width={20}
-                        height={20}
-                        alt="start-icon"
-                      />
+                      {filter[0].value === "driving" ? (
+                        <DrivingWrapperImage>
+                          <div className="blue-driving blue-driving-end"></div>
+                          <Image
+                            src={`/icons/ic_destination.svg`}
+                            width={34}
+                            height={34}
+                            alt="start-icon"
+                          />
+                        </DrivingWrapperImage>
+                      ) : (
+                        <Image
+                          src={`/icons/anchor.svg`}
+                          width={20}
+                          height={20}
+                          alt="start-icon"
+                        />
+                      )}
                       <p className="t14-regular">
                         {`Destination : ${shortenAddress(info?.end_address)}`}
                       </p>

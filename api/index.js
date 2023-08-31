@@ -39,7 +39,8 @@ export async function getDataAffordabilityMaps() {
 export async function getDataAffordability() {
   try {
     const res = await fetch(
-      "https://api-dev.gaudt.com/hnt/getinsights?location=Jakarta%20DKI"
+      // "https://api-dev.gaudt.com/hnt/getinsights?location=Jakarta%20DKI"
+      "https://api-dev.gaudt.com/hnt/geteconomicdata?location=Jakarta%20Pusat&type=all"
     );
     if (!res.ok) {
       throw new Error("Failed to fetch data");

@@ -23,8 +23,10 @@ const RoadPlanner = () => {
   const [filter, setFilter] = useState([
     { label: "Transit", value: "transit" },
   ]);
-
+  const [miniReload, setMiniReload] = useState(false);
+  const [isClick, setIsClick] = useState(false);
   const handleMapClick = (event) => {
+    setIsClick(true);
     if (clickMode === "start") {
       const newStartPoint = [event?.lngLat.lat, event?.lngLat.lng];
       setStartPoint(newStartPoint);
@@ -151,133 +153,107 @@ const RoadPlanner = () => {
     zoom: 12,
   });
 
-  return (
-    <div>
-      <Wrapper>
-        <div>Layer</div>
-        <div style={{ zIndex: "200" }}>
-          <DropDownCardAfforadbility
-            placeholder={"Select Origin and Destination"}
-            setStartPoint={setStartPoint}
-            setEndPoint={setEndPoint}
-            isOpen={isOpenLocation}
-            handleOpen={handleLocationOpen}
-            handleClose={() => {
-              setIsOpenLocation(false);
-            }}
-          />
-        </div>
-      </Wrapper>
+  const commonMapView = (
+    <Map
+      initialViewState={{
+        longitude: viewport.longitude || startPoint?.longitude,
+        latitude: viewport.latitude || endpoint?.longitude,
+        zoom: viewport.zoom,
+      }}
+      style={{ height: "80vh", width: "100vw" }}
+      mapStyle="mapbox://styles/mapbox/streets-v12"
+      mapboxAccessToken={token}
+      onClick={handleMapClick}
+    >
+      {startPoint && (
+        <Marker
+          latitude={startPoint[0]}
+          longitude={startPoint[1]}
+          offsetTop={-20}
+          offsetLeft={-10}
+        >
+          <div style={{ color: "blue", fontSize: "24px" }}>
+            <Image
+              src="/icons/start-point.svg"
+              alt="Icon"
+              width={20}
+              height={20}
+            />
+          </div>
+        </Marker>
+      )}
+      {endPoint && (
+        <Marker
+          latitude={endPoint[0]}
+          longitude={endPoint[1]}
+          offsetTop={-20}
+          offsetLeft={-10}
+        >
+          <div style={{ color: "blue", fontSize: "24px" }}>
+            <Image src="/icons/anchor.svg" alt="Icon" width={20} height={20} />
+          </div>
+        </Marker>
+      )}
+      {startPoint !== null && endPoint !== null && pointStartTransit.length > 0 && filter[0].value === "transit" 
+        ? pointStartTransit.map((point, index) => {
+            return (
+              <div key={index}>
+                <Marker
+                  longitude={point.geometry.coordinates[0]}
+                  latitude={point.geometry.coordinates[1]}
+                  offsetTop={-20}
+                  offsetLeft={-10}
+                >
+                  <div style={{ color: "blue", fontSize: "24px" }}>
+                    <Image
+                      src={
+                        point.properties.mode === "BUS"
+                          ? "/icons/bus-blue-icon-map.svg"
+                          : "/icons/train-red-icon-map.svg"
+                      }
+                      alt="Icon"
+                      width={30}
+                      height={30}
+                    />
+                  </div>
+                </Marker>
+              </div>
+            );
+          })
+        : null}
 
-      <Map
-        initialViewState={{
-          longitude: viewport.longitude || startPoint?.longitude,
-          latitude: viewport.latitude|| endpoint?.longitude,
-          zoom: viewport.zoom,
-        }}
-        style={{ height: "80vh", width: "100vw" }}
-        mapStyle="mapbox://styles/mapbox/streets-v12"
-        mapboxAccessToken={token}
-        onClick={handleMapClick}
-      >
-        {startPoint && (
-          <Marker
-            latitude={startPoint[0]}
-            longitude={startPoint[1]}
-            offsetTop={-20}
-            offsetLeft={-10}
-          >
-            <div style={{ color: "blue", fontSize: "24px" }}>
-              <Image
-                src="/icons/blue-dot.svg"
-                alt="Icon"
-                width={20}
-                height={20}
-              />
-            </div>
-          </Marker>
-        )}
-        {endPoint && (
-          <Marker
-            latitude={endPoint[0]}
-            longitude={endPoint[1]}
-            offsetTop={-20}
-            offsetLeft={-10}
-          >
-            <div style={{ color: "blue", fontSize: "24px" }}>
-              <Image
-                src="/icons/anchor.svg"
-                alt="Icon"
-                width={20}
-                height={20}
-              />
-            </div>
-          </Marker>
-        )}
-        {startPoint !==null && endPoint !==null && pointStartTransit.length > 0 && filter[0].value === "transit"
-          ? pointStartTransit.map((point, index) => {
-              return (
-                <div key={index}>
-                  <Marker
-                    longitude={point.geometry.coordinates[0]}
-                    latitude={point.geometry.coordinates[1]}
-                    offsetTop={-20}
-                    offsetLeft={-10}
-                  >
-                    <div style={{ color: "blue", fontSize: "24px" }}>
-                      <Image
-                        src={
-                          point.properties.mode === "BUS"
-                            ? "/icons/bus-blue-icon-map.svg"
-                            : "/icons/train-red-icon-map.svg"
-                        }
-                        alt="Icon"
-                        width={30}
-                        height={30}
-                      />
-                    </div>
-                  </Marker>
-                </div>
-              );
-            })
-          : null}
+      {startPoint !== null && endPoint !== null && pointEndTransit.length > 0 && filter[0].value === "transit" 
+        ? pointEndTransit.map((point, index) => {
+            return (
+              <div key={index}>
+                <Marker
+                  longitude={point.geometry.coordinates[0]}
+                  latitude={point.geometry.coordinates[1]}
+                  offsetTop={-20}
+                  offsetLeft={-10}
+                >
+                  <div style={{ color: "blue", fontSize: "24px" }}>
+                    <Image
+                      src={
+                        point.properties.mode === "BUS"
+                          ? "/icons/bus-blue-icon-map.svg"
+                          : "/icons/train-red-icon-map.svg"
+                      }
+                      alt="Icon"
+                      width={30}
+                      height={30}
+                    />
+                  </div>
+                </Marker>
+              </div>
+            );
+          })
+        : null}
 
-        {startPoint !==null && endPoint !==null && pointEndTransit.length > 0 && filter[0].value === "transit"
-          ? pointEndTransit.map((point, index) => {
-              return (
-                <div key={index}>
-                  <Marker
-                    longitude={point.geometry.coordinates[0]}
-                    latitude={point.geometry.coordinates[1]}
-                    offsetTop={-20}
-                    offsetLeft={-10}
-                  >
-                    <div style={{ color: "blue", fontSize: "24px" }}>
-                      <Image
-                        src={
-                          point.properties.mode === "BUS"
-                            ? "/icons/bus-blue-icon-map.svg"
-                            : "/icons/train-red-icon-map.svg"
-                        }
-                        alt="Icon"
-                        width={30}
-                        height={30}
-                      />
-                    </div>
-                  </Marker>
-                </div>
-              );
-            })
-          : null}
-
-        {startPoint && endPoint && loading === false ? (
-          <Source
-            id="iso"
-            type="geojson"
-            data={
-              filter[0].value === "transit" ? direction : mapDirectionDriving
-            }
-          >
+      {/* This for line map */}
+      {startPoint && endPoint && loading === false ? (
+        <>
+          <Source id="iso" type="geojson" data={direction}>
             <Layer
               id="isoLayer"
               type="line"
@@ -302,12 +278,60 @@ const RoadPlanner = () => {
                   "#AAAAAA",
                 ],
                 "line-width": 4,
-                "line-opacity": 1,
+                "line-opacity":filter[0].value === "transit" ? 1 : 0.2,
+
               }}
             />
           </Source>
-        ) : null}
-      </Map>
+
+          <Source id="isoDriving" type="geojson" data={mapDirectionDriving}>
+            <Layer
+              id="isoDrivingLayer"
+              type="line"
+              paint={{
+                "line-color": "#45B2EF", 
+                "line-width": 4,
+                "line-opacity":filter[0].value === "transit" ? 0.2 : 1,
+              }}
+            />
+          </Source>
+        </>
+      ) : null}
+    </Map>
+  );
+
+  return (
+    <div>
+      <Wrapper>
+        <div>Layer</div>
+        <div style={{ zIndex: "200" }}>
+          <DropDownCardAfforadbility
+            placeholder={"Select Origin and Destination"}
+            setStartPoint={setStartPoint}
+            setEndPoint={setEndPoint}
+            isOpen={isOpenLocation}
+            handleOpen={handleLocationOpen}
+            handleClose={() => {
+              setIsOpenLocation(false);
+            }}
+            endAddress={direction?.features?.[0].properties?.end_address || ""}
+            startAddress={
+              direction?.features?.[0].properties?.start_address || ""
+            }
+            setMiniReload={setMiniReload}
+            miniReload={miniReload}
+            clickState={[isClick, setIsClick]}
+          />
+        </div>
+      </Wrapper>
+
+      <div>
+        {miniReload ? (
+          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+        ) : (
+          commonMapView
+        )}
+      </div>
 
       {startPoint && endPoint ? (
         <Summary direction={direction} filter={filter} setFilter={setFilter} />

@@ -1,16 +1,52 @@
 import { Layer, Map, Source } from "react-map-gl";
 import FilterCompare from "../filterCompare";
 import styles from "./compareMap.module.css";
-import { useCallback, useMemo, useState } from "react";
-import { dataLayer, filterLayer, filterPolygon, originLayer, originPolygon } from "./mapStyles";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import MapAffordability from "../mapAffordability";
+import { Summary } from "./element";
+import Image from "next/image";
+import ReactEcharts from "echarts-for-react";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 
+const dummy = {
+  xAxis: {
+    type: "category",
+    data: ["Driving", "Ride Hailing", "Transit"],
+  },
+  yAxis: {
+    type: "value",
+    axisLabel: {
+      formatter: "{value}K",
+    },
+  },
+  series: [
+    {
+      data: [
+        {
+          value: 0,
+          itemStyle: { color: "#625ADF", barBorderRadius: [10, 10, 0, 0] },
+        },
+        {
+          value: 0,
+          itemStyle: { color: "#7ACAF4", barBorderRadius: [10, 10, 0, 0] },
+        },
+        {
+          value: 0,
+          itemStyle: { color: "#FDB022", barBorderRadius: [10, 10, 0, 0] },
+        },
+      ],
+      type: "bar",
+    },
+  ],
+};
 const CompareMap = ({
-  isCompare,
-  allData,
   setIsCompare,
+  allData,
+  listData,
+  colorLayer,
   origin,
   setOrigin,
   destination,
@@ -33,75 +69,243 @@ const CompareMap = ({
 
   const selectedOrigin = (origin && origin.WADMKD) || "";
   const selectedDestination = (destination && destination.WADMKD) || "";
+  const [posLayer, setPosLayer] = useState(0);
+  const [option, setOption] = useState(dummy);
 
+  useEffect(() => {
+    console.log("ALL DATA", allData);
+  }, [allData]);
+
+  useEffect(() => {
+    if (destination) {
+      const dummy = {
+        xAxis: {
+          type: "category",
+          data: ["Driving", "Ride Hailing", "Transit"],
+        },
+        yAxis: {
+          type: "value",
+          axisLabel: {
+            formatter: "{value}K",
+          },
+        },
+        series: [
+          {
+            data: [
+              {
+                value:
+                  posLayer === 0
+                    ? destination?.["rh.gocar"] / 1000
+                    : destination2?.["rh.gocar"] / 1000,
+                itemStyle: {
+                  color: "#625ADF",
+                  barBorderRadius: [10, 10, 0, 0],
+                },
+              },
+              {
+                value:
+                  posLayer === 0
+                    ? destination?.["rh.tw.gojek"] / 1000
+                    : destination2?.["rh.tw.gojek"] / 1000,
+                itemStyle: {
+                  color: "#7ACAF4",
+                  barBorderRadius: [10, 10, 0, 0],
+                },
+              },
+              {
+                value:
+                  posLayer === 0
+                    ? destination?.["t.fare"] / 1000
+                    : destination2?.["t.fare"] / 1000,
+                itemStyle: {
+                  color: "#FDB022",
+                  barBorderRadius: [10, 10, 0, 0],
+                },
+              },
+            ],
+            type: "bar",
+          },
+        ],
+      };
+      console.log("UPDATE ORIGIN");
+      setOption(dummy);
+    } else {
+      setOption({})
+    }
+  }, [destination, destination2, posLayer]);
+  
   const filterOrigin = useMemo(
     () => ["in", "WADMKD", selectedOrigin],
     [selectedOrigin]
   );
-  
+
   const filterDestination = useMemo(
     () => ["in", "WADMKD", selectedDestination],
     [selectedDestination]
   );
 
+  function handleClose(temp) {
+    console.log(temp)
+    if (temp === 1) {
+      console.log("Origin2", origin2)
+      setOrigin(origin2);
+      setDestination(destination2);
+      setTransport(transport2);
+      setTransport2(null);
+      setOrigin2(null);
+      setDestination2(null)
+    } else {
+      setTransport2(null);
+      setOrigin2(null);
+      setDestination2(null)
+    }
+    setIsCompare(false);
+  } 
+
   return (
     <div className={`${styles.container}`}>
       <div className={`${styles.map}`}>
-        <FilterCompare
-          setIsCompare={setIsCompare}
+        <MapAffordability
           origin={origin}
           setOrigin={setOrigin}
           destination={destination}
           setDestination={setDestination}
+          allData={allData}
+          listData={listData}
+          colorLayer={colorLayer}
+          transport={transport}
+          setTransport={setTransport}
+          tipe={1}
+          closeHandle={handleClose}
         />
-        <Map
-          id="left-map"
-          mapboxAccessToken={MAPBOX_TOKEN}
-          initialViewState={{
-            longitude: 106.80969,
-            latitude: -6.20008,
-            zoom: 12,
-          }}
-          style={{ width: 530, height: 800 }}
-          mapStyle="mapbox://styles/mapbox/streets-v9"
-        >
-          <Source type="geojson" data={allData}>
-            <Layer beforeId="waterway-label" {...dataLayer} />
-            <Layer {...originLayer} filter={filterOrigin} />
-            <Layer {...originPolygon} filter={filterOrigin} />
-            <Layer {...filterLayer} filter={filterDestination} />
-            <Layer {...filterPolygon} filter={filterDestination} />
-          </Source>
-        </Map>
       </div>
       <div className={`${styles.map}`}>
-        <FilterCompare
-          setIsCompare={setIsCompare}
+        <MapAffordability
           origin={origin2}
           setOrigin={setOrigin2}
           destination={destination2}
           setDestination={setDestination2}
+          allData={allData}
+          listData={listData}
+          colorLayer={colorLayer}
+          transport={transport2}
+          setTransport={setTransport2}
+          tipe={2}
+          closeHandle={handleClose}
         />
-        <Map
-          id="right-map"
-          mapboxAccessToken={MAPBOX_TOKEN}
-          initialViewState={{
-            longitude: 106.80969,
-            latitude: -6.20008,
-            zoom: 12,
-          }}
-          style={{ width: 530, height: 800 }}
-          mapStyle="mapbox://styles/mapbox/streets-v9"
-        >
-          <Source type="geojson" data={allData}>
-            <Layer beforeId="waterway-label" {...dataLayer} />
-            <Layer {...originLayer} filter={filterOrigin} />
-            <Layer {...originPolygon} filter={filterOrigin} />
-            <Layer {...filterLayer} filter={filterDestination} />
-            <Layer {...filterPolygon} filter={filterDestination} />
-          </Source>
-        </Map>
       </div>
+      <Summary>
+        <div className={`title t16-semibold`}>
+          Comparative Analysis
+          <Image
+            alt="/icons/options.svg"
+            src={"/icons/options.svg"}
+            width={20}
+            height={20}
+            style={{ cursor: "pointer" }}
+          />
+        </div>
+        <div className="switchLayer">
+          {[1, 2].map((item, index) => (
+            <div
+              key={index}
+              className={`layer t14-regular ${
+                index === posLayer ? "active" : null
+              }`}
+              onClick={() => {
+                setPosLayer(index);
+              }}
+            >
+              Layer {item}
+            </div>
+          ))}
+        </div>
+        <>
+          <div className={`location`}>
+            <div className={`iconLabel t14-semibold`}>
+              <Image
+                alt="/icons/affordability/dotPurple.svg"
+                src={"/icons/affordability/dotPurple.svg"}
+                width={14}
+                height={14}
+                style={{ cursor: "pointer" }}
+              />
+              {posLayer === 0 ? origin?.WADMKD : origin2?.WADMKD}
+            </div>
+            <div className={`iconLabel`}>
+              <Image
+                alt="/icons/arrow.svg"
+                src={"/icons/arrow.svg"}
+                width={14}
+                height={14}
+              />
+            </div>
+            <div className={`iconLabel t14-semibold`}>
+              <Image
+                alt="/icons/location.svg"
+                src={"/icons/location.svg"}
+                width={14}
+                height={14}
+              />
+              {posLayer === 0 ? destination?.WADMKD : destination2?.WADMKD}
+            </div>
+          </div>
+          <div className={`description t14-regular`}>
+            Transportation costs are considered affordable if they are 15% or
+            less of household income, or $9,258/yr for the Regional Typical
+            Household. In this location, estimated driving costs for this
+            household are $15,419/yr.
+          </div>
+          <div className={`shortDistance`}>
+            <div className={`t14-semibold`}>Shortest Distance</div>
+            <div className={`contentCard`}>
+              <div className={`cardTitle`}>
+                <Image
+                  alt="/icons/affordability/directionsBus.svg"
+                  src={"/icons/affordability/directionsBus.svg"}
+                  width={16}
+                  height={16}
+                />
+
+                <div className={`textTitleCard`}>Driving</div>
+              </div>
+              <div className={`cardContent`}>
+                <div className={`cardValue`}>
+                  {posLayer === 0
+                    ? destination?.["rh.gocar"] ?? 0
+                    : destination2?.["rh.gocar"] ?? 0}
+                </div>
+                <div className={`cardParam`}>/ Hour</div>
+              </div>
+              <div className={`dashed`} />
+              <div className={`cardTitle`}>
+                <Image
+                  alt="/icons/affordability/directionsBus.svg"
+                  src={"/icons/affordability/directionsBus.svg"}
+                  width={16}
+                  height={16}
+                />
+                <div className={`textTitleCard`}>Transit</div>
+              </div>
+              <div className={`cardContent`}>
+                <div className={`cardValue`}>
+                  {posLayer === 0
+                    ? destination?.["t.fare"] ?? 0
+                    : destination2?.["t.fare"] ?? 0}
+                </div>
+                <div className={`cardParam`}>/ Hour</div>
+              </div>
+            </div>
+          </div>
+          <div className={`chart`}>
+            <div className={`t14-semibold`}>Average Cost</div>
+            <ReactEcharts
+                style={{ margin: 0, padding: 0, width: "100%" }}
+                option={option}
+              />
+          </div>
+        </>
+      </Summary>
     </div>
   );
 };
