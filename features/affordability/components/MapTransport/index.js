@@ -105,7 +105,7 @@ const transportData = [
   "Private Motorcycle",
 ];
 
-const MapAffordability = ({
+const MapTransport = ({
   origin,
   setOrigin,
   destination,
@@ -168,24 +168,28 @@ const MapAffordability = ({
         ? "tw.cost"
         : "fare_standard";
 
-    await temp.features.forEach((item) => {
-      const tempItem = _fromOrigin[item.properties["WADMKD"]];
-      if (tempItem) {
-        item.properties["t.fare"] = parseFloat(tempItem["t.fare"]);
-        item.properties["rh.gocar"] = parseFloat(tempItem["rh.gocar"]);
-        item.properties["rh.tw.gojek"] = parseFloat(tempItem["rh.tw.gojek"]);
-        item.properties["d.cost"] = parseFloat(tempItem["d.cost"]);
-        item.properties["tw.cost"] = parseFloat(tempItem["tw.cost"]);
-        item.properties["color"] = getColor(parseFloat(tempItem[filterBy]));
-      } else {
-        item.properties["t.fare"] = 0;
-        item.properties["rh.gocar"] = 0;
-        item.properties["rh.tw.gojek"] = 0;
-        item.properties["d.cost"] = 0;
-        item.properties["tw.cost"] = 0;
-        item.properties["color"] = getColor(0);
-      }
-    });
+        await temp.features.forEach((item) => {
+          const tempItem = _fromOrigin[item.properties["WADMKD"]];
+          if (tempItem) {
+            item.properties["t.dist"] = parseFloat(tempItem["t.dist"]);
+            item.properties["d.dist"] = parseFloat(tempItem["d.dist"]);
+            item.properties["t.fare"] = parseFloat(tempItem["t.fare"]);
+            item.properties["rh.gocar"] = parseFloat(tempItem["rh.gocar"]);
+            item.properties["rh.tw.gojek"] = parseFloat(tempItem["rh.tw.gojek"]);
+            item.properties["d.cost"] = parseFloat(tempItem["d.cost"]);
+            item.properties["tw.cost"] = parseFloat(tempItem["tw.cost"]);
+            item.properties["color"] = getColor(parseFloat(tempItem[filterBy]));
+          } else {
+            item.properties["t.dist"] = 0;
+            item.properties["d.dist"] = 0;
+            item.properties["t.fare"] = 0;
+            item.properties["rh.gocar"] = 0;
+            item.properties["rh.tw.gojek"] = 0;
+            item.properties["d.cost"] = 0;
+            item.properties["tw.cost"] = 0;
+            item.properties["color"] = getColor(0);
+          }
+        });
     setAllLocation(temp);
     styleMap();
   }
@@ -255,10 +259,11 @@ const MapAffordability = ({
   }
   useEffect(() => {
     console.log("CALL STATE");
+    updateDataMap(origin.from_origin)
     styleMap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [transport,origin]);
-
+  }, [transport, origin]);
+  
   useEffect(() => {
     setAllLocation(allData);
   }, [allData]);
@@ -485,4 +490,4 @@ const MapAffordability = ({
   );
 };
 
-export default MapAffordability;
+export default MapTransport;
