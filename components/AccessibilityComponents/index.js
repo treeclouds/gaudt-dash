@@ -294,7 +294,7 @@ const AccessibilityMenu = () => {
                   height={15}
                 />
                 <label> {val?.properties?.name || ""}</label>
-                <p> {val?.properties?.sizerank || ""}</p>
+                <p> <b>Size rank: {val?.properties?.sizerank || ""}</b></p>
               </div>
             </Marker>
           </div>
