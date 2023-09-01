@@ -185,12 +185,13 @@ const AccessibilityMenu = () => {
             //   modifiedFeatures = resultIcon?.data?.features;
             // }
             modifiedFeatures = resultIcon?.data?.features?.filter((val) => {
-              if (viewport.zoom > 17) {
+             
+              if (zoom >= 17) {
                 return true;
-              } else {
-                return (
-                  Math.round(viewport.zoom) === Number(val.properties.sizerank)
-                );
+              } else if(zoom <= 14){
+                return Number(val.properties.sizerank) < 15;
+              } else{
+                return Math.round(zoom) === Number(val.properties.sizerank);
               }
             });
             const modifiedResultIcon = {
@@ -218,14 +219,16 @@ const AccessibilityMenu = () => {
   const [originalIcon, setOriginalIconBuildings] = useState(null);
   const handleZoom = (newZoom) => {
     setZoom(Math.round(newZoom));
-    handleIconBuildingsModification(); // Call the function when zoom changes
+    handleIconBuildingsModification(); // useCallback for performance
   };
 
   const handleIconBuildingsModification = useCallback(() => {
     let modifiedFeatures = originalIcon?.features?.filter((val) => {
-      if (zoom > 17) {
+      if (zoom >= 17) {
         return true;
-      } else {
+      } else if(zoom <= 14){
+        return Number(val.properties.sizerank) < 15;
+      } else{
         return Math.round(zoom) === Number(val.properties.sizerank);
       }
     });
