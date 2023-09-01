@@ -52,7 +52,9 @@ const RoadPlanner = () => {
         return "/icons/mrt-yellow-icon-map.svg";
       case "LRT":
         return "/icons/lrt-red-icon-map.svg";
-      case "ANGKOT":
+      case "micro-bus":
+        return "/icons/angkot-purple-icon-map.svg";
+      case "OTHERS":
         return "/icons/angkot-purple-icon-map.svg";
       default:
         return "/icons/default-icon-map.svg";
@@ -289,11 +291,13 @@ const RoadPlanner = () => {
                     "TRAIN",
                     "#F04438",
                     "MRT",
-                    "yellow",
+                    "#F88E00",
                     "LRT",
-                    "brown",
-                    "ANGKOT",
-                    "purple",
+                    "#CEDF16",
+                    "micro-bus",
+                    "#FF06D6",
+                    "OTHERS",
+                    "#0D2771",
                     "#AAAAAA",
                   ],
                   "#AAAAAA",
