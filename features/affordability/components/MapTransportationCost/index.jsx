@@ -702,7 +702,7 @@ const MapTransportationCost = ({
                   <div className={`cardValue`}>
                     {(destination?.["d.dist"]/1000).toFixed(2) ?? 0}
                   </div>
-                  <div className={`cardParam`}> KM</div>
+                  <div className={`cardParam`}> KM / Hour</div>
                 </div>
                 <div className={`dashed`} />
                 <div className={`cardTitle`}>
@@ -718,7 +718,7 @@ const MapTransportationCost = ({
                   <div className={`cardValue`}>
                     {(destination?.["t.dist"]/1000).toFixed(2) ?? 0}
                   </div>
-                  <div className={`cardParam`}> KM</div>
+                  <div className={`cardParam`}> KM / Hour</div>
                 </div>
               </div>
             </div>

@@ -268,8 +268,6 @@ const MapTransport = ({
   }
 
   useEffect(() => {
-    console.log("CALL STATE");
-    
     styleMap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transport, origin]);

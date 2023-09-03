@@ -383,7 +383,6 @@ const MapAffordabilityCost = ({
         )
       );
     });
-    console.log("listDAta", listData)
 
     setListData(listData);
     setAllLocation(temp);
@@ -418,7 +417,6 @@ const MapAffordabilityCost = ({
        
         temp["longitude"] = coordinate.lng;
         temp["latitude"] = coordinate.lat;
-        console.log("FROM ", from_origin)
         if (origin) {
           if (destination) {
             localStorage.setItem("destinatinoAffordability", null);

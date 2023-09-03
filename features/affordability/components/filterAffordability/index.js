@@ -27,9 +27,7 @@ const FilterComponent = ({
   const [isOpenMode, setIsOpenMode] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   // const [location, setLocation] = useState([]); // index 0 = origin, index 1 = destination
-  useEffect(() => {
-    console.log("ORIGIN", destination)
-  }, [origin, destination]);
+
   
   const transportData = [
     "Public Transport",

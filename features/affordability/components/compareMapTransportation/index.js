@@ -72,10 +72,6 @@ const CompareMapTransportation = ({
   const [option, setOption] = useState(dummy);
 
   useEffect(() => {
-    console.log("ALL DATA", allData);
-  }, [allData]);
-
-  useEffect(() => {
     if (destination) {
       const dummy = {
         xAxis: {
@@ -126,7 +122,6 @@ const CompareMapTransportation = ({
           },
         ],
       };
-      console.log("UPDATE ORIGIN");
       setOption(dummy);
     } else {
       setOption({})
@@ -144,9 +139,7 @@ const CompareMapTransportation = ({
   );
 
   function handleClose(temp) {
-    console.log("TIPE", temp)
     if (temp === 1) {
-      console.log("Origin2", origin2)
       setOrigin(origin2);
       localStorage.setItem("origin", JSON.stringify(origin2))
       setDestination(destination2);

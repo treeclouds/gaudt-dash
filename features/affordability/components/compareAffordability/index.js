@@ -257,7 +257,6 @@ const CompareAffordability = ({
         )
       );
     });
-    console.log("listDAta", listData)
 
     setListData(listData);
     setAllLocation(temp);
@@ -288,7 +287,7 @@ const CompareAffordability = ({
         setDestination(tempDestiantion);
       }
     }
-    console.log("ALL DATA COMPARE", destination2);
+    
   }, [allData]);
 
   const filterOrigin = useMemo(
@@ -302,9 +301,7 @@ const CompareAffordability = ({
   );
   
   function handleClose(temp) {
-    console.log(temp);
     if (temp === 1) {
-      console.log("Origin2", origin2);
       setOrigin(origin2);
       setDestination(destination2);
       setTransport(transport2);

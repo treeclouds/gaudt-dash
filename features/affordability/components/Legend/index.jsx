@@ -2,12 +2,13 @@ import React from "react";
 import { ContentWrapper, Wrapper } from "./element";
 
 const Legend = ({ label, pos }) => {
+
   return (
     <Wrapper>
       <p className="t14-bold">{label}</p>
       {pos === 0 ? (
         <ContentWrapper pos={pos}>
-          <div className="l1"> </div>
+          <div className="l1"></div>
           <div className="l2"></div>
           <div className="l3"></div>
           <div className="l4"></div>

@@ -5,7 +5,6 @@ const ChartComponent = ({ data }) => {
   const [option, setOption] = useState({});
 
   useEffect(() => {
-    console.log("CAL", 72234/1000)
     const temp = {
       xAxis: {
         type: "category",

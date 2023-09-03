@@ -2,6 +2,7 @@ import styled from "styled-components";
 
 export const Summary = styled.div`
   width: 24%;
+  overflow: scroll;
   height: 600px;
   border-left: 1px solid var(--gray-300, #D0D5DD);
   padding: 20px;
