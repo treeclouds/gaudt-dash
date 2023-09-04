@@ -371,6 +371,7 @@ const ActivityDistribution = () => {
     })
     // console.log("getdata", getData)
     setClusterData({
+      color:["#625ADF","#7ACAF4","#FEC84B","#F79009","#32D583","#388EBC","#FDA29B","#039855","#912018"],
       xAxis: {},
       yAxis: {},
       legend: {
@@ -383,10 +384,15 @@ const ActivityDistribution = () => {
     async function getPersona() {
       const data = await getPersonaGroups()
       // const newData =  data.source.slice(1,data.source.length)
-      const newData =  data.source.slice(1,data.source.length)
+      const newData = data.source.slice(1, data.source.length)
+      
       setPersonaData({
-        
-        legend: { data: newData.map(a => `Cluster ${a[0]}`) }, series: newData.map((a, i) => { return { name: `Cluster ${a[0]}`, type: 'bar', stack: 'stack', data: newData.map((b, j) => { return j == i ? b[1] : "-" }).reverse() } }),
+        color:["#625ADF","#7ACAF4","#FEC84B","#F79009","#32D583","#388EBC","#FDA29B","#039855","#912018"],
+        tooltip: {
+        formatter:  '<b>{b0}</b><br/>Total: <b>{c0} users</b>',
+        trigger:"item"
+        },
+        legend: { icon:'circle', data: newData.map(a => `Cluster ${a[0]}`) }, series: newData.map((a, i) => { return { name: `Cluster ${a[0]}`, type: 'bar', stack: 'stack', data: newData.map((b, j) => { return j == i ? b[1] : "-" }).reverse() } }),
         yAxis : [
           {
               type : 'category',
@@ -409,6 +415,11 @@ const ActivityDistribution = () => {
       // const newData = data.source.slice(1, data.source.length)
       const newData = data.source.slice(1, 10)
       setTripData({
+        color:["#625ADF"],
+        tooltip: {
+          formatter:  '<b>{b0}</b><br/>Total: <b>{c0} users</b>',
+          trigger:"item"
+          },
         yAxis: { axisLabel: {
           interval: 0,
           rotate: 60,
@@ -422,11 +433,12 @@ const ActivityDistribution = () => {
     }
     async function getDiagram() {
       const data = await getActivityDiagram()
-      // console.log(data.dataset.source)
+      console.log(data.dataset.source)
+      const setdata = data.dataset.source.map(a => { return { name: a.name.slice(0, 5) + "..", children: a.children.map(b => { return { name: b.name.slice(0, 5) + "..", children: b.children.map(c => { return { name: c.name.slice(0, 5) + "..",[c.value?"value":"children"]:c.value?c.value:c.children.map(d=>{return {name:d.name.slice(0, 5) + "..",value:d.value}}) } }) } })}})
       setSunburst({
         tooltip: {
           trigger: 'item',
-          formatter:  '<b>{b0}</b><br/>Total: <b>{c0} users</b>'
+          formatter:  '<b>{b0}</b><br/><br/>Total: <b>{c0} users</b>'
         },
         color: ['#3398DB', '#5528DB', '#ff00DB'],
 
@@ -436,13 +448,22 @@ const ActivityDistribution = () => {
           //     focus: 'ancestor'
           // },
           data: data.dataset.source,
+          emphasis: {
+            label: {
+                formatter: '{b}'
+            }
+        },
           radius: [0, '90%'],
           label: {
             textBorderColor: 'black',
             textBorderWidth: 2,
             fontSize:10,
             rotate: 'radial',
-            color:"white", 
+            color: "white", 
+            formatter: (a) => {
+              console.log(a)
+              return a.value>500?a.name.slice(0, 4) + "..":" "
+            }
           }
         }
       })
