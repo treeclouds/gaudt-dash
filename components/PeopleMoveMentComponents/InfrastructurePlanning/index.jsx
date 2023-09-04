@@ -47,7 +47,11 @@ const InfrastructurePlanning = () => {
     const data = await getDwellTimeMedian()
     const dwellData = data.dataset.source.slice(1).map(a => a[1])
     const dwellName = data.dataset.source.slice(1).map(a => a[0])
-    setDwellMedian({
+      setDwellMedian({
+        tooltip: {
+          tringger: "item",
+          formatter:"<b>{b0}</b><br/>Median: <b>{c0} Minutes</b>"
+        },
       xAxis: {
         type: "category",
         data: dwellName,
@@ -78,15 +82,19 @@ const InfrastructurePlanning = () => {
       const dwellData = data.dataset.source.slice(1).map(a => a[1])
       const dwellName = data.dataset.source.slice(1).map(a => a[0])
       setDwellBreakdown({
-        tooltip: { tringger: "item" },
+        tooltip: {
+          tringger: "item",
+          formatter:"<b>{b0}</b><br/>Dwell Time: <b>{c0} Minutes</b>"
+        },
         dataZoom: [
           {
               id: 'dataZoomX',
-              type: 'slider',
+              type: 'inside',
               xAxisIndex: [0],
               filterMode: 'filter',   // Set as 'filter' so that the modification
                                       // of window of xAxis will effect the
                                       // window of yAxis.
+              disableDrag: false,
               start: 0,
               end: 5
           },
@@ -130,23 +138,10 @@ const InfrastructurePlanning = () => {
       const dwellData = data.dataset.source.slice(1).map(a => a[1])
       const dwellName = data.dataset.source.slice(1).map(a => a[0])
       setTFFMedian({
-        dataZoom: [
-          {
-              id: 'dataZoomX',
-              type: 'slider',
-              xAxisIndex: [0],
-              filterMode: 'filter',   // Set as 'filter' so that the modification
-                                      // of window of xAxis will effect the
-                                      // window of yAxis.
-              start: 0,
-              end: 5
-          },
-          {
-   
-              start: 0,
-              end: 100
-          }
-      ],
+        tooltip: {
+          tringger: "item",
+          formatter:"<b>{b0}</b><br/>Median: <b>{c0} Passenger/hour</b>"
+        },
         xAxis: {
           type: "category",
           data: dwellName,
@@ -162,11 +157,8 @@ const InfrastructurePlanning = () => {
         },
         series: [
           {
-            data: dwellAscDsc==="Lowest-Highest"?dwellData.map((a,i)=>{return {value:a,itemStyle: {
-              color:color[0],
-              barBorderRadius: [10, 10, 0, 0],
-            },}}):dwellData.reverse().map((a,i)=>{return {value:a,itemStyle: {
-              color:color[0],
+            data: dwellData.map((a,i)=>{return {value:a,itemStyle: {
+              color:color[i],
               barBorderRadius: [10, 10, 0, 0],
             },}}),
             type: "bar",
@@ -180,7 +172,27 @@ const InfrastructurePlanning = () => {
         const dwellData = data.dataset.source.slice(1).map(a => a[1])
         const dwellName = data.dataset.source.slice(1).map(a => a[0])
         setTFFBreakdown({
-          tooltip:{tringger:"item"},
+          dataZoom: [
+            {
+                id: 'dataZoomX',
+                type: 'inside',
+                xAxisIndex: [0],
+                filterMode: 'filter',   // Set as 'filter' so that the modification
+                                        // of window of xAxis will effect the
+                                        // window of yAxis.
+                start: 0,
+                end: 2
+            },
+            {
+     
+                start: 0,
+                end: 100
+            }
+        ],
+          tooltip: {
+            tringger: "item",
+          formatter:"<b>{b0}</b><br/>Transfer Flow Rate: <b>{c0} Passenger/hour</b>"
+          },
           xAxis: {
             type: "category",
             data: dwellName,
@@ -196,7 +208,10 @@ const InfrastructurePlanning = () => {
           },
           series: [
             {
-              data: dwellData.map((a,i)=>{return {value:a,itemStyle: {
+              data: TranferFlowBreakdownAscDsc==="Lowest-Highest"?dwellData.map((a,i)=>{return {value:a,itemStyle: {
+                color:color[0],
+                barBorderRadius: [10, 10, 0, 0],
+              },}}):dwellData.reverse().map((a,i)=>{return {value:a,itemStyle: {
                 color:color[0],
                 barBorderRadius: [10, 10, 0, 0],
               },}}),
@@ -211,7 +226,7 @@ const InfrastructurePlanning = () => {
     getTFFsMedian()
     getDwellBreakdown()
     getDwellMedian()
-  }, [dwellAscDsc])
+  }, [dwellAscDsc,TranferFlowBreakdownAscDsc])
   
 
   return (
