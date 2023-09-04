@@ -57,3 +57,16 @@ export const getSankeyChart = async () => {
     console.log("error diagram", error)
   }
 }
+
+
+export const getTripChain = async () => {
+  try {
+    const res = await fetch(
+      `https://api-dev.gaudt.com/pmvt/ad/gettripchain?city=Jakarta&starttime=2023-02-27%2000:00:00%2B07:00&endtime=2023-03-05%2023:59:59%2B07:00&node=poi,transport`
+    )
+    const data = await res.json()
+    return data
+  } catch (error) {
+    console.log("error diagram", error)
+  }
+}

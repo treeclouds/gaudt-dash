@@ -100,3 +100,8 @@ export const ComponentBox = styled.div`
 
 `
 
+export const scrollBox = styled.div`
+
+
+
+`

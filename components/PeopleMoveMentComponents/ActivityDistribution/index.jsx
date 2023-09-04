@@ -16,7 +16,7 @@ import Image from "next/image";
 import CardChart from "../../CardChart";
 import { DropDown } from "../../inputs/dropdown";
 import { useEffect } from "react";
-import { getActivityDiagram, getClusterDistribution, getPersonaGroups, getTripPurpose } from "./getAPI";
+import { getActivityDiagram, getClusterDistribution, getPersonaGroups, getTripChain, getTripPurpose } from "./getAPI";
 
 const dummyOption1 = {
   legend: {
@@ -338,6 +338,7 @@ const ActivityDistribution = () => {
   const [personaData, setPersonaData] = useState()
   const [tripData, setTripData] = useState()
   const [sunburst,setSunburst] = useState()
+  const [sankeyData,setSankeyData] = useState()
   
 
   function createObjects(names, values) {
@@ -419,11 +420,9 @@ const ActivityDistribution = () => {
           }
         ]})
     }
-
-
     async function getDiagram() {
       const data = await getActivityDiagram()
-      console.log(data.dataset.source)
+      // console.log(data.dataset.source)
       setSunburst({
         tooltip: {
           trigger: 'item',
@@ -442,14 +441,33 @@ const ActivityDistribution = () => {
             textBorderColor: 'black',
             textBorderWidth: 2,
             fontSize:10,
-            rotate: 'tangential',
-            color:"white"
+            rotate: 'radial',
+            color:"white", 
           }
         }
       })
 
     }
+    async function getSankey() {
+      const data = await getTripChain()
+      // console.log(data)
+      setSankeyData({
+        tooltip: {
+          trigger: "item",
+          formatter:"<b>{b0}</b><br/><br/>Total: <b>{c0} Users</b>"
+        },
+        series: {
+        type: 'sankey',
+        layout: 'none',
+        emphasis: {
+          focus: 'adjacency'
+        },
+        data: data.nodes,
+        links: data.links
+      }})
+    }
 
+    getSankey()
     getDiagram()
     getTrip()
     getPersona()
@@ -545,7 +563,7 @@ const ActivityDistribution = () => {
                 <br /><br />
               Living in a fast-paced and dynamic city, young professionals exhibit resilience and adaptability with value personal well-being and actively engage in activities outside of work, such as fitness, hobbies, and socializing with friends and family.
               </div>
-              <div style={{width:"60%", display:"flex", justifyContent:"center", alignItems:"center"}}>
+              <div style={{width:"100%", display:"flex", justifyContent:"center", alignItems:"center"}}>
                   {sunburst ?<CardChart height={400} option={sunburst} />:<></>}
                 </div>
               </div>
@@ -558,7 +576,7 @@ const ActivityDistribution = () => {
              Trip Chaining
               </span>
           <div style={{width:"100%"}}>
-        <CardChart option={dummyOption5} />
+        {sankeyData?<CardChart option={sankeyData} />:<></>}
           </div>
         </Content>
       </Body>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import WeeklyDatePicker from "../../daterange/weekly";
 import ReactEcharts from "echarts-for-react"
 
@@ -14,42 +14,17 @@ import {
   FilterComponent,
   Header,
   PesonaContainer,
+  ScrollBox,
 } from "./element";
 import Image from "next/image";
 import CardChart from "../../CardChart";
 import { DropDown } from "../../inputs/dropdown";
 import { dwellBreakdown, dwellMedian, listdwellAscDsc, listdwellBreakdown } from "./dwellTime";
 import { TransferFlowBreakdown, TransferFlowMedian, listTranferFlowAscDsc, listTranferFlowBreakdown, listTranferFlowBreakdownSt } from "./TransferFlow";
+import { getDwellTimeBreakdown, getDwellTimeMedian, getTFFBreakdown, getTFFMedian } from "./getAPI";
 
 
-const option = {
-    xAxis: {
-      type: 'category',
-      data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-    },
-    yAxis: {
-      type: 'value'
-    },
-    series: [
-      {
-        data: [
-          120,
-          {
-            value: 200,
-            itemStyle: {
-              color: '#a90000'
-            }
-          },
-          150,
-          80,
-          70,
-          110,
-          130
-        ],
-        type: 'bar'
-      }
-    ]
-};
+
   
 const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"];
 const InfrastructurePlanning = () => {
@@ -60,6 +35,164 @@ const InfrastructurePlanning = () => {
   const [TranferFlowBreakdownVal, setTranferFlowBreakdownVal] = useState();
   const [TranferFlowBreakdownSt, setTranferFlowBreakdownSt] = useState();
   const [TranferFlowBreakdownAscDsc, setTranferFlowBreakdownAscDsc] = useState();
+  const [dwellMedian,setDwellMedian] = useState()
+  const [dwellBreakdown,setDwellBreakdown] = useState()
+  const [TFFMedian,setTFFMedian] = useState()
+  const [TFFBreakdown,setTFFBreakdown] = useState()
+
+  useEffect(() => {
+    console.log(dwellAscDsc)
+    const color = ["#625ADF","#7ACAF4","#FEC84B","#F79009","#32D583","#388EBC"]
+    async function getDwellMedian() {
+    const data = await getDwellTimeMedian()
+    const dwellData = data.dataset.source.slice(1).map(a => a[1])
+    const dwellName = data.dataset.source.slice(1).map(a => a[0])
+    setDwellMedian({
+      xAxis: {
+        type: "category",
+        data: dwellName,
+        axisLine: {
+          show: false,
+        },
+        axisTick: {
+          show: false,
+        },
+      },
+      yAxis: {
+        type: "value",
+      },
+      series: [
+        {
+          data: dwellData.map((a,i)=>{return {value:a,itemStyle: {
+            color:color[i],
+            barBorderRadius: [10, 10, 0, 0],
+          },}}),
+          type: "bar",
+        },
+      ],
+    })
+    }
+    
+    async function getDwellBreakdown() {
+      const data = await getDwellTimeBreakdown()
+      const dwellData = data.dataset.source.slice(1).map(a => a[1])
+      const dwellName = data.dataset.source.slice(1).map(a => a[0])
+      setDwellBreakdown({
+        tooltip: { tringger: "item" },
+        dataZoom: [
+          {
+              id: 'dataZoomX',
+              type: 'slider',
+              xAxisIndex: [0],
+              filterMode: 'filter',   // Set as 'filter' so that the modification
+                                      // of window of xAxis will effect the
+                                      // window of yAxis.
+              start: 0,
+              end: 5
+          },
+          {
+   
+              start: 0,
+              end: 100
+          }
+      ],
+        xAxis: {
+          type: "category",
+          data: dwellName,
+          axisLine: {
+            show: false,
+          },
+          axisTick: {
+            show: false,
+          },
+        },
+        yAxis: {
+          type: "value",
+        },
+        series: [
+          {
+            data: dwellAscDsc==="Lowest-Highest"?dwellData.map((a,i)=>{return {value:a,itemStyle: {
+              color:color[0],
+              barBorderRadius: [10, 10, 0, 0],
+            },}}):dwellData.reverse().map((a,i)=>{return {value:a,itemStyle: {
+              color:color[0],
+              barBorderRadius: [10, 10, 0, 0],
+            },}}),
+            type: "bar",
+          },
+        ],
+      })
+      
+    }
+
+    async function getTFFsMedian() {
+      const data = await getTFFMedian()
+      const dwellData = data.dataset.source.slice(1).map(a => a[1])
+      const dwellName = data.dataset.source.slice(1).map(a => a[0])
+      setTFFMedian({
+        xAxis: {
+          type: "category",
+          data: dwellName,
+          axisLine: {
+            show: false,
+          },
+          axisTick: {
+            show: false,
+          },
+        },
+        yAxis: {
+          type: "value",
+        },
+        series: [
+          {
+            data: dwellData.map((a,i)=>{return {value:a,itemStyle: {
+              color:color[i],
+              barBorderRadius: [10, 10, 0, 0],
+            },}}),
+            type: "bar",
+          },
+        ],
+      })
+      }
+
+      async function getTFFsBreakdown() {
+        const data = await getTFFBreakdown()
+        const dwellData = data.dataset.source.slice(1).map(a => a[1])
+        const dwellName = data.dataset.source.slice(1).map(a => a[0])
+        setTFFBreakdown({
+          tooltip:{tringger:"item"},
+          xAxis: {
+            type: "category",
+            data: dwellName,
+            axisLine: {
+              show: false,
+            },
+            axisTick: {
+              show: false,
+            },
+          },
+          yAxis: {
+            type: "value",
+          },
+          series: [
+            {
+              data: dwellData.map((a,i)=>{return {value:a,itemStyle: {
+                color:color[0],
+                barBorderRadius: [10, 10, 0, 0],
+              },}}),
+              type: "bar",
+            },
+          ],
+        })
+        
+    }
+    
+    getTFFsBreakdown()
+    getTFFsMedian()
+    getDwellBreakdown()
+    getDwellMedian()
+  }, [dwellAscDsc])
+  
 
   return (
     <Container>
@@ -75,7 +208,7 @@ const InfrastructurePlanning = () => {
         </Filter>
           </FilterComponent>
           <Body style={{height:901, display:"flex"}}>
-              <Box height={"840px"} width={"100%"} >
+              <Box height={"870px"} width={"100%"} >
                   <div style={{fontSize:"18px", fontWeight:"bold" , marginBottom:20}}>
                   Dwell Time Analysis <Image src={"/icons/dots.svg"} alt={"/icons/dots.svg"} height={25} width={25}/>
                   </div>
@@ -84,10 +217,10 @@ const InfrastructurePlanning = () => {
                           Median
                               </div>
                           <div style={{height:350}}>
-                          <ReactEcharts
+                       {dwellMedian?   <ReactEcharts
                           style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
                           option={dwellMedian}
-                          />
+                          />:<></>}
                   </div>
               <div style={{fontSize:"16px", fontWeight:"bold" }}>
               Breakdown By:             
@@ -109,15 +242,17 @@ const InfrastructurePlanning = () => {
                       </div>
 </div>
                           <div style={{height:350}}>
-                          <ReactEcharts
-                          style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
+              {dwellBreakdown ? 
+                <ReactEcharts
+                          style={{  width: "100%", height: "100%" }}
                           option={dwellBreakdown}
                           />
+            : <></>}
                   </div>
                       
                   </Box>
             </Box>
-              <Box height={"840px"} width={"100%"} >
+              <Box height={"870px"} width={"100%"} >
                   <div style={{fontSize:"18px", fontWeight:"bold" , marginBottom:20}}>
                   Transfer Flow Rate Analysis <Image src={"/icons/dots.svg"} alt={"/icons/dots.svg"} height={25} width={25}/>
                   </div>
@@ -126,10 +261,10 @@ const InfrastructurePlanning = () => {
                           Median
                               </div>
                           <div style={{height:350}}>
-                          <ReactEcharts
+                     {TFFMedian?     <ReactEcharts
                           style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
-                          option={TransferFlowMedian}
-                          />
+                          option={TFFMedian}
+                          />:<></>}
             </div>
               <div style={{fontSize:"16px", fontWeight:"bold" }}>
               Breakdown By:
@@ -158,10 +293,10 @@ const InfrastructurePlanning = () => {
                       </div>
 </div>
                           <div style={{height:350}}>
-                          <ReactEcharts
+                          {TFFBreakdown?<ReactEcharts
                           style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
-                          option={TransferFlowBreakdown}
-                          />
+                          option={TFFBreakdown}
+                          />:<></>}
             </div>
                       
                   </Box>
