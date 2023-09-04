@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 // import MapAffordability from "../MapTransport";
 
-import { Summary } from "./element";
+import { Color, ContentWrapper, Summary, Wrapper, WrapperRight } from "./element";
 import Image from "next/image";
 import ReactEcharts from "echarts-for-react";
 import { formatCurrency } from "../../../../utils/formatter";
@@ -77,6 +77,8 @@ const CompareAffordability = ({
   const [posLayer, setPosLayer] = useState(0);
   const [listColor, setListColor] = useState([]);
   const [listGrade, setListGrade] = useState([]);
+  const [listColor2, setListColor2] = useState([]);
+  const [listGrade2, setListGrade2] = useState([]);
   
   function styleMap() {
     const values = [];
@@ -257,7 +259,6 @@ const CompareAffordability = ({
         )
       );
     });
-    console.log("listDAta", listData)
 
     setListData(listData);
     setAllLocation(temp);
@@ -288,7 +289,7 @@ const CompareAffordability = ({
         setDestination(tempDestiantion);
       }
     }
-    console.log("ALL DATA COMPARE", destination2);
+    
   }, [allData]);
 
   const filterOrigin = useMemo(
@@ -302,9 +303,7 @@ const CompareAffordability = ({
   );
   
   function handleClose(temp) {
-    console.log(temp);
     if (temp === 1) {
-      console.log("Origin2", origin2);
       setOrigin(origin2);
       setDestination(destination2);
       setTransport(transport2);
@@ -335,7 +334,35 @@ const CompareAffordability = ({
           setTransport={setTransport}
           tipe={1}
           closeHandle={handleClose}
+          setListColor={setListColor}
+          listColor={listColor}
+          setListGrade={setListGrade}
+          listGrade={listGrade}
         />
+        <Wrapper>
+          <p className="t14-bold">{transport}</p>
+          <ContentWrapper>
+            <Color color={listColor[0]} />
+            <Color color={listColor[1]} />
+            <Color color={listColor[2]} />
+            <Color color={listColor[3]} />
+            <Color color={listColor[4]} />
+            <Color color={listColor[5]} />
+            <Color color={listColor[6]} />
+            <Color color={listColor[7]} />
+            <div className="t12-regular">{listGrade[0]}%</div>
+            <div className="t12-regular">{listGrade[1]}%</div>
+            <div className="t12-regular">{listGrade[2]}%</div>
+            <div className="t12-regular">{listGrade[3]}%</div>
+            <div className="t12-regular">{listGrade[4]}%</div>
+            <div className="t12-regular">{listGrade[5]}%</div>
+            <div className="t12-regular">{listGrade[6]}%</div>
+            <div className="t12-regular">
+              {">"}
+              {listGrade[7]}%
+            </div>
+          </ContentWrapper>
+        </Wrapper>
       </div>
       <div className={`${styles.map}`}>
         <MapCompareAffordability
@@ -351,7 +378,35 @@ const CompareAffordability = ({
           setTransport={setTransport2}
           tipe={2}
           closeHandle={handleClose}
+          setListColor={setListColor2}
+          listColor={listColor2}
+          setListGrade={setListGrade2}
+          listGrade={listGrade2}
         />
+        <WrapperRight>
+          <p className="t14-bold">{transport2}</p>
+          <ContentWrapper>
+            <Color color={listColor[0]} />
+            <Color color={listColor[1]} />
+            <Color color={listColor[2]} />
+            <Color color={listColor[3]} />
+            <Color color={listColor[4]} />
+            <Color color={listColor[5]} />
+            <Color color={listColor[6]} />
+            <Color color={listColor[7]} />
+            <div className="t12-regular">{listGrade[0]}%</div>
+            <div className="t12-regular">{listGrade[1]}%</div>
+            <div className="t12-regular">{listGrade[2]}%</div>
+            <div className="t12-regular">{listGrade[3]}%</div>
+            <div className="t12-regular">{listGrade[4]}%</div>
+            <div className="t12-regular">{listGrade[5]}%</div>
+            <div className="t12-regular">{listGrade[6]}%</div>
+            <div className="t12-regular">
+              {">"}
+              {listGrade[7]}%
+            </div>
+          </ContentWrapper>
+        </WrapperRight>
       </div>
       <Summary>
         <div className={`title t16-semibold`}>

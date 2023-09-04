@@ -39,9 +39,6 @@ export const Speed = ({
   const [selectYear, setSelectedYear] = useState();
   const [selectedWeekly, setSelectedWeekly] = useState();
   const itema = ["demand,"];
-  function handleYear() {
-    console.log("tes");
-  }
 
   function handleDailyPicker() {
     try {
@@ -139,8 +136,7 @@ export const Speed = ({
 
   useEffect(() => {
     if (!day) {
-      setIsCompare(false);
-      console.log("fill the date range first");
+      setIsCompare(false); 
     }
 
     if (CongestionData) {

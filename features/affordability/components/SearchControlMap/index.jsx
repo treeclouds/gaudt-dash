@@ -4,16 +4,16 @@ import { Wrapper } from "./element";
 import { useState } from "react";
 import DropDownSearch from "../dropDownSearch";
 
-const SearchControlMap = ({ data, positionTop, selectedData, setSelectedData }) => {
+const SearchControlMap = ({ data, positionTop, selectedData, setSelectedData, handleSelect }) => {
   const [isOpen, setIsOpen] = useState(false);
   // const [selectedData, setSelectedData] = useState("");
-  useEffect(() => {
-    console.log("DATA", data)
-  }, [data])
 
   useEffect(() => {
-    console.log("selectedData", selectedData)
+    if (selectedData) {
+      handleSelect(selectedData);
+    }
   }, [selectedData])
+  
   return (
     <Wrapper positionTop={positionTop}>
       <DropDownSearch

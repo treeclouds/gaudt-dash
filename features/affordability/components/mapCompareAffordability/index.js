@@ -98,11 +98,10 @@ const dummy = {
 };
 
 const transportData = [
-  "Public Transport",
-  "Ride Hailing Car",
-  "Ride Hailing Motorcycle",
-  "Private Car",
-  "Private Motorcycle",
+  "Public Transit",
+  "Ride Hailing",
+  "Private Vehicle: Car",
+  "Private Vehicle: Motorcycle",
 ];
 
 const MapCompareAffordability = ({
@@ -266,7 +265,6 @@ const MapCompareAffordability = ({
         )
       );
     });
-    console.log("listDAta", listData)
 
     setListData(listData);
     setAllLocation(temp);
@@ -425,7 +423,6 @@ const MapCompareAffordability = ({
        
         temp["longitude"] = coordinate.lng;
         temp["latitude"] = coordinate.lat;
-        console.log("FROM ", from_origin)
         if (origin) {
           if (destination) {
             localStorage.setItem("destinatinoAffordability", null);
@@ -570,6 +567,7 @@ const MapCompareAffordability = ({
           </Marker>
         ) : null}
       </Map>
+      
     </>
   );
 };

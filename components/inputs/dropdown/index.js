@@ -1,5 +1,6 @@
 import Image from "next/image"
 import styles from "./dropdown.module.css"
+import { formatSubstring } from "../../../utils/formatter"
 export const DropDown = ({ name, items, setValue, placeholder }) => {
   if (items) {
     if (!name) {
@@ -56,7 +57,7 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
                   className={`dropdown-item ${styles.dropDownContentActive}`}
                   onClick={() => setValue(data)}
                 >
-                  <div>{data}</div>
+                  <div>{formatSubstring(data, 15)}</div>
                   <div className={`${styles.imageCheck}`}>
                     <Image
                       alt="/icons/affordability/check.svg"
@@ -71,7 +72,7 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
                   className={`dropdown-item ${styles.dropDownContent}`}
                   onClick={() => setValue(data)}
                 >
-                  {data}
+                  {formatSubstring(data, 15)}
                 </a>
               )}
             </li>

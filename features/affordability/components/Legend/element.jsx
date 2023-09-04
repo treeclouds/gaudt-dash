@@ -5,12 +5,18 @@ export const Wrapper = styled.div`
   bottom: 20px;
   left: 20px;
   height: 100px;
-  width: 45vw;
+  width: 50%;
   border-radius: 6px;
   background-color: white;
   z-index: 101;
   padding: 2% 2%;
 `;
+
+export const Color = styled.div`
+  background-color:  ${(props) =>
+    props.color ? props.color : "#FDF4DC"};
+  height: 10px;
+`
 
 export const ContentWrapper = styled.div`
   display: grid;

@@ -118,12 +118,14 @@ const MapTransport = ({
   setTransport,
   closeHandle,
   tipe,
+  listColor,
+  setListColor,
+  listGrade,
+  setListGrade,
 }) => {
   const mapRef = useRef();
   const [allLocation, setAllLocation] = useState();
   const [layer, setLayer] = useState({});
-  const [listColor, setListColor] = useState([]);
-  const [listGrade, setListGrade] = useState([]);
   const [fillOriginStyle, setFillOriginStyle] = useState(originPolygon);
   const [fillDestinationStyle, setFillDestinationStyle] =
     useState(filterPolygon);
@@ -133,7 +135,7 @@ const MapTransport = ({
     zoom: 12,
   });
   const [isOpenLocation, setIsOpenLocation] = useState(false);
-  
+
   function getColor(d) {
     return d > listGrade[7]
       ? listColor[7]
@@ -153,7 +155,7 @@ const MapTransport = ({
       ? listColor[0]
       : listColor[0];
   }
-  
+
   async function updateDataMap(_fromOrigin) {
     let temp = allData;
     const filterBy =
@@ -194,7 +196,9 @@ const MapTransport = ({
     const listData = temp.features.filter((obj, index) => {
       return (
         index ===
-        temp.features.findIndex((o) => obj.properties.WADMKD === o.properties.WADMKD)
+        temp.features.findIndex(
+          (o) => obj.properties.WADMKD === o.properties.WADMKD
+        )
       );
     });
 
@@ -268,12 +272,10 @@ const MapTransport = ({
   }
 
   useEffect(() => {
-    console.log("CALL STATE");
-    
     styleMap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transport, origin]);
-  
+
   useEffect(() => {
     setAllLocation(allData);
   }, [allData]);
@@ -420,7 +422,12 @@ const MapTransport = ({
             setValue={setTransport}
           />
         </div>
-        <div className={`btn`} onClick={() => {closeHandle(tipe)} }>
+        <div
+          className={`btn`}
+          onClick={() => {
+            closeHandle(tipe);
+          }}
+        >
           <Image
             alt="/icons/cancel.svg"
             src={"/icons/cancel.svg"}
@@ -452,7 +459,7 @@ const MapTransport = ({
         onClick={onClick}
         mapboxAccessToken={MAPBOX_TOKEN}
         initialViewState={viewPort}
-        style={{ width: "100%", height: 800  }}
+        style={{ width: "100%", height: 800 }}
         mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
         interactiveLayerIds={["data"]}
       >

@@ -14,6 +14,7 @@ import ReactEcharts from "echarts-for-react";
 import Image from "next/image";
 import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
 import ModalCompareMap from "../modalCompareMap";
+import Legend from "../Legend";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -702,7 +703,7 @@ const MapTransportationCost = ({
                   <div className={`cardValue`}>
                     {(destination?.["d.dist"]/1000).toFixed(2) ?? 0}
                   </div>
-                  <div className={`cardParam`}> KM</div>
+                  <div className={`cardParam`}> KM / Hour</div>
                 </div>
                 <div className={`dashed`} />
                 <div className={`cardTitle`}>
@@ -718,7 +719,7 @@ const MapTransportationCost = ({
                   <div className={`cardValue`}>
                     {(destination?.["t.dist"]/1000).toFixed(2) ?? 0}
                   </div>
-                  <div className={`cardParam`}> KM</div>
+                  <div className={`cardParam`}> KM / Hour</div>
                 </div>
               </div>
             </div>
@@ -744,6 +745,7 @@ const MapTransportationCost = ({
           </SummaryEmpty>
         )}
       </Summary>
+      <Legend label={"Transportation Cost"} listColor={listColor} listGrade={listGrade}/>
     </Container>
   );
 };

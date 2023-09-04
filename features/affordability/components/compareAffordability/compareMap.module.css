@@ -1,5 +1,6 @@
 .container {
   width: 100%;
+  height: 600px;
   display: flex;
   flex-direction: row;
   gap: 5px;
@@ -18,5 +19,6 @@
 
 .summary {
   width: 24%;
+  height: 600px;
   background-color: red;
 }

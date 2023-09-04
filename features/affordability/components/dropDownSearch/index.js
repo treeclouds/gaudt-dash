@@ -1,6 +1,7 @@
 import Image from "next/image";
 import styles from "./dropDownSearch.module.css";
 import { useEffect, useState } from "react";
+import { formatSubstring } from "../../../../utils/formatter";
 
 const DropDownSearch = ({
   isOpen,
@@ -48,7 +49,6 @@ const DropDownSearch = ({
   }
 
   function handleClick(_value) {
-    console.log("VALUE", _value.properties);
     setSearch(_value?.properties.WADMKD);
     setData(_value.properties);
     handleClose();
