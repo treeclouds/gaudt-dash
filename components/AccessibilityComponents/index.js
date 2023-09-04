@@ -6,7 +6,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Slider from "@mui/material/Slider";
 import "mapbox-gl/dist/mapbox-gl.css";
 import Image from "next/image";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import Map, { Layer, Marker, Source } from "react-map-gl";
 import {
   getIsochroneJsonFunction,
@@ -31,23 +31,23 @@ const AccessibilityMenu = () => {
 
   //if u want to display selected category just uncomment the one that you wanted to display
   const buildingCategoryAccepted = [
-  // "Mall",
-  // "Hospital",
-  // "Clinic",
-  // "University",
-  // "College",
-  // "School",
-  // "Kindergarten",
-  // "Park",
-  // "Mosque",
-  // "Church",
-  // "Place of Worship",
-  // "Car Parking",
-  // "Gas Station",
-  // "Playground",
-  // "Commercial Area",
-  // "Convenience Store",
-  // "Marketplace"
+    // "Mall",
+    // "Hospital",
+    // "Clinic",
+    // "University",
+    // "College",
+    // "School",
+    // "Kindergarten",
+    // "Park",
+    // "Mosque",
+    // "Church",
+    // "Place of Worship",
+    // "Car Parking",
+    // "Gas Station",
+    // "Playground",
+    // "Commercial Area",
+    // "Convenience Store",
+    // "Marketplace"
   ];
 
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
@@ -61,6 +61,7 @@ const AccessibilityMenu = () => {
 
   const [time, setTime] = useState(["30 Minutes"]);
   const [value, setValue] = useState(5);
+  const [zoom, setZoom] = useState(0);
 
   const [customTimeChecked, setCustomTimeChecked] = useState(false);
   const [filter, setFilter] = useState([
@@ -69,7 +70,7 @@ const AccessibilityMenu = () => {
   const [viewport, setViewport] = useState({
     longitude: 106.8456,
     latitude: -6.2088,
-    zoom: 13,
+    zoom: 15,
   });
 
   const handleMapClick = (event) => {
@@ -183,19 +184,23 @@ const AccessibilityMenu = () => {
             // } else {
             //   modifiedFeatures = resultIcon?.data?.features;
             // }
-            modifiedFeatures = resultIcon?.data?.features?.filter((val)=> {
-              if (viewport.zoom > 16) {
+            modifiedFeatures = resultIcon?.data?.features?.filter((val) => {
+             
+              if (zoom >= 17) {
                 return true;
-              } else {
-                return Math.round(viewport.zoom) === Number(val.properties.sizerank);
+              } else if(zoom <= 14){
+                return Number(val.properties.sizerank) < 15;
+              } else{
+                return Math.round(zoom) === Number(val.properties.sizerank);
               }
-            })
+            });
             const modifiedResultIcon = {
               ...resultIcon.data,
               features: modifiedFeatures,
             };
-
-            setIconBuildings(modifiedResultIcon);
+            const originalIcon = { ...resultIcon.data };
+            setIconBuildings(modifiedResultIcon); //display initially first
+            setOriginalIconBuildings(originalIcon); //for generate whole iconPOI for filter without API
           }
         }
       }
@@ -211,12 +216,29 @@ const AccessibilityMenu = () => {
     };
   }, [time, value, filter, viewport]); // eslint-disable-line
 
+  const [originalIcon, setOriginalIconBuildings] = useState(null);
   const handleZoom = (newZoom) => {
-    setViewport({
-      ...viewport,
-      zoom: Number(newZoom.toFixed(2)),
-    });
+    setZoom(Math.round(newZoom));
+    handleIconBuildingsModification(); // useCallback for performance
   };
+
+  const handleIconBuildingsModification = useCallback(() => {
+    let modifiedFeatures = originalIcon?.features?.filter((val) => {
+      if (zoom >= 17) {
+        return true;
+      } else if(zoom <= 14){
+        return Number(val.properties.sizerank) < 15;
+      } else{
+        return Math.round(zoom) === Number(val.properties.sizerank);
+      }
+    });
+    const modifiedResultIcon = {
+      ...originalIcon,
+      features: modifiedFeatures,
+    };
+    setIconBuildings(modifiedResultIcon);
+  }, [originalIcon, zoom]);
+
   const filteredIconBuildings = {
     ...iconBuildings,
     features:
@@ -238,36 +260,45 @@ const AccessibilityMenu = () => {
       mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
       mapboxAccessToken={token}
       onClick={handleMapClick}
-      onZoom={(e) => handleZoom(e.viewState.zoom)}
+      onZoom={(e) => {
+        handleZoom(e.viewState.zoom);
+      }}
     >
-      {/* <div style={{ position: "fixed", bottom: 100, left: 10, zIndex: 999 }}>
-        Zoom Level: {viewport.zoom}
-      </div> */}
+      <div style={{ position: "fixed", bottom: 90, left: 40, zIndex: 999 }}>
+        Zoom Level: {Math.round(zoom)}
+      </div>
       <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
         <div style={{ color: "blue", fontSize: "24px" }}>
           <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
         </div>
       </Marker>
       {/* comment this first just in case */}
-      {/* {filteredIconBuildings &&
+      {filteredIconBuildings &&
         filteredIconBuildings?.features?.map((val, index) => (
           <div key={index}>
             <Marker
               latitude={val.geometry.coordinates[1]}
               longitude={val.geometry.coordinates[0]}
             >
-              <div style={{ color: "black", fontSize:'12px', fontFamily:"Inter" }}>
+              <div
+                style={{
+                  color: "black",
+                  fontSize: "12px",
+                  fontFamily: "Inter",
+                }}
+              >
                 <Image
                   src={`/icons_maki/${val.properties.maki}.svg`}
                   alt="Icon"
                   width={15}
                   height={15}
-                /> 
-               <label> {val?.properties?.name || ""}</label>
+                />
+                <label> {val?.properties?.name || ""}</label>
+                <p> <b>Size rank: {val?.properties?.sizerank || ""}</b></p>
               </div>
             </Marker>
           </div>
-        ))} */}
+        ))}
 
       {isoData && (
         <Source id="iso" type="geojson" data={isoData}>

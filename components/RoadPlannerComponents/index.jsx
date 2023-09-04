@@ -41,6 +41,25 @@ const RoadPlanner = () => {
       setFilter([{ label: "Transit", value: "transit" }]);
     }
   };
+
+  const getModeIconPath = (mode) => {
+    switch (mode) {
+      case "BUS":
+        return "/icons/bus-blue-icon-map.svg";
+      case "TRAIN":
+        return "/icons/train-red-icon-map.svg";
+      case "MRT":
+        return "/icons/mrt-yellow-icon-map.svg";
+      case "LRT":
+        return "/icons/lrt-red-icon-map.svg";
+      case "micro-bus":
+        return "/icons/angkot-purple-icon-map.svg";
+      case "OTHERS":
+        return "/icons/angkot-purple-icon-map.svg";
+      default:
+        return "/icons/default-icon-map.svg";
+    }
+  };
   useEffect(() => {
     // Check if both startPoint and endPoint are not null before proceeding
     if (startPoint !== null && endPoint !== null) {
@@ -194,7 +213,10 @@ const RoadPlanner = () => {
           </div>
         </Marker>
       )}
-      {startPoint !== null && endPoint !== null && pointStartTransit.length > 0 && filter[0].value === "transit" 
+      {startPoint !== null &&
+      endPoint !== null &&
+      pointStartTransit.length > 0 &&
+      filter[0].value === "transit"
         ? pointStartTransit.map((point, index) => {
             return (
               <div key={index}>
@@ -206,11 +228,7 @@ const RoadPlanner = () => {
                 >
                   <div style={{ color: "blue", fontSize: "24px" }}>
                     <Image
-                      src={
-                        point.properties.mode === "BUS"
-                          ? "/icons/bus-blue-icon-map.svg"
-                          : "/icons/train-red-icon-map.svg"
-                      }
+                      src={getModeIconPath(point.properties.mode)}
                       alt="Icon"
                       width={30}
                       height={30}
@@ -222,7 +240,10 @@ const RoadPlanner = () => {
           })
         : null}
 
-      {startPoint !== null && endPoint !== null && pointEndTransit.length > 0 && filter[0].value === "transit" 
+      {startPoint !== null &&
+      endPoint !== null &&
+      pointEndTransit.length > 0 &&
+      filter[0].value === "transit"
         ? pointEndTransit.map((point, index) => {
             return (
               <div key={index}>
@@ -234,11 +255,7 @@ const RoadPlanner = () => {
                 >
                   <div style={{ color: "blue", fontSize: "24px" }}>
                     <Image
-                      src={
-                        point.properties.mode === "BUS"
-                          ? "/icons/bus-blue-icon-map.svg"
-                          : "/icons/train-red-icon-map.svg"
-                      }
+                      src={getModeIconPath(point.properties.mode)}
                       alt="Icon"
                       width={30}
                       height={30}
@@ -273,13 +290,20 @@ const RoadPlanner = () => {
                     "#3064B9",
                     "TRAIN",
                     "#F04438",
+                    "MRT",
+                    "#F88E00",
+                    "LRT",
+                    "#CEDF16",
+                    "micro-bus",
+                    "#FF06D6",
+                    "OTHERS",
+                    "#0D2771",
                     "#AAAAAA",
                   ],
                   "#AAAAAA",
                 ],
                 "line-width": 4,
-                "line-opacity":filter[0].value === "transit" ? 1 : 0.2,
-
+                "line-opacity": filter[0].value === "transit" ? 1 : 0.2,
               }}
             />
           </Source>
@@ -289,9 +313,9 @@ const RoadPlanner = () => {
               id="isoDrivingLayer"
               type="line"
               paint={{
-                "line-color": "#45B2EF", 
+                "line-color": "#45B2EF",
                 "line-width": 4,
-                "line-opacity":filter[0].value === "transit" ? 0.2 : 1,
+                "line-opacity": filter[0].value === "transit" ? 0.2 : 1,
               }}
             />
           </Source>

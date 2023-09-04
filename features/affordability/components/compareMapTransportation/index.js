@@ -1,12 +1,10 @@
-import { Layer, Map, Source } from "react-map-gl";
-import FilterCompare from "../filterCompare";
+// Transportation
 import styles from "./compareMap.module.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
-
-import MapAffordability from "../mapAffordability";
 import { Summary } from "./element";
 import Image from "next/image";
 import ReactEcharts from "echarts-for-react";
+import MapTransport from "../MapTransport";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -42,9 +40,10 @@ const dummy = {
     },
   ],
 };
-const CompareMap = ({
+const CompareMapTransportation = ({
   setIsCompare,
   allData,
+  setListData,
   listData,
   colorLayer,
   origin,
@@ -145,11 +144,13 @@ const CompareMap = ({
   );
 
   function handleClose(temp) {
-    console.log(temp)
+    console.log("TIPE", temp)
     if (temp === 1) {
       console.log("Origin2", origin2)
       setOrigin(origin2);
+      localStorage.setItem("origin", JSON.stringify(origin2))
       setDestination(destination2);
+      localStorage.setItem("destination", JSON.stringify(destination2))
       setTransport(transport2);
       setTransport2(null);
       setOrigin2(null);
@@ -165,12 +166,13 @@ const CompareMap = ({
   return (
     <div className={`${styles.container}`}>
       <div className={`${styles.map}`}>
-        <MapAffordability
+        <MapTransport
           origin={origin}
           setOrigin={setOrigin}
           destination={destination}
           setDestination={setDestination}
           allData={allData}
+          setListData={setListData}
           listData={listData}
           colorLayer={colorLayer}
           transport={transport}
@@ -180,12 +182,13 @@ const CompareMap = ({
         />
       </div>
       <div className={`${styles.map}`}>
-        <MapAffordability
+        <MapTransport
           origin={origin2}
           setOrigin={setOrigin2}
           destination={destination2}
           setDestination={setDestination2}
           allData={allData}
+          setListData={setListData}
           listData={listData}
           colorLayer={colorLayer}
           transport={transport2}
@@ -272,10 +275,10 @@ const CompareMap = ({
               <div className={`cardContent`}>
                 <div className={`cardValue`}>
                   {posLayer === 0
-                    ? destination?.["rh.gocar"] ?? 0
-                    : destination2?.["rh.gocar"] ?? 0}
+                    ? (destination?.["d.dist"]/1000).toFixed(2)  ?? 0
+                    : (destination2?.["d.dist"]/1000).toFixed(2)  ?? 0}
                 </div>
-                <div className={`cardParam`}>/ Hour</div>
+                <div className={`cardParam`}> KM</div>
               </div>
               <div className={`dashed`} />
               <div className={`cardTitle`}>
@@ -290,10 +293,10 @@ const CompareMap = ({
               <div className={`cardContent`}>
                 <div className={`cardValue`}>
                   {posLayer === 0
-                    ? destination?.["t.fare"] ?? 0
-                    : destination2?.["t.fare"] ?? 0}
+                    ? (destination?.["t.dist"]/1000).toFixed(2) ?? 0
+                    : (destination2?.["t.dist"]/1000).toFixed(2)?? 0}
                 </div>
-                <div className={`cardParam`}>/ Hour</div>
+                <div className={`cardParam`}> KM</div>
               </div>
             </div>
           </div>
@@ -310,4 +313,4 @@ const CompareMap = ({
   );
 };
 
-export default CompareMap;
+export default CompareMapTransportation;

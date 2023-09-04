@@ -30,7 +30,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
   const [layer, setLayer] = useState();
   const [filterLayer, setFilterLayer] = useState();
   const [filterPolygon, setFilterPolygon] = useState();
-  const [dataLocation, setDataLocation] = useState(null);
+  const [selectedData, setSelectedData] = useState(null);
   const [housingData, setHousingData] = useState(null);
   const [temp, setTemp] = useState(null);
   const [listColor, setListColor] = useState([]);
@@ -168,6 +168,59 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
     styleMap();
   }, [housingData]);
   
+
+  useEffect(() => {
+    if (selectedData) {
+      const coordinate = selectedData["centroid"]
+      const tempFilter = {
+        id: "outline",
+        type: "line",
+        source: "maine",
+        layout: {},
+        paint: {
+          "line-color": "#FFF",
+          "line-dasharray": [2, 1],
+          "line-width": 3,
+        },
+      };
+
+      const temp =  getColor(selectedData.H);
+      const tempFilterPolygon = {
+        id: "poly",
+        type: "fill",
+        source: "maine",
+        layout: {},
+        paint: {
+          "fill-color": [
+            "interpolate",
+            ["linear"],
+            ["get", "OBJECTID"],
+            1,
+            temp,
+          ],
+          "fill-opacity": 1,
+        },
+      };
+      setFilterPolygon(tempFilterPolygon);
+      setFilterLayer(tempFilter);
+      setViewPort({
+        ...viewPort,
+        longitude: coordinate["lng"],
+        latitude: coordinate["lat"],
+      });
+      const tempSummary = {properties: selectedData}
+      const updateTemp = {
+        ...viewPort,
+        longitude: coordinate["lng"],
+        latitude: coordinate["lat"],
+        WADMKD: tempSummary && tempSummary.properties.WADMKD,
+      };
+      
+      setTemp(updateTemp);
+      setSummary(tempSummary);
+    }
+  }, [selectedData]);
+
   const onClick = useCallback((event) => {
     const feature = event.features && event.features[0];
     if (feature) {
@@ -214,6 +267,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
         latitude: coordinate["lat"],
         WADMKD: feature && feature.properties.WADMKD,
       };
+      setSelectedData(updateTemp)
       setTemp(updateTemp);
       setSummary(feature);
     }
@@ -251,7 +305,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
   } else {
     return (
       <Container>
-        <SearchControlMap data={[]} positionTop={"150px"} />
+        <SearchControlMap data={listData} positionTop={"150px"} selectedData={selectedData} setSelectedData={setSelectedData}/>
         {summary ? (
           <SplitContainer>
             <HalfMap>
@@ -260,7 +314,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
                 initialViewState={viewPort}
                 onClick={onClick}
                 style={{ width: "100%", height: "100%" }}
-                mapStyle="mapbox://styles/mapbox/outdoors-v12"
+                mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
                 interactiveLayerIds={["data"]}
                 onMouseMove={onHover}
               >
@@ -334,7 +388,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
                   initialViewState={viewPort}
                   onClick={onClick}
                   style={{ width: "100%", height: "100%" }}
-                  mapStyle="mapbox://styles/mapbox/streets-v9"
+                  mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
                   interactiveLayerIds={["data"]}
                   generateId={true}
                   onMouseMove={onHover}

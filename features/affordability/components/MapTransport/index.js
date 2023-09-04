@@ -105,13 +105,14 @@ const transportData = [
   "Private Motorcycle",
 ];
 
-const MapAffordability = ({
+const MapTransport = ({
   origin,
   setOrigin,
   destination,
   setDestination,
   allData,
   colorLayer,
+  setListData,
   listData,
   transport,
   setTransport,
@@ -171,6 +172,8 @@ const MapAffordability = ({
     await temp.features.forEach((item) => {
       const tempItem = _fromOrigin[item.properties["WADMKD"]];
       if (tempItem) {
+        item.properties["t.dist"] = parseFloat(tempItem["t.dist"]);
+        item.properties["d.dist"] = parseFloat(tempItem["d.dist"]);
         item.properties["t.fare"] = parseFloat(tempItem["t.fare"]);
         item.properties["rh.gocar"] = parseFloat(tempItem["rh.gocar"]);
         item.properties["rh.tw.gojek"] = parseFloat(tempItem["rh.tw.gojek"]);
@@ -178,6 +181,8 @@ const MapAffordability = ({
         item.properties["tw.cost"] = parseFloat(tempItem["tw.cost"]);
         item.properties["color"] = getColor(parseFloat(tempItem[filterBy]));
       } else {
+        item.properties["t.dist"] = 0;
+        item.properties["d.dist"] = 0;
         item.properties["t.fare"] = 0;
         item.properties["rh.gocar"] = 0;
         item.properties["rh.tw.gojek"] = 0;
@@ -186,6 +191,14 @@ const MapAffordability = ({
         item.properties["color"] = getColor(0);
       }
     });
+    const listData = temp.features.filter((obj, index) => {
+      return (
+        index ===
+        temp.features.findIndex((o) => obj.properties.WADMKD === o.properties.WADMKD)
+      );
+    });
+
+    setListData(listData);
     setAllLocation(temp);
     styleMap();
   }
@@ -253,12 +266,14 @@ const MapAffordability = ({
     };
     setLayer(styleLayer);
   }
+
   useEffect(() => {
     console.log("CALL STATE");
+    
     styleMap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [transport,origin]);
-
+  }, [transport, origin]);
+  
   useEffect(() => {
     setAllLocation(allData);
   }, [allData]);
@@ -485,4 +500,4 @@ const MapAffordability = ({
   );
 };
 
-export default MapAffordability;
+export default MapTransport;
