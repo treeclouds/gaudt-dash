@@ -5,7 +5,7 @@ import { getDirectionDetailsTransitOrDrivingFunction } from "../../../api/saga";
 import Driving from "../Components/Driving";
 import Transit from "../Components/Transit";
 import Walking from "../Components/Walking";
-
+import moment from "moment";
 import {
   CO2Wrapper,
   EstimateWrapper,
@@ -58,6 +58,87 @@ const Summary = ({ direction, filter, setFilter }) => {
       return words[0];
     }
   }
+
+  const CheckWord = (word) => {
+    return (
+      word.includes("-") ? (
+        <p className="t14-bold">
+          <span className="bad-result">
+            {Math.abs(parseInt(word, 10))} Minutes
+          </span>{" "}
+           Slower
+        </p>
+      ) : (
+        <p className="t14-bold">
+          <span className="good-result">
+            {Math.abs(parseInt(word, 10))}{" "} Minutes
+          </span>{" "}
+           Faster
+        </p>
+      )
+    );
+  };
+
+  const CheckWordDistance = (word) => {
+    return (
+      word.includes("-") ? (
+        <p className="t14-bold">
+          <span className="bad-result">
+            {Math.abs(parseInt(word, 10))} Km
+          </span>{" "}
+           Further
+        </p>
+      ) : (
+        <p className="t14-bold">
+          <span className="good-result">
+            {Math.abs(parseInt(word, 10))}{" "} Km
+          </span>{" "}
+          Nearer
+        </p>
+      )
+    );
+  };
+
+  const CheckWordFuel = (word) => {
+    return (
+      word.includes("-") ? (
+        <p className="t14-bold">
+          <span className="bad-result">
+            {Math.abs(parseInt(word, 10))} %
+          </span>{" "}
+          Less Efficient
+        </p>
+      ) : (
+        <p className="t14-bold">
+          <span className="good-result">
+            {Math.abs(parseInt(word, 10))}{" "} %
+          </span>{" "}
+        More Efficient
+        </p>
+      )
+    );
+  };
+
+  const CheckWordCarbon = (word) => {
+    return (
+      word.includes("-") ? (
+        <p className="t14-bold">
+          <span className="bad-result">
+            {Math.abs(parseInt(word, 10))} g
+          </span>{" "}
+          More
+        </p>
+      ) : (
+        <p className="t14-bold">
+          <span className="good-result">
+            {Math.abs(parseInt(word, 10))}{" "} g
+          </span>{" "}
+        Less
+        </p>
+      )
+    );
+  };
+  
   return (
     <Wrapper>
       <p className="t18-semibold">Summary </p>
@@ -110,10 +191,7 @@ const Summary = ({ direction, filter, setFilter }) => {
                 <label className="t14-semibold">Carbon Emission</label>
               </div>
             </div>
-            <p className="t14-bold">
-              {" "}
-              {`Saved ${Co2_details?.co2e_saved?.text}`}
-            </p>
+            {CheckWordCarbon(Co2_details?.co2e_saved?.text)}
           </div>
           <div className="border-dotted">
             <div className="icon-label">
@@ -129,9 +207,7 @@ const Summary = ({ direction, filter, setFilter }) => {
                 <label className="t14-semibold">Fuel</label>
               </div>
             </div>
-            <p className="t14-bold">
-              {`Saved ${Co2_details?.cost_savings?.text}`}
-            </p>
+            {CheckWordFuel(Co2_details?.cost_savings?.text)}
           </div>
 
           <div className="border-dotted">
@@ -148,7 +224,8 @@ const Summary = ({ direction, filter, setFilter }) => {
                 <label className="t14-semibold">Distance</label>
               </div>
             </div>
-            <p className="t14-bold">{Co2_details?.dist_saved?.text || ""}</p>
+            {CheckWordDistance(Co2_details?.dist_saved?.text)}
+
           </div>
 
           <div>
@@ -165,7 +242,7 @@ const Summary = ({ direction, filter, setFilter }) => {
                 <label className="t14-semibold">Total Time</label>
               </div>
             </div>
-            <p className="t14-bold">{Co2_details?.time_saved?.text || ""}</p>
+            {CheckWord(Co2_details?.time_saved?.text)}
           </div>
         </CO2Wrapper>
       ) : (
