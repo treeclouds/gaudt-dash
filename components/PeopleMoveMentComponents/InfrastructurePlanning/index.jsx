@@ -130,6 +130,23 @@ const InfrastructurePlanning = () => {
       const dwellData = data.dataset.source.slice(1).map(a => a[1])
       const dwellName = data.dataset.source.slice(1).map(a => a[0])
       setTFFMedian({
+        dataZoom: [
+          {
+              id: 'dataZoomX',
+              type: 'slider',
+              xAxisIndex: [0],
+              filterMode: 'filter',   // Set as 'filter' so that the modification
+                                      // of window of xAxis will effect the
+                                      // window of yAxis.
+              start: 0,
+              end: 5
+          },
+          {
+   
+              start: 0,
+              end: 100
+          }
+      ],
         xAxis: {
           type: "category",
           data: dwellName,
@@ -145,8 +162,11 @@ const InfrastructurePlanning = () => {
         },
         series: [
           {
-            data: dwellData.map((a,i)=>{return {value:a,itemStyle: {
-              color:color[i],
+            data: dwellAscDsc==="Lowest-Highest"?dwellData.map((a,i)=>{return {value:a,itemStyle: {
+              color:color[0],
+              barBorderRadius: [10, 10, 0, 0],
+            },}}):dwellData.reverse().map((a,i)=>{return {value:a,itemStyle: {
+              color:color[0],
               barBorderRadius: [10, 10, 0, 0],
             },}}),
             type: "bar",
