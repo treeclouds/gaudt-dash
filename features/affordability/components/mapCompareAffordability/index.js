@@ -98,11 +98,10 @@ const dummy = {
 };
 
 const transportData = [
-  "Public Transport",
-  "Ride Hailing Car",
-  "Ride Hailing Motorcycle",
-  "Private Car",
-  "Private Motorcycle",
+  "Public Transit",
+  "Ride Hailing",
+  "Private Vehicle: Car",
+  "Private Vehicle: Motorcycle",
 ];
 
 const MapCompareAffordability = ({
@@ -568,6 +567,7 @@ const MapCompareAffordability = ({
           </Marker>
         ) : null}
       </Map>
+      
     </>
   );
 };

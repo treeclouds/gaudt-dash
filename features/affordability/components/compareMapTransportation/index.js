@@ -1,10 +1,17 @@
 // Transportation
 import styles from "./compareMap.module.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Summary } from "./element";
+import {
+  Color,
+  ContentWrapper,
+  Summary,
+  Wrapper,
+  WrapperRight,
+} from "./element";
 import Image from "next/image";
 import ReactEcharts from "echarts-for-react";
 import MapTransport from "../MapTransport";
+import Legend from "../Legend";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -70,6 +77,10 @@ const CompareMapTransportation = ({
   const selectedDestination = (destination && destination.WADMKD) || "";
   const [posLayer, setPosLayer] = useState(0);
   const [option, setOption] = useState(dummy);
+  const [listColor, setListColor] = useState([]);
+  const [listGrade, setListGrade] = useState([]);
+  const [listColor2, setListColor2] = useState([]);
+  const [listGrade2, setListGrade2] = useState([]);
 
   useEffect(() => {
     if (destination) {
@@ -124,10 +135,10 @@ const CompareMapTransportation = ({
       };
       setOption(dummy);
     } else {
-      setOption({})
+      setOption({});
     }
   }, [destination, destination2, posLayer]);
-  
+
   const filterOrigin = useMemo(
     () => ["in", "WADMKD", selectedOrigin],
     [selectedOrigin]
@@ -141,20 +152,20 @@ const CompareMapTransportation = ({
   function handleClose(temp) {
     if (temp === 1) {
       setOrigin(origin2);
-      localStorage.setItem("origin", JSON.stringify(origin2))
+      localStorage.setItem("origin", JSON.stringify(origin2));
       setDestination(destination2);
-      localStorage.setItem("destination", JSON.stringify(destination2))
+      localStorage.setItem("destination", JSON.stringify(destination2));
       setTransport(transport2);
       setTransport2(null);
       setOrigin2(null);
-      setDestination2(null)
+      setDestination2(null);
     } else {
       setTransport2(null);
       setOrigin2(null);
-      setDestination2(null)
+      setDestination2(null);
     }
     setIsCompare(false);
-  } 
+  }
 
   return (
     <div className={`${styles.container}`}>
@@ -172,7 +183,35 @@ const CompareMapTransportation = ({
           setTransport={setTransport}
           tipe={1}
           closeHandle={handleClose}
+          setListColor={setListColor}
+          listColor={listColor}
+          setListGrade={setListGrade}
+          listGrade={listGrade}
         />
+        <Wrapper>
+          <p className="t14-bold">{transport}</p>
+          <ContentWrapper>
+            <Color color={listColor[0]} />
+            <Color color={listColor[1]} />
+            <Color color={listColor[2]} />
+            <Color color={listColor[3]} />
+            <Color color={listColor[4]} />
+            <Color color={listColor[5]} />
+            <Color color={listColor[6]} />
+            <Color color={listColor[7]} />
+            <div className="t12-regular">{listGrade[0] / 1000}</div>
+            <div className="t12-regular">{listGrade[1] / 1000}</div>
+            <div className="t12-regular">{listGrade[2] / 1000}</div>
+            <div className="t12-regular">{listGrade[3] / 1000}</div>
+            <div className="t12-regular">{listGrade[4] / 1000}</div>
+            <div className="t12-regular">{listGrade[5] / 1000}</div>
+            <div className="t12-regular">{listGrade[6] / 1000}</div>
+            <div className="t12-regular">
+              {">"}
+              {listGrade[7] / 1000}
+            </div>
+          </ContentWrapper>
+        </Wrapper>
       </div>
       <div className={`${styles.map}`}>
         <MapTransport
@@ -188,7 +227,35 @@ const CompareMapTransportation = ({
           setTransport={setTransport2}
           tipe={2}
           closeHandle={handleClose}
+          setListColor={setListColor2}
+          listColor={listColor2}
+          setListGrade={setListGrade2}
+          listGrade={listGrade2}
         />
+        <WrapperRight>
+          <p className="t14-bold">{transport2}</p>
+          <ContentWrapper>
+            <Color color={listColor[0]} />
+            <Color color={listColor[1]} />
+            <Color color={listColor[2]} />
+            <Color color={listColor[3]} />
+            <Color color={listColor[4]} />
+            <Color color={listColor[5]} />
+            <Color color={listColor[6]} />
+            <Color color={listColor[7]} />
+            <div className="t12-regular">{listGrade[0] / 1000}</div>
+            <div className="t12-regular">{listGrade[1] / 1000}</div>
+            <div className="t12-regular">{listGrade[2] / 1000}</div>
+            <div className="t12-regular">{listGrade[3] / 1000}</div>
+            <div className="t12-regular">{listGrade[4] / 1000}</div>
+            <div className="t12-regular">{listGrade[5] / 1000}</div>
+            <div className="t12-regular">{listGrade[6] / 1000}</div>
+            <div className="t12-regular">
+              {">"}
+              {listGrade[7] / 1000}
+            </div>
+          </ContentWrapper>
+        </WrapperRight>
       </div>
       <Summary>
         <div className={`title t16-semibold`}>
@@ -268,8 +335,8 @@ const CompareMapTransportation = ({
               <div className={`cardContent`}>
                 <div className={`cardValue`}>
                   {posLayer === 0
-                    ? (destination?.["d.dist"]/1000).toFixed(2)  ?? 0
-                    : (destination2?.["d.dist"]/1000).toFixed(2)  ?? 0}
+                    ? (destination?.["d.dist"] / 1000).toFixed(2) ?? 0
+                    : (destination2?.["d.dist"] / 1000).toFixed(2) ?? 0}
                 </div>
                 <div className={`cardParam`}> KM</div>
               </div>
@@ -286,8 +353,8 @@ const CompareMapTransportation = ({
               <div className={`cardContent`}>
                 <div className={`cardValue`}>
                   {posLayer === 0
-                    ? (destination?.["t.dist"]/1000).toFixed(2) ?? 0
-                    : (destination2?.["t.dist"]/1000).toFixed(2)?? 0}
+                    ? (destination?.["t.dist"] / 1000).toFixed(2) ?? 0
+                    : (destination2?.["t.dist"] / 1000).toFixed(2) ?? 0}
                 </div>
                 <div className={`cardParam`}> KM</div>
               </div>
@@ -296,9 +363,9 @@ const CompareMapTransportation = ({
           <div className={`chart`}>
             <div className={`t14-semibold`}>Average Cost</div>
             <ReactEcharts
-                style={{ margin: 0, padding: 0, width: "100%" }}
-                option={option}
-              />
+              style={{ margin: 0, padding: 0, width: "100%" }}
+              option={option}
+            />
           </div>
         </>
       </Summary>

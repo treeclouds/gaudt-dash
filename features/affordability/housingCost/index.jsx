@@ -86,8 +86,8 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
 
   function styleMap() {
     const values = [];
-    const tempColor = colorLayer["affordability housing"]["color"];
-    const tempGrade = colorLayer["affordability housing"]["grades"];
+    const tempColor = colorLayer["housing cost"]["color"];
+    const tempGrade = colorLayer["housing cost"]["grades"];
 
     setListColor(tempColor);
     setListGrade(tempGrade);
@@ -239,7 +239,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
         },
       };
 
-      const temp = getColor(feature.properties.H);
+      const temp = feature.properties.color;
       const coordinate = JSON.parse(feature.properties["centroid"]);
       feature.properties["centroid"] = coordinate;
       const tempFilterPolygon = {
@@ -409,8 +409,8 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
             ) : null}
           </>
         )}
-
-        <Legend label={"Housing Cost"} pos={0}/>
+       <Legend label={"Housing Cost"} listColor={listColor} listGrade={listGrade}/>
+        
       </Container>
     );
   }

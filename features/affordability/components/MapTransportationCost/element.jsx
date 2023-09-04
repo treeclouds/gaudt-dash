@@ -174,7 +174,7 @@ export const Summary = styled.div`
 
 export const SummaryEmpty = styled.div`
   display: flex;
-  width: 320px;
+  width: 100%;
   padding: 16px 14px;
   flex-direction: column;
   align-items: flex-start;

@@ -6,7 +6,7 @@ import CompareMapTransportation from "../components/compareMapTransportation";
 
 const TransportationCost = ({ allData, listData, setListData, colorLayer }) => {
   const [loading, setLoading] = useState(true);
-  const [isCompare, setIsCompare] = useState(false);
+  const [isCompare, setIsCompare] = useState(true);
   const [origin, setOrigin] = useState(null);
   const [destination, setDestination] = useState(null);
   const [origin2, setOrigin2] = useState(null);

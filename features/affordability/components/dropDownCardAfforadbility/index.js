@@ -4,6 +4,7 @@ import styles from "./dropDownCardAfforadbility.module.css";
 import { useEffect, useState } from "react";
 import { getAllArea } from "../../../../api";
 import DropDownSearch from "../dropDownSearch";
+import { formatSubstring } from "../../../../utils/formatter";
 
 const DropDownCardAfforadbility = ({
   listData,
@@ -68,7 +69,7 @@ const DropDownCardAfforadbility = ({
       <div className={styles.filterData}>
         {origin && destination ? (
           <>
-            {origin?.WADMKD} &#8594; {destination?.WADMKD}
+            {formatSubstring(`${origin?.WADMKD} → ${destination?.WADMKD}`, 15)}
           </>
         ) : origin ? (
           <>{origin?.WADMKD} &#8594;</>

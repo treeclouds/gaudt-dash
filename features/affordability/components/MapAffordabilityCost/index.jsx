@@ -15,6 +15,7 @@ import Image from "next/image";
 import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
 import ModalCompareMap from "../modalCompareMap";
 import { formatCurrency } from "../../../../utils/formatter";
+import Legend from "../Legend";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -757,6 +758,7 @@ const MapAffordabilityCost = ({
           </SummaryEmpty>
         )}
       </Summary>
+      <Legend label={"Affordability Cost"} listColor={listColor} listGrade={listGrade}/>
     </Container>
   );
 };

@@ -12,6 +12,12 @@ export const Wrapper = styled.div`
   padding: 2% 2%;
 `;
 
+export const Color = styled.div`
+  background-color:  ${(props) =>
+    props.color ? props.color : "#FDF4DC"};
+  height: 10px;
+`
+
 export const ContentWrapper = styled.div`
   display: grid;
   grid-template-columns: repeat(8, 70px);
