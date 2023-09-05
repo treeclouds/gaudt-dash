@@ -8,7 +8,7 @@ import {
   Summary,
   SummaryEmpty,
 } from "./element";
-import { Layer, Map, Marker, Source } from "react-map-gl";
+import { Layer, Map, Marker, Popup, Source } from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import ReactEcharts from "echarts-for-react";
 import Image from "next/image";
@@ -68,7 +68,6 @@ const destinationLayer = {
   layout: {},
   paint: {
     "line-color": "#F04438",
-    "line-dasharray": [2, 1],
     "line-width": 3,
   },
 };
@@ -155,6 +154,13 @@ const MapTransportationCost = ({
     zoom: 12,
   });
 
+  const [hoverInfo, setHoverInfo] = useState({
+    longitude: null,
+    latitude: null,
+    countyName: "",
+    color: "#FFF",
+  });
+
   function styleMap() {
     const values = [];
     const filterLayer =
@@ -215,14 +221,14 @@ const MapTransportationCost = ({
   function IsJsonString(str) {
     try {
       var json = JSON.parse(str);
-      return (typeof json === 'object');
+      return typeof json === "object";
     } catch (e) {
       return false;
     }
   }
   useEffect(() => {
     const temp = JSON.parse(localStorage.getItem("origin"));
-    if(temp) {
+    if (temp) {
       setOrigin(temp);
       let from_origin;
       if (IsJsonString(temp.from_origin)) {
@@ -230,18 +236,16 @@ const MapTransportationCost = ({
       } else {
         from_origin = temp.from_origin;
       }
-    
-      updateDataMap(from_origin)
+
+      updateDataMap(from_origin);
       const tempDestiantion = JSON.parse(localStorage.getItem("destination"));
       if (tempDestiantion) {
-        setDestination(tempDestiantion)
+        setDestination(tempDestiantion);
       }
     }
     // styleMap();
     setAllLocation(allData);
-  }, [allData]);
-
-
+  }, []);
 
   function handleApply(tempOrigin, tempDestination) {
     if (tempOrigin) {
@@ -386,7 +390,9 @@ const MapTransportationCost = ({
     const listData = temp.features.filter((obj, index) => {
       return (
         index ===
-        temp.features.findIndex((o) => obj.properties.WADMKD === o.properties.WADMKD)
+        temp.features.findIndex(
+          (o) => obj.properties.WADMKD === o.properties.WADMKD
+        )
       );
     });
 
@@ -394,7 +400,6 @@ const MapTransportationCost = ({
     setAllLocation(temp);
     styleMap();
   }
-
 
   const onClick = useCallback(
     (event) => {
@@ -411,17 +416,17 @@ const MapTransportationCost = ({
         }
         if (IsJsonString(temp.centroid)) {
           coordinate = JSON.parse(temp.centroid);
-          temp["centroid"] = coordinate
+          temp["centroid"] = coordinate;
         } else {
           coordinate = temp.centroid;
         }
-      
+
         setViewPort({
           ...viewPort,
           longitude: coordinate.lng,
           latitude: coordinate.lat,
         });
-       
+
         temp["longitude"] = coordinate.lng;
         temp["latitude"] = coordinate.lat;
         if (origin) {
@@ -503,6 +508,24 @@ const MapTransportationCost = ({
   function handleOpenModal() {
     setOpenModal(true);
   }
+
+  const selectedHover = (hoverInfo && hoverInfo.OBJECTID) || "";
+
+  async function onHover(event) {
+    const county = event.features && event.features[0];
+    if (county) {
+      setHoverInfo({
+        longitude: event.lngLat.lng,
+        latitude: event.lngLat.lat,
+        OBJECTID: county && county.properties.OBJECTID,
+        countyName: county && county.properties.WADMKD,
+        color: county.properties.color ? county.properties.color : "#FFF",
+      });
+    } else {
+      setHoverInfo(null);
+    }
+  }
+
   return (
     <Container>
       <MapContainer>
@@ -592,6 +615,7 @@ const MapTransportationCost = ({
         <Map
           ref={mapRef}
           onClick={onClick}
+          onMouseMove={onHover}
           mapboxAccessToken={MAPBOX_TOKEN}
           initialViewState={viewPort}
           style={{ width: "100%", height: "100%" }}
@@ -637,6 +661,17 @@ const MapTransportationCost = ({
               </div>
             </Marker>
           ) : null}
+          {selectedHover && (
+            <Popup
+              longitude={hoverInfo?.longitude}
+              latitude={hoverInfo?.latitude}
+              offset={[0, -10]}
+              closeButton={false}
+              className="county-info"
+            >
+              {hoverInfo.countyName}
+            </Popup>
+          )}
         </Map>
       </MapContainer>
       <Summary>
@@ -701,7 +736,7 @@ const MapTransportationCost = ({
                 </div>
                 <div className={`cardContent`}>
                   <div className={`cardValue`}>
-                    {(destination?.["d.dist"]/1000).toFixed(2) ?? 0}
+                    {(destination?.["d.dist"] / 1000).toFixed(2) ?? 0}
                   </div>
                   <div className={`cardParam`}> KM / Hour</div>
                 </div>
@@ -717,7 +752,7 @@ const MapTransportationCost = ({
                 </div>
                 <div className={`cardContent`}>
                   <div className={`cardValue`}>
-                    {(destination?.["t.dist"]/1000).toFixed(2) ?? 0}
+                    {(destination?.["t.dist"] / 1000).toFixed(2) ?? 0}
                   </div>
                   <div className={`cardParam`}> KM / Hour</div>
                 </div>
@@ -745,7 +780,11 @@ const MapTransportationCost = ({
           </SummaryEmpty>
         )}
       </Summary>
-      <Legend label={"Transportation Cost"} listColor={listColor} listGrade={listGrade}/>
+      <Legend
+        label={"Transportation Cost"}
+        listColor={listColor}
+        listGrade={listGrade}
+      />
     </Container>
   );
 };

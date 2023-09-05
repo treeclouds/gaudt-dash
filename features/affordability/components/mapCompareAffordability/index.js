@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Layer, Map, Marker, Source } from "react-map-gl";
+import { Layer, Map, Marker, Popup, Source } from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import { FilterContainer } from "../MapTransportationCost/element";
 import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
@@ -132,7 +132,14 @@ const MapCompareAffordability = ({
     zoom: 12,
   });
   const [isOpenLocation, setIsOpenLocation] = useState(false);
-  
+
+  const [hoverInfo, setHoverInfo] = useState({
+    longitude: null,
+    latitude: null,
+    countyName: "",
+    color: "#FFF",
+  });
+
   function getColor(d) {
     return d > listGrade[7]
       ? listColor[7]
@@ -152,7 +159,7 @@ const MapCompareAffordability = ({
       ? listColor[0]
       : listColor[0];
   }
-  
+
   function getIncomeLevel(kab_kota) {
     let income = 0;
 
@@ -331,14 +338,13 @@ const MapCompareAffordability = ({
     setLayer(styleLayer);
   }
 
-
   // Handle if Transportation is changing
   useEffect(() => {
-    if(origin) {
-      updateDataMap(origin.from_origin)
+    if (origin) {
+      updateDataMap(origin.from_origin);
       styleMap();
     }
-   
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transport, origin, destination, filterOrigin, filterDestination]);
 
@@ -350,13 +356,11 @@ const MapCompareAffordability = ({
       return false;
     }
   }
-  
+
   useEffect(() => {
-    
     // styleMap();
     setAllLocation(allData);
   }, [allData]);
-
 
   function handleLocationOpen() {
     setIsOpenLocation(!isOpenLocation);
@@ -410,17 +414,17 @@ const MapCompareAffordability = ({
         }
         if (IsJsonString(temp.centroid)) {
           coordinate = JSON.parse(temp.centroid);
-          temp["centroid"] = coordinate
+          temp["centroid"] = coordinate;
         } else {
           coordinate = temp.centroid;
         }
-        
+
         setViewPort({
           ...viewPort,
           longitude: coordinate.lng,
           latitude: coordinate.lat,
         });
-       
+
         temp["longitude"] = coordinate.lng;
         temp["latitude"] = coordinate.lat;
         if (origin) {
@@ -428,10 +432,7 @@ const MapCompareAffordability = ({
             localStorage.setItem("destinatinoAffordability", null);
             setDestination(null);
             setOrigin(temp);
-            localStorage.setItem(
-              "originAffordability",
-              JSON.stringify(temp)
-            );
+            localStorage.setItem("originAffordability", JSON.stringify(temp));
             setAllLocation(null);
             updateDataMap(from_origin);
             setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
@@ -449,10 +450,7 @@ const MapCompareAffordability = ({
           localStorage.setItem("destinatinoAffordability", null);
           setDestination(null);
           setOrigin(temp);
-          localStorage.setItem(
-            "originAffordability",
-            JSON.stringify(temp)
-          );
+          localStorage.setItem("originAffordability", JSON.stringify(temp));
           setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
           // updateDataMap(from_origin);
           setAllLocation(null);
@@ -462,6 +460,23 @@ const MapCompareAffordability = ({
     },
     [allLocation, origin, destination]
   );
+
+  const selectedHover = (hoverInfo && hoverInfo.OBJECTID) || "";
+
+  const onHover = useCallback((event) => {
+    const county = event.features && event.features[0];
+    if (county) {
+      setHoverInfo({
+        longitude: event.lngLat.lng,
+        latitude: event.lngLat.lat,
+        OBJECTID: county && county.properties.OBJECTID,
+        countyName: county && county.properties.WADMKD,
+        color: county.properties.color ? county.properties.color : "#FFF",
+      });
+    } else {
+      setHoverInfo(null);
+    }
+  }, []);
 
   return (
     <>
@@ -491,7 +506,12 @@ const MapCompareAffordability = ({
             setValue={setTransport}
           />
         </div>
-        <div className={`btn`} onClick={() => {closeHandle(tipe)} }>
+        <div
+          className={`btn`}
+          onClick={() => {
+            closeHandle(tipe);
+          }}
+        >
           <Image
             alt="/icons/cancel.svg"
             src={"/icons/cancel.svg"}
@@ -523,7 +543,7 @@ const MapCompareAffordability = ({
         onClick={onClick}
         mapboxAccessToken={MAPBOX_TOKEN}
         initialViewState={viewPort}
-        style={{ width: "100%", height: 800  }}
+        style={{ width: "100%", height: 800 }}
         mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
         interactiveLayerIds={["data"]}
       >
@@ -566,8 +586,19 @@ const MapCompareAffordability = ({
             </div>
           </Marker>
         ) : null}
+
+        {hoverInfo && (
+          <Popup
+            longitude={hoverInfo?.longitude}
+            latitude={hoverInfo?.latitude}
+            offset={[0, -10]}
+            closeButton={false}
+            className="county-info"
+          >
+            {hoverInfo.countyName}
+          </Popup>
+        )}
       </Map>
-      
     </>
   );
 };

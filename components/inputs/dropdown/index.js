@@ -57,7 +57,7 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
                   className={`dropdown-item ${styles.dropDownContentActive}`}
                   onClick={() => setValue(data)}
                 >
-                  <div>{formatSubstring(data, 15)}</div>
+                  <div>{formatSubstring(data, 16)}</div>
                   <div className={`${styles.imageCheck}`}>
                     <Image
                       alt="/icons/affordability/check.svg"

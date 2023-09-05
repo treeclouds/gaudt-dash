@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Layer, Map, Marker, Source } from "react-map-gl";
+import { Layer, Map, Marker, Popup, Source } from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import { FilterContainer } from "../MapTransportationCost/element";
 import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
@@ -105,6 +105,7 @@ const transportData = [
   "Private Motorcycle",
 ];
 
+
 const MapTransport = ({
   origin,
   setOrigin,
@@ -135,6 +136,13 @@ const MapTransport = ({
     zoom: 12,
   });
   const [isOpenLocation, setIsOpenLocation] = useState(false);
+
+  const [hoverInfo, setHoverInfo] = useState({
+    longitude: null,
+    latitude: null,
+    countyName: "",
+    color: "#FFF",
+  });
 
   function getColor(d) {
     return d > listGrade[7]
@@ -394,6 +402,23 @@ const MapTransport = ({
     [allLocation, origin, destination]
   );
 
+  const selectedHover = (hoverInfo && hoverInfo.OBJECTID) || "";
+
+  const onHover = useCallback((event) => {
+    const county = event.features && event.features[0];
+    if (county) {
+      setHoverInfo({
+        longitude: event.lngLat.lng,
+        latitude: event.lngLat.lat,
+        OBJECTID: county && county.properties.OBJECTID,
+        countyName: county && county.properties.WADMKD,
+        color: county.properties.color ? county.properties.color : "#FFF",
+      });
+    } else {
+      setHoverInfo(null);
+    }
+  }, []);
+  
   return (
     <>
       <FilterContainer>
@@ -457,6 +482,7 @@ const MapTransport = ({
       <Map
         ref={mapRef}
         onClick={onClick}
+        onMouseMove={onHover}
         mapboxAccessToken={MAPBOX_TOKEN}
         initialViewState={viewPort}
         style={{ width: "100%", height: 800 }}
@@ -502,6 +528,17 @@ const MapTransport = ({
             </div>
           </Marker>
         ) : null}
+        {hoverInfo && (
+          <Popup
+            longitude={hoverInfo?.longitude}
+            latitude={hoverInfo?.latitude}
+            offset={[0, -10]}
+            closeButton={false}
+            className="county-info"
+          >
+            {hoverInfo.countyName}
+          </Popup>
+        )}
       </Map>
     </>
   );
