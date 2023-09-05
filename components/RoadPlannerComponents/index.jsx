@@ -47,7 +47,8 @@ const RoadPlanner = () => {
     "MRT",
     "LRT",
     "WALKING",
-    "micro-bus",
+    "ANGKOT",
+    "MIKROTRANS",
     "OTHERS",
   ];
   const getModeIconPath = (mode) => {

@@ -48,7 +48,8 @@ const index = ({ steps }) => {
       case "lrt":
       case "tram":
         return "/icons/LRT_start.svg";
-      case "micro-bus":
+      case "mikrotrans":
+      case "angkot":
         return "/icons/Microbus_start.svg";
       case "others":
         return "/icons/Others_start.svg";
