@@ -8,7 +8,7 @@ import {
   Summary,
   SummaryEmpty,
 } from "./element";
-import { Layer, Map, Marker, Source } from "react-map-gl";
+import { Layer, Map, Marker, Popup, Source } from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import ReactEcharts from "echarts-for-react";
 import Image from "next/image";
@@ -120,6 +120,13 @@ const MapAffordabilityCost = ({
     longitude: 106.80969,
     latitude: -6.20008,
     zoom: 12,
+  });
+
+  const [hoverInfo, setHoverInfo] = useState({
+    longitude: null,
+    latitude: null,
+    countyName: "",
+    color: "#FFF",
   });
 
   function styleMap() {
@@ -238,7 +245,7 @@ const MapAffordabilityCost = ({
       },
     };
   }
-  
+
   const selectedOrigin = (origin && origin.OBJECTID) || "";
   const selectedDestination = (destination && destination.OBJECTID) || "";
 
@@ -405,17 +412,17 @@ const MapAffordabilityCost = ({
         }
         if (IsJsonString(temp.centroid)) {
           coordinate = JSON.parse(temp.centroid);
-          temp["centroid"] = coordinate
+          temp["centroid"] = coordinate;
         } else {
           coordinate = temp.centroid;
         }
-        
+
         setViewPort({
           ...viewPort,
           longitude: coordinate.lng,
           latitude: coordinate.lat,
         });
-       
+
         temp["longitude"] = coordinate.lng;
         temp["latitude"] = coordinate.lat;
         if (origin) {
@@ -423,10 +430,7 @@ const MapAffordabilityCost = ({
             localStorage.setItem("destinatinoAffordability", null);
             setDestination(null);
             setOrigin(temp);
-            localStorage.setItem(
-              "originAffordability",
-              JSON.stringify(temp)
-            );
+            localStorage.setItem("originAffordability", JSON.stringify(temp));
             setAllLocation(null);
             updateDataMap(from_origin);
             setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
@@ -444,10 +448,7 @@ const MapAffordabilityCost = ({
           localStorage.setItem("destinatinoAffordability", null);
           setDestination(null);
           setOrigin(temp);
-          localStorage.setItem(
-            "originAffordability",
-            JSON.stringify(temp)
-          );
+          localStorage.setItem("originAffordability", JSON.stringify(temp));
           setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
           // updateDataMap(from_origin);
           setAllLocation(null);
@@ -465,6 +466,24 @@ const MapAffordabilityCost = ({
   function handleOpenModal() {
     setOpenModal(true);
   }
+
+  const selectedHover = (hoverInfo && hoverInfo.OBJECTID) || "";
+
+  async function onHover(event) {
+    const county = event.features && event.features[0];
+    if (county) {
+      setHoverInfo({
+        longitude: event.lngLat.lng,
+        latitude: event.lngLat.lat,
+        OBJECTID: county && county.properties.OBJECTID,
+        countyName: county && county.properties.WADMKD,
+        color: county.properties.color ? county.properties.color : "#FFF",
+      });
+    } else {
+      setHoverInfo(null);
+    }
+  }
+
   return (
     <Container>
       <MapContainer>
@@ -554,6 +573,7 @@ const MapAffordabilityCost = ({
         <Map
           ref={mapRef}
           onClick={onClick}
+          onMouseMove={onHover}
           mapboxAccessToken={MAPBOX_TOKEN}
           initialViewState={viewPort}
           style={{ width: "100%", height: "100%" }}
@@ -599,6 +619,17 @@ const MapAffordabilityCost = ({
               </div>
             </Marker>
           ) : null}
+          {hoverInfo && (
+            <Popup
+              longitude={hoverInfo?.longitude}
+              latitude={hoverInfo?.latitude}
+              offset={[0, -10]}
+              closeButton={false}
+              className="county-info"
+            >
+              {hoverInfo.countyName}
+            </Popup>
+          )}
         </Map>
       </MapContainer>
       <Summary>
@@ -758,7 +789,11 @@ const MapAffordabilityCost = ({
           </SummaryEmpty>
         )}
       </Summary>
-      <Legend label={"Affordability Cost"} listColor={listColor} listGrade={listGrade}/>
+      <Legend
+        label={"Affordability Cost"}
+        listColor={listColor}
+        listGrade={listGrade}
+      />
     </Container>
   );
 };
