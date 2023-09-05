@@ -61,7 +61,8 @@ const RoadPlanner = () => {
         return "/icons/MRT_square.svg";
       case "LRT":
         return "/icons/LRT_square.svg";
-      case "micro-bus":
+      case "MIKROTRANS":
+      case "ANGKOT":
         return "/icons/Microbus_square.svg";
       case "OTHERS":
         return "/icons/Others_square.svg";
@@ -262,7 +263,6 @@ const RoadPlanner = () => {
                   offsetLeft={-10}
                 >
                   <div style={{ color: "blue", fontSize: "24px" }}>
-                    
                     <Image
                       src={getModeIconPath(point.properties.mode)}
                       alt="Icon"
