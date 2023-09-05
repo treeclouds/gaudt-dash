@@ -5,7 +5,6 @@ import { getDirectionDetailsTransitOrDrivingFunction } from "../../../api/saga";
 import Driving from "../Components/Driving";
 import Transit from "../Components/Transit";
 import Walking from "../Components/Walking";
-import moment from "moment";
 import {
   CO2Wrapper,
   EstimateWrapper,

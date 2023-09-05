@@ -36,22 +36,34 @@ const index = ({ steps }) => {
 
     return formatTimeDifference(differenceInMinutes);
   };
+  const getModeIconPath = (mode) => {
+    switch (mode?.toLowerCase()) {
+      case "bus":
+        return "/icons/bus.svg";
+      case "train":
+        return "/icons/train.svg";
+      case "mrt":
+      case "subway":
+        return "/icons/MRT_start.svg";
+      case "lrt":
+      case "tram":
+        return "/icons/LRT_start.svg";
+      case "micro-bus":
+        return "/icons/Microbus_start.svg";
+      case "others":
+        return "/icons/Others_start.svg";
+      default:
+        return "/icons/Others_start.svg";
+    }
+  };
   return (
     <>
       <Wrapper type={steps?.transit_details?.line?.vehicle?.name}>
         <div className="header">
           <Image
-            src={
-              steps?.transit_details?.line?.vehicle?.name === "Train"
-                ? `/icons/train.svg`
-                : `/icons/bus.svg`
-            }
-            width={
-              steps?.transit_details?.line?.vehicle?.name === "Train" ? 35 : 35
-            }
-            height={
-              steps?.transit_details?.line?.vehicle?.name === "Train" ? 35 : 35
-            }
+            src={getModeIconPath(steps?.transit_details?.line?.vehicle?.type)}
+            width={35}
+            height={35}
             alt="vehicle-icon"
           />
           <div className="color-div"></div>
@@ -74,7 +86,9 @@ const index = ({ steps }) => {
         </div>
         <div className="t12-medium space-between">
           <div>
-            <label className="t12-medium">{steps?.transit_details?.headsign}</label>
+            <label className="t12-medium">
+              {steps?.transit_details?.headsign}
+            </label>
             <br />
             <label className="t12-medium">
               {`${steps?.transit_details?.num_stops} Stops, (${differenceTime(

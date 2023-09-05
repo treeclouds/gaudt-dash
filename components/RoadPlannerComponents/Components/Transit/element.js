@@ -16,7 +16,26 @@ export const Wrapper = styled.div`
   .color-div{
     position: absolute;
     width: 1rem ;
-    background-color:${props => props.type==="Train" ? ' #f04438' : '#3064B9'};
+    background-color: ${(props) => {
+    switch (props.type.toLowerCase()) {
+      case "train":
+        return "#f04438";
+      case "bus":
+        return "#3064B9";
+      case "mrt":
+      case "subway":
+        return "#32D583";
+      case "lrt":
+      case "tram":
+        return "#F79009";
+      case "micro-bus":
+        return "#64B6E1";
+      case "others":
+        return "#663ABA";
+      default:
+        return "#663ABA";
+    }
+  }};
     bottom:-9px;
     height: 10px;
   }
@@ -32,7 +51,26 @@ export const DetailSteps = styled.div`
   .background-custom {
     display: flex;
     padding: 15% 10%;
-    background-color:${props => props.type==="Train" ? ' #f04438' : '#3064B9'};
+    background-color: ${(props) => {
+    switch (props.type.toLowerCase()) {
+      case "train":
+        return "#f04438";
+      case "bus":
+        return "#3064B9";
+      case "mrt":
+      case "subway":
+        return "#32D583";
+      case "lrt":
+      case "tram":
+        return "#F79009";
+      case "micro-bus":
+        return "#64B6E1";
+      case "others":
+        return "#663ABA";
+      default:
+        return "#663ABA";
+    }
+  }};
     height: 100%;
     align-items: flex-end;
     border-radius: 0 0 15px 15px;
