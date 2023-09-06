@@ -37,7 +37,6 @@ const index = ({ steps }) => {
     return formatTimeDifference(differenceInMinutes);
   };
   const getModeIconPath = (mode) => {
-    console.log("sss",mode)
     switch (mode?.toLowerCase()) {
       case "bus":
         return "/icons/bus.svg";
