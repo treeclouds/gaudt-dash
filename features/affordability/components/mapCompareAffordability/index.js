@@ -4,6 +4,7 @@ import { Layer, Map, Marker, Popup, Source } from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import { FilterContainer } from "../MapTransportationCost/element";
 import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
+import { getSummary } from "../../../../api";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -117,6 +118,7 @@ const MapCompareAffordability = ({
   setTransport,
   closeHandle,
   tipe,
+  setSummary,
 }) => {
   const mapRef = useRef();
   const [allLocation, setAllLocation] = useState();
@@ -338,6 +340,12 @@ const MapCompareAffordability = ({
     setLayer(styleLayer);
   }
 
+  async function getSummaryAPI(_origin, _destination) {
+    await getSummary(_origin.WADMKD, _destination.WADMKD).then((res) => {
+      setSummary(res.data.summary);
+    });
+  }
+
   // Handle if Transportation is changing
   useEffect(() => {
     if (origin) {
@@ -374,6 +382,7 @@ const MapCompareAffordability = ({
       updateDataMap(tempOrigin.from_origin);
       setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
       if (tempDestination) {
+        getSummaryAPI(tempOrigin, tempDestination);
         setDestination(tempDestination);
         localStorage.setItem(
           "destinatinoAffordability",
@@ -437,6 +446,7 @@ const MapCompareAffordability = ({
             updateDataMap(from_origin);
             setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
           } else {
+            getSummaryAPI(origin, temp);
             setDestination(temp);
             localStorage.setItem(
               "destinatinoAffordability",

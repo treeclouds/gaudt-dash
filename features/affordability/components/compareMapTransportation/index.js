@@ -12,6 +12,7 @@ import Image from "next/image";
 import ReactEcharts from "echarts-for-react";
 import MapTransport from "../MapTransport";
 import Legend from "../Legend";
+import { getSummary } from "../../../../api";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -81,9 +82,21 @@ const CompareMapTransportation = ({
   const [listGrade, setListGrade] = useState([]);
   const [listColor2, setListColor2] = useState([]);
   const [listGrade2, setListGrade2] = useState([]);
+  const [summary, setSummary] = useState("");
+  const [summary2, setSummary2] = useState("");
+
+  async function getSummaryAPI() {
+    await getSummary(origin.WADMKD, destination.WADMKD).then((res) => {
+      setSummary2(res.data.summary);
+    })
+    await getSummary(origin2.WADMKD, destination2.WADMKD).then((res) => {
+      setSummary2(res.data.summary);
+    })
+  }
 
   useEffect(() => {
     if (destination) {
+      getSummaryAPI()
       const dummy = {
         xAxis: {
           type: "category",
@@ -94,6 +107,10 @@ const CompareMapTransportation = ({
           axisLabel: {
             formatter: "{value}K",
           },
+        },
+        tooltip: {
+          tringger: "item",
+          formatter:"<b>{b0}</b><br/>Cost: <b>{c0}K</b>"
         },
         series: [
           {
@@ -133,6 +150,7 @@ const CompareMapTransportation = ({
           },
         ],
       };
+      
       setOption(dummy);
     } else {
       setOption({});
@@ -187,6 +205,7 @@ const CompareMapTransportation = ({
           listColor={listColor}
           setListGrade={setListGrade}
           listGrade={listGrade}
+          setSummary={setSummary}
         />
         <Wrapper>
           <p className="t14-bold">{transport}</p>
@@ -231,6 +250,7 @@ const CompareMapTransportation = ({
           listColor={listColor2}
           setListGrade={setListGrade2}
           listGrade={listGrade2}
+          setSummary={setSummary2}
         />
         <WrapperRight>
           <p className="t14-bold">{transport2}</p>
@@ -314,10 +334,7 @@ const CompareMapTransportation = ({
             </div>
           </div>
           <div className={`description t14-regular`}>
-            Transportation costs are considered affordable if they are 15% or
-            less of household income, or $9,258/yr for the Regional Typical
-            Household. In this location, estimated driving costs for this
-            household are $15,419/yr.
+              {posLayer === 0 ? summary : summary2}
           </div>
           <div className={`shortDistance`}>
             <div className={`t14-semibold`}>Shortest Distance</div>
