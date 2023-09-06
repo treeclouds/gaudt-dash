@@ -6,9 +6,10 @@ import Image from "next/image";
 import ActivityDistribution from "../../components/PeopleMoveMentComponents/ActivityDistribution";
 import InterventionOpportunity from "../../components/PeopleMoveMentComponents/InterventionOpportunity";
 import InfrastructurePlanning from "../../components/PeopleMoveMentComponents/InfrastructurePlanning";
+import { CommutingPattern } from "../../components/PeopleMoveMentComponents/CommutingPattern";
 
 const PoepleMovement = () => {
-  const [pos, setPos] = useState(1);
+  const [pos, setPos] = useState(0);
   const menuList = [
     "Commuting Pattern",
     "Activity Distribution",
@@ -67,7 +68,7 @@ const PoepleMovement = () => {
           </div>
         </div>
       </div>
-      {pos === 1 ? <ActivityDistribution/> : pos === 2 ? <InfrastructurePlanning/> :pos === 3 ? <InterventionOpportunity/> : null}
+      {pos === 1 ? <ActivityDistribution/> : pos === 2 ? <InfrastructurePlanning/> :pos === 3 ? <InterventionOpportunity/> : <CommutingPattern/>}
     </Layout>
   );
 };

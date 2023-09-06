@@ -549,60 +549,60 @@ export const Speed = ({
       {isCompare ? (
         <div className=" mt-4">
           <span className={`${styles.labelDate}`}>Compared</span>
-            {speedPos === 0 ? (
-              <>
+          {speedPos === 0 ? (
+            <>
               <span className={`${styles.labelDate}`}> Date</span>
-                <div
-                  style={{
-                    position: "relative",
-                    height: "48px",
-                    marginTop: "8px",
-                  }}
-                >
-                  <DailyDatePicker
-                    value={day}
-                    setValue={setDay}
-                    handleApply={handleDailyPicker}
-                  />
-                </div>
-              </>
-            ) : speedPos === 1 ? (
-              <>
+              <div
+                style={{
+                  position: "relative",
+                  height: "48px",
+                  marginTop: "8px",
+                }}
+              >
+                <DailyDatePicker
+                  value={day}
+                  setValue={setDay}
+                  handleApply={handleDailyPicker}
+                />
+              </div>
+            </>
+          ) : speedPos === 1 ? (
+            <>
               <span className={`${styles.labelDate}`}> Date Range</span>
-                
-                <div
-                  style={{
-                    position: "relative",
-                    height: "48px",
-                    marginTop: "8px",
-                  }}
-                >
-                  <WeeklyDatePicker
-                    value={selectedWeekly}
-                    setValue={setSelectedWeekly}
-                  />
-                </div>
-              </>
-            ) : (
-                <>
+
+              <div
+                style={{
+                  position: "relative",
+                  height: "48px",
+                  marginTop: "8px",
+                }}
+              >
+                <WeeklyDatePicker
+                  value={selectedWeekly}
+                  setValue={setSelectedWeekly}
+                />
+              </div>
+            </>
+          ) : (
+            <>
               <span className={`${styles.labelDate}`}> Year</span>
-                  
-                <div
-                  style={{
-                    position: "relative",
-                    height: "48px",
-                    marginTop: "8px",
-                  }}
-                >
-                  <YearlyDatePicker
-                    value={selectYear}
-                    setValue={setSelectedYear}
-                    handleApply={handleYear}
-                  />
-                </div>
-              </>
-            )}
-            {/* <DateRangePicker2
+
+              <div
+                style={{
+                  position: "relative",
+                  height: "48px",
+                  marginTop: "8px",
+                }}
+              >
+                <YearlyDatePicker
+                  value={selectYear}
+                  setValue={setSelectedYear}
+                  handleApply={handleYear}
+                />
+              </div>
+            </>
+          )}
+          {/* <DateRangePicker2
               ComparedstartDate={ComparedstartDate}
               setComparedStartDate={setComparedStartDate}
               ComparedendDate={ComparedendDate}

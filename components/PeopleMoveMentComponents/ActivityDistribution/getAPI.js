@@ -1,7 +1,7 @@
 export const getClusterDistribution = async (a) => {
   try {
     const res = await fetch(
-      `https://api-dev.gaudt.com/pmvt/ad/getclusterdistribution?city=Jakarta`
+      `https://api.gaudt.com/pmvt/ad/getclusterdistribution?city=Jakarta`
     )
     const data = await res.json()
     return data
@@ -13,7 +13,7 @@ export const getClusterDistribution = async (a) => {
 export const getPersonaGroups = async () => {
   try {
     const res = await fetch(
-      `https://api-dev.gaudt.com/pmvt/ad/getpersonagroups?city=Jakarta`
+      `https://api.gaudt.com/pmvt/ad/getpersonagroups?city=Jakarta`
     )
     const data = await res.json()
     return data
@@ -25,7 +25,7 @@ export const getPersonaGroups = async () => {
 export const getTripPurpose = async () => {
   try {
     const res = await fetch(
-      `https://api-dev.gaudt.com/pmvt/ad/gettrippurpose?city=Jakarta`
+      `https://api.gaudt.com/pmvt/ad/gettrippurpose?city=Jakarta`
     )
     const data = await res.json()
     return data
@@ -37,7 +37,7 @@ export const getTripPurpose = async () => {
 export const getActivityDiagram = async () => {
   try {
     const res = await fetch(
-      `https://api-dev.gaudt.com/pmvt/ad/getactivitydiagram?city=Jakarta`
+      `https://api.gaudt.com/pmvt/ad/getactivitydiagram?city=Jakarta`
     )
     const data = await res.json()
     return data
@@ -49,7 +49,7 @@ export const getActivityDiagram = async () => {
 export const getSankeyChart = async () => {
   try {
     const res = await fetch(
-      `https://api-dev.gaudt.com/pmvt/ad/getactivitydiagram?city=Jakarta`
+      `https://api.gaudt.com/pmvt/ad/getactivitydiagram?city=Jakarta`
     )
     const data = await res.json()
     return data
@@ -58,11 +58,10 @@ export const getSankeyChart = async () => {
   }
 }
 
-
 export const getTripChain = async () => {
   try {
     const res = await fetch(
-      `https://api-dev.gaudt.com/pmvt/ad/gettripchain?city=Jakarta&starttime=2023-02-27%2000:00:00%2B07:00&endtime=2023-03-05%2023:59:59%2B07:00&node=poi,transport`
+      `https://api.gaudt.com/pmvt/ad/gettripchain?city=Jakarta&starttime=2023-02-27%2000:00:00%2B07:00&endtime=2023-03-05%2023:59:59%2B07:00&node=poi,transport`
     )
     const data = await res.json()
     return data
