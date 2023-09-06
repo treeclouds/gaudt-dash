@@ -37,6 +37,7 @@ const index = ({ steps }) => {
     return formatTimeDifference(differenceInMinutes);
   };
   const getModeIconPath = (mode) => {
+    console.log("sss",mode)
     switch (mode?.toLowerCase()) {
       case "bus":
         return "/icons/bus.svg";
@@ -62,7 +63,7 @@ const index = ({ steps }) => {
       <Wrapper type={steps?.transit_details?.line?.vehicle?.name}>
         <div className="header">
           <Image
-            src={getModeIconPath(steps?.transit_details?.line?.vehicle?.type)}
+            src={getModeIconPath(steps?.transit_details?.line?.vehicle?.name)}
             width={35}
             height={35}
             alt="vehicle-icon"
