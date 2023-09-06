@@ -19,7 +19,7 @@ export async function getPOIFunction(payload,token) {
   //http://api-dev.gaudt.com/hnt/getnearbypois?coordinates=106.822716,-6.201173&radius=250&limit=50&dedupe=1&layers=poi_label
   return new Promise(async resolve => {
     axios
-      .get(`${BASE_URL_DEV}/hnt/getnearbypois?coordinates=${payload.location}&radius=${payload.radius}&limit=${payload.limit}&dedupe=1&layers=poi_label&access_token=${token}"`, {})
+      .get(`${BASE_URL_DEV}/hnt/getnearbypois?coordinates=${payload.location}&radius=${payload.radius}&limit=${payload.limit}&dedupe=1&layers=poi_label`, {})
       .then(res => {
         resolve(res);
       })

@@ -69,25 +69,36 @@ const Summary = ({
   setTime,
   buildingCategoryAccepted,
 }) => {
-  const customCategoryOrder = [
+  const customCategoryOrder = 
+  [
+    "Airport",
     "Mall",
     "Hospital",
-    "Clinic",
     "University",
     "College",
     "School",
     "Kindergarten",
-    "Park",
-    "Mosque",
-    "Church",
-    "Place of Worship",
-    "Car Parking",
-    "Gas Station",
-    "Playground",
     "Commercial Area",
     "Convenience Store",
     "Marketplace",
-  ];
+    "Park",
+    "Playground",
+    "Pitch",
+    "Car Parking",
+    "Church",
+    "Place of Worship",
+    "Buddhist Temple",
+    "Mosque",
+    "Clinic",
+    "Dentist",
+    "Pharmacy",
+    "Hotel",
+    "Bakery",
+    "Restaurant",
+    "Cafe",
+    "Gas Station",
+    "Fire Station",
+]
 
   return (
     <Wrapper>
