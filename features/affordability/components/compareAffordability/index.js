@@ -2,15 +2,15 @@
 import { Layer, Map, Source } from "react-map-gl";
 import FilterCompare from "../filterCompare";
 import styles from "./compareMap.module.css";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 // import MapAffordability from "../MapTransport";
 
 import { Color, ContentWrapper, Summary, Wrapper, WrapperRight } from "./element";
 import Image from "next/image";
-import ReactEcharts from "echarts-for-react";
 import { formatCurrency } from "../../../../utils/formatter";
 import MapCompareAffordability from "../mapCompareAffordability";
+import { getSummary } from "../../../../api";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -79,6 +79,8 @@ const CompareAffordability = ({
   const [listGrade, setListGrade] = useState([]);
   const [listColor2, setListColor2] = useState([]);
   const [listGrade2, setListGrade2] = useState([]);
+  const [summary, setSummary] = useState("");
+  const [summary2, setSummary2] = useState("");
   
   function styleMap() {
     const values = [];
@@ -270,7 +272,16 @@ const CompareAffordability = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transport, origin, destination, origin2, destination2, filterOrigin, filterDestination]);
 
+  async function getSummaryAPI() {
+    await getSummary(origin.WADMKD, destination.WADMKD).then((res) => {
+      setSummary2(res.data.summary);
+    })
+    await getSummary(origin2.WADMKD, destination2.WADMKD).then((res) => {
+      setSummary2(res.data.summary);
+    })
+  }
   useEffect(() => {
+   
     const temp = JSON.parse(localStorage.getItem("originAffordability"));
     if (temp) {
       setOrigin(temp);
@@ -289,7 +300,7 @@ const CompareAffordability = ({
         setDestination(tempDestiantion);
       }
     }
-    
+    getSummaryAPI()
   }, [allData]);
 
   const filterOrigin = useMemo(
@@ -338,6 +349,7 @@ const CompareAffordability = ({
           listColor={listColor}
           setListGrade={setListGrade}
           listGrade={listGrade}
+          setSummary={setSummary}
         />
         <Wrapper>
           <p className="t14-bold">{transport}</p>
@@ -382,6 +394,7 @@ const CompareAffordability = ({
           listColor={listColor2}
           setListGrade={setListGrade2}
           listGrade={listGrade2}
+          setSummary={setSummary2}
         />
         <WrapperRight>
           <p className="t14-bold">{transport2}</p>
@@ -465,10 +478,7 @@ const CompareAffordability = ({
             </div>
           </div>
           <div className={`description t14-regular`}>
-            Transportation costs are considered affordable if they are 15% or
-            less of household income, or $9,258/yr for the Regional Typical
-            Household. In this location, estimated driving costs for this
-            household are $15,419/yr.
+            {posLayer === 0 ? summary : summary2}
           </div>
           <div className={`shortDistance`}>
             {/* <div className={`t14-semibold`}>Shortest Distance</div> */}

@@ -4,6 +4,7 @@ import { Layer, Map, Marker, Popup, Source } from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import { FilterContainer } from "../MapTransportationCost/element";
 import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
+import { getSummary } from "../../../../api";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -123,6 +124,7 @@ const MapTransport = ({
   setListColor,
   listGrade,
   setListGrade,
+  setSummary,
 }) => {
   const mapRef = useRef();
   const [allLocation, setAllLocation] = useState();
@@ -291,6 +293,12 @@ const MapTransport = ({
   function handleLocationOpen() {
     setIsOpenLocation(!isOpenLocation);
   }
+  
+  async function getSummaryAPI(_origin, _destination) {
+    await getSummary(_origin.WADMKD, _destination.WADMKD).then((res) => {
+      setSummary(res.data.summary)
+    })
+  }
 
   function handleApply(tempOrigin, tempDestination) {
     if (tempOrigin) {
@@ -299,47 +307,7 @@ const MapTransport = ({
       updateDataMap(tempOrigin.from_origin);
       setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
       if (tempDestination) {
-        const dummy = {
-          xAxis: {
-            type: "category",
-            data: ["Driving", "Ride Hailing", "Transit"],
-          },
-          yAxis: {
-            type: "value",
-            axisLabel: {
-              formatter: "{value}K",
-            },
-          },
-          series: [
-            {
-              data: [
-                {
-                  value: tempDestination["rh.gocar"] / 1000,
-                  itemStyle: {
-                    color: "#625ADF",
-                    barBorderRadius: [10, 10, 0, 0],
-                  },
-                },
-                {
-                  value: tempDestination["rh.tw.gojek"] / 1000,
-                  itemStyle: {
-                    color: "#7ACAF4",
-                    barBorderRadius: [10, 10, 0, 0],
-                  },
-                },
-                {
-                  value: tempDestination["t.fare"] / 1000,
-                  itemStyle: {
-                    color: "#FDB022",
-                    barBorderRadius: [10, 10, 0, 0],
-                  },
-                },
-              ],
-              type: "bar",
-            },
-          ],
-        };
-
+        getSummaryAPI(tempOrigin, tempDestination);
         setDestination(tempDestination);
         setFillDestinationStyle(
           updateStyleClick("destinationStyle", tempDestination.color)
@@ -384,6 +352,7 @@ const MapTransport = ({
             updateDataMap(from_origin);
             setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
           } else {
+            getSummaryAPI(origin, tempProperties);
             setDestination(tempProperties);
             setFillDestinationStyle(
               updateStyleClick("destinationStyle", feature.properties.color)

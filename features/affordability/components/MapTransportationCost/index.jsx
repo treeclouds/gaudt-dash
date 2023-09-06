@@ -15,6 +15,7 @@ import Image from "next/image";
 import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
 import ModalCompareMap from "../modalCompareMap";
 import Legend from "../Legend";
+import { getSummary } from "../../../../api";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -83,37 +84,6 @@ const filterPolygon = {
   },
 };
 
-const dummy = {
-  xAxis: {
-    type: "category",
-    data: ["Driving", "Ride Hailing", "Transit"],
-  },
-  yAxis: {
-    type: "value",
-    axisLabel: {
-      formatter: "{value}K",
-    },
-  },
-  series: [
-    {
-      data: [
-        {
-          value: 0,
-          itemStyle: { color: "#625ADF", barBorderRadius: [10, 10, 0, 0] },
-        },
-        {
-          value: 0,
-          itemStyle: { color: "#7ACAF4", barBorderRadius: [10, 10, 0, 0] },
-        },
-        {
-          value: 0,
-          itemStyle: { color: "#FDB022", barBorderRadius: [10, 10, 0, 0] },
-        },
-      ],
-      type: "bar",
-    },
-  ],
-};
 
 const MapTransportationCost = ({
   setIsCompare,
@@ -140,7 +110,8 @@ const MapTransportationCost = ({
   const [listColor, setListColor] = useState([]);
   const [listGrade, setListGrade] = useState([]);
   const [isOpenLocation, setIsOpenLocation] = useState(false);
-  const [option, setOption] = useState(dummy);
+  const [summary, setSummary] = useState("");
+  const [option, setOption] = useState();
   // const [transport, setTransport] = useState("Public Transport");
   const [fillOriginStyle, setFillOriginStyle] = useState(originPolygon);
   const [openModal, setOpenModal] = useState(false);
@@ -241,6 +212,52 @@ const MapTransportationCost = ({
       const tempDestiantion = JSON.parse(localStorage.getItem("destination"));
       if (tempDestiantion) {
         setDestination(tempDestiantion);
+        const dummy = {
+          tooltip: {
+            tringger: "item",
+            formatter: "<b>{b0}</b><br/>Cost: <b>{c0}K</b>",
+          },
+          xAxis: {
+            type: "category",
+            data: ["Driving", "Ride Hailing", "Transit"],
+          },
+          yAxis: {
+            type: "value",
+            axisLabel: {
+              formatter: "{value}K",
+            },
+          },
+          series: [
+            {
+              data: [
+                {
+                  value: temp["rh.gocar"] / 1000,
+                  itemStyle: {
+                    color: "#625ADF",
+                    barBorderRadius: [10, 10, 0, 0],
+                  },
+                },
+                {
+                  value: temp["rh.tw.gojek"] / 1000,
+                  itemStyle: {
+                    color: "#7ACAF4",
+                    barBorderRadius: [10, 10, 0, 0],
+                  },
+                },
+                {
+                  value: temp["t.fare"] / 1000,
+                  itemStyle: {
+                    color: "#FDB022",
+                    barBorderRadius: [10, 10, 0, 0],
+                  },
+                },
+              ],
+              type: "bar",
+            },
+          ],
+        };
+        setOption(dummy);
+        getSummaryAPI(temp.WADMKD, tempDestiantion.WADMKD);
       }
     }
     // styleMap();
@@ -256,6 +273,10 @@ const MapTransportationCost = ({
       setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
       if (tempDestination) {
         const dummy = {
+          tooltip: {
+            tringger: "item",
+            formatter: "<b>{b0}</b><br/>Cost: <b>{c0}K</b>",
+          },
           xAxis: {
             type: "category",
             data: ["Driving", "Ride Hailing", "Transit"],
@@ -266,6 +287,7 @@ const MapTransportationCost = ({
               formatter: "{value}K",
             },
           },
+
           series: [
             {
               data: [
@@ -297,6 +319,7 @@ const MapTransportationCost = ({
         };
         setOption(dummy);
         setDestination(tempDestination);
+        getSummaryAPI(tempOrigin.WADMKD, tempDestination.WADMKD);
         localStorage.setItem("destination", JSON.stringify(tempDestination));
         setFillDestinationStyle(
           updateStyleClick("destinationStyle", tempDestination.color)
@@ -401,6 +424,12 @@ const MapTransportationCost = ({
     styleMap();
   }
 
+  async function getSummaryAPI(_origin, _destination) {
+    await getSummary(_origin, _destination).then((res) => {
+      setSummary(res.data.summary);
+    });
+  }
+
   const onClick = useCallback(
     (event) => {
       const feature = event.features && event.features[0];
@@ -440,6 +469,10 @@ const MapTransportationCost = ({
             setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
           } else {
             const dummy = {
+              tooltip: {
+                tringger: "item",
+                formatter: "<b>{b0}</b><br/>Cost: <b>{c0}K</b>",
+              },
               xAxis: {
                 type: "category",
                 data: ["Driving", "Ride Hailing", "Transit"],
@@ -481,6 +514,7 @@ const MapTransportationCost = ({
             };
             setOption(dummy);
             setDestination(temp);
+            getSummaryAPI(origin.WADMKD, temp.WADMKD);
             localStorage.setItem("destination", JSON.stringify(temp));
             setFillDestinationStyle(
               updateStyleClick("destinationStyle", feature.properties.color)
@@ -560,7 +594,7 @@ const MapTransportationCost = ({
               className={`btnCompare`}
               onClick={() => {
                 handleOpenModal();
-                
+
                 // setIsCompare(true);
               }}
             >
@@ -716,12 +750,7 @@ const MapTransportationCost = ({
                 {destination?.WADMKD}
               </div>
             </div>
-            <div className={`description t14-regular`}>
-              Transportation costs are considered affordable if they are 15% or
-              less of household income, or $9,258/yr for the Regional Typical
-              Household. In this location, estimated driving costs for this
-              household are $15,419/yr.
-            </div>
+            <div className={`description t14-regular`}>{summary}</div>
             <div className={`shortDistance`}>
               <div className={`t14-semibold`}>Shortest Distance</div>
               <div className={`contentCard`}>
