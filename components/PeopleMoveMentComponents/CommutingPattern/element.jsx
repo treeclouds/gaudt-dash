@@ -6,13 +6,14 @@ export const Container = styled.div`
 `
 export const FilterComponent = styled.div`
   width: 100%;
-  align-items: flex-start;
+  height: 80px;
   border-bottom: 1px solid var(--gray-300, #d0d5dd);
   background: var(--base-white, #fff);
 `
 export const Filter = styled.div`
   display: flex;
-  padding: 16px 16px;
+  padding: 12px 16px;
+
   flex-direction: row;
   align-items: center;
   gap: 10px;
@@ -68,4 +69,3 @@ export const Divider = styled.div`
   width: 100%;
   background: var(--gray-200, #e4e7ec);
 `
-
