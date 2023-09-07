@@ -1,0 +1,29 @@
+import React, { useState } from "react";
+import Loading from "react-loading";
+import Iframe from "react-iframe";
+
+const Map = () => {
+  const [loading, setLoading] = useState(true);
+
+  const handleIframeLoad = () => {
+    setLoading(false);
+  };
+
+  return (
+    <div>
+      {loading ? <Loading type={"bars"} color={"#625ADF"} /> : null}
+      <Iframe
+        url="./map.html"
+        width="100%"
+        height="620px"
+        id="map"
+        className=""
+        display="block"
+        position="relative"
+        onLoad={handleIframeLoad}
+      />
+    </div>
+  );
+};
+
+export default Map;

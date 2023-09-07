@@ -3,16 +3,16 @@
 }
 
 .navBox {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  /* flex-direction: row;
+  align-items: flex-start; */
   padding: 0px;
-  gap: 30px;
 
   margin-right: auto;
   margin-top: 20px;
   margin-left: 20px;
-  width: 540px;
+  width: 600px;
   height: 40px;
   /* background-color: blue; */
 }
