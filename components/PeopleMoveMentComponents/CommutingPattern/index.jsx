@@ -4,7 +4,8 @@ import WeeklyDatePicker from "../../daterange/weekly"
 import Image from "next/image"
 import ReactEcharts from "echarts-for-react"
 import { Table } from "./Table"
-import { Map } from "./Map"
+import PeopleMovement from "./Map"
+
 
 const dummy1 = {
   legend: { data: ["line1", "line2"], icon: "circle" },
@@ -203,7 +204,7 @@ export const CommutingPattern = () => {
               </div>
             </Filter>
           </FilterComponent>
-          {showTable ? <Table /> : <Map />}
+          {showTable ? <Table /> : <PeopleMovement />}
         </div>
         <div
           style={{

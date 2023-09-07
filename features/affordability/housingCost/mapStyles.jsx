@@ -36,7 +36,7 @@ export const filterLayerMain = {
   layout: {},
   paint: {
     "line-color": "#FFF",
-    "line-width": 2,
+    "line-width": 1,
   },
 };
 
