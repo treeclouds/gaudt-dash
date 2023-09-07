@@ -1,4 +1,7 @@
-import FlowMap from "@flowmap.gl/react";
+import dynamic from "next/dynamic";
+const FlowMap = dynamic(() => import("@flowmap.gl/react"), {
+  ssr : false,
+});
 import { useEffect, useState } from "react";
 import * as d3scale from "d3-scale-chromatic";
 
