@@ -12,10 +12,10 @@ const Accessibility = () => {
   ];
   const [open, setOpen] = useState(true); //klo false div pas klik tombol icon glossary akan hilang
   const [section, setSection] = useState(1);
-  console.log("hello: ",router.query.slug)
   const menuNavProps = {
     MenuList,
-    setOpen
+    setOpen,
+    open
   };
   return (
     <>

@@ -6,29 +6,37 @@ import styles from "./affordability.module.css";
 import TransportationCost from "../../features/affordability/transportationCost";
 import HousingCost from "../../features/affordability/housingCost";
 import AffordabilityCost from "../../features/affordability/affordabilityCost";
-import { LoadingScreen } from "../../components";
+import Leafmap from "../../features/leafmap";
+
+import { GlossaryComponent, LoadingScreen } from "../../components";
 import { getDataVizhints } from "../../api";
 
 // TODO: Translation
-const menuList = ["Housing Cost", "Transportation Cost", "Affordability Cost"];
+const menuList = ["Housing Cost", "Transportation Cost", "Affordability Cost","Leaf Map"];
 
 const Affordability = () => {
   const imageList = [
     "/icons/affordability/housingCost.svg",
     "/icons/affordability/transportation.svg",
     "/icons/affordability/affordability.svg",
+    "/icons/affordability/transportation.svg",
+
   ];
 
   const imageListActive = [
     "/icons/affordability/housingCostActive.svg",
     "/icons/affordability/transportationActive.svg",
     "/icons/affordability/affordabilityActive.svg",
+    "/icons/affordability/transportationActive.svg",
+
   ];
   const [colorLayer, setColorLayer] = useState([null]);
   const [listData, setListData] = useState([]);
   const [allData, setAllData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [pos, setPos] = useState(2);
+  const [open, setOpen] = useState(false);
+
 
   // const geoJSONURLs = [
   //   "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw.js",
@@ -119,6 +127,10 @@ const Affordability = () => {
   } else {
     return (
       <div style={{ minWidth: "1280px", minHeight: "720px" }}>
+        {open ? 
+        <GlossaryComponent setOpen={setOpen}/>
+        
+        :null}
         <Navbar title="Affordability" />
         <div className={`${styles.container}`}>
           <div className="d-flex border-bottom" style={{ height: "60px" }}>
@@ -146,7 +158,7 @@ const Affordability = () => {
               ))}
             </div>
             <div className={`${styles.rightContent}`}>
-              <div className={`${styles.btnIcon}`}>
+              <div className={`${styles.btnIcon}`} onClick={()=> setOpen(true)}>
                 <Image
                   alt={"/icons/affordability/rightNavbar.svg"}
                   src={"/icons/affordability/rightNavbar.svg"}
@@ -158,27 +170,29 @@ const Affordability = () => {
             </div>
           </div>
         </div>
-        {pos === 0 ? (
+          {pos === 0 ? (
           <HousingCost
-            allData={allData}
-            listData={listData}
-            colorLayer={colorLayer}
+          allData={allData}
+          listData={listData}
+          colorLayer={colorLayer}
           />
-        ) : pos === 1 ? (
+          ) : pos === 1 ? (
           <TransportationCost
-            allData={allData}
-            listData={listData}
-            setListData={setListData}
-            colorLayer={colorLayer}
+          allData={allData}
+          listData={listData}
+          setListData={setListData}
+          colorLayer={colorLayer}
           />
-        ) : (
+          ) : pos === 2 ? (
           <AffordabilityCost
-            allData={allData}
-            listData={listData}
-            setListData={setListData}
-            colorLayer={colorLayer}
+          allData={allData}
+          listData={listData}
+          setListData={setListData}
+          colorLayer={colorLayer}
           />
-        )}
+          ) : (
+          <Leafmap />
+          )}
       </div>
     );
   }

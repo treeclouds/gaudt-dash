@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  8 Aug 2023 - Changed the large JS files to load from S3
+ 16 Aug 2023 - Modify json keys to match v2 of large JS files
+              - Added transit cost standard fare vs integrated fare in frontend layer
+              - Tidy code: remove OBJECTID, remove mentioned of Accessibility, change startCoords to isOnGeojson
+  17 Aug 2023 - Added logic for H+T Affordability %
+-->
+<head>
+    <title>NK H+T Affordability</title>  
+    <!--<link rel="stylesheet" href="/static/css/style.css">    -->
+    <base target="_top">
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" integrity="sha256-kLaT2GOSpHechhsozzB+flnD+zUyjE2LlfWPgU04xyI=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js" integrity="sha256-WBkoXOwTeyKclOHuWtc+i2uENFpDZ9YPdf5Hf+D7ewM=" crossorigin=""></script>
+  
+    <style>
+        body {
+          margin: 0;
+          padding: 0;
+        }
+        #map {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          right: 0;
+          left: 0;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 14px;
+          color: #323232;
+        }
+        #directions {
+          position: absolute;
+          z-index: 1000;
+          /*width: 25%;*/
+          max-height: 50%;
+          right: 10px;
+          top: 20px;
+          overflow-y: auto; /* Show a scrollbar if needed */
+          background: rgba(255,255,255,0.8); 
+          box-shadow: 0 0 15px rgba(0,0,0,0.2);   
+          border-radius: 5px;         
+          font-family: Arial, Helvetica, Verdana;
+          line-height: 1.5;
+          font-size: 14px;
+          padding: 10px;
+        }
+      </style>
+
+    <style>
+    /*#map { width: 800px; height: 500px; }*/
+    .info {     
+          /*width: 100%;*/
+          padding: 6px 8px; 
+          font: 14px/16px Arial, Helvetica, sans-serif; 
+          line-height: 1.5;          
+          background: rgba(255,255,255,0.8); 
+          box-shadow: 0 0 15px rgba(0,0,0,0.2); 
+          border-radius: 5px; 
+          top: 205px;
+          } 
+    /*.info h4 { margin: 0 0 5px; color: #777; }*/
+    .legend { width: 50%; text-align: left; line-height: 18px; color: #555; top: 5px; }   
+    .legend i {      
+          width: 18px; 
+          height: 18px; 
+          float: left; 
+          margin-right: 8px; 
+          opacity: 0.7; 
+          }
+    </style>
+    
+</head>
+<body>
+    <div id='map'></div>
+
+    <script type="text/javascript" src="https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw_v2.js"></script>
+    <script type="text/javascript" src="https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-selatan-rw_v2.js"></script>
+    <script type="text/javascript" src="https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-barat-rw_v2.js"></script>
+    <script type="text/javascript" src="https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-timur-rw_v2.js"></script>
+    <script type="text/javascript" src="https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-utara-rw_v2.js"></script>
+
+    <script type="text/javascript">
+    
+      //const map = L.map('map').setView([-6.174012965235774, 106.83833091052753], 12); 
+      const map = L.map('map').setView([-6.217968848142081, 106.82051206211021], 12); 
+
+
+      /*const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(map); */
+
+      const key = 'wBcOcnuvFMWW4fSChOhU';
+      const tiles = L.tileLayer(`https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${key}`, {
+        maxZoom: 19,
+        attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>'
+      }).addTo(map);
+
+      // enable scale
+      L.control.scale({
+        maxWidth: 150,
+        metric: true,
+        imperial: false,
+        position: 'bottomleft'
+      }).addTo(map);
+      
+      // text area on the upper right
+      const directions = document.createElement("div");
+      directions.id = "directions";
+      directions.innerHTML = "Click on the map to set your home location";
+      document.body.appendChild(directions);     
+
+      let defaultColor = 0;
+      let startLayer;
+      let home_loc = "";
+      let home_loc_kab_kota = "";
+      let home_loc_hCost = 0;
+
+      const rhCost = "rh.gocar"; 
+      //const rhCost = "rh.grabcar"; 
+
+      function updateLayerColor() {
+        
+        // update style
+        geojson_jp.eachLayer(function (layer) {
+          if ( layer.feature.properties.from_origin.hasOwnProperty(home_loc) ) {
+            layer.setStyle({fillColor: getColor(getAffordabilityRatio(layer.feature.properties))});
+          }
+          else {
+            layer.setStyle({fillColor: getColor(defaultColor)});
+          }
+        });
+
+        geojson_js.eachLayer(function (layer) {
+          if ( layer.feature.properties.from_origin.hasOwnProperty(home_loc) ) {
+            layer.setStyle({fillColor: getColor(getAffordabilityRatio(layer.feature.properties))});
+          }
+          else {
+            layer.setStyle({fillColor: getColor(defaultColor)});
+          }
+        });
+
+        geojson_jb.eachLayer(function (layer) {
+          if ( layer.feature.properties.from_origin.hasOwnProperty(home_loc) ) {
+            layer.setStyle({fillColor: getColor(getAffordabilityRatio(layer.feature.properties))});
+          }
+          else {
+            layer.setStyle({fillColor: getColor(defaultColor)});
+          }
+        });
+
+        geojson_jt.eachLayer(function (layer) {
+          if ( layer.feature.properties.from_origin.hasOwnProperty(home_loc) ) {
+            layer.setStyle({fillColor: getColor(getAffordabilityRatio(layer.feature.properties))});
+          }
+          else {
+            layer.setStyle({fillColor: getColor(defaultColor)});
+          }
+        });
+
+        geojson_ju.eachLayer(function (layer) {
+          if ( layer.feature.properties.from_origin.hasOwnProperty(home_loc) ) {
+            layer.setStyle({fillColor: getColor(getAffordabilityRatio(layer.feature.properties))});
+          }
+          else {
+            layer.setStyle({fillColor: getColor(defaultColor)});
+          }
+        });
+
+      } 
+
+      // control that shows state info on hover
+      const info = L.control();
+    
+      info.onAdd = function (map) {
+        this._div = L.DomUtil.create('div', 'info');
+        this.update();
+        return this._div;
+      };
+    
+      info.update = function (props) {
+
+        try {
+
+          let income      = 0;
+          let hCost       = 0;
+          let affordabillity = 0;
+          let hCostRatio  = 0;
+          let tCostRatio  = 0;
+          let comparehCost = '';
+
+          let kab_kota    = props ? props.WADMKK : 0;
+
+          // AW: There are repeated code here, maybe can consolidate into getAffordabilityRatio()
+          let transitCost = 0;
+          let transitCostIntg = "<i>Not eligible</i>"
+          // 2 trips a day, 30.5 days per month
+          if (props.from_origin[home_loc]["t.fare_intg"] != 0) {
+            transitCostIntg = "IDR " + props.from_origin[home_loc]["t.fare_intg"];
+            transitCost = props ? props.from_origin[home_loc]["t.fare_intg"] * 2 * 30.5 : 0; 
+          }
+          else {
+            transitCost = props ? props.from_origin[home_loc]["t.fare"] * 2 * 30.5 : 0; 
+          }
+
+          if (kab_kota == 0) {
+            transitCost = "<i>no data</i>"
+          }
+
+          income = getIncomeLevel(kab_kota);    // Get income level from 'work' location
+          hCost = gethCost(kab_kota);           // Get housing cost at 'work' location, if you move there
+          affordabillity = Math.round(100 * ((transitCost+home_loc_hCost)/income)*100)/100;
+          hCostRatio = Math.round(100 * (home_loc_hCost/income)*100)/100;
+          tCostRatio = Math.round(100 * (transitCost/income)*100)/100;
+
+          if (home_loc_hCost > hCost) {
+            comparehCost = " <i>(lower than your home location)</i>"  // loc. of interest has lower hCost
+          }
+          else {
+            comparehCost = " <i>(higher than your home location)</i>" // loc. of interest has higher hCost
+          }
+
+          const contents = props ? 
+          `Location of interest<br/>
+          <b>${props.WADMKK}</b><br/>        
+          <b>${props.WADMKC}</b>
+          <br/>${props.WADMKD} RW ${props.WADMRW}<br/><br/>
+          <b>Transport:</b><br> 
+          T transit cost: IDR ${props.from_origin[home_loc]["t.fare"]}<br/>
+          T transit cost*: ${transitCostIntg}<br/>
+          T driving cost: IDR ${props.from_origin[home_loc]["d.cost"]}<br/>
+          T ridehail cost: IDR ${props.from_origin[home_loc][rhCost]}<br/><br/>
+          <b>CO2e emission:</b><br> 
+          Transit: ${props.from_origin[home_loc]["t.co2e"]}g<br/>
+          Driving: ${Math.round(props.from_origin[home_loc]["d.co2e"]*100)/100}g<br/>
+          <i>(CO2e is g per passenger kilometer)</i><br/><br/>
+          <b>Est. H+T Affordability:</b><br>
+          Affordability: ${affordabillity}%<br/>
+          Housing cost ratio: ${hCostRatio}% </br>
+          Transit cost ratio: ${tCostRatio}% </br>
+          Ave. Income: IDR ${income} per month<br/><br/>
+          100% Transit: IDR ${transitCost} per month </br><i>(daily commute to this location)</i><br/>
+          <i><sub>${props.from_origin[home_loc].route}</sub></i>
+          ` : '';
+          this._div.innerHTML = `${contents}`;
+        }
+        catch(err) {
+          const contents = props ? 
+          `Location of interest<br/>
+          <b>${props.WADMKK}</b><br/>        
+          <b>${props.WADMKC}</b>
+          <br/>${props.WADMKD} RW ${props.WADMRW}<br/><br/>
+          <b>Transport:</b> <i>no data</i><br> 
+          <b>CO2e emission:</b> <i>no data</i><br> 
+          <b>Est. H+T Affordability:</b> <i>no data</i><br> 
+          ` : '';
+          this._div.innerHTML = `${contents}`;
+        }
+      };
+    
+      info.addTo(map);
+    
+
+      // get color depending on 'Affordability %' value
+      function getColor(d) {
+        return d > 50 ? '#08589e' :
+          d > 30  ? '#2b8cbe' :
+          d > 25  ? '#4eb3d3' :
+          d > 20  ? '#7bccc4' :
+          d > 15   ? '#a8ddb5' :
+          d > 10   ? '#ccebc5' :
+          d > 5   ? '#e0f3db' : '#f7fcf0';
+      }
+
+      // Housing cost data is from here
+      // https://docs.google.com/spreadsheets/d/1_Z1578U8WDMsj37SwsKl_3SBvc_8EDiq/edit?usp=sharing&ouid=104549682188001295897&rtpof=true&sd=true
+      //
+      function gethCost(kab_kota) {
+        let hCost    = 0;
+
+        if (kab_kota == 0) {
+          hCost       = "<i>no data</i>"
+        }
+        else if (kab_kota == "JAKARTA BARAT") {
+          hCost = 728109.74;
+        }
+        else if (kab_kota == "JAKARTA TIMUR") {
+          hCost = 757004.63;
+        }
+        else if (kab_kota == "JAKARTA UTARA") {
+          hCost = 767450.40;
+        }
+        else if (kab_kota == "JAKARTA SELATAN") {
+          hCost = 797014.78;
+        }
+        else if (kab_kota == "JAKARTA PUSAT") {
+          hCost = 1237300.61;
+        }
+        return hCost;
+      }
+
+      function getIncomeLevel(kab_kota) {
+        let income    = 0;
+
+        if (kab_kota == 0) {
+          income       = "<i>no data</i>"
+        }
+        else if (kab_kota == "JAKARTA BARAT") {
+          income = 7601612.90;
+        }
+        else if (kab_kota == "JAKARTA TIMUR") {
+          income = 7601612.90;
+        }
+        else if (kab_kota == "JAKARTA UTARA") {
+          income = 7601612.90;
+        }
+        else if (kab_kota == "JAKARTA SELATAN") {
+          income = 7601612.90;
+        }
+        else if (kab_kota == "JAKARTA PUSAT") {
+          income = 7601612.90;
+        }
+        return income;
+      }
+
+
+      function getAffordabilityRatio(props){
+
+        let kab_kota    = props ? props.WADMKK : 0;
+
+        let transitCost = 0;
+        // 2 trips a day, 30.5 days per month
+        if (props.from_origin[home_loc]["t.fare_intg"] != 0) {
+          transitCost = props ? props.from_origin[home_loc]["t.fare_intg"] * 2 * 30.5 : 0; 
+        }
+        else {
+          transitCost = props ? props.from_origin[home_loc]["t.fare"] * 2 * 30.5 : 0; 
+        }
+
+        let income = getIncomeLevel(kab_kota);    // Get income level from 'work' location
+        let affordabillity = Math.round(100 * ((transitCost+home_loc_hCost)/income)*100)/100;
+
+        return affordabillity;
+      }
+
+
+      function style(feature) {
+        //console.log(feature);
+        return {
+          weight: 1,
+          opacity: 1,
+          //color: 'white',
+          color: '#666',  /* #666 - dark grey */
+          dashArray: '3',
+          fillOpacity: 0.7,
+          fillColor: getColor(defaultColor)
+        };
+      }
+
+      function highlightHomeLocation() {
+
+        startLayer.setStyle({
+            weight: 4,
+            color: '#666',  // #666 - dark grey 
+            dashArray: '',
+            fillOpacity: 0.7
+        });
+
+        startLayer.bringToFront(); 
+      }
+
+      function highlightFeature(e) {
+        const layer = e.target;
+        info.update(layer.feature.properties);
+      }
+
+      /* global jutaraData */
+      const geojson_ju = L.geoJson(jutaraData, {
+        style,
+        onEachFeature
+      }).addTo(map); 
+
+      /* global jtimurData */
+      const geojson_jt = L.geoJson(jtimurData, {
+        style,
+        onEachFeature
+      }).addTo(map); 
+            
+      /* global jbaratData */
+      const geojson_jb = L.geoJson(jbaratData, {
+        style,
+        onEachFeature
+      }).addTo(map);  
+
+      /* global jselatanData */
+      const geojson_js = L.geoJson(jselatanData, {
+        style,
+        onEachFeature
+      }).addTo(map);
+    
+      /* global jpusatData */
+      const geojson_jp = L.geoJson(jpusatData, {
+        style,
+        onEachFeature
+      }).addTo(map);
+
+      function resetHighlight(e) {
+        info.update();
+      } 
+    
+      function zoomToFeature(e) {
+        map.fitBounds(e.target.getBounds());
+      }
+
+      function recordHomeWorkLocations(e) {
+        const coordinates = e.latlng.lat + ',' + e.latlng.lng;
+
+        // clear previous highlight
+        geojson_jp.resetStyle(startLayer);
+        geojson_js.resetStyle(startLayer);
+        geojson_jb.resetStyle(startLayer);
+        geojson_jt.resetStyle(startLayer);
+        geojson_ju.resetStyle(startLayer);
+        
+        isOnGeojson = 0;
+
+        isOnGeojson = e.target.feature.properties.WADMKD;
+        startLayer  = e.target;
+        home_loc    = e.target.feature.properties.WADMKD;
+        home_loc_kab_kota = e.target.feature.properties.WADMKK;
+        home_loc_hCost    = gethCost(home_loc_kab_kota);
+        //console.log("recordHome :", e.target.feature.properties.from_origin)
+
+        directions.innerHTML = `Your home location</br>
+          <b>${e.target.feature.properties.WADMKK}</b></br>
+          <b>${e.target.feature.properties.WADMKC}</b></br>
+          ${e.target.feature.properties.WADMKD} RW ${e.target.feature.properties.WADMRW}</br></br>
+          <b>Est. H cost:</b></br>
+          Housing: IDR ${home_loc_hCost} per month</br>`;
+
+        if (isOnGeojson) {
+          updateLayerColor();
+          highlightHomeLocation();
+        }
+      } 
+
+
+      function onEachFeature(feature, layer) {
+        layer.on({
+          mouseover: highlightFeature,
+          mouseout: resetHighlight,
+          /*click: zoomToFeature */
+          click: recordHomeWorkLocations
+        });
+      }
+    
+     
+      const legend = L.control({position: 'bottomright'});
+    
+      legend.onAdd = function (map) {
+    
+        const div = L.DomUtil.create('div', 'info legend');
+        const grades = [0, 5, 10, 15, 20, 25, 30, 50];
+        const labels = [];
+        let from, to;
+    
+
+        for (let i = 0; i < grades.length; i++) {
+          from = grades[i];
+          to = grades[i + 1];
+    
+          labels.push(`<i style="background:${getColor(from + 1)}"></i>${from}${to ? `&ndash;${to}` : '+'} %`);
+        }
+    
+        div.innerHTML = "<b>H+T Affordability</b><br/></br>" + labels.join('<br>');
+        return div;
+      };
+    
+      legend.addTo(map);
+
+    </script>
+
+</body>
+</html>

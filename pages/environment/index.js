@@ -4,6 +4,7 @@ import { Navbar } from "../../components/navbar"
 import NavItem from "../../components/navitem"
 import styles from "./environment.module.css"
 import CarbonEmission from "../../features/environment/carbonEmission"
+import { GlossaryComponent } from "../../components"
 
 // TODO: Translation
 const menuList = ["Carbon Emission"]
@@ -14,8 +15,10 @@ const Environment = () => {
   const imageListActive = ["/icons/environment/carbonEmissionActive.svg"]
 
   const [pos, setPos] = useState(0)
+  const [open, setOpen]= useState(false)
   return (
     <div style={{ minWidth: "1280px", minHeight: "720px" }}>
+      {open ? <GlossaryComponent setOpen={setOpen}/>:null}
       <Navbar title="Environment" />
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
@@ -39,7 +42,7 @@ const Environment = () => {
             ))}
           </div>
           <div className={`${styles.rightContent}`}>
-            <div className={`${styles.btnIcon}`}>
+            <div className={`${styles.btnIcon}`} onClick={()=> setOpen(true)}>
               <Image
                 alt={"/icons/affordability/rightNavbar.svg"}
                 src={"/icons/affordability/rightNavbar.svg"}
