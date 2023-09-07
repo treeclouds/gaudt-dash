@@ -2,8 +2,9 @@ import Image from "next/image"
 import styles from "./dropdown.module.css"
 import { formatSubstring } from "../../../utils/formatter"
 export const DropDown = ({ name, items, setValue, placeholder }) => {
+  console.log(placeholder)
   if (items) {
-    if (!name) {
+    if (!name && !placeholder) {
       setValue(items[0])
     }
   }
@@ -29,7 +30,7 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
         id="dropdownMenuButton1"
         data-bs-toggle="dropdown"
       >
-        {name === "" ? (
+        {name === "" || !name ? (
           <div className={styles.placeholder}>{placeholder}</div>
         ) : (
           <div className={`${styles.label} t14-medium`}>{name}</div>

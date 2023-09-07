@@ -5,9 +5,23 @@ import Image from "next/image"
 import ReactEcharts from "echarts-for-react"
 import { Table } from "./Table"
 import { Map } from "./Map"
+import { DropDown } from "../../inputs/dropdown"
 
 const dummy1 = {
-  legend: { data: ["line1", "line2"], icon: "circle" },
+  tooltip: {
+    trigger: "axis",
+    formatter: (a) => {
+      console.log(a)
+      return `<div style='color:#101828; min-width:100px;'>
+      <div style='margin-bottom:10px; font-weight:bold;'>${a[0].name}</div>
+      <b>Selected:</b><br/>
+      ${a[0].marker}${a[0].seriesName}: <b>${a[0].data}</b><br/>
+      ${a[1].marker}${a[1].seriesName}: <b>${a[1].data}</b>
+      </div>`
+    },
+  },
+  color: ["#625ADF", "#64B6E1"],
+  legend: { data: ["line1", "line2"], icon: "circle", left: "0%" },
   xAxis: {
     type: "category",
     data: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
@@ -33,20 +47,68 @@ const dummy1 = {
   ],
 }
 
+const colorList = [
+  "#4f81bd",
+  "#c0504d",
+  "#9bbb59",
+  "#604a7b",
+  "#948a54",
+  "#e46c0b",
+]
+const data = [
+  [10, 16, 3, "A"],
+  [16, 18, 15, "B"],
+  [18, 26, 12, "C"],
+  [26, 32, 22, "D"],
+  [32, 56, 7, "E"],
+  [56, 62, 17, "F"],
+].map(function (item, index) {
+  return {
+    value: item,
+    itemStyle: {
+      color: "#625ADF",
+      barBorderRadius: [3, 3, 0, 0],
+    },
+  }
+})
 const dummy2 = {
+  tooltip: {},
   xAxis: {
-    type: "category",
-    data: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    scale: true,
   },
-  yAxis: {
-    type: "value",
-  },
+  yAxis: {},
   series: [
     {
-      data: [120, 200, 150, 80, 70, 110, 130],
-      type: "bar",
+      type: "custom",
+      renderItem: function (params, api) {
+        var yValue = api.value(2)
+        var start = api.coord([api.value(0), yValue])
+        var size = api.size([api.value(1) - api.value(0), yValue])
+        var style = api.style()
+        return {
+          type: "rect",
+          shape: {
+            x: start[0],
+            y: start[1],
+            width: size[0],
+            height: size[1],
+          },
+          style: style,
+        }
+      },
+      label: {
+        show: true,
+        position: "top",
+      },
+      dimensions: ["Time1", "Time2", "Total"],
+      encode: {
+        x: [0, 1],
+        y: 2,
+        tooltip: [0, 1, 2],
+        itemName: 3,
+      },
+      data: data,
       itemStyle: {
-        color: "#625ADF",
         barBorderRadius: [3, 3, 0, 0],
       },
     },
@@ -54,9 +116,14 @@ const dummy2 = {
 }
 
 const dummy3 = {
+  tooltip: {
+    trigger: "item",
+    formatter:
+      "<div style='padding:5px 0px; color:#101828; min-width:100px;'><span style='font-weight:600;'>{b}</span><div style='margin:5px 0 ;border-top:1px solid #E4E7EC;'></div>Total:<b>{c}</b></div>",
+  },
   xAxis: {
-    type: "value",
-    data: [1, 2, 3, 4, 5, 6, 7],
+    type: "category",
+    data: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   },
   yAxis: {
     type: "value",
@@ -73,77 +140,36 @@ const dummy3 = {
   ],
 }
 
-const data = [
-  { value: 1048, name: "Search Engine" },
-  { value: 735, name: "Direct" },
-  { value: 580, name: "Email" },
-  { value: 484, name: "Union Ads" },
-]
-
 const dummy4 = {
   tooltip: {
     trigger: "item",
+    formatter:
+      "<div style='padding:5px 0px; color:#101828; min-width:100px;'><span style='font-weight:600;'>{b}</span><div style='margin:5px 0 ;border-top:1px solid #E4E7EC;'></div>Total:<b>{c}</b></div>",
   },
   legend: {
     orient: "vertical",
     bottom: "0%",
-    left: "0%",
+    left: "40%",
     icon: "circle",
-    formatter: function (name) {
-      return `${name}<b>tes</b>`
-    },
   },
-  grid: {
-    bottom: "100%",
-  },
+
   series: [
     {
       label: {
-        show: false,
+        position: "inner",
+        formatter: "{d}%",
+        color: "white",
       },
       type: "pie",
       radius: "50%",
       data: [
         {
           value: 1048,
-          name: `Search Engine ${(
-            (data[0].value /
-              data
-                .map((a) => a.value)
-                .reduce((partialSum, a) => partialSum + a, 0)) *
-            100
-          ).toFixed(0)}%`,
+          name: `Search Engine`,
         },
-        {
-          value: 735,
-          name: `Search Engine ${(
-            (data[1].value /
-              data
-                .map((a) => a.value)
-                .reduce((partialSum, a) => partialSum + a, 0)) *
-            100
-          ).toFixed(0)}%`,
-        },
-        {
-          value: 580,
-          name: `Search Engine ${(
-            (data[2].value /
-              data
-                .map((a) => a.value)
-                .reduce((partialSum, a) => partialSum + a, 0)) *
-            100
-          ).toFixed(0)}%`,
-        },
-        {
-          value: 484,
-          name: `Search Engine ${(
-            (data[3].value /
-              data
-                .map((a) => a.value)
-                .reduce((partialSum, a) => partialSum + a, 0)) *
-            100
-          ).toFixed(0)}%`,
-        },
+        { value: 735, name: "Direct" },
+        { value: 30, name: "Email" },
+        { value: 484, name: "Union Ads" },
       ],
       emphasis: {
         itemStyle: {
@@ -160,6 +186,8 @@ export const CommutingPattern = () => {
   const [selectedWeekly, setSelectedWeekly] = useState()
   const [barStat, setBarStat] = useState(true)
   const [showTable, setShowTable] = useState(true)
+  const [getOD, setGetOD] = useState()
+  const [transport, setTransport] = useState()
 
   return (
     <Container>
@@ -170,17 +198,65 @@ export const CommutingPattern = () => {
       >
         <div
           style={{
-            width: "80%",
-            overflowY: "scroll",
+            width: "75%",
+            height: 879,
           }}
         >
           <FilterComponent>
             <Filter>
               <div className="t14-medium">Layer</div>
-              <div style={{ position: "relative" }}>
-                <WeeklyDatePicker
-                  value={selectedWeekly}
-                  setValue={setSelectedWeekly}
+              <div
+                style={{
+                  width: 202,
+                  height: 52,
+                }}
+              >
+                <DropDown
+                  name={transport}
+                  items={["Bus", "tes2", "tes3"]}
+                  setValue={setTransport}
+                />
+              </div>
+              <div className="t14-medium">Origin</div>
+
+              <div
+                style={{
+                  width: 202,
+                  height: 52,
+                }}
+              >
+                <DropDown
+                  name={getOD}
+                  items={["tes1", "tes2", "tes3"]}
+                  setValue={setGetOD}
+                  placeholder={"Select Origin "}
+                />
+              </div>
+              <div className="t14-medium">Destination</div>
+
+              <div
+                style={{
+                  width: 202,
+                  height: 52,
+                }}
+              >
+                <DropDown
+                  name={getOD}
+                  items={["tes1", "tes2", "tes3"]}
+                  setValue={setGetOD}
+                  placeholder={"Select Des "}
+                />
+              </div>
+              <div
+                style={{
+                  width: 202,
+                  height: 52,
+                }}
+              >
+                <DropDown
+                  name={getOD}
+                  items={["tes1", "tes2", "tes3"]}
+                  setValue={setGetOD}
                 />
               </div>
               <div
@@ -188,7 +264,7 @@ export const CommutingPattern = () => {
                 style={{
                   width: 152,
                   backgroundColor: "#625ADF",
-                  height: 48,
+                  height: 52,
                   borderRadius: 40,
                   fontSize: 16,
                   color: "white",
@@ -203,140 +279,171 @@ export const CommutingPattern = () => {
               </div>
             </Filter>
           </FilterComponent>
-          {showTable ? <Table /> : <Map />}
+          <div
+            style={{
+              height: 879 - 80,
+              overflowY: "scroll",
+            }}
+          >
+            <div style={{ height: 1000 }}>
+              {showTable ? <Table /> : <Map />}
+            </div>
+          </div>
         </div>
         <div
           style={{
-            width: "20%",
+            width: "25%",
             borderLeft: "1px solid var(--gray-300, #D0D5DD)",
             height: 879,
             padding: 24,
             overflowY: "scroll",
           }}
         >
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <div style={{ fontWeight: 600, fontSize: 18 }}>Summary</div>
-            <div>...</div>
-          </div>
-          <div style={{ marginTop: 20 }}>
-            <div style={{ marginBottom: 10, fontWeight: 600, fontSize: 14 }}>
-              Origin and Destination
-            </div>
-            <div
-              style={{
-                border: "1px solid var(--gray-300, #D0D5DD)",
-                borderRadius: 6,
-                padding: "16px 14px 16px 14px",
-              }}
-            >
-              <div style={{ marginBottom: 5, fontWeight: 600, fontSize: 12 }}>
-                Origin
-              </div>
-              <div style={{ marginBottom: 5, fontSize: 14 }}>
-                Jl. Gatot Subroto No.Kav 40-41
-              </div>
-              <Image
-                src={"icons/arrow.svg"}
-                height={24}
-                width={17}
-                alt={"icons/arrow.svg"}
-                style={{ rotate: "90deg", marginBottom: 5 }}
-              />
-              <div style={{ fontWeight: 600, fontSize: 12, marginBottom: 5 }}>
-                Destination
-              </div>
-              <div style={{ marginBottom: 5, fontSize: 14 }}>
-                DKI Jakarta, Jakarta Barat, Kalideres, Kalideres Jalan Bali Raya
-              </div>
-              <div
-                style={{ borderTop: "2px dashed var(--gray-300, #D0D5DD)" }}
-              />
-              <span
-                style={{
-                  fontWeight: "bolder",
-                  fontSize: 16,
-                  color: "#625ADF",
-                  alignItems: "center",
-                  display: "flex",
-                  gap: 5,
-                }}
-              >
-                <Image
-                  src={"/icons/circlepurple.svg"}
-                  alt={"/icons/circlepurple.svg"}
-                  width={16}
-                  height={16}
-                />
-                Age
-              </span>
-            </div>
-          </div>
-          <div style={{ marginTop: 20 }}>
-            <div style={{ marginBottom: 20, fontWeight: 600, fontSize: 14 }}>
-              Peak Travel Time
-            </div>
-            <ReactEcharts
-              style={{
-                padding: 0,
-                width: "100%",
-                display: "flex",
-              }}
-              option={dummy1}
-              notMerge={true}
-            />
-          </div>
-          <div style={{ marginTop: 20 }}>
-            <div style={{ marginBottom: 20, fontWeight: 600, fontSize: 14 }}>
-              Travel Time Duration
-            </div>
+          <div style={{ height: 2000 }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <div
-                style={{ cursor: "pointer", margin: "auto" }}
-                onClick={() => setBarStat(true)}
-              >
-                Jakarta
-              </div>
-              <div
-                style={{ cursor: "pointer", margin: "auto" }}
-                onClick={() => setBarStat(false)}
-              >
+              <div style={{ fontWeight: 600, fontSize: 18 }}>Summary</div>
+              <div>...</div>
+            </div>
+            <div style={{ marginTop: 20 }}>
+              <div style={{ marginBottom: 10, fontWeight: 600, fontSize: 14 }}>
                 Origin and Destination
               </div>
+              <div
+                style={{
+                  border: "1px solid var(--gray-300, #D0D5DD)",
+                  borderRadius: 6,
+                  padding: "16px 14px 16px 14px",
+                }}
+              >
+                <div style={{ marginBottom: 5, fontWeight: 600, fontSize: 12 }}>
+                  Origin
+                </div>
+                <div style={{ marginBottom: 5, fontSize: 14 }}>
+                  Jl. Gatot Subroto No.Kav 40-41
+                </div>
+                <Image
+                  src={"icons/arrow.svg"}
+                  height={24}
+                  width={17}
+                  alt={"icons/arrow.svg"}
+                  style={{ rotate: "90deg", marginBottom: 5 }}
+                />
+                <div style={{ fontWeight: 600, fontSize: 12, marginBottom: 5 }}>
+                  Destination
+                </div>
+                <div style={{ marginBottom: 5, fontSize: 14 }}>
+                  DKI Jakarta, Jakarta Barat, Kalideres, Kalideres Jalan Bali
+                  Raya
+                </div>
+                <div
+                  style={{
+                    borderTop: "2px dashed var(--gray-300, #D0D5DD)",
+                    margin: "20px 0",
+                  }}
+                />
+                <span
+                  style={{
+                    fontWeight: "bold",
+                    fontSize: 14,
+                    color: "#625ADF",
+                    alignItems: "center",
+                    display: "flex",
+                    gap: 5,
+                  }}
+                >
+                  <Image
+                    src={"/icons/bus-purple.svg"}
+                    alt={"/icons/bus-purple.svg"}
+                    width={16}
+                    height={16}
+                  />
+                  Total Trip
+                </span>
+                <span style={{ fontSize: "16px", fontWeight: 700 }}>8.232</span>
+              </div>
             </div>
-            <ReactEcharts
-              style={{
-                padding: 0,
-                width: "100%",
-                display: "flex",
-              }}
-              option={barStat ? dummy2 : dummy3}
-              notMerge={true}
-            />
-          </div>
-          <div style={{ marginTop: 20, position: "relative" }}>
-            <div style={{ fontWeight: 600, fontSize: 14 }}>
-              Peak Travel Time
+            <div style={{ marginTop: 20 }}>
+              <div style={{ marginBottom: 20, fontWeight: 600, fontSize: 14 }}>
+                Peak Travel Time
+              </div>
+              <ReactEcharts
+                style={{
+                  padding: 0,
+                  width: "100%",
+                  display: "flex",
+                }}
+                option={dummy1}
+                notMerge={true}
+              />
             </div>
-            <ReactEcharts
-              style={{
-                marginTop: -120,
-                width: "100%",
-                height: 400,
-              }}
-              option={dummy4}
-              notMerge={true}
-            />
-            <div
-              style={{
-                width: "100%",
-                position: "absolute",
-                bottom: 100,
-                display: "flex",
-                justifyContent: "space-between",
-              }}
-            >
-              <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Status</div>
-              <div style={{ marginRight: 10 }}>%</div>
+            <div style={{ marginTop: 20 }}>
+              <div style={{ marginBottom: 20, fontWeight: 600, fontSize: 14 }}>
+                Travel Time Duration
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <div
+                  style={{
+                    cursor: "pointer",
+                    borderBottom: !barStat
+                      ? "1px solid #D0D5DD"
+                      : "2px solid #625ADF",
+                    width: "50%",
+                    fontSize: 14,
+                    display: "flex",
+                    justifyContent: "center",
+                    color: !barStat ? "#475467" : "#625ADF",
+                  }}
+                  onClick={() => setBarStat(true)}
+                >
+                  Jakarta
+                </div>
+                <div
+                  style={{
+                    cursor: "pointer",
+                    borderBottom: barStat
+                      ? "1px solid #D0D5DD"
+                      : "2px solid #625ADF",
+                    width: "50%",
+                    fontSize: 14,
+                    display: "flex",
+                    justifyContent: "center",
+                    color: barStat ? "#475467" : "#625ADF",
+                  }}
+                  onClick={() => setBarStat(false)}
+                >
+                  Origin and Destination
+                </div>
+              </div>
+              <ReactEcharts
+                style={{
+                  padding: 0,
+                  width: "100%",
+                  display: "flex",
+                }}
+                option={barStat ? dummy2 : dummy3}
+                notMerge={true}
+              />
+            </div>
+            <div style={{ marginTop: 20, position: "relative" }}>
+              <div
+                style={{
+                  fontWeight: 600,
+                  fontSize: 14,
+                  zIndex: 10000,
+                }}
+              >
+                Multimodal Split
+              </div>
+              <ReactEcharts
+                style={{
+                  marginTop: -70,
+                  marginLeft: -50,
+                  width: 400,
+                  height: 400,
+                }}
+                option={dummy4}
+                notMerge={true}
+              />
             </div>
           </div>
         </div>

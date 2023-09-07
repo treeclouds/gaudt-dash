@@ -378,205 +378,222 @@ const ActivityDistribution = () => {
 
   useEffect(() => {
     async function getCluster() {
-      const data = await getClusterDistribution()
-      const newData = data.source.slice(1, data.source.length)
-      const clusters = newData
-        .map((a) => a[2])
-        .filter((value, index, self) => {
-          return self.indexOf(value) === index
+      try {
+        const data = await getClusterDistribution()
+        const newData = data.source.slice(1, data.source.length)
+        const clusters = newData
+          .map((a) => a[2])
+          .filter((value, index, self) => {
+            return self.indexOf(value) === index
+          })
+        const getData = clusters.map((a) => {
+          const b = newData.filter((c) => c[2] == a).map((d) => d[1])
+          return {
+            name: "C" + (a + 1).toString(),
+            symbolSize: 5,
+            data: b,
+            type: "scatter",
+          }
         })
-      const getData = clusters.map((a) => {
-        const b = newData.filter((c) => c[2] == a).map((d) => d[1])
-        return {
-          name: "C" + (a + 1).toString(),
-          symbolSize: 5,
-          data: b,
-          type: "scatter",
-        }
-      })
-      // console.log("getdata", getData)
-      setClusterData({
-        color: [
-          "#625ADF",
-          "#7ACAF4",
-          "#FEC84B",
-          "#F79009",
-          "#32D583",
-          "#388EBC",
-          "#FDA29B",
-          "#039855",
-          "#912018",
-        ],
-        xAxis: {},
-        yAxis: {},
-        legend: {
-          data: clusters.map((a) => `C${a + 1}`),
-        },
-        series: getData,
-      })
+        // console.log("getdata", getData)
+        setClusterData({
+          color: [
+            "#625ADF",
+            "#7ACAF4",
+            "#FEC84B",
+            "#F79009",
+            "#32D583",
+            "#388EBC",
+            "#FDA29B",
+            "#039855",
+            "#912018",
+          ],
+          xAxis: {},
+          yAxis: {},
+          legend: {
+            data: clusters.map((a) => `C${a + 1}`),
+          },
+          series: getData,
+        })
+      } catch (error) {
+        console.log(error)
+      }
     }
     async function getPersona() {
-      const data = await getPersonaGroups()
-      // const newData =  data.source.slice(1,data.source.length)
-      const newData = data.source.slice(1, data.source.length)
+      try {
+        const data = await getPersonaGroups()
+        // const newData =  data.source.slice(1,data.source.length)
+        const newData = data.source.slice(1, data.source.length)
 
-      setPersonaData({
-        color: [
-          "#625ADF",
-          "#7ACAF4",
-          "#FEC84B",
-          "#F79009",
-          "#32D583",
-          "#388EBC",
-          "#FDA29B",
-          "#039855",
-          "#912018",
-        ],
-        tooltip: {
-          formatter: "<b>{b0}</b><br/>Total: <b>{c0} users</b>",
-          trigger: "item",
-        },
-        legend: { icon: "circle", data: newData.map((a) => `Cluster ${a[0]}`) },
-        series: newData.map((a, i) => {
-          return {
-            name: `Cluster ${a[0]}`,
-            type: "bar",
-            stack: "stack",
-            data: newData
-              .map((b, j) => {
-                return j == i ? b[1] : "-"
-              })
-              .reverse(),
-          }
-        }),
-        yAxis: [
-          {
-            type: "category",
-            data: newData.map((a) => `Cluster ${a[0]}`).reverse(),
-            axisLabel: {
-              interval: 0,
-              rotate: 45,
+        setPersonaData({
+          color: [
+            "#625ADF",
+            "#7ACAF4",
+            "#FEC84B",
+            "#F79009",
+            "#32D583",
+            "#388EBC",
+            "#FDA29B",
+            "#039855",
+            "#912018",
+          ],
+          tooltip: {
+            formatter: "<b>{b0}</b><br/>Total: <b>{c0} users</b>",
+            trigger: "item",
+          },
+          legend: {
+            icon: "circle",
+            data: newData.map((a) => `Cluster ${a[0]}`),
+          },
+          series: newData.map((a, i) => {
+            return {
+              name: `Cluster ${a[0]}`,
+              type: "bar",
+              stack: "stack",
+              data: newData
+                .map((b, j) => {
+                  return j == i ? b[1] : "-"
+                })
+                .reverse(),
+            }
+          }),
+          yAxis: [
+            {
+              type: "category",
+              data: newData.map((a) => `Cluster ${a[0]}`).reverse(),
+              axisLabel: {
+                interval: 0,
+                rotate: 45,
+              },
             },
-          },
-        ],
-        xAxis: [
-          {
-            type: "value",
-          },
-        ],
-      })
+          ],
+          xAxis: [
+            {
+              type: "value",
+            },
+          ],
+        })
+      } catch (error) {
+        console.log(error)
+      }
     }
     async function getTrip() {
-      const data = await getTripPurpose()
-      // const newData = data.source.slice(1, data.source.length)
-      const newData = data.source.slice(1, 10)
-      setTripData({
-        color: ["#625ADF"],
-        tooltip: {
-          formatter: "<b>{b0}</b><br/>Total: <b>{c0} users</b>",
-          trigger: "item",
-        },
-        yAxis: {
-          axisLabel: {
-            interval: 0,
-            rotate: 60,
-            fontSize: 10,
+      try {
+        const data = await getTripPurpose()
+        // const newData = data.source.slice(1, data.source.length)
+        const newData = data.source.slice(1, 10)
+        setTripData({
+          color: ["#625ADF"],
+          tooltip: {
+            formatter: "<b>{b0}</b><br/>Total: <b>{c0} users</b>",
+            trigger: "item",
           },
-          data: newData.map((a) => a[0]),
-          type: "category",
-        },
-        xAxis: { type: "value" },
-        series: [
-          {
-            data: newData.map((a) => a[1]),
-            type: "bar",
+          yAxis: {
+            axisLabel: {
+              interval: 0,
+              rotate: 60,
+              fontSize: 10,
+            },
+            data: newData.map((a) => a[0]),
+            type: "category",
           },
-        ],
-      })
+          xAxis: { type: "value" },
+          series: [
+            {
+              data: newData.map((a) => a[1]),
+              type: "bar",
+            },
+          ],
+        })
+      } catch (error) {
+        console.log(error)
+      }
     }
     async function getDiagram() {
       try {
-        
-      const data = await getActivityDiagram()
-      // console.log(data.dataset.source)
-      const setdata = data.dataset.source.map((a) => {
-        return {
-          name: a.name.slice(0, 5) + "..",
-          children: a.children.map((b) => {
-            return {
-              name: b.name.slice(0, 5) + "..",
-              children: b.children.map((c) => {
-                return {
-                  name: c.name.slice(0, 5) + "..",
-                  [c.value ? "value" : "children"]: c.value
-                    ? c.value
-                    : c.children.map((d) => {
-                        return {
-                          name: d.name.slice(0, 5) + "..",
-                          value: d.value,
-                        }
-                      }),
-                }
-              }),
-            }
-          }),
-        }
-      })
-      setSunburst({
-        tooltip: {
-          trigger: "item",
-          formatter: "<b>{b0}</b><br/><br/>Total: <b>{c0} users</b>",
-        },
-        color: ["#3398DB", "#5528DB", "#ff00DB"],
+        const data = await getActivityDiagram()
+        // console.log(data.dataset.source)
+        const setdata = data.dataset.source.map((a) => {
+          return {
+            name: a.name.slice(0, 5) + "..",
+            children: a.children.map((b) => {
+              return {
+                name: b.name.slice(0, 5) + "..",
+                children: b.children.map((c) => {
+                  return {
+                    name: c.name.slice(0, 5) + "..",
+                    [c.value ? "value" : "children"]: c.value
+                      ? c.value
+                      : c.children.map((d) => {
+                          return {
+                            name: d.name.slice(0, 5) + "..",
+                            value: d.value,
+                          }
+                        }),
+                  }
+                }),
+              }
+            }),
+          }
+        })
+        setSunburst({
+          tooltip: {
+            trigger: "item",
+            formatter: "<b>{b0}</b><br/><br/>Total: <b>{c0} users</b>",
+          },
+          color: ["#3398DB", "#5528DB", "#ff00DB"],
 
-        series: {
-          type: "sunburst",
-          // emphasis: {
-          //     focus: 'ancestor'
-          // },
-          data: data.dataset.source,
-          emphasis: {
+          series: {
+            type: "sunburst",
+            // emphasis: {
+            //     focus: 'ancestor'
+            // },
+            data: data.dataset.source,
+            emphasis: {
+              label: {
+                formatter: "{b}",
+              },
+            },
+            radius: [0, "90%"],
             label: {
-              formatter: "{b}",
+              textBorderColor: "black",
+              textBorderWidth: 2,
+              fontSize: 10,
+              rotate: "radial",
+              color: "white",
+              formatter: (a) => {
+                console.log(a)
+                return a.value > 500 ? a.name.slice(0, 4) + ".." : " "
+              },
             },
           },
-          radius: [0, "90%"],
-          label: {
-            textBorderColor: "black",
-            textBorderWidth: 2,
-            fontSize: 10,
-            rotate: "radial",
-            color: "white",
-            formatter: (a) => {
-              console.log(a)
-              return a.value > 500 ? a.name.slice(0, 4) + ".." : " "
-            },
-          },
-        },
-      })
-    
+        })
       } catch (error) {
-    console.log(error)    
+        console.log(error)
       }
     }
     async function getSankey() {
-      const data = await getTripChain()
-      // console.log(data)
-      setSankeyData({
-        tooltip: {
-          trigger: "item",
-          formatter: "<b>{b0}</b><br/><br/>Total: <b>{c0} Users</b>",
-        },
-        series: {
-          type: "sankey",
-          layout: "none",
-          emphasis: {
-            focus: "adjacency",
+      try {
+        const data = await getTripChain()
+        // console.log(data)
+        setSankeyData({
+          tooltip: {
+            trigger: "item",
+            formatter: "<b>{b0}</b><br/><br/>Total: <b>{c0} Users</b>",
           },
-          data: data.nodes,
-          links: data.links,
-        },
-      })
+          series: {
+            type: "sankey",
+            layout: "none",
+            emphasis: {
+              focus: "adjacency",
+            },
+            data: data.nodes,
+            links: data.links,
+          },
+        })
+      } catch (error) {
+        console.log(error)
+      }
     }
 
     getSankey()
