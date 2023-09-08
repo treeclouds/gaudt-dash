@@ -1,39 +1,77 @@
-import React, {useEffect, useState} from "react"
-import ReactEcharts from "echarts-for-react"
+import React, { useEffect, useState } from "react";
+import ReactEcharts from "echarts-for-react";
 import { getCountHeatMapFunction } from "../../../../api/saga";
 
 export const Table = () => {
+  const [data, setData] = useState(null);
+  const [origin, setOrigin] = useState(null);
+  const [destination, setDestination] = useState(null);
 
-  const [data, setData] = useState(null)
-  const [origin, setOrigin] = useState(null)
-  const [destination, setDestination] = useState(null)
+  let exampleCode = [
+    [
+      "HALTE SELATAN ST. GONDANGDIA - NONBRT",
+      "26320",
+      "HALTE KANISIUS - NONBRT",
+      "26323",
+      77,
+    ],
+    ["HALTE BULAK KAPAL 1 - BRT", "20019", "HALTE BKN - BRT", "20013", 32],
+    ["HALTE JATI PADANG - BRT", "20081", "HALTE SMK 57 - BRT", "20221", 12],
+    ["HALTE PANGERAN JAYAKARTA - BRT", "20140", "HALTE KOTA - BRT", "20026", 1],
+    [
+      "HALTE KOTA - BRT",
+      "20140",
+      "HALTE SELATAN ST. GONDANGDIA - NONBRT",
+      "20026",
+      10,
+    ],
+    ["HALTE KOTA - BRT", "20140", "HALTE KANISIUS - NONBRT", "20026", 33],
+  ];
 
+  // const origin = Array.from(new Set(exampleCode.map((val) => val[0])));
+  // const destination = Array.from(new Set(exampleCode.map((val) => val[2])));
 
+  // const data = exampleCode.map((value) => {
+  //   const indexOrigin = origin.findIndex((entry) => entry === value[0]);
+  //   const indexDestination = destination.findIndex(
+  //     (entry) => entry === value[2]
+  //   );
+  //   const count = value[4];
+
+  //   return [indexOrigin, indexDestination, count];
+  // });
+
+  // console.log("result : ", data);
   useEffect(() => {
-  
-      const HeadMapData = async function () {
-      
-        const results = await getCountHeatMapFunction();
-        if (results.status===200) {
-          const uniqueDestinations = [...new Set(results?.data?.features?.map((val) => val.properties.destination_name))];
-          const uniqueOrigins = [...new Set(results?.data?.features?.map((val) => val.properties.origin_name))];
-          setOrigin(uniqueOrigins)
-          setDestination(uniqueDestinations)
+    const HeadMapData = async function () {
+      const results = await getCountHeatMapFunction();
+      if (results.status === 200) {
+        results.data.dataset.source.shift();
 
-          console.log("origin",uniqueOrigins.length)
-          console.log("uniqueDestinations",uniqueDestinations.length)
+        const origin = Array.from(
+          new Set(results.data.dataset.source.map((val) => val[0]))
+        );
+        const destination = Array.from(
+          new Set(results.data.dataset.source.map((val) => val[2]))
+        );
 
-          const transformedData = results?.data?.features?.map((item) => [
-            parseInt(item.properties.origin_code),
-            parseInt(item.properties.destination_code),
-            item.properties.count,
-          ]);
+        setOrigin(origin);
+        setDestination(destination);
 
-          setData(transformedData)
-        }
-      };
-      HeadMapData();
-    
+        const transformedData = results.data.dataset.source.map((value) => {
+          const indexOrigin = origin.findIndex((entry) => entry === value[0]);
+          const indexDestination = destination.findIndex(
+            (entry) => entry === value[2]
+          );
+          const count = value[4];
+
+          return [indexOrigin, indexDestination, count];
+        });
+
+        setData(transformedData);
+      }
+    };
+    HeadMapData();
   }, []);
 
   const hours = [
@@ -61,7 +99,7 @@ export const Table = () => {
     "9p",
     "10p",
     "11p",
-  ]
+  ];
   const days = [
     "Saturday",
     "Friday",
@@ -70,7 +108,7 @@ export const Table = () => {
     "Tuesday",
     "Monday",
     "Sunday",
-  ]
+  ];
   const dataDummy = [
     [0, 0, 5],
     [0, 1, 1],
@@ -241,9 +279,9 @@ export const Table = () => {
     [6, 22, 2],
     [6, 23, 44],
   ].map(function (item) {
-    return [item[1], item[0], item[2] || "-"]
-  })
-  
+    return [item[1], item[0], item[2] || "-"];
+  });
+
   const dummy5 = {
     tooltip: {
       position: "top",
@@ -254,17 +292,24 @@ export const Table = () => {
     },
     xAxis: {
       type: "category",
-      data: destination || hours,
+      data: origin || days,
       splitArea: {
         show: true,
       },
       axisLabel: {
         interval: 0, // Display all labels
       },
+      position: "top",
+      axisPointer: {
+        type: "shadow", // Make X-axis labels sticky
+      },
     },
     yAxis: {
       type: "category",
-      data:  origin || days,
+      data: destination || hours,
+      axisPointer: {
+        type: "shadow", // Make Y-axis labels sticky
+      },
       splitArea: {
         show: true,
       },
@@ -274,12 +319,26 @@ export const Table = () => {
     },
     visualMap: {
       min: 0,
-      max: 200000,
+      max: 1000,
       calculable: true,
       orient: "horizontal",
       left: "center",
       bottom: "15%",
     },
+    dataZoom: [
+      {
+        type: "inside", // Enable zooming
+        xAxisIndex: [0], // Apply to the X-axis
+        start: 50,
+        end: 100,
+      },
+      {
+        type: "inside", // Enable zooming
+        yAxisIndex: [0], // Apply to the Y-axis
+        start: 50,
+        end: 100,
+      },
+    ],
     series: [
       {
         name: "Punch Card",
@@ -296,20 +355,18 @@ export const Table = () => {
         },
       },
     ],
-  }
+  };
 
   return (
     <div>
       <ReactEcharts
         style={{
-          width: "100%",
-          height: 800,
+          height: "720px",
+          width: '100%',
         }}
         option={dummy5}
         notMerge={true}
       />
     </div>
-  )
-}
-
-
+  );
+};
