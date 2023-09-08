@@ -1,4 +1,4 @@
-import fetch from "node-fetch";
+// import fetch from "node-fetch";
 import React, { use, useEffect } from 'react';
 import DeckGL from '@deck.gl/react';
 import {ArcLayer, LineLayer, ScatterplotLayer } from '@deck.gl/layers';

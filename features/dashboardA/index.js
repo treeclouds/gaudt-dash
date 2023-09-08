@@ -13,6 +13,7 @@ import { Map } from "../../components/map/"
 import useTranslation from "next-translate/useTranslation"
 import Image from "next/image"
 import { liveTraffic } from "../../api"
+import { GlossaryComponent } from "../../components"
 // Variable Constant
 const imageList = [
   "/icons/traffic.svg",
@@ -49,6 +50,8 @@ export const DashboardA = () => {
     t("common:forecasting"),
   ]
 
+  const [open,setOpen] = useState(false)
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -76,6 +79,7 @@ export const DashboardA = () => {
   }
   return (
     <Layout>
+      {open? <GlossaryComponent setOpen={setOpen}/> :null}
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
           <div className={`${styles.navBox}`}>
@@ -110,7 +114,7 @@ export const DashboardA = () => {
             ))}
           </div>
           <div className={`${styles.rightContent}`}>
-            <div className={`${styles.btnIcon}`}>
+            <div className={`${styles.btnIcon}`} onClick={()=> setOpen(true)}>
               <Image
                 alt={"/icons/menu-book.svg"}
                 src={"/icons/menu-book.svg"}

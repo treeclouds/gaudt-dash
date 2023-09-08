@@ -41,7 +41,16 @@ const RoadPlanner = () => {
       setFilter([{ label: "Transit", value: "transit" }]);
     }
   };
-
+  const transitVehicle = [
+    "BUS",
+    "TRAIN",
+    "MRT",
+    "LRT",
+    "WALKING",
+    "ANGKOT",
+    "MIKROTRANS",
+    "OTHERS",
+  ];
   const getModeIconPath = (mode) => {
     switch (mode) {
       case "BUS":
@@ -49,15 +58,16 @@ const RoadPlanner = () => {
       case "TRAIN":
         return "/icons/train-red-icon-map.svg";
       case "MRT":
-        return "/icons/mrt-yellow-icon-map.svg";
+        return "/icons/MRT_square.svg";
       case "LRT":
-        return "/icons/lrt-red-icon-map.svg";
-      case "micro-bus":
-        return "/icons/angkot-purple-icon-map.svg";
+        return "/icons/LRT_square.svg";
+      case "MIKROTRANS":
+      case "ANGKOT":
+        return "/icons/Microbus_square.svg";
       case "OTHERS":
-        return "/icons/angkot-purple-icon-map.svg";
+        return "/icons/Others_square.svg";
       default:
-        return "/icons/default-icon-map.svg";
+        return "/icons/Others_square.svg";
     }
   };
   useEffect(() => {
@@ -83,8 +93,7 @@ const RoadPlanner = () => {
             let filteredTransitPoints = result?.data?.features.filter(
               (obj) =>
                 obj?.properties.travel_mode === "TRANSIT" &&
-                (obj?.properties.mode === "BUS" ||
-                  obj?.properties.mode === "TRAIN")
+                transitVehicle?.includes(obj?.properties?.mode)
             );
 
             const startPoint = filteredTransitPoints?.map((point) => {
@@ -226,7 +235,7 @@ const RoadPlanner = () => {
                   offsetTop={-20}
                   offsetLeft={-10}
                 >
-                  <div style={{ color: "blue", fontSize: "24px" }}>
+                  <div style={{ color: "red", fontSize: "24px" }}>
                     <Image
                       src={getModeIconPath(point.properties.mode)}
                       alt="Icon"
@@ -291,13 +300,13 @@ const RoadPlanner = () => {
                     "TRAIN",
                     "#F04438",
                     "MRT",
-                    "#F88E00",
+                    "#32D583",
                     "LRT",
-                    "#CEDF16",
+                    "#F79009",
                     "micro-bus",
-                    "#FF06D6",
+                    "#64B6E1",
                     "OTHERS",
-                    "#0D2771",
+                    "#663ABA",
                     "#AAAAAA",
                   ],
                   "#AAAAAA",

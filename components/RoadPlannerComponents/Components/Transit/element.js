@@ -5,19 +5,39 @@ export const Wrapper = styled.div`
   grid-template-columns: 7.1% 1fr auto;
   column-gap: 0.7rem;
   margin: 3% 0 0 1%;
-  .header{
-    text-align:center ;
-    align-items: center ;
+  .header {
+    text-align: center;
+    align-items: center;
     display: flex;
-    justify-content:center ;
-    height: 2rem ;
-    position:relative ;
+    justify-content: center;
+    height: 2rem;
+    position: relative;
   }
-  .color-div{
+  .color-div {
     position: absolute;
-    width: 1rem ;
-    background-color:${props => props.type==="Train" ? ' #f04438' : '#3064B9'};
-    bottom:-9px;
+    width: 1rem;
+    background-color: ${(props) => {
+      switch (props.type.toLowerCase()) {
+        case "train":
+          return "#f04438";
+        case "bus":
+          return "#3064B9";
+        case "mrt":
+        case "subway":
+          return "#32D583";
+        case "lrt":
+        case "tram":
+          return "#F79009";
+        case "mikrotrans":
+        case "angkot":
+          return "#64B6E1";
+        case "others":
+          return "#663ABA";
+        default:
+          return "#663ABA";
+      }
+    }};
+    bottom: -9px;
     height: 10px;
   }
 `;
@@ -32,16 +52,36 @@ export const DetailSteps = styled.div`
   .background-custom {
     display: flex;
     padding: 15% 10%;
-    background-color:${props => props.type==="Train" ? ' #f04438' : '#3064B9'};
+    background-color: ${(props) => {
+      switch (props.type.toLowerCase()) {
+        case "train":
+          return "#f04438";
+        case "bus":
+          return "#3064B9";
+        case "mrt":
+        case "subway":
+          return "#32D583";
+        case "lrt":
+        case "tram":
+          return "#F79009";
+        case "mikrotrans":
+        case "angkot":
+          return "#64B6E1";
+        case "others":
+          return "#663ABA";
+        default:
+          return "#663ABA";
+      }
+    }};
     height: 100%;
     align-items: flex-end;
     border-radius: 0 0 15px 15px;
   }
 
-  .space-between{
-    display:flex;
+  .space-between {
+    display: flex;
     flex-direction: column;
-    justify-content:space-between ;
-    height: 5rem ;
+    justify-content: space-between;
+    height: 5rem;
   }
 `;

@@ -27,7 +27,6 @@ const DropDownOriginDestination = ({
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    console.log("LIST DATA", listData);
     setFilteredData(listData);
   }, [listData]);
 

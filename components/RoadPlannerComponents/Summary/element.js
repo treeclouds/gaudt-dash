@@ -49,6 +49,12 @@ export const CO2Wrapper = styled.div`
   .border-dotted {
     border-bottom: 1px dotted #d0d5dd;
   }
+  .bad-result{
+    color: var(--error-500, #F04438);
+  }
+  .good-result{
+    color: var(--success-500, #12B76A);
+  }
 `;
 
 export const TravelDetailWrapper = styled.div`
@@ -121,15 +127,18 @@ export const DrivingWrapperImage = styled.div`
     background-color: #45b2ef;
     width: 16px;
     right: 16px;
-    height: 20px;
   }
 
   .blue-driving-end {
     top: -10px;
+    height: 20px;
+
   }
 
   .blue-driving-start {
     top: 23px;
     z-index: 20;
+    height: 40px;
+
   }
 `;

@@ -7,6 +7,7 @@ import ActivityDistribution from "../../components/PeopleMoveMentComponents/Acti
 import InterventionOpportunity from "../../components/PeopleMoveMentComponents/InterventionOpportunity";
 import InfrastructurePlanning from "../../components/PeopleMoveMentComponents/InfrastructurePlanning";
 import { CommutingPattern } from "../../components/PeopleMoveMentComponents/CommutingPattern";
+import { GlossaryComponent } from "../../components";
 
 const PoepleMovement = () => {
   const [pos, setPos] = useState(0);
@@ -32,8 +33,11 @@ const PoepleMovement = () => {
     "/icons/affordability/affordabilityActive.svg",
   ];
 
+  const [open, setOpen]=useState(false)
+
   return (
     <Layout>
+      {open?<GlossaryComponent setOpen={setOpen}/>:null}
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
           <div className={`${styles.navBox}`}>
@@ -55,7 +59,7 @@ const PoepleMovement = () => {
               </div>
             ))}
           </div>
-          <div className={`${styles.rightContent}`}>
+          <div className={`${styles.rightContent}`} onClick={()=> setOpen(true)}>
             <div className={`${styles.btnIcon}`}>
               <Image
                 alt={"/icons/affordability/rightNavbar.svg"}

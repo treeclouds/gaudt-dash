@@ -2,6 +2,7 @@ import axios from 'axios'
 
 const BASE_URL = 'https://api.mapbox.com/isochrone/v1'
 const BASE_URL_DEV = 'https://api-dev.gaudt.com'
+
 export async function getIsochroneJsonFunction(payload, token) {
   return new Promise(async resolve => {
     axios
@@ -19,7 +20,7 @@ export async function getPOIFunction(payload,token) {
   //http://api-dev.gaudt.com/hnt/getnearbypois?coordinates=106.822716,-6.201173&radius=250&limit=50&dedupe=1&layers=poi_label
   return new Promise(async resolve => {
     axios
-      .get(`${BASE_URL_DEV}/hnt/getnearbypois?coordinates=${payload.location}&radius=${payload.radius}&limit=${payload.limit}&dedupe=1&layers=poi_label&access_token=${token}"`, {})
+      .get(`${BASE_URL_DEV}/hnt/getnearbypois?coordinates=${payload.location}&radius=${payload.radius}&limit=${payload.limit}&dedupe=1&layers=poi_label`, {})
       .then(res => {
         resolve(res);
       })
@@ -95,3 +96,4 @@ export async function getDirectionAPIFunction(start,end, mode) {
        });
    });
  }
+

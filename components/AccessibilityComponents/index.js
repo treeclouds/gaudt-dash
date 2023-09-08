@@ -31,24 +31,34 @@ const AccessibilityMenu = () => {
 
   //if u want to display selected category just uncomment the one that you wanted to display
   const buildingCategoryAccepted = [
+    // "Airport",
     // "Mall",
     // "Hospital",
-    // "Clinic",
     // "University",
     // "College",
     // "School",
     // "Kindergarten",
-    // "Park",
-    // "Mosque",
-    // "Church",
-    // "Place of Worship",
-    // "Car Parking",
-    // "Gas Station",
-    // "Playground",
     // "Commercial Area",
     // "Convenience Store",
-    // "Marketplace"
-  ];
+    // "Marketplace",
+    // "Park",
+    // "Playground",
+    // "Pitch",
+    // "Car Parking",
+    // "Church",
+    // "Place of Worship",
+    // "Buddhist Temple",
+    // "Mosque",
+    // "Clinic",
+    // "Dentist",
+    // "Pharmacy",
+    // "Hotel",
+    // "Bakery",
+    // "Restaurant",
+    // "Cafe",
+    // "Gas Station",
+    // "Fire Station",
+  ]
 
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
   const [isoData, setIsoData] = useState(null);
@@ -61,7 +71,7 @@ const AccessibilityMenu = () => {
 
   const [time, setTime] = useState(["30 Minutes"]);
   const [value, setValue] = useState(5);
-  const [zoom, setZoom] = useState(0);
+  const [zoom, setZoom] = useState(14);
 
   const [customTimeChecked, setCustomTimeChecked] = useState(false);
   const [filter, setFilter] = useState([
@@ -70,7 +80,7 @@ const AccessibilityMenu = () => {
   const [viewport, setViewport] = useState({
     longitude: 106.8456,
     latitude: -6.2088,
-    zoom: 15,
+    zoom: 14,
   });
 
   const handleMapClick = (event) => {
@@ -177,21 +187,20 @@ const AccessibilityMenu = () => {
           if (resultIcon?.status === 200) {
             let modifiedFeatures;
 
-            // if (viewport.zoom < 11) {
-            //   modifiedFeatures = resultIcon?.data?.features?.slice(0, 4);
-            // } else if (viewport.zoom >= 11 && viewport.zoom <= 14) {
-            //   modifiedFeatures = resultIcon?.data?.features?.slice(0, 10);
-            // } else {
-            //   modifiedFeatures = resultIcon?.data?.features;
-            // }
             modifiedFeatures = resultIcon?.data?.features?.filter((val) => {
-             
-              if (zoom >= 17) {
+              const zoomToAcceptedCategories = {
+                13: ["Mall", "Airport", "Hospital", "University", "College"],
+                14: ["Museum", "Park", "Supermarket", "Marketplace", "Convenience Store"],
+                15: ["Car Parking", "Gas Station", "Clinic", "Stadium", "Commercial Area", "Fire Station"],
+                16: ["Playground", "Church", "Pitch", "Place of Worship", "Kindergarten", "Dentist", "Pharmacy", "Buddhist Temple"],
+                17: ["Hotel", "Bakery", "Restaurant", "Cafe", "Mosque"]
+              };
+              if (zoom >= 18) {
                 return true;
-              } else if(zoom <= 14){
-                return Number(val.properties.sizerank) < 15;
-              } else{
-                return Math.round(zoom) === Number(val.properties.sizerank);
+              }
+              const acceptedCategories = zoomToAcceptedCategories[zoom];
+              if (acceptedCategories) {
+                return acceptedCategories.includes(val.properties.category_en);
               }
             });
             const modifiedResultIcon = {
@@ -224,13 +233,22 @@ const AccessibilityMenu = () => {
 
   const handleIconBuildingsModification = useCallback(() => {
     let modifiedFeatures = originalIcon?.features?.filter((val) => {
-      if (zoom >= 17) {
+
+      const zoomToAcceptedCategories = {
+        13: ["Mall", "Airport", "Hospital", "University", "College"],
+        14: ["Museum", "Park", "Supermarket", "Marketplace", "Convenience Store"],
+        15: ["Car Parking", "Gas Station", "Clinic", "Stadium", "Commercial Area", "Fire Station"],
+        16: ["Playground", "Church", "Pitch", "Place of Worship", "Kindergarten", "Dentist", "Pharmacy", "Buddhist Temple"],
+        17: ["Hotel", "Bakery", "Restaurant", "Cafe", "Mosque"]
+      };
+      if (zoom >= 18) {
         return true;
-      } else if(zoom <= 14){
-        return Number(val.properties.sizerank) < 15;
-      } else{
-        return Math.round(zoom) === Number(val.properties.sizerank);
       }
+      const acceptedCategories = zoomToAcceptedCategories[zoom];
+      if (acceptedCategories) {
+        return acceptedCategories.includes(val.properties.category_en);
+      }
+
     });
     const modifiedResultIcon = {
       ...originalIcon,
@@ -257,7 +275,7 @@ const AccessibilityMenu = () => {
         zoom: viewport.zoom,
       }}
       style={{ height: "100vh", width: "100vw" }}
-      mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
+      mapStyle="mapbox://styles/kyotokal/cljp4z80500re01p51k963rcl"
       mapboxAccessToken={token}
       onClick={handleMapClick}
       onZoom={(e) => {
@@ -294,7 +312,6 @@ const AccessibilityMenu = () => {
                   height={15}
                 />
                 <label> {val?.properties?.name || ""}</label>
-                <p> <b>Size rank: {val?.properties?.sizerank || ""}</b></p>
               </div>
             </Marker>
           </div>

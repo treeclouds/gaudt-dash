@@ -17,13 +17,28 @@ export async function getDataVizhints() {
   } catch (error) {}
 }
 
-export async function getDataAffordabilityMaps() {
+export async function getSummary(_origin, _destination) {
   try {
     return new Promise(async (resolve) => {
       axios
         .get(
-          `${BASE_URL_DEV}/hnt/getdata?location=Jakarta%20Pusat&level=rw`
+          `${BASE_URL_DEV}//hnt/getsummary?city=Jakarta&origin=${_origin}&destination=${_destination}`,
+          {}
         )
+        .then((res) => {
+          resolve(res);
+        })
+        .catch((err) => {
+          resolve(err);
+        });
+    });
+  } catch (error) {}
+}
+export async function getDataAffordabilityMaps() {
+  try {
+    return new Promise(async (resolve) => {
+      axios
+        .get(`${BASE_URL_DEV}/hnt/getdata?location=Jakarta%20Pusat&level=rw`)
         .then((res) => {
           resolve(res);
         })

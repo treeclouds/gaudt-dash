@@ -16,6 +16,7 @@ import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
 import ModalCompareMap from "../modalCompareMap";
 import { formatCurrency } from "../../../../utils/formatter";
 import Legend from "../Legend";
+import { getSummary } from "../../../../api";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -112,6 +113,7 @@ const MapAffordabilityCost = ({
   // const [transport, setTransport] = useState("Public Transport");
   const [fillOriginStyle, setFillOriginStyle] = useState(originPolygon);
   const [openModal, setOpenModal] = useState(false);
+  const [summary, setSummary] = useState("");
 
   const [fillDestinationStyle, setFillDestinationStyle] =
     useState(filterPolygon);
@@ -176,6 +178,12 @@ const MapAffordabilityCost = ({
     setLayer(styleLayer);
   }
 
+  async function getSummaryAPI(_origin, _destination) {
+    await getSummary(_origin, _destination).then((res) => {
+      setSummary(res.data.summary);
+    });
+  }
+
   // Handle if Transportation is changing
   useEffect(() => {
     styleMap();
@@ -207,6 +215,7 @@ const MapAffordabilityCost = ({
       );
       if (tempDestiantion) {
         setDestination(tempDestiantion);
+        getSummaryAPI(temp.WADMKD, tempDestiantion.WADMKD);
       }
     }
     // styleMap();
@@ -222,6 +231,7 @@ const MapAffordabilityCost = ({
       setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
       if (tempDestination) {
         setDestination(tempDestination);
+        getSummaryAPI(tempOrigin.WADMKD, tempDestiantion.WADMKD);
         localStorage.setItem(
           "destinatinoAffordability",
           JSON.stringify(tempDestination)
@@ -436,6 +446,7 @@ const MapAffordabilityCost = ({
             setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
           } else {
             setDestination(temp);
+            getSummaryAPI(origin.WADMKD, temp.WADMKD);
             localStorage.setItem(
               "destinatinoAffordability",
               JSON.stringify(temp)
@@ -675,10 +686,7 @@ const MapAffordabilityCost = ({
               </div>
             </div>
             <div className={`description t14-regular`}>
-              Transportation costs are considered affordable if they are 15% or
-              less of household income, or $9,258/yr for the Regional Typical
-              Household. In this location, estimated driving costs for this
-              household are $15,419/yr.
+             {summary}
             </div>
             <div className={`shortDistance`}>
               {/* <div className={`t14-semibold`}>Shortest Distance</div> */}

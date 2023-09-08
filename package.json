@@ -39,6 +39,7 @@
     "react": "18.2.0",
     "react-date-object": "^2.1.7",
     "react-dom": "18.2.0",
+    "react-iframe": "^1.8.5",
     "react-loading": "^2.0.3",
     "react-map-gl": "^7.1.4",
     "react-map-gl-geocoder": "^1.8.1",
