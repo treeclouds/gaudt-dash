@@ -1,8 +1,15 @@
 import Image from "next/image"
 import styles from "./dropdown.module.css"
 import { formatSubstring } from "../../../utils/formatter"
-export const DropDown = ({ name, items, setValue, placeholder }) => {
-  console.log(placeholder)
+export const DropDown = ({
+  name,
+  items,
+  setValue,
+  placeholder,
+  falseTrue,
+  setFalseTrue,
+  menu,
+}) => {
   if (items) {
     if (!name && !placeholder) {
       setValue(items[0])
@@ -33,7 +40,9 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
         {name === "" || !name ? (
           <div className={styles.placeholder}>{placeholder}</div>
         ) : (
-          <div className={`${styles.label} t14-medium`}>{name}</div>
+          <div className={`${styles.label} t14-medium`}>
+            {menu === "CP" ? name.slice(0, 20) + "..." : name}
+          </div>
         )}
 
         <div className={`${styles.icon}`}>
@@ -56,9 +65,18 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
               {data === name ? (
                 <a
                   className={`dropdown-item ${styles.dropDownContentActive}`}
-                  onClick={() => setValue(data)}
+                  onClick={() => {
+                    setValue(data)
+                    if (typeof falseTrue === "boolean") {
+                      setFalseTrue(!falseTrue)
+                    }
+                  }}
                 >
-                  <div>{formatSubstring(data, 16)}</div>
+                  <div>
+                    {menu !== "CP"
+                      ? formatSubstring(data, 16)
+                      : data.slice(0, 100)}
+                  </div>
                   <div className={`${styles.imageCheck}`}>
                     <Image
                       alt="/icons/affordability/check.svg"
@@ -71,9 +89,16 @@ export const DropDown = ({ name, items, setValue, placeholder }) => {
               ) : (
                 <a
                   className={`dropdown-item ${styles.dropDownContent}`}
-                  onClick={() => setValue(data)}
+                  onClick={() => {
+                    setValue(data)
+                    if (typeof falseTrue === "boolean") {
+                      setFalseTrue(!falseTrue)
+                    }
+                  }}
                 >
-                  {formatSubstring(data, 15)}
+                  {menu !== "CP"
+                    ? formatSubstring(data, 16)
+                    : data.slice(0, 100)}
                 </a>
               )}
             </li>

@@ -1,0 +1,43 @@
+export const getLocations = async (a) => {
+  try {
+    const res = await fetch(
+      `https://api-dev.gaudt.com/pmvt/cp/getlocations?city=Jakarta&mode=TJ`
+    )
+    const data = await res.json()
+    return data
+  } catch (error) {
+    console.log(error)
+  }
+}
+export const getTotalTrip = async ({ origin, destination }) => {
+  try {
+    const res = await fetch(
+      `https://api-dev.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=TJ&origin=${origin}&destination=${destination}&sort=desc&f=flow`
+    )
+    const data = await res.json()
+    return data
+  } catch (error) {
+    console.log(error)
+  }
+}
+
+export const getOriginDestinations = async () => {
+  try {
+    const res = await fetch(`/getdatacommutingpattern.json`)
+    const data = await res.json()
+    return data
+  } catch (error) {
+    console.log(error)
+  }
+}
+export const getODTRend = async ({ ODC }) => {
+  try {
+    const res = await fetch(
+      `https://api.gaudt.com/pmvt/cp/getodtrend?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=TJ&origin=${ODC[1]}&destination=${ODC[3]}`
+    )
+    const data = await res.json()
+    return data
+  } catch (error) {
+    console.log(error)
+  }
+}

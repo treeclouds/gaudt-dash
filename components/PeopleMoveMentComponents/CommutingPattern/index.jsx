@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { Container, Filter, FilterComponent, ScrollParent } from "./element"
 import WeeklyDatePicker from "../../daterange/weekly"
 import Image from "next/image"
@@ -6,12 +6,17 @@ import ReactEcharts from "echarts-for-react"
 import { Table } from "./Table"
 import { Map } from "./Map"
 import { DropDown } from "../../inputs/dropdown"
+import {
+  getLocations,
+  getODTRend,
+  getOriginDestinations,
+  getTotalTrip,
+} from "./getAPI"
 
 const dummy1 = {
   tooltip: {
     trigger: "axis",
     formatter: (a) => {
-      console.log(a)
       return `<div style='color:#101828; min-width:100px;'>
       <div style='margin-bottom:10px; font-weight:bold;'>${a[0].name}</div>
       <b>Selected:</b><br/>
@@ -186,8 +191,116 @@ export const CommutingPattern = () => {
   const [selectedWeekly, setSelectedWeekly] = useState()
   const [barStat, setBarStat] = useState(true)
   const [showTable, setShowTable] = useState(true)
-  const [getOD, setGetOD] = useState()
-  const [transport, setTransport] = useState()
+  const [ODstring, setODstring] = useState()
+  const [allData, setAllData] = useState()
+  const [falseTrue, setFalseTrue] = useState(true)
+  const [OD, setOD] = useState()
+  const [ODC, setODC] = useState()
+  const [origin, setOrigin] = useState()
+  const [destination, setDestination] = useState()
+  const [totalTrip, setTotalTrip] = useState()
+  const [ODTrend, setODTrend] = useState()
+
+  useEffect(() => {
+    // async function getLoc() {
+    //   try {
+    //     const data = await getLocations()
+    //     setStopID(data.dataset.source.slice(1).map((a) => a[0]))
+    //     setData(data.dataset.source.slice(1))
+    //   } catch (error) {
+    //     console.log(error)
+    //   }
+    // }
+    // async function getTtrip({ origin, destination }) {
+    //   try {
+    //     const data = await getTotalTrip({ origin, destination })
+    //     console.log(data.dataset.source)
+    //     // console.log(data?.dataset.source[0].count)
+    //   } catch (error) {
+    //     console.log(error)
+    //   }
+    // }
+
+    async function getOD() {
+      try {
+        const data = await getOriginDestinations()
+        const newData = data.dataset.source
+          .slice(1)
+          .map((a) => `${a[0]} >> ${a[2]}`)
+        setOD(newData)
+        setAllData(data.dataset.source.slice(1))
+        console.log(newData.map((a) => a.split(" >> ")))
+        // console.log(data?.dataset.source[0].count)
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    async function getODT(ODC) {
+      try {
+        const data = await getODTRend({ ODC })
+        const hour = data.source.slice(1).map((a) => a[0])
+        const value = data.source.slice(1).map((a) => a[1])
+        // console.log(data?.dataset.source[0].count)
+        setODTrend({
+          tooltip: {
+            trigger: "axis",
+            // formatter: (a) => {
+            //   return `<div style='color:#101828; min-width:100px;'>
+            //   <div style='margin-bottom:10px; font-weight:bold;'>${a[0].name}</div>
+            //   <b>Selected:</b><br/>
+            //   ${a[0].marker}${a[0].seriesName}: <b>${a[0].data}</b><br/>
+            //   // ${a[1].marker}${a[1].seriesName}: <b>${a[1].data}</b>
+            //   </div>`
+            // },
+          },
+          color: ["#625ADF", "#64B6E1"],
+          legend: { data: ["line1"], icon: "circle", left: "0%" },
+          xAxis: {
+            type: "category",
+            data: hour,
+          },
+          yAxis: {
+            type: "value",
+          },
+          series: [
+            {
+              name: "line1",
+              data: value,
+              type: "line",
+              smooth: true,
+              showSymbol: false,
+            },
+            // {
+            //   name: "line2",
+            //   data: [723, 131, 503, 335, 1289, 340, 310],
+            //   type: "line",
+            //   smooth: true,
+            //   showSymbol: false,
+            // },
+          ],
+        })
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    // if (getOrigin && getDestination) {
+    //   getTtrip({ getOrigin, getDestination })
+    // }
+    if (ODstring) {
+      const data = ODstring.split(" >> ")
+
+      // console.log())
+      const OriginDestinationCount = allData.filter(
+        (a) => a[0] === data[0] && a[2] === data[1]
+      )[0]
+      setODC(OriginDestinationCount)
+      getODT(OriginDestinationCount)
+      setTotalTrip(OriginDestinationCount[4])
+    }
+    // getLoc()
+    getOD()
+    // console.log(falseTrue)
+  }, [falseTrue, ODstring])
 
   return (
     <Container>
@@ -207,56 +320,27 @@ export const CommutingPattern = () => {
               <div className="t14-medium">Layer</div>
               <div
                 style={{
-                  width: 202,
+                  // width: 202,
                   height: 52,
                 }}
               >
                 <DropDown
-                  name={transport}
-                  items={["Bus", "tes2", "tes3"]}
-                  setValue={setTransport}
-                />
-              </div>
-              <div className="t14-medium">Origin</div>
-
-              <div
-                style={{
-                  width: 202,
-                  height: 52,
-                }}
-              >
-                <DropDown
-                  name={getOD}
-                  items={["tes1", "tes2", "tes3"]}
-                  setValue={setGetOD}
-                  placeholder={"Select Origin "}
-                />
-              </div>
-              <div className="t14-medium">Destination</div>
-
-              <div
-                style={{
-                  width: 202,
-                  height: 52,
-                }}
-              >
-                <DropDown
-                  name={getOD}
-                  items={["tes1", "tes2", "tes3"]}
-                  setValue={setGetOD}
-                  placeholder={"Select Des "}
+                  name={ODstring}
+                  items={OD}
+                  setValue={setODstring}
+                  falseTrue={falseTrue}
+                  setFalseTrue={setFalseTrue}
+                  menu={"CP"}
                 />
               </div>
               <div
                 style={{
-                  width: 202,
                   height: 52,
                 }}
               >
-                <DropDown
-                  name={getOD}
-                  items={["tes1", "tes2", "tes3"]}
-                  setValue={setGetOD}
+                <WeeklyDatePicker
+                  value={selectedWeekly}
+                  setValue={setSelectedWeekly}
                 />
               </div>
               <div
@@ -319,7 +403,7 @@ export const CommutingPattern = () => {
                   Origin
                 </div>
                 <div style={{ marginBottom: 5, fontSize: 14 }}>
-                  Jl. Gatot Subroto No.Kav 40-41
+                  {ODC ? ODC[0] : "no data"}
                 </div>
                 <Image
                   src={"icons/arrow.svg"}
@@ -332,8 +416,7 @@ export const CommutingPattern = () => {
                   Destination
                 </div>
                 <div style={{ marginBottom: 5, fontSize: 14 }}>
-                  DKI Jakarta, Jakarta Barat, Kalideres, Kalideres Jalan Bali
-                  Raya
+                  {ODC ? ODC[2] : "no data"}
                 </div>
                 <div
                   style={{
@@ -359,22 +442,28 @@ export const CommutingPattern = () => {
                   />
                   Total Trip
                 </span>
-                <span style={{ fontSize: "16px", fontWeight: 700 }}>8.232</span>
+                <span style={{ fontSize: "16px", fontWeight: 700 }}>
+                  {ODC ? ODC[4] : "no data"}
+                </span>
               </div>
             </div>
             <div style={{ marginTop: 20 }}>
               <div style={{ marginBottom: 20, fontWeight: 600, fontSize: 14 }}>
                 Peak Travel Time
               </div>
-              <ReactEcharts
-                style={{
-                  padding: 0,
-                  width: "100%",
-                  display: "flex",
-                }}
-                option={dummy1}
-                notMerge={true}
-              />
+              {ODTrend ? (
+                <ReactEcharts
+                  style={{
+                    padding: 0,
+                    width: "100%",
+                    display: "flex",
+                  }}
+                  option={ODTrend}
+                  notMerge={true}
+                />
+              ) : (
+                "no data"
+              )}
             </div>
             <div style={{ marginTop: 20 }}>
               <div style={{ marginBottom: 20, fontWeight: 600, fontSize: 14 }}>

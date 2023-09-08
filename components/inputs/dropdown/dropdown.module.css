@@ -40,6 +40,8 @@
   padding: 16px 10px;
   flex-direction: column;
   gap: 8px;
+  overflow-y: scroll;
+  max-height:500px;
 }
 
 .contentItem {
