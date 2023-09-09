@@ -17,9 +17,13 @@ const YearlyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
       >
         <div className={`${styles.content}`}>
           {isCompare
-            ? "Compare"
+            ? `Compare  ${
+                isCompare?.showCompareDate
+                  ? `to ${moment(value?.toString()).format("YYYY")}`
+                  : ""
+              }`
             : value
-            ? value && value.format("YYYY")
+            ? moment(value?.toString()).format("YYYY")
             : moment().format("YYYY")}
         </div>
         <div className={`${styles.icon}`}>
@@ -52,6 +56,7 @@ const YearlyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
             <div
               className={`${styles.btnApply}`}
               onClick={() => {
+                handleApply()
                 setIsVisible(false)
               }}
             >

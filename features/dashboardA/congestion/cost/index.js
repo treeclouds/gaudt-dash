@@ -36,7 +36,7 @@ export const Cost = ({
   const [option, setOption] = useState(options("cost"))
   const [day, setDay] = useState()
   const [selectYear, setSelectedYear] = useState()
-  const [selectedWeekly, setSelectedWeekly] = useState()
+  const [selectYear2, setSelectedYear2] = useState()
 
   function handleYear() {
     console.log("tes")
@@ -493,15 +493,10 @@ export const Cost = ({
         <div className=" mt-4">
           <span className={`${styles.labelDate}`}>Compared Year</span>
           <div style={{ position: "relative" }}>
-            <DateRangePicker2
-              ComparedstartDate={ComparedstartDate}
-              setComparedStartDate={setComparedStartDate}
-              ComparedendDate={ComparedendDate}
-              setComparedEndDate={setComparedEndDate}
-              ComparedCongestionData={ComparedCongestionData}
-              setComparedCongestionData={setComparedCongestionData}
-              condition={filter[costPos]}
-              // based={false}
+            <YearlyDatePicker
+              value={selectYear2}
+              setValue={setSelectedYear2}
+              handleApply={handleYear}
             />
           </div>
 

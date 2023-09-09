@@ -20,6 +20,7 @@
     "axios": "^1.4.0",
     "bootstrap": "^5.2.3",
     "bootstrap-icons": "^1.10.5",
+    "caniuse-lite": "^1.0.30001529",
     "date-fns": "^2.30.0",
     "dayjs": "^1.11.9",
     "deck.gl": "^8.9.25",

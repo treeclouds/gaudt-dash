@@ -39,6 +39,9 @@ export const Volume = ({
   const [day, setDay] = useState()
   const [selectYear, setSelectedYear] = useState()
   const [selectedWeekly, setSelectedWeekly] = useState()
+  const [day2, setDay2] = useState()
+  const [selectedWeekly2, setSelectedWeekly2] = useState()
+  const [selectYear2, setSelectedYear2] = useState()
   const newData = useRef()
   const volumeOptions = [
     { label: "Bus / Truck", value: "bustruck", check: false },
@@ -641,16 +644,7 @@ export const Volume = ({
       {isCompare ? (
         <div className=" mt-4">
           <span className={`${styles.labelDate}`}>Compared</span>
-          {/* <DateRangePicker2
-            ComparedstartDate={ComparedstartDate}
-            setComparedStartDate={setComparedStartDate}
-            ComparedendDate={ComparedendDate}
-            setComparedEndDate={setComparedEndDate}
-            ComparedCongestionData={ComparedCongestionData}
-            setComparedCongestionData={setComparedCongestionData}
-            condition={filter[volumePos]}
-            // based={false}
-          /> */}
+
           {volumePos === 0 ? (
             <>
               <span className={`${styles.labelDate}`}> Date</span>
@@ -662,8 +656,8 @@ export const Volume = ({
                 }}
               >
                 <DailyDatePicker
-                  value={day}
-                  setValue={setDay}
+                  value={day2}
+                  setValue={setDay2}
                   handleApply={handleDailyPicker}
                 />
               </div>
@@ -679,8 +673,8 @@ export const Volume = ({
                 }}
               >
                 <WeeklyDatePicker
-                  value={selectedWeekly}
-                  setValue={setSelectedWeekly}
+                  value={selectedWeekly2}
+                  setValue={setSelectedWeekly2}
                 />
               </div>
             </>
@@ -695,8 +689,8 @@ export const Volume = ({
                 }}
               >
                 <YearlyDatePicker
-                  value={selectYear}
-                  setValue={setSelectedYear}
+                  value={selectYear2}
+                  setValue={setSelectedYear2}
                   handleApply={handleYear}
                 />
               </div>

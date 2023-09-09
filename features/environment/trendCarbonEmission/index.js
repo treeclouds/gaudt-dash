@@ -418,9 +418,11 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndate] = useState("")
   const [day1, setDay1] = useState()
-  const [day2, setDay2] = useState()
   const [selectedWeekly, setSelectedWeekly] = useState()
   const [selectYear, setSelectedYear] = useState()
+  const [day2, setDay2] = useState()
+  const [selectedWeekly2, setSelectedWeekly2] = useState()
+  const [selectYear2, setSelectedYear2] = useState()
   const [totalData1, setTotalData1] = useState()
   const [totalData2, setTotalData2] = useState()
   const [getoption, setgetoption] = useState()
@@ -451,16 +453,22 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
     }
   }
 
-  function handleDailyPicker1() {
-    console.log(day1)
-  }
+  function handleDailyPicker1() {}
 
   function handleDailyPicker2() {
     setIsCompare({ compare: true, showCompareDate: true })
   }
 
-  function handleYear() {
-    console.log("tes")
+  function handleYear() {}
+  function handleYear2() {
+    setIsCompare({ compare: true, showCompareDate: true })
+  }
+  function handleWeek() {
+    setIsCompare({ compare: true, showCompareDate: true })
+  }
+
+  function handleWeek2() {
+    setIsCompare({ compare: true, showCompareDate: true })
   }
 
   async function getData1(params) {
@@ -580,12 +588,14 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               <WeeklyDatePicker
                 value={selectedWeekly}
                 setValue={setSelectedWeekly}
+                handleApply={handleWeek}
               />
             </div>
             <div className={`${styles.dateRangeBox}`}>
               <WeeklyDatePicker
-                value={selectedWeekly}
-                setValue={setSelectedWeekly}
+                value={selectedWeekly2}
+                setValue={setSelectedWeekly2}
+                handleApply={handleWeek2}
                 isCompare={isCompare}
               />
             </div>
@@ -601,9 +611,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             </div>
             <div className={`${styles.dateRangeBox}`}>
               <YearlyDatePicker
-                value={selectYear}
-                setValue={setSelectedYear}
-                handleApply={handleYear}
+                value={selectYear2}
+                setValue={setSelectedYear2}
+                handleApply={handleYear2}
                 isCompare={isCompare}
               />
             </div>
@@ -681,15 +691,19 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                       ? day1
                         ? day1.format("DD MM YYYY")
                         : new DateObject().format("DD MM YYYY")
-                      : `${
+                      : listFilter[filter] === "Daily"
+                      ? `${
                           !selectedWeekly
                             ? "week data"
                             : selectedWeekly[0].format("DD MMM YYYY")
                         } - ${
                           !selectedWeekly
                             ? "week data"
-                            : selectedWeekly[0].format("DD MMM YYYY")
+                            : selectedWeekly[1].format("DD MMM YYYY")
                         }`
+                      : selectYear
+                      ? selectYear.format("YYYY")
+                      : new DateObject().format("YYYY")
                   }
                 />
                 <div style={{ width: "10px" }} />|
@@ -705,15 +719,19 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                       ? day2
                         ? day2.format("DD MM YYYY")
                         : new DateObject().format("DD MM YYYY")
-                      : `${
-                          !selectedWeekly
+                      : listFilter[filter] === "Daily"
+                      ? `${
+                          !selectedWeekly2
                             ? "week data"
-                            : selectedWeekly[0].format("DD MMM YYYY")
+                            : selectedWeekly2[0].format("DD MMM YYYY")
                         } - ${
-                          !selectedWeekly
+                          !selectedWeekly2
                             ? "week data"
-                            : selectedWeekly[0].format("DD MMM YYYY")
+                            : selectedWeekly2[1].format("DD MMM YYYY")
                         }`
+                      :selectYear2
+                      ? selectYear2.format("YYYY")
+                      : new DateObject().format("YYYY")
                   }
                 />
               </>
@@ -727,15 +745,19 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                     ? day1
                       ? day1.format("DD MM YYYY")
                       : new DateObject().format("DD MM YYYY")
-                    : `${
+                    : listFilter[filter] === "Daily"
+                    ? `${
                         !selectedWeekly
                           ? "week data"
                           : selectedWeekly[0].format("DD MMM YYYY")
                       } - ${
                         !selectedWeekly
                           ? "week data"
-                          : selectedWeekly[0].format("DD MMM YYYY")
+                          : selectedWeekly[1].format("DD MMM YYYY")
                       }`
+                    : selectYear
+                    ? selectYear.format("YYYY")
+                    : new DateObject().format("YYYY")
                 }
               />
             )

@@ -22,7 +22,9 @@
 }
 
 .dateRangeBox {
-    width:250px;
+    width: 290px;
+
+    position: relative;
 }
 
 .chartBox{

@@ -5,12 +5,13 @@ import { useEffect, useState } from "react"
 import { Calendar as CalenderTC } from "react-multi-date-picker"
 import DateObject from "react-date-object"
 
-const WeeklyDatePicker = ({ value, setValue, isCompare }) => {
+const WeeklyDatePicker = ({ value, setValue, isCompare, handleApply }) => {
   useEffect(() => {
     const defaultValue = [
       new DateObject().subtract(6, "days"),
       new DateObject(),
     ]
+    console.log(isCompare?.showCompareDate)
     setValue(defaultValue)
   }, [])
 
@@ -38,13 +39,20 @@ const WeeklyDatePicker = ({ value, setValue, isCompare }) => {
         }}
       >
         <div className={`${styles.content}`}>
-          {!isCompare
-            ? value
-              ? value[0].format("DD MMM YYYY") +
-                " - " +
-                value[1].format("DD MMM YYYY").slice(0,9)+"..."
-              : moment().format("DD MMM YYYY")
-            : "Compare"}
+          {isCompare
+            ? isCompare?.showCompareDate
+              ? value
+                ? "Compare to "+value[0]?.format("DD MMM YYYY") +
+                  " - " +
+                  "..."
+                : "Compare"
+              : "Compare"
+            : value
+            ? value[0]?.format("DD MMM YYYY") +
+              " - " +
+              value[1]?.format("DD MMM YYYY").slice(0, 9) +
+              "..."
+            : moment().format("DD MMM YYYY")}
         </div>
         <div className={`${styles.icon}`}>
           <Image
@@ -79,6 +87,7 @@ const WeeklyDatePicker = ({ value, setValue, isCompare }) => {
             <div
               className={`${styles.btnApply}`}
               onClick={() => {
+                handleApply()
                 setIsVisible(false)
               }}
             >
@@ -91,4 +100,4 @@ const WeeklyDatePicker = ({ value, setValue, isCompare }) => {
   )
 }
 
-export default WeeklyDatePicker;
+export default WeeklyDatePicker
