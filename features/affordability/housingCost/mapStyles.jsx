@@ -36,7 +36,7 @@ export const filterLayerMain = {
   layout: {},
   paint: {
     "line-color": "#FFF",
-    "line-width": 2,
+    "line-width": 0.5,
   },
 };
 
@@ -66,6 +66,6 @@ export const highlightLayer = {
   paint: {
     "line-color": "#F04438",
     "line-dasharray": [2, 1],
-    "line-width": 3,
+    "line-width": 0.5,
   },
 };

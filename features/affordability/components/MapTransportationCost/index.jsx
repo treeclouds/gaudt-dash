@@ -35,7 +35,7 @@ const filterLayer = {
   layout: {},
   paint: {
     "line-color": "#98A2B3",
-    "line-width": 2,
+    "line-width": 0.5,
   },
 };
 
@@ -47,7 +47,7 @@ const originLayer = {
   paint: {
     "line-color": "#F04438",
     "line-dasharray": [2, 1],
-    "line-width": 3,
+    "line-width": 0.5,
   },
 };
 
@@ -69,7 +69,7 @@ const destinationLayer = {
   layout: {},
   paint: {
     "line-color": "#F04438",
-    "line-width": 3,
+    "line-width": 0.5,
   },
 };
 

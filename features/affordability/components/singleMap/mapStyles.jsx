@@ -15,7 +15,7 @@ export const highlightLayer = {
   paint: {
     "line-color": "#F04438",
     "line-dasharray": [2, 1],
-    "line-width": 3,
+    "line-width": 0.5,
   },
 };
 
@@ -57,7 +57,7 @@ export const originLayer = {
   paint: {
     "line-color": "#F04438",
     "line-dasharray": [2, 1],
-    "line-width": 3,
+    "line-width": 0.5,
   },
 };
 
@@ -86,7 +86,7 @@ export const filterLayer = {
   paint: {
     "line-color": "#98A2B3",
     "line-dasharray": [2, 1],
-    "line-width": 2,
+    "line-width": 0.5,
   },
 };
 
@@ -98,7 +98,7 @@ export const destinationLayer = {
   paint: {
     "line-color": "#F04438",
     "line-dasharray": [2, 1],
-    "line-width": 3,
+    "line-width": 0.5,
   },
 };
 
