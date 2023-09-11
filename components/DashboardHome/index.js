@@ -99,6 +99,16 @@ const DashboardHome = ({ token }) => {
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
       location: "/",
     },
+    {
+      id: 3,
+      title: "Leaf Map",
+      date: `${today.diff("4 July 2023", "days")} days ago`,
+      disable: false,
+      logo: "/icons/multi-icon.svg",
+      description:
+        "Leafmap example",
+      location: "/leafmap",
+    },
   ];
   return (
     <Wrapper>
