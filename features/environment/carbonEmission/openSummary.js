@@ -121,7 +121,7 @@ export const GetOpenSummary = ({
                 isCompareSummary ? styles.mapCompared : styles.map
               }`}
             >
-              <MapEnvironment layer1={layer1} />
+              <MapEnvironment layers={layer1} get="layer1" />
             </div>
             {isCompareSummary ? (
               <>
@@ -163,7 +163,7 @@ export const GetOpenSummary = ({
                   </div>
                 </div>
                 <div className={`${styles.mapCompared}`}>
-                  <MapEnvironment layer={layer2} />
+                  <MapEnvironment layers={layer2} />
                 </div>
               </>
             ) : (
