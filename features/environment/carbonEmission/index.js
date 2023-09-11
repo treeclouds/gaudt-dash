@@ -1,16 +1,8 @@
 import { useEffect, useState } from "react"
-import DropDownSearch from "../../../components/inputs/dropDownSearch"
-import SelectMode from "../../affordability/components/selectMode"
+
 import { getAllArea, liveTraffic } from "../../../api"
-import Image from "next/image"
-import NavItem from "../../../components/navitem"
-import SwitchButton from "../../../components/inputs/switchButton"
-import TrendCarbonEmission from "../trendCarbonEmission"
-import ForecastingCarbonEmisson from "../forecastingCarbonEmission"
-import { DropDown } from "../../../components/inputs/dropdown"
-import MapEnvironment from "../mapEnvironment"
+
 import { GetOpenSummary } from "./openSummary"
-import { ModalCompare } from "./modal"
 
 const CarbonEmission = () => {
   const [openSummary, setOpenSummary] = useState(false)

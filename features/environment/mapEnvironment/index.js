@@ -8,12 +8,17 @@ import {
   Source,
 } from "react-map-gl"
 import "mapbox-gl/dist/mapbox-gl.css"
-import { getGeoJsonPerRoad, liveTraffic } from "../../../api"
+import {
+  getAllroadsforEnvironment,
+  getGeoJsonPerRoad,
+  liveTraffic,
+} from "../../../api"
 
-export default function MapEnvironment({ submenu, menu, layer1 }) {
+export default function MapEnvironment({ submenu, menu, layers, get }) {
   const [volume, setVolume] = useState([])
   const [zoom, setZoom] = useState(12.5)
   const [source, setSource] = useState({})
+  const [source2, setSource2] = useState()
   const [lngLat, setlngLat] = useState({
     lng: 106.80969,
     lat: -6.20008,
@@ -23,26 +28,66 @@ export default function MapEnvironment({ submenu, menu, layer1 }) {
   const onMapLoad = useCallback(() => {}, [])
 
   useEffect(() => {
-    async function getData(a) {
-      const data = await getGeoJsonPerRoad(a)
-      if (data.features) {
-        mapRef.current?.flyTo({
-          center: [
-            data.features[0].geometry.coordinates[0][4][0],
-            data.features[0].geometry.coordinates[0][4][1],
-          ],
-        })
+    async function getData2() {
+      try {
+        const data = await getAllroadsforEnvironment()
+        setSource2(data)
+      } catch (error) {
+        console.log(error)
       }
-      setSource(data)
     }
-    getData(layer1)
-  }, [layer1])
+
+    async function getData(a) {
+      try {
+        const data = await getGeoJsonPerRoad(a)
+        console.log(
+          data.features[0].geometry.coordinates[0][4][0],
+          data.features[0].geometry.coordinates[0][4][1]
+        )
+        if (data?.features) {
+          mapRef.current?.flyTo({
+            center: [
+              data.features[0].geometry.coordinates[0][4][0],
+              data.features[0].geometry.coordinates[0][4][1] -
+                (get === "layer1" ? 0.02 : 0),
+            ],
+          })
+        }
+        setSource(data)
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    getData2()
+    getData(layers)
+  }, [layers])
 
   const layer = {
     id: "vol1",
     type: "line",
     paint: {
-      "line-color": "#7A271A",
+      "line-color": "#000000",
+      "line-width": 5,
+    },
+  }
+
+  const layer2 = {
+    id: "vol2",
+    type: "line",
+    paint: {
+      "line-color": [
+        "interpolate",
+        ["linear"],
+        ["get", "Total_Kilometers"],
+        0,
+        "green",
+        3,
+        "yellow",
+        5,
+        "orange",
+        6,
+        "red",
+      ],
       "line-width": 5,
     },
   }
@@ -80,6 +125,9 @@ export default function MapEnvironment({ submenu, menu, layer1 }) {
             border: "0 1px 1px 1px",
           }}
         />
+        <Source id={`source2`} type="geojson" data={source2}>
+          <Layer {...layer2} />
+        </Source>
         <Source id={`source1`} type="geojson" data={source}>
           <Layer {...layer} />
         </Source>
