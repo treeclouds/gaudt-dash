@@ -30,11 +30,43 @@ export const getOriginDestinations = async () => {
     console.log(error)
   }
 }
+
 export const getODTRend = async ({ ODC }) => {
   try {
     const res = await fetch(
       `https://api.gaudt.com/pmvt/cp/getodtrend?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=TJ&origin=${ODC[1]}&destination=${ODC[3]}`
     )
+    const data = await res.json()
+    return data
+  } catch (error) {
+    console.log(error)
+  }
+}
+
+export const getODTravelTime = async ({ ODC, jakarta }) => {
+  try {
+    const res =
+      jakarta === true
+        ? await fetch(
+            `https://api.gaudt.com/pmvt/cp/getodtraveltime?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=TJ`
+          )
+        : await fetch(
+            `https://api.gaudt.com/pmvt/cp/getodtraveltime?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=TJ&origin=${ODC[1]}&destination=${ODC[3]}`
+          )
+
+    const data = await res.json()
+    return data
+  } catch (error) {
+    console.log(error)
+  }
+}
+
+export const getModeSplit = async ({ ODC }) => {
+  try {
+    const res = await fetch(
+      `https://api.gaudt.com/pmvt/cp/getmodesplit?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&origin=${ODC[1]}&destination=${ODC[3]}`
+    )
+
     const data = await res.json()
     return data
   } catch (error) {
