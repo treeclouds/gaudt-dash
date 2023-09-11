@@ -4,7 +4,6 @@ import WeeklyDatePicker from "../../daterange/weekly"
 import Image from "next/image"
 import ReactEcharts from "echarts-for-react"
 import { Table } from "./Table"
-import { Map } from "./Map"
 import { DropDown } from "../../inputs/dropdown"
 import {
   getLocations,
@@ -12,6 +11,7 @@ import {
   getOriginDestinations,
   getTotalTrip,
 } from "./getAPI"
+import FlowMap from "./Map"
 
 const dummy1 = {
   tooltip: {
@@ -370,7 +370,7 @@ export const CommutingPattern = () => {
             }}
           >
             <div style={{ height: 1000 }}>
-              {showTable ? <Table /> : <Map />}
+              {showTable ? <Table /> : <FlowMap />}
             </div>
           </div>
         </div>
