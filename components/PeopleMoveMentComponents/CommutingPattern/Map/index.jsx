@@ -1,9 +1,9 @@
 import dynamic from "next/dynamic";
-const FlowMap = dynamic(() => import("@flowmap.gl/react"), {
-  ssr : false,
-});
+// import FlowMap, { LegendBox, LocationTotalsLegend } from "@flowmap.gl/react";
+
 import { useEffect, useState } from "react";
 import * as d3scale from "d3-scale-chromatic";
+// import FlowMap from "@flowmap.gl/react";
 
 const temp = {
   locations: [
@@ -76,8 +76,8 @@ const PeopleMovement = () => {
 
   return (
     <>
-      <FlowMap
-        flows={state?.flows}
+      {/* <FlowMap
+        flows={state.flows}
         locations={state.locations}
         colors={state.colors}
         showTotals={true}
@@ -98,7 +98,7 @@ const PeopleMovement = () => {
         getFlowDestId={(flow) => flow.dest}
         getLocationCentroid={(loc) => [loc.lon, loc.lat]}
         // highlight specific flow
-      />
+      /> */}
     </>
   );
 };

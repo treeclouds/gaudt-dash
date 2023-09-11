@@ -167,7 +167,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
         paint: {
           "line-color": "#FFF",
           "line-dasharray": [2, 1],
-          "line-width": 3,
+          "line-width": 0.5,
         },
       };
 
@@ -235,7 +235,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
         paint: {
           "line-color": "#FFF",
           "line-dasharray": [2, 1],
-          "line-width": 3,
+          "line-width": 0.5,
         },
       };
 
