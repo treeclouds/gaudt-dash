@@ -28,7 +28,7 @@ export const dataLayer = {
     paint: {
       "line-color": "#F04438",
       'line-dasharray': [2, 1],
-      "line-width": 3,
+      "line-width": 0.5,
     },
   };
   export const originPolygon = {
@@ -56,7 +56,7 @@ export const dataLayer = {
     paint: {
       "line-color": "#F04438",
       'line-dasharray': [2, 1],
-      "line-width": 3,
+      "line-width": 0.5,
     },
   };
   
