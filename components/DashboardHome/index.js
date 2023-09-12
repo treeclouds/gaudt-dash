@@ -86,7 +86,7 @@ const DashboardHome = ({ token }) => {
       logo: "/icons/people-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/",
+      location: "/peoplemovement",
     },
 
     {

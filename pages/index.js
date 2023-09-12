@@ -19,7 +19,7 @@ export default function Home() {
     if (token === undefined) {
       router.push("/login");
     } else {
-      setLoading(false);
+      router.push("/home")
     }
   }, [token]);
 
