@@ -77,7 +77,7 @@ export const Table = () => {
           const indexDestination = destination.findIndex(
             (entry) => entry === value[2]
           );
-          const count = value[4];
+          const count = value[4]; 
 
           return [indexOrigin, indexDestination, count];
         });
@@ -299,11 +299,17 @@ export const Table = () => {
   const dummy5 = {
     tooltip: {
       position: "top",
+      formatter: function (params) {
+        const originIndex = params.value[0];
+        const destinationIndex = params.value[1]; // Get the Y-axis value
+        return `Origin: ${origin[originIndex]}<br>Destination: ${destination[destinationIndex]}`;
+      },
     },
     grid: {
       height: "45%",
-      top: "5%",
-      containLabel: true,
+      top: "5%", // Adjust the top margin
+      left: "10%", // Adjust the left margin
+      containLabel: false,
       bottom: 100,
     },
     xAxis: {
@@ -312,8 +318,8 @@ export const Table = () => {
       splitArea: {
         show: true,
       },
-
       axisLabel: {
+        fontWeight: 'bold', 
         show: true,
         interval: 0,
         // rotate: 45,
@@ -336,7 +342,8 @@ export const Table = () => {
       axisLabel: {
         show: true,
         interval: 0,
-        // rotate: 0,
+        fontWeight: 'bold', // Set the text to bold
+        textAlign: 'left', // Align the text to the left
         fontSize: 12, // Set the font size to 12
         formatter: function (value) {
           // Add ellipses (...) to the end of the label if it's longer than a certain length
@@ -417,7 +424,7 @@ export const Table = () => {
       <ReactEcharts
         style={{
           height: "920px",
-          width: "1100px",
+          width: "100%",
         }}
         option={dummy5}
         notMerge={true}
