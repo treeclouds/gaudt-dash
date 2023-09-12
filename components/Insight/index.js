@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as PDFJS from "pdfjs-dist/build/pdf";
 import { LoadingScreen } from "..";
+import axios from 'axios'
+
 PDFJS.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS.version}/pdf.worker.min.js`;
 
 const IndexPage = () => {
@@ -13,8 +15,12 @@ const IndexPage = () => {
   useEffect(() => {
     const getPDFData = async () => {
       // can be web URL
-      const url = "/NK-A4.pdf";
-      await downloadPDFFromURL(url);
+      const url = "https://api-dev.gaudt.com/reports/getinsights?city=Jakarta";
+
+      const response = await axios.get(url);
+      if (response.status === 200){
+        await downloadPDFFromURL(response.data.report01.url);
+      }
     };
     getPDFData();
   },[loading]);
