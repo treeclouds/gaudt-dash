@@ -7,7 +7,9 @@ import { Table } from "./Table"
 import { DropDown } from "../../inputs/dropdown"
 import {
   getLocations,
+  getModeSplit,
   getODTRend,
+  getODTravelTime,
   getOriginDestinations,
   getTotalTrip,
 } from "./getAPI"
@@ -61,12 +63,12 @@ const colorList = [
   "#e46c0b",
 ]
 const data = [
-  [10, 16, 3, "A"],
-  [16, 18, 15, "B"],
-  [18, 26, 12, "C"],
-  [26, 32, 22, "D"],
-  [32, 56, 7, "E"],
-  [56, 62, 17, "F"],
+  [10, 16, 3],
+  [16, 18, 15],
+  [18, 26, 12],
+  [26, 32, 22],
+  [32, 56, 7],
+  [56, 62, 17],
 ].map(function (item, index) {
   return {
     value: item,
@@ -200,28 +202,11 @@ export const CommutingPattern = () => {
   const [destination, setDestination] = useState()
   const [totalTrip, setTotalTrip] = useState()
   const [ODTrend, setODTrend] = useState()
+  const [totalTravel, setTotalTravel] = useState()
+  const [modeSplit, setModeSplit] = useState()
 
   useEffect(() => {
-    // async function getLoc() {
-    //   try {
-    //     const data = await getLocations()
-    //     setStopID(data.dataset.source.slice(1).map((a) => a[0]))
-    //     setData(data.dataset.source.slice(1))
-    //   } catch (error) {
-    //     console.log(error)
-    //   }
-    // }
-    // async function getTtrip({ origin, destination }) {
-    //   try {
-    //     const data = await getTotalTrip({ origin, destination })
-    //     console.log(data.dataset.source)
-    //     // console.log(data?.dataset.source[0].count)
-    //   } catch (error) {
-    //     console.log(error)
-    //   }
-    // }
-
-    async function getOD() {
+    async function getData1() {
       try {
         const data = await getOriginDestinations()
         const newData = data.dataset.source
@@ -229,29 +214,22 @@ export const CommutingPattern = () => {
           .map((a) => `${a[0]} >> ${a[2]}`)
         setOD(newData)
         setAllData(data.dataset.source.slice(1))
-        console.log(newData.map((a) => a.split(" >> ")))
+        // console.log(newData.map((a) => a.split(" >> ")))
         // console.log(data?.dataset.source[0].count)
       } catch (error) {
         console.log(error)
       }
     }
-    async function getODT(ODC) {
+    async function getData2(ODC) {
       try {
         const data = await getODTRend({ ODC })
-        const hour = data.source.slice(1).map((a) => a[0])
-        const value = data.source.slice(1).map((a) => a[1])
+        console.log("get data2", data.data1)
+        const hour = data.data2.source.slice(1).map((a) => a[0])
+        const value = data.data2.source.slice(1).map((a) => a[1])
         // console.log(data?.dataset.source[0].count)
         setODTrend({
           tooltip: {
             trigger: "axis",
-            // formatter: (a) => {
-            //   return `<div style='color:#101828; min-width:100px;'>
-            //   <div style='margin-bottom:10px; font-weight:bold;'>${a[0].name}</div>
-            //   <b>Selected:</b><br/>
-            //   ${a[0].marker}${a[0].seriesName}: <b>${a[0].data}</b><br/>
-            //   // ${a[1].marker}${a[1].seriesName}: <b>${a[1].data}</b>
-            //   </div>`
-            // },
           },
           color: ["#625ADF", "#64B6E1"],
           legend: { data: ["line1"], icon: "circle", left: "0%" },
@@ -283,9 +261,139 @@ export const CommutingPattern = () => {
         console.log(error)
       }
     }
-    // if (getOrigin && getDestination) {
-    //   getTtrip({ getOrigin, getDestination })
-    // }
+
+    async function getData3(ODC, barStat) {
+      try {
+        const data = await getODTravelTime({ ODC, jakarta: barStat })
+        console.log("get data", data)
+        const X1 = data.dataset.source
+          .slice(1)
+          .map((a) =>
+            parseFloat(a[0].split(",")[0].slice(1, -1))
+              ? parseFloat(a[0].split(",")[0].slice(1, -1))
+              : 0
+          )
+        const X2 = data.dataset.source
+          .slice(1)
+          .map((a, i) =>
+            parseFloat(a[0].split(",")[1].slice(1, -1))
+              ? parseFloat(a[0].split(",")[1].slice(1, -1))
+              : X1[i] + 10
+          )
+        console.log("x1 x2", X1, X2)
+        // console.log(
+        //   "Total",
+        //   data.dataset.source.slice(1).map((a, i) => [X1[i], X2[i], a[1]])
+        // )
+        console.log(
+          "tes2",
+          data.dataset.source
+            .slice(1)
+            .map((a, i) => [X1[i], X2[i], a[1], "Train"])
+        )
+
+        setTotalTravel({
+          color: [barStat ? "#625ADF" : "#7ACAF4"],
+          tooltip: {
+            formatter: (a) => {
+              console.log(a)
+              return `<div style='padding:5px 0px; color:#101828; min-width:100px;'><span style='font-weight:600;'>${a.data[3]}</span><div style='margin:5px 0 ;border-top:1px solid #E4E7EC;'></div>Time: <b>${a.data[0]}-${a.data[1]} Minutes</b>
+              <br/>
+              Total: <b>${a.data[2]}</b>
+              </div>`
+            },
+          },
+          xAxis: {
+            scale: true,
+          },
+          yAxis: {},
+          series: [
+            {
+              type: "custom",
+              renderItem: function (params, api) {
+                var yValue = api.value(2)
+                var start = api.coord([api.value(0), yValue])
+                var size = api.size([api.value(1) - api.value(0), yValue])
+                var style = api.style()
+                return {
+                  type: "rect",
+                  shape: {
+                    x: start[0],
+                    y: start[1],
+                    width: size[0],
+                    height: size[1],
+                  },
+                  style: style,
+                }
+              },
+              label: {
+                show: true,
+                position: "top",
+              },
+              dimensions: ["Time1", "Time2", "Total"],
+              encode: {
+                x: [0, 1],
+                y: 2,
+                tooltip: [0, 1, 2],
+                itemName: 3,
+              },
+              data: data.dataset.source
+                .slice(1)
+                .map((a, i) => [X1[i], X2[i], a[1], "Train"]),
+            },
+          ],
+        })
+      } catch (error) {
+        console.log(error)
+      }
+    }
+
+    async function getData4(ODC) {
+      try {
+        const data = await getModeSplit({ ODC })
+        const item = data.dataset.source.slice(1).map((a) => a[0])
+        const value = data.dataset.source.slice(1).map((a) => a[1])
+        const combine = value.map((a, i) => {
+          return { name: item[i], value: a }
+        })
+        setModeSplit({
+          tooltip: {
+            trigger: "item",
+            formatter:
+              "<div style='padding:5px 0px; color:#101828; min-width:100px;'><span style='font-weight:600;'>{b}</span><div style='margin:5px 0 ;border-top:1px solid #E4E7EC;'></div>Total: <b>{c}</b></div>",
+          },
+          legend: {
+            orient: "vertical",
+            bottom: "0%",
+            left: "40%",
+            icon: "circle",
+          },
+
+          series: [
+            {
+              label: {
+                position: "inner",
+                formatter: "{d}%",
+                color: "white",
+              },
+              type: "pie",
+              radius: "50%",
+              data: combine,
+              emphasis: {
+                itemStyle: {
+                  shadowBlur: 10,
+                  shadowOffsetX: 0,
+                  shadowColor: "rgba(0, 0, 0, 0.5)",
+                },
+              },
+            },
+          ],
+        })
+      } catch (error) {
+        console.log(error)
+      }
+    }
+
     if (ODstring) {
       const data = ODstring.split(" >> ")
 
@@ -293,14 +401,16 @@ export const CommutingPattern = () => {
       const OriginDestinationCount = allData.filter(
         (a) => a[0] === data[0] && a[2] === data[1]
       )[0]
+      getData2(OriginDestinationCount)
+      getData3(OriginDestinationCount, barStat)
+      getData4(OriginDestinationCount)
       setODC(OriginDestinationCount)
-      getODT(OriginDestinationCount)
       setTotalTrip(OriginDestinationCount[4])
     }
     // getLoc()
-    getOD()
+    getData1()
     // console.log(falseTrue)
-  }, [falseTrue, ODstring])
+  }, [falseTrue, ODstring, barStat])
 
   return (
     <Container>
@@ -503,15 +613,19 @@ export const CommutingPattern = () => {
                   Origin and Destination
                 </div>
               </div>
-              <ReactEcharts
-                style={{
-                  padding: 0,
-                  width: "100%",
-                  display: "flex",
-                }}
-                option={barStat ? dummy2 : dummy3}
-                notMerge={true}
-              />
+              {totalTravel ? (
+                <ReactEcharts
+                  style={{
+                    padding: 0,
+                    width: "100%",
+                    display: "flex",
+                  }}
+                  option={totalTravel}
+                  notMerge={true}
+                />
+              ) : (
+                ""
+              )}
             </div>
             <div style={{ marginTop: 20, position: "relative" }}>
               <div
@@ -523,16 +637,20 @@ export const CommutingPattern = () => {
               >
                 Multimodal Split
               </div>
-              <ReactEcharts
-                style={{
-                  marginTop: -70,
-                  marginLeft: -50,
-                  width: 400,
-                  height: 400,
-                }}
-                option={dummy4}
-                notMerge={true}
-              />
+              {modeSplit ? (
+                <ReactEcharts
+                  style={{
+                    marginTop: -70,
+                    marginLeft: -50,
+                    width: 400,
+                    height: 400,
+                  }}
+                  option={modeSplit}
+                  notMerge={true}
+                />
+              ) : (
+                ""
+              )}
             </div>
           </div>
         </div>
