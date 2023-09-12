@@ -34,10 +34,11 @@ export const getTripPurpose = async () => {
   }
 }
 
-export const getActivityDiagram = async () => {
+export const getActivityDiagram = async ({ cluster }) => {
+  console.log("tes", cluster)
   try {
     const res = await fetch(
-      `https://api.gaudt.com/pmvt/ad/getactivitydiagram?city=Jakarta`
+      `https://api.gaudt.com/pmvt/ad/getactivitydiagram?city=Jakarta&cluster=${cluster}`
     )
     const data = await res.json()
     return data
@@ -46,17 +47,17 @@ export const getActivityDiagram = async () => {
   }
 }
 
-export const getSankeyChart = async () => {
-  try {
-    const res = await fetch(
-      `https://api.gaudt.com/pmvt/ad/getactivitydiagram?city=Jakarta`
-    )
-    const data = await res.json()
-    return data
-  } catch (error) {
-    console.log("error diagram", error)
-  }
-}
+// export const getSankeyChart = async () => {
+//   try {
+//     const res = await fetch(
+//       `https://api.gaudt.com/pmvt/ad/getactivitydiagram?city=Jakarta`
+//     )
+//     const data = await res.json()
+//     return data
+//   } catch (error) {
+//     console.log("error diagram", error)
+//   }
+// }
 
 export const getTripChain = async () => {
   try {

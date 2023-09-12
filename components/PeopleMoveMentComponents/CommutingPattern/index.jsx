@@ -223,20 +223,13 @@ export const CommutingPattern = () => {
     async function getData2(ODC) {
       try {
         const data = await getODTRend({ ODC })
-        const hour = data.source.slice(1).map((a) => a[0])
-        const value = data.source.slice(1).map((a) => a[1])
+        console.log("get data2", data.data1)
+        const hour = data.data2.source.slice(1).map((a) => a[0])
+        const value = data.data2.source.slice(1).map((a) => a[1])
         // console.log(data?.dataset.source[0].count)
         setODTrend({
           tooltip: {
             trigger: "axis",
-            // formatter: (a) => {
-            //   return `<div style='color:#101828; min-width:100px;'>
-            //   <div style='margin-bottom:10px; font-weight:bold;'>${a[0].name}</div>
-            //   <b>Selected:</b><br/>
-            //   ${a[0].marker}${a[0].seriesName}: <b>${a[0].data}</b><br/>
-            //   // ${a[1].marker}${a[1].seriesName}: <b>${a[1].data}</b>
-            //   </div>`
-            // },
           },
           color: ["#625ADF", "#64B6E1"],
           legend: { data: ["line1"], icon: "circle", left: "0%" },

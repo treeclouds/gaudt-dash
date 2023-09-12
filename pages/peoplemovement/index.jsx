@@ -10,7 +10,7 @@ import { CommutingPattern } from "../../components/PeopleMoveMentComponents/Comm
 import { GlossaryComponent } from "../../components";
 
 const PoepleMovement = () => {
-  const [pos, setPos] = useState(0);
+  const [pos, setPos] = useState(1);
   const menuList = [
     "Commuting Pattern",
     "Activity Distribution",
