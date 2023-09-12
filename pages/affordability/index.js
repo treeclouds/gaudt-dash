@@ -12,14 +12,13 @@ import { GlossaryComponent, LoadingScreen } from "../../components";
 import { getDataVizhints } from "../../api";
 
 // TODO: Translation
-const menuList = ["Housing Cost", "Transportation Cost", "Affordability Cost","Leaf Map"];
+const menuList = ["Housing Cost", "Transportation Cost", "Affordability Cost"];
 
 const Affordability = () => {
   const imageList = [
     "/icons/affordability/housingCost.svg",
     "/icons/affordability/transportation.svg",
     "/icons/affordability/affordability.svg",
-    "/icons/affordability/transportation.svg",
 
   ];
 
@@ -27,7 +26,6 @@ const Affordability = () => {
     "/icons/affordability/housingCostActive.svg",
     "/icons/affordability/transportationActive.svg",
     "/icons/affordability/affordabilityActive.svg",
-    "/icons/affordability/transportationActive.svg",
 
   ];
   const [colorLayer, setColorLayer] = useState([null]);
@@ -183,16 +181,14 @@ const Affordability = () => {
           setListData={setListData}
           colorLayer={colorLayer}
           />
-          ) : pos === 2 ? (
+          ) :(
           <AffordabilityCost
           allData={allData}
           listData={listData}
           setListData={setListData}
           colorLayer={colorLayer}
           />
-          ) : (
-          <Leafmap />
-          )}
+          ) }
       </div>
     );
   }
