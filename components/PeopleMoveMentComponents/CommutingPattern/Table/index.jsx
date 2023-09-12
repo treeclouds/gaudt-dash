@@ -44,7 +44,9 @@ export const Table = () => {
   // console.log("result : ", data);
   useEffect(() => {
     const HeadMapData = async function () {
-      const results = await getCountHeatMapFunction();
+      const mode = "TJ"; //LRT, TJ
+
+      const results = await getCountHeatMapFunction(mode);
       if (results.status === 200) {
         results.data.dataset.source.shift();
 
@@ -55,8 +57,20 @@ export const Table = () => {
           new Set(results.data.dataset.source.map((val) => val[2]))
         );
 
-        setOrigin(origin);
-        setDestination(destination);
+        const transformArray = (inputArray, mode) => {
+          if (mode === "TJ") {
+            return inputArray.map((item) => {
+              return item?.replace(/HALTE|- NONBRT|- BRT/g, "").trim();
+            });
+          } else {
+            return inputArray.map((item) => {
+              return item?.replace("STASIUN", "").replace("LRTJ", "").trim();
+            });
+          }
+        };
+
+        setOrigin(transformArray(origin, mode));
+        setDestination(transformArray(destination, mode));
 
         const transformedData = results.data.dataset.source.map((value) => {
           const indexOrigin = origin.findIndex((entry) => entry === value[0]);
@@ -287,8 +301,10 @@ export const Table = () => {
       position: "top",
     },
     grid: {
-      height: "50%",
-      top: "10%",
+      height: "45%",
+      top: "5%",
+      containLabel: true,
+      bottom: 100,
     },
     xAxis: {
       type: "category",
@@ -296,8 +312,20 @@ export const Table = () => {
       splitArea: {
         show: true,
       },
+
       axisLabel: {
-        interval: 0, // Display all labels
+        show: true,
+        interval: 0,
+        // rotate: 45,
+        fontSize: 12, // Set the font size to 12
+        formatter: function (value) {
+          // Add ellipses (...) to the end of the label if it's longer than a certain length
+          const maxLength = 10; // You can adjust this value
+          if (value.length > maxLength) {
+            return value.substring(0, maxLength) + "...";
+          }
+          return value;
+        },
       },
       position: "top",
       axisPointer: {
@@ -305,6 +333,20 @@ export const Table = () => {
       },
     },
     yAxis: {
+      axisLabel: {
+        show: true,
+        interval: 0,
+        // rotate: 0,
+        fontSize: 12, // Set the font size to 12
+        formatter: function (value) {
+          // Add ellipses (...) to the end of the label if it's longer than a certain length
+          const maxLength = 10; // You can adjust this value
+          if (value.length > maxLength) {
+            return value.substring(0, maxLength) + "...";
+          }
+          return value;
+        },
+      },
       type: "category",
       data: destination || hours,
       axisPointer: {
@@ -313,30 +355,33 @@ export const Table = () => {
       splitArea: {
         show: true,
       },
-      axisLabel: {
-        interval: 0, // Display all labels
-      },
     },
     visualMap: {
       min: 0,
-      max: 1000,
+      max: 10000,
       calculable: true,
       orient: "horizontal",
       left: "center",
-      bottom: "15%",
+      bottom: origin?.length > 100 ? "40%" : "35%",
+      inRange: {
+        color: ["#D3B5FF", "#B488F2", "#9A7BFE", "#6E63E5"], // Specify the color range here (e.g., from white to red)
+      },
     },
     dataZoom: [
       {
-        type: "inside", // Enable zooming
+        type: "inside", 
         xAxisIndex: [0], // Apply to the X-axis
-        start: 50,
-        end: 100,
+        start: 0,
+        end: origin?.length > 100 ? 3 : 3000,
+        zoomOnMouseWheel: false,
+
       },
       {
-        type: "inside", // Enable zooming
+        type: "inside", 
         yAxisIndex: [0], // Apply to the Y-axis
-        start: 50,
-        end: 100,
+        start: 0,
+        zoomOnMouseWheel: false,
+        end: destination?.length > 100 ? 3 : 1000,
       },
     ],
     series: [
@@ -345,7 +390,17 @@ export const Table = () => {
         type: "heatmap",
         data: data || dataDummy,
         label: {
-          show: false,
+          textStyle: {
+            color: "white", // Set the label text color to white
+          },
+          show: true, // Display values inside the boxes
+          formatter: function (params) {
+            return params.value[2]; // Display the third value (your data value) inside the box
+          },
+        },
+        itemStyle: {
+          width: 94, // Set the box width to 94 pixels
+          height: 34, // Set the box height to 34 pixels
         },
         emphasis: {
           itemStyle: {
@@ -361,8 +416,8 @@ export const Table = () => {
     <div>
       <ReactEcharts
         style={{
-          height: "720px",
-          width: '100%',
+          height: "920px",
+          width: "1100px",
         }}
         option={dummy5}
         notMerge={true}

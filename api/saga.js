@@ -111,11 +111,11 @@ export async function getDirectionDetailsTransitOrDrivingFunction(fileName) {
   });
 }
 
-export async function getCountHeatMapFunction(payload) {
+export async function getCountHeatMapFunction(mode) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `https://api.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=TJ`,
+        `https://api.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=${mode}`,
         {}
       )
       .then((res) => {
