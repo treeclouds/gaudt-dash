@@ -211,6 +211,17 @@ export const CommutingPattern = () => {
   const [destination, setDestination] = useState()
   const [transport, setTransport] = useState()
 
+  async function loadBigData() {
+    try {
+      const data1 = await getLocations()
+      const data2 = await getGeoJson()
+      setLocationsData(data1.dataset.source.slice(1))
+      setGeoJson(data2)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
   useEffect(() => {
     async function getData1() {
       try {
@@ -229,15 +240,21 @@ export const CommutingPattern = () => {
     async function getData2(ODC) {
       try {
         const data = await getODTRend({ ODC })
-        const hour = data.data2.source.slice(1).map((a) => a[0])
-        const value = data.data2.source.slice(1).map((a) => a[1])
+        const hour = data.data1.source.slice(1).map((a) => a[0])
+        const value1 = data.data1.source.slice(1).map((a) => a[1])
+        const value2 = data.data2.source.slice(1).map((a) => a[1])
         // console.log(data?.dataset.source[0].count)
+        console.log(value2)
         setODTrend({
           tooltip: {
             trigger: "axis",
           },
           color: ["#625ADF", "#64B6E1"],
-          legend: { data: ["line1"], icon: "circle", left: "0%" },
+          legend: {
+            data: ["Jakarta", "Origin and Destination"],
+            icon: "circle",
+            left: "0%",
+          },
           xAxis: {
             type: "category",
             data: hour,
@@ -247,8 +264,15 @@ export const CommutingPattern = () => {
           },
           series: [
             {
-              name: "line1",
-              data: value,
+              name: "Jakarta",
+              data: value1,
+              type: "line",
+              smooth: true,
+              showSymbol: false,
+            },
+            {
+              name: "Origin and Destination",
+              data: value2,
               type: "line",
               smooth: true,
               showSymbol: false,
@@ -282,7 +306,6 @@ export const CommutingPattern = () => {
           color: [barStat ? "#625ADF" : "#7ACAF4"],
           tooltip: {
             formatter: (a) => {
-              console.log(a)
               return `<div style='padding:5px 0px; color:#101828; min-width:100px;'><span style='font-weight:600;'>${a.data[3]}</span><div style='margin:5px 0 ;border-top:1px solid #E4E7EC;'></div>Time: <b>${a.data[0]}-${a.data[1]} Minutes</b>
               <br/>
               Total: <b>${a.data[2]}</b>
@@ -382,66 +405,69 @@ export const CommutingPattern = () => {
 
     async function getData5() {
       try {
-        const data1 = await getLocations()
-        const data2 = await getGeoJson()
-        setLocationsData(data1.dataset.source.slice(1))
-        setGeoJson(data2)
+        if (!locationsData && !geoJson) {
+          const data1 = await getLocations()
+          const data2 = await getGeoJson()
+          setLocationsData(data1.dataset.source.slice(1))
+          setGeoJson(data2)
+        } else {
+          console.log("done loading")
+        }
       } catch (error) {
         console.log(error)
       }
     }
 
-    // if (ODstring) {
-    //   const data = ODstring.split(" >> ")
+    if (ODstring && transport) {
+      const data = ODstring.split(" >> ")
 
-    //   const OriginDestinationCount = allData.filter(
-    //     (a) => a[0] === data[0] && a[2] === data[1]
-    //   )[0]
-    //   getData2(OriginDestinationCount)
-    //   console.log(OriginDestinationCount)
-    //   getData3(OriginDestinationCount, barStat)
-    //   getData4(OriginDestinationCount)
-    //   setODC(OriginDestinationCount)
-    // }
-    if (origin && destination && locationsData) {
-      const getOrigin = locationsData.filter((a) => a[1] === origin)[0]
-      const getDestination = locationsData.filter(
-        (a) => a[1] === destination
+      const OriginDestinationCount = allData.filter(
+        (a) => a[0] === data[0] && a[2] === data[1]
       )[0]
-      console.log("origin", getOrigin)
-      console.log("destination", getDestination)
-      console.log([
-        getOrigin[1],
-        getOrigin[0],
-        getDestination[1],
-        getDestination[0],
-      ])
-
-      async function getData6() {
-        try {
-          const data = await getTotalTrip({
-            origin: getOrigin[0],
-            destination: getDestination[0],
-          })
-          const getInfo = data.dataset.source.slice(1)[0]
-          getInfo
-            ? setODC(getInfo)
-            : setODC([
-                getOrigin[1],
-                getOrigin[0],
-                getDestination[1],
-                getDestination[0],
-                0,
-              ])
-          getData2(getInfo)
-          getData3(getInfo, barStat)
-          getData4(getInfo)
-        } catch (error) {
-          console.log(error)
-        }
-      }
-      getData6()
+      getData2(OriginDestinationCount)
+      getData3(OriginDestinationCount, barStat)
+      getData4(OriginDestinationCount)
+      setODC(OriginDestinationCount)
     }
+    // if (origin && destination && locationsData) {
+    //   const getOrigin = locationsData.filter((a) => a[1] === origin)[0]
+    //   const getDestination = locationsData.filter(
+    //     (a) => a[1] === destination
+    //   )[0]
+    //   console.log("origin", getOrigin)
+    //   console.log("destination", getDestination)
+    //   console.log([
+    //     getOrigin[1],
+    //     getOrigin[0],
+    //     getDestination[1],
+    //     getDestination[0],
+    //   ])
+
+    //   async function getData6() {
+    //     try {
+    //       const data = await getTotalTrip({
+    //         origin: getOrigin[0],
+    //         destination: getDestination[0],
+    //       })
+    //       const getInfo = data.dataset.source.slice(1)[0]
+    //       getInfo
+    //         ? setODC(getInfo)
+    //         : setODC([
+    //             getOrigin[1],
+    //             getOrigin[0],
+    //             getDestination[1],
+    //             getDestination[0],
+    //             0,
+    //           ])
+    //       getData2(getInfo)
+    //       getData3(getInfo, barStat)
+    //       getData4(getInfo)
+    //     } catch (error) {
+    //       console.log(error)
+    //     }
+    //   }
+    //   getData6()
+    // }
     // getLoc()
     getData1()
     getData5()
@@ -501,12 +527,13 @@ export const CommutingPattern = () => {
               </div>
               <div
                 style={{
+                  width: 100,
                   height: 52,
                 }}
               >
                 <DropDown
                   name={transport}
-                  items={["MRT", "TJ"]}
+                  items={["TJ", "MRTJ", "LRTJ", "KCI"]}
                   setValue={setTransport}
                   falseTrue={falseTrue}
                   setFalseTrue={setFalseTrue}
