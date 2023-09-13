@@ -6,6 +6,7 @@ import ReactEcharts from "echarts-for-react"
 import { Table } from "./Table"
 import { DropDown } from "../../inputs/dropdown"
 import {
+  getGeoJson,
   getLocations,
   getModeSplit,
   getODTRend,
@@ -14,6 +15,8 @@ import {
   getTotalTrip,
 } from "./getAPI"
 import FlowMap from "./Map"
+import DropDownSearch from "../../AccessibilityComponents/dropDownSearch"
+import { DropdownOriginDestination } from "./components/dropdown"
 
 const dummy1 = {
   tooltip: {
@@ -198,12 +201,15 @@ export const CommutingPattern = () => {
   const [falseTrue, setFalseTrue] = useState(true)
   const [OD, setOD] = useState()
   const [ODC, setODC] = useState()
-  const [origin, setOrigin] = useState()
-  const [destination, setDestination] = useState()
-  const [totalTrip, setTotalTrip] = useState()
   const [ODTrend, setODTrend] = useState()
   const [totalTravel, setTotalTravel] = useState()
+  const [totalTravel2, setTotalTravel2] = useState()
   const [modeSplit, setModeSplit] = useState()
+  const [locationsData, setLocationsData] = useState()
+  const [geoJson, setGeoJson] = useState()
+  const [origin, setOrigin] = useState()
+  const [destination, setDestination] = useState()
+  const [transport, setTransport] = useState()
 
   useEffect(() => {
     async function getData1() {
@@ -223,7 +229,6 @@ export const CommutingPattern = () => {
     async function getData2(ODC) {
       try {
         const data = await getODTRend({ ODC })
-        console.log("get data2", data.data1)
         const hour = data.data2.source.slice(1).map((a) => a[0])
         const value = data.data2.source.slice(1).map((a) => a[1])
         // console.log(data?.dataset.source[0].count)
@@ -248,13 +253,6 @@ export const CommutingPattern = () => {
               smooth: true,
               showSymbol: false,
             },
-            // {
-            //   name: "line2",
-            //   data: [723, 131, 503, 335, 1289, 340, 310],
-            //   type: "line",
-            //   smooth: true,
-            //   showSymbol: false,
-            // },
           ],
         })
       } catch (error) {
@@ -265,7 +263,6 @@ export const CommutingPattern = () => {
     async function getData3(ODC, barStat) {
       try {
         const data = await getODTravelTime({ ODC, jakarta: barStat })
-        console.log("get data", data)
         const X1 = data.dataset.source
           .slice(1)
           .map((a) =>
@@ -280,17 +277,6 @@ export const CommutingPattern = () => {
               ? parseFloat(a[0].split(",")[1].slice(1, -1))
               : X1[i] + 10
           )
-        console.log("x1 x2", X1, X2)
-        // console.log(
-        //   "Total",
-        //   data.dataset.source.slice(1).map((a, i) => [X1[i], X2[i], a[1]])
-        // )
-        console.log(
-          "tes2",
-          data.dataset.source
-            .slice(1)
-            .map((a, i) => [X1[i], X2[i], a[1], "Train"])
-        )
 
         setTotalTravel({
           color: [barStat ? "#625ADF" : "#7ACAF4"],
@@ -394,23 +380,73 @@ export const CommutingPattern = () => {
       }
     }
 
-    if (ODstring) {
-      const data = ODstring.split(" >> ")
+    async function getData5() {
+      try {
+        const data1 = await getLocations()
+        const data2 = await getGeoJson()
+        setLocationsData(data1.dataset.source.slice(1))
+        setGeoJson(data2)
+      } catch (error) {
+        console.log(error)
+      }
+    }
 
-      // console.log())
-      const OriginDestinationCount = allData.filter(
-        (a) => a[0] === data[0] && a[2] === data[1]
+    // if (ODstring) {
+    //   const data = ODstring.split(" >> ")
+
+    //   const OriginDestinationCount = allData.filter(
+    //     (a) => a[0] === data[0] && a[2] === data[1]
+    //   )[0]
+    //   getData2(OriginDestinationCount)
+    //   console.log(OriginDestinationCount)
+    //   getData3(OriginDestinationCount, barStat)
+    //   getData4(OriginDestinationCount)
+    //   setODC(OriginDestinationCount)
+    // }
+    if (origin && destination && locationsData) {
+      const getOrigin = locationsData.filter((a) => a[1] === origin)[0]
+      const getDestination = locationsData.filter(
+        (a) => a[1] === destination
       )[0]
-      getData2(OriginDestinationCount)
-      getData3(OriginDestinationCount, barStat)
-      getData4(OriginDestinationCount)
-      setODC(OriginDestinationCount)
-      setTotalTrip(OriginDestinationCount[4])
+      console.log("origin", getOrigin)
+      console.log("destination", getDestination)
+      console.log([
+        getOrigin[1],
+        getOrigin[0],
+        getDestination[1],
+        getDestination[0],
+      ])
+
+      async function getData6() {
+        try {
+          const data = await getTotalTrip({
+            origin: getOrigin[0],
+            destination: getDestination[0],
+          })
+          const getInfo = data.dataset.source.slice(1)[0]
+          getInfo
+            ? setODC(getInfo)
+            : setODC([
+                getOrigin[1],
+                getOrigin[0],
+                getDestination[1],
+                getDestination[0],
+                0,
+              ])
+          getData2(getInfo)
+          getData3(getInfo, barStat)
+          getData4(getInfo)
+        } catch (error) {
+          console.log(error)
+        }
+      }
+      getData6()
     }
     // getLoc()
     getData1()
+    getData5()
     // console.log(falseTrue)
-  }, [falseTrue, ODstring, barStat])
+  }, [falseTrue, ODstring, barStat, origin, destination])
 
   return (
     <Container>
@@ -428,6 +464,85 @@ export const CommutingPattern = () => {
           <FilterComponent>
             <Filter>
               <div className="t14-medium">Layer</div>
+              <div style={{ height: 52 }}>
+                <DropdownOriginDestination>
+                  <div style={{ margin: "10px 1px" }}>Origin</div>
+                  <div style={{ height: 52 }}>
+                    <DropDown
+                      name={origin}
+                      items={
+                        locationsData ? locationsData.map((a) => a[1]) : []
+                      }
+                      setValue={setOrigin}
+                      falseTrue={falseTrue}
+                      setFalseTrue={setFalseTrue}
+                      menu={"CP"}
+                    />
+                  </div>
+                  <div style={{ margin: "10px 1px" }}>Destination</div>
+
+                  <div
+                    style={{
+                      height: 52,
+                    }}
+                  >
+                    <DropDown
+                      name={destination}
+                      items={
+                        locationsData ? locationsData.map((a) => a[1]) : []
+                      }
+                      setValue={setDestination}
+                      falseTrue={falseTrue}
+                      setFalseTrue={setFalseTrue}
+                      menu={"CP"}
+                    />
+                  </div>
+                </DropdownOriginDestination>
+              </div>
+              <div
+                style={{
+                  height: 52,
+                }}
+              >
+                <DropDown
+                  name={transport}
+                  items={["MRT", "TJ"]}
+                  setValue={setTransport}
+                  falseTrue={falseTrue}
+                  setFalseTrue={setFalseTrue}
+                />
+              </div>
+              {/* <div className="t14-medium">Origin</div>
+              <div
+                style={{
+                  height: 52,
+                }}
+              >
+                <DropDown
+                  name={origin}
+                  items={locationsData ? locationsData.map((a) => a[1]) : []}
+                  setValue={setOrigin}
+                  falseTrue={falseTrue}
+                  setFalseTrue={setFalseTrue}
+                  menu={"CP"}
+                />
+              </div>
+              <div className="t14-medium">Destination</div>
+              <div
+                style={{
+                  // width: 202,
+                  height: 52,
+                }}
+              >
+                <DropDown
+                  name={destination}
+                  items={locationsData ? locationsData.map((a) => a[1]) : []}
+                  setValue={setDestination}
+                  falseTrue={falseTrue}
+                  setFalseTrue={setFalseTrue}
+                  menu={"CP"}
+                />
+              </div> */}
               <div
                 style={{
                   // width: 202,
@@ -480,7 +595,11 @@ export const CommutingPattern = () => {
             }}
           >
             <div style={{ height: 1000 }}>
-              {showTable ? <Table /> : <FlowMap />}
+              {showTable ? (
+                <Table locationsData={locationsData} geoJson={geoJson} />
+              ) : (
+                <FlowMap locationsData={locationsData} geoJson={geoJson} />
+              )}
             </div>
           </div>
         </div>
@@ -591,6 +710,7 @@ export const CommutingPattern = () => {
                     display: "flex",
                     justifyContent: "center",
                     color: !barStat ? "#475467" : "#625ADF",
+                    paddingBottom: 10,
                   }}
                   onClick={() => setBarStat(true)}
                 >
@@ -607,20 +727,21 @@ export const CommutingPattern = () => {
                     display: "flex",
                     justifyContent: "center",
                     color: barStat ? "#475467" : "#625ADF",
+                    paddingBottom: 10,
                   }}
                   onClick={() => setBarStat(false)}
                 >
                   Origin and Destination
                 </div>
               </div>
-              {totalTravel ? (
+              {totalTravel2 ? (
                 <ReactEcharts
                   style={{
                     padding: 0,
                     width: "100%",
                     display: "flex",
                   }}
-                  option={totalTravel}
+                  option={totalTravel2}
                   notMerge={true}
                 />
               ) : (

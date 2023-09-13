@@ -1,46 +1,44 @@
-import React, { useState, useEffect } from "react";
-import DropDownCardAfforadbility from "./Components/dropDownCardAfforadbility";
-import { Wrapper } from "./element";
-import Summary from "./Summary";
-import Map, { Layer, Source, Marker } from "react-map-gl";
-import EmptyContent from "./Components/EmptyContent";
-import "mapbox-gl/dist/mapbox-gl.css";
+import React, { useState, useEffect } from "react"
+import DropDownCardAfforadbility from "./Components/dropDownCardAfforadbility"
+import { Wrapper } from "./element"
+import Summary from "./Summary"
+import Map, { Layer, Source, Marker } from "react-map-gl"
+import EmptyContent from "./Components/EmptyContent"
+import "mapbox-gl/dist/mapbox-gl.css"
 import {
   getDirectionAPIFunction,
   getDirectionDetailsTransitOrDrivingFunction,
-} from "../../api/saga";
-import Image from "next/image";
+} from "../../api/saga"
+import Image from "next/image"
 
 const RoadPlanner = () => {
-  const [direction, setDirection] = useState(null);
-  const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
-  const [pointStartTransit, setTransitStartPoint] = useState([]);
-  const [pointEndTransit, setTransitEndPoint] = useState([]);
-  const [startPoint, setStartPoint] = useState(null);
-  const [endPoint, setEndPoint] = useState(null);
-  const [clickMode, setClickMode] = useState("start");
-  const [loading, setLoading] = useState(false);
-  const [filter, setFilter] = useState([
-    { label: "Transit", value: "transit" },
-  ]);
-  const [miniReload, setMiniReload] = useState(false);
-  const [isClick, setIsClick] = useState(false);
+  const [direction, setDirection] = useState(null)
+  const [mapDirectionDriving, setMapDirectionDriving] = useState(null)
+  const [pointStartTransit, setTransitStartPoint] = useState([])
+  const [pointEndTransit, setTransitEndPoint] = useState([])
+  const [startPoint, setStartPoint] = useState(null)
+  const [endPoint, setEndPoint] = useState(null)
+  const [clickMode, setClickMode] = useState("start")
+  const [loading, setLoading] = useState(false)
+  const [filter, setFilter] = useState([{ label: "Transit", value: "transit" }])
+  const [miniReload, setMiniReload] = useState(false)
+  const [isClick, setIsClick] = useState(false)
   const handleMapClick = (event) => {
-    setIsClick(true);
+    setIsClick(true)
     if (clickMode === "start") {
-      const newStartPoint = [event?.lngLat.lat, event?.lngLat.lng];
-      setStartPoint(newStartPoint);
-      setClickMode("end");
+      const newStartPoint = [event?.lngLat.lat, event?.lngLat.lng]
+      setStartPoint(newStartPoint)
+      setClickMode("end")
       if (endPoint) {
-        setEndPoint(null);
+        setEndPoint(null)
       }
     } else if (clickMode === "end") {
-      const newEndPoint = [event?.lngLat.lat, event?.lngLat.lng];
-      setEndPoint(newEndPoint);
-      setClickMode("start");
-      setFilter([{ label: "Transit", value: "transit" }]);
+      const newEndPoint = [event?.lngLat.lat, event?.lngLat.lng]
+      setEndPoint(newEndPoint)
+      setClickMode("start")
+      setFilter([{ label: "Transit", value: "transit" }])
     }
-  };
+  }
   const transitVehicle = [
     "BUS",
     "TRAIN",
@@ -50,54 +48,54 @@ const RoadPlanner = () => {
     "ANGKOT",
     "MIKROTRANS",
     "OTHERS",
-  ];
+  ]
   const getModeIconPath = (mode) => {
     switch (mode) {
       case "BUS":
-        return "/icons/bus-blue-icon-map.svg";
+        return "/icons/bus-blue-icon-map.svg"
       case "TRAIN":
-        return "/icons/train-red-icon-map.svg";
+        return "/icons/train-red-icon-map.svg"
       case "MRT":
-        return "/icons/MRT_square.svg";
+        return "/icons/MRT_square.svg"
       case "LRT":
-        return "/icons/LRT_square.svg";
+        return "/icons/LRT_square.svg"
       case "MIKROTRANS":
       case "ANGKOT":
-        return "/icons/Microbus_square.svg";
+        return "/icons/Microbus_square.svg"
       case "OTHERS":
-        return "/icons/Others_square.svg";
+        return "/icons/Others_square.svg"
       default:
-        return "/icons/Others_square.svg";
+        return "/icons/Others_square.svg"
     }
-  };
+  }
   useEffect(() => {
     // Check if both startPoint and endPoint are not null before proceeding
     if (startPoint !== null && endPoint !== null) {
-      setLoading(true);
+      setLoading(true)
       const getDirection = async function () {
         let payload = {
           start: startPoint.join(","),
           end: endPoint.join(","),
           mode: "transit",
-        };
+        }
 
         try {
           const result = await getDirectionAPIFunction(
             payload.start,
             payload.end,
             payload.mode
-          );
+          )
 
           if (result.status === 200) {
-            setDirection(result.data);
+            setDirection(result.data)
             let filteredTransitPoints = result?.data?.features.filter(
               (obj) =>
                 obj?.properties.travel_mode === "TRANSIT" &&
                 transitVehicle?.includes(obj?.properties?.mode)
-            );
+            )
 
             const startPoint = filteredTransitPoints?.map((point) => {
-              const firstCoordinate = point.geometry.coordinates[0];
+              const firstCoordinate = point.geometry.coordinates[0]
 
               return {
                 geometry: {
@@ -107,14 +105,14 @@ const RoadPlanner = () => {
                   travel_mode: point.properties.travel_mode,
                   mode: point.properties.mode,
                 },
-              };
-            });
+              }
+            })
 
             const lastPoint = filteredTransitPoints?.map((point) => {
               const lastCoordinate =
                 point.geometry.coordinates[
                   point.geometry.coordinates.length - 1
-                ];
+                ]
 
               return {
                 geometry: {
@@ -124,53 +122,53 @@ const RoadPlanner = () => {
                   travel_mode: point.properties.travel_mode,
                   mode: point.properties.mode,
                 },
-              };
-            });
+              }
+            })
 
-            setTransitStartPoint(startPoint);
-            setTransitEndPoint(lastPoint);
+            setTransitStartPoint(startPoint)
+            setTransitEndPoint(lastPoint)
 
             let geoJsonFileName =
-              result?.data?.features?.[0]?.properties?.geojson_filename;
+              result?.data?.features?.[0]?.properties?.geojson_filename
             if (geoJsonFileName) {
               const replacedString = geoJsonFileName
                 ?.replace(/\+/g, "%2B")
-                ?.replace("_transit", "_driving");
+                ?.replace("_transit", "_driving")
               const drivingResult =
                 await getDirectionDetailsTransitOrDrivingFunction(
                   replacedString
-                );
+                )
               if (drivingResult.status === 200) {
-                setMapDirectionDriving(drivingResult.data);
+                setMapDirectionDriving(drivingResult.data)
               }
             }
           }
         } catch (error) {
           // Handle error appropriately
-          console.error("Error fetching directions:", error);
+          console.error("Error fetching directions:", error)
         } finally {
-          setLoading(false);
+          setLoading(false)
         }
-      };
+      }
 
-      getDirection();
+      getDirection()
 
       return () => {
-        setDirection(null);
-        setMapDirectionDriving(null);
-      };
+        setDirection(null)
+        setMapDirectionDriving(null)
+      }
     }
-  }, [startPoint, endPoint]);
+  }, [startPoint, endPoint])
 
   const token =
-    "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
+    "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw"
 
-  const [isOpenLocation, setIsOpenLocation] = useState(false);
-  const [isOpenMode, setIsOpenMode] = useState(false);
+  const [isOpenLocation, setIsOpenLocation] = useState(false)
+  const [isOpenMode, setIsOpenMode] = useState(false)
 
   function handleLocationOpen() {
-    setIsOpenLocation(!isOpenLocation);
-    setIsOpenMode(false);
+    setIsOpenLocation(!isOpenLocation)
+    setIsOpenMode(false)
   }
 
   const [viewport, setViewport] = useState({
@@ -179,7 +177,7 @@ const RoadPlanner = () => {
     latitude: -6.17468,
     longitude: 106.82744,
     zoom: 12,
-  });
+  })
 
   const commonMapView = (
     <Map
@@ -245,7 +243,7 @@ const RoadPlanner = () => {
                   </div>
                 </Marker>
               </div>
-            );
+            )
           })
         : null}
 
@@ -272,7 +270,7 @@ const RoadPlanner = () => {
                   </div>
                 </Marker>
               </div>
-            );
+            )
           })
         : null}
 
@@ -331,7 +329,7 @@ const RoadPlanner = () => {
         </>
       ) : null}
     </Map>
-  );
+  )
 
   return (
     <div>
@@ -345,7 +343,7 @@ const RoadPlanner = () => {
             isOpen={isOpenLocation}
             handleOpen={handleLocationOpen}
             handleClose={() => {
-              setIsOpenLocation(false);
+              setIsOpenLocation(false)
             }}
             endAddress={direction?.features?.[0].properties?.end_address || ""}
             startAddress={
@@ -372,7 +370,7 @@ const RoadPlanner = () => {
         <EmptyContent />
       )}
     </div>
-  );
-};
+  )
+}
 
-export default RoadPlanner;
+export default RoadPlanner
