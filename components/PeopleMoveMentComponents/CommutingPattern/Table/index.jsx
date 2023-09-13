@@ -48,7 +48,7 @@ export const Table = () => {
   // console.log("result : ", data);
   useEffect(() => {
     const HeatMap = async function () {
-      const mode = "TJ"; //LRT, TJ, MRT
+      const mode = "LRT"; //LRT, TJ, MRT
 
       const results = await getCountHeatMapFunction(mode);
       if (results.status === 200) {
@@ -326,9 +326,9 @@ export const Table = () => {
   });
 
   const xAxisStart = 0;
-  const xAxisEnd = origin?.length > 100 ? 3 : 100 ;
+  const xAxisEnd = 1000 ;
   const yAxisStart = 0;
-  const yAxisEnd =  destination?.length > 100 ? 3 : 100;
+  const yAxisEnd = 1000;
 
   const dummy5 = {
     tooltip: {
@@ -360,7 +360,7 @@ export const Table = () => {
         fontSize: 12, // Set the font size to 12
         formatter: function (value) {
           // Add ellipses (...) to the end of the label if it's longer than a certain length
-          const maxLength = 10; // You can adjust this value
+          const maxLength = 14; // You can adjust this value
           if (value.length > maxLength) {
             return value.substring(0, maxLength) + "...";
           }
