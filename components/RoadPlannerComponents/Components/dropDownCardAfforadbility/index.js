@@ -14,12 +14,14 @@ const DropDownCardAfforadbility = ({
   endAddress,
   setMiniReload,
   miniReload,
-  clickState
+  clickState,
+  searchOrigin,
+  searchDestination
 }) => {
   const [isOpenOrigin, setIsOpenOrigin] = useState(false);
   const [isOpenDestination, setIsOpenDestination] = useState(false);
-  const [origin, setOrigin] = useState(null);
-  const [destination, setDestination] = useState(null);
+  const [origin, setOrigin] = searchOrigin;
+  const [destination, setDestination] = searchDestination;
   const [isClick, setIsClick]= clickState
 
   function handleOpenOrigin() {

@@ -13,7 +13,8 @@ const DropDownSearch = ({
   setDestination,
   data,
   icon,
-  origin,destination
+  origin,
+  destination,
 }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
@@ -38,7 +39,7 @@ const DropDownSearch = ({
   }, [search]);
 
   function handleChange(event) {
-    setIsOpen(true)
+    setIsOpen(true);
     if (event.length > 0) {
       setSearch(event);
     } else {
@@ -53,15 +54,31 @@ const DropDownSearch = ({
       latitude: value?.center[1],
       longitude: value?.center[0],
       zoom: 13,
-      name: value.text
+      name: value.text,
     };
-    if (label==="Origin"){
-      setOrigin(updatedViewPort)
-    }else{
-      setDestination(updatedViewPort)
+    if (label === "Origin") {
+      setOrigin(updatedViewPort);
+    } else {
+      setDestination(updatedViewPort);
     }
   };
 
+  const getLabel = () => {
+    if (search !== "") {
+      return search;
+    } else if (label === "Destination" && destination !== null) {
+      return destination?.name;
+    } else if (label === "Origin" && origin !== null) {
+      return origin?.name;
+    }
+  };
+
+  const handleSelectAll = (id)=>{
+    const inputElement = document.getElementById(id); // Replace 'myInput' with the actual element ID or use a different method to select the element
+    if (inputElement) {
+      inputElement.select();
+    }
+  }
   return (
     <div className={styles.dropDownSearch}>
       <style jsx>{`
@@ -86,7 +103,9 @@ const DropDownSearch = ({
             fontSize: "14px",
           }}
           onChange={(e) => handleChange(e.target.value)}
-          value={search ? search : data}
+          onClick={()=>handleSelectAll(`textfield_${label}`)}
+          value={getLabel()}
+          id={`textfield_${label}`}
           placeholder={`Select ${label}`}
         />
         <div className={styles.image}>
@@ -110,7 +129,7 @@ const DropDownSearch = ({
         </div>
       </div>
       <div style={{ position: "relative" }}>
-        {isOpen && search.length >0  ? (
+        {isOpen && search.length > 0 ? (
           <div style={{ position: "absolute", zIndex: 1, width: "100%" }}>
             {dataSuggestion?.length > 0 ? (
               <div className={styles.containerList}>

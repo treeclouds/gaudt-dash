@@ -10,7 +10,7 @@ const Calender = () => {
     { name: "Transportation", icon: "/icons/monitorActive.svg" },
     { name: "Menu 2 ", icon: "/icons/monitorActive.svg" },
   ];
-  const [open, setOpen] = useState(true); //klo false div pas klik tombol icon glossary akan hilang 
+  const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang 
   return (
     <Layout>
       {/* ini klo mau MenuNav di taro di global component  */}

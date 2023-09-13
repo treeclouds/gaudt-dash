@@ -7,7 +7,7 @@ import Slider from "@mui/material/Slider";
 import "mapbox-gl/dist/mapbox-gl.css";
 import Image from "next/image";
 import React, { useEffect, useState, useCallback } from "react";
-import Map, { Layer, Marker, Source } from "react-map-gl";
+import Map, { Layer, Marker, Source, FullscreenControl, NavigationControl } from "react-map-gl";
 import {
   getIsochroneJsonFunction,
   getNearByPointIconBuildingFunction,
@@ -236,10 +236,10 @@ const AccessibilityMenu = () => {
 
       const zoomToAcceptedCategories = {
         13: ["Mall", "Airport", "Hospital", "University", "College"],
-        14: ["Museum", "Park", "Supermarket", "Marketplace", "Convenience Store"],
-        15: ["Car Parking", "Gas Station", "Clinic", "Stadium", "Commercial Area", "Fire Station"],
-        16: ["Playground", "Church", "Pitch", "Place of Worship", "Kindergarten", "Dentist", "Pharmacy", "Buddhist Temple"],
-        17: ["Hotel", "Bakery", "Restaurant", "Cafe", "Mosque"]
+        14: ["Mall", "Airport", "Hospital", "University", "College","Museum", "Park", "Supermarket", "Marketplace", "Convenience Store"],
+        15: ["Car Parking", "Gas Station", "Clinic", "Stadium", "Commercial Area", "Fire Station","Museum", "Park", "Supermarket", "Marketplace", "Convenience Store",],
+        16: ["Car Parking", "Gas Station", "Clinic", "Stadium", "Commercial Area", "Fire Station","Playground", "Church", "Pitch", "Place of Worship", "Kindergarten", "Dentist", "Pharmacy", "Buddhist Temple"],
+        17: ["Hotel", "Bakery", "Restaurant", "Cafe", "Mosque","Playground", "Church", "Pitch", "Place of Worship", "Kindergarten", "Dentist", "Pharmacy", "Buddhist Temple"]
       };
       if (zoom >= 18) {
         return true;
@@ -282,6 +282,27 @@ const AccessibilityMenu = () => {
         handleZoom(e.viewState.zoom);
       }}
     >
+      <NavigationControl
+          position="bottom-left"
+          style={{
+            position: "fixed",
+            bottom: 60 - -70,
+            left: "1vw",
+
+            borderRadius: " 0px 0px 5px 5px",
+          }}
+        />
+        <FullscreenControl
+          position="bottom-left"
+          style={{
+            position: "fixed",
+            bottom: 147.4 - -70,
+
+            left: "1vw",
+            borderBottom: 0,
+            borderRadius: "5px 5px 0 0",
+          }}
+        />
       <div style={{ position: "fixed", bottom: 90, left: 40, zIndex: 999 }}>
         Zoom Level: {Math.round(zoom)}
       </div>
@@ -435,7 +456,7 @@ const AccessibilityMenu = () => {
                   aria-label="Volume"
                   marks={true}
                   step={5}
-                  min={0}
+                  min={5}
                   max={60}
                   defaultValue={15}
                   valueLabelDisplay="auto"
