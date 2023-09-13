@@ -8,7 +8,9 @@ import DateObject from "react-date-object"
 const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
   const [isVisible, setIsVisible] = useState(false)
   const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
-
+  const handleClickOutside = () => {
+    console.log("tes")
+  }
   useEffect(() => {
     // setValue(new DateObject())
   }, [])
@@ -16,6 +18,7 @@ const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
   return (
     <>
       <div
+        onMouseDown={handleClickOutside}
         className={`${styles.inputBox}`}
         onClick={() => {
           setIsVisible(!isVisible)

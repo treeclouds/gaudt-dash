@@ -1,11 +1,11 @@
-import Image from "next/image";
-import styles from "./dropDownSearch.module.css";
-import { useEffect, useState } from "react";
+import Image from "next/image"
+import styles from "./dropDownSearch.module.css"
+import { useEffect, useState } from "react"
 import {
   getCoordinateAccessibilityFunction,
   getDataAccessibilityFunction,
-} from "../../../api/saga";
-import { Wrapper } from "./element";
+} from "../../../api/saga"
+import { Wrapper } from "./element"
 const DropDownSearch = ({
   setViewport,
   isOpen,
@@ -13,56 +13,56 @@ const DropDownSearch = ({
   setMiniReload,
   locationClicked,
 }) => {
-  const [search, setSearch] = useState("");
-  const [dataSuggestion, setDataSuggestion] = useState([]);
+  const [search, setSearch] = useState("")
+  const [dataSuggestion, setDataSuggestion] = useState([])
 
   const token =
-    "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
+    "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ"
   useEffect(() => {
     if (search !== "") {
       const ListLocation = async function () {
-        const stringWithoutSpaces = search?.replace(/ /g, "%20");
+        const stringWithoutSpaces = search?.replace(/ /g, "%20")
         let payload = {
           name: stringWithoutSpaces || "",
           token: token,
-        };
-        const results = await getDataAccessibilityFunction(payload);
-        if (results) {
-          setDataSuggestion(results?.data?.features);
-          setMiniReload(true);
         }
-      };
-      ListLocation();
+        const results = await getDataAccessibilityFunction(payload)
+        if (results) {
+          setDataSuggestion(results?.data?.features)
+          setMiniReload(true)
+        }
+      }
+      ListLocation()
     }
-  }, [search]);
+  }, [search])
 
   function handleChange(event) {
-    setIsopen(true);
+    setIsopen(true)
     if (event.length > 0) {
-      setSearch(event);
+      setSearch(event)
     } else {
-      setSearch("");
+      setSearch("")
     }
   }
 
   const handleOpen = () => {
-    setIsopen(true);
-  };
+    setIsopen(true)
+  }
   const handleClose = () => {
-    setIsopen(false);
-  };
+    setIsopen(false)
+  }
   const handleClick = (value) => {
-    setMiniReload(false);
+    setMiniReload(false)
 
-    setSearch(value.text);
-    handleClose();
+    setSearch(value.text)
+    handleClose()
     const updatedViewPort = {
       latitude: value?.center[1],
       longitude: value?.center[0],
       zoom: 13,
-    };
-    setViewport(updatedViewPort);
-  };
+    }
+    setViewport(updatedViewPort)
+  }
 
   return (
     <Wrapper>
@@ -77,13 +77,13 @@ const DropDownSearch = ({
         <div
           className={`${isOpen ? styles.dropBoxActive : styles.dropBox}`}
           onClick={() => {
-            handleOpen();
+            handleOpen()
           }}
         >
           <input
             className="text-search"
             onChange={(e) => {
-              handleChange(e.target.value);
+              handleChange(e.target.value)
             }}
             value={search}
             placeholder={locationClicked}
@@ -120,7 +120,7 @@ const DropDownSearch = ({
                           className={`${styles.itemList}`}
                           key={index}
                           onClick={() => {
-                            handleClick(val);
+                            handleClick(val)
                           }}
                         >
                           <div>
@@ -140,7 +140,7 @@ const DropDownSearch = ({
                             </label>
                           </div>
                         </div>
-                      );
+                      )
                     })}
                 </div>
               ) : (
@@ -153,7 +153,7 @@ const DropDownSearch = ({
         </div>
       </div>
     </Wrapper>
-  );
-};
+  )
+}
 
-export default DropDownSearch;
+export default DropDownSearch

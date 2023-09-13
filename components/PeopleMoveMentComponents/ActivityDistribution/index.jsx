@@ -34,6 +34,7 @@ const ActivityDistribution = () => {
   const [tripData, setTripData] = useState()
   const [sunburst, setSunburst] = useState()
   const [sankeyData, setSankeyData] = useState()
+  const [personaDesc, setPersonaDesc] = useState()
 
   function createObjects(names, values) {
     const objectsArray = []
@@ -58,10 +59,6 @@ const ActivityDistribution = () => {
           .filter((value, index, self) => {
             return self.indexOf(value) === index
           })
-        setClusterslist(clusters.map((a) => "Cluster " + a.toString()))
-        cluster
-          ? getDiagram(cluster)
-          : getDiagram(clusters.map((a) => "Cluster " + a.toString())[0])
 
         const getData = clusters.map((a) => {
           const b = newData.filter((c) => c[2] == a).map((d) => d[1])
@@ -101,7 +98,15 @@ const ActivityDistribution = () => {
         const data = await getPersonaGroups()
         // const newData =  data.source.slice(1,data.source.length)
         const newData = data.source.slice(1, data.source.length)
+        setClusterslist(newData.map((a) => "Cluster " + a[0].toString()))
+        if (cluster) {
+          getDiagram(cluster)
+          setPersonaDesc(newData[cluster.split(" ")[1]][3])
+        } else {
+          getDiagram(newData.map((a) => "Cluster " + a[0].toString())[0])
 
+          setPersonaDesc(newData[0][3])
+        }
         setPersonaData({
           color: [
             "#625ADF",
@@ -349,11 +354,7 @@ const ActivityDistribution = () => {
                 </span>
                 <br />
                 <br />
-                Living in a fast-paced and dynamic city, young professionals
-                exhibit resilience and adaptability with value personal
-                well-being and actively engage in activities outside of work,
-                such as fitness, hobbies, and socializing with friends and
-                family.
+                {personaDesc ? personaDesc : <></>}
                 <br />
                 <br />
                 <span
@@ -521,7 +522,7 @@ const ActivityDistribution = () => {
             Trip Chaining
           </span>
           <div style={{ overflowX: "scroll" }}>
-            <div style={{ width: "2170px" ,paddingBottom:30}}>
+            <div style={{ width: "2170px", paddingBottom: 30 }}>
               {sankeyData ? (
                 <CardChart height={800} option={sankeyData} />
               ) : (

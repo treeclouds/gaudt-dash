@@ -11,7 +11,6 @@ const WeeklyDatePicker = ({ value, setValue, isCompare, handleApply }) => {
       new DateObject().subtract(6, "days"),
       new DateObject(),
     ]
-    console.log(isCompare?.showCompareDate)
     setValue(defaultValue)
   }, [])
 
@@ -42,7 +41,8 @@ const WeeklyDatePicker = ({ value, setValue, isCompare, handleApply }) => {
           {isCompare
             ? isCompare?.showCompareDate
               ? value
-                ? "Compare to "+value[0]?.format("DD MMM YYYY") +
+                ? "Compare to " +
+                  value[0]?.format("DD MMM YYYY") +
                   " - " +
                   "..."
                 : "Compare"
