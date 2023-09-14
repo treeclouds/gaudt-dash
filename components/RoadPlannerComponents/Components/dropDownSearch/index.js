@@ -15,6 +15,9 @@ const DropDownSearch = ({
   icon,
   origin,
   destination,
+  isClick,
+  startAddress,
+  endAddress
 }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
@@ -66,10 +69,16 @@ const DropDownSearch = ({
   const getLabel = () => {
     if (search !== "") {
       return search;
-    } else if (label === "Destination" && destination !== null) {
+    } else if (isClick ===false && label === "Destination" && destination !== null) {
       return destination?.name;
-    } else if (label === "Origin" && origin !== null) {
+    } else if (isClick ===false && label === "Origin" && origin !== null) {
       return origin?.name;
+    } 
+     else if(isClick && startAddress&& label === "Origin"){
+      return startAddress
+    } 
+     else if(isClick && endAddress && label === "Destination"){
+      return endAddress
     }
   };
 

@@ -123,6 +123,9 @@ const DropDownCardAfforadbility = ({
                   destination={destination}
                   setDestination={setDestination}
                   label="Origin"
+                  isClick={isClick}
+                  startAddress={startAddress}
+                  endAddress={endAddress}
                 />
               </div>
             </div>
@@ -139,6 +142,10 @@ const DropDownCardAfforadbility = ({
                   label="Destination"
                   origin={origin}
                   destination={destination}
+                  isClick={isClick}
+                  startAddress={startAddress}
+                  endAddress={endAddress}
+
                 />
               </div>
             </div>
