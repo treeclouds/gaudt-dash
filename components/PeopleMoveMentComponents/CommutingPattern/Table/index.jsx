@@ -24,41 +24,6 @@ export const Table = () => {
   const [yAxisEnd, setYAxisEnd] = useState(1000);
   const [close, setClose] = useState(false);
 
-  let exampleCode = [
-    [
-      "HALTE SELATAN ST. GONDANGDIA - NONBRT",
-      "26320",
-      "HALTE KANISIUS - NONBRT",
-      "26323",
-      77,
-    ],
-    ["HALTE BULAK KAPAL 1 - BRT", "20019", "HALTE BKN - BRT", "20013", 32],
-    ["HALTE JATI PADANG - BRT", "20081", "HALTE SMK 57 - BRT", "20221", 12],
-    ["HALTE PANGERAN JAYAKARTA - BRT", "20140", "HALTE KOTA - BRT", "20026", 1],
-    [
-      "HALTE KOTA - BRT",
-      "20140",
-      "HALTE SELATAN ST. GONDANGDIA - NONBRT",
-      "20026",
-      10,
-    ],
-    ["HALTE KOTA - BRT", "20140", "HALTE KANISIUS - NONBRT", "20026", 33],
-  ];
-
-  // const origin = Array.from(new Set(exampleCode.map((val) => val[0])));
-  // const destination = Array.from(new Set(exampleCode.map((val) => val[2])));
-
-  // const data = exampleCode.map((value) => {
-  //   const indexOrigin = origin.findIndex((entry) => entry === value[0]);
-  //   const indexDestination = destination.findIndex(
-  //     (entry) => entry === value[2]
-  //   );
-  //   const count = value[4];
-
-  //   return [indexOrigin, indexDestination, count];
-  // });
-
-  // console.log("result : ", data);
   useEffect(() => {
     const HeatMap = async function () {
       const results = await getCountHeatMapFunction(mode);
@@ -126,7 +91,7 @@ export const Table = () => {
       }
     };
     HeatMap();
-  }, []);
+  }, [mode]);
 
   const hours = [
     "12a",
@@ -494,8 +459,10 @@ export const Table = () => {
     }
   };
   return (
+    <>
+    
     <TableWrapper onMouseEnter={handleMouseEnter}>
-      {close || cookies.get(cookieName) ? null : (
+    {!close && (
         <div className="drag-warning">
           <Image src="/icons/drag.svg" alt="Icon" width={20} height={20} />
           Drag the table horizontally or vertically to see origin and
@@ -522,5 +489,7 @@ export const Table = () => {
         }}
       />
     </TableWrapper>
+    
+    </>
   );
 };
