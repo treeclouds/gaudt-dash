@@ -23,6 +23,8 @@ export const Table = () => {
   const [xAxisEnd, setXAxisEnd] = useState(1000);
   const [yAxisEnd, setYAxisEnd] = useState(1000);
   const [close, setClose] = useState(false);
+  const [cookieAvailable, setCookieAvailable] = useState(false);
+
 
   useEffect(() => {
     const HeatMap = async function () {
@@ -92,6 +94,12 @@ export const Table = () => {
     };
     HeatMap();
   }, [mode]);
+
+  useEffect(() => {
+    if(cookies.get(cookieName)){
+      setCookieAvailable(true)
+    }
+  }, []);
 
   const hours = [
     "12a",
@@ -462,7 +470,7 @@ export const Table = () => {
     <>
     
     <TableWrapper onMouseEnter={handleMouseEnter}>
-    {!close && (
+    {!close && !cookieAvailable && (
         <div className="drag-warning">
           <Image src="/icons/drag.svg" alt="Icon" width={20} height={20} />
           Drag the table horizontally or vertically to see origin and
