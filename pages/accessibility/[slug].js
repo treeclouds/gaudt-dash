@@ -10,7 +10,7 @@ const Accessibility = () => {
     { name: "Accessiblity", icon: "/icons/monitorActive.svg", slug:"main"},
     { name: "Route Planner ", icon: "/icons/monitorActive.svg", slug:"route-planner"},
   ];
-  const [open, setOpen] = useState(true); //klo false div pas klik tombol icon glossary akan hilang
+  const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
   const [section, setSection] = useState(1);
   const menuNavProps = {
     MenuList,

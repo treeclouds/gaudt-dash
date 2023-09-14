@@ -15,12 +15,15 @@ const DropDownCardAfforadbility = ({
   setMiniReload,
   miniReload,
   clickState,
+  searchOrigin,
+  searchDestination
 }) => {
-  const [isOpenOrigin, setIsOpenOrigin] = useState(false)
-  const [isOpenDestination, setIsOpenDestination] = useState(false)
-  const [origin, setOrigin] = useState(null)
-  const [destination, setDestination] = useState(null)
-  const [isClick, setIsClick] = clickState
+  const [isOpenOrigin, setIsOpenOrigin] = useState(false);
+  const [isOpenDestination, setIsOpenDestination] = useState(false);
+  const [origin, setOrigin] = searchOrigin;
+  const [destination, setDestination] = searchDestination;
+  const [isClick, setIsClick]= clickState
+
 
   function handleOpenOrigin() {
     setIsOpenDestination(false)
@@ -123,6 +126,9 @@ const DropDownCardAfforadbility = ({
                   destination={destination}
                   setDestination={setDestination}
                   label="Origin"
+                  isClick={isClick}
+                  startAddress={startAddress}
+                  endAddress={endAddress}
                 />
               </div>
             </div>
@@ -139,6 +145,10 @@ const DropDownCardAfforadbility = ({
                   label="Destination"
                   origin={origin}
                   destination={destination}
+                  isClick={isClick}
+                  startAddress={startAddress}
+                  endAddress={endAddress}
+
                 />
               </div>
             </div>
