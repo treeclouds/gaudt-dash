@@ -3,7 +3,7 @@ const domain = "api"
 export const getLocations = async (a) => {
   try {
     const res = await fetch(
-      `https://${domain}.gaudt.com/pmvt/cp/getlocations?city=Jakarta&mode=TJ`
+      `https://${domain}.gaudt.com/pmvt/cp/getlocations?city=Jakarta&mode=MRT`
     )
     const data = await res.json()
     return data

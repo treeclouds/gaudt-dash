@@ -32,12 +32,13 @@ export default class FlowMap extends Component {
       colors: {
         darkMode: true,
         flows: {
-          scheme: d3scale.schemeOranges[d3scale.schemeOranges.length - 1],
+          // scheme: d3scale.schemeOranges[d3scale.schemeOranges.length - 1],
+          scheme: d3scale.schemePurples[d3scale.schemePurples.length - 1],
         },
         locationAreas: {
-          normal: "#334",
+          normal: "#6E63E5E5",
         },
-        outlineColor: "#000",
+        outlineColor: "#D3B5FF99",
       },
       lightColor: "rgb(240,128,128)",
       lightPercent: 0,
@@ -95,7 +96,7 @@ export default class FlowMap extends Component {
       id: parseInt(item[0]),
       name: item[1],
       lat: item[2],
-      long: item[3],
+      lon: item[3],
     }));
     // const flow = []
     const flow = await data["geoJson"]["dataset"]["source"].map((item) => ({
@@ -182,9 +183,11 @@ export default class FlowMap extends Component {
       showTotals: true,
       showLocationAreas: false,
       pickable: true,
+      fadeEnabled: true,
+      locationLabelsEnabled: true,
       opacity: 0.8,
-      maxLocationCircleSize: 15000,
-      maxFlowThickness: 14000,
+      maxLocationCircleSize: 15,
+      maxFlowThickness: 14,
       mixBlendMode: "screen",
       getLocationId: (loc) => loc.id,
       getFlowMagnitude: (flow) => flow.count || 0,
@@ -216,7 +219,7 @@ export default class FlowMap extends Component {
       <>
         <DeckGL
           layers={[flowMapLayer, group ? GeoJsonlayer : null]}
-          controller={false}
+          controller={true}
           viewState={viewState}
           onViewStateChange={(evt) => {
             this.setState({ viewState: evt.viewState });
