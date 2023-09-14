@@ -1,9 +1,10 @@
 const domain = "api"
+const mode = "MRT"
 
-export const getLocations = async (a) => {
+export const getLocations = async (a, mode="MRT") => {
   try {
     const res = await fetch(
-      `https://${domain}.gaudt.com/pmvt/cp/getlocations?city=Jakarta&mode=MRT`
+      `https://${domain}.gaudt.com/pmvt/cp/getlocations?city=Jakarta&mode=${mode}`
     )
     const data = await res.json()
     return data
@@ -11,10 +12,10 @@ export const getLocations = async (a) => {
     console.log(error)
   }
 }
-export const getTotalTrip = async ({ origin, destination }) => {
+export const getTotalTrip = async ({ origin, destination, mode='MRT' }) => {
   try {
     const res = await fetch(
-      `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=MRTJ&origin=${origin}&destination=${destination}&sort=desc&f=flow`
+      `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=${mode}&origin=${origin}&destination=${destination}&sort=desc&f=flow`
     )
     const data = await res.json()
     return data

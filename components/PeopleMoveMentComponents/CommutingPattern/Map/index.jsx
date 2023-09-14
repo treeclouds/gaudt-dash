@@ -1,178 +1,100 @@
-// import FlowMap from "@flowmap.gl/react";
 import React, { Component } from "react";
 import { DeckGL } from "deck.gl";
-import FlowMapLayer , { Flow, Location } from '@flowmap.gl/core';
-import { EditableGeoJsonLayer, DrawPolygonMode } from "nebula.gl";
+import FlowMapLayer from '@flowmap.gl/core';
 import * as d3scale from "d3-scale-chromatic";
 import "mapbox-gl/dist/mapbox-gl.css";
-
-
-import { Map as ReactMapGl, ViewState as ViewportProps } from "react-map-gl";
+import { Map as ReactMapGl } from "react-map-gl";
 
 const MAPBOX_ACCESS_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 const MAPBOX_STYLE_LIGHT = "mapbox://styles/mapbox/streets-v11";
-const MAPBOX_STYLE_DARK = "mapbox://styles/mapbox/dark-v10";
+const MAPBOX_STYLE_DARK = "mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76";
 
 export default class FlowMap extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      flowSize: 6,
-      startDate: "2019-01-01",
-      endDate: "2021-08-31",
-      startTime: "00:00",
-      endTime: "23:59",
-      flowLB: 100,
-      flowUB: 0,
-      stationLB: 100,
-      stationUB: 0,
-      err: "",
-      top: 1,
-      colors: {
-        darkMode: true,
-        flows: {
-          // scheme: d3scale.schemeOranges[d3scale.schemeOranges.length - 1],
-          scheme: d3scale.schemePurples[d3scale.schemePurples.length - 1],
-        },
-        locationAreas: {
-          normal: "#6E63E5E5",
-        },
-        outlineColor: "#D3B5FF99",
+  state = {
+    colors: {
+      darkMode: false,
+      flows: {
+        scheme: d3scale.schemePurples[d3scale.schemePurples.length - 6],
       },
-      lightColor: "rgb(240,128,128)",
-      lightPercent: 0,
-      onlySelected: false,
-      selected: [],
-      data: {
-        type: "FeatureCollection",
-        features: [],
+      locationAreas: {
+        normal: "#6E63E5E5",
       },
-      group: false,
-      num: 0,
-      viewState: {
-        width: 1,
-        height: 1,
-        latitude: -6.19689,
-        longitude: 106.82309,
-        zoom: 10,
-        bearing: 0,
-        pitch: 0,
-        altitude: 1.5,
-        maxZoom: 20,
-        minZoom: 0,
-        maxPitch: 60,
-        minPitch: 0,
-        normalize: undefined,
-      },
-    };
-  }
+      outlineColor: "#D3B5FF99",
+    },
+    data: {
+      type: "FeatureCollection",
+      features: [],
+    },
+    viewState: {
+      width: 1,
+      height: 1,
+      latitude: -6.19689,
+      longitude: 106.82309,
+      zoom: 10,
+      bearing: 0,
+      pitch: 0,
+      altitude: 1.5,
+      maxZoom: 20,
+      minZoom: 0,
+      maxPitch: 60,
+      minPitch: 0,
+      normalize: undefined,
+    },
+    tooltip: { x: 0, y: 0, object: null },
+  };
 
   static defaultProps = {
     flows: [],
     locations: [],
   };
 
-  async componentDidMount() {
-    // When the component first mounts, process the initial data prop and set it to the state
-    console.log("PROPS => ", this.props)
-    if (this.props.locationsData && this.props.geoJson) {
-      const { flows, locations } = await this.processData(this.props);
-      this.setState({ flows, locations });
-    }
+  componentDidMount() {
+    this.updateData(this.props);
   }
 
-  async componentDidUpdate(prevProps) {
-    // console.log("PROPS => ", this.props)
+  componentDidUpdate(prevProps) {
     if (prevProps.locationsData !== this.props.locationsData) {
-      const { flows, locations } = await this.processData(this.props);
-      this.setState({ flows, locations });
+      this.updateData(this.props);
     }
   }
 
-  async processData(data) {
-    console.log("PROCESS DATA", data)
-    const result = await data["locationsData"].map((item) => ({
+  updateData(data) {
+    const { flows, locations } = this.processData(data);
+    this.setState({ flows, locations });
+  }
+
+  processData(data) {
+    const locations = data.locationsData.map(item => ({
       id: parseInt(item[0]),
       name: item[1],
       lat: item[2],
       lon: item[3],
     }));
-    // const flow = []
-    const flow = await data["geoJson"]["dataset"]["source"].map((item) => ({
-      origin: parseInt(item["oid"]),
-      dest: parseInt(item["did"]),
-      count: item["c"],
+
+    const flows = data.geoJson.dataset.source.map(item => ({
+      origin: parseInt(item.oid),
+      dest: parseInt(item.did),
+      count: item.c,
     }));
-    const flows = flow || []; // Extract flows or default to an empty array if not present
-    const locations = result || []; // Extract locations or default to an empty array if not present
-    console.log("FLOWS => ", flows)
-    console.log("LOCATIONS => ", locations)
+
     return { flows, locations };
   }
 
-  isinPolygon(lon, lat, coordinates) {
-    let intersNum = 0;
-    let vertex1, vertex2;
-    let vertexNum = coordinates.length - 1;
-
-    for (let i = 0; i < vertexNum; i++) {
-      vertex1 = coordinates[i];
-      vertex2 = coordinates[i + 1];
-
-      if (
-        lon > Math.min(vertex1[0], vertex2[0]) &&
-        lon <= Math.max(vertex1[0], vertex2[0])
-      ) {
-        if (lat <= Math.max(vertex1[1], vertex2[1])) {
-          let numerator = vertex1[1] - vertex2[1];
-          let denominator = vertex1[0] - vertex2[0];
-
-          if (denominator !== 0) {
-            let intersLat =
-              (numerator / denominator) * (lon - vertex1[0]) + vertex1[1];
-            if (lat <= intersLat) intersNum++;
-          }
-        }
-      }
+  getTooltipState(info) {
+    if (info.object) {
+      return {
+        x: info.x,
+        y: info.y,
+        object: info.object
+      };
+    } else {
+      return { x: 0, y: 0, object: null };
     }
-    return intersNum % 2 === 1;
   }
-
-  setPolygon = ({ updatedData }) => {
-    const { num } = this.state;
-    if (num < 1) {
-      this.setState({
-        data: updatedData,
-        num: updatedData.features.length,
-      });
-    } else
-      this.setState({
-        data: {
-          type: "FeatureCollection",
-          features: [],
-        },
-        num: 0,
-      });
-  };
-
-  setSelectStation = () => {
-    const { group, data, locations } = this.state;
-    if (group) {
-      const { coordinates } = data.features[0].geometry;
-
-      let selected = [];
-      locations.forEach((loc) => {
-        const { id, lon, lat } = loc;
-        if (this.isinPolygon(lon, lat, coordinates[0])) selected.push(id);
-      });
-
-      this.setState({ group: !group, selected: selected });
-    } else this.setState({ group: !group });
-  };
-
+  
   render() {
-    const { locations, flows, colors, lightColor, data, group, viewState } =
+    const { locations, flows, colors, lightColor, data, group, viewState} =
       this.state;
 
     const flowMapLayer = new FlowMapLayer({
@@ -186,9 +108,10 @@ export default class FlowMap extends Component {
       fadeEnabled: true,
       locationLabelsEnabled: true,
       opacity: 0.8,
-      maxLocationCircleSize: 15,
+      maxLocationCircleSize: 14,
       maxFlowThickness: 14,
       mixBlendMode: "screen",
+      highlightColor: [255, 255, 255, 25],
       getLocationId: (loc) => loc.id,
       getFlowMagnitude: (flow) => flow.count || 0,
       getFlowOriginId: (flow) => flow.origin,
@@ -197,34 +120,31 @@ export default class FlowMap extends Component {
       onClick: () => {
         console.log("aA");
       },
-      // onHover:() => {console.log("BB")},
-      // highlight specific flow
+      onHover: (info) => {
+        this.setState({ tooltip: this.getTooltipState(info) });
+      },
+
       getFlowColor: (flow) => {
         if (flow.origin === 1) {
           return lightColor;
         }
         return undefined;
       },
+
     });
 
-    const GeoJsonlayer = new EditableGeoJsonLayer({
-      id: "geojson-layer",
-      data: data,
-      mode: DrawPolygonMode,
-      selectedFeatureIndexes: [-1],
-      onEdit: this.setPolygon,
-    });
-
+   
+    const { tooltip } = this.state;
     return (
+
       <>
         <DeckGL
-          layers={[flowMapLayer, group ? GeoJsonlayer : null]}
+          layers={flowMapLayer}
           controller={true}
           viewState={viewState}
           onViewStateChange={(evt) => {
             this.setState({ viewState: evt.viewState });
           }}
-          getCursor={GeoJsonlayer.getCursor.bind(GeoJsonlayer)}
           mapStyle={MAPBOX_STYLE_DARK}
           style={{ width: "960px", height: "600px", top: "500" }}
         >
@@ -238,6 +158,25 @@ export default class FlowMap extends Component {
             style={{ width: 600, height: 400 }}
             mapStyle={MAPBOX_STYLE_DARK}
           />
+          {tooltip.object && tooltip.object.name && (
+            <div
+              style={{
+                position: 'absolute',
+                zIndex: 1,
+                pointerEvents: 'none',
+                left: tooltip.x + 10, // Offset by 10px to avoid cursor overlap
+                top: tooltip.y + 10,  // Offset by 10px to avoid cursor overlap
+                background: 'white',
+                padding: '8px',
+                borderRadius: '4px',
+                boxShadow: '0px 0px 8px rgba(0, 0, 0, 0.3)',
+                transform: 'translate(-50%, -100%)' // This will ensure the tooltip appears above and centered to the cursor
+              }}
+            >
+              {/* Render the content of your tooltip here */}
+              <div>{tooltip.object.name}</div>
+            </div>
+          )}
         </DeckGL>
       </>
     );
