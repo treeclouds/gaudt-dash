@@ -6,6 +6,7 @@ export const Wrapper = styled.div`
   grid-template-columns: 5% 1fr auto;
   margin-left: 13px;
 
+ 
   > div:not(:first-child) {
     border-bottom: 1px solid #e4e7ec;
     margin-left: 15px;
