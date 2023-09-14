@@ -1,15 +1,28 @@
-import React, { useEffect, useState , useRef} from "react";
+import React, { useEffect, useState, useRef } from "react";
 import ReactEcharts from "echarts-for-react";
 import { getCountHeatMapFunction } from "../../../../api/saga";
-import { TableWrapper }from './element'
+import { TableWrapper } from "./element";
+import UniversalCookie from "universal-cookie";
+import Image from "next/image";
+
 export const Table = () => {
+  const cookies = new UniversalCookie();
+
+  const cookieName = "firstWarning";
+  const cookieValue = "first";
+
+  const expirationDate = new Date();
+  expirationDate.setTime(expirationDate.getTime() + 60 * 60 * 1000);
+
   const [data, setData] = useState(null);
   const [origin, setOrigin] = useState(null);
   const [destination, setDestination] = useState(null);
   const [maxCount, setMaxCount] = useState(100);
   const [minCount, setMinCount] = useState(0);
-  const chartRef = useRef(null);
-
+  const [mode, setMode] = useState("TJ"); //LRT, TJ, MRT
+  const [xAxisEnd, setXAxisEnd] = useState(1000);
+  const [yAxisEnd, setYAxisEnd] = useState(1000);
+  const [close, setClose] = useState(false);
 
   let exampleCode = [
     [
@@ -48,8 +61,6 @@ export const Table = () => {
   // console.log("result : ", data);
   useEffect(() => {
     const HeatMap = async function () {
-      const mode = "LRT"; //LRT, TJ, MRT
-
       const results = await getCountHeatMapFunction(mode);
       if (results.status === 200) {
         results.data.dataset.source.shift();
@@ -77,12 +88,12 @@ export const Table = () => {
               return item?.replace(/STASIUN|LRTJ/g, "").trim();
             });
           }
-        
+
           // Sort the transformedArray alphabetically
           transformedArray.sort((a, b) => {
             return a.localeCompare(b);
           });
-        
+
           return transformedArray;
         };
 
@@ -95,9 +106,9 @@ export const Table = () => {
           const count = item[4]; // Access the fifth element (index 4)
           return count < min ? count : min;
         }, Infinity); // Initialize min with positive infinity
-        
-        setMinCount(lowestCount)
-        setMaxCount(highestCount)
+
+        setMinCount(lowestCount);
+        setMaxCount(highestCount);
         setOrigin(transformArray(origin, mode));
         setDestination(transformArray(destination, mode));
 
@@ -106,7 +117,7 @@ export const Table = () => {
           const indexDestination = destination.findIndex(
             (entry) => entry === value[2]
           );
-          const count = value[4]; 
+          const count = value[4];
 
           return [indexOrigin, indexDestination, count];
         });
@@ -325,18 +336,29 @@ export const Table = () => {
     return [item[1], item[0], item[2] || "-"];
   });
 
-  const xAxisStart = 0;
-  const xAxisEnd = 1000 ;
-  const yAxisStart = 0;
-  const yAxisEnd = 1000;
+  useEffect(() => {
+    if (mode === "LRT") {
+      setXAxisEnd(100);
+      setYAxisEnd(100);
+    } else if (mode === "TJ") {
+      setXAxisEnd(2);
+      setYAxisEnd(2);
+    } else if (mode === "MRT") {
+      setXAxisEnd(40);
+      setYAxisEnd(40);
+    } else {
+      setXAxisEnd(40);
+      setYAxisEnd(40);
+    }
+  }, [mode]);
 
   const dummy5 = {
     tooltip: {
       position: "top",
       formatter: function (params) {
-        const originIndex = params.value[0];
-        const destinationIndex = params.value[1]; // Get the Y-axis value
-        return `Origin: ${origin[originIndex]}<br>Destination: ${destination[destinationIndex]}`;
+        const originIndex = params?.value[0];
+        const destinationIndex = params?.value[1]; // Get the Y-axis value
+        return `Origin: ${origin?.[originIndex]}<br>Destination: ${destination?.[destinationIndex]}`;
       },
     },
     grid: {
@@ -353,7 +375,7 @@ export const Table = () => {
         show: true,
       },
       axisLabel: {
-        fontWeight: 'bold', 
+        fontWeight: "bold",
         show: true,
         interval: 0,
         // rotate: 45,
@@ -361,8 +383,8 @@ export const Table = () => {
         formatter: function (value) {
           // Add ellipses (...) to the end of the label if it's longer than a certain length
           const maxLength = 14; // You can adjust this value
-          if (value.length > maxLength) {
-            return value.substring(0, maxLength) + "...";
+          if (value?.length > maxLength) {
+            return value?.substring(0, maxLength) + "...";
           }
           return value;
         },
@@ -376,13 +398,13 @@ export const Table = () => {
       axisLabel: {
         show: true,
         interval: 0,
-        fontWeight: 'bold', 
-        textAlign: 'left', 
-        fontSize: 12, 
+        fontWeight: "bold",
+        textAlign: "left",
+        fontSize: 12,
         formatter: function (value) {
-          const maxLength = 10; 
-          if (value.length > maxLength) {
-            return value.substring(0, maxLength) + "...";
+          const maxLength = 10;
+          if (value?.length > maxLength) {
+            return value?.substring(0, maxLength) + "...";
           }
           return value;
         },
@@ -409,18 +431,17 @@ export const Table = () => {
     },
     dataZoom: [
       {
-        type: "inside", 
+        type: "inside",
         xAxisIndex: [0], // Apply to the X-axis
-        start: xAxisStart,
+        start: 0,
         end: xAxisEnd,
         zoomOnMouseWheel: false,
-
       },
       {
-        type: "inside", 
+        type: "slider",
         yAxisIndex: [0], // Apply to the Y-axis
         zoomOnMouseWheel: false,
-        start: yAxisStart,
+        start: 0,
         end: yAxisEnd,
       },
     ],
@@ -453,7 +474,7 @@ export const Table = () => {
   };
 
   const handleChartClick = (param, echarts) => {
-    if (param.componentType === 'series') {
+    if (param.componentType === "series") {
       const originIndex = param.value[0];
       const destinationIndex = param.value[1]; // Get the Y-axis value
       console.log(`Destination: ${destination[destinationIndex]}`);
@@ -461,11 +482,35 @@ export const Table = () => {
       console.log(`Count: ${param.value[2]}`);
     }
   };
+
+  const handleClose = () => {
+    cookies.set(cookieName, cookieValue, { expires: expirationDate });
+    setClose(true);
+  };
+  const handleMouseEnter = () => {
+    if (!cookies.get(cookieName)) {
+      setClose(true);
+      cookies.set(cookieName, cookieValue, { expires: expirationDate });
+    }
+  };
   return (
-    <TableWrapper>
-       <p style={{ textAlign: "center" }}>Drag the chart to scroll</p>
+    <TableWrapper onMouseEnter={handleMouseEnter}>
+      {close || cookies.get(cookieName) ? null : (
+        <div className="drag-warning">
+          <Image src="/icons/drag.svg" alt="Icon" width={20} height={20} />
+          Drag the table horizontally or vertically to see origin and
+          destination details
+          <Image
+            className="cursor-pointer"
+            src="/icons/heat_cancel.svg"
+            alt="Icon"
+            width={20}
+            height={20}
+            onClick={handleClose}
+          />
+        </div>
+      )}
       <ReactEcharts
-        ref={chartRef}
         style={{
           height: "920px",
           width: "100%",
