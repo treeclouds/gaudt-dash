@@ -69,19 +69,23 @@ const DropDownSearch = ({
   const getLabel = () => {
     if (search !== "") {
       return search;
-    } else if (isClick ===false && label === "Destination" && destination !== null) {
-      return destination?.name;
-    } else if (isClick ===false && label === "Origin" && origin !== null) {
-      return origin?.name;
-    } 
-     else if(isClick && startAddress&& label === "Origin"){
-      return startAddress
-    } 
-     else if(isClick && endAddress && label === "Destination"){
-      return endAddress
+    }
+  
+    if (!isClick) {
+      if (label === "Destination" && destination !== null) {
+        return destination?.name;
+      } else if (label === "Origin" && origin !== null) {
+        return origin?.name;
+      }
+    } else {
+      if (label === "Origin" && startAddress) {
+        return startAddress;
+      } else if (label === "Destination" && endAddress) {
+        return endAddress;
+      }
     }
   };
-
+  
   const handleSelectAll = (id)=>{
     const inputElement = document.getElementById(id); // Replace 'myInput' with the actual element ID or use a different method to select the element
     if (inputElement) {

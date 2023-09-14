@@ -66,6 +66,7 @@ const index = ({ steps }) => {
             width={35}
             height={35}
             alt="vehicle-icon"
+            className="responsive-image"
           />
           <div className="color-div"></div>
         </div>
