@@ -50,7 +50,7 @@ export const DashboardA = () => {
     t("common:forecasting"),
   ]
 
-  const [open,setOpen] = useState(false)
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     const fetchData = async () => {
@@ -79,7 +79,7 @@ export const DashboardA = () => {
   }
   return (
     <Layout>
-      {open? <GlossaryComponent setOpen={setOpen}/> :null}
+      {open ? <GlossaryComponent setOpen={setOpen} /> : null}
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
           <div className={`${styles.navBox}`}>
@@ -114,7 +114,7 @@ export const DashboardA = () => {
             ))}
           </div>
           <div className={`${styles.rightContent}`}>
-            <div className={`${styles.btnIcon}`} onClick={()=> setOpen(true)}>
+            <div className={`${styles.btnIcon}`} onClick={() => setOpen(true)}>
               <Image
                 alt={"/icons/menu-book.svg"}
                 src={"/icons/menu-book.svg"}
