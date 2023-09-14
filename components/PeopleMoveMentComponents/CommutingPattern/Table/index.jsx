@@ -321,8 +321,8 @@ export const Table = () => {
     tooltip: {
       position: "top",
       formatter: function (params) {
-        const originIndex = params?.value[0];
-        const destinationIndex = params?.value[1]; // Get the Y-axis value
+        const originIndex = params?.value?.[0];
+        const destinationIndex = params?.value?.[1]; // Get the Y-axis value
         return `Origin: ${origin?.[originIndex]}<br>Destination: ${destination?.[destinationIndex]}`;
       },
     },
