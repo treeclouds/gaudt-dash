@@ -5,6 +5,14 @@ export const Wrapper = styled.div`
   grid-template-columns: 7.1% 1fr auto;
   column-gap: 0.7rem;
   margin: 3% 0 0 1%;
+  .responsive-image {
+    width: 35px;
+    height: 35px;
+    @media (min-width: 1440px) and (min-height: 1000px) {
+      width: 42px;
+      height: 42px;
+    }
+  }
   .header {
     text-align: center;
     align-items: center;
@@ -15,7 +23,7 @@ export const Wrapper = styled.div`
   }
   .color-div {
     position: absolute;
-    width: 1rem;
+    width: 0.875em;
     background-color: ${(props) => {
       switch (props.type.toLowerCase()) {
         case "train":
@@ -39,7 +47,11 @@ export const Wrapper = styled.div`
     }};
     bottom: -9px;
     height: 10px;
+    @media (min-width: 1440px) and (min-height: 1000px) {
+      width: 1rem;
+    }
   }
+
 `;
 
 export const DetailSteps = styled.div`
@@ -76,6 +88,10 @@ export const DetailSteps = styled.div`
     height: 100%;
     align-items: flex-end;
     border-radius: 0 0 15px 15px;
+    @media (min-width: 1440px) and (min-height: 1000px) {
+      padding: 15% 12%;
+
+    }
   }
 
   .space-between {

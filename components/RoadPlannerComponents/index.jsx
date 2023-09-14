@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from "react"
-import DropDownCardAfforadbility from "./Components/dropDownCardAfforadbility"
-import { Wrapper } from "./element"
-import Summary from "./Summary"
-import Map, { Layer, Source, Marker } from "react-map-gl"
-import EmptyContent from "./Components/EmptyContent"
-import "mapbox-gl/dist/mapbox-gl.css"
+
+import React, { useState, useEffect } from "react";
+import DropDownCardAfforadbility from "./Components/dropDownCardAfforadbility";
+import { Wrapper } from "./element";
+import Summary from "./Summary";
+import Map, { Layer, Source, Marker, NavigationControl,FullscreenControl } from "react-map-gl";
+import EmptyContent from "./Components/EmptyContent";
+import "mapbox-gl/dist/mapbox-gl.css";
 import {
   getDirectionAPIFunction,
   getDirectionDetailsTransitOrDrivingFunction,
@@ -12,17 +13,21 @@ import {
 import Image from "next/image"
 
 const RoadPlanner = () => {
-  const [direction, setDirection] = useState(null)
-  const [mapDirectionDriving, setMapDirectionDriving] = useState(null)
-  const [pointStartTransit, setTransitStartPoint] = useState([])
-  const [pointEndTransit, setTransitEndPoint] = useState([])
-  const [startPoint, setStartPoint] = useState(null)
-  const [endPoint, setEndPoint] = useState(null)
-  const [clickMode, setClickMode] = useState("start")
-  const [loading, setLoading] = useState(false)
-  const [filter, setFilter] = useState([{ label: "Transit", value: "transit" }])
-  const [miniReload, setMiniReload] = useState(false)
-  const [isClick, setIsClick] = useState(false)
+  const [direction, setDirection] = useState(null);
+  const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
+  const [pointStartTransit, setTransitStartPoint] = useState([]);
+  const [pointEndTransit, setTransitEndPoint] = useState([]);
+  const [startPoint, setStartPoint] = useState(null);
+  const [endPoint, setEndPoint] = useState(null);
+  const [clickMode, setClickMode] = useState("start");
+  const [loading, setLoading] = useState(false);
+  const [filter, setFilter] = useState([
+    { label: "Transit", value: "transit" },
+  ]);
+  const [miniReload, setMiniReload] = useState(false);
+  const [isClick, setIsClick] = useState(false);
+  const [origin, setOrigin] = useState(null);
+  const [destination, setDestination] = useState(null);
   const handleMapClick = (event) => {
     setIsClick(true)
     if (clickMode === "start") {
@@ -185,12 +190,34 @@ const RoadPlanner = () => {
         longitude: viewport.longitude || startPoint?.longitude,
         latitude: viewport.latitude || endpoint?.longitude,
         zoom: viewport.zoom,
+        maxZoom:15,
       }}
       style={{ height: "80vh", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
       onClick={handleMapClick}
     >
+       <NavigationControl
+          position="bottom-left"
+          style={{
+            position: "fixed",
+            bottom: 10,
+            left: "1vw",
+
+            borderRadius: " 0px 0px 5px 5px",
+          }}
+        />
+        <FullscreenControl
+          position="bottom-left"
+          style={{
+            position: "fixed",
+            bottom: 98,
+
+            left: "1vw",
+            borderBottom: 0,
+            borderRadius: "5px 5px 0 0",
+          }}
+        />
       {startPoint && (
         <Marker
           latitude={startPoint[0]}
@@ -352,6 +379,8 @@ const RoadPlanner = () => {
             setMiniReload={setMiniReload}
             miniReload={miniReload}
             clickState={[isClick, setIsClick]}
+            searchOrigin = {[origin, setOrigin]}
+            searchDestination = {[destination, setDestination]}
           />
         </div>
       </Wrapper>
@@ -365,7 +394,11 @@ const RoadPlanner = () => {
       </div>
 
       {startPoint && endPoint ? (
-        <Summary direction={direction} filter={filter} setFilter={setFilter} />
+        <Summary 
+        isClick={isClick}
+        labelsearchOrigin = {origin?.name ||""}
+        labelsearchDestination= {destination?.name||""}
+        direction={direction} filter={filter} setFilter={setFilter} />
       ) : (
         <EmptyContent />
       )}

@@ -1,11 +1,15 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState , useRef} from "react";
 import ReactEcharts from "echarts-for-react";
 import { getCountHeatMapFunction } from "../../../../api/saga";
-
+import { TableWrapper }from './element'
 export const Table = () => {
   const [data, setData] = useState(null);
   const [origin, setOrigin] = useState(null);
   const [destination, setDestination] = useState(null);
+  const [maxCount, setMaxCount] = useState(100);
+  const [minCount, setMinCount] = useState(0);
+  const chartRef = useRef(null);
+
 
   let exampleCode = [
     [
@@ -43,8 +47,8 @@ export const Table = () => {
 
   // console.log("result : ", data);
   useEffect(() => {
-    const HeadMapData = async function () {
-      const mode = "TJ"; //LRT, TJ
+    const HeatMap = async function () {
+      const mode = "LRT"; //LRT, TJ, MRT
 
       const results = await getCountHeatMapFunction(mode);
       if (results.status === 200) {
@@ -58,17 +62,42 @@ export const Table = () => {
         );
 
         const transformArray = (inputArray, mode) => {
+          let transformedArray;
+
           if (mode === "TJ") {
-            return inputArray.map((item) => {
+            transformedArray = inputArray.map((item) => {
               return item?.replace(/HALTE|- NONBRT|- BRT/g, "").trim();
             });
+          } else if (mode === "MRT") {
+            transformedArray = inputArray.map((item) => {
+              return item?.replace(/MRT|STASIUN/g, "").trim();
+            });
           } else {
-            return inputArray.map((item) => {
-              return item?.replace("STASIUN", "").replace("LRTJ", "").trim();
+            transformedArray = inputArray.map((item) => {
+              return item?.replace(/STASIUN|LRTJ/g, "").trim();
             });
           }
+        
+          // Sort the transformedArray alphabetically
+          transformedArray.sort((a, b) => {
+            return a.localeCompare(b);
+          });
+        
+          return transformedArray;
         };
 
+        const highestCount = results.data.dataset.source.reduce((max, item) => {
+          const count = item[4]; // Access the fifth element (index 4)
+          return count > max ? count : max;
+        }, -Infinity); // Initialize max with negative infinity
+
+        const lowestCount = results.data.dataset.source.reduce((min, item) => {
+          const count = item[4]; // Access the fifth element (index 4)
+          return count < min ? count : min;
+        }, Infinity); // Initialize min with positive infinity
+        
+        setMinCount(lowestCount)
+        setMaxCount(highestCount)
         setOrigin(transformArray(origin, mode));
         setDestination(transformArray(destination, mode));
 
@@ -77,7 +106,7 @@ export const Table = () => {
           const indexDestination = destination.findIndex(
             (entry) => entry === value[2]
           );
-          const count = value[4];
+          const count = value[4]; 
 
           return [indexOrigin, indexDestination, count];
         });
@@ -85,7 +114,7 @@ export const Table = () => {
         setData(transformedData);
       }
     };
-    HeadMapData();
+    HeatMap();
   }, []);
 
   const hours = [
@@ -296,14 +325,25 @@ export const Table = () => {
     return [item[1], item[0], item[2] || "-"];
   });
 
+  const xAxisStart = 0;
+  const xAxisEnd = 1000 ;
+  const yAxisStart = 0;
+  const yAxisEnd = 1000;
+
   const dummy5 = {
     tooltip: {
       position: "top",
+      formatter: function (params) {
+        const originIndex = params.value[0];
+        const destinationIndex = params.value[1]; // Get the Y-axis value
+        return `Origin: ${origin[originIndex]}<br>Destination: ${destination[destinationIndex]}`;
+      },
     },
     grid: {
       height: "45%",
-      top: "5%",
-      containLabel: true,
+      top: "5%", // Adjust the top margin
+      left: "10%", // Adjust the left margin
+      containLabel: false,
       bottom: 100,
     },
     xAxis: {
@@ -312,15 +352,15 @@ export const Table = () => {
       splitArea: {
         show: true,
       },
-
       axisLabel: {
+        fontWeight: 'bold', 
         show: true,
         interval: 0,
         // rotate: 45,
         fontSize: 12, // Set the font size to 12
         formatter: function (value) {
           // Add ellipses (...) to the end of the label if it's longer than a certain length
-          const maxLength = 10; // You can adjust this value
+          const maxLength = 14; // You can adjust this value
           if (value.length > maxLength) {
             return value.substring(0, maxLength) + "...";
           }
@@ -336,11 +376,11 @@ export const Table = () => {
       axisLabel: {
         show: true,
         interval: 0,
-        // rotate: 0,
-        fontSize: 12, // Set the font size to 12
+        fontWeight: 'bold', 
+        textAlign: 'left', 
+        fontSize: 12, 
         formatter: function (value) {
-          // Add ellipses (...) to the end of the label if it's longer than a certain length
-          const maxLength = 10; // You can adjust this value
+          const maxLength = 10; 
           if (value.length > maxLength) {
             return value.substring(0, maxLength) + "...";
           }
@@ -357,31 +397,31 @@ export const Table = () => {
       },
     },
     visualMap: {
-      min: 0,
-      max: 10000,
+      min: minCount,
+      max: maxCount,
       calculable: true,
       orient: "horizontal",
       left: "center",
       bottom: origin?.length > 100 ? "40%" : "35%",
       inRange: {
-        color: ["#D3B5FF", "#B488F2", "#9A7BFE", "#6E63E5"], // Specify the color range here (e.g., from white to red)
+        color: ["#D3B5FF", "#B488F2", "#9A7BFE", "#6E63E5"],
       },
     },
     dataZoom: [
       {
         type: "inside", 
         xAxisIndex: [0], // Apply to the X-axis
-        start: 0,
-        end: origin?.length > 100 ? 3 : 3000,
+        start: xAxisStart,
+        end: xAxisEnd,
         zoomOnMouseWheel: false,
 
       },
       {
         type: "inside", 
         yAxisIndex: [0], // Apply to the Y-axis
-        start: 0,
         zoomOnMouseWheel: false,
-        end: destination?.length > 100 ? 3 : 1000,
+        start: yAxisStart,
+        end: yAxisEnd,
       },
     ],
     series: [
@@ -412,16 +452,30 @@ export const Table = () => {
     ],
   };
 
+  const handleChartClick = (param, echarts) => {
+    if (param.componentType === 'series') {
+      const originIndex = param.value[0];
+      const destinationIndex = param.value[1]; // Get the Y-axis value
+      console.log(`Destination: ${destination[destinationIndex]}`);
+      console.log(`Origin: ${origin[originIndex]}`);
+      console.log(`Count: ${param.value[2]}`);
+    }
+  };
   return (
-    <div>
+    <TableWrapper>
+       <p style={{ textAlign: "center" }}>Drag the chart to scroll</p>
       <ReactEcharts
+        ref={chartRef}
         style={{
           height: "920px",
-          width: "1100px",
+          width: "100%",
         }}
         option={dummy5}
         notMerge={true}
+        onEvents={{
+          click: handleChartClick,
+        }}
       />
-    </div>
+    </TableWrapper>
   );
 };
