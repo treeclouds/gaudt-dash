@@ -35,7 +35,6 @@ export const getTripPurpose = async () => {
 }
 
 export const getActivityDiagram = async ({ cluster }) => {
-  console.log("tes", cluster)
   try {
     const res = await fetch(
       `https://api.gaudt.com/pmvt/ad/getactivitydiagram?city=Jakarta&cluster=${cluster}`
@@ -46,18 +45,6 @@ export const getActivityDiagram = async ({ cluster }) => {
     console.log("error diagram", error)
   }
 }
-
-// export const getSankeyChart = async () => {
-//   try {
-//     const res = await fetch(
-//       `https://api.gaudt.com/pmvt/ad/getactivitydiagram?city=Jakarta`
-//     )
-//     const data = await res.json()
-//     return data
-//   } catch (error) {
-//     console.log("error diagram", error)
-//   }
-// }
 
 export const getTripChain = async () => {
   try {

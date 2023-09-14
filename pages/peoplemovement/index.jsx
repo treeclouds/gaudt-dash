@@ -1,29 +1,29 @@
-import { useState } from "react";
-import styles from "./peoplemovement.module.css";
-import Layout from "../../components/layout";
-import NavItem from "../../components/navitem";
-import Image from "next/image";
-import ActivityDistribution from "../../components/PeopleMoveMentComponents/ActivityDistribution";
-import InterventionOpportunity from "../../components/PeopleMoveMentComponents/InterventionOpportunity";
-import InfrastructurePlanning from "../../components/PeopleMoveMentComponents/InfrastructurePlanning";
-import { CommutingPattern } from "../../components/PeopleMoveMentComponents/CommutingPattern";
-import { GlossaryComponent } from "../../components";
+import { useState } from "react"
+import styles from "./peoplemovement.module.css"
+import Layout from "../../components/layout"
+import NavItem from "../../components/navitem"
+import Image from "next/image"
+import ActivityDistribution from "../../components/PeopleMoveMentComponents/ActivityDistribution"
+import InterventionOpportunity from "../../components/PeopleMoveMentComponents/InterventionOpportunity"
+import InfrastructurePlanning from "../../components/PeopleMoveMentComponents/InfrastructurePlanning"
+import { CommutingPattern } from "../../components/PeopleMoveMentComponents/CommutingPattern"
+import { GlossaryComponent } from "../../components"
 
 const PoepleMovement = () => {
-  const [pos, setPos] = useState(1);
+  const [pos, setPos] = useState(0)
   const menuList = [
     "Commuting Pattern",
     "Activity Distribution",
     "Infrastructure Planning",
     "Intervention Opportunity",
-  ];
+  ]
   const imageList = [
     "/icons/commutingPattern.svg",
     "/icons/affordability/transportation.svg",
     "/icons/affordability/affordability.svg",
     "/icons/affordability/affordability.svg",
     "/icons/affordability/affordability.svg",
-  ];
+  ]
 
   const imageListActive = [
     "/icons/affordability/housingCostActive.svg",
@@ -31,13 +31,13 @@ const PoepleMovement = () => {
     "/icons/affordability/affordabilityActive.svg",
     "/icons/affordability/affordabilityActive.svg",
     "/icons/affordability/affordabilityActive.svg",
-  ];
+  ]
 
-  const [open, setOpen]=useState(false)
+  const [open, setOpen] = useState(false)
 
   return (
     <Layout>
-      {open?<GlossaryComponent setOpen={setOpen}/>:null}
+      {open ? <GlossaryComponent setOpen={setOpen} /> : null}
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
           <div className={`${styles.navBox}`}>
@@ -59,7 +59,10 @@ const PoepleMovement = () => {
               </div>
             ))}
           </div>
-          <div className={`${styles.rightContent}`} onClick={()=> setOpen(true)}>
+          <div
+            className={`${styles.rightContent}`}
+            onClick={() => setOpen(true)}
+          >
             <div className={`${styles.btnIcon}`}>
               <Image
                 alt={"/icons/affordability/rightNavbar.svg"}
@@ -72,9 +75,17 @@ const PoepleMovement = () => {
           </div>
         </div>
       </div>
-      {pos === 1 ? <ActivityDistribution/> : pos === 2 ? <InfrastructurePlanning/> :pos === 3 ? <InterventionOpportunity/> : <CommutingPattern/>}
+      {pos === 1 ? (
+        <ActivityDistribution />
+      ) : pos === 2 ? (
+        <InfrastructurePlanning />
+      ) : pos === 3 ? (
+        <InterventionOpportunity />
+      ) : (
+        <CommutingPattern />
+      )}
     </Layout>
-  );
-};
+  )
+}
 
-export default PoepleMovement;
+export default PoepleMovement

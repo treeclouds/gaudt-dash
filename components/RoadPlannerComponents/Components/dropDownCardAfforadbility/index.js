@@ -1,7 +1,7 @@
-import Image from "next/image";
-import { useState } from "react";
-import DropDownSearch from "../dropDownSearch";
-import styles from "./dropDownCardAfforadbility.module.css";
+import Image from "next/image"
+import { useState } from "react"
+import DropDownSearch from "../dropDownSearch"
+import styles from "./dropDownCardAfforadbility.module.css"
 
 const DropDownCardAfforadbility = ({
   placeholder,
@@ -24,68 +24,71 @@ const DropDownCardAfforadbility = ({
   const [destination, setDestination] = searchDestination;
   const [isClick, setIsClick]= clickState
 
+
   function handleOpenOrigin() {
-    setIsOpenDestination(false);
-    setIsOpenOrigin(!isOpenOrigin);
+    setIsOpenDestination(false)
+    setIsOpenOrigin(!isOpenOrigin)
   }
 
   function handleCloseDropDown() {
-    setIsOpenOrigin(false);
-    setIsOpenDestination(false);
+    setIsOpenOrigin(false)
+    setIsOpenDestination(false)
   }
 
   function handleOpenDestination() {
-    setIsOpenOrigin(false);
-    setIsOpenDestination(!isOpenDestination);
+    setIsOpenOrigin(false)
+    setIsOpenDestination(!isOpenDestination)
   }
 
   function handleCancel() {
-    setOrigin("");
-    setDestination("");
-    setStartPoint(null);
-    setEndPoint(null);
-    handleClose();
+    setOrigin("")
+    setDestination("")
+    setStartPoint(null)
+    setEndPoint(null)
+    handleClose()
   }
 
   function handleApply() {
-    let searchStart = [origin?.latitude, origin?.longitude];
-    let searchEnd = [destination?.latitude, destination?.longitude];
+    let searchStart = [origin?.latitude, origin?.longitude]
+    let searchEnd = [destination?.latitude, destination?.longitude]
     setIsClick(false)
-    setStartPoint(searchStart);
-    setEndPoint(searchEnd);
-    handleOpen(false);
-    setMiniReload(!miniReload);
+    setStartPoint(searchStart)
+    setEndPoint(searchEnd)
+    handleOpen(false)
+    setMiniReload(!miniReload)
   }
 
   function shortenAddress(longAddress) {
-    const [firstPart, secondPart] = longAddress.split(", ");
-  
-    return firstPart.length < 5 ? 
-      secondPart ? `${firstPart}, ${secondPart}` : longAddress 
-      : firstPart;
+    const [firstPart, secondPart] = longAddress.split(", ")
+
+    return firstPart.length < 5
+      ? secondPart
+        ? `${firstPart}, ${secondPart}`
+        : longAddress
+      : firstPart
   }
   const displayContent = () => {
     if (isClick) {
-      return `${shortenAddress(startAddress)} → ${shortenAddress(endAddress)}`;
+      return `${shortenAddress(startAddress)} → ${shortenAddress(endAddress)}`
     } else {
-      return (
-        origin?.name || destination?.name || startAddress || endAddress
-      ) ? `${shortenAddress(origin?.name ?? startAddress)} → ${shortenAddress(destination?.name ?? endAddress)}` : placeholder;
+      return origin?.name || destination?.name || startAddress || endAddress
+        ? `${shortenAddress(origin?.name ?? startAddress)} → ${shortenAddress(
+            destination?.name ?? endAddress
+          )}`
+        : placeholder
     }
-  };
+  }
   return (
     <div className={`${styles.container}`}>
       <div
         className={`${isOpen ? styles.boxActive : styles.box}`}
         onClick={() => {
-          handleOpen(!isOpen);
+          handleOpen(!isOpen)
         }}
       >
         <div className={styles.dropbox}>
-          <div className={styles.label}>
-            {displayContent()}
-          </div>
-              
+          <div className={styles.label}>{displayContent()}</div>
+
           <div className={styles.image}>
             {isOpen ? (
               <Image
@@ -153,17 +156,19 @@ const DropDownCardAfforadbility = ({
               <div
                 className={`${styles.btnCancel}`}
                 onClick={() => {
-                  handleCancel();
+                  handleCancel()
                 }}
               >
                 Cancel
               </div>
               <div
                 className={`${
-                  origin?.name && destination?.name ? styles.btn : styles.disabled
+                  origin?.name && destination?.name
+                    ? styles.btn
+                    : styles.disabled
                 }`}
                 onClick={() => {
-                  handleApply();
+                  handleApply()
                 }}
               >
                 Apply
@@ -173,7 +178,7 @@ const DropDownCardAfforadbility = ({
         ) : null}
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default DropDownCardAfforadbility;
+export default DropDownCardAfforadbility
