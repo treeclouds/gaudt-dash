@@ -14,7 +14,7 @@ export const getLocations = async (a) => {
 export const getTotalTrip = async ({ origin, destination }) => {
   try {
     const res = await fetch(
-      `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=TJ&origin=${origin}&destination=${destination}&sort=desc&f=flow`
+      `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=MRTJ&origin=${origin}&destination=${destination}&sort=desc&f=flow`
     )
     const data = await res.json()
     return data
@@ -85,7 +85,7 @@ export const getModeSplit = async ({ ODC }) => {
 export const getGeoJson = async () => {
   try {
     const res = await fetch(
-      `https://${domain}.gaudt.com/pmvt/cp/getgeojson?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=TJ`
+      `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=MRT&f=flow`
     )
 
     const data = await res.json()
