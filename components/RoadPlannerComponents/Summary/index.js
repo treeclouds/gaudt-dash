@@ -325,6 +325,8 @@ const Summary = ({
                             width={34}
                             height={34}
                             alt="start-icon"
+                            className="responsive-image"
+
                           />
                         </DrivingWrapperImage>
                       ) : (
@@ -333,6 +335,7 @@ const Summary = ({
                           width={20}
                           height={20}
                           alt="start-icon"
+                          
                         />
                       )}
                       <p className="t14-regular">
@@ -371,6 +374,7 @@ const Summary = ({
                             width={34}
                             height={34}
                             alt="start-icon"
+                            className="responsive-image"
                           />
                         </DrivingWrapperImage>
                       ) : (
