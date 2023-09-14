@@ -19,7 +19,7 @@ export const Table = () => {
   const [destination, setDestination] = useState(null);
   const [maxCount, setMaxCount] = useState(100);
   const [minCount, setMinCount] = useState(0);
-  const [mode, setMode] = useState("TJ"); //LRT, TJ, MRT
+  const [mode, setMode] = useState("KCI"); //LRT, TJ, MRT
   const [xAxisEnd, setXAxisEnd] = useState(1000);
   const [yAxisEnd, setYAxisEnd] = useState(1000);
   const [close, setClose] = useState(false);
@@ -347,8 +347,8 @@ export const Table = () => {
       setXAxisEnd(40);
       setYAxisEnd(40);
     } else {
-      setXAxisEnd(40);
-      setYAxisEnd(40);
+      setXAxisEnd(100);
+      setYAxisEnd(100);
     }
   }, [mode]);
 
