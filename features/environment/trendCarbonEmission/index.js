@@ -21,7 +21,8 @@ const option = (
   line1,
   line2,
   line3,
-  line4
+  line4,
+  setAvail
 ) => {
   const getSeries = [
     layer?.layer2 !== undefined
@@ -148,6 +149,7 @@ const option = (
           },
         ],
   ]
+  // setAvail(getSeries)
 
   const getLegend = [
     layer?.layer2
@@ -363,7 +365,6 @@ const option = (
             }g</b></div></div>`
           }
         }
-        console.log(a[0].marker)
         return `${GetTooltip(a)}`
       },
     },
@@ -426,6 +427,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
   const [totalData1, setTotalData1] = useState()
   const [totalData2, setTotalData2] = useState()
   const [getoption, setgetoption] = useState()
+  const [isData1, SetisData1] = useState(true)
+  const [isData2, SetisData2] = useState(true)
+  const [avail, setAvail] = useState()
   const [isCompare, setIsCompare] = useState({
     compare: true,
     showCompareDate: false,
@@ -484,7 +488,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
       )
 
       const res = await data.json()
-      setTotalData1({
+      const data1 = {
         xAxis: res.dataset.source
           .map((a, i) =>
             a[0].slice(11, 13)
@@ -495,14 +499,20 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           )
           .slice(1),
         yAxis1: res.dataset.source.map((a) => a[3]).slice(1),
-      })
+      }
+
+      if (data1.yAxis1.length < 1) {
+        SetisData1(false)
+      } else {
+        SetisData1(true)
+      }
+      setTotalData1(data1)
     } catch (error) {
       console.log("error di trend carbon emission", error)
     }
   }
 
   async function getData2(params) {
-    console.log(params)
     try {
       const data = await fetch(
         `https://api-dev.gaudt.com/tcnf/getdata?location=${params.layer.replace(
@@ -515,29 +525,31 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
       )
 
       const res = await data.json()
-      setTotalData2({
+      const data2 = {
         xAxis: res.dataset.source
-          .map((a) =>
-            a[0].slice(11, 13) ? convertToAMPM(a[0].slice(11, 13)) : "null"
+          .map((a, i) =>
+            a[0].slice(11, 13)
+              ? listFilter[filter] === "Hourly"
+                ? convertToAMPM(a[0].slice(11, 13))
+                : `Day ${i}`
+              : "null"
           )
           .slice(1),
         yAxis1: res.dataset.source.map((a) => a[3]).slice(1),
-      })
+      }
+
+      if (data2.yAxis1.length < 1) {
+        SetisData2(false)
+      } else {
+        SetisData2(true)
+      }
+      setTotalData2(data2)
     } catch (error) {
       console.log("error di trend carbon emission 2", error)
     }
   }
   useEffect(() => {
-    try {
-      // console.log(day1?.format("YYYY-MM-DD HH:mm:ss").toString())
-      console.log(
-        `${selectedWeekly[0].format(
-          "DD MMM YYYY"
-        )} - ${selectedWeekly[0].format("DD MMM YYYY")}`
-      )
-    } catch (error) {
-      console.log(error)
-    }
+    console.log(layer2)
     if (layer1) {
       getData1({
         layer: layer1,
@@ -620,7 +632,21 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           </>
         )}
       </div>
-
+      <div style={{ display: "flex" }}>
+        <div
+          style={{
+            display: !isData1 || !isData2 ? "initial" : "none",
+            padding: "10px 14px 10px 14px",
+            border: "1px dashed #DC6803",
+            color: "#DC6803",
+            borderRadius: 6,
+            backgroundColor: "#FFFCF5",
+          }}
+        >
+          Data not available for <b>selected range date</b> in this area. Please
+          select another date or area.
+        </div>
+      </div>
       <div className={`${styles.chartBox}`}>
         <div style={{ display: "flex", justifyContent: "center" }}>
           {layer1 ? (
@@ -629,19 +655,23 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                 <>
                   <span style={{ fontWeight: "bolder" }}> Selected:</span>
                   <div style={{ width: "10px" }} />
-                  <Legend
-                    svg={`circlepurple`}
-                    line={line1}
-                    setLine={setLine1}
-                    label={layer1}
-                  />
+                  <div style={{ color: isData1 ? "" : "#DC6803" }}>
+                    <Legend
+                      svg={`circlepurple`}
+                      line={line1}
+                      setLine={setLine1}
+                      label={layer1}
+                    />
+                  </div>
                   <div style={{ width: "10px" }} />{" "}
-                  <Legend
-                    svg={`circleblue`}
-                    line={line3}
-                    setLine={setLine3}
-                    label={layer2}
-                  />
+                  <div style={{ color: isData2 ? "" : "#DC6803" }}>
+                    <Legend
+                      svg={`circleblue`}
+                      line={line3}
+                      setLine={setLine3}
+                      label={layer2}
+                    />
+                  </div>
                   <div style={{ width: "10px" }} />|
                   <div style={{ width: "10px" }} />
                   <span style={{ fontWeight: "bolder" }}> Compared:</span>
@@ -662,26 +692,86 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                 </>
               ) : (
                 <>
-                  <Legend
-                    svg={`circlepurple`}
-                    line={line1}
-                    setLine={setLine1}
-                    label={layer1}
-                  />
+                  <div style={{ color: isData1 ? "" : "#DC6803" }}>
+                    <Legend
+                      svg={`circlepurple`}
+                      line={line1}
+                      setLine={setLine1}
+                      label={layer1}
+                    />
+                  </div>
                   <div style={{ width: "10px" }} />
-
-                  <Legend
-                    svg={`circleblue`}
-                    line={line3}
-                    setLine={setLine3}
-                    label={layer2}
-                  />
+                  <div style={{ color: isData2 ? "" : "#DC6803" }}>
+                    <Legend
+                      svg={`circleblue`}
+                      line={line3}
+                      setLine={setLine3}
+                      label={layer2}
+                    />
+                  </div>
                 </>
               )
             ) : isCompare?.showCompareDate ? (
               <>
                 <span style={{ fontWeight: "bolder" }}> Selected:</span>
                 <div style={{ width: "10px" }} />
+                <div style={{ color: isData1 ? "" : "#DC6803" }}>
+                  <Legend
+                    svg={`circlepurple`}
+                    line={line1}
+                    setLine={setLine1}
+                    label={
+                      listFilter[filter] === "Hourly"
+                        ? day1
+                          ? day1.format("DD MM YYYY")
+                          : new DateObject().format("DD MM YYYY")
+                        : listFilter[filter] === "Daily"
+                        ? `${
+                            !selectedWeekly
+                              ? "week data"
+                              : selectedWeekly[0].format("DD MMM YYYY")
+                          } - ${
+                            !selectedWeekly
+                              ? "week data"
+                              : selectedWeekly[1].format("DD MMM YYYY")
+                          }`
+                        : selectYear
+                        ? selectYear.format("YYYY")
+                        : new DateObject().format("YYYY")
+                    }
+                  />
+                </div>
+                <div style={{ width: "10px" }} />|
+                <div style={{ width: "10px" }} />
+                <span style={{ fontWeight: "bolder" }}> Compared:</span>
+                <div style={{ width: "10px" }} />
+                <Legend
+                  svg={`circlepurpledashed`}
+                  line={line2}
+                  setLine={setLine2}
+                  label={
+                    listFilter[filter] === "Hourly"
+                      ? day2
+                        ? day2.format("DD MM YYYY")
+                        : new DateObject().format("DD MM YYYY")
+                      : listFilter[filter] === "Daily"
+                      ? `${
+                          !selectedWeekly2
+                            ? "week data"
+                            : selectedWeekly2[0].format("DD MMM YYYY")
+                        } - ${
+                          !selectedWeekly2
+                            ? "week data"
+                            : selectedWeekly2[1].format("DD MMM YYYY")
+                        }`
+                      : selectYear2
+                      ? selectYear2.format("YYYY")
+                      : new DateObject().format("YYYY")
+                  }
+                />
+              </>
+            ) : (
+              <div style={{ color: isData1 ? "" : "#DC6803" }}>
                 <Legend
                   svg={`circlepurple`}
                   line={line1}
@@ -706,60 +796,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                       : new DateObject().format("YYYY")
                   }
                 />
-                <div style={{ width: "10px" }} />|
-                <div style={{ width: "10px" }} />
-                <span style={{ fontWeight: "bolder" }}> Compared:</span>
-                <div style={{ width: "10px" }} />
-                <Legend
-                  svg={`circlepurpledashed`}
-                  line={line2}
-                  setLine={setLine2}
-                  label={
-                    listFilter[filter] === "Hourly"
-                      ? day2
-                        ? day2.format("DD MM YYYY")
-                        : new DateObject().format("DD MM YYYY")
-                      : listFilter[filter] === "Daily"
-                      ? `${
-                          !selectedWeekly2
-                            ? "week data"
-                            : selectedWeekly2[0].format("DD MMM YYYY")
-                        } - ${
-                          !selectedWeekly2
-                            ? "week data"
-                            : selectedWeekly2[1].format("DD MMM YYYY")
-                        }`
-                      :selectYear2
-                      ? selectYear2.format("YYYY")
-                      : new DateObject().format("YYYY")
-                  }
-                />
-              </>
-            ) : (
-              <Legend
-                svg={`circlepurple`}
-                line={line1}
-                setLine={setLine1}
-                label={
-                  listFilter[filter] === "Hourly"
-                    ? day1
-                      ? day1.format("DD MM YYYY")
-                      : new DateObject().format("DD MM YYYY")
-                    : listFilter[filter] === "Daily"
-                    ? `${
-                        !selectedWeekly
-                          ? "week data"
-                          : selectedWeekly[0].format("DD MMM YYYY")
-                      } - ${
-                        !selectedWeekly
-                          ? "week data"
-                          : selectedWeekly[1].format("DD MMM YYYY")
-                      }`
-                    : selectYear
-                    ? selectYear.format("YYYY")
-                    : new DateObject().format("YYYY")
-                }
-              />
+              </div>
             )
           ) : (
             <></>
@@ -795,6 +832,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                         line2,
                         line3,
                         line4
+                        // setAvail
                       )
                     : option(
                         listFilter[filter] === "Hourly"
@@ -817,7 +855,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                         { layer1: layer1, layer2: layer2 },
                         line1,
                         undefined,
-                        line3
+                        line3,
+                        undefined
+                        // setAvail
                       )
                   : isCompare?.showCompareDate
                   ? option(
@@ -840,7 +880,10 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                       undefined,
                       undefined,
                       line1,
-                      line2
+                      line2,
+                      undefined,
+                      undefined
+                      // setAvail
                     )
                   : option(
                       listFilter[filter] === "Hourly"
@@ -861,7 +904,11 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                       undefined,
                       undefined,
                       undefined,
-                      line1
+                      line1,
+                      undefined,
+                      undefined,
+                      undefined
+                      // setAvail
                     )
               }
               style={{ height: "100%" }}
@@ -877,7 +924,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
 
 export default TrendCarbonEmission
 
-function Legend({ line, setLine, label, svg }) {
+function Legend({ line, setLine, label, svg, isData }) {
   return (
     <div
       onClick={() => {

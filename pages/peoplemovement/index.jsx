@@ -75,15 +75,18 @@ const PoepleMovement = () => {
           </div>
         </div>
       </div>
-      {pos === 1 ? (
-        <ActivityDistribution />
-      ) : pos === 2 ? (
-        <InfrastructurePlanning />
-      ) : pos === 3 ? (
-        <InterventionOpportunity />
-      ) : (
+      <div style={{ display: pos === 0 ? "initial" : "none" }}>
         <CommutingPattern />
-      )}
+      </div>
+      <div style={{ display: pos === 1 ? "initial" : "none" }}>
+        <ActivityDistribution />
+      </div>
+      <div style={{ display: pos === 2 ? "initial" : "none" }}>
+        <InfrastructurePlanning />
+      </div>
+      <div style={{ display: pos === 3 ? "initial" : "none" }}>
+        <InterventionOpportunity />
+      </div>
     </Layout>
   )
 }

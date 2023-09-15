@@ -40,10 +40,7 @@ export default function MapEnvironment({ submenu, menu, layers, get }) {
     async function getData(a) {
       try {
         const data = await getGeoJsonPerRoad(a)
-        console.log(
-          data.features[0].geometry.coordinates[0][4][0],
-          data.features[0].geometry.coordinates[0][4][1]
-        )
+
         if (data?.features) {
           mapRef.current?.flyTo({
             center: [
@@ -75,6 +72,7 @@ export default function MapEnvironment({ submenu, menu, layers, get }) {
     id: "vol2",
     type: "line",
     paint: {
+      "line-opacity": layers ? 0.5 : 1,
       "line-color": [
         "interpolate",
         ["linear"],
