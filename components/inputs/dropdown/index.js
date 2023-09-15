@@ -10,13 +10,18 @@ export const DropDown = ({
   setFalseTrue,
   menu,
   handleApply,
+  OriginDestination,
 }) => {
   if (items) {
-    if (items.filter((a) => a == name).length < 1) {
-      setValue(items[0])
-    }
-    if (!name && !placeholder) {
-      setValue(items[0])
+    if (!OriginDestination) {
+      if (items.filter((a) => a === name).length < 1) {
+        setValue(items[0])
+      }
+      if (!name && !placeholder) {
+        setValue(items[0])
+      }
+    } else {
+      
     }
   }
   return (
