@@ -27,6 +27,13 @@ export const WelcomeWrapper = styled.div`
       margin: 4% 5%;
       color: black;
       text-align: center;
+
+      &:hover {
+        border: 1px solid #d0d5dd;
+        border-radius: 24px;
+        color: #625adf;
+        background: var(--gray-50, #f9fafb);
+      }
     }
     .active {
       border-radius: 24px;

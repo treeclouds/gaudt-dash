@@ -15,7 +15,7 @@ const IndexPage = () => {
   useEffect(() => {
     const getPDFData = async () => {
       // can be web URL
-      const url = "https://api-dev.gaudt.com/reports/getinsights?city=Jakarta";
+      const url = "https://api.gaudt.com/reports/getinsights?city=Jakarta";
 
       const response = await axios.get(url);
       if (response.status === 200){
@@ -185,7 +185,6 @@ const IndexPage = () => {
           flexDirection: "column",
         }}
       >
-        <h1>GAUDT Insight PDF Demo</h1>
         <div
           ref={pageRenderRef}
           style={{

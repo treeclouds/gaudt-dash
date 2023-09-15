@@ -293,7 +293,7 @@ const AccessibilityMenu = () => {
         zoom: viewport.zoom,
       }}
       style={{ height: "100vh", width: "100vw" }}
-      mapStyle="mapbox://styles/kyotokal/cljp4z80500re01p51k963rcl"
+      mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
       mapboxAccessToken={token}
       onClick={handleMapClick}
       onZoom={(e) => {
@@ -330,7 +330,7 @@ const AccessibilityMenu = () => {
         </div>
       </Marker>
       {/* comment this first just in case */}
-      {filteredIconBuildings &&
+      {/* {filteredIconBuildings &&
         filteredIconBuildings?.features?.map((val, index) => (
           <div key={index}>
             <Marker
@@ -354,7 +354,7 @@ const AccessibilityMenu = () => {
               </div>
             </Marker>
           </div>
-        ))}
+        ))} */}
 
       {isoData && (
         <Source id="iso" type="geojson" data={isoData}>
