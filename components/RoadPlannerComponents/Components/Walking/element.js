@@ -15,7 +15,7 @@ export const Wrapper = styled.div`
   }
   .color-div {
     position: absolute;
-    width: 0.875em;
+    width: 0.969em;
     background-color: #027948;
 
     bottom: -9px;

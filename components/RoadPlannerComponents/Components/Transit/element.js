@@ -23,7 +23,7 @@ export const Wrapper = styled.div`
   }
   .color-div {
     position: absolute;
-    width: 0.875em;
+    width: 0.969em;
     background-color: ${(props) => {
       switch (props.type.toLowerCase()) {
         case "train":
