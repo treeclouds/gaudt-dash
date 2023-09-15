@@ -158,7 +158,7 @@ export default class FlowMap extends Component {
             style={{ width: 600, height: 400 }}
             mapStyle={MAPBOX_STYLE_DARK}
           />
-          {tooltip.object && tooltip.object.name && (
+          {this.state.tooltip.object && this.state.tooltip.object.name && (
             <div
               style={{
                 position: 'absolute',
