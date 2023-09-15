@@ -9,8 +9,8 @@ export const Wrapper = styled.div`
     width: 35px;
     height: 35px;
     @media (min-width: 1440px) and (min-height: 1000px) {
-      width: 42px;
-      height: 42px;
+      width: 39px;
+      height: 39px;
     }
   }
   .header {
@@ -23,7 +23,8 @@ export const Wrapper = styled.div`
   }
   .color-div {
     position: absolute;
-    width: 0.969em;
+    width: 15.5px !important;
+
     background-color: ${(props) => {
       switch (props.type.toLowerCase()) {
         case "train":
