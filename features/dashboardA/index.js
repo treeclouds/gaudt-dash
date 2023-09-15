@@ -14,6 +14,8 @@ import useTranslation from "next-translate/useTranslation"
 import Image from "next/image"
 import { liveTraffic } from "../../api"
 import { GlossaryComponent } from "../../components"
+import { useRouter } from 'next/router'
+
 // Variable Constant
 const imageList = [
   "/icons/traffic.svg",
@@ -27,6 +29,7 @@ const imageListActive = [
 ]
 
 export const DashboardA = () => {
+  const router = useRouter()
   const [pos, setPos] = useState(1)
   const [startDate, setStartDate] = useState()
   const [endDate, setEndDate] = useState()
@@ -78,7 +81,7 @@ export const DashboardA = () => {
     setActive({ ...active, [item]: false })
   }
   return (
-    <Layout>
+    <Layout title="Dashboard A">
       {open ? <GlossaryComponent setOpen={setOpen} /> : null}
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
@@ -122,7 +125,7 @@ export const DashboardA = () => {
                 height={24}
               />
             </div>
-            <div className={`${styles.btn}`}>Insight</div>
+            <div className={`${styles.btn}`} onClick={() => router.push("/home/insight")}>Insight</div>
           </div>
         </div>
         <FilterDashboard

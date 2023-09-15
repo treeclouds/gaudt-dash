@@ -10,11 +10,14 @@ import Leafmap from "../../features/leafmap";
 
 import { GlossaryComponent, LoadingScreen } from "../../components";
 import { getDataVizhints } from "../../api";
+import { useRouter } from 'next/router'
 
 // TODO: Translation
 const menuList = ["Housing Cost", "Transportation Cost", "Affordability Cost"];
 
 const Affordability = () => {
+  const router = useRouter()
+
   const imageList = [
     "/icons/affordability/housingCost.svg",
     "/icons/affordability/transportation.svg",
@@ -164,7 +167,7 @@ const Affordability = () => {
                   height={24}
                 />
               </div>
-              <div className={`${styles.btn}`}>Insight</div>
+              <div className={`${styles.btn}`} onClick={() => router.push("/home/insight")}>Insight</div>
             </div>
           </div>
         </div>

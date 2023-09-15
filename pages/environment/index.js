@@ -5,11 +5,14 @@ import NavItem from "../../components/navitem"
 import styles from "./environment.module.css"
 import CarbonEmission from "../../features/environment/carbonEmission"
 import { GlossaryComponent } from "../../components"
+import { useRouter } from 'next/router'
 
 // TODO: Translation
 const menuList = ["Carbon Emission"]
 
 const Environment = () => {
+  const router = useRouter()
+
   const imageList = ["/icons/environment/carbonEmissionActive.svg"]
 
   const imageListActive = ["/icons/environment/carbonEmissionActive.svg"]
@@ -50,7 +53,8 @@ const Environment = () => {
                 height={24}
               />
             </div>
-            <div className={`${styles.btn}`}>Insight</div>
+            <div className={`${styles.btn}`} onClick={() => router.push("/home/insight")}>Insight</div>
+
           </div>
         </div>
       </div>
