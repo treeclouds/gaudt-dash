@@ -31,17 +31,6 @@ export const Table = () => {
   const [initialLoading, setInitialLoading] = useState(true)
 
 
-  const [data, setData] = useState(null)
-  const [origin, setOrigin] = useState(null)
-  const [destination, setDestination] = useState(null)
-  const [maxCount, setMaxCount] = useState(100)
-  const [minCount, setMinCount] = useState(0)
-  const [mode, setMode] = useState("TJ") //LRT, TJ, MRT
-  const [xAxisEnd, setXAxisEnd] = useState(1000)
-  const [yAxisEnd, setYAxisEnd] = useState(1000)
-  const [close, setClose] = useState(false)
-  const [cookieAvailable, setCookieAvailable] = useState(false)
-
   useEffect(() => {
     const HeatMap = async function () {
       const results = await getCountHeatMapFunction(mode)
