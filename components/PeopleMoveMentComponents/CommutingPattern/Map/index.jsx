@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { DeckGL } from "deck.gl";
-import FlowMapLayer from '@flowmap.gl/core';
+import FlowMapLayer from "@flowmap.gl/core";
 import * as d3scale from "d3-scale-chromatic";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { Map as ReactMapGl } from "react-map-gl";
@@ -65,14 +65,14 @@ export default class FlowMap extends Component {
   }
 
   processData(data) {
-    const locations = data.locationsData.map(item => ({
+    const locations = data.locationsData.map((item) => ({
       id: parseInt(item[0]),
       name: item[1],
       lat: item[2],
       lon: item[3],
     }));
 
-    const flows = data.geoJson.dataset.source.map(item => ({
+    const flows = data.geoJson.dataset.source.map((item) => ({
       origin: parseInt(item.oid),
       dest: parseInt(item.did),
       count: item.c,
@@ -86,15 +86,15 @@ export default class FlowMap extends Component {
       return {
         x: info.x,
         y: info.y,
-        object: info.object
+        object: info.object,
       };
     } else {
       return { x: 0, y: 0, object: null };
     }
   }
-  
+
   render() {
-    const { locations, flows, colors, lightColor, data, group, viewState} =
+    const { locations, flows, colors, lightColor, data, group, viewState } =
       this.state;
 
     const flowMapLayer = new FlowMapLayer({
@@ -130,13 +130,10 @@ export default class FlowMap extends Component {
         }
         return undefined;
       },
-
     });
 
-   
     const { tooltip } = this.state;
     return (
-
       <>
         <DeckGL
           layers={flowMapLayer}
@@ -161,16 +158,16 @@ export default class FlowMap extends Component {
           {this.state.tooltip.object && this.state.tooltip.object.name && (
             <div
               style={{
-                position: 'absolute',
+                position: "absolute",
                 zIndex: 1,
-                pointerEvents: 'none',
+                pointerEvents: "none",
                 left: tooltip.x + 10, // Offset by 10px to avoid cursor overlap
-                top: tooltip.y + 10,  // Offset by 10px to avoid cursor overlap
-                background: 'white',
-                padding: '8px',
-                borderRadius: '4px',
-                boxShadow: '0px 0px 8px rgba(0, 0, 0, 0.3)',
-                transform: 'translate(-50%, -100%)' // This will ensure the tooltip appears above and centered to the cursor
+                top: tooltip.y + 10, // Offset by 10px to avoid cursor overlap
+                background: "white",
+                padding: "8px",
+                borderRadius: "4px",
+                boxShadow: "0px 0px 8px rgba(0, 0, 0, 0.3)",
+                transform: "translate(-50%, -100%)", // This will ensure the tooltip appears above and centered to the cursor
               }}
             >
               {/* Render the content of your tooltip here */}
