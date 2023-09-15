@@ -35,6 +35,7 @@ import {
 import {
   getDwellTimeBreakdown,
   getDwellTimeMedian,
+  getLocations,
   getTFFBreakdown,
   getTFFMedian,
 } from "./getAPI"
@@ -52,6 +53,7 @@ const InfrastructurePlanning = () => {
   const [dwellBreakdown, setDwellBreakdown] = useState()
   const [TFFMedian, setTFFMedian] = useState()
   const [TFFBreakdown, setTFFBreakdown] = useState()
+  const [TFFTransport, setTFFTransport] = useState()
 
   useEffect(() => {
     console.log(dwellAscDsc)
@@ -106,10 +108,11 @@ const InfrastructurePlanning = () => {
       }
     }
 
-    async function getDwellBreakdown() {
-      const data = await getDwellTimeBreakdown()
+    async function getDwellBreakdown(dwellBreakdownVal) {
+      const data = await getDwellTimeBreakdown({ dwellBreakdownVal })
       const dwellData = data?.dataset.source.slice(1).map((a) => a[1])
       const dwellName = data?.dataset.source.slice(1).map((a) => a[0])
+
       setDwellBreakdown({
         tooltip: {
           tringger: "item",
@@ -212,8 +215,14 @@ const InfrastructurePlanning = () => {
       })
     }
 
-    async function getTFFsBreakdown() {
-      const data = await getTFFBreakdown()
+    async function getTFFsBreakdown(
+      TranferFlowBreakdownVal,
+      TranferFlowBreakdownSt
+    ) {
+      const data = await getTFFBreakdown({
+        TranferFlowBreakdownVal: TranferFlowBreakdownVal,
+        TranferFlowBreakdownSt: TranferFlowBreakdownSt,
+      })
       const dwellData = data?.dataset?.source.slice(1).map((a) => a[1])
       const dwellName = data?.dataset?.source.slice(1).map((a) => a[0])
       setTFFBreakdown({
@@ -279,11 +288,24 @@ const InfrastructurePlanning = () => {
       })
     }
 
-    getTFFsBreakdown()
+    async function getLocation() {
+      try {
+        const data = await getLocations({ transport: TranferFlowBreakdownVal })
+        setTFFTransport(data.dataset.source.slice(1).map((a) => a[1]))
+      } catch (error) {}
+    }
+    getLocation()
+    getTFFsBreakdown(TranferFlowBreakdownVal, TranferFlowBreakdownSt)
     getTFFsMedian()
-    getDwellBreakdown()
+    getDwellBreakdown(dwellBreakdownVal)
     getDwellMedian()
-  }, [dwellAscDsc, TranferFlowBreakdownAscDsc])
+  }, [
+    dwellAscDsc,
+    TranferFlowBreakdownAscDsc,
+    dwellBreakdownVal,
+    TranferFlowBreakdownVal,
+    TranferFlowBreakdownSt,
+  ])
 
   return (
     <Container>
@@ -415,10 +437,10 @@ const InfrastructurePlanning = () => {
                   setValue={setTranferFlowBreakdownVal}
                 />
               </div>
-              <div style={{ marginTop: 10, width: 202 }}>
+              <div style={{ marginTop: 10, minWidth: 202 }}>
                 <DropDown
                   name={TranferFlowBreakdownSt}
-                  items={listTranferFlowBreakdownSt}
+                  items={TFFTransport}
                   setValue={setTranferFlowBreakdownSt}
                 />
               </div>
@@ -442,7 +464,7 @@ const InfrastructurePlanning = () => {
                   option={TFFBreakdown}
                 />
               ) : (
-                <></>
+                <>no data</>
               )}
             </div>
           </Box>

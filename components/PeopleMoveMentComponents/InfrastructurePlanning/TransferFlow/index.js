@@ -142,10 +142,6 @@ export const TransferFlowBreakdown = {
   ],
 }
 
-export const listTranferFlowBreakdown = [
-  "Train Station",
-  "Bus Station",
-  "MRT Station",
-]
+export const listTranferFlowBreakdown = ["TJ", "LRT", "MRT"]
 export const listTranferFlowBreakdownSt = ["Manggarai St", "Depok St"]
 export const listTranferFlowAscDsc = ["Highest-Lowest", "Lowest-Highest"]

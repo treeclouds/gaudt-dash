@@ -98,14 +98,15 @@ const ActivityDistribution = () => {
         const data = await getPersonaGroups()
         // const newData =  data.source.slice(1,data.source.length)
         const newData = data.source.slice(1, data.source.length)
+        console.log(data)
         setClusterslist(newData.map((a) => "Cluster " + a[0].toString()))
         if (cluster) {
           getDiagram(cluster)
-          setPersonaDesc(newData[cluster.split(" ")[1]][3])
+          setPersonaDesc(newData[cluster.split(" ")[1]])
         } else {
           getDiagram(newData.map((a) => "Cluster " + a[0].toString())[0])
 
-          setPersonaDesc(newData[0][3])
+          setPersonaDesc(newData[0])
         }
         setPersonaData({
           color: [
@@ -125,11 +126,11 @@ const ActivityDistribution = () => {
           },
           legend: {
             icon: "circle",
-            data: newData.map((a) => `Cluster ${a[0]}`),
+            data: newData.map((a) => `C${a[0]}`),
           },
           series: newData.map((a, i) => {
             return {
-              name: `Cluster ${a[0]}`,
+              name: `C${a[0]}`,
               type: "bar",
               stack: "stack",
               data: newData
@@ -163,7 +164,9 @@ const ActivityDistribution = () => {
       try {
         const data = await getTripPurpose()
         // const newData = data.source.slice(1, data.source.length)
-        const newData = data.source.slice(1, 10)
+        const data2 = data.source.slice(1).sort((a, b) => a[1] - b[1])
+        const newData = data2.slice(data2.length - 10, data2.length - 1)
+
         setTripData({
           color: ["#625ADF"],
           tooltip: {
@@ -354,7 +357,7 @@ const ActivityDistribution = () => {
                 </span>
                 <br />
                 <br />
-                {personaDesc ? personaDesc : <></>}
+                {personaDesc ? personaDesc[3] : <></>}
                 <br />
                 <br />
                 <span
@@ -384,7 +387,15 @@ const ActivityDistribution = () => {
                     gap: 5,
                   }}
                 >
-                  25 - 30 Years Old
+                  {personaDesc ? (
+                    personaDesc[4] === "No data" ? (
+                      `${personaDesc[4]} `
+                    ) : (
+                      `${personaDesc[4]} Years Old`
+                    )
+                  ) : (
+                    <></>
+                  )}
                 </span>
                 <br />
                 <div
@@ -421,7 +432,15 @@ const ActivityDistribution = () => {
                     gap: 5,
                   }}
                 >
-                  Rp8.000.000 - Rp15.000.000{" "}
+                  {personaDesc ? (
+                    personaDesc[4] === "No data" ? (
+                      `${personaDesc[5]} `
+                    ) : (
+                      `${personaDesc[5]} `
+                    )
+                  ) : (
+                    <></>
+                  )}{" "}
                   <span style={{ fontWeight: "normal", fontSize: 14 }}>
                     / Month
                   </span>
@@ -461,7 +480,16 @@ const ActivityDistribution = () => {
                     gap: 5,
                   }}
                 >
-                  40%
+                  {personaDesc ? (
+                    personaDesc[4] === "No data" ? (
+                      `${personaDesc[6]}`
+                    ) : (
+                      `${personaDesc[6]}%`
+                    )
+                  ) : (
+                    <></>
+                  )}
+
                   <span style={{ fontWeight: "normal", fontSize: 14 }}>
                     Male
                   </span>
@@ -475,7 +503,16 @@ const ActivityDistribution = () => {
                     gap: 5,
                   }}
                 >
-                  60%
+                  {personaDesc ? (
+                    personaDesc[4] === "No data" ? (
+                      `${personaDesc[6]}`
+                    ) : (
+                      `${personaDesc[6]}%`
+                    )
+                  ) : (
+                    <></>
+                  )}
+
                   <span style={{ fontWeight: "normal", fontSize: 14 }}>
                     Female
                   </span>

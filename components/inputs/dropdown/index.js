@@ -9,8 +9,12 @@ export const DropDown = ({
   falseTrue,
   setFalseTrue,
   menu,
+  handleApply,
 }) => {
   if (items) {
+    if (items.filter((a) => a == name).length < 1) {
+      setValue(items[0])
+    }
     if (!name && !placeholder) {
       setValue(items[0])
     }
@@ -41,7 +45,7 @@ export const DropDown = ({
           <div className={styles.placeholder}>{placeholder}</div>
         ) : (
           <div className={`${styles.label} t14-medium`}>
-            {menu === "CP" ? name.slice(0, 20) + "..." : name}
+            {menu === "CP" ? name.slice(0, 19) + "..." : name}
           </div>
         )}
 
@@ -91,6 +95,9 @@ export const DropDown = ({
                   className={`dropdown-item ${styles.dropDownContent}`}
                   onClick={() => {
                     setValue(data)
+                    if (handleApply) {
+                      handleApply()
+                    }
                     if (typeof falseTrue === "boolean") {
                       setFalseTrue(!falseTrue)
                     }
