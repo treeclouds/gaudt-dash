@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useRef } from "react";
 import ReactEcharts from "echarts-for-react";
 import { getCountHeatMapFunction } from "../../../../api/saga";
-import { TableWrapper } from "./element";
+import { TableWrapper, LoadingWrapper } from "./element";
 import UniversalCookie from "universal-cookie";
 import Image from "next/image";
+import Loading from 'react-loading'
 
 export const Table = () => {
   const cookies = new UniversalCookie();
@@ -24,12 +25,14 @@ export const Table = () => {
   const [yAxisEnd, setYAxisEnd] = useState(1000);
   const [close, setClose] = useState(false);
   const [cookieAvailable, setCookieAvailable] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true)
 
 
   useEffect(() => {
     const HeatMap = async function () {
       const results = await getCountHeatMapFunction(mode);
       if (results.status === 200) {
+        setInitialLoading(false)
         results.data.dataset.source.shift();
 
         const origin = Array.from(
@@ -468,6 +471,11 @@ export const Table = () => {
   };
   return (
     <>
+    {initialLoading ? 
+    <LoadingWrapper>
+      <Loading type={"bars"} color={"#625ADF"} />
+    </LoadingWrapper>
+    :
     
     <TableWrapper onMouseEnter={handleMouseEnter}>
     {!close && !cookieAvailable && (
@@ -497,6 +505,7 @@ export const Table = () => {
         }}
       />
     </TableWrapper>
+    }
     
     </>
   );
