@@ -1,3 +1,5 @@
+import dynamic from 'next/dynamic';
+
 import React, { useEffect, useState } from "react"
 import { Container, Filter, FilterComponent, ScrollParent } from "./element"
 import WeeklyDatePicker from "../../daterange/weekly"
@@ -14,7 +16,9 @@ import {
   getOriginDestinations,
   getTotalTrip,
 } from "./getAPI"
-import FlowMap from "./Map"
+const FlowMap = dynamic(() => import('./Map'), {
+  ssr: false, // This will disable server-side rendering for this component
+});
 import DropDownSearch from "../../AccessibilityComponents/dropDownSearch"
 import { DropdownOriginDestination } from "./components/dropdown"
 

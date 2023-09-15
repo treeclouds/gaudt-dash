@@ -1,4 +1,5 @@
 const domain = "api"
+const mode = "MRT"
 
 export const getLocations = async ({ transport, origin }) => {
   try {
