@@ -257,11 +257,12 @@ export const CommutingPattern = () => {
           transport: transport,
           time: getTime,
         })
+        console.log(value2)
+
         const hour = data.data1.source.slice(1).map((a) => a[0])
         const value1 = data.data1.source.slice(1).map((a) => a[1])
         const value2 = data.data2.source.slice(1).map((a) => a[1])
         // console.log(data?.dataset.source[0].count)
-        console.log(value2)
         setODTrend({
           tooltip: {
             trigger: "axis",
@@ -502,9 +503,23 @@ export const CommutingPattern = () => {
             transport: transport,
             time: getTime,
           })
-          const getInfo = data.dataset.source.slice(1)[0]
-          getInfo
-            ? setODC(getInfo)
+          const getCount = data.dataset.source[0]
+
+          const getInfo = [
+            getOrigin[1],
+            getCount.oid,
+            getDestination[1],
+            getCount.did,
+            getCount.c,
+          ]
+          getCount
+            ? setODC([
+                getOrigin[1],
+                getCount.oid,
+                getDestination[1],
+                getCount.did,
+                getCount.c,
+              ])
             : setODC([
                 getOrigin[1],
                 getOrigin[0],
