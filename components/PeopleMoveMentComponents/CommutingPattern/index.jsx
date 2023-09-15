@@ -1,4 +1,4 @@
-import dynamic from 'next/dynamic';
+import dynamic from "next/dynamic"
 
 import React, { useEffect, useState } from "react"
 import { Container, Filter, FilterComponent, ScrollParent } from "./element"
@@ -15,10 +15,11 @@ import {
   getODTravelTime,
   getOriginDestinations,
   getTotalTrip,
+  getTotalTrip2,
 } from "./getAPI"
-const FlowMap = dynamic(() => import('./Map'), {
+const FlowMap = dynamic(() => import("./Map"), {
   ssr: false, // This will disable server-side rendering for this component
-});
+})
 import DropDownSearch from "../../AccessibilityComponents/dropDownSearch"
 import { DropdownOriginDestination } from "./components/dropdown"
 
@@ -261,11 +262,12 @@ export const CommutingPattern = () => {
           transport: transport,
           time: getTime,
         })
+        console.log(value2)
+
         const hour = data.data1.source.slice(1).map((a) => a[0])
         const value1 = data.data1.source.slice(1).map((a) => a[1])
         const value2 = data.data2.source.slice(1).map((a) => a[1])
         // console.log(data?.dataset.source[0].count)
-        console.log(value2)
         setODTrend({
           tooltip: {
             trigger: "axis",
@@ -506,9 +508,23 @@ export const CommutingPattern = () => {
             transport: transport,
             time: getTime,
           })
-          const getInfo = data.dataset.source.slice(1)[0]
-          getInfo
-            ? setODC(getInfo)
+          const getCount = data.dataset.source[0]
+
+          const getInfo = [
+            getOrigin[1],
+            getCount.oid,
+            getDestination[1],
+            getCount.did,
+            getCount.c,
+          ]
+          getCount
+            ? setODC([
+                getOrigin[1],
+                getCount.oid,
+                getDestination[1],
+                getCount.did,
+                getCount.c,
+              ])
             : setODC([
                 getOrigin[1],
                 getOrigin[0],
@@ -523,6 +539,21 @@ export const CommutingPattern = () => {
           console.log(error)
         }
       }
+      async function getData7() {
+        try {
+          const data = await getTotalTrip2({
+            origin: getOrigin[0],
+            destination: getDestination[0],
+            transport: transport,
+            time: getTime,
+          })
+          console.log(data)
+          setAllData(data)
+        } catch (error) {
+          console.log(error)
+        }
+      }
+      getData7()
       getData6()
     }
   }, [
@@ -689,10 +720,14 @@ export const CommutingPattern = () => {
             }}
           >
             <div style={{ height: 1000 }}>
-              {showTable ? (
-                <Table locationsData={locationsData} geoJson={geoJson} />
+              {allData ? (
+                showTable ? (
+                  <Table locationsData={locationsData} geoJson={allData} />
+                ) : (
+                  <FlowMap locationsData={locationsData} geoJson={allData} />
+                )
               ) : (
-                <FlowMap locationsData={locationsData} geoJson={geoJson} />
+                <></>
               )}
             </div>
           </div>

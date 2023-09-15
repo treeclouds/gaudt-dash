@@ -1,105 +1,104 @@
-import React, { useEffect, useState, useRef } from "react";
-import ReactEcharts from "echarts-for-react";
-import { getCountHeatMapFunction } from "../../../../api/saga";
-import { TableWrapper } from "./element";
-import UniversalCookie from "universal-cookie";
-import Image from "next/image";
+import React, { useEffect, useState, useRef } from "react"
+import ReactEcharts from "echarts-for-react"
+import { getCountHeatMapFunction } from "../../../../api/saga"
+import { TableWrapper } from "./element"
+import UniversalCookie from "universal-cookie"
+import Image from "next/image"
 
 export const Table = () => {
-  const cookies = new UniversalCookie();
+  const cookies = new UniversalCookie()
 
-  const cookieName = "firstWarning";
-  const cookieValue = "first";
+  const cookieName = "firstWarning"
+  const cookieValue = "first"
 
-  const expirationDate = new Date();
-  expirationDate.setTime(expirationDate.getTime() + 60 * 60 * 1000);
+  const expirationDate = new Date()
+  expirationDate.setTime(expirationDate.getTime() + 60 * 60 * 1000)
 
-  const [data, setData] = useState(null);
-  const [origin, setOrigin] = useState(null);
-  const [destination, setDestination] = useState(null);
-  const [maxCount, setMaxCount] = useState(100);
-  const [minCount, setMinCount] = useState(0);
-  const [mode, setMode] = useState("TJ"); //LRT, TJ, MRT
-  const [xAxisEnd, setXAxisEnd] = useState(1000);
-  const [yAxisEnd, setYAxisEnd] = useState(1000);
-  const [close, setClose] = useState(false);
-  const [cookieAvailable, setCookieAvailable] = useState(false);
-
+  const [data, setData] = useState(null)
+  const [origin, setOrigin] = useState(null)
+  const [destination, setDestination] = useState(null)
+  const [maxCount, setMaxCount] = useState(100)
+  const [minCount, setMinCount] = useState(0)
+  const [mode, setMode] = useState("TJ") //LRT, TJ, MRT
+  const [xAxisEnd, setXAxisEnd] = useState(1000)
+  const [yAxisEnd, setYAxisEnd] = useState(1000)
+  const [close, setClose] = useState(false)
+  const [cookieAvailable, setCookieAvailable] = useState(false)
 
   useEffect(() => {
     const HeatMap = async function () {
-      const results = await getCountHeatMapFunction(mode);
+      const results = await getCountHeatMapFunction(mode)
       if (results.status === 200) {
-        results.data.dataset.source.shift();
+        results.data.dataset.source.shift()
 
         const origin = Array.from(
           new Set(results.data.dataset.source.map((val) => val[0]))
-        );
+        )
         const destination = Array.from(
           new Set(results.data.dataset.source.map((val) => val[2]))
-        );
+        )
 
         const transformArray = (inputArray, mode) => {
-          let transformedArray;
+          let transformedArray
 
           if (mode === "TJ") {
             transformedArray = inputArray.map((item) => {
-              return item?.replace(/HALTE|- NONBRT|- BRT/g, "").trim();
-            });
+              return item?.replace(/HALTE|- NONBRT|- BRT/g, "").trim()
+            })
           } else if (mode === "MRT") {
             transformedArray = inputArray.map((item) => {
-              return item?.replace(/MRT|STASIUN/g, "").trim();
-            });
+              return item?.replace(/MRT|STASIUN/g, "").trim()
+            })
           } else {
             transformedArray = inputArray.map((item) => {
-              return item?.replace(/STASIUN|LRTJ/g, "").trim();
-            });
+              return item?.replace(/STASIUN|LRTJ/g, "").trim()
+            })
           }
 
           // Sort the transformedArray alphabetically
           transformedArray.sort((a, b) => {
-            return a.localeCompare(b);
-          });
+            return a.localeCompare(b)
+          })
 
-          return transformedArray;
-        };
+          return transformedArray
+        }
 
         const highestCount = results.data.dataset.source.reduce((max, item) => {
-          const count = item[4]; // Access the fifth element (index 4)
-          return count > max ? count : max;
-        }, -Infinity); // Initialize max with negative infinity
+          const count = item[4] // Access the fifth element (index 4)
+          return count > max ? count : max
+        }, -Infinity) // Initialize max with negative infinity
 
         const lowestCount = results.data.dataset.source.reduce((min, item) => {
-          const count = item[4]; // Access the fifth element (index 4)
-          return count < min ? count : min;
-        }, Infinity); // Initialize min with positive infinity
+          const count = item[4] // Access the fifth element (index 4)
+          return count < min ? count : min
+        }, Infinity) // Initialize min with positive infinity
 
-        setMinCount(lowestCount);
-        setMaxCount(highestCount);
-        setOrigin(transformArray(origin, mode));
-        setDestination(transformArray(destination, mode));
+        setMinCount(lowestCount)
+        setMaxCount(highestCount)
+        setOrigin(transformArray(origin, mode))
+        setDestination(transformArray(destination, mode))
 
         const transformedData = results.data.dataset.source.map((value) => {
-          const indexOrigin = origin.findIndex((entry) => entry === value[0]);
+          const indexOrigin = origin.findIndex((entry) => entry === value[0])
           const indexDestination = destination.findIndex(
             (entry) => entry === value[2]
-          );
-          const count = value[4];
+          )
+          const count = value[4]
 
-          return [indexOrigin, indexDestination, count];
-        });
+          return [indexOrigin, indexDestination, count]
+        })
 
-        setData(transformedData);
+        setData(transformedData)
       }
-    };
-    HeatMap();
-  }, [mode]);
+    }
+    HeatMap()
+  }, [mode])
 
   useEffect(() => {
-    if(cookies.get(cookieName)){
+    if (cookies.get(cookieName)) {
       setCookieAvailable(true)
     }
-  }, []);
+  }, [])
 
   const hours = [
     "12a",
@@ -126,7 +125,7 @@ export const Table = () => {
     "9p",
     "10p",
     "11p",
-  ];
+  ]
   const days = [
     "Saturday",
     "Friday",
@@ -135,7 +134,7 @@ export const Table = () => {
     "Tuesday",
     "Monday",
     "Sunday",
-  ];
+  ]
   const dataDummy = [
     [0, 0, 5],
     [0, 1, 1],
@@ -306,32 +305,32 @@ export const Table = () => {
     [6, 22, 2],
     [6, 23, 44],
   ].map(function (item) {
-    return [item[1], item[0], item[2] || "-"];
-  });
+    return [item[1], item[0], item[2] || "-"]
+  })
 
   useEffect(() => {
     if (mode === "LRT") {
-      setXAxisEnd(100);
-      setYAxisEnd(100);
+      setXAxisEnd(100)
+      setYAxisEnd(100)
     } else if (mode === "TJ") {
-      setXAxisEnd(2);
-      setYAxisEnd(2);
+      setXAxisEnd(2)
+      setYAxisEnd(2)
     } else if (mode === "MRT") {
-      setXAxisEnd(40);
-      setYAxisEnd(40);
+      setXAxisEnd(40)
+      setYAxisEnd(40)
     } else {
-      setXAxisEnd(100);
-      setYAxisEnd(100);
+      setXAxisEnd(100)
+      setYAxisEnd(100)
     }
-  }, [mode]);
+  }, [mode])
 
   const dummy5 = {
     tooltip: {
       position: "top",
       formatter: function (params) {
-        const originIndex = params?.value?.[0];
-        const destinationIndex = params?.value?.[1]; // Get the Y-axis value
-        return `Origin: ${origin?.[originIndex]}<br>Destination: ${destination?.[destinationIndex]}`;
+        const originIndex = params?.value?.[0]
+        const destinationIndex = params?.value?.[1] // Get the Y-axis value
+        return `Origin: ${origin?.[originIndex]}<br>Destination: ${destination?.[destinationIndex]}`
       },
     },
     grid: {
@@ -355,11 +354,11 @@ export const Table = () => {
         fontSize: 12, // Set the font size to 12
         formatter: function (value) {
           // Add ellipses (...) to the end of the label if it's longer than a certain length
-          const maxLength = 14; // You can adjust this value
+          const maxLength = 14 // You can adjust this value
           if (value?.length > maxLength) {
-            return value?.substring(0, maxLength) + "...";
+            return value?.substring(0, maxLength) + "..."
           }
-          return value;
+          return value
         },
       },
       position: "top",
@@ -375,11 +374,11 @@ export const Table = () => {
         textAlign: "left",
         fontSize: 12,
         formatter: function (value) {
-          const maxLength = 10;
+          const maxLength = 10
           if (value?.length > maxLength) {
-            return value?.substring(0, maxLength) + "...";
+            return value?.substring(0, maxLength) + "..."
           }
-          return value;
+          return value
         },
       },
       type: "category",
@@ -429,7 +428,7 @@ export const Table = () => {
           },
           show: true, // Display values inside the boxes
           formatter: function (params) {
-            return params.value[2]; // Display the third value (your data value) inside the box
+            return params.value[2] // Display the third value (your data value) inside the box
           },
         },
         itemStyle: {
@@ -444,60 +443,58 @@ export const Table = () => {
         },
       },
     ],
-  };
+  }
 
   const handleChartClick = (param, echarts) => {
     if (param.componentType === "series") {
-      const originIndex = param.value[0];
-      const destinationIndex = param.value[1]; // Get the Y-axis value
-      console.log(`Destination: ${destination[destinationIndex]}`);
-      console.log(`Origin: ${origin[originIndex]}`);
-      console.log(`Count: ${param.value[2]}`);
+      const originIndex = param.value[0]
+      const destinationIndex = param.value[1] // Get the Y-axis value
+      console.log(`Destination: ${destination[destinationIndex]}`)
+      console.log(`Origin: ${origin[originIndex]}`)
+      console.log(`Count: ${param.value[2]}`)
     }
-  };
+  }
 
   const handleClose = () => {
-    cookies.set(cookieName, cookieValue, { expires: expirationDate });
-    setClose(true);
-  };
+    cookies.set(cookieName, cookieValue, { expires: expirationDate })
+    setClose(true)
+  }
   const handleMouseEnter = () => {
     if (!cookies.get(cookieName)) {
-      setClose(true);
-      cookies.set(cookieName, cookieValue, { expires: expirationDate });
+      setClose(true)
+      cookies.set(cookieName, cookieValue, { expires: expirationDate })
     }
-  };
+  }
   return (
     <>
-    
-    <TableWrapper onMouseEnter={handleMouseEnter}>
-    {!close && !cookieAvailable && (
-        <div className="drag-warning">
-          <Image src="/icons/drag.svg" alt="Icon" width={20} height={20} />
-          Drag the table horizontally or vertically to see origin and
-          destination details
-          <Image
-            className="cursor-pointer"
-            src="/icons/heat_cancel.svg"
-            alt="Icon"
-            width={20}
-            height={20}
-            onClick={handleClose}
-          />
-        </div>
-      )}
-      <ReactEcharts
-        style={{
-          height: "920px",
-          width: "100%",
-        }}
-        option={dummy5}
-        notMerge={true}
-        onEvents={{
-          click: handleChartClick,
-        }}
-      />
-    </TableWrapper>
-    
+      <TableWrapper onMouseEnter={handleMouseEnter}>
+        {!close && !cookieAvailable && (
+          <div className="drag-warning">
+            <Image src="/icons/drag.svg" alt="Icon" width={20} height={20} />
+            Drag the table horizontally or vertically to see origin and
+            destination details
+            <Image
+              className="cursor-pointer"
+              src="/icons/heat_cancel.svg"
+              alt="Icon"
+              width={20}
+              height={20}
+              onClick={handleClose}
+            />
+          </div>
+        )}
+        <ReactEcharts
+          style={{
+            height: "920px",
+            width: "100%",
+          }}
+          option={dummy5}
+          notMerge={true}
+          onEvents={{
+            click: handleChartClick,
+          }}
+        />
+      </TableWrapper>
     </>
-  );
-};
+  )
+}
