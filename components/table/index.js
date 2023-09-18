@@ -1,17 +1,17 @@
-import Image from "next/image";
-import styles from "./table.module.css";
-import { useEffect, useState } from "react";
+import Image from "next/image"
+import styles from "./table.module.css"
+import { useEffect, useState } from "react"
 export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
-  const [tempData, setTempData] = useState([]);
+  const [tempData, setTempData] = useState([])
   useEffect(() => {
-    setTempData(data.slice(0, 5));
-  }, [data]);
+    setTempData(data.slice(0, 5))
+  }, [data])
 
   function handleChangePage(_currentPage) {
-    setPage(_currentPage);
+    setPage(_currentPage)
     setTempData(
       data.slice((_currentPage - 1) * rowPage, _currentPage * rowPage)
-    );
+    )
   }
 
   return (
@@ -33,7 +33,14 @@ export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
         </div>
         <div className={`${styles.dataTable}`}>
           {tempData.map((item, index) => (
-            <div className={`${index === tempData.length - 1 ? styles.lastRowData : styles.rowData}`} key={index}>
+            <div
+              className={`${
+                index === tempData.length - 1
+                  ? styles.lastRowData
+                  : styles.rowData
+              }`}
+              key={index}
+            >
               <div
                 className={`${styles.colRank}`}
                 style={{
@@ -103,7 +110,7 @@ export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
         {page > 1 ? (
           <div
             onClick={() => {
-              handleChangePage(page - 1);
+              handleChangePage(page - 1)
             }}
             className={`${styles.btnPrev}`}
           >
@@ -140,7 +147,7 @@ export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
                   className={`${styles.btnFooter} fw-bolder`}
                   key={item}
                   onClick={() => {
-                    handleChangePage(index + 1);
+                    handleChangePage(index + 1)
                   }}
                 >
                   {index + 1}
@@ -148,12 +155,11 @@ export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
               )}
             </div>
           ))}
-          
         </div>
         {page < totalPage ? (
           <div
             onClick={() => {
-              handleChangePage(page + 1);
+              handleChangePage(page + 1)
             }}
             className={`${styles.btnPrev}`}
           >
@@ -176,5 +182,5 @@ export const Table = ({ headers, data, page, setPage, totalPage, rowPage }) => {
         )}
       </div>
     </div>
-  );
-};
+  )
+}

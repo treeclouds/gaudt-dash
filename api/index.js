@@ -130,9 +130,6 @@ export const getEchartsData = async (
   endTime
 ) => {
   try {
-    console.log(
-      `https://api.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=vol&period=hour`
-    )
     const res = await fetch(
       `https://api.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=vol&period=hour`
     )
