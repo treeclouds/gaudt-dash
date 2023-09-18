@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { sanitize } from "dompurify";
-import { Wrapper, DetailSteps } from "./element";
+import { Wrapper, DetailSteps, DotWrapper } from "./element";
 import moment from "moment";
 
 const index = ({ steps }) => {
@@ -112,6 +112,15 @@ const index = ({ steps }) => {
           </div>
         </div>
       </DetailSteps>
+      <DotWrapper>
+        <Image
+          src={`/icons/grey-dot.svg`}
+          width={12}
+          height={12}
+          alt="start-icon"
+        />
+        <hr />
+      </DotWrapper>
     </>
   );
 };

@@ -38,7 +38,7 @@ export const DetailSteps = styled.div`
   display: grid;
   margin: 0 0 1% 2.12%;
   grid-template-columns: 5% 1fr auto;
-  column-gap: 1rem;
+  column-gap: .7rem;
   align-items: center;
 
   .background-custom {
@@ -64,7 +64,7 @@ export const DetailSteps = styled.div`
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 5rem;
+    min-height: 1rem;
   }
 
   .MuiPaper-elevation {

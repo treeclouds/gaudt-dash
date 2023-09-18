@@ -102,3 +102,10 @@ export const DetailSteps = styled.div`
     height: 5rem;
   }
 `;
+
+export const DotWrapper = styled.div`
+  display: grid;
+  grid-template-columns: 9% auto;
+  align-items: center;
+  padding: 0 2.5%;
+`;
