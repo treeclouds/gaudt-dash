@@ -8,8 +8,11 @@ import InterventionOpportunity from "../../components/PeopleMoveMentComponents/I
 import InfrastructurePlanning from "../../components/PeopleMoveMentComponents/InfrastructurePlanning"
 import { CommutingPattern } from "../../components/PeopleMoveMentComponents/CommutingPattern"
 import { GlossaryComponent } from "../../components"
+import { useRouter } from 'next/router'
 
 const PoepleMovement = () => {
+  const router = useRouter()
+
   const [pos, setPos] = useState(0)
   const menuList = [
     "Commuting Pattern",
@@ -36,7 +39,7 @@ const PoepleMovement = () => {
   const [open, setOpen] = useState(false)
 
   return (
-    <Layout>
+    <Layout title="People Movement">
       {open ? <GlossaryComponent setOpen={setOpen} /> : null}
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
@@ -61,9 +64,9 @@ const PoepleMovement = () => {
           </div>
           <div
             className={`${styles.rightContent}`}
-            onClick={() => setOpen(true)}
+         
           >
-            <div className={`${styles.btnIcon}`}>
+            <div className={`${styles.btnIcon}`} onClick={() => setOpen(true)}>
               <Image
                 alt={"/icons/affordability/rightNavbar.svg"}
                 src={"/icons/affordability/rightNavbar.svg"}
@@ -71,7 +74,8 @@ const PoepleMovement = () => {
                 height={24}
               />
             </div>
-            <div className={`${styles.btn}`}>Insight</div>
+            <div className={`${styles.btn}`} onClick={() => router.push("/home/insight")}>Insight</div>
+
           </div>
         </div>
       </div>

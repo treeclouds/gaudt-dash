@@ -46,16 +46,6 @@ const DashboardHome = ({ token }) => {
 
   const InfraDummy = [
     {
-      id: 1,
-      title: "Multimodal Scoring",
-      date: `${today.diff("6 July 2023", "days")} days ago`,
-      disable: false,
-      logo: "/icons/multi-icon.svg",
-      description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/environment",
-    },
-    {
       id: 2,
       title: "Environmental Impact",
       date: `${today.diff("2 July 2023", "days")} days ago`,
@@ -66,10 +56,21 @@ const DashboardHome = ({ token }) => {
       location: "/environment",
     },
     {
+      id: 1,
+      title: "Multimodal Scoring",
+      date: "Coming soon",
+      disable: true,
+      logo: "/icons/multi-icon.svg",
+      description:
+        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+      location: "/environment",
+    },
+ 
+    {
       id: 3,
       title: "Transport Demand & Capacity",
-      date: `${today.diff("8 July 2023", "days")} days ago`,
-      disable: false,
+      date: "Coming soon",
+      disable: true,
       logo: "/icons/transport-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
@@ -89,16 +90,7 @@ const DashboardHome = ({ token }) => {
       location: "/peoplemovement",
     },
 
-    {
-      id: 2,
-      title: "Policy Analysis",
-      date: `Coming soon`,
-      disable: true,
-      logo: "/icons/policy-icon.svg",
-      description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/",
-    },
+ 
     {
       id: 3,
       title: "Leaf Map",
@@ -108,6 +100,16 @@ const DashboardHome = ({ token }) => {
       description:
         "Leafmap example",
       location: "/leafmap",
+    },
+    {
+      id: 2,
+      title: "Policy Analysis",
+      date: `Coming soon`,
+      disable: true,
+      logo: "/icons/policy-icon.svg",
+      description:
+        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+      location: "/",
     },
   ];
   return (

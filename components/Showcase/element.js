@@ -25,6 +25,11 @@ export const CardItem = styled.div`
   border: ${(props) =>
     props.disable ? "1px solid #D0D5DD" : "1px solid #D0D5DD"};
   background: ${(props) => (props.disable ? "#F2F4F7" : "#FFF")};
+  color: ${(props) => (props.disable ? "#D0CDF5" : "black")};
+
+  &:hover{
+    box-shadow: 0 5px 5px -5px rgba(16, 24, 40, 0.5);
+  }
 
   .header-section {
     grid-template-columns: 1fr 1fr;

@@ -27,17 +27,17 @@ const Menu = ({MenuList, setOpen, open}) => {
           )
         })}
       </div>
-      <div className={`rightContent`} onClick={()=>setOpen(true)}>
-        <div className={`btnIcon`}>
+      <div className={`rightContent`}>
+        <div className={`btnIcon`}   onClick={()=>setOpen(true)}>
           <Image
             alt={"/icons/icon-glossary.svg"}
             src={"/icons/icon-glossary.svg"}
             width={34}
             height={34}
-           
+          
           />
         </div>
-        <div className={`btn`}>Insight</div>
+        <div className={`btn`} onClick={()=> router.push('/home/insight')}>Insight</div>
       </div>
     </WrapperMenu>
   );
