@@ -488,6 +488,7 @@ export const CommutingPattern = () => {
             transport: transport,
             time: getTime,
           })
+          console.log(data)
           setAllData(data)
         } catch (error) {
           console.log(error)

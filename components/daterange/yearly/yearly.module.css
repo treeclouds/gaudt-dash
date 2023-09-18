@@ -86,6 +86,7 @@
 
 .btnApply {
   box-sizing: border-box;
+  margin-left:10px;
   display: flex;
   flex-direction: row;
   justify-content: center;

@@ -1,15 +1,15 @@
-import "bootstrap/dist/css/bootstrap.min.css";
-import Image from "next/image";
-import { useRouter } from "next/router";
-import useTranslation from "next-translate/useTranslation";
-import styles from "./navbar.module.css";
-import moment from 'moment';
-import 'moment-timezone';
+import "bootstrap/dist/css/bootstrap.min.css"
+import Image from "next/image"
+import { useRouter } from "next/router"
+import useTranslation from "next-translate/useTranslation"
+import styles from "./navbar.module.css"
+import moment from "moment"
+import "moment-timezone"
 export const Navbar = ({ title }) => {
-  const router = useRouter();
-  let { t } = useTranslation();
-  const currentTime = moment().tz("Asia/Jakarta").format("h:mm A");
-  const jakartaTime = `${currentTime} Jakarta Time (UTC+07:00)`;
+  const router = useRouter()
+  let { t } = useTranslation()
+  const currentTime = moment().tz("Asia/Jakarta").format("h:mm A")
+  const jakartaTime = `${currentTime} Jakarta Time (UTC+07:00)`
 
   return (
     <div className={`${styles.navbar}`} style={{ backgroundColor: "#141049" }}>
@@ -27,12 +27,12 @@ export const Navbar = ({ title }) => {
         <div className={`${styles.verticalDivider}`} />
         <div className={`${styles.navContent}`}>
           <div className={`${styles.navLogo}`}>
-              <Image
-                alt="/icons/goudt.svg"
-                src={"/icons/goudt.svg"}
-                width={107.49}
-                height={24}
-              />
+            <Image
+              alt="/icons/goudt.svg"
+              src={"/icons/goudt.svg"}
+              width={107.49}
+              height={24}
+            />
           </div>
           {title ? (
             <div className={`${styles.navText}`}>{title}</div>
@@ -64,5 +64,5 @@ export const Navbar = ({ title }) => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

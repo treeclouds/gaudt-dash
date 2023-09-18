@@ -175,14 +175,13 @@ background-color: #F9FAFB;
 
 .btnFooter {
   box-sizing: border-box;
-
   /* Auto layout */
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   padding: 0px;
-
+  font-size: 14px;
   width: 28px;
   height: 28px;
   border: 1px solid #d0d5dd;
@@ -196,19 +195,17 @@ background-color: #F9FAFB;
 
 .btnFooterActive {
   box-sizing: border-box;
-
   /* Auto layout */
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   padding: 0px;
-
   width: 28px;
   height: 28px;
-
   background: #e9e1ff;
   border: 1px solid #625adf;
+  color:#625adf;
   border-radius: 4px;
   cursor: pointer;
 }
