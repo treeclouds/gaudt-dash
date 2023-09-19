@@ -81,7 +81,7 @@ export const DashboardA = () => {
     setActive({ ...active, [item]: false })
   }
   return (
-    <Layout title="Dashboard A">
+    <Layout title="Traffic Congestion & Forecasting">
       {open ? <GlossaryComponent mode="tcnf" setOpen={setOpen} /> : null}
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
