@@ -19,7 +19,7 @@ const Accessibility = () => {
   };
   return (
     <>
-    <Navbar/>
+    <Navbar title="Accessibility and Route Planner" />
       <MenuNav {...menuNavProps} />
       {router.query.slug === "main" ? <AccessibilityComponents /> : <RoadPlanner/>}
     </>

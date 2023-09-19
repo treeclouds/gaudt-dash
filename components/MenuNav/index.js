@@ -17,7 +17,7 @@ const Menu = ({ MenuList, setOpen, open }) => {
 
   return (
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
-      {open ? <GlossaryComponent setOpen={setOpen} /> : null}
+      {open ? <GlossaryComponent mode="acc" setOpen={setOpen} /> : null}
       <div className={`navBox`}>
         {MenuList?.map((val, index) => {
           return (

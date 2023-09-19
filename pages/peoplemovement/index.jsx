@@ -40,7 +40,7 @@ const PoepleMovement = () => {
 
   return (
     <Layout title="People Movement">
-      {open ? <GlossaryComponent setOpen={setOpen} /> : null}
+      {open ? <GlossaryComponent mode="pmvt" setOpen={setOpen} /> : null}
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
           <div className={`${styles.navBox}`}>
