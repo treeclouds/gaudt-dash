@@ -4,11 +4,11 @@ import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
 import { Wrapper, PopularSection, PopularItem } from "./element";
 import InputAdornment from "@mui/material/InputAdornment";
-const Search = ({ setSearchTerm, searchTerm, setOpen }) => {
+const Search = ({ setSearchTerm, searchTerm, setOpen, list }) => {
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
   };
-  const popularSearch = ["Zonation", "Yardang", "Water Mapping"];
+  const popularSearch = list?.map((val)=> val.title)?.slice(0,4)
   return (
     <Wrapper>
       <div style={{ float: "right", cursor: "pointer" }}>

@@ -21,7 +21,7 @@ const Environment = () => {
   const [open, setOpen]= useState(false)
   return (
     <div style={{ minWidth: "1280px", minHeight: "720px" }}>
-      {open ? <GlossaryComponent setOpen={setOpen}/>:null}
+      {open ? <GlossaryComponent mode="env" setOpen={setOpen}/>:null}
       <Navbar title="Environment" />
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
