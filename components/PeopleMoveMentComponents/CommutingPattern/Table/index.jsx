@@ -1,9 +1,12 @@
-import React, { useEffect, useState, useRef } from "react"
-import ReactEcharts from "echarts-for-react"
-import { getCountHeatMapFunction } from "../../../../api/saga"
-import { TableWrapper } from "./element"
-import UniversalCookie from "universal-cookie"
-import Image from "next/image"
+
+import React, { useEffect, useState, useRef } from "react";
+import ReactEcharts from "echarts-for-react";
+import { getCountHeatMapFunction } from "../../../../api/saga";
+import { TableWrapper, LoadingWrapper } from "./element";
+import UniversalCookie from "universal-cookie";
+import Image from "next/image";
+import Loading from 'react-loading'
+
 
 export const Table = () => {
   const cookies = new UniversalCookie()
@@ -11,25 +14,30 @@ export const Table = () => {
   const cookieName = "firstWarning"
   const cookieValue = "first"
 
-  const expirationDate = new Date()
-  expirationDate.setTime(expirationDate.getTime() + 60 * 60 * 1000)
 
-  const [data, setData] = useState(null)
-  const [origin, setOrigin] = useState(null)
-  const [destination, setDestination] = useState(null)
-  const [maxCount, setMaxCount] = useState(100)
-  const [minCount, setMinCount] = useState(0)
-  const [mode, setMode] = useState("TJ") //LRT, TJ, MRT
-  const [xAxisEnd, setXAxisEnd] = useState(1000)
-  const [yAxisEnd, setYAxisEnd] = useState(1000)
-  const [close, setClose] = useState(false)
-  const [cookieAvailable, setCookieAvailable] = useState(false)
+  const expirationDate = new Date();
+  expirationDate.setTime(expirationDate.getTime() + 60 * 60 * 1000);
+
+  const [data, setData] = useState(null);
+  const [origin, setOrigin] = useState(null);
+  const [destination, setDestination] = useState(null);
+  const [maxCount, setMaxCount] = useState(100);
+  const [minCount, setMinCount] = useState(0);
+  const [mode, setMode] = useState("TJ"); //LRT, TJ, MRT
+  const [xAxisEnd, setXAxisEnd] = useState(1000);
+  const [yAxisEnd, setYAxisEnd] = useState(1000);
+  const [close, setClose] = useState(false);
+  const [cookieAvailable, setCookieAvailable] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true)
+
 
   useEffect(() => {
     const HeatMap = async function () {
       const results = await getCountHeatMapFunction(mode)
       if (results.status === 200) {
-        results.data.dataset.source.shift()
+
+        setInitialLoading(false)
+        results.data.dataset.source.shift();
 
         const origin = Array.from(
           new Set(results.data.dataset.source.map((val) => val[0]))
@@ -467,34 +475,44 @@ export const Table = () => {
   }
   return (
     <>
-      <TableWrapper onMouseEnter={handleMouseEnter}>
-        {!close && !cookieAvailable && (
-          <div className="drag-warning">
-            <Image src="/icons/drag.svg" alt="Icon" width={20} height={20} />
-            Drag the table horizontally or vertically to see origin and
-            destination details
-            <Image
-              className="cursor-pointer"
-              src="/icons/heat_cancel.svg"
-              alt="Icon"
-              width={20}
-              height={20}
-              onClick={handleClose}
-            />
-          </div>
-        )}
-        <ReactEcharts
-          style={{
-            height: "920px",
-            width: "100%",
-          }}
-          option={dummy5}
-          notMerge={true}
-          onEvents={{
-            click: handleChartClick,
-          }}
-        />
-      </TableWrapper>
+
+    {initialLoading ? 
+    <LoadingWrapper>
+      <Loading type={"bars"} color={"#625ADF"} />
+    </LoadingWrapper>
+    :
+    
+    <TableWrapper onMouseEnter={handleMouseEnter}>
+    {!close && !cookieAvailable && (
+        <div className="drag-warning">
+          <Image src="/icons/drag.svg" alt="Icon" width={20} height={20} />
+          Drag the table horizontally or vertically to see origin and
+          destination details
+          <Image
+            className="cursor-pointer"
+            src="/icons/heat_cancel.svg"
+            alt="Icon"
+            width={20}
+            height={20}
+            onClick={handleClose}
+          />
+        </div>
+      )}
+      <ReactEcharts
+        style={{
+          height: "920px",
+          width: "100%",
+        }}
+        option={dummy5}
+        notMerge={true}
+        onEvents={{
+          click: handleChartClick,
+        }}
+      />
+    </TableWrapper>
+    }
+    
+
     </>
   )
 }

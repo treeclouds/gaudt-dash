@@ -1,6 +1,7 @@
 import Image from "next/image"
 import React, { useState } from "react"
 import { useEffect } from "react"
+import styles from "./dropdown.module.css"
 
 export const DropdownOriginDestination = (props) => {
   const { children, origin, destination, items } = props
@@ -11,27 +12,24 @@ export const DropdownOriginDestination = (props) => {
     <div style={{ position: "relative" }}>
       <div
         style={{
-          width: 245,
-          height: 55,
-          border: " 1px solid #e4e7ec",
-          borderRadius: "8px",
-          cursor: "pointer",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: 10,
+          color: origin && destination ? "" : "var(--gray-400, #98a2b3)",
+          border: hide ? "" : "1px solid #625ADF",
+          boxShadow: hide ? "" : "#625ADF 0px 1px 5px",
         }}
+        className={`${styles.Box}`}
         onClick={() => setHide(!hide)}
       >
         {origin && destination
           ? `${(origin + " - " + destination).slice(0, 18)}...`
-          : "Select Origin and Destination"}
-        <Image
-          alt="/icons/drop.svg"
-          src={"/icons/drop.svg"}
-          width={13}
-          height={13}
-        />
+          : "All Jakarta"}
+        <div>
+          <Image
+            alt="/icons/drop.svg"
+            src={"/icons/drop.svg"}
+            width={13}
+            height={13}
+          />
+        </div>
       </div>
 
       <div

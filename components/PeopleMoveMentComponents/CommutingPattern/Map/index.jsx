@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { DeckGL } from "deck.gl";
-import FlowMapLayer from "@flowmap.gl/core";
+import { FlowMapLayer} from "@flowmap.gl/layers";
 import * as d3scale from "d3-scale-chromatic";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { Map as ReactMapGl } from "react-map-gl";
@@ -12,7 +12,8 @@ const MAPBOX_STYLE_DARK = "mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76";
 
 export default class FlowMap extends Component {
   state = {
-    colors: {
+    tooltip: { x: 0, y: 0, object: null },
+    colorScheme: {
       darkMode: false,
       flows: {
         scheme: d3scale.schemePurples[d3scale.schemePurples.length - 6],
@@ -41,7 +42,6 @@ export default class FlowMap extends Component {
       minPitch: 0,
       normalize: undefined,
     },
-    tooltip: { x: 0, y: 0, object: null },
   };
 
   static defaultProps = {
@@ -82,6 +82,7 @@ export default class FlowMap extends Component {
   }
 
   getTooltipState(info) {
+    if (!info) return;  // Add this line
     if (info.object) {
       return {
         x: info.x,
@@ -93,24 +94,29 @@ export default class FlowMap extends Component {
     }
   }
 
+  
+  
+
   render() {
     const { locations, flows, colors, lightColor, data, group, viewState } =
       this.state;
 
     const flowMapLayer = new FlowMapLayer({
       id: "flowmap-layer",
+      data: { locations, flows },
       locations,
       flows,
-      colors,
+      colorScheme: d3scale.schemeBlues[d3scale.schemeBlues.length - 6],
       showTotals: true,
       showLocationAreas: false,
       pickable: true,
       fadeEnabled: true,
-      locationLabelsEnabled: true,
+      fadeAmount: 50,
       opacity: 0.8,
       maxLocationCircleSize: 14,
       maxFlowThickness: 14,
       mixBlendMode: "screen",
+      tooltip: { x: 0, y: 0, object: null },
       highlightColor: [255, 255, 255, 25],
       getLocationId: (loc) => loc.id,
       getFlowMagnitude: (flow) => flow.count || 0,
@@ -155,7 +161,7 @@ export default class FlowMap extends Component {
             style={{ width: 600, height: 400 }}
             mapStyle={MAPBOX_STYLE_DARK}
           />
-          {this.state.tooltip.object && this.state.tooltip.object.name && (
+          {this.state.tooltip && this.state.tooltip.object && this.state.tooltip.object.name && (
             <div
               style={{
                 position: "absolute",

@@ -255,6 +255,7 @@ export const CommutingPattern = () => {
     //     console.log(error)
     //   }
     // }
+    console.log(origin)
     async function getData2(ODC, transport, getTime) {
       try {
         const data = await getODTRend({
@@ -462,6 +463,7 @@ export const CommutingPattern = () => {
     if (transport && origin) {
       getData7(transport, origin)
     }
+
     // getData1()
 
     // if (ODstring && transport && selectedWeekly) {
@@ -480,6 +482,19 @@ export const CommutingPattern = () => {
     if (selectedWeekly && transport) {
       const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"))
       getData5(getTime, transport)
+      async function getData8() {
+        try {
+          const data = await getTotalTrip2({
+            transport: transport,
+            time: getTime,
+          })
+          console.log(data)
+          setAllData(data)
+        } catch (error) {
+          console.log(error)
+        }
+      }
+      getData8()
     }
 
     if (origin && destination && selectedWeekly && transport) {
@@ -539,21 +554,7 @@ export const CommutingPattern = () => {
           console.log(error)
         }
       }
-      async function getData7() {
-        try {
-          const data = await getTotalTrip2({
-            origin: getOrigin[0],
-            destination: getDestination[0],
-            transport: transport,
-            time: getTime,
-          })
-          console.log(data)
-          setAllData(data)
-        } catch (error) {
-          console.log(error)
-        }
-      }
-      getData7()
+
       getData6()
     }
   }, [
@@ -605,6 +606,7 @@ export const CommutingPattern = () => {
                   <div style={{ height: 52 }}>
                     <DropDown
                       name={origin}
+                      OriginDestination={true}
                       items={
                         locationsData ? locationsData.map((a) => a[1]) : []
                       }
@@ -612,6 +614,7 @@ export const CommutingPattern = () => {
                       falseTrue={falseTrue}
                       setFalseTrue={setFalseTrue}
                       menu={"CP"}
+                      placeholder={"Select Origin"}
                     />
                   </div>
                   <div style={{ margin: "10px 1px" }}>Destination</div>
@@ -623,6 +626,10 @@ export const CommutingPattern = () => {
                   >
                     <DropDown
                       name={destination}
+                      placeholder={
+                        !origin ? "Select Origin First" : "Select Destination"
+                      }
+                      OriginDestination={true}
                       items={
                         locationsData2 ? locationsData2.map((a) => a[1]) : []
                       }
