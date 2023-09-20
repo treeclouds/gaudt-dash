@@ -375,7 +375,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
           </SplitContainer>
         ) : (
           <>
-            <EmptyComponent />
+            <EmptyComponent top={30} right={30} />
             {housingData ? (
               <>
                 <Map

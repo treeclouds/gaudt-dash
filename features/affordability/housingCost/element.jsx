@@ -1,8 +1,9 @@
 import styled from "styled-components";
 
 export const Container = styled.div`
-  width: 100vw;
-  height: 600px;
+  width: 100%;
+  height: 85vh;
+  position: relative;
 `;
 
 export const SplitContainer = styled.div `
@@ -12,7 +13,6 @@ export const SplitContainer = styled.div `
 `
 export const HalfMap = styled.div `
   width: 75%;
-  height: 600px;
   background-color: blue;
 `
 
@@ -21,7 +21,7 @@ export const SummaryContent = styled.div `
   display: flex;
   flex-direction: column;
   gap: 20px;
-  height: 600px;
+  height: 85vh;
   width: 25%;
   padding: 20px;
   border-left: 1px solid var(--gray-300, #D0D5DD);
