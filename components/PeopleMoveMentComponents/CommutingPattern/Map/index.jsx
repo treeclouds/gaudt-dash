@@ -9,12 +9,16 @@ const MAPBOX_ACCESS_TOKEN =
 const MAPBOX_STYLE_DARK = "mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76";
 
 const FlowMap = (props) => {
-  const [tooltip, setTooltip] = useState();
+  const [tooltip, setTooltip] = useState(null);
   const [flows, setFlows] = useState([]);
   const [locations, setLocations] = useState([]);
+  const handleViewStateChange = () => {
+    setTooltip(null);
+  };
 
   useEffect(() => {
     const { flows, locations } = processData(props);
+
     setFlows(flows);
     setLocations(locations);
   }, [props]);
@@ -51,97 +55,96 @@ const FlowMap = (props) => {
     minPitch: 0,
     normalize: undefined,
   };
-  const onHover = useCallback((event, info) => {
-    // setTooltip(event)
-    const test = {
-      x: event?.x,
-      y: event?.y,
-      origin: event?.origin,
-      dest: event?.dest,
-    }
-    const temp = event
-    setTooltip(event) 
-    console.log(event)
 
-  }, [tooltip]);
 
-  const customColorScheme = ["Purp"];
-    const layers = new FlowMapLayer({
-      id: "my-flowmap-layer",
-      data: { locations, flows },
-      darkMode: false,
-      colorScheme: customColorScheme,
-      locationLabelsEnabled: true,
-      showTotals: true,
-      showLocationAreas: false,
-      pickable: true,
-      fadeEnabled: true,
-      fadeOpacityEnabled: true,
-      fadeAmount: 60,
-      clusteringEnabled: true,
-      maxLocationCircleSize: 14,
-      maxFlowThickness: 14,
-      mixBlendMode: "screen",
-      highlightColor: "#ff9b29",
-      getLocationCentroid: (loc) => [loc.lon, loc.lat],
-      getLocationId: (loc) => loc.id,
-      getLocationLat: (loc) => loc.lat,
-      getLocationLon: (loc) => loc.lon,
-      getFlowOriginId: (flow) => flow.origin,
-      getLocationName: (loc) => loc.name,
-      getFlowDestId: (flow) => flow.dest,
-      getFlowMagnitude: (flow) => flow.count,
-      onHover: onHover,
-      onClick: (info) =>
-        console.log('clicked',  info),
-    });
+  const onHoverHandler = (event, info) => {
 
-    return (
-      <div style={{position: 'relative'}}>
-        <DeckGL
-          initialViewState={viewState}
-          //  onViewStateChange={handleViewStateChange}
-          controller={true}
-          layers={layers}
-          style={{ width: "960px", height: "600px", top: "500" }}
-        >
-          <ReactMapGl
-            mapboxAccessToken={MAPBOX_ACCESS_TOKEN}
-            initialViewState={{
-              longitude: -122.4,
-              latitude: 37.8,
-              zoom: 14,
-            }}
-            style={{ width: 600, height: 400 }}
-            mapStyle={MAPBOX_STYLE_DARK}
-          />
-          {/* {console.log("TOOL TIP", tooltip)} */}
-         
-          {/* {this.state.tooltip.origin && this.state.tooltip.dest && (
-            
-          )} */}
-        </DeckGL>
-         {/* {tooltip ? (
-            <div
-              style={{
-                position: "absolute",
-                zIndex: 1,
-                pointerEvents: "none",
-                left: tooltip.x + 10, // Offset by 10px to avoid cursor overlap
-                top: tooltip.y + 10, // Offset by 10px to avoid cursor overlap
-                background: "white",
-                padding: "8px",
-                borderRadius: "4px",
-                boxShadow: "0px 0px 8px rgba(0, 0, 0, 0.3)",
-                transform: "translate(-50%, -100%)", // This will ensure the tooltip appears above and centered to the cursor
-              }}
-            >
-            
-              <div>{tooltip}</div>
-            </div>
-          ) : null} */}
-      </div>
-    );
+    let test = {
+      x: info?.center.x,
+      y: info?.center.y,
+      // origin: info.object.name,
+      // dest: info.object.dest,
+    };
+    setTooltip(test);
   };
+  const onClickHandler = (info)=>{
+    console.log(info)
+  }
+  const customColorScheme = ["Purp"];
+  const layers = new FlowMapLayer({
+    id: "my-flowmap-layer",
+    data: { locations, flows },
+    darkMode: false,
+    colorScheme: customColorScheme,
+    locationLabelsEnabled: true,
+    showTotals: true,
+    showLocationAreas: true,
+    pickable: true,
+    fadeEnabled: true,
+    fadeOpacityEnabled: true,
+    fadeAmount: 60,
+    clusteringEnabled: true,
+    maxLocationCircleSize: 14,
+    maxFlowThickness: 14,
+    mixBlendMode: "screen",
+    highlightColor: "#ff9b29",
+    getLocationCentroid: (loc) => [loc.lon, loc.lat],
+    getLocationId: (loc) => loc.id,
+    getLocationLat: (loc) => loc.lat,
+    getLocationLon: (loc) => loc.lon,
+    getFlowOriginId: (flow) => flow.origin,
+    getLocationName: (loc) => loc.name,
+    getFlowDestId: (flow) => flow.dest,
+    getFlowMagnitude: (flow) => flow.count,
+    onHover: onHoverHandler,
+    onClick: onClickHandler,
+  });
 
-  export default FlowMap;
+  return (
+    <div style={{ position: "relative" }}>
+      <DeckGL
+        controller={true}
+        interactive={true} 
+        initialViewState={viewState}
+        onViewStateChange={handleViewStateChange}
+        layers={layers}
+        style={{ width: "960px", height: "600px", top: "500" }}
+      >
+        <ReactMapGl
+          mapboxAccessToken={MAPBOX_ACCESS_TOKEN}
+          initialViewState={{
+            longitude: -122.4,
+            latitude: 37.8,
+            zoom: 14,
+          }}
+          style={{ width: 600, height: 400 }}
+          mapStyle={MAPBOX_STYLE_DARK}
+        />
+      </DeckGL>
+      {tooltip ? (
+        <div
+          style={{
+            position: "absolute",
+            zIndex: 1,
+            pointerEvents: "none",
+            left: tooltip.x,
+            top: tooltip.y,
+            background: "white",
+            padding: "8px",
+            borderRadius: "4px",
+            boxShadow: "0px 0px 8px rgba(0, 0, 0, 0.3)",
+            transform: "translate(-50%, -100%)",
+          }}
+        >
+          <div>
+            <label>Coordinate X: {tooltip.x}</label>
+            <br />
+            <label>Coordinate Y: {tooltip.y}</label>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+export default FlowMap;
