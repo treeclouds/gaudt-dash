@@ -3,15 +3,13 @@ import styled from "styled-components";
 export const Container = styled.div`
   display: flex;
   width: 100%;
-  height: 600px;
+  position: relative;
 `;
 
 export const MapContainer = styled.div`
   display: flex;
   flex-direction: column;
   width: 80%;
-  height: 600px;
-  height: 100%;
 `;
 
 export const FilterContainer = styled.div`
@@ -63,8 +61,8 @@ export const FilterContainer = styled.div`
 
 export const Summary = styled.div`
   width: 28%;
+  height: 85vh;
   overflow: scroll;
-  height: 600px;
   border-left: 1px solid var(--gray-300, #D0D5DD);
   padding: 20px;
 

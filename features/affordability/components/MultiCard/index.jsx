@@ -30,16 +30,24 @@ const MultiCard = ({ color, data }) => {
           />
           Rental Rates
         </IconTitle>
-        <Row>
-          <Label>Apartment:</Label>
-          <Value>{formatCurrency(data.rentalApart)}</Value>
-          <Label>/ Month</Label>
-        </Row>
-        <Row>
-          <Label>House:</Label>
-          <Value>{formatCurrency(data.rentalHouse)}</Value>
-          <Label>/ Month</Label>
-        </Row>
+        <div className={`row`}>
+          <div className={`col-2 t14-regular`}>Apartment</div>
+          <div className={`col-10 t16-bold`} >
+            : {formatCurrency(data.rentalApart)} / Month
+          </div>
+        </div>
+        <div className={`row`}>
+          <div className={`col-2 t14-regular`}>House</div>
+          <div className={`col-10 t16-bold`} >
+            : {formatCurrency(data.rentalHouse)} / Month
+          </div>
+        </div>
+        {/* <div className={`row `}>
+          <div className={`col-2 t14-regular`}>House:</div>
+          <div className={`col-10 t16-bold`} style={{backgroundColor: 'blue'}}>
+            {formatCurrency(data.rentalHouse)} / Month
+          </div>
+        </div> */}
       </Body>
       <Divider />
       <Body>
