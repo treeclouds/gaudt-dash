@@ -3,7 +3,7 @@ import { SearchSection, GlossaryList } from "..";
 import { getGlossaryList } from "../../api/saga";
 import { Wrapper } from "./element";
 
-const GlossaryComponent = ({ setOpen, mode = "reports" }) => {
+const GlossaryComponent = ({ setOpen, mode = "reports", title="-" }) => {
   const dummyData = [
     {
       id: 1,
@@ -65,6 +65,7 @@ const GlossaryComponent = ({ setOpen, mode = "reports" }) => {
         setSearchTerm={setSearchTerm}
         setOpen={setOpen}
         list={filteredData}
+        title={title}
       />
       <GlossaryList list={filteredData} />
     </Wrapper>
