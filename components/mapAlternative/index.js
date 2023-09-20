@@ -10,7 +10,14 @@ import {
 import "mapbox-gl/dist/mapbox-gl.css"
 import { fetchData2, liveTraffic } from "../../api"
 
-export default function MapAlternative({ submenu, menu, filter }) {
+export default function MapAlternative({
+  submenu,
+  menu,
+  filter,
+  clicked,
+  count,
+  setCount,
+}) {
   const [speed, setSpeed] = useState([])
   const [volume, setVolume] = useState([])
   const [cost, setCost] = useState([])
@@ -18,12 +25,31 @@ export default function MapAlternative({ submenu, menu, filter }) {
   const [zoom, setZoom] = useState(11)
   const [data, setData] = useState()
   const [line, setLine] = useState()
+  const [getMenu, setGetMenu] = useState()
   const [lngLat, setlngLat] = useState({
     lng: 106.80969,
     lat: -6.20008,
   })
   const mapRef = useRef()
+  const getLayerLine = {
+    id: "Line1",
+    type: "line",
+    paint: {
+      "line-opacity": 1,
+      "line-color": ["get", "color"],
+      "line-width": 5,
+    },
+  }
 
+  const getLayer = {
+    id: "layer1",
+    type: "line",
+    paint: {
+      "line-opacity": count > 0 ? 0.3 : 0.5,
+      "line-color": ["get", "color"],
+      "line-width": 5,
+    },
+  }
   useEffect(() => {
     async function getLiveTraffic() {
       try {
@@ -36,13 +62,25 @@ export default function MapAlternative({ submenu, menu, filter }) {
           ),
           type: "FeatureCollection",
         }
-        setLine(lines)
+        const geometryLine = lines.features.map((a) => a.geometry)
+        const propertiesLine = lines.features.map((a, i) => {
+          return {
+            geometry: geometryLine[i],
+            properties: {
+              ...a.properties,
+              color: a.properties.traffic.color,
+            },
+            type: "Feature",
+          }
+        })
+        setLine({ features: propertiesLine, type: "FeatureCollection" })
         if (lines?.features) {
           mapRef.current?.flyTo({
             center: [
               lines.features[0].geometry.coordinates[0][4][0],
               lines.features[0].geometry.coordinates[0][4][1],
             ],
+            zoom: count > 0 ? 13 : 11,
           })
         }
         const geometry = data.features.map((a) => a.geometry)
@@ -57,37 +95,6 @@ export default function MapAlternative({ submenu, menu, filter }) {
           }
         })
         setData({ features: properties, type: "FeatureCollection" })
-        // console.log("geometry", geometry)
-        // const getVolume = []
-        // getVolume.push(
-        //   {
-        //     type: "FeatureCollection",
-        //     features: data.features.filter((a) => {
-        //       return a.properties.traffic.value === 1
-        //     }),
-        //   },
-        //   {
-        //     type: "FeatureCollection",
-        //     features: data.features.filter((a) => {
-        //       return a.properties.traffic.value === 2
-        //     }),
-        //   },
-        //   {
-        //     type: "FeatureCollection",
-        //     features: data.features.filter((a) => {
-        //       return a.properties.traffic.value === 3
-        //     }),
-        //   },
-        //   {
-        //     type: "FeatureCollection",
-        //     features: data.features.filter((a) => {
-        //       return a.properties.traffic.value === 4
-        //     }),
-        //   }
-        // )
-        // console.log("GET", getVolume)
-        // submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
-        // setVolume(getVolume)
       } catch (error) {
         console.log("error di mapAlternative", error)
       }
@@ -142,44 +149,6 @@ export default function MapAlternative({ submenu, menu, filter }) {
         <Source id={`data2`} type="geojson" data={line}>
           <Layer {...getLayerLine} />
         </Source>
-        {/* <>
-          {volume[0] ? (
-            <>
-              <Source id={`vol1`} type="geojson" data={volume[0]}>
-                <Layer {...layerVolume[3]} />
-              </Source>
-            </>
-          ) : (
-            <></>
-          )}
-          {volume[1] ? (
-            <>
-              <Source id={`vol2`} type="geojson" data={volume[1]}>
-                <Layer {...layerVolume[2]} />
-              </Source>
-            </>
-          ) : (
-            <></>
-          )}
-          {volume[2] ? (
-            <>
-              <Source id={`vol3`} type="geojson" data={volume[2]}>
-                <Layer {...layerVolume[1]} />
-              </Source>
-            </>
-          ) : (
-            <></>
-          )}
-          {volume[3] ? (
-            <>
-              <Source id={`vol4`} type="geojson" data={volume[3]}>
-                <Layer {...layerVolume[0]} />
-              </Source>
-            </>
-          ) : (
-            <></>
-          )}
-        </> */}
         <NavigationControl
           position="bottom-left"
           style={{
@@ -227,40 +196,6 @@ export default function MapAlternative({ submenu, menu, filter }) {
       </Map>
     </>
   )
-}
-
-const getLayerLine = {
-  id: "Line1",
-  type: "line",
-  paint: {
-    "line-opacity": 1,
-    "line-color": "black",
-    "line-width": 5,
-  },
-}
-
-const getLayer = {
-  id: "layer1",
-  type: "line",
-  paint: {
-    "line-opacity": 1,
-    "line-color": [
-      "get",
-      "color",
-      // "interpolate",
-      // ["linear"],
-      // ["get", "volVal"],
-      // 0,
-      // "green",
-      // 3,
-      // "yellow",
-      // 5,
-      // "orange",
-      // 6,
-      // "red",
-    ],
-    "line-width": 5,
-  },
 }
 
 const layerSpeed = [

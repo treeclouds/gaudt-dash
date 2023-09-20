@@ -11,11 +11,13 @@ const dataAPI = [
   { label: "Strawberry", value: "strawberry" },
 ]
 export const FilterDashboard = ({
+  setCount,
   filter,
   setFilter,
   dashboard,
   allRoads,
   setAllRoads,
+  count,
 }) => {
   const [getData, setGetData] = useState([])
   const [isOpenLayer, setIsOpenLayer] = useState(false)
@@ -48,7 +50,13 @@ export const FilterDashboard = ({
       <div className={`${styles.box}`}>
         <div className={`${styles.label}`}>Layer</div>
         <div className={`${styles.filter}`}>
-          <Filter options={getData} value={filter} setValue={setFilter} />
+          <Filter
+            setCount={setCount}
+            options={getData}
+            value={filter}
+            setValue={setFilter}
+            count={count}
+          />
         </div>
       </div>
       <div className={`${styles.rightText}`}>

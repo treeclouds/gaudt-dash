@@ -242,6 +242,7 @@ export const Volume = ({
       <div className={`${styles.labelDate}`}>Transportation</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <MultipleSelect
+          congestion={true}
           options={[
             { label: "Car", value: "car", check: false },
             { label: "Bus", value: "bus", check: false },

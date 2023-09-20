@@ -2,7 +2,14 @@ import Image from "next/image"
 import styles from "./layer.module.css"
 import { useEffect, useState } from "react"
 
-const Filter = ({ options, value, setValue, searchBar = "hidden" }) => {
+const Filter = ({
+  options,
+  value,
+  setValue,
+  searchBar = "hidden",
+  setCount,
+  count,
+}) => {
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState("")
   const [filteredData, setFilteredData] = useState([])
@@ -32,6 +39,9 @@ const Filter = ({ options, value, setValue, searchBar = "hidden" }) => {
   }
 
   function handleSelect(event) {
+    if (count >= 0) {
+      setCount(count + 1)
+    }
     setValue([event])
     setIsOpen(false)
     setSearch("")

@@ -27,7 +27,7 @@ const headers = [
   },
 ]
 
-export const Traffic = ({ filter, menu, allData }) => {
+export const Traffic = ({ filter, menu, allData, count, setCount }) => {
   const [pageTable, setPageTable] = useState(1)
   const [allDataTable, setAllDataTable] = useState()
   const [data, setData] = useState([])
@@ -83,6 +83,8 @@ export const Traffic = ({ filter, menu, allData }) => {
           menu={menu}
           submenu={"Volume"}
           filter={filter.length > 1 ? [filter[1]] : filter}
+          count={count}
+          setCount={setCount}
         />
       </div>
       <div className={`${styles.rightContent}`}>
@@ -130,15 +132,30 @@ export const Traffic = ({ filter, menu, allData }) => {
           />
         </div>
         <div className={`${styles.content}`}>
-          <div className={`${styles.titleIcon}`}>
-            <div className={`${styles.titleIconLeft}`}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              width: "100%",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                fontWeight: 600,
+                fontSize: 16,
+              }}
+            >
               <Image
                 alt="/icons/monitorActive.svg"
                 src={"/icons/monitorActive.svg"}
                 width={20}
                 height={20}
               />
-              <div className={`${styles.titleLeft}`}>Real-time Congestion</div>
+              <span s>Real-time Congestion</span>
             </div>
             <Image
               alt="/icons/options.svg"

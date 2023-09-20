@@ -8,7 +8,7 @@ import { Map } from "../../../components/map"
 import MapAlternative from "../../../components/mapAlternative"
 import { ForecastTraffic } from "../../../api"
 
-export const Forecasting = ({ filter }) => {
+export const Forecasting = ({ filter, count, setCount }) => {
   const [time, setTime] = useState([])
   const [inbound, setInbound] = useState([])
   const [outbound, setOutbound] = useState([])
@@ -67,6 +67,8 @@ export const Forecasting = ({ filter }) => {
           menu={"Forecasting"}
           submenu={submenu[pos]}
           filter={filter.length > 1 ? [filter[1]] : filter}
+          count={count}
+          setCount={setCount}
         />
       </div>
       <div className={`${styles.rightContent}`}>
