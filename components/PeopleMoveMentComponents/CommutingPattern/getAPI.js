@@ -52,7 +52,7 @@ export const getTotalTrip = async ({
 export const getTotalTrip2 = async ({ transport, time }) => {
   try {
     const res = await fetch(
-      `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&sort=desc&f=flow`
+      `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=${timeStart}%2B07:00&endtime=${timeEnd}%2B07:00&mode=${transport}&sort=desc&f=flow`
     )
     const data = await res.json()
     return data

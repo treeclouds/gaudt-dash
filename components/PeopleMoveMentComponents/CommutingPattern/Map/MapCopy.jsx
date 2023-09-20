@@ -1,36 +1,16 @@
 import React, { Component } from "react";
 import { DeckGL } from "deck.gl";
 import { FlowMapLayer } from "@flowmap.gl/layers";
-import {
-  fetchData,
-  FlowDatum,
-  initLilGui,
-  LocationDatum,
-  UI_INITIAL,
-  useUI,
-} from "./common/src";
-import * as d3scale from "d3-scale-chromatic";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { Map as ReactMapGl } from "react-map-gl";
 
 const MAPBOX_ACCESS_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
-const MAPBOX_STYLE_LIGHT = "mapbox://styles/mapbox/streets-v11";
 const MAPBOX_STYLE_DARK = "mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76";
 
 export default class FlowMap extends Component {
   state = {
-    config: useUI(UI_INITIAL, initLilGui),
-    tooltip: { x: 0, y: 0, object: null },
-    colorScheme: [
-      "#D3B5FF99",
-      "#96d2a4",
-      "#6dbc90",
-      "#4da284",
-      "#36877a",
-      "#266b6e",
-      "#6E63E5E5",
-    ],
+    tooltip: { x: 0, y: 0, origin: null, dest: null },
     data: {
       type: "FeatureCollection",
       features: [],
@@ -85,119 +65,151 @@ export default class FlowMap extends Component {
       dest: parseInt(item.did),
       count: item.c,
     }));
-
+    console.log("locations", locations);
+    console.log("FLOWS", flows);
     return { flows, locations };
   }
 
   getTooltipState(info) {
-    if (!info) return; // Add this line
-    if (info.object) {
-      return {
-        x: info.x,
-        y: info.y,
-        object: info.object,
-      };
-    } else {
-      return { x: 0, y: 0, object: null };
-    }
+    console.log("INFO", info)
+    // if (!info) return undefined;
+    // const {x, y, type} = info;
+    // const position = {left: x, top: y};
+    // switch (type) {
+    //   case 'location':
+    //     return {
+    //       position,
+    //       content: (
+    //         <>
+    //           <div>{object.name}</div>
+    //           <div>Incoming trips: {object.totals.incomingCount}</div>
+    //           <div>Outgoing trips: {object.totals.outgoingCount}</div>
+    //           <div>Internal or round trips: {object.totals.internalCount}</div>
+    //         </>
+    //       ),
+    //     };
+    //   case 'flow':
+    //     return {
+    //       position,
+    //       content: (
+    //         <>
+    //           <div>
+    //             {object.origin.id} → {object.dest.id}
+    //           </div>
+    //           <div>{object.count}</div>
+    //         </>
+    //       ),
+    //     };
+    // }
+    // return undefined;
+  }
+
+  setToolTip(event) {
+    console.log("TOOOL", event);
+    // const info = event;
+    // // if (!info) return; // Add this line
+    // if (info) {
+    //   const temp = {
+    //     x: info.x,
+    //     y: info.y,
+    //     origin: info.origin,
+    //     dest: info.dest,
+    //   };
+    //   console.log("OBJECT", temp);
+    //   this.setState({ tooltip: temp });
+    // } else {
+    //   const temp = {
+    //     x: 0,
+    //     y: 0,
+    //     origin: null,
+    //     dest: null,
+    //   };
+    //   this.setState({ tooltip: temp });
+    // }
   }
 
   render() {
-    // const config = useUI(UI_INITIAL, initLilGui);
-    const {
-      locations,
-      flows,
-      colors,
-      lightColor,
-      data,
-      group,
-      viewState,
-      config,
-    } = this.state;
-    const layers = [];
-
-    if (data) {
-      layers.push(
-        new FlowMapLayer({
-          id: "my-flowmap-layer",
-          data,
-          opacity: config.opacity,
-          pickable: true,
-          darkMode: config.darkMode,
-          colorScheme: config.colorScheme,
-          fadeAmount: config.fadeAmount,
-          fadeEnabled: config.fadeEnabled,
-          fadeOpacityEnabled: config.fadeOpacityEnabled,
-          locationTotalsEnabled: config.locationTotalsEnabled,
-          locationLabelsEnabled: config.locationLabelsEnabled,
-          animationEnabled: config.animationEnabled,
-          clusteringEnabled: config.clusteringEnabled,
-          clusteringAuto: config.clusteringAuto,
-          clusteringLevel: config.clusteringLevel,
-          adaptiveScalesEnabled: config.adaptiveScalesEnabled,
-          highlightColor: config.highlightColor,
-          maxTopFlowsDisplayNum: config.maxTopFlowsDisplayNum,
-          getLocationId: (loc) => loc.id,
-          getLocationLat: (loc) => loc.lat,
-          getLocationLon: (loc) => loc.lon,
-          getFlowOriginId: (flow) => flow.origin,
-          getLocationName: (loc) => loc.name,
-          getFlowDestId: (flow) => flow.dest,
-          getFlowMagnitude: (flow) => flow.count,
-          onHover: (info) => setTooltip(getTooltipState(info)),
-          onClick: (info) =>
-            console.log("clicked", info.object?.type, info.object, info),
-        })
-      );
-    }
-    // const flowMapLayer = new FlowMapLayer({
-    //   id: "flowmap-layer",
-    //   data: { locations, flows },
-    //   locations,
-    //   flows,
-    //   colors,
-    //   showTotals: true,
-    //   showLocationAreas: false,
-    //   pickable: true,
-    //   fadeEnabled: true,
-    //   fadeAmount: 50,
-    //   opacity: 0.8,
-    //   maxLocationCircleSize: 14,
-    //   maxFlowThickness: 14,
-    //   mixBlendMode: "screen",
-    //   tooltip: { x: 0, y: 0, object: null },
-    //   highlightColor: [255, 255, 255, 25],
-    //   getLocationId: (loc) => loc.id,
-    //   getFlowMagnitude: (flow) => flow.count || 0,
-    //   getFlowOriginId: (flow) => flow.origin,
-    //   getFlowDestId: (flow) => flow.dest,
-    //   getLocationCentroid: (loc) => [loc.lon, loc.lat],
-    //   onClick: () => {
-    //     console.log("aA");
-    //   },
-    //   onHover: (info) => {
-    //     this.setState({ tooltip: this.getTooltipState(info) });
-    //   },
-
-    //   getFlowColor: (flow) => {
-    //     if (flow.origin === 1) {
-    //       return lightColor;
-    //     }
-    //     return undefined;
-    //   },
-    // });
-
+    const { locations, flows, viewState } = this.state;
     const { tooltip } = this.state;
+    const customColorScheme = ["Purp"];
+    // const layers = [];
+
+    // if (flows) {
+    //   layers.push(
+    //     new FlowMapLayer({
+    //       id: 'my-flowmap-layer',
+    //       locations: locations,
+    //       flows: flows,
+    //       data: { locations, flows },
+    //       darkMode: false,
+    //       colorScheme: customColorScheme,
+    //       locationLabelsEnabled: true,
+    //       showTotals: true,
+    //       showLocationAreas: false,
+    //       pickable: true,
+    //       fadeEnabled: true,
+    //       fadeOpacityEnabled: true,
+    //       fadeAmount: 60,
+    //       clusteringEnabled: true,
+    //       maxLocationCircleSize: 14,
+    //       maxFlowThickness: 14,
+    //       mixBlendMode: "screen",
+    //       tooltip: { x: 0, y: 0, object: null },
+    //       highlightColor: '#ff9b29',
+    //       getLocationId: (loc) => loc.id,
+    //       getLocationLat: (loc) => loc.lat,
+    //       getLocationLon: (loc) => loc.lon,
+    //       getFlowOriginId: (flow) => flow.origin,
+    //       getLocationName: (loc) => loc.name,
+    //       getFlowDestId: (flow) => flow.dest,
+    //       getFlowMagnitude: (flow) => flow.count,
+    //       getLocationCentroid: (loc) => [loc.lon, loc.lat],
+    //       onHover: (e) => this.setToolTip(e),
+    //       // onHover: (e) => this.setState({tooltip: this.getTooltipState(e)}),
+    //       // onClick: (info) =>
+    //       //   console.log('clicked', info.object?.type, info.object, info),
+    //     }),
+    //   );
+    // }
+    const layers = new FlowMapLayer({
+      id: "my-flowmap-layer",
+      data: { locations, flows },
+      darkMode: false,
+      colorScheme: customColorScheme,
+      locationLabelsEnabled: true,
+      showTotals: true,
+      showLocationAreas: false,
+      pickable: true,
+      fadeEnabled: true,
+      fadeOpacityEnabled: true,
+      fadeAmount: 60,
+      clusteringEnabled: true,
+      maxLocationCircleSize: 14,
+      maxFlowThickness: 14,
+      mixBlendMode: "screen",
+      tooltip: { x: 0, y: 0, object: null },
+      highlightColor: "#ff9b29",
+      getLocationId: (loc) => loc.id,
+      getLocationLat: (loc) => loc.lat,
+      getLocationLon: (loc) => loc.lon,
+      getFlowOriginId: (flow) => flow.origin,
+      getLocationName: (loc) => loc.name,
+      getFlowDestId: (flow) => flow.dest,
+      getFlowMagnitude: (flow) => flow.count,
+      getLocationCentroid: (loc) => [loc.lon, loc.lat],
+      onHover: (event, info) => this.setState({tooltip: this.getTooltipState(event)}, () =>
+      console.log("TOOLTIP", this.state.tooltip)),
+      onClick: (info) =>
+        console.log('clicked', info.object?.type, info.object, info),
+    });
+
     return (
       <>
         <DeckGL
-          layers={layers}
+          initialViewState={viewState}
+          //  onViewStateChange={handleViewStateChange}
           controller={true}
-          viewState={viewState}
-          onViewStateChange={(evt) => {
-            this.setState({ viewState: evt.viewState });
-          }}
-          mapStyle={MAPBOX_STYLE_DARK}
+          layers={layers}
           style={{ width: "960px", height: "600px", top: "500" }}
         >
           <ReactMapGl
@@ -210,27 +222,30 @@ export default class FlowMap extends Component {
             style={{ width: 600, height: 400 }}
             mapStyle={MAPBOX_STYLE_DARK}
           />
-          {this.state.tooltip &&
-            this.state.tooltip.object &&
-            this.state.tooltip.object.name && (
-              <div
-                style={{
-                  position: "absolute",
-                  zIndex: 1,
-                  pointerEvents: "none",
-                  left: tooltip.x + 10, // Offset by 10px to avoid cursor overlap
-                  top: tooltip.y + 10, // Offset by 10px to avoid cursor overlap
-                  background: "white",
-                  padding: "8px",
-                  borderRadius: "4px",
-                  boxShadow: "0px 0px 8px rgba(0, 0, 0, 0.3)",
-                  transform: "translate(-50%, -100%)", // This will ensure the tooltip appears above and centered to the cursor
-                }}
-              >
-                {/* Render the content of your tooltip here */}
-                <div>{tooltip.object.name}</div>
-              </div>
-            )}
+          {/* {this.state.tooltip.origin && this.state.tooltip.dest ? (
+            <div
+              style={{
+                position: "absolute",
+                zIndex: 1,
+                pointerEvents: "none",
+                left: tooltip.x + 10, // Offset by 10px to avoid cursor overlap
+                top: tooltip.y + 10, // Offset by 10px to avoid cursor overlap
+                background: "white",
+                padding: "8px",
+                borderRadius: "4px",
+                boxShadow: "0px 0px 8px rgba(0, 0, 0, 0.3)",
+                transform: "translate(-50%, -100%)", // This will ensure the tooltip appears above and centered to the cursor
+              }}
+            >
+            
+              <div>{tooltip.origin.name}</div>
+            </div>
+          ) : null} */}
+          {/* {this.state.tooltip && (
+        <div className="tooltip" style={tooltip.position}>
+          {this.state.tooltip.content}
+        </div>
+      )} */}
         </DeckGL>
       </>
     );
