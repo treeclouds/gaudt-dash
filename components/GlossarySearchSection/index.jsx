@@ -4,18 +4,18 @@ import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
 import { Wrapper, PopularSection, PopularItem } from "./element";
 import InputAdornment from "@mui/material/InputAdornment";
-const Search = ({ setSearchTerm, searchTerm, setOpen }) => {
+const Search = ({ setSearchTerm, searchTerm, setOpen, list, title }) => {
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
   };
-  const popularSearch = ["Zonation", "Yardang", "Water Mapping"];
+  const popularSearch = list?.map((val)=> val.title)?.slice(0,4)
   return (
     <Wrapper>
       <div style={{ float: "right", cursor: "pointer" }}>
         <ClearIcon onClick={() => setOpen(false)} />
       </div>
       <h2 className="t20-semibold">
-        Transport Demand and Capacity Glossary Terms
+       {title}
       </h2>
       <p className="t14-regular">
         Discover all terms related to the product here

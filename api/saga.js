@@ -126,3 +126,19 @@ export async function getCountHeatMapFunction(mode) {
       });
   });
 }
+
+export async function getGlossaryList(mode="reports") {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `https://api-dev.gaudt.com/${mode}/getglossary?city=Jakarta`,
+        {}
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

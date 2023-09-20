@@ -17,7 +17,7 @@ const Menu = ({ MenuList, setOpen, open }) => {
 
   return (
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
-      {open ? <GlossaryComponent setOpen={setOpen} /> : null}
+      {open ? <GlossaryComponent mode="acc" title="Showcase" setOpen={setOpen} /> : null}
       <div className={`navBox`}>
         {MenuList?.map((val, index) => {
           return (
@@ -35,13 +35,15 @@ const Menu = ({ MenuList, setOpen, open }) => {
           )
         })}
       </div>
-      <div className={`rightContent`} onClick={() => setOpen(true)}>
+
+      <div className={`rightContent`}>
         <div className={`btnIcon`}>
           <Image
             alt={"/icons/icon-glossary.svg"}
             src={"/icons/icon-glossary.svg"}
             width={34}
             height={34}
+            onClick={()=>setOpen(true)}
           />
         </div>
         <div className={`btn`} onClick={()=> router.push('/home/insight')}>Insight</div>

@@ -129,8 +129,7 @@ const Affordability = () => {
     return (
       <div style={{ minWidth: "1280px", minHeight: "720px" }}>
         {open ? 
-        <GlossaryComponent setOpen={setOpen}/>
-        
+        <GlossaryComponent mode="hnt" title="Affordability" setOpen={setOpen}/>
         :null}
         <Navbar title="Affordability" />
         <div className={`${styles.container}`}>
