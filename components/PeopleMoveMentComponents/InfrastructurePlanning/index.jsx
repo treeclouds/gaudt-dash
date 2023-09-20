@@ -316,6 +316,7 @@ const InfrastructurePlanning = () => {
             <WeeklyDatePicker
               value={selectedWeekly}
               setValue={setSelectedWeekly}
+              rangeOneWeek={false}
             />
           </div>
         </Filter>
