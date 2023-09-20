@@ -3,38 +3,49 @@ import { DeckGL } from "deck.gl";
 import { FlowMapLayer } from "@flowmap.gl/layers";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { Map as ReactMapGl } from "react-map-gl";
+import styled from 'styled-components'
 
+const ToolWrapper = styled.div`
+   position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  left: 160px;
+  top: 200px;
+  background: white;
+  padding: 8px;
+  border-radius: 4px;
+  width: 300px;
+  box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -100%);
+  
+  .hide{
+    display:hidden;
+  }
+  .appear{
+    display:block;
+  }
+  
+
+`
 const MAPBOX_ACCESS_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 const MAPBOX_STYLE_DARK = "mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76";
 
 const FlowMap = (props) => {
   const [tooltip, setTooltip] = useState(null);
-  const [flows, setFlows] = useState([]);
-  const [locations, setLocations] = useState([]);
+  const locations = props?.locationsData?.map((item) => ({
+    id: parseInt(item[0]),
+    name: item[1],
+    lat: item[2],
+    lon: item[3],
+  }));
 
-  useEffect(() => {
-    const { flows, locations } = processData(props);
-    setFlows(flows);
-    setLocations(locations);
-  }, [props]);
+  const flows = props?.geoJson?.dataset?.source?.map((item) => ({
+    origin: parseInt(item.oid),
+    dest: parseInt(item.did),
+    count: item.c,
+  }));
 
-  const processData = (data) => {
-    const locations = data?.locationsData?.map((item) => ({
-      id: parseInt(item[0]),
-      name: item[1],
-      lat: item[2],
-      lon: item[3],
-    }));
-
-    const flows = data?.geoJson?.dataset?.source?.map((item) => ({
-      origin: parseInt(item.oid),
-      dest: parseInt(item.did),
-      count: item.c,
-    }));
-
-    return { flows, locations };
-  };
 
   const viewState = {
     width: 1,
@@ -52,6 +63,7 @@ const FlowMap = (props) => {
     normalize: undefined,
   };
   let test = {};
+
   const onHover = (event, info) => {
     test = {
       x: event?.x,
@@ -63,29 +75,26 @@ const FlowMap = (props) => {
     const latestValueElement = document.getElementById("latestValue");
 
     const coordinatesElement = document.createElement("p");
-    coordinatesElement.textContent = `Coordinate X: ${test?.x}, Y: ${test?.y}`;
+    coordinatesElement.textContent = `Coordinate X: ${test?.x || 0}, Y: ${test?.y ||0}`;
 
     const originElement = document.createElement("p");
-    originElement.textContent = `Origin: ${test?.origin?.name}`;
+    originElement.textContent = `Origin: ${test?.origin?.name || "...."}`;
 
     const destinationElement = document.createElement("p");
-    destinationElement.textContent = `Destination: ${test?.dest?.name}`;
-
-    document.body.appendChild(coordinatesElement);
-    document.body.appendChild(originElement);
-    document.body.appendChild(destinationElement);
+    destinationElement.textContent = `Destination: ${test?.dest?.name ||"...."}`;
 
     const concatenatedText = `
+    <div className="appear">
     ${coordinatesElement.textContent}<br/>
     ${originElement.textContent}<br/>
     ${destinationElement.textContent}
+    </div>
     `;
-
     latestValueElement.innerHTML = concatenatedText;
   };
 
   const handleViewStateChange = () => {
-    setTooltip(null);
+    const latestValueElement = document.getElementById("latestValue");
   };
   const customColorScheme = ["Purp"];
   const layers = new FlowMapLayer({
@@ -114,7 +123,7 @@ const FlowMap = (props) => {
     getFlowDestId: (flow) => flow.dest,
     getFlowMagnitude: (flow) => flow.count,
     onHover: onHover,
-    onClick: (info) => console.log("clicked", info),
+    onClick: props.setSelectedSummary,
   });
 
   return (
@@ -143,43 +152,9 @@ const FlowMap = (props) => {
             
           )} */}
       </DeckGL>
-      {tooltip ? (
-        <div
-          style={{
-            position: "absolute",
-            zIndex: 1,
-            pointerEvents: "none",
-            left: tooltip.x + 10,
-            top: tooltip.y + 10,
-            background: "white",
-            padding: "8px",
-            borderRadius: "4px",
-            boxShadow: "0px 0px 8px rgba(0, 0, 0, 0.3)",
-            transform: "translate(-50%, -100%)", // This will ensure the tooltip appears above and centered to the cursor
-          }}
-        >
-          <div>
-            <label>Coordinate X : {test.x}</label>
-            <label>Coordinate Y : {test.y}</label>
-          </div>
-        </div>
-      ) : null}
 
-      <div
-        style={{
-          position: "absolute",
-          zIndex: 1,
-          pointerEvents: "none",
-          left: 250,
-          top: 250,
-          background: "white",
-          padding: "8px",
-          borderRadius: "4px",
-          boxShadow: "0px 0px 8px rgba(0, 0, 0, 0.3)",
-          transform: "translate(-50%, -100%)",
-        }}
-        id="latestValue"
-      ></div>
+     <ToolWrapper id="latestValue" className="appear"/>
+ 
     </div>
   );
 };

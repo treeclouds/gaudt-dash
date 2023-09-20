@@ -216,6 +216,7 @@ export const CommutingPattern = () => {
   const [origin, setOrigin] = useState()
   const [destination, setDestination] = useState()
   const [transport, setTransport] = useState()
+  const [selectedSummray, setSelectedSummary]= useState(null)
 
   async function loadLocations() {
     console.log(transport)
@@ -730,7 +731,7 @@ export const CommutingPattern = () => {
                 showTable ? (
                   <Table locationsData={locationsData} geoJson={allData} />
                 ) : (
-                  <FlowMap locationsData={locationsData} geoJson={allData} />
+                  <FlowMap setSelectedSummary={setSelectedSummary} locationsData={locationsData} geoJson={allData} />
                 )
               ) : (
                 <></>
@@ -747,6 +748,7 @@ export const CommutingPattern = () => {
             overflowY: "scroll",
           }}
         >
+          {console.log(selectedSummray)}
           <div style={{ height: 2000 }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <div style={{ fontWeight: 600, fontSize: 18 }}>Summary</div>
@@ -767,7 +769,7 @@ export const CommutingPattern = () => {
                   Origin
                 </div>
                 <div style={{ marginBottom: 5, fontSize: 14 }}>
-                  {ODC ? ODC[0] : "no data"}
+                  {selectedSummray ? selectedSummray?.origin?.name : "no data"}
                 </div>
                 <Image
                   src={"icons/arrow.svg"}
@@ -780,7 +782,8 @@ export const CommutingPattern = () => {
                   Destination
                 </div>
                 <div style={{ marginBottom: 5, fontSize: 14 }}>
-                  {ODC ? ODC[2] : "no data"}
+                {selectedSummray ? selectedSummray?.dest?.name : "no data"}
+
                 </div>
                 <div
                   style={{
@@ -807,7 +810,7 @@ export const CommutingPattern = () => {
                   Total Trip
                 </span>
                 <span style={{ fontSize: "16px", fontWeight: 700 }}>
-                  {ODC ? ODC[4] : "no data"}
+                  {selectedSummray ? selectedSummray?.count : "no data"}
                 </span>
               </div>
             </div>
