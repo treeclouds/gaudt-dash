@@ -16,6 +16,7 @@ import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
 import ModalCompareMap from "../modalCompareMap";
 import Legend from "../Legend";
 import { getSummary } from "../../../../api";
+import { formatCurrency } from "../../../../utils/formatter";
 
 const MAPBOX_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -83,7 +84,6 @@ const filterPolygon = {
     "fill-opacity": 1,
   },
 };
-
 
 const MapTransportationCost = ({
   setIsCompare,
@@ -215,7 +215,15 @@ const MapTransportationCost = ({
         const dummy = {
           tooltip: {
             tringger: "item",
-            formatter: "<b>{b0}</b><br/>Cost: <b>{c0}K</b>",
+            formatter: function (params) {
+              // Assuming you're working with a basic series
+              const value = params.data.value; // Adjust accordingly if you have multiple series or different data structures
+              const multipliedValue = value * 1000;
+
+              return `<b>${params.name}</b><br/>Cost: <b>${formatCurrency(
+                multipliedValue
+              )}</b>`;
+            },
           },
           xAxis: {
             type: "category",

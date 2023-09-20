@@ -25,18 +25,23 @@ export const IconTitle = styled.div`
 `;
 
 export const Body = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   gap: 4px;
+  width: 100%;
 `;
 
 export const Row = styled.div`
-  display: flex;
+  display: grid;
   flex-direction: row;
   align-items: center;
   gap: 8px;
 `;
+
+export const Col = styled.div`
+  display: grid;
+  flex-direction: col;
+  align-items: center;
+  gap: 8px;
+`
 
 export const Value = styled.div`
   color: var(--gray-900, #101828);

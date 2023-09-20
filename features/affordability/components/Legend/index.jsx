@@ -1,5 +1,6 @@
 import React from "react";
 import { Color, ContentWrapper, Wrapper } from "./element";
+import { formatNumber } from "../../../../utils/formatter";
 
 const Legend = ({ label, pos, listColor,  listGrade}) => {
 
@@ -16,14 +17,14 @@ const Legend = ({ label, pos, listColor,  listGrade}) => {
           <Color color={listColor[6]}/>
           <Color color={listColor[7]}/>
           {/* Housing Cost */}
-          <div className="t12-regular">{listGrade[0]} {label === "Affordability Cost" ? "%" : null}</div>
-          <div className="t12-regular">{listGrade[1]} {label === "Affordability Cost" ? "%" : null}</div>
-          <div className="t12-regular">{listGrade[2]} {label === "Affordability Cost" ? "%" : null}</div>
-          <div className="t12-regular">{listGrade[3]} {label === "Affordability Cost" ? "%" : null}</div>
-          <div className="t12-regular">{listGrade[4]} {label === "Affordability Cost" ? "%" : null}</div>
-          <div className="t12-regular">{listGrade[5]} {label === "Affordability Cost" ? "%" : null}</div>
-          <div className="t12-regular">{listGrade[6]} {label === "Affordability Cost" ? "%" : null}</div>
-          <div className="t12-regular">{">"}{listGrade[7]} {label === "Affordability Cost" ? "%" : null}</div>
+          <div className="t12-regular">{formatNumber(listGrade[0], 0)} {label === "Affordability Cost" ? "%" : null}</div>
+          <div className="t12-regular">{formatNumber(listGrade[1], 0)} {label === "Affordability Cost" ? "%" : null}</div>
+          <div className="t12-regular">{formatNumber(listGrade[2], 0)} {label === "Affordability Cost" ? "%" : null}</div>
+          <div className="t12-regular">{formatNumber(listGrade[3], 0)} {label === "Affordability Cost" ? "%" : null}</div>
+          <div className="t12-regular">{formatNumber(listGrade[4], 0)} {label === "Affordability Cost" ? "%" : null}</div>
+          <div className="t12-regular">{formatNumber(listGrade[5], 0)} {label === "Affordability Cost" ? "%" : null}</div>
+          <div className="t12-regular">{formatNumber(listGrade[6], 0)} {label === "Affordability Cost" ? "%" : null}</div>
+          <div className="t12-regular">{">"}{formatNumber(listGrade[7], 0)} {label === "Affordability Cost" ? "%" : null}</div>
         </ContentWrapper>
     </Wrapper>
   );
