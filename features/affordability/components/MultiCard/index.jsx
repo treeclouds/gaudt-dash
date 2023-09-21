@@ -31,14 +31,14 @@ const MultiCard = ({ color, data }) => {
           Rental Rates
         </IconTitle>
         <div className={`row`}>
-          <div className={`col-2 t14-regular`}>Apartment</div>
-          <div className={`col-10 t16-bold`} >
+          <div className={`col-4 t14-regular`}>Apartment</div>
+          <div className={`col-8 t16-bold`} >
             : {formatCurrency(data.rentalApart)} / Month
           </div>
         </div>
         <div className={`row`}>
-          <div className={`col-2 t14-regular`}>House</div>
-          <div className={`col-10 t16-bold`} >
+          <div className={`col-4 t14-regular`}>House</div>
+          <div className={`col-8 t16-bold`} >
             : {formatCurrency(data.rentalHouse)} / Month
           </div>
         </div>
