@@ -27,7 +27,7 @@ const headers = [
   },
 ]
 
-export const Traffic = ({ filter, menu, allData }) => {
+export const Traffic = ({ filter, menu, allData, count, setCount }) => {
   const [pageTable, setPageTable] = useState(1)
   const [allDataTable, setAllDataTable] = useState()
   const [data, setData] = useState([])
@@ -83,6 +83,8 @@ export const Traffic = ({ filter, menu, allData }) => {
           menu={menu}
           submenu={"Volume"}
           filter={filter.length > 1 ? [filter[1]] : filter}
+          count={count}
+          setCount={setCount}
         />
       </div>
       <div className={`${styles.rightContent}`}>
@@ -130,15 +132,30 @@ export const Traffic = ({ filter, menu, allData }) => {
           />
         </div>
         <div className={`${styles.content}`}>
-          <div className={`${styles.titleIcon}`}>
-            <div className={`${styles.titleIconLeft}`}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              width: "100%",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                fontWeight: 600,
+                fontSize: 16,
+              }}
+            >
               <Image
                 alt="/icons/monitorActive.svg"
                 src={"/icons/monitorActive.svg"}
                 width={20}
                 height={20}
               />
-              <div className={`${styles.titleLeft}`}>Congestion Now</div>
+              <span s>Real-time Congestion</span>
             </div>
             <Image
               alt="/icons/options.svg"
@@ -167,7 +184,7 @@ export const Traffic = ({ filter, menu, allData }) => {
                     )}`
                   : `Rp0`
               }`,
-              param: "+40",
+              // param: "+40",
               footer: "From Feb 20, 2022 - May 20, 2022",
             }}
           />
@@ -193,8 +210,8 @@ export const Traffic = ({ filter, menu, allData }) => {
           <div className={`${styles.titleIcon}`}>
             <div className={`${styles.titleIconLeft}`}>
               <Image
-                alt="/icons/monitorActiveBlue.svg"
-                src={"/icons/monitorActiveBlue.svg"}
+                alt="/icons/speed-congestion.svg"
+                src={"/icons/speed-congestion.svg"}
                 width={20}
                 height={20}
               />
@@ -228,18 +245,18 @@ export const Traffic = ({ filter, menu, allData }) => {
                     }%`
                   : `0%`
               }`,
-              param: `${
-                dataPerRoad.length > 0
-                  ? `${
-                      dataPerRoad.filter((a) => a.Direction === speedFilter)
-                        .length > 0
-                        ? dataPerRoad.filter(
-                            (a) => a.Direction === speedFilter
-                          )[0].traffic["pct_of_ffs"]
-                        : 0
-                    }`
-                  : `0`
-              }`,
+              // param: `${
+              //   dataPerRoad.length > 0
+              //     ? `${
+              //         dataPerRoad.filter((a) => a.Direction === speedFilter)
+              //           .length > 0
+              //           ? dataPerRoad.filter(
+              //               (a) => a.Direction === speedFilter
+              //             )[0].traffic["pct_of_ffs"]
+              //           : 0
+              //       }`
+              //     : `0`
+              // }`,
               footer:
                 "Traffic congestion or other road obstacles causing delays.",
             }}
@@ -309,8 +326,8 @@ export const Traffic = ({ filter, menu, allData }) => {
           <div className={`${styles.titleIcon}`}>
             <div className={`${styles.titleIconLeft}`}>
               <Image
-                alt="/icons/monitorActiveGreen.svg"
-                src={"/icons/monitorActiveGreen.svg"}
+                alt="/icons/volume-congestion.svg"
+                src={"/icons/volume-congestion.svg"}
                 width={20}
                 height={20}
               />
@@ -343,7 +360,7 @@ export const Traffic = ({ filter, menu, allData }) => {
                     }`
                   : `0`
               }`,
-              param: "+12,5",
+              // param: "+12,5",
               footer: "V/C Ratio ideal is less than 0,85",
             }}
           />
@@ -351,7 +368,7 @@ export const Traffic = ({ filter, menu, allData }) => {
 
         <div className={`${styles.content}`}>
           <div className={`${styles.summaryTitle}`}>
-            Speed Traffic Breakdown
+            Volume Traffic Breakdown
           </div>
         </div>
 

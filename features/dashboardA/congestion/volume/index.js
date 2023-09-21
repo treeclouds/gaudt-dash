@@ -726,6 +726,7 @@ export const Volume = ({
       <div className={`${styles.labelDate}`}>Transportation</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <MultipleSelect
+          congestion={true}
           options={volumeOptions}
           filter={[...new Set(filterTransport)]}
           setFilter={setFilterTransport}

@@ -2,8 +2,8 @@ import styled from "styled-components";
 
 export const Wrapper = styled.div`
   position: absolute;
-  top: 150px;
-  right: 30px;
+  top:  ${(props) => (props.top ? `${props.top}px` : "150px")};;
+  right:  ${(props) => (props.right ? `${props.right}px` : "30px")};
   width: max-content;
   background-color: white;
   z-index: 101;

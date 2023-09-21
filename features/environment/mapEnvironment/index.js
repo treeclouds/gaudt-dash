@@ -14,8 +14,7 @@ import {
   liveTraffic,
 } from "../../../api"
 
-export default function MapEnvironment({ submenu, menu, layers, get }) {
-  const [volume, setVolume] = useState([])
+export default function MapEnvironment({ layers, get, openSummary }) {
   const [zoom, setZoom] = useState(12.5)
   const [source, setSource] = useState({})
   const [source2, setSource2] = useState()
@@ -63,7 +62,19 @@ export default function MapEnvironment({ submenu, menu, layers, get }) {
     id: "vol1",
     type: "line",
     paint: {
-      "line-color": "#000000",
+      "line-color": [
+        "interpolate",
+        ["linear"],
+        ["get", "Total_Kilometers"],
+        0,
+        "green",
+        3,
+        "yellow",
+        5,
+        "orange",
+        6,
+        "red",
+      ],
       "line-width": 5,
     },
   }
@@ -177,107 +188,117 @@ export default function MapEnvironment({ submenu, menu, layers, get }) {
       </Map>
     </>
   )
-}
-
-function LegendMap() {
-  return (
-    <div
-      style={{
-        borderRadius: 6,
-        position: "absolute",
-        bottom: 30,
-        left: 30,
-        backgroundColor: "white",
-        height: 60,
-        width: 228,
-        padding: 20,
-        paddingTop: 0,
-      }}
-    >
-      <div className="d-flex mt-3 justify-content-center">
-        <div>
-          <div
-            style={{
-              width: 20,
-              height: 14,
-              backgroundColor: "#377D61",
-            }}
-          />
-          <TextInput fontSize={12} value={0} />
+  function LegendMap() {
+    return (
+      <div
+        style={{
+          borderRadius: 6,
+          position: "absolute",
+          bottom: 30,
+          left: 30,
+          backgroundColor: "white",
+          height: 92,
+          width: openSummary ? 228 : 548,
+          padding: 20,
+          paddingTop: 0,
+        }}
+      >
+        <div
+          style={{
+            marginTop: 10,
+            marginLeft: 2,
+            marginBottom: 10,
+            fontWeight: 700,
+            fontSize: 14,
+          }}
+        >
+          Level Carbon Emission
         </div>
-        <div style={{ marginLeft: 3 }}>
-          <div
-            style={{
-              width: 20,
-              height: 14,
-              backgroundColor: "#69A443",
-            }}
-          />
-          <TextInput fontSize={12} value={2} />
-        </div>
-        <div style={{ marginLeft: 3 }}>
-          <div
-            style={{
-              width: 20,
-              height: 14,
-              backgroundColor: "#8CB73D",
-            }}
-          />
-          <TextInput fontSize={12} value={4} />
-        </div>
-        <div style={{ marginLeft: 3 }}>
-          <div
-            style={{
-              width: 20,
-              height: 14,
-              backgroundColor: "#B1CB40",
-            }}
-          />
-          <TextInput fontSize={12} value={6} />
-        </div>
-        <div style={{ marginLeft: 3 }}>
-          <div
-            style={{
-              width: 20,
-              height: 14,
-              backgroundColor: "#F8ED33",
-            }}
-          />
-          <TextInput fontSize={12} value={8} />
-        </div>
-        <div style={{ marginLeft: 3 }}>
-          <div
-            style={{
-              width: 20,
-              height: 14,
-              backgroundColor: "#F8CD1C",
-            }}
-          />
-          <TextInput fontSize={12} value={10} />
-        </div>
-        <div style={{ marginLeft: 3 }}>
-          <div
-            style={{
-              width: 20,
-              height: 14,
-              backgroundColor: "#F39E1D",
-            }}
-          />
-          <TextInput fontSize={12} value={12} />
-        </div>
-        <div style={{ marginLeft: 3 }}>
-          <div
-            style={{
-              width: 20,
-              height: 14,
-              backgroundColor: "#B9481C",
-            }}
-          />
-          <TextInput fontSize={12} value={">14"} />
+        <div className="d-flex  justify-content-center">
+          <div>
+            <div
+              style={{
+                width: openSummary ? 20 : 60,
+                height: 14,
+                backgroundColor: "#377D61",
+              }}
+            />
+            <TextInput fontSize={12} value={openSummary ? 0 : "0"} />
+          </div>
+          <div style={{ marginLeft: 3 }}>
+            <div
+              style={{
+                width: openSummary ? 20 : 60,
+                height: 14,
+                backgroundColor: "#69A443",
+              }}
+            />
+            <TextInput fontSize={12} value={openSummary ? 2 : "2.000"} />
+          </div>
+          <div style={{ marginLeft: 3 }}>
+            <div
+              style={{
+                width: openSummary ? 20 : 60,
+                height: 14,
+                backgroundColor: "#8CB73D",
+              }}
+            />
+            <TextInput fontSize={12} value={openSummary ? 4 : "4.000"} />
+          </div>
+          <div style={{ marginLeft: 3 }}>
+            <div
+              style={{
+                width: openSummary ? 20 : 60,
+                height: 14,
+                backgroundColor: "#B1CB40",
+              }}
+            />
+            <TextInput fontSize={12} value={openSummary ? 6 : "6.000"} />
+          </div>
+          <div style={{ marginLeft: 3 }}>
+            <div
+              style={{
+                width: openSummary ? 20 : 60,
+                height: 14,
+                backgroundColor: "#F8ED33",
+              }}
+            />
+            <TextInput fontSize={12} value={openSummary ? 8 : "8.000"} />
+          </div>
+          <div style={{ marginLeft: 3 }}>
+            <div
+              style={{
+                width: openSummary ? 20 : 60,
+                height: 14,
+                backgroundColor: "#F8CD1C",
+              }}
+            />
+            <TextInput fontSize={12} value={openSummary ? 10 : "10.000"} />
+          </div>
+          <div style={{ marginLeft: 3 }}>
+            <div
+              style={{
+                width: openSummary ? 20 : 60,
+                height: 14,
+                backgroundColor: "#F39E1D",
+              }}
+            />
+            <TextInput fontSize={12} value={openSummary ? 12 : "12.000"} />
+          </div>
+          <div style={{ marginLeft: 3 }}>
+            <div
+              style={{
+                width: openSummary ? 20 : 60,
+                height: 14,
+                backgroundColor: "#B9481C",
+              }}
+            />
+            <TextInput fontSize={12} value={openSummary ? ">14" : ">14.000"} />
+          </div>
         </div>
       </div>
-    </div>
-  )
+    )
+  }
 }
 
 function TextInput({ fontSize, value }) {

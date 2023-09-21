@@ -10,51 +10,91 @@ import {
 import "mapbox-gl/dist/mapbox-gl.css"
 import { fetchData2, liveTraffic } from "../../api"
 
-export default function MapAlternative({ submenu, menu }) {
+export default function MapAlternative({
+  submenu,
+  menu,
+  filter,
+  clicked,
+  count,
+  setCount,
+}) {
   const [speed, setSpeed] = useState([])
   const [volume, setVolume] = useState([])
   const [cost, setCost] = useState([])
   const [allRoads, setAllRoads] = useState([])
-  const [zoom, setZoom] = useState(10)
+  const [zoom, setZoom] = useState(11)
+  const [data, setData] = useState()
+  const [line, setLine] = useState()
+  const [getMenu, setGetMenu] = useState()
   const [lngLat, setlngLat] = useState({
     lng: 106.80969,
     lat: -6.20008,
   })
+  const mapRef = useRef()
+  const getLayerLine = {
+    id: "Line1",
+    type: "line",
+    paint: {
+      "line-opacity": 1,
+      "line-color": ["get", "color"],
+      "line-width": 5,
+    },
+  }
 
+  const getLayer = {
+    id: "layer1",
+    type: "line",
+    paint: {
+      "line-opacity": count > 0 ? 0.3 : 0.5,
+      "line-color": ["get", "color"],
+      "line-width": 5,
+    },
+  }
   useEffect(() => {
     async function getLiveTraffic() {
       try {
         const data = await liveTraffic()
-        const getVolume = []
-        getVolume.push(
-          {
-            type: "FeatureCollection",
-            features: data.features.filter((a) => {
-              return a.properties.traffic.value === 1
-            }),
-          },
-          {
-            type: "FeatureCollection",
-            features: data.features.filter((a) => {
-              return a.properties.traffic.value === 2
-            }),
-          },
-          {
-            type: "FeatureCollection",
-            features: data.features.filter((a) => {
-              return a.properties.traffic.value === 3
-            }),
-          },
-          {
-            type: "FeatureCollection",
-            features: data.features.filter((a) => {
-              return a.properties.traffic.value === 4
-            }),
+        // // setData(data)
+
+        const lines = {
+          features: data.features.filter(
+            (a) => a.properties.Route_Name === filter[0].value
+          ),
+          type: "FeatureCollection",
+        }
+        const geometryLine = lines.features.map((a) => a.geometry)
+        const propertiesLine = lines.features.map((a, i) => {
+          return {
+            geometry: geometryLine[i],
+            properties: {
+              ...a.properties,
+              color: a.properties.traffic.color,
+            },
+            type: "Feature",
           }
-        )
-        // console.log("GET", getVolume)
-        // submenu === "Speed" ? setSpeed(getSpeed) : setVolume(getVolume)
-        setVolume(getVolume)
+        })
+        setLine({ features: propertiesLine, type: "FeatureCollection" })
+        if (lines?.features) {
+          mapRef.current?.flyTo({
+            center: [
+              lines.features[0].geometry.coordinates[0][4][0],
+              lines.features[0].geometry.coordinates[0][4][1],
+            ],
+            zoom: count > 0 ? 13 : 11,
+          })
+        }
+        const geometry = data.features.map((a) => a.geometry)
+        const properties = data.features.map((a, i) => {
+          return {
+            geometry: geometry[i],
+            properties: {
+              ...a.properties,
+              color: a.properties.traffic.color,
+            },
+            type: "Feature",
+          }
+        })
+        setData({ features: properties, type: "FeatureCollection" })
       } catch (error) {
         console.log("error di mapAlternative", error)
       }
@@ -65,9 +105,8 @@ export default function MapAlternative({ submenu, menu }) {
     const interval = setInterval(getLiveTraffic, 20000)
 
     return () => clearInterval(interval)
-  }, [submenu, menu])
+  }, [submenu, menu, filter])
 
-  const mapRef = useRef()
   const onMapLoad = useCallback(() => {}, [])
 
   return (
@@ -104,45 +143,12 @@ export default function MapAlternative({ submenu, menu }) {
           }}
         />
 
-        <>
-          {volume[0] ? (
-            <>
-              <Source id={`vol1`} type="geojson" data={volume[0]}>
-                <Layer {...layerVolume[3]} />
-              </Source>
-            </>
-          ) : (
-            <></>
-          )}
-          {volume[1] ? (
-            <>
-              <Source id={`vol2`} type="geojson" data={volume[1]}>
-                <Layer {...layerVolume[2]} />
-              </Source>
-            </>
-          ) : (
-            <></>
-          )}
-          {volume[2] ? (
-            <>
-              <Source id={`vol3`} type="geojson" data={volume[2]}>
-                <Layer {...layerVolume[1]} />
-              </Source>
-            </>
-          ) : (
-            <></>
-          )}
-          {volume[3] ? (
-            <>
-              <Source id={`vol4`} type="geojson" data={volume[3]}>
-                <Layer {...layerVolume[0]} />
-              </Source>
-            </>
-          ) : (
-            <></>
-          )}
-        </>
-
+        <Source id={`data1`} type="geojson" data={data}>
+          <Layer {...getLayer} />
+        </Source>
+        <Source id={`data2`} type="geojson" data={line}>
+          <Layer {...getLayerLine} />
+        </Source>
         <NavigationControl
           position="bottom-left"
           style={{
@@ -186,7 +192,6 @@ export default function MapAlternative({ submenu, menu }) {
             </div>
           </div>
         </div>
-
         <MapCost />
       </Map>
     </>

@@ -12,6 +12,7 @@ export const DropdownOriginDestination = (props) => {
     <div style={{ position: "relative" }}>
       <div
         style={{
+          color: origin && destination ? "" : "var(--gray-400, #98a2b3)",
           border: hide ? "" : "1px solid #625ADF",
           boxShadow: hide ? "" : "#625ADF 0px 1px 5px",
         }}
@@ -20,7 +21,7 @@ export const DropdownOriginDestination = (props) => {
       >
         {origin && destination
           ? `${(origin + " - " + destination).slice(0, 18)}...`
-          : "Select Origin and Destination"}
+          : "All Jakarta"}
         <div>
           <Image
             alt="/icons/drop.svg"

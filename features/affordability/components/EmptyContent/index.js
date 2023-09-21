@@ -2,9 +2,9 @@ import Image from "next/image";
 import React from "react";
 import { Wrapper } from "./element";
 
-const EmptyComponent = () => {
+const EmptyComponent = ({top, right}) => {
   return (
-    <Wrapper>
+    <Wrapper top={top} right={right}>
       <div className="content-empty">
         <Image src={`/icons/click.svg`} width={24} height={24} alt="click-icon" />
         <label className="t16-medium">Click on the map to set a location or use search</label>

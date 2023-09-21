@@ -3,7 +3,7 @@ import styles from "./multipleSelect.module.css"
 import Image from "next/image"
 import { CheckBoxItem } from "../checkBoxItem"
 
-export const MultipleSelect = ({ options, filter, setFilter }) => {
+export const MultipleSelect = ({ options, filter, setFilter, congestion }) => {
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState("")
   const [optionFilter, setOptionFilter] = useState(options)
@@ -30,9 +30,7 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
   }
 
   function selectedFormat() {
-    if (filter.length === options.length) {
-      return "Selected All"
-    } else if (filter.length < options.length) {
+    if (filter.length <= options.length) {
       const namesArray = filter.map((item) => item.label)
       return namesArray.join(", ")
     } else {
@@ -145,27 +143,31 @@ export const MultipleSelect = ({ options, filter, setFilter }) => {
           style={{ position: "absolute", zIndex: 1, width: "100%" }}
         >
           <div className={`${styles.modalContent}`}>
-            <div className={`${styles.inputBox}`}>
-              <Image
-                alt="/icons/searchIcon.svg"
-                src={"/icons/searchIcon.svg"}
-                width={20}
-                height={20}
-                style={{ marginRight: "14px" }}
-              />
-              <input
-                style={{
-                  width: "70%",
-                  height: "100%",
-                  border: "none",
-                  outline: "none",
-                  fontSize: "16px",
-                  lineHeight: "24px",
-                }}
-                onChange={(e) => handleChange(e.target.value)}
-                placeholder="Search"
-              />
-            </div>
+            {congestion ? (
+              <></>
+            ) : (
+              <div className={`${styles.inputBox}`}>
+                <Image
+                  alt="/icons/searchIcon.svg"
+                  src={"/icons/searchIcon.svg"}
+                  width={20}
+                  height={20}
+                  style={{ marginRight: "14px" }}
+                />
+                <input
+                  style={{
+                    width: "70%",
+                    height: "100%",
+                    border: "none",
+                    outline: "none",
+                    fontSize: "16px",
+                    lineHeight: "24px",
+                  }}
+                  onChange={(e) => handleChange(e.target.value)}
+                  placeholder="Search"
+                />
+              </div>
+            )}
             <div className={`${styles.containerList}`}>
               {isSelectedAll ? (
                 <div

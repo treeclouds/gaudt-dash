@@ -29,7 +29,7 @@ export const CardTime = ({ data }) => {
                 : 0
             )}
           </div>
-          <span className={`${styles.param}`}>
+          {/* <span className={`${styles.param}`}>
             <div className={`${styles.num}`}>
               +40
               <Image
@@ -39,7 +39,7 @@ export const CardTime = ({ data }) => {
                 height={8}
               />
             </div>
-          </span>
+          </span> */}
         </div>
         <div className={`${styles.time}`}>
           {/* Time: <b>Day</b>

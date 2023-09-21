@@ -1,8 +1,9 @@
-import React, {useState} from "react";
+import React, { useState, useEffect } from "react";
 import { SearchSection, GlossaryList } from "..";
+import { getGlossaryList } from "../../api/saga";
 import { Wrapper } from "./element";
 
-const GlossaryComponent = ({setOpen}) => {
+const GlossaryComponent = ({ setOpen, mode = "reports", title="-" }) => {
   const dummyData = [
     {
       id: 1,
@@ -13,8 +14,7 @@ const GlossaryComponent = ({setOpen}) => {
     {
       id: 10,
       title: "Bus and Driver",
-      description:
-        "Lorem Ipsum.",
+      description: "Lorem Ipsum.",
     },
     {
       id: 5,
@@ -42,13 +42,31 @@ const GlossaryComponent = ({setOpen}) => {
     },
   ];
 
-  const [searchTerm, setSearchTerm] = useState('')
-  const [data , setData] = useState(dummyData)
+  const [searchTerm, setSearchTerm] = useState("");
+  const [data, setData] = useState(dummyData);
 
-  const filteredData = data.filter((val) => val.title.toLowerCase().includes(searchTerm.toLowerCase()));
+  useEffect(() => {
+    const ListLocation = async function () {
+      const results = await getGlossaryList(mode);
+      if (results.status === 200) {
+        setData(results?.data);
+      }
+    };
+    ListLocation();
+  }, [mode]);
+
+  const filteredData = data.filter((val) =>
+    val.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
   return (
     <Wrapper>
-      <SearchSection searchTerm={searchTerm} setSearchTerm={setSearchTerm} setOpen={setOpen} />
+      <SearchSection
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        setOpen={setOpen}
+        list={filteredData}
+        title={title}
+      />
       <GlossaryList list={filteredData} />
     </Wrapper>
   );
