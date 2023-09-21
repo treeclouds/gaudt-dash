@@ -15,7 +15,8 @@ const IndexPage = () => {
   const [loading, setLoading] = useState(true);
   const [pdfData, setPdfData] = useState("");
   const [downloading, setDownloading] = useState(false);
-
+  const [errorDownload, setErrorDownload] = useState(false);
+  
   useEffect(() => {
     const getPDFData = async () => {
       // can be web URL
@@ -97,6 +98,7 @@ const IndexPage = () => {
       },
       (error) => {
         console.log("PDF error");
+        setErrorDownload(true)
       }
     );
   };
@@ -211,7 +213,7 @@ const IndexPage = () => {
           flexDirection: "column",
         }}
       >
-        {loading ? null : (
+        {loading || errorDownload ? null : (
           <DownloadWrapper>
             <div className="description">
               <Image
