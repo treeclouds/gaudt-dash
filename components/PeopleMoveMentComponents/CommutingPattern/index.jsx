@@ -3,6 +3,7 @@ import dynamic from "next/dynamic"
 import React, { useEffect, useState } from "react"
 import { Container, Filter, FilterComponent, ScrollParent } from "./element"
 import WeeklyDatePicker from "../../daterange/weekly"
+
 import Image from "next/image"
 import ReactEcharts from "echarts-for-react"
 import { Table } from "./Table"
@@ -699,6 +700,7 @@ export const CommutingPattern = () => {
                   value={selectedWeekly}
                   setValue={setSelectedWeekly}
                   handleApply={getTime}
+                  rangeOneWeek={false}
                 />
               </div>
               <div
