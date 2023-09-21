@@ -222,7 +222,7 @@ const MapAffordabilityCost = ({
     setAllLocation(allData);
   }, [allData]);
 
-  function handleApply(tempOrigin, tempDestination) {
+  async function handleApply(tempOrigin, tempDestination) {
     if (tempOrigin) {
       setOrigin(tempOrigin);
       localStorage.setItem("originAffordability", JSON.stringify(tempOrigin));
@@ -231,7 +231,7 @@ const MapAffordabilityCost = ({
       setFillOriginStyle(updateStyleClick("originStyle", "#FFF"));
       if (tempDestination) {
         setDestination(tempDestination);
-        getSummaryAPI(tempOrigin.WADMKD, tempDestiantion.WADMKD);
+        getSummaryAPI(tempOrigin.WADMKD, tempDestination.WADMKD);
         localStorage.setItem(
           "destinatinoAffordability",
           JSON.stringify(tempDestination)

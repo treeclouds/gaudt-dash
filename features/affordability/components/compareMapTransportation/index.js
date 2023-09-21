@@ -110,7 +110,14 @@ const CompareMapTransportation = ({
         },
         tooltip: {
           tringger: "item",
-          formatter:"<b>{b0}</b><br/>Cost: <b>{c0}K</b>"
+          formatter: function(params) {
+            // Assuming you're working with a basic series
+            const value = params[0].data;  // Adjust accordingly if you have multiple series or different data structures
+
+            const multipliedValue = value * 1000;
+
+            return `<b>${params[0].name}</b><br/>Cost: <b>${multipliedValue}</b>`;
+        }
         },
         series: [
           {
