@@ -283,7 +283,15 @@ const MapTransportationCost = ({
         const dummy = {
           tooltip: {
             tringger: "item",
-            formatter: "<b>{b0}</b><br/>Cost: <b>{c0}K</b>",
+            formatter: function (params) {
+              // Assuming you're working with a basic series
+              const value = params.data.value; // Adjust accordingly if you have multiple series or different data structures
+              const multipliedValue = value * 1000;
+
+              return `<b>${params.name}</b><br/>Cost: <b>${formatCurrency(
+                multipliedValue
+              )}</b>`;
+            },
           },
           xAxis: {
             type: "category",
@@ -479,7 +487,15 @@ const MapTransportationCost = ({
             const dummy = {
               tooltip: {
                 tringger: "item",
-                formatter: "<b>{b0}</b><br/>Cost: <b>{c0}K</b>",
+                formatter: function (params) {
+                  // Assuming you're working with a basic series
+                  const value = params.data.value; // Adjust accordingly if you have multiple series or different data structures
+                  const multipliedValue = value * 1000;
+    
+                  return `<b>${params.name}</b><br/>Cost: <b>${formatCurrency(
+                    multipliedValue
+                  )}</b>`;
+                },
               },
               xAxis: {
                 type: "category",
@@ -775,7 +791,7 @@ const MapTransportationCost = ({
                   <div className={`cardValue`}>
                     {(destination?.["d.dist"] / 1000).toFixed(2) ?? 0}
                   </div>
-                  <div className={`cardParam`}> KM</div>
+                  <div className={`cardParam`}> {console.log(destination)}</div>
                 </div>
                 <div className={`dashed`} />
                 <div className={`cardTitle`}>
