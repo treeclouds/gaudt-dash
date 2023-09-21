@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as PDFJS from "pdfjs-dist/build/pdf";
 import { LoadingScreen } from "..";
-import axios from 'axios'
+import axios from "axios";
+import { DownloadWrapper } from "./element";
+import Image from "next/image";
 
 PDFJS.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS.version}/pdf.worker.min.js`;
 
@@ -10,7 +12,8 @@ const IndexPage = () => {
   const pageRenderRef = useRef(null);
   const DEFAULT_SCALE = 1;
   const [progressTxt, setprogressTxt] = useState("");
-  const [loading,setLoading] = useState(true)
+  const [loading, setLoading] = useState(true);
+  const [pdfData, setPdfData] = useState("");
 
   useEffect(() => {
     const getPDFData = async () => {
@@ -18,13 +21,13 @@ const IndexPage = () => {
       const url = "https://api.gaudt.com/reports/getinsights?city=Jakarta";
 
       const response = await axios.get(url);
-      if (response.status === 200){
+      if (response.status === 200) {
+        setPdfData(response.data.report01);
         await downloadPDFFromURL(response.data.report01.url);
       }
     };
     getPDFData();
-  },[loading]);
-
+  }, [loading]);
 
   const downloadPDFFromURL = (url) => {
     const xhrObj = new XMLHttpRequest();
@@ -46,7 +49,7 @@ const IndexPage = () => {
             console.log("download complete");
             const pdfData = await convertBlobToBase64(xhrObj.response);
             await loadPDFWithBlob(pdfData);
-            setLoading(false)
+            setLoading(false);
           }
         }
       } catch (error) {
@@ -105,6 +108,15 @@ const IndexPage = () => {
       });
     }
   };
+  const handleDownloadClick = () => {
+    const pdfUrl = pdfData;
+
+    const downloadLink = document.createElement("a");
+    downloadLink.href = pdfUrl;
+    downloadLink.download = `${pdfData.descriptions}.pdf`;
+
+    downloadLink.click();
+  };
 
   const createContextForCanvas = (pdf, container, pageNo) => {
     return new Promise((resolve) => {
@@ -130,7 +142,7 @@ const IndexPage = () => {
         canvasInHTML.ctx = canvasInHTML?.canvas?.getContext("2d");
         canvasInHTML.ctx.canvas.willReadFrequently = true;
         canvasInHTML.canvas.height = viewport?.height;
-        canvasInHTML.canvas.width = viewport?.width ;
+        canvasInHTML.canvas.width = viewport?.width;
 
         li?.appendChild(canvasInHTML.canvas);
         container?.appendChild(li);
@@ -173,9 +185,9 @@ const IndexPage = () => {
     });
   };
 
-  if(loading){
-    return <LoadingScreen/>
-  }else{
+  if (loading) {
+    return <LoadingScreen />;
+  } else {
     return (
       <div
         style={{
@@ -185,6 +197,32 @@ const IndexPage = () => {
           flexDirection: "column",
         }}
       >
+      {loading ?null : 
+        <DownloadWrapper>
+          <div className="description">
+            <Image
+              alt={"/icons/text.svg"}
+              src={"/icons/text.svg"}
+              width={22}
+              height={22}
+              style={{ marginRight: "14px" }}
+            />
+            {pdfData.descriptions}
+          </div>
+          <div className="download-wrapper">
+            <div className="download-btn">
+              <Image
+                alt={"/icons/download-icon.svg"}
+                src={"/icons/download-icon.svg"}
+                width={22}
+                height={22}
+                style={{ marginRight: "14px" }}
+              />
+              <label onClick={handleDownloadClick}>Download PDF</label>
+            </div>
+          </div>
+        </DownloadWrapper>
+      }
         <div
           ref={pageRenderRef}
           style={{
@@ -198,9 +236,7 @@ const IndexPage = () => {
         ></div>
       </div>
     );
-
   }
-
 };
 
 export default IndexPage;
