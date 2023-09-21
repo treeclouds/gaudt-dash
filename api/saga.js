@@ -3,6 +3,33 @@ import axios from "axios";
 const BASE_URL = "https://api.mapbox.com/isochrone/v1";
 const BASE_URL_DEV = "https://api-dev.gaudt.com";
 
+export async function getDataAffordability() {
+  return new Promise(async (resolve) => {
+    axios.all([
+      axios.get("https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw_v2.geojson"), 
+      axios.get("https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-selatan-rw_v2.geojson"),
+      axios.get("https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-barat-rw_v2.geojson"),
+      axios.get("https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-timur-rw_v2.geojson"),
+      axios.get("https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-utara-rw_v2.geojson")
+    ])
+    .then(axios.spread((data1, data2, data3, data4, data5) =>
+      {
+        // const result = data1.data.features
+        // output of req.
+        console.log('data1', data1, 'data2', data2)
+        // const result = data1 + data2 + data3 + data4 + data5
+        // console.log("RESULT", result)
+        
+        const result = data1.data.features.concat(data2.data.features, data3.data.features, data4.data.features, data5.data.features)
+        console.log("REUSLT", result)
+        resolve(result);
+      }
+    )).catch((err) => {
+      resolve(err);
+    });;
+  })
+}
+
 export async function getIsochroneJsonFunction(payload, token) {
   return new Promise(async (resolve) => {
     axios

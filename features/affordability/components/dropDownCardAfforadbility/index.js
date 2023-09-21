@@ -41,6 +41,21 @@ const DropDownCardAfforadbility = ({
     getData();
   }, []);
 
+  useEffect(() => {
+    if (origin) {
+      setTemp(origin);
+    } else {
+      setTemp("");
+    }
+   
+    if (destination) {
+      setTemp2(destination)
+    } else {
+      setTemp2("")
+    }
+   
+  }, [origin, destination]);
+
   function handleOpenOrigin() {
     setIsOpenDestination(false);
     setIsOpenOrigin(!isOpenOrigin);
@@ -84,7 +99,7 @@ const DropDownCardAfforadbility = ({
     handleClose();
   }
 
-  async function handleApplyLocal() {
+  function handleApplyLocal() {
     const coordinate = temp.centroid
     let tempOrigin = temp;
     tempOrigin["longitude"] = coordinate.lng;
@@ -100,8 +115,8 @@ const DropDownCardAfforadbility = ({
     }
    
     handleApply(tempOrigin, tempDestination);
-    setTemp("");
-    setTemp2("");
+    // setTemp("");
+    // setTemp2("");
     handleOpen();
   }
   

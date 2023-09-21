@@ -11,6 +11,7 @@ import Leafmap from "../../features/leafmap";
 import { GlossaryComponent, LoadingScreen } from "../../components";
 import { getDataVizhints } from "../../api";
 import { useRouter } from 'next/router'
+import { getDataAffordability } from "../../api/saga";
 
 // TODO: Translation
 const menuList = ["Housing Cost", "Transportation Cost", "Affordability Cost"];
@@ -68,17 +69,36 @@ const Affordability = () => {
   async function addGeoJSONLayers(geoJSONURLs) {
     const result = [];
     try {
-      for (const url of geoJSONURLs) {
-        const response = await fetch(url);
-        const responseText = await response.text();
-        const geojsonData = extractJSONFromResponse(responseText);
+      const [jp, js, jb, jt, ju] = await Promise.all([
+        fetch(`${geoJSONURLs[0]}`), 
+        fetch(`${geoJSONURLs[1]}`), 
+        fetch(`${geoJSONURLs[2]}`), 
+        fetch(`${geoJSONURLs[3]}`), 
+        fetch(`${geoJSONURLs[4]}`), 
+      ]);
+      const [p, s, b, t, u] = await Promise.all([
+        extractJSONFromResponse(jp),
+        extractJSONFromResponse(js),
+        extractJSONFromResponse(jb),
+        extractJSONFromResponse(jt),
+        extractJSONFromResponse(),
+      ]);
+      result.push(p);
+      result.push(s);
+      result.push(b);
+      result.push(t);
+      result.push(u);
+      // for (const url of geoJSONURLs) {
+      //   const response = await fetch(url);
+      //   const responseText = await response.text();
+      //   const geojsonData = extractJSONFromResponse(responseText);
 
-        // Check if geojsonData is not null before adding it to the map
-        if (geojsonData) {
-          // Add GeoJSON source
-          result.push(...geojsonData.features);
-        }
-      }
+      //   // Check if geojsonData is not null before adding it to the map
+      //   if (geojsonData) {
+      //     // Add GeoJSON source
+      //     result.push(...geojsonData.features);
+      //   }
+      // }
       const bigJson = {
         features: result,
         type: "FeatureCollection",
@@ -103,8 +123,39 @@ const Affordability = () => {
     }
   }
 
+  // async function getInitData() {
+  //   await addGeoJSONLayers(geoJSONURLs);
+  //   await getDataVizhints()
+  //     .then((res) => {
+  //       setColorLayer(res.data.metadata);
+  //     })
+  //     .catch((err) => {
+  //       console.log(err);
+  //     });
+  //   localStorage.removeItem("originAffordability");
+  //   localStorage.removeItem("destinationAffordability");
+  //   localStorage.removeItem("origin");
+  //   localStorage.removeItem("destination");
+  //   setLoading(false);
+  // }
   async function getInitData() {
-    await addGeoJSONLayers(geoJSONURLs);
+    await getDataAffordability().then((res) => {
+      const bigJson = {
+        features: res,
+        type: "FeatureCollection",
+      };
+      console.log("RESULT => ", bigJson)
+      const listData = res.filter((obj, index) => {
+        return (
+          index ===
+          res.findIndex((o) => obj.properties.WADMKD === o.properties.WADMKD)
+        );
+      });
+      setListData(listData);
+      setAllData(bigJson);
+    }).catch((err) => {
+      console.log("ERROR", err)
+    })
     await getDataVizhints()
       .then((res) => {
         setColorLayer(res.data.metadata);
@@ -118,7 +169,7 @@ const Affordability = () => {
     localStorage.removeItem("destination");
     setLoading(false);
   }
-
+  
   useEffect(() => {
     getInitData();
   }, []);
