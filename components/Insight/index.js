@@ -14,6 +14,7 @@ const IndexPage = () => {
   const [progressTxt, setprogressTxt] = useState("");
   const [loading, setLoading] = useState(true);
   const [pdfData, setPdfData] = useState("");
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     const getPDFData = async () => {
@@ -108,14 +109,27 @@ const IndexPage = () => {
       });
     }
   };
-  const handleDownloadClick = () => {
-    const pdfUrl = pdfData;
+  const handleDownloadClick = async () => {
+    setDownloading(true);
+    try {
+      const response = await fetch(pdfData.url);
+      const blob = await response.blob();
 
-    const downloadLink = document.createElement("a");
-    downloadLink.href = pdfUrl;
-    downloadLink.download = `${pdfData.descriptions}.pdf`;
+      // Create a blob URL
+      const blobUrl = URL.createObjectURL(blob);
 
-    downloadLink.click();
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `${pdfData.descriptions}.pdf`; 
+      a.target = "_blank"; 
+      a.click();
+
+      URL.revokeObjectURL(blobUrl);
+      setDownloading(false);
+    } catch (error) {
+      console.error("Error downloading PDF", error);
+      setDownloading(false);
+    }
   };
 
   const createContextForCanvas = (pdf, container, pageNo) => {
@@ -197,32 +211,36 @@ const IndexPage = () => {
           flexDirection: "column",
         }}
       >
-      {loading ?null : 
-        <DownloadWrapper>
-          <div className="description">
-            <Image
-              alt={"/icons/text.svg"}
-              src={"/icons/text.svg"}
-              width={22}
-              height={22}
-              style={{ marginRight: "14px" }}
-            />
-            {pdfData.descriptions}
-          </div>
-          <div className="download-wrapper">
-            <div className="download-btn">
+        {loading ? null : (
+          <DownloadWrapper>
+            <div className="description">
               <Image
-                alt={"/icons/download-icon.svg"}
-                src={"/icons/download-icon.svg"}
+                alt={"/icons/text.svg"}
+                src={"/icons/text.svg"}
                 width={22}
                 height={22}
                 style={{ marginRight: "14px" }}
               />
-              <label onClick={handleDownloadClick}>Download PDF</label>
+              {pdfData.descriptions}
             </div>
-          </div>
-        </DownloadWrapper>
-      }
+            <div className="download-wrapper">
+              <div className="download-btn">
+                <Image
+                  alt={"/icons/download-icon.svg"}
+                  src={"/icons/download-icon.svg"}
+                  width={22}
+                  height={22}
+                  style={{ marginRight: "14px" }}
+                />
+                {downloading ? 
+                <label onClick={handleDownloadClick}>Downloading..</label>
+                :
+                <label onClick={handleDownloadClick}>Download PDF</label>
+                }
+              </div>
+            </div>
+          </DownloadWrapper>
+        )}
         <div
           ref={pageRenderRef}
           style={{
