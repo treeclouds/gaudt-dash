@@ -127,7 +127,7 @@ const IndexPage = () => {
       URL.revokeObjectURL(blobUrl);
       setDownloading(false);
     } catch (error) {
-      console.error("Error downloading PDF", error);
+      alert("Something went wrong.. Error downloading PDF")
       setDownloading(false);
     }
   };
