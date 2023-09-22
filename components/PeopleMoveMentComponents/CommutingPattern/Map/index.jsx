@@ -6,18 +6,18 @@ import { Map as ReactMapGl } from "react-map-gl";
 import styled from 'styled-components'
 
 const ToolWrapper = styled.div`
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  left: 160px;
-  top: 200px;
-  background: white;
-  padding: 8px;
-  border-radius: 4px;
-  width: 300px;
-  box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
-  transform: translate(-50%, -100%);
-  
+position: absolute;
+top: 0;
+right: 0;
+background: white;
+padding: 8px;
+border-radius: 4px;
+min-width: 200px;
+height: 100px;
+box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
+transform: translate(0, 0);
+text-align: right;
+
   .hide{
     display:hidden;
   }
@@ -77,15 +77,15 @@ const FlowMap = (props) => {
     const latestValueElement = document.getElementById("latestValue");
 
     const originElement = document.createElement("p");
-    originElement.textContent = `Origin: ${test?.origin?.name.replace(/HALTE|- NONBRT| STASIUN|- BRT/g, "").trim() || "...."}`;
+    originElement.textContent = ` ${test?.origin?.name.replace(/HALTE|- NONBRT| STASIUN|- BRT/g, "").trim() || "...."}`;
 
     const destinationElement = document.createElement("p");
-    destinationElement.textContent = `Destination: ${test?.dest?.name.replace(/HALTE|- NONBRT| STASIUN|- BRT/g, "").trim() ||"...."}`;
+    destinationElement.textContent = `${test?.dest?.name.replace(/HALTE|- NONBRT| STASIUN|- BRT/g, "").trim() ||"...."}`;
     const countElement = document.createElement("p");
     countElement.textContent = `Count: ${test?.count || 0}`;
 
     const nameElement = document.createElement("p");
-    nameElement.textContent = `${test?.name || ""}`;
+    nameElement.textContent = `${test?.name?.replace(/HALTE|- NONBRT| STASIUN|- BRT/g, "").trim() || ""}`;
 
     if (test?.name) {
       const concatenatedText = `

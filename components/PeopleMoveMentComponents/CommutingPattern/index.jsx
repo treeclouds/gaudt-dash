@@ -592,7 +592,7 @@ export const CommutingPattern = () => {
               >
                 <DropDown
                   name={transport}
-                  items={["TJ", "MRT", "LRT"]}
+                  items={["TJ", "MRT", "LRT","KCI"]}
                   setValue={setTransport}
                   falseTrue={falseTrue}
                   setFalseTrue={setFalseTrue}

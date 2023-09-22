@@ -27,77 +27,86 @@ export const Table = ({transport}) => {
   const [yAxisEnd, setYAxisEnd] = useState(1000);
   const [close, setClose] = useState(false);
   const [cookieAvailable, setCookieAvailable] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(true)
+  const [initialLoading, setInitialLoading] = useState(false)
 
 
   useEffect(() => {
     setInitialLoading(true)
 
+    const transformArray = (inputArray, transport) => {
+      let transformedArray
+
+      if (transport === "TJ") {
+        transformedArray = inputArray.map((item) => {
+          return item?.replace(/HALTE|- NONBRT|- BRT/g, "").trim()
+        })
+      } else if (transport === "MRT") {
+        transformedArray = inputArray.map((item) => {
+          return item?.replace(/MRT|STASIUN/g, "").trim()
+        })
+      } else if(transport ==="LRT") {
+        transformedArray = inputArray.map((item) => {
+          return item?.replace(/STASIUN|LRTJ/g, "").trim()
+        })
+      }else{
+        transformedArray = inputArray.map((item) => {
+          return item
+        })
+      }
+
+      // Sort the transformedArray alphabetically
+      transformedArray.sort((a, b) => {
+        return a.localeCompare(b)
+      })
+
+      return transformedArray
+    }
+
     const HeatMap = async function () {
       const results = await getCountHeatMapFunction(transport)
       if (results.status === 200) {
-
         setInitialLoading(false)
-        results.data.dataset.source.shift();
-
-        const origin = Array.from(
-          new Set(results.data.dataset.source.map((val) => val[0]))
-        )
-        const destination = Array.from(
-          new Set(results.data.dataset.source.map((val) => val[2]))
-        )
-
-        const transformArray = (inputArray, transport) => {
-          let transformedArray
-
-          if (transport === "TJ") {
-            transformedArray = inputArray.map((item) => {
-              return item?.replace(/HALTE|- NONBRT|- BRT/g, "").trim()
-            })
-          } else if (transport === "MRT") {
-            transformedArray = inputArray.map((item) => {
-              return item?.replace(/MRT|STASIUN/g, "").trim()
-            })
-          } else {
-            transformedArray = inputArray.map((item) => {
-              return item?.replace(/STASIUN|LRTJ/g, "").trim()
-            })
-          }
-
-          // Sort the transformedArray alphabetically
-          transformedArray.sort((a, b) => {
-            return a.localeCompare(b)
-          })
-
-          return transformedArray
-        }
-
-        const highestCount = results.data.dataset.source.reduce((max, item) => {
-          const count = item[4] // Access the fifth element (index 4)
-          return count > max ? count : max
-        }, -Infinity) // Initialize max with negative infinity
-
-        const lowestCount = results.data.dataset.source.reduce((min, item) => {
-          const count = item[4] // Access the fifth element (index 4)
-          return count < min ? count : min
-        }, Infinity) // Initialize min with positive infinity
-
-        setMinCount(lowestCount)
-        setMaxCount(highestCount)
-        setOrigin(transformArray(origin, transport))
-        setDestination(transformArray(destination, transport))
-
-        const transformedData = results.data.dataset.source.map((value) => {
-          const indexOrigin = origin.findIndex((entry) => entry === value[0])
-          const indexDestination = destination.findIndex(
-            (entry) => entry === value[2]
+        if(results?.data?.dataset?.source.length > 0){
+          results?.data?.dataset?.source?.shift();
+  
+          const origin = Array.from(
+            new Set(results?.data?.dataset?.source?.map((val) => val[0]))
           )
-          const count = value[4]
+          const destination = Array.from(
+            new Set(results?.data?.dataset?.source?.map((val) => val[2]))
+          )
+  
+         
+          const highestCount = results.data.dataset.source.reduce((max, item) => {
+            const count = item[4] // Access the fifth element (index 4)
+            return count > max ? count : max
+          }, -Infinity) // Initialize max with negative infinity
+  
+          const lowestCount = results.data.dataset.source.reduce((min, item) => {
+            const count = item[4] // Access the fifth element (index 4)
+            return count < min ? count : min
+          }, Infinity) // Initialize min with positive infinity
+  
+          setMinCount(lowestCount)
+          setMaxCount(highestCount)
+          setOrigin(transformArray(origin, transport))
+          setDestination(transformArray(destination, transport))
+  
+          const transformedData = results.data.dataset.source.map((value) => {
+            const indexOrigin = origin.findIndex((entry) => entry === value[0])
+            const indexDestination = destination.findIndex(
+              (entry) => entry === value[2]
+            )
+            const count = value[4]
+  
+            return [indexOrigin, indexDestination, count]
+          })
+  
+          setData(transformedData)
 
-          return [indexOrigin, indexDestination, count]
-        })
-
-        setData(transformedData)
+        }else{
+          return
+        }
       }
     }
     HeatMap()
@@ -437,7 +446,7 @@ export const Table = ({transport}) => {
           },
           show: true, // Display values inside the boxes
           formatter: function (params) {
-            return params.value[2] // Display the third value (your data value) inside the box
+            return params?.value[2] // Display the third value (your data value) inside the box
           },
         },
         itemStyle: {
@@ -456,8 +465,8 @@ export const Table = ({transport}) => {
 
   const handleChartClick = (param, echarts) => {
     if (param.componentType === "series") {
-      const originIndex = param.value[0]
-      const destinationIndex = param.value[1] // Get the Y-axis value
+      const originIndex = param?.value[0]
+      const destinationIndex = param?.value[1] // Get the Y-axis value
       console.log(`Destination: ${destination[destinationIndex]}`)
       console.log(`Origin: ${origin[originIndex]}`)
       console.log(`Count: ${param.value[2]}`)
