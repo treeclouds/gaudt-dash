@@ -16,94 +16,52 @@ export const Volume = ({
   startForecast,
   historical,
   forecasting,
+  filterName,
 }) => {
   const [poss, setPoss] = useState(0)
   const filter = ["Hourly", "Daily", "Weekly"]
   const [filterTransport, setFilterTransport] = useState([])
-  const [option, setOption] = useState(options())
   const [traffic, setTraffic] = useState("Inbound")
-
-  const showHideValue = (key) => {
-    setOption((prevData) => ({
-      ...prevData,
-      legend: {
-        ...prevData.legend,
-        selected: {
-          ...prevData.legend.selected,
-          [key]: !option.legend.selected[key],
-        },
-      },
-    }))
-  }
-
-  function convertToAMPM(time) {
-    const hour = parseInt(time, 10)
-
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
-
-    if (hour === 0) {
-      return "12 AM"
-    } else if (hour < 12) {
-      return formattedHour + " AM"
-    } else if (hour === 12) {
-      return "12 PM"
-    } else {
-      return hour - 12 < 10
-        ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM"
-    }
-  }
+  const [data, setData] = useState()
 
   useEffect(() => {
-    time ? addValue() : ""
-  }, [time])
+    async function getData() {
+      try {
+        const res =
+          filter[poss] === filter[0]
+            ? await fetch(
+                `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${filterName[0].value}&direction=all&type=vol&period=hour`
+              )
+            : filter[poss] === filter[1]
+            ? await fetch(
+                `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${filterName[0].value}&direction=all&type=vol&period=day`
+              )
+            : await fetch(
+                `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${filterName[0].value}&direction=all&type=vol&period=week`
+              )
+        const data = await res.json()
+        const dataOnly = data.dataset.source
+        const name = data.dataset.source[0]
+        const AllData = name.map((a, i) => {
+          return {
+            [a]: dataOnly
+              .slice(1)
+              .map((b) => b[i])
+              .filter((c) => c !== "-"),
+          }
+        })
 
-  function addValue() {
-    var arr = time.map((a) => {
-      return convertToAMPM(a.slice(11, 13))
-    })
-    var uniqueSigns = []
-    var countDict = {}
-
-    for (var i = 0; i < arr.length; i++) {
-      var elem = arr[i]
-      if (countDict.hasOwnProperty(elem)) {
-        countDict[elem] += 1
-        uniqueSigns.push(elem + "_" + countDict[elem])
-      } else {
-        countDict[elem] = 0
-        uniqueSigns.push(elem)
-      }
-    }
-    const timeFormat = uniqueSigns
-    const newOption = {
-      ...options(timeFormat[startForecast], timeFormat.length, startForecast),
-      xAxis: {
-        ...options(timeFormat[startForecast], timeFormat.length, startForecast)
-          .xAxis,
-        data: timeFormat,
-      },
-    }
-
-    console.log()
-
-    if (historical) {
-      const tryData = {
-        ...newOption,
-        legend: {
-          data: [`Inbound`, `Outbound`, `Combine`],
-          selected: {
-            Inbound: true,
-            Outbound: true,
-            Combine: true,
-          },
-          show: false,
-        },
-        series: [
+        const time = AllData[1].Short_time
+        const inbound = [
           {
-            name: `Inbound`,
+            name: "Car",
+            showSymbol: false,
+            type: "line",
+            smooth: true,
+            data: AllData[2].In_car,
             markLine: {
               symbol: "none",
+              lineStyle: { color: "red" },
               silent: true,
               label: { show: false },
               data: [
@@ -114,114 +72,363 @@ export const Volume = ({
                 },
               ],
             },
-            data: historical.inbound,
-            type: "line",
-            smooth: true,
-            showSymbol: false,
-            lineStyle: {
-              normal: {
-                width: 2.5,
-                color: "#625ADF",
-              },
-            },
           },
           {
-            name: `Outbound`,
-
-            data: historical.outbound,
+            name: "Car",
+            showSymbol: false,
             type: "line",
             smooth: true,
-            showSymbol: false,
             lineStyle: {
-              normal: {
-                width: 2.5,
-                color: "#7ACAF4",
-              },
+              type: "dashed",
             },
-          },
-          {
-            name: `Combine`,
-
-            data: historical.combine,
-            type: "line",
-            smooth: true,
-            showSymbol: false,
-            lineStyle: {
-              normal: {
-                width: 2.5,
-                color: "#FDB022",
-              },
-            },
-          },
-          {
-            name: `Inbound_forecasting`,
-
             data: [
-              ...historical.inbound
-                .map((a) => "-")
-                .slice(0, historical.inbound.length - 1),
-              historical.inbound[historical.inbound.length - 1],
-              ...forecasting.inbound,
+              ...AllData[2].In_car.map((a) => "").slice(0, -1),
+              AllData[2].In_car[AllData[2].In_car.length - 1],
+              ...AllData[11].In_car_forecast,
             ],
+          },
+          {
+            name: "Motorcycle",
+            showSymbol: false,
             type: "line",
             smooth: true,
+            markLine: {
+              symbol: "none",
+              lineStyle: { color: "red" },
+              silent: true,
+              label: { show: false },
+              data: [
+                {
+                  type: "max",
+                  name: "Line Marker",
+                  valueIndex: 0,
+                },
+              ],
+            },
+            data: AllData[3].In_motorcycle,
+          },
+          {
+            name: "Motorcycle",
             showSymbol: false,
-
+            type: "line",
+            smooth: true,
             lineStyle: {
-              normal: {
-                type: "dashed",
-                width: 1.5,
-                color: "#625ADF",
-              },
+              type: "dashed",
+            },
+            data: [
+              ...AllData[3].In_motorcycle.map((a) => "").slice(0, -1),
+              AllData[3].In_motorcycle[AllData[3].In_motorcycle.length - 1],
+              ...AllData[12].In_motorcycle_forecast,
+            ],
+          },
+          {
+            name: "Bus/Truck",
+            showSymbol: false,
+            type: "line",
+            smooth: true,
+            markLine: {
+              symbol: "none",
+              lineStyle: { color: "red" },
+              silent: true,
+              label: { show: false },
+              data: [
+                {
+                  type: "max",
+                  name: "Line Marker",
+                  valueIndex: 0,
+                },
+              ],
+            },
+            data: AllData[4].In_bustruck,
+          },
+          {
+            name: "Bus/Truck",
+            showSymbol: false,
+            type: "line",
+            smooth: true,
+            lineStyle: {
+              type: "dashed",
+            },
+            data: [
+              ...AllData[4].In_bustruck.map((a) => "").slice(0, -1),
+              AllData[4].In_bustruck[AllData[4].In_bustruck.length - 1],
+              ...AllData[13].In_bustruck_forecast,
+            ],
+          },
+        ]
+
+        const outbound = [
+          {
+            name: "Car",
+            showSymbol: false,
+            type: "line",
+            smooth: true,
+            data: AllData[5].Out_car,
+            markLine: {
+              symbol: "none",
+              lineStyle: { color: "red" },
+              silent: true,
+              label: { show: false },
+              data: [
+                {
+                  type: "max",
+                  name: "Line Marker",
+                  valueIndex: 0,
+                },
+              ],
             },
           },
           {
-            name: `Outbound_forecasting`,
-
-            data: [
-              ...historical.outbound
-                .map((a) => "-")
-                .slice(0, historical.outbound.length - 1),
-              historical.outbound[historical.outbound.length - 1],
-              ...forecasting.outbound,
-            ],
+            name: "Car",
+            showSymbol: false,
             type: "line",
             smooth: true,
-            showSymbol: false,
             lineStyle: {
-              normal: {
-                type: "dashed",
-                width: 1.5,
-                color: "#7ACAF4",
-              },
+              type: "dashed",
+            },
+            data: [
+              ...AllData[5].Out_car.map((a) => "").slice(0, -1),
+              AllData[5].Out_car[AllData[5].Out_car.length - 1],
+              ...AllData[14].Out_car_forecast,
+            ],
+          },
+          {
+            name: "Motorcycle",
+            showSymbol: false,
+            type: "line",
+            smooth: true,
+            markLine: {
+              symbol: "none",
+              lineStyle: { color: "red" },
+              silent: true,
+              label: { show: false },
+              data: [
+                {
+                  type: "max",
+                  name: "Line Marker",
+                  valueIndex: 0,
+                },
+              ],
+            },
+            data: AllData[6].Out_motorcycle,
+          },
+          {
+            name: "Motorcycle",
+            showSymbol: false,
+            type: "line",
+            smooth: true,
+            lineStyle: {
+              type: "dashed",
+            },
+            data: [
+              ...AllData[6].Out_motorcycle.map((a) => "").slice(0, -1),
+              AllData[6].Out_motorcycle[AllData[6].Out_motorcycle.length - 1],
+              ...AllData[15].Out_motorcycle_forecast,
+            ],
+          },
+          {
+            name: "Bus/Truck",
+            showSymbol: false,
+            type: "line",
+            smooth: true,
+            markLine: {
+              symbol: "none",
+              lineStyle: { color: "red" },
+              silent: true,
+              label: { show: false },
+              data: [
+                {
+                  type: "max",
+                  name: "Line Marker",
+                  valueIndex: 0,
+                },
+              ],
+            },
+            data: AllData[7].Out_bustruck,
+          },
+          {
+            name: "Bus/Truck",
+            showSymbol: false,
+            type: "line",
+            smooth: true,
+            lineStyle: {
+              type: "dashed",
+            },
+            data: [
+              ...AllData[7].Out_bustruck.map((a) => "").slice(0, -1),
+              AllData[7].Out_bustruck[AllData[7].Out_bustruck.length - 1],
+              ...AllData[16].Out_bustruck_forecast,
+            ],
+          },
+        ]
+        const combine = [
+          {
+            name: "Car",
+            showSymbol: false,
+            type: "line",
+            smooth: true,
+            data: AllData[8].T_car,
+            markLine: {
+              symbol: "none",
+              lineStyle: { color: "red" },
+              silent: true,
+              label: { show: false },
+              data: [
+                {
+                  type: "max",
+                  name: "Line Marker",
+                  valueIndex: 0,
+                },
+              ],
             },
           },
           {
-            name: `Combine_forecasting`,
-
-            data: [
-              ...historical.combine
-                .map((a) => "-")
-                .slice(0, historical.combine.length - 1),
-              historical.combine[historical.combine.length - 1],
-              ...forecasting.combine,
-            ],
+            name: "Car",
+            showSymbol: false,
             type: "line",
             smooth: true,
-            showSymbol: false,
             lineStyle: {
-              normal: {
-                type: "dashed",
-                width: 1.5,
-                color: "#FDB022",
-              },
+              type: "dashed",
+            },
+            data: [
+              ...AllData[8].T_car.map((a) => "").slice(0, -1),
+              AllData[8].T_car[AllData[8].T_car.length - 1],
+              ...AllData[17].T_car_forecast,
+            ],
+          },
+          {
+            name: "Motorcycle",
+            showSymbol: false,
+            type: "line",
+            smooth: true,
+            markLine: {
+              symbol: "none",
+              lineStyle: { color: "red" },
+              silent: true,
+              label: { show: false },
+              data: [
+                {
+                  type: "max",
+                  name: "Line Marker",
+                  valueIndex: 0,
+                },
+              ],
+            },
+            data: AllData[9].T_motorcycle,
+          },
+          {
+            name: "Motorcycle",
+            showSymbol: false,
+            type: "line",
+            smooth: true,
+            lineStyle: {
+              type: "dashed",
+            },
+            data: [
+              ...AllData[9].T_motorcycle.map((a) => "").slice(0, -1),
+              AllData[9].T_motorcycle[AllData[9].T_motorcycle.length - 1],
+              ...AllData[18].T_motorcycle_forecast,
+            ],
+          },
+          {
+            name: "Bus/Truck",
+            showSymbol: false,
+            type: "line",
+            smooth: true,
+            markLine: {
+              symbol: "none",
+              lineStyle: { color: "red" },
+              silent: true,
+              label: { show: false },
+              data: [
+                {
+                  type: "max",
+                  name: "Line Marker",
+                  valueIndex: 0,
+                },
+              ],
+            },
+            data: AllData[10].T_bustruck,
+          },
+          {
+            name: "Bus/Truck",
+            showSymbol: false,
+            type: "line",
+            smooth: true,
+            lineStyle: {
+              type: "dashed",
+            },
+            data: [
+              ...AllData[10].T_bustruck.map((a) => "").slice(0, -1),
+              AllData[10].T_bustruck[AllData[10].T_bustruck.length - 1],
+              ...AllData[19].T_bustruck_forecast,
+            ],
+          },
+        ]
+
+        const getData =
+          traffic === "Inbound"
+            ? inbound
+            : traffic === "Outbound"
+            ? outbound
+            : combine
+        const transport = filterTransport.map((a) => a.label)
+        const get = []
+        transport.map((a) => get.push(...getData.filter((b) => a === b.name)))
+        const getData2 = {
+          color: ["#625ADF", "#FDB022", "#7ACAF4"].reverse(),
+          xAxis: {
+            type: "category",
+            data: time,
+          },
+          yAxis: {
+            type: "value",
+          },
+          legend: {
+            data: ["Bus/Truck", "Car", "Motorcycle"],
+            icon: "circle",
+          },
+          tooltip: {
+            trigger: "axis",
+            formatter: (a) => {
+              function makeArrayUnique(arr) {
+                const uniqueArray = []
+                const seen = new Set()
+
+                for (const subArray of arr) {
+                  const subArrayString = JSON.stringify(subArray)
+
+                  if (!seen.has(subArrayString)) {
+                    uniqueArray.push(subArray)
+                    seen.add(subArrayString)
+                  }
+                }
+
+                return uniqueArray
+              }
+              const data = a.map((b) => [
+                b.seriesName.replace("", ""),
+                b.value,
+                b.marker,
+                b.axisValue,
+              ])
+              const data2 = makeArrayUnique(data).filter((a) => a[1] !== "")
+              let string = ""
+              data2.map((a) => {
+                string += `${a[2]} ${a[0]}: ${a[1]}<br/>`
+              })
+              return `${data2[0][3]}<br/>${string}`
             },
           },
-        ],
+          series: get,
+        }
+        setData(getData2)
+      } catch (error) {
+        console.log(error)
       }
-      setOption(tryData)
     }
-  }
+    getData()
+  }, [filterName, poss, traffic, filterTransport])
 
   return (
     <div className="mx-4">
@@ -244,69 +451,25 @@ export const Volume = ({
         <MultipleSelect
           congestion={true}
           options={[
+            { label: "Bus/Truck", value: "bustruck", check: false },
             { label: "Car", value: "car", check: false },
-            { label: "Bus", value: "bus", check: false },
-            { label: "Jet", value: "jet", check: false },
+            { label: "Motorcycle", value: "motorcycle", check: false },
           ]}
           filter={filterTransport}
           setFilter={setFilterTransport}
         />
       </div>
       <div className={`${styles.chartContainer}`}>
-        <div className={`${styles.legend}`}>
-          <div className={`${styles.basedLegend}`}>
-            <div
-              className={`${styles.labelLegend}`}
-              style={{ paddingRight: "16px" }}
-            >
-              Based:{" "}
-            </div>
-            <div className={`${styles.legendImage}`}>
-              <div className={`${styles.lebelImage}`}>
-                <div className={`${styles.icon}`}>
-                  <Image
-                    alt="/icons/circlepurple.svg"
-                    src={"/icons/circlepurple.svg"}
-                    width={12}
-                    height={12}
-                  />
-                </div>
-                <div className={`${styles.text}`}>Inbound</div>
-              </div>
-            </div>
-            <div className={`${styles.legendImage}`}>
-              <div className={`${styles.lebelImage}`}>
-                <div className={`${styles.icon}`}>
-                  <Image
-                    alt="/icons/circleblue.svg"
-                    src={"/icons/circleblue.svg"}
-                    width={12}
-                    height={12}
-                  />
-                </div>
-                <div className={`${styles.text}`}>Outbond</div>
-              </div>
-            </div>
-            <div className={`${styles.legendImage}`}>
-              <div className={`${styles.lebelImage}`}>
-                <div className={`${styles.icon}`}>
-                  <Image
-                    alt="/icons/circleyellow.svg"
-                    src={"/icons/circleyellow.svg"}
-                    width={12}
-                    height={12}
-                  />
-                </div>
-                <div className={`${styles.text}`}>Combine</div>
-              </div>
-            </div>
-          </div>
-        </div>
         <div className={`${styles.chart}`}>
-          <ReactEcharts
-            style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
-            option={option}
-          />
+          {data ? (
+            <ReactEcharts
+              style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
+              option={data}
+              notMerge={true}
+            />
+          ) : (
+            <>no data</>
+          )}
         </div>
       </div>
     </div>

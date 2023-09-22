@@ -133,50 +133,36 @@ export const Cost = ({
     }
   }
   useEffect(() => {
-    // if (CongestionData) {
-    //   if (day) {
-    //     addValueOnly()
-    //   } else {
-    //     setOption((prevOption) => ({
-    //       ...options("cost"),
-    //       xAxis: {
-    //         ...options("cost").xAxis,
-    //         data: ["0"],
-    //       },
-    //     }))
-
-    //     const newData = option.series.map((serie) => ({
-    //       ...serie,
-    //       data: [0],
-    //     }))
-    //     setOption((prevData) => ({
-    //       ...prevData,
-    //       series: newData,
-    //     }))
-    //   }
-    // } else {
-    //   setOption((prevOption) => ({
-    //     ...options("cost"),
-    //     xAxis: {
-    //       ...options("cost").xAxis,
-    //       data: ["0"],
-    //     },
-    //   }))
-
-    //   const newData = option.series.map((serie) => ({
-    //     ...serie,
-    //     data: [0],
-    //   }))
-    //   setOption((prevData) => ({
-    //     ...prevData,
-    //     series: newData,
-    //   }))
-    // }
+    async function getData() {
+      try {
+        const res = await fetch(
+          filter[costPos] === "Hourly"
+            ? "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=hour&voltype=smp&average=median"
+            : filter[costPos] === "Weekly"
+            ? "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=week&voltype=smp&average=median"
+            : "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=month&voltype=smp&average=median"
+        )
+        const data = await res.json()
+        const xAxis = data.dataset.source.slice(1).map((a) => a[1])
+        const inbound = data.dataset.source.slice(1).map((a) => a[2])
+        const outbound = data.dataset.source.slice(1).map((a) => a[3])
+        const total = data.dataset.source.slice(1).map((a) => a[4])
+        addValueOnly2({
+          xAxis,
+          inbound,
+          outbound,
+          total,
+        })
+      } catch (error) {
+        console.log(error)
+      }
+    }
     if (isCompare === true) {
       addComparisonValue()
     } else {
       removeComparisonValue()
-      addValueOnly()
+      // addValueOnly()
+      getData()
     }
   }, [
     CongestionData,
@@ -273,6 +259,68 @@ export const Cost = ({
     setOption(tryData)
   }
 
+  const addValueOnly2 = (speedData) => {
+    const newOption = {
+      ...options("speed"),
+      xAxis: {
+        ...options("speed").xAxis,
+        data: speedData.xAxis,
+      },
+    }
+
+    const tryData = {
+      ...newOption,
+      legend: {
+        data: [`Inbound`, `Outbound`, `Combine`],
+        selected: {
+          Inbound: true,
+          Outbound: true,
+          Combine: true,
+        },
+        show: false,
+      },
+      series: [
+        {
+          name: `Inbound`,
+          data: speedData.inbound,
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#625ADF",
+            },
+          },
+        },
+        {
+          name: `Outbound`,
+          data: speedData.outbound,
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#7ACAF4",
+            },
+          },
+        },
+        {
+          name: `Combine`,
+
+          data: speedData.total,
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#FDB022",
+            },
+          },
+        },
+      ],
+    }
+    setOption(tryData)
+  }
   const addComparisonValue = () => {
     const data = ["Inbound", "Outbound", "Combine"]
     const newOption = {

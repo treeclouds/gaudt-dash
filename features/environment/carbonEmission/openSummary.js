@@ -41,7 +41,7 @@ export const GetOpenSummary = ({
 
   useEffect(() => {
     // setLayer1(data[0])
-  }, [data])
+  }, [data, layer1, layer2])
 
   return (
     <div>

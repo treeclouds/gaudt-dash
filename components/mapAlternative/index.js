@@ -45,7 +45,7 @@ export default function MapAlternative({
     id: "layer1",
     type: "line",
     paint: {
-      "line-opacity": count > 0 ? 0.3 : 0.5,
+      "line-opacity": count > 0 ? 0.5 : 1,
       "line-color": ["get", "color"],
       "line-width": 5,
     },
@@ -130,6 +130,22 @@ export default function MapAlternative({
         mapStyle="mapbox://styles/kyotokal/cljp4269t00r101o48q17er71"
         mapboxAccessToken="pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ"
       >
+        {count > 0 ? (
+          <div
+            style={{
+              backgroundColor: "grey",
+              position: "absolute",
+              width: "100%",
+              height: "100%",
+              pointerEvents: "none",
+              opacity: 0.4,
+              borderBottom: 0,
+              borderRadius: "5px 5px 0 0",
+            }}
+          />
+        ) : (
+          <></>
+        )}
         <ScaleControl
           position="bottom-right"
           style={{
@@ -159,6 +175,7 @@ export default function MapAlternative({
             borderRadius: " 0px 0px 5px 5px",
           }}
         />
+
         <FullscreenControl
           position="bottom-left"
           style={{
@@ -170,6 +187,7 @@ export default function MapAlternative({
             borderRadius: "5px 5px 0 0",
           }}
         />
+
         <div
           style={{
             position: "absolute",

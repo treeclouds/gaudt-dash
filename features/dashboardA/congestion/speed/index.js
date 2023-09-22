@@ -12,6 +12,8 @@ import WeeklyDatePicker from "../../../../components/daterange/weekly"
 import YearlyDatePicker from "../../../../components/daterange/yearly"
 import { getDate2 } from "../../formatDate"
 import { getEchartsDummy, volumeData } from "../../../../api"
+import { expectedAPI } from "./expectedAPI"
+import moment from "moment/moment"
 
 export const Speed = ({
   startDate,
@@ -44,6 +46,7 @@ export const Speed = ({
   const [selectYear2, setSelectedYear2] = useState()
   const [add, setadd] = useState(false)
   const [option, setOption] = useState(options("speed"))
+  const [speedData, setSpeedData] = useState()
   const newData = useRef()
   // TODO: change validation compare with the API data
 
@@ -146,63 +149,61 @@ export const Speed = ({
   }
 
   useEffect(() => {
-    //  console.log(CongestionData)
+    async function getData() {
+      try {
+        const res = await fetch(
+          filter[speedPos] === "Hourly"
+            ? "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=speed&period=hour&average=median"
+            : filter[speedPos] === "Weekly"
+            ? "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=speed&period=hour&average=median"
+            : "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=speed&period=month&average=median"
+        )
+        const data = await res.json()
+        function makeArrayUnique(arr) {
+          const uniqueArray = []
+          const seen = new Set()
 
-    // if (CongestionData) {
-    //   if (day) {
-    //     addValueOnly()
-    //     // handleDailyPicker()
-    //   } else {
-    //     setOption((prevOption) => ({
-    //       ...options("speed"),
-    //       xAxis: {
-    //         ...options("speed").xAxis,
-    //         data: ["0"],
-    //       },
-    //     }))
+          for (const subArray of arr) {
+            const subArrayString = JSON.stringify(subArray)
 
-    //     const newData = option.series.map((serie) => ({
-    //       ...serie,
-    //       data: [0],
-    //     }))
-    //     setOption((prevData) => ({
-    //       ...prevData,
-    //       series: newData,
-    //     }))
-    //   }
-    // } else {
-    //   // handleDailyPicker()
-    //   setOption((prevOption) => ({
-    //     ...options("speed"),
-    //     xAxis: {
-    //       ...options("speed").xAxis,
-    //       data: ["0"],
-    //     },
-    //   }))
+            if (!seen.has(subArrayString)) {
+              uniqueArray.push(subArray)
+              seen.add(subArrayString)
+            }
+          }
 
-    //   const newData = option.series.map((serie) => ({
-    //     ...serie,
-    //     data: [0],
-    //   }))
-    //   setOption((prevData) => ({
-    //     ...prevData,
-    //     series: newData,
-    //   }))
-    // }
-    // if (isCompare === true) {
-    //   if (ComparedstartDate & ComparedendDate) {
-    //     if (ComparedCongestionData) {
-    //       addComparisonValue()
-    //     }
-    //   } else {
-    //     removeComparisonValue()
-    //   }
-    // }
+          return uniqueArray
+        }
+        const dataDistinct = makeArrayUnique(data.dataset.source)
+        console.log(dataDistinct)
+        const xAxis = dataDistinct
+          .slice(1)
+          .map((a) =>
+            filter[speedPos] === "Hourly"
+              ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
+              : moment(a[0]).format("ddd")
+          )
+        console.log(xAxis)
+        const inbound = dataDistinct.slice(1).map((a) => a[1])
+        const outbound = dataDistinct.slice(1).map((a) => a[2])
+        const total = dataDistinct.slice(1).map((a) => a[3])
+
+        addValueOnly2({
+          xAxis,
+          inbound,
+          outbound,
+          total,
+        })
+      } catch (error) {
+        console.log(error)
+      }
+    }
     if (isCompare === true) {
       addComparisonValue()
     } else {
       removeComparisonValue()
-      addValueOnly()
+      getData()
+      // addValueOnly()
     }
   }, [
     speedPos,
@@ -285,6 +286,69 @@ export const Speed = ({
           name: `Combine`,
 
           data: CongestionData?.speed[1]["Combine"],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#FDB022",
+            },
+          },
+        },
+      ],
+    }
+    setOption(tryData)
+  }
+
+  const addValueOnly2 = (speedData) => {
+    const newOption = {
+      ...options("speed"),
+      xAxis: {
+        ...options("speed").xAxis,
+        data: speedData.xAxis,
+      },
+    }
+
+    const tryData = {
+      ...newOption,
+      legend: {
+        data: [`Inbound`, `Outbound`, `Combine`],
+        selected: {
+          Inbound: true,
+          Outbound: true,
+          Combine: true,
+        },
+        show: false,
+      },
+      series: [
+        {
+          name: `Inbound`,
+          data: speedData.inbound,
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#625ADF",
+            },
+          },
+        },
+        {
+          name: `Outbound`,
+          data: speedData.outbound,
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#7ACAF4",
+            },
+          },
+        },
+        {
+          name: `Combine`,
+
+          data: speedData.total,
           type: "line",
           smooth: true,
           showSymbol: false,

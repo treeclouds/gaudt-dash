@@ -148,60 +148,41 @@ export const Volume = ({
   }
 
   useEffect(() => {
-    if (filterTransport.length > volumeOptions.length) {
-      setFilterTransport(["car"])
-    }
-
-    // setFilterTransport([...new Set(filterTransport)])
-    // if (!day) {
-    //   setIsCompare(false)
+    // if (filterTransport.length > volumeOptions.length) {
+    //   setFilterTransport(["car"])
     // }
+
+    async function getData() {
+      try {
+        const res = await fetch(
+          filter[volumePos] === "Hourly"
+            ? "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=hour&voltype=mode&average=median"
+            : filter[volumePos] === "Weekly"
+            ? "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=week&voltype=mode&average=median"
+            : "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=month&voltype=mode&average=median"
+        )
+        const data = await res.json()
+        console.log(data.dataset.source[0])
+        console.log(
+          data.dataset.source[0].map((a, i) => {
+            return { [a]: data.dataset.source.slice(1).map((b) => b[i]) }
+          })
+        )
+        const repairedData = data.dataset.source[0].map((a, i) => {
+          return { [a]: data.dataset.source.slice(1).map((b) => b[i]) }
+        })
+        // console.log(data.dataset.source.map((a) => a[0]))
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    getData()
 
     if (isCompare === true) {
       addComparisonValue()
     } else {
       removeComparisonValue()
       addValueOnly()
-
-      // if (CongestionData) {
-      //   if (day) {
-      //     addValueOnly()
-      //   } else {
-      //     setOption((prevOption) => ({
-      //       ...options,
-      //       xAxis: {
-      //         ...options.xAxis,
-      //         data: ["0"],
-      //       },
-      //     }))
-
-      //     const newData = option.series.map((serie) => ({
-      //       ...serie,
-      //       data: [0],
-      //     }))
-      //     setOption((prevData) => ({
-      //       ...prevData,
-      //       series: newData,
-      //     }))
-      //   }
-      // } else {
-      //   setOption((prevOption) => ({
-      //     ...options,
-      //     xAxis: {
-      //       ...options.xAxis,
-      //       data: ["0"],
-      //     },
-      //   }))
-
-      //   const newData = option.series.map((serie) => ({
-      //     ...serie,
-      //     data: [0],
-      //   }))
-      //   setOption((prevData) => ({
-      //     ...prevData,
-      //     series: newData,
-      //   }))
-      // }
     }
   }, [
     CongestionData,
@@ -225,6 +206,109 @@ export const Volume = ({
   }
 
   const addValueOnly = () => {
+    const getFilter = filterTransport.map((a) => a.value)
+    const newgetFilter = getFilter.map(
+      (a) => `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
+    )
+
+    const newgetFilter2 = newgetFilter.map((a) => {
+      return { [a]: CongestionData.volumeTest[1][a] }
+    })
+
+    //dipake untuk naro value array
+
+    //dipake untuk naro di filterByKey
+
+    const newOption = {
+      ...options,
+      xAxis: {
+        ...options.xAxis,
+        data:
+          filter[volumePos] === "Hourly"
+            ? CongestionData.volumeTest[0].map((a) => {
+                return convertToAMPM(a.slice(11, 13))
+              })
+            : filter[volumePos] === "Weekly"
+            ? CongestionData.volumeTest[0].map((a) => {
+                const date = new Date(a)
+                const options = { weekday: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName.slice(0, 3)
+              })
+            : CongestionData.volumeTest[0].map((a) => {
+                const date = new Date(a)
+                const options = { month: "long" }
+                const dayName = date.toLocaleDateString("en-US", options)
+                return dayName.slice(0, 3)
+              }),
+      },
+    }
+
+    const tryData = {
+      ...newOption,
+      legend: {
+        data: [`bustruck`, `car`, `motorcycle`],
+        selected: {
+          bustruck: true,
+          car: true,
+          motorcycle: true,
+        },
+        show: false,
+      },
+      series: [
+        {
+          name: `bustruck`,
+
+          data: filterByKey(
+            newgetFilter2,
+            newgetFilter.filter((a) => a.split("_")[1] === "bustruck")[0]
+          ),
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#625ADF",
+            },
+          },
+        },
+        {
+          name: `car`,
+
+          data: filterByKey(
+            newgetFilter2,
+            newgetFilter.filter((a) => a.split("_")[1] === "car")[0]
+          ),
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#7ACAF4",
+            },
+          },
+        },
+        {
+          name: `motorcycle`,
+
+          data: filterByKey(
+            newgetFilter2,
+            newgetFilter.filter((a) => a.split("_")[1] === "motorcycle")[0]
+          ),
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#FDB022",
+            },
+          },
+        },
+      ],
+    }
+    setOption(tryData)
+  }
+  const addValueOnly2 = () => {
     const getFilter = filterTransport.map((a) => a.value)
     const newgetFilter = getFilter.map(
       (a) => `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`

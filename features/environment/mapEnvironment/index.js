@@ -47,6 +47,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
               data.features[0].geometry.coordinates[0][4][1] -
                 (get === "layer1" ? 0.02 : 0),
             ],
+            zoom: 13,
           })
         }
         setSource(data)
@@ -83,7 +84,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
     id: "vol2",
     type: "line",
     paint: {
-      "line-opacity": layers ? 0.5 : 1,
+      "line-opacity": layers ? 0.3 : 1,
       "line-color": [
         "interpolate",
         ["linear"],
@@ -134,6 +135,22 @@ export default function MapEnvironment({ layers, get, openSummary }) {
             border: "0 1px 1px 1px",
           }}
         />
+        {layers ? (
+          <div
+            style={{
+              backgroundColor: "grey",
+              position: "absolute",
+              width: "100%",
+              height: "100%",
+              pointerEvents: "none",
+              opacity: 0.4,
+              borderBottom: 0,
+              borderRadius: "5px 5px 0 0",
+            }}
+          />
+        ) : (
+          <></>
+        )}
         <Source id={`source2`} type="geojson" data={source2}>
           <Layer {...layer2} />
         </Source>
