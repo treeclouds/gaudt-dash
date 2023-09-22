@@ -23,6 +23,8 @@ import {
   getTripChain,
   getTripPurpose,
 } from "./getAPI"
+import OutsideAlerter from "./Function"
+import { DiagramZoom } from "./DiagramZoom"
 
 const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"]
 const ActivityDistribution = () => {
@@ -33,8 +35,11 @@ const ActivityDistribution = () => {
   const [personaData, setPersonaData] = useState()
   const [tripData, setTripData] = useState()
   const [sunburst, setSunburst] = useState()
+  const [sunburst2, setSunburst2] = useState()
   const [sankeyData, setSankeyData] = useState()
   const [personaDesc, setPersonaDesc] = useState()
+  const [show, setShow] = useState(false)
+  const [showDiagram, setShowDiagram] = useState(false)
 
   function createObjects(names, values) {
     const objectsArray = []
@@ -102,7 +107,7 @@ const ActivityDistribution = () => {
         setClusterslist(newData.map((a) => "Cluster " + a[0].toString()))
         if (cluster) {
           getDiagram(cluster)
-          setPersonaDesc(newData[cluster.split(" ")[1]])
+          setPersonaDesc(newData[cluster.split(" ")[1] - 1])
         } else {
           getDiagram(newData.map((a) => "Cluster " + a[0].toString())[0])
 
@@ -253,6 +258,34 @@ const ActivityDistribution = () => {
             },
           },
         })
+        setSunburst2({
+          tooltip: {
+            trigger: "item",
+            formatter: "<b>{b0}</b><br/><br/>Total: <b>{c0} users</b>",
+          },
+          color: ["#3398DB", "#5528DB", "#ff00DB"],
+
+          series: {
+            type: "sunburst",
+            // emphasis: {
+            //     focus: 'ancestor'
+            // },
+            data: data.dataset.source,
+            emphasis: {
+              label: {
+                formatter: "{b}",
+              },
+            },
+            radius: [0, "90%"],
+            label: {
+              textBorderColor: "black",
+              textBorderWidth: 2,
+              fontSize: 10,
+              rotate: "radial",
+              color: "white",
+            },
+          },
+        })
       } catch (error) {
         console.log(error)
       }
@@ -289,286 +322,310 @@ const ActivityDistribution = () => {
 
   return (
     <Container>
-      <FilterComponent>
-        <Filter>
-          <div className="t14-medium">Layer</div>
-          <div style={{ position: "relative" }}>
-            <WeeklyDatePicker
-              value={selectedWeekly}
-              setValue={setSelectedWeekly}
-            />
-          </div>
-        </Filter>
-      </FilterComponent>
-      <Body>
-        <DistributionContent>
-          <Header>
-            <div className="t18-bold">People Distribution</div>
-            <Image
-              alt="/icons/options.svg"
-              src={"/icons/options.svg"}
-              width={20}
-              height={20}
-              style={{ cursor: "pointer" }}
-            />
-          </Header>
-          <div className="t14-regular">Last Update 11:53 AM, 24 Apr 2023</div>
-        </DistributionContent>
-        <ChartsContainer>
-          {clusterData ? (
-            <CardChart
-              title="Cluster Distribution"
-              // icon={"/icons/reportIcon.svg"}
-              option={clusterData}
-            />
-          ) : (
-            <></>
-          )}
-          {personaData ? (
-            <CardChart title="Persona" option={personaData} />
-          ) : (
-            <></>
-          )}
-          {tripData ? (
-            <CardChart title="Trip Purpose" option={tripData} />
-          ) : (
-            <></>
-          )}
-        </ChartsContainer>
-        <Divider />
-        <Content>
-          <div className="t14-medium">Select Persona</div>
-          <div style={{ width: "320px", height: "48px" }}>
-            {clusterslist ? (
-              <DropDown
-                name={cluster ? cluster : clusterslist[0]}
-                items={clusterslist}
-                setValue={setCluster}
-              />
-            ) : (
-              <></>
-            )}
-          </div>
-          {clusterslist ? (
-            <div style={{ display: "flex", gap: 20 }}>
-              <PesonaContainer>
-                <span style={{ fontWeight: "bolder", fontSize: 16 }}>
-                  {cluster ? cluster : clusterslist[0]} Persona
-                </span>
-                <br />
-                <br />
-                {personaDesc ? personaDesc[3] : <></>}
-                <br />
-                <br />
-                <span
-                  style={{
-                    fontWeight: "bolder",
-                    fontSize: 16,
-                    color: "#625ADF",
-                    alignItems: "center",
-                    display: "flex",
-                    gap: 5,
-                  }}
-                >
-                  <Image
-                    src={"/icons/circlepurple.svg"}
-                    alt={"/icons/circlepurple.svg"}
-                    width={16}
-                    height={16}
-                  />
-                  Age
-                </span>
-                <span
-                  style={{
-                    fontWeight: "bolder",
-                    fontSize: 16,
-                    alignItems: "center",
-                    display: "flex",
-                    gap: 5,
-                  }}
-                >
-                  {personaDesc ? (
-                    personaDesc[4] === "No data" ? (
-                      `${personaDesc[4]} `
-                    ) : (
-                      `${personaDesc[4]} Years Old`
-                    )
-                  ) : (
-                    <></>
-                  )}
-                </span>
-                <br />
-                <div
-                  style={{
-                    borderTop: "2px dashed #D0D5DD",
-                    width: "100%",
-                    marginBottom: 20,
-                  }}
+      {showDiagram ? (
+        <DiagramZoom
+          height={1000}
+          option={sunburst2}
+          showDiagram={showDiagram}
+          setShowDiagram={setShowDiagram}
+        />
+      ) : (
+        <>
+          {" "}
+          <FilterComponent>
+            <Filter>
+              <div className="t14-medium">Layer</div>
+              <div style={{ position: "relative" }}>
+                <WeeklyDatePicker
+                  value={selectedWeekly}
+                  setValue={setSelectedWeekly}
                 />
-                <span
-                  style={{
-                    fontWeight: "bolder",
-                    fontSize: 16,
-                    color: "#625ADF",
-                    alignItems: "center",
-                    display: "flex",
-                    gap: 5,
-                  }}
-                >
-                  <Image
-                    src={"/icons/circlepurple.svg"}
-                    alt={"/icons/circlepurple.svg"}
-                    width={16}
-                    height={16}
-                  />
-                  Income
-                </span>
-                <span
-                  style={{
-                    fontWeight: "bolder",
-                    fontSize: 16,
-                    alignItems: "center",
-                    display: "flex",
-                    gap: 5,
-                  }}
-                >
-                  {personaDesc ? (
-                    personaDesc[4] === "No data" ? (
-                      `${personaDesc[5]} `
-                    ) : (
-                      `${personaDesc[5]} `
-                    )
-                  ) : (
-                    <></>
-                  )}{" "}
-                  <span style={{ fontWeight: "normal", fontSize: 14 }}>
-                    / Month
-                  </span>
-                </span>
-                <br />
-                <div
-                  style={{
-                    borderTop: "2px dashed #D0D5DD",
-                    width: "100%",
-                    marginBottom: 20,
-                  }}
+              </div>
+            </Filter>
+          </FilterComponent>
+          <Body>
+            <DistributionContent>
+              <Header>
+                <div className="t18-bold">People Distribution</div>
+                <Image
+                  alt="/icons/options.svg"
+                  src={"/icons/options.svg"}
+                  width={20}
+                  height={20}
+                  style={{ cursor: "pointer" }}
                 />
-                <span
-                  style={{
-                    fontWeight: "bolder",
-                    fontSize: 16,
-                    color: "#625ADF",
-                    alignItems: "center",
-                    display: "flex",
-                    gap: 5,
-                  }}
-                >
-                  <Image
-                    src={"/icons/circlepurple.svg"}
-                    alt={"/icons/circlepurple.svg"}
-                    width={16}
-                    height={16}
-                  />
-                  Gender
-                </span>
-                <span
-                  style={{
-                    fontWeight: "bolder",
-                    fontSize: 16,
-                    alignItems: "center",
-                    display: "flex",
-                    gap: 5,
-                  }}
-                >
-                  {personaDesc ? (
-                    personaDesc[4] === "No data" ? (
-                      `${personaDesc[6]}`
-                    ) : (
-                      `${personaDesc[6]}%`
-                    )
-                  ) : (
-                    <></>
-                  )}
-
-                  <span style={{ fontWeight: "normal", fontSize: 14 }}>
-                    Male
-                  </span>
-                </span>{" "}
-                <span
-                  style={{
-                    fontWeight: "bolder",
-                    fontSize: 16,
-                    alignItems: "center",
-                    display: "flex",
-                    gap: 5,
-                  }}
-                >
-                  {personaDesc ? (
-                    personaDesc[4] === "No data" ? (
-                      `${personaDesc[6]}`
-                    ) : (
-                      `${personaDesc[6]}%`
-                    )
-                  ) : (
-                    <></>
-                  )}
-
-                  <span style={{ fontWeight: "normal", fontSize: 14 }}>
-                    Female
-                  </span>
-                </span>
-              </PesonaContainer>
-              <PesonaContainer>
-                <div style={{ display: "flex" }}>
-                  <div style={{ width: "40%" }}>
-                    <span style={{ fontWeight: "bolder", fontSize: 16 }}>
-                      Activity Diagram
-                    </span>
-                    <br />
-                    <br />
-                    Living in a fast-paced and dynamic city, young professionals
-                    exhibit resilience and adaptability with value personal
-                    well-being and actively engage in activities outside of
-                    work, such as fitness, hobbies, and socializing with friends
-                    and family.
-                  </div>
-                  <div
-                    style={{
-                      width: "100%",
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                    }}
-                  >
-                    {sunburst ? (
-                      <CardChart height={400} option={sunburst} />
-                    ) : (
-                      <></>
-                    )}
-                  </div>
-                </div>
-              </PesonaContainer>
-            </div>
-          ) : (
-            <></>
-          )}
-        </Content>
-        <Divider />
-        <Content>
-          <span style={{ fontWeight: "bolder", fontSize: 16 }}>
-            Trip Chaining
-          </span>
-          <div style={{ overflowX: "scroll" }}>
-            <div style={{ width: "2170px", paddingBottom: 30 }}>
-              {sankeyData ? (
-                <CardChart height={800} option={sankeyData} />
+              </Header>
+              <div className="t14-regular">
+                Last Update 11:53 AM, 24 Apr 2023
+              </div>
+            </DistributionContent>
+            <ChartsContainer>
+              {clusterData ? (
+                <CardChart
+                  title="Cluster Distribution"
+                  icon={"/icons/reportIcon.svg"}
+                  show={show}
+                  setShow={setShow}
+                  option={clusterData}
+                />
               ) : (
                 <></>
               )}
-            </div>
-          </div>
-        </Content>
-      </Body>
+              {personaData ? (
+                <CardChart title="Persona" option={personaData} />
+              ) : (
+                <></>
+              )}
+              {tripData ? (
+                <CardChart title="Trip Purpose" option={tripData} />
+              ) : (
+                <></>
+              )}
+            </ChartsContainer>
+            <Divider />
+            <Content>
+              <div className="t14-medium">Select Persona</div>
+              <div style={{ width: "320px", height: "48px" }}>
+                {clusterslist ? (
+                  <DropDown
+                    name={cluster ? cluster : clusterslist[0]}
+                    items={clusterslist}
+                    setValue={setCluster}
+                  />
+                ) : (
+                  <></>
+                )}
+              </div>
+              {clusterslist ? (
+                <div style={{ display: "flex", gap: 20 }}>
+                  <PesonaContainer>
+                    <span style={{ fontWeight: "bolder", fontSize: 16 }}>
+                      {cluster ? cluster : clusterslist[0]} Persona
+                    </span>
+                    <br />
+                    <br />
+                    {personaDesc ? personaDesc[3] : <></>}
+                    <br />
+                    <br />
+                    <span
+                      style={{
+                        fontWeight: "bolder",
+                        fontSize: 16,
+                        color: "#625ADF",
+                        alignItems: "center",
+                        display: "flex",
+                        gap: 5,
+                      }}
+                    >
+                      <Image
+                        src={"/icons/circlepurple.svg"}
+                        alt={"/icons/circlepurple.svg"}
+                        width={16}
+                        height={16}
+                      />
+                      Age
+                    </span>
+                    <span
+                      style={{
+                        fontWeight: "bolder",
+                        fontSize: 16,
+                        alignItems: "center",
+                        display: "flex",
+                        gap: 5,
+                      }}
+                    >
+                      {personaDesc ? (
+                        personaDesc[4] === "No data" ? (
+                          `${personaDesc[4]} `
+                        ) : (
+                          `${personaDesc[4]} Years Old`
+                        )
+                      ) : (
+                        <></>
+                      )}
+                    </span>
+                    <br />
+                    <div
+                      style={{
+                        borderTop: "2px dashed #D0D5DD",
+                        width: "100%",
+                        marginBottom: 20,
+                      }}
+                    />
+                    <span
+                      style={{
+                        fontWeight: "bolder",
+                        fontSize: 16,
+                        color: "#625ADF",
+                        alignItems: "center",
+                        display: "flex",
+                        gap: 5,
+                      }}
+                    >
+                      <Image
+                        src={"/icons/circlepurple.svg"}
+                        alt={"/icons/circlepurple.svg"}
+                        width={16}
+                        height={16}
+                      />
+                      Income
+                    </span>
+                    <span
+                      style={{
+                        fontWeight: "bolder",
+                        fontSize: 16,
+                        alignItems: "center",
+                        display: "flex",
+                        gap: 5,
+                      }}
+                    >
+                      {personaDesc ? (
+                        personaDesc[4] === "No data" ? (
+                          `${personaDesc[5]} `
+                        ) : (
+                          `${personaDesc[5]} `
+                        )
+                      ) : (
+                        <></>
+                      )}{" "}
+                      <span style={{ fontWeight: "normal", fontSize: 14 }}>
+                        / Month
+                      </span>
+                    </span>
+                    <br />
+                    <div
+                      style={{
+                        borderTop: "2px dashed #D0D5DD",
+                        width: "100%",
+                        marginBottom: 20,
+                      }}
+                    />
+                    <span
+                      style={{
+                        fontWeight: "bolder",
+                        fontSize: 16,
+                        color: "#625ADF",
+                        alignItems: "center",
+                        display: "flex",
+                        gap: 5,
+                      }}
+                    >
+                      <Image
+                        src={"/icons/circlepurple.svg"}
+                        alt={"/icons/circlepurple.svg"}
+                        width={16}
+                        height={16}
+                      />
+                      Gender
+                    </span>
+                    <span
+                      style={{
+                        fontWeight: "bolder",
+                        fontSize: 16,
+                        alignItems: "center",
+                        display: "flex",
+                        gap: 5,
+                      }}
+                    >
+                      {personaDesc ? (
+                        personaDesc[4] === "No data" ? (
+                          `${personaDesc[6]}`
+                        ) : (
+                          `${personaDesc[6]}%`
+                        )
+                      ) : (
+                        <></>
+                      )}
+
+                      <span style={{ fontWeight: "normal", fontSize: 14 }}>
+                        Male
+                      </span>
+                    </span>{" "}
+                    <span
+                      style={{
+                        fontWeight: "bolder",
+                        fontSize: 16,
+                        alignItems: "center",
+                        display: "flex",
+                        gap: 5,
+                      }}
+                    >
+                      {personaDesc ? (
+                        personaDesc[4] === "No data" ? (
+                          `${personaDesc[6]}`
+                        ) : (
+                          `${personaDesc[6]}%`
+                        )
+                      ) : (
+                        <></>
+                      )}
+
+                      <span style={{ fontWeight: "normal", fontSize: 14 }}>
+                        Female
+                      </span>
+                    </span>
+                  </PesonaContainer>
+                  <PesonaContainer>
+                    <div style={{ display: "flex" }}>
+                      <div style={{ width: "40%" }}>
+                        <span style={{ fontWeight: "bolder", fontSize: 16 }}>
+                          Activity Diagram
+                        </span>
+                        <br />
+                        <br />
+                        Living in a fast-paced and dynamic city, young
+                        professionals exhibit resilience and adaptability with
+                        value personal well-being and actively engage in
+                        activities outside of work, such as fitness, hobbies,
+                        and socializing with friends and family.
+                        <br />
+                        <br />
+                        <span
+                          className="btn btn-primary"
+                          onClick={() => setShowDiagram(!showDiagram)}
+                        >
+                          Zoom
+                        </span>
+                      </div>
+                      <div
+                        style={{
+                          width: "100%",
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                        }}
+                      >
+                        {sunburst ? (
+                          <CardChart height={400} option={sunburst} />
+                        ) : (
+                          <></>
+                        )}
+                      </div>
+                    </div>
+                  </PesonaContainer>
+                </div>
+              ) : (
+                <></>
+              )}
+            </Content>
+            <Divider />
+            <Content>
+              <span style={{ fontWeight: "bolder", fontSize: 16 }}>
+                Trip Chaining
+              </span>
+              <div style={{ overflowX: "scroll" }}>
+                <div style={{ width: "2170px", paddingBottom: 30 }}>
+                  {sankeyData ? (
+                    <CardChart height={800} option={sankeyData} />
+                  ) : (
+                    <></>
+                  )}
+                </div>
+              </div>
+            </Content>
+          </Body>
+        </>
+      )}
     </Container>
   )
 }

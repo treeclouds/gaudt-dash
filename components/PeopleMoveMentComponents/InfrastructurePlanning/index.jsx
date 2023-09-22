@@ -54,6 +54,8 @@ const InfrastructurePlanning = () => {
   const [TFFMedian, setTFFMedian] = useState()
   const [TFFBreakdown, setTFFBreakdown] = useState()
   const [TFFTransport, setTFFTransport] = useState()
+  const [showDwell, setShowDwell] = useState(false)
+  const [showTFF, setShowTFF] = useState(false)
 
   useEffect(() => {
     console.log(dwellAscDsc)
@@ -323,15 +325,62 @@ const InfrastructurePlanning = () => {
       <Body style={{ height: 901, display: "flex" }}>
         <Box height={"870px"} width={"100%"}>
           <div
-            style={{ fontSize: "18px", fontWeight: "bold", marginBottom: 20 }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              fontSize: "18px",
+              fontWeight: "bold",
+              marginBottom: 20,
+            }}
           >
-            Dwell Time Analysis{" "}
+            <div>Dwell Time Analysis </div>
             <Image
-              src={"/icons/dots.svg"}
-              alt={"/icons/dots.svg"}
-              height={25}
-              width={25}
-            />
+              style={{ cursor: "pointer" }}
+              src={"/icons/inf-icon.svg"}
+              alt={"/icons/inf-icon.svg"}
+              height={14}
+              width={14}
+              onClick={() => setShowDwell(!showDwell)}
+            />{" "}
+            <div>
+              {showDwell ? (
+                <div
+                  style={{
+                    width: 326,
+                    backgroundColor: "white",
+                    position: "absolute",
+                    top: 200,
+                    left: 220,
+                    padding: 12,
+                    zIndex: 100,
+                    borderRadius: 8,
+                    boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: 500,
+                      fontSize: 12,
+                    }}
+                  >
+                    Dwell Time Analysis
+                  </span>
+                  <br />
+                  <span
+                    style={{
+                      fontWeight: 400,
+                      fontSize: 12,
+                    }}
+                  >
+                    The time a vehicle or train stops to either drop off or pick
+                    up passengers at each station. This time is crucial in
+                    determining the total amount of time spent travelling on
+                    public buses or trains.
+                  </span>
+                </div>
+              ) : null}
+            </div>
           </div>
           <Box
             height={"100%"}
@@ -395,11 +444,52 @@ const InfrastructurePlanning = () => {
           >
             Transfer Flow Rate Analysis{" "}
             <Image
-              src={"/icons/dots.svg"}
-              alt={"/icons/dots.svg"}
-              height={25}
-              width={25}
-            />
+              style={{ cursor: "pointer" }}
+              src={"/icons/inf-icon.svg"}
+              alt={"/icons/inf-icon.svg"}
+              height={14}
+              width={14}
+              onClick={() => setShowTFF(!showTFF)}
+            />{" "}
+            <div>
+              {showTFF ? (
+                <div
+                  style={{
+                    width: 326,
+                    backgroundColor: "white",
+                    position: "absolute",
+                    top: 200,
+                    left: "65%",
+                    padding: 12,
+                    zIndex: 100,
+                    borderRadius: 8,
+                    boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: 500,
+                      fontSize: 12,
+                    }}
+                  >
+                    Transfer Flow Rate Analysis
+                  </span>
+                  <br />
+                  <span
+                    style={{
+                      fontWeight: 400,
+                      fontSize: 12,
+                    }}
+                  >
+                    Represents how quickly passengers or cargo are loaded or
+                    unloaded onto/from public transportation, like trains or
+                    buses, at each station or stop. This rate is essential for
+                    optimizing travel time and overall transportation
+                    efficiency.
+                  </span>
+                </div>
+              ) : null}
+            </div>
           </div>
           <Box
             height={"100%"}
