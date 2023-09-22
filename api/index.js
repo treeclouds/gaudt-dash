@@ -51,7 +51,7 @@ export async function getDataAffordabilityMaps() {
   }
 }
 
-export async function getDataAffordability() {
+export async function getEconomicData() {
   try {
     const res = await fetch(
       // "https://api-dev.gaudt.com/hnt/getinsights?location=Jakarta%20DKI"

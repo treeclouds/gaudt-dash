@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { LoadingScreen } from "../../../components";
 import MapAffordabilityCost from "../components/MapAffordabilityCost";
 import CompareAffordability from "../components/compareAffordability";
+import { getEconomicData } from "../../../api";
 
 const AffordabilityCost = ({ allData, listData, setListData, colorLayer }) => {
   const [loading, setLoading] = useState(true);
@@ -13,9 +14,19 @@ const AffordabilityCost = ({ allData, listData, setListData, colorLayer }) => {
   const [destination2, setDestination2] = useState(null);
   const [transport, setTransport] = useState("Public Transit");
   const [transport2, setTransport2] = useState("Public Transit");
+  const [economicData, setEconomicData] = useState(null);
+
+  async function getInitData() {
+    await getEconomicData().then((res) => {
+      console.log("RESPONSE ECONOMIC", res.dataset);
+      setEconomicData(res.dataset);
+    }).catch((err) => {
+      console.log("ERROR", err)
+    })
+  }
 
   useEffect(() => {
-    
+    getInitData();
     setLoading(false);
   }, []);
 
@@ -44,6 +55,7 @@ const AffordabilityCost = ({ allData, listData, setListData, colorLayer }) => {
             setTransport={setTransport}
             transport2={transport2}
             setTransport2={setTransport2}
+            economicData={economicData}
           />
         ) : (
           <MapAffordabilityCost
@@ -64,6 +76,7 @@ const AffordabilityCost = ({ allData, listData, setListData, colorLayer }) => {
             setTransport={setTransport}
             transport2={transport2}
             setTransport2={setTransport2}
+            economicData={economicData}
           />
         )}
       </div>
