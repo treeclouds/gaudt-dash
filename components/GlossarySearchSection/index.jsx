@@ -8,7 +8,8 @@ const Search = ({ setSearchTerm, searchTerm, setOpen, list, title }) => {
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
   };
-  const popularSearch = list?.map((val)=> val.title)?.slice(0,4)
+  const popularSearch = list.filter(item => item.count === 1);
+    console.log(popularSearch)
   return (
     <Wrapper>
       <div style={{ float: "right", cursor: "pointer" }}>
@@ -42,7 +43,7 @@ const Search = ({ setSearchTerm, searchTerm, setOpen, list, title }) => {
         {popularSearch.map((val, index) => {
           return (
             <div key={index}>
-              <PopularItem onClick={() => setSearchTerm(val)}>{val}</PopularItem>
+              <PopularItem onClick={() => setSearchTerm(val.title)}>{val.title}</PopularItem>
             </div>
           );
         })}

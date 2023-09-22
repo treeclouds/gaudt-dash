@@ -98,6 +98,8 @@ export const CraouselMap = () => {
           longitude: lngLat.lng,
           latitude: lngLat.lat,
           zoom: zoom,
+          maxZoom:15,
+
         }}
         style={{ height: "40vh", borderRadius: "10px" }}
         mapStyle="mapbox://styles/mapbox/dark-v11"

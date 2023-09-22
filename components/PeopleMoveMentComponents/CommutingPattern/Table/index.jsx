@@ -8,7 +8,7 @@ import Image from "next/image";
 import Loading from 'react-loading'
 
 
-export const Table = () => {
+export const Table = ({transport}) => {
   const cookies = new UniversalCookie()
 
   const cookieName = "firstWarning"
@@ -23,7 +23,6 @@ export const Table = () => {
   const [destination, setDestination] = useState(null);
   const [maxCount, setMaxCount] = useState(100);
   const [minCount, setMinCount] = useState(0);
-  const [mode, setMode] = useState("TJ"); //LRT, TJ, MRT
   const [xAxisEnd, setXAxisEnd] = useState(1000);
   const [yAxisEnd, setYAxisEnd] = useState(1000);
   const [close, setClose] = useState(false);
@@ -32,8 +31,10 @@ export const Table = () => {
 
 
   useEffect(() => {
+    setInitialLoading(true)
+
     const HeatMap = async function () {
-      const results = await getCountHeatMapFunction(mode)
+      const results = await getCountHeatMapFunction(transport)
       if (results.status === 200) {
 
         setInitialLoading(false)
@@ -46,14 +47,14 @@ export const Table = () => {
           new Set(results.data.dataset.source.map((val) => val[2]))
         )
 
-        const transformArray = (inputArray, mode) => {
+        const transformArray = (inputArray, transport) => {
           let transformedArray
 
-          if (mode === "TJ") {
+          if (transport === "TJ") {
             transformedArray = inputArray.map((item) => {
               return item?.replace(/HALTE|- NONBRT|- BRT/g, "").trim()
             })
-          } else if (mode === "MRT") {
+          } else if (transport === "MRT") {
             transformedArray = inputArray.map((item) => {
               return item?.replace(/MRT|STASIUN/g, "").trim()
             })
@@ -83,8 +84,8 @@ export const Table = () => {
 
         setMinCount(lowestCount)
         setMaxCount(highestCount)
-        setOrigin(transformArray(origin, mode))
-        setDestination(transformArray(destination, mode))
+        setOrigin(transformArray(origin, transport))
+        setDestination(transformArray(destination, transport))
 
         const transformedData = results.data.dataset.source.map((value) => {
           const indexOrigin = origin.findIndex((entry) => entry === value[0])
@@ -100,7 +101,7 @@ export const Table = () => {
       }
     }
     HeatMap()
-  }, [mode])
+  }, [transport])
 
   useEffect(() => {
     if (cookies.get(cookieName)) {
@@ -317,20 +318,20 @@ export const Table = () => {
   })
 
   useEffect(() => {
-    if (mode === "LRT") {
+    if (transport === "LRT") {
       setXAxisEnd(100)
       setYAxisEnd(100)
-    } else if (mode === "TJ") {
+    } else if (transport === "TJ") {
       setXAxisEnd(2)
       setYAxisEnd(2)
-    } else if (mode === "MRT") {
+    } else if (transport === "MRT") {
       setXAxisEnd(40)
       setYAxisEnd(40)
     } else {
       setXAxisEnd(100)
       setYAxisEnd(100)
     }
-  }, [mode])
+  }, [transport])
 
   const dummy5 = {
     tooltip: {

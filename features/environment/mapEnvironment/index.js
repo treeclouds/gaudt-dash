@@ -117,6 +117,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
           longitude: lngLat.lng,
           latitude: lngLat.lat,
           zoom: zoom,
+          maxZoom:15,
         }}
         style={{ width: "100%", height: "100%" }}
         mapStyle="mapbox://styles/kyotokal/cljp4269t00r101o48q17er71"
