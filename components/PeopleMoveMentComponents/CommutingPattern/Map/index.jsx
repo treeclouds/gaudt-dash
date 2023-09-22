@@ -33,6 +33,23 @@ const MAPBOX_STYLE_DARK = "mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76";
 
 const FlowMap = (props) => {
   const [tooltip, setTooltip] = useState(null);
+  const viewStateInitial = {
+    width: 1,
+    height: 1,
+    latitude: -6.19689,
+    longitude: 106.82309,
+    zoom: 10,
+    bearing: 0,
+    pitch: 0,
+    altitude: 1.5,
+    maxZoom: 15,
+    minZoom: 0,
+    maxPitch: 60,
+    minPitch: 0,
+    normalize: undefined,
+  };
+
+  const [viewState, setViewState]=useState(viewStateInitial)
   const locations = props?.locationsData?.map((item) => ({
     id: parseInt(item[0]),
     name: item[1],
@@ -46,22 +63,41 @@ const FlowMap = (props) => {
     count: item.c,
   }));
 
+  useEffect(() => {
+    if (props.transport === "MRT") {
+      // Update the latitude and longitude for MRT
+      setViewState({
+        ...viewState,
+        latitude: -6.193035,
+        longitude:106.823073,
+        zoom: 12
+      });
+    } else if(props.transport === "LRT") {
+      setViewState({
+        ...viewState,
+        latitude: -6.176054,
+        longitude:106.895582 ,
+        zoom: 12
+      });
+    }else if(props.transport === "TJ"){
+      setViewState({
+        ...viewState,
+        latitude: -6.155147,
+        longitude:106.836805 ,
+        zoom: 12
 
-  const viewState = {
-    width: 1,
-    height: 1,
-    latitude: -6.19689,
-    longitude: 106.82309,
-    zoom: 10,
-    bearing: 0,
-    pitch: 0,
-    altitude: 1.5,
-    maxZoom: 20,
-    minZoom: 0,
-    maxPitch: 60,
-    minPitch: 0,
-    normalize: undefined,
-  };
+      });
+    }else{
+      setViewState({
+        ...viewState,
+        latitude: -6.155147,
+        longitude:106.836805 ,
+      });
+    }
+  }, [props.transport]);
+
+
+ 
   let test = {};
 
   const onHover = (event, info) => {
@@ -74,6 +110,7 @@ const FlowMap = (props) => {
       name: event?.name 
     };
    
+    console.log(event)
     const latestValueElement = document.getElementById("latestValue");
 
     const originElement = document.createElement("p");
@@ -85,7 +122,7 @@ const FlowMap = (props) => {
     countElement.textContent = `Count: ${test?.count || 0}`;
 
     const nameElement = document.createElement("p");
-    nameElement.textContent = `${test?.name?.replace(/HALTE|- NONBRT| STASIUN|- BRT/g, "").trim() || ""}`;
+    nameElement.textContent = `${ String(test?.name)?.replace(/HALTE|- NONBRT| STASIUN|- BRT/g, "").trim() || ""}`;
 
     if (test?.name) {
       const concatenatedText = `
