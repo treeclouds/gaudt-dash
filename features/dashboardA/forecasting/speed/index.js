@@ -15,11 +15,12 @@ export const Speed = ({
   startForecast,
   historical,
   forecasting,
+  filterName,
 }) => {
   const [poss, setPoss] = useState(0)
   const filter = ["Hourly", "Daily", "Weekly"]
   const [option, setOption] = useState(options("speed"))
-  const [filterCentral, setFilterCentral] = useState("Average")
+  const [filterCentral, setFilterCentral] = useState("Median")
 
   const showHideValue = (key) => {
     setOption((prevData) => ({
@@ -52,12 +53,48 @@ export const Speed = ({
   }
 
   useEffect(() => {
-    console.log(time)
+    async function getData() {
+      console.log(filterName)
+      try {
+        const res =
+          filter[poss] === filter[0]
+            ? await fetch(
+                `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${
+                  filterName[0].value
+                }&direction=all&type=speed&average=${filterCentral.toLowerCase()}&period=hour`
+              )
+            : filter[poss] === filter[1]
+            ? await fetch(
+                `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${
+                  filterName[0].value
+                }&direction=all&type=speed&average=${filterCentral.toLowerCase()}&period=day`
+              )
+            : await fetch(
+                `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${
+                  filterName[0].value
+                }&direction=all&type=speed&average=${filterCentral.toLowerCase()}&period=week`
+              )
+        const data = await res.json()
+        const dataOnly = data.dataset.source
+        const name = data.dataset.source[0]
+        const AllData = name.map((a, i) => {
+          return {
+            [a]: dataOnly
+              .slice(1)
+              .map((b) => b[i])
+              .filter((c) => c !== "-"),
+          }
+        })
+        addValue2(AllData)
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    getData()
+    // addValue()
+  }, [time, poss, filterName, filterCentral])
 
-    addValue()
-  }, [time])
-
-  function addValue() {
+  function addValue2(getData) {
     var arr = time.map((a) => {
       return convertToAMPM(a.slice(11, 13))
     })
@@ -79,146 +116,145 @@ export const Speed = ({
       ...options("speed"),
       xAxis: {
         ...options("speed").xAxis,
-        data: timeFormat,
+        data: getData[1].Short_time,
       },
     }
 
-    console.log()
-
-    if (historical) {
-      const tryData = {
-        ...newOption,
-        legend: {
-          data: [`Inbound`, `Outbound`, `Combine`],
-          selected: {
-            Inbound: true,
-            Outbound: true,
-            Combine: true,
-          },
-          show: false,
+    const tryData = {
+      ...newOption,
+      legend: {
+        data: [`Inbound`, `Outbound`, `Combine`],
+        selected: {
+          Inbound: true,
+          Outbound: true,
+          Combine: true,
         },
-        series: [
-          {
-            name: `Inbound`,
-            markLine: {
-              symbol: "none",
-              silent: true,
-              label: { show: false },
-              data: [
-                {
-                  type: "max",
-                  name: "Line Marker",
-                  valueIndex: 0,
-                },
-              ],
-            },
-            data: historical.inbound,
-            type: "line",
-            smooth: true,
-            showSymbol: false,
-            lineStyle: {
-              normal: {
-                width: 2.5,
-                color: "#625ADF",
-              },
-            },
-          },
-          {
-            name: `Outbound`,
-
-            data: historical.outbound,
-            type: "line",
-            smooth: true,
-            showSymbol: false,
-            lineStyle: {
-              normal: {
-                width: 2.5,
-                color: "#7ACAF4",
-              },
-            },
-          },
-          {
-            name: `Combine`,
-
-            data: historical.combine,
-            type: "line",
-            smooth: true,
-            showSymbol: false,
-            lineStyle: {
-              normal: {
-                width: 2.5,
-                color: "#FDB022",
-              },
-            },
-          },
-          {
-            name: `Inbound_forecasting`,
-
+        show: false,
+      },
+      series: [
+        {
+          name: `Inbound`,
+          markLine: {
+            symbol: "none",
+            silent: true,
+            label: { show: false },
             data: [
-              ...historical.inbound
-                .map((a) => "-")
-                .slice(0, historical.inbound.length - 1),
-              historical.inbound[historical.inbound.length - 1],
-              ...forecasting.inbound,
-            ],
-            type: "line",
-            smooth: true,
-            showSymbol: false,
-
-            lineStyle: {
-              normal: {
-                type: "dashed",
-                width: 1.5,
-                color: "#625ADF",
+              {
+                type: "max",
+                name: "Line Marker",
+                valueIndex: 0,
               },
+            ],
+          },
+          data: getData[2].Inbound,
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              width: 2.5,
+              color: "#625ADF",
             },
           },
-          {
-            name: `Outbound_forecasting`,
+        },
+        {
+          name: `Outbound`,
 
-            data: [
-              ...historical.outbound
-                .map((a) => "-")
-                .slice(0, historical.outbound.length - 1),
-              historical.outbound[historical.outbound.length - 1],
-              ...forecasting.outbound,
-            ],
-            type: "line",
-            smooth: true,
-            showSymbol: false,
-            lineStyle: {
-              normal: {
-                type: "dashed",
-                width: 1.5,
-                color: "#7ACAF4",
-              },
+          data: getData[3].Outbound,
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              width: 2.5,
+              color: "#7ACAF4",
             },
           },
-          {
-            name: `Combine_forecasting`,
+        },
+        {
+          name: `Combine`,
 
-            data: [
-              ...historical.combine
-                .map((a) => "-")
-                .slice(0, historical.combine.length - 1),
-              historical.combine[historical.combine.length - 1],
-              ...forecasting.combine,
-            ],
-            type: "line",
-            smooth: true,
-            showSymbol: false,
-            lineStyle: {
-              normal: {
-                type: "dashed",
-                width: 1.5,
-                color: "#FDB022",
-              },
+          data: getData[4].Total,
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              width: 2.5,
+              color: "#FDB022",
             },
           },
-        ],
-      }
-      setOption(tryData)
+        },
+        {
+          name: `Inbound_forecasting`,
+
+          data: [
+            ...getData[2].Inbound.map((a) => "-").slice(
+              0,
+              getData[2].Inbound.length - 1
+            ),
+            getData[2].Inbound[getData[2].Inbound.length - 1],
+            ...getData[5].Inbound_forecast,
+          ],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+
+          lineStyle: {
+            normal: {
+              type: "dashed",
+              width: 1.5,
+              color: "#625ADF",
+            },
+          },
+        },
+        {
+          name: `Outbound_forecasting`,
+
+          data: [
+            ...getData[3].Outbound.map((a) => "-").slice(
+              0,
+              getData[3].Outbound.length - 1
+            ),
+            getData[3].Outbound[getData[3].Outbound.length - 1],
+            ...getData[6].Outbound_forecast,
+          ],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              type: "dashed",
+              width: 1.5,
+              color: "#7ACAF4",
+            },
+          },
+        },
+        {
+          name: `Combine_forecasting`,
+
+          data: [
+            ...getData[4].Total.map((a) => "-").slice(
+              0,
+              getData[4].Total.length - 1
+            ),
+            getData[4].Total[getData[4].Total.length - 1],
+            ...getData[7].Total_forecast,
+          ],
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              type: "dashed",
+              width: 1.5,
+              color: "#FDB022",
+            },
+          },
+        },
+      ],
     }
+    setOption(tryData)
   }
 
   return (
@@ -231,7 +267,7 @@ export const Speed = ({
       <div className="mt-2" style={{ position: "relative" }}>
         <DropDown
           name={filterCentral}
-          items={["Average", "Median"]}
+          items={["Mean", "Median"]}
           setValue={setFilterCentral}
         />
       </div>

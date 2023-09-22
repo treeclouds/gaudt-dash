@@ -35,9 +35,9 @@ export const Forecasting = ({ filter, count, setCount }) => {
       })
       // console.log("getForecast", getForecast)
       setStartForecast(getForecast)
-      const inbound = newData.map((a) => a[1]).filter((a) => a !== "-")
-      const outbound = newData.map((a) => a[2]).filter((a) => a !== "-")
-      const total = newData.map((a) => a[3]).filter((a) => a !== "-")
+      const inbound = newData.map((a) => a[2]).filter((a) => a !== "-")
+      const outbound = newData.map((a) => a[3]).filter((a) => a !== "-")
+      const total = newData.map((a) => a[4]).filter((a) => a !== "-")
       const inbound_forecast = newData.map((a) => a[4]).filter((a) => a !== "-")
       const outbound_forecast = newData
         .map((a) => a[5])
@@ -104,6 +104,7 @@ export const Forecasting = ({ filter, count, setCount }) => {
               forecasting={forecasting}
               time={time}
               pos={pos}
+              filterName={filter}
               startForecast={startForecast}
             />
           ) : (
@@ -115,6 +116,7 @@ export const Forecasting = ({ filter, count, setCount }) => {
               forecasting={forecasting}
               time={time}
               pos={pos}
+              filterName={filter}
               startForecast={startForecast}
             />
           )}

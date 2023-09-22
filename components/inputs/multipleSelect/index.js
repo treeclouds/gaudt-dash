@@ -169,7 +169,9 @@ export const MultipleSelect = ({ options, filter, setFilter, congestion }) => {
               </div>
             )}
             <div className={`${styles.containerList}`}>
-              {isSelectedAll ? (
+              {congestion ? (
+                <></>
+              ) : isSelectedAll ? (
                 <div
                   className={`${styles.checkBoxItemActive}`}
                   onClick={() => {

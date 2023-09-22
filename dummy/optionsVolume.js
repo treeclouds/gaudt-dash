@@ -12,6 +12,7 @@ export const options = {
   tooltip: {
     trigger: "axis",
     formatter: (tes, tes2) => {
+      console.log(tes)
       let getdata = {}
       tes.map((data) => {
         console.log(data.seriesName)
