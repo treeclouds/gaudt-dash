@@ -579,7 +579,6 @@ export const CommutingPattern = () => {
         <div
           style={{
             width: "75%",
-            height: 879,
           }}
         >
           <FilterComponent>
@@ -593,7 +592,7 @@ export const CommutingPattern = () => {
               >
                 <DropDown
                   name={transport}
-                  items={["TJ", "MRT", "LRT"]}
+                  items={["TJ", "MRT", "LRT","KCI"]}
                   setValue={setTransport}
                   falseTrue={falseTrue}
                   setFalseTrue={setFalseTrue}
@@ -643,53 +642,6 @@ export const CommutingPattern = () => {
                   </div>
                 </DropdownOriginDestination>
               </div>
-
-              {/* <div className="t14-medium">Origin</div>
-              <div
-                style={{
-                  height: 52,
-                }}
-              >
-                <DropDown
-                  name={origin}
-                  items={locationsData ? locationsData.map((a) => a[1]) : []}
-                  setValue={setOrigin}
-                  falseTrue={falseTrue}
-                  setFalseTrue={setFalseTrue}
-                  menu={"CP"}
-                />
-              </div>
-              <div className="t14-medium">Destination</div>
-              <div
-                style={{
-                  // width: 202,
-                  height: 52,
-                }}
-              >
-                <DropDown
-                  name={destination}
-                  items={locationsData ? locationsData.map((a) => a[1]) : []}
-                  setValue={setDestination}
-                  falseTrue={falseTrue}
-                  setFalseTrue={setFalseTrue}
-                  menu={"CP"}
-                />
-              </div> */}
-              {/* <div
-                style={{
-                  // width: 202,
-                  height: 52,
-                }}
-              >
-                <DropDown
-                  name={ODstring}
-                  items={OD}
-                  setValue={setODstring}
-                  falseTrue={falseTrue}
-                  setFalseTrue={setFalseTrue}
-                  menu={"CP"}
-                />
-              </div> */}
               <div
                 style={{
                   height: 52,
@@ -725,16 +677,16 @@ export const CommutingPattern = () => {
           </FilterComponent>
           <div
             style={{
-              height: 879 - 80,
-              overflowY: "scroll",
+              height: "100vh",
+              overflowY: "auto",
             }}
           >
-            <div style={{ height: 1000 }}>
+            <div style={{ height: "100vh"}}>
               {allData ? (
                 showTable ? (
                   <Table locationsData={locationsData} geoJson={allData} transport={transport} />
                 ) : (
-                  <FlowMap setSelectedSummary={setSelectedSummary} locationsData={locationsData} geoJson={allData} />
+                  <FlowMap transport={transport} setSelectedSummary={setSelectedSummary} locationsData={locationsData} geoJson={allData} />
                 )
               ) : (
                 <></>
@@ -746,13 +698,12 @@ export const CommutingPattern = () => {
           style={{
             width: "25%",
             borderLeft: "1px solid var(--gray-300, #D0D5DD)",
-            height: 879,
+            height: "auto",
             padding: 24,
-            overflowY: "scroll",
+            overflowY: "auto",
           }}
         >
-          {console.log(selectedSummray)}
-          <div style={{ height: 2000 }}>
+          <div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <div style={{ fontWeight: 600, fontSize: 18 }}>Summary</div>
               <div>...</div>

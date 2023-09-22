@@ -6,18 +6,18 @@ import { Map as ReactMapGl } from "react-map-gl";
 import styled from 'styled-components'
 
 const ToolWrapper = styled.div`
-   position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  left: 160px;
-  top: 200px;
-  background: white;
-  padding: 8px;
-  border-radius: 4px;
-  width: 300px;
-  box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
-  transform: translate(-50%, -100%);
-  
+position: absolute;
+top: 0;
+right: 0;
+background: white;
+padding: 8px;
+border-radius: 4px;
+min-width: 200px;
+height: 100px;
+box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
+transform: translate(0, 0);
+text-align: right;
+
   .hide{
     display:hidden;
   }
@@ -33,6 +33,23 @@ const MAPBOX_STYLE_DARK = "mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76";
 
 const FlowMap = (props) => {
   const [tooltip, setTooltip] = useState(null);
+  const viewStateInitial = {
+    width: 1,
+    height: 1,
+    latitude: -6.19689,
+    longitude: 106.82309,
+    zoom: 10,
+    bearing: 0,
+    pitch: 0,
+    altitude: 1.5,
+    maxZoom: 15,
+    minZoom: 0,
+    maxPitch: 60,
+    minPitch: 0,
+    normalize: undefined,
+  };
+
+  const [viewState, setViewState]=useState(viewStateInitial)
   const locations = props?.locationsData?.map((item) => ({
     id: parseInt(item[0]),
     name: item[1],
@@ -46,22 +63,41 @@ const FlowMap = (props) => {
     count: item.c,
   }));
 
+  useEffect(() => {
+    if (props.transport === "MRT") {
+      // Update the latitude and longitude for MRT
+      setViewState({
+        ...viewState,
+        latitude: -6.193035,
+        longitude:106.823073,
+        zoom: 12
+      });
+    } else if(props.transport === "LRT") {
+      setViewState({
+        ...viewState,
+        latitude: -6.176054,
+        longitude:106.895582 ,
+        zoom: 12
+      });
+    }else if(props.transport === "TJ"){
+      setViewState({
+        ...viewState,
+        latitude: -6.155147,
+        longitude:106.836805 ,
+        zoom: 12
 
-  const viewState = {
-    width: 1,
-    height: 1,
-    latitude: -6.19689,
-    longitude: 106.82309,
-    zoom: 10,
-    bearing: 0,
-    pitch: 0,
-    altitude: 1.5,
-    maxZoom: 20,
-    minZoom: 0,
-    maxPitch: 60,
-    minPitch: 0,
-    normalize: undefined,
-  };
+      });
+    }else{
+      setViewState({
+        ...viewState,
+        latitude: -6.155147,
+        longitude:106.836805 ,
+      });
+    }
+  }, [props.transport]);
+
+
+ 
   let test = {};
 
   const onHover = (event, info) => {
@@ -70,27 +106,42 @@ const FlowMap = (props) => {
       y: event?.y,
       origin: event?.origin,
       dest: event?.dest,
+      count: event?.count,
+      name: event?.name 
     };
    
+    console.log(event)
     const latestValueElement = document.getElementById("latestValue");
 
-    const coordinatesElement = document.createElement("p");
-    coordinatesElement.textContent = `Coordinate X: ${test?.x || 0}, Y: ${test?.y ||0}`;
-
     const originElement = document.createElement("p");
-    originElement.textContent = `Origin: ${test?.origin?.name || "...."}`;
+    originElement.textContent = ` ${test?.origin?.name.replace(/HALTE|- NONBRT| STASIUN|- BRT/g, "").trim() || "...."}`;
 
     const destinationElement = document.createElement("p");
-    destinationElement.textContent = `Destination: ${test?.dest?.name ||"...."}`;
+    destinationElement.textContent = `${test?.dest?.name.replace(/HALTE|- NONBRT| STASIUN|- BRT/g, "").trim() ||"...."}`;
+    const countElement = document.createElement("p");
+    countElement.textContent = `Count: ${test?.count || 0}`;
 
-    const concatenatedText = `
-    <div className="appear">
-    ${coordinatesElement.textContent}<br/>
-    ${originElement.textContent}<br/>
-    ${destinationElement.textContent}
-    </div>
-    `;
-    latestValueElement.innerHTML = concatenatedText;
+    const nameElement = document.createElement("p");
+    nameElement.textContent = `${ String(test?.name)?.replace(/HALTE|- NONBRT| STASIUN|- BRT/g, "").trim() || ""}`;
+
+    if (test?.name) {
+      const concatenatedText = `
+        <div className="appear">
+        ${nameElement.textContent}<br/>
+        ${countElement.textContent} 
+        </div>
+      `;
+      latestValueElement.innerHTML = concatenatedText;
+    } else {
+      const concatenatedText = `
+        <div className="appear">
+        ${originElement.textContent} →
+        ${destinationElement.textContent} <br/>
+        ${countElement.textContent} <br/>
+        </div>
+      `;
+      latestValueElement.innerHTML = concatenatedText;
+    }
   };
 
   const handleViewStateChange = () => {
@@ -113,7 +164,7 @@ const FlowMap = (props) => {
     maxLocationCircleSize: 14,
     maxFlowThickness: 14,
     mixBlendMode: "screen",
-    highlightColor: "#ff9b29",
+    highlightColor: "#4A1F75",
     getLocationCentroid: (loc) => [loc.lon, loc.lat],
     getLocationId: (loc) => loc.id,
     getLocationLat: (loc) => loc.lat,
@@ -134,7 +185,7 @@ const FlowMap = (props) => {
         controller={true}
         interactive={true}
         layers={layers}
-        style={{ width: "960px", height: "600px", top: "500" }}
+        style={{ width: "100vw", height: "100vh" }}
       >
         <ReactMapGl
           mapboxAccessToken={MAPBOX_ACCESS_TOKEN}
@@ -143,7 +194,7 @@ const FlowMap = (props) => {
             latitude: 37.8,
             zoom: 14,
           }}
-          style={{ width: 600, height: 400 }}
+          style={{ width: '100vw', height: '100vh' }}
           mapStyle={MAPBOX_STYLE_DARK}
         />
         {/* {console.log("TOOL TIP", tooltip)} */}
@@ -153,7 +204,7 @@ const FlowMap = (props) => {
           )} */}
       </DeckGL>
 
-     <ToolWrapper id="latestValue" className="appear"/>
+     <ToolWrapper value={test} id="latestValue" className="appear"/>
  
     </div>
   );
