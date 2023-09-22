@@ -732,7 +732,7 @@ export const CommutingPattern = () => {
             <div style={{ height: 1000 }}>
               {allData ? (
                 showTable ? (
-                  <Table locationsData={locationsData} geoJson={allData} />
+                  <Table locationsData={locationsData} geoJson={allData} transport={transport} />
                 ) : (
                   <FlowMap setSelectedSummary={setSelectedSummary} locationsData={locationsData} geoJson={allData} />
                 )

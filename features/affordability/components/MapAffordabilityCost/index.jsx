@@ -122,6 +122,8 @@ const MapAffordabilityCost = ({
     longitude: 106.80969,
     latitude: -6.20008,
     zoom: 12,
+    maxZoom:15,
+
   });
 
   const [hoverInfo, setHoverInfo] = useState({

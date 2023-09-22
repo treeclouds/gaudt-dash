@@ -291,6 +291,8 @@ const AccessibilityMenu = () => {
         longitude: viewport.longitude,
         latitude: viewport.latitude,
         zoom: viewport.zoom,
+        maxZoom:15,
+        
       }}
       style={{ height: "100vh", width: "100vw" }}
       mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
