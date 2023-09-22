@@ -64,6 +64,7 @@ const CompareAffordability = ({
   setTransport,
   transport2,
   setTransport2,
+  economicData,
 }) => {
   const [viewState, setViewState] = useState({
     longitude: -122.43,
@@ -153,36 +154,20 @@ const CompareAffordability = ({
 
     if (kab_kota == 0) {
       income = "<i>no data</i>";
-    } else if (kab_kota == "JAKARTA BARAT") {
-      income = 7601612.9;
-    } else if (kab_kota == "JAKARTA TIMUR") {
-      income = 7601612.9;
-    } else if (kab_kota == "JAKARTA UTARA") {
-      income = 7601612.9;
-    } else if (kab_kota == "JAKARTA SELATAN") {
-      income = 7601612.9;
-    } else if (kab_kota == "JAKARTA PUSAT") {
-      income = 7601612.9;
-    }
+    } else {
+      income = economicData[kab_kota]["income"]["value"];
+    } 
     return income;
   }
 
 
+
   function gethCost(kab_kota) {
     let hCost = 0;
-
     if (kab_kota == 0) {
       hCost = "<i>no data</i>";
-    } else if (kab_kota == "JAKARTA BARAT") {
-      hCost = 728109.74;
-    } else if (kab_kota == "JAKARTA TIMUR") {
-      hCost = 757004.63;
-    } else if (kab_kota == "JAKARTA UTARA") {
-      hCost = 767450.4;
-    } else if (kab_kota == "JAKARTA SELATAN") {
-      hCost = 797014.78;
-    } else if (kab_kota == "JAKARTA PUSAT") {
-      hCost = 1237300.61;
+    } else {
+      hCost = economicData[kab_kota]["housing cost"]["value"];
     }
     return hCost;
   }
@@ -204,6 +189,7 @@ const CompareAffordability = ({
       const tempItem = _fromOrigin[item.properties["WADMKD"]];
 
       if (tempItem) {
+        console.log("TEST", economicData[item.properties["WADMKK"]])
         let income = getIncomeLevel(item.properties["WADMKK"]);
         let home_loc_hCost = gethCost(item.properties["WADMKK"]);
         let transitCost = 0;
@@ -350,6 +336,7 @@ const CompareAffordability = ({
           setListGrade={setListGrade}
           listGrade={listGrade}
           setSummary={setSummary}
+          economicData={economicData}
         />
         <Wrapper>
           <p className="t14-bold">{transport}</p>
@@ -395,6 +382,7 @@ const CompareAffordability = ({
           setListGrade={setListGrade2}
           listGrade={listGrade2}
           setSummary={setSummary2}
+          economicData={economicData}
         />
         <WrapperRight>
           <p className="t14-bold">{transport2}</p>
