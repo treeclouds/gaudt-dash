@@ -5,7 +5,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 
 import { dataLayer, filterLayerMain, highlightLayer } from "./mapStyles";
 import { Layer, Map, Marker, Popup, Source, useMap } from "react-map-gl";
-import { getDataAffordability } from "../../../api";
+import { getEconomicData } from "../../../api";
 import { LoadingScreen } from "../../../components";
 import { TitleOption } from "../../../components/TitleOption";
 import SingleCard from "../components/SingleCard";
@@ -47,6 +47,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
     longitude: 106.80969,
     latitude: -6.20008,
     zoom: 12,
+    maxZoom:15,
   });
 
   // const listGrade = [
@@ -112,7 +113,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
   async function getInitData() {
     setLoading(true);
     const temp = allData;
-    await getDataAffordability().then((res) => {
+    await getEconomicData().then((res) => {
       const economicDataTemp = res.dataset;
       setEconomicData(economicDataTemp);
       temp.features.forEach((item) => {
