@@ -195,7 +195,7 @@ const Summary = ({
                 />
               </div>
               <div>
-                <label className="t14-semibold">Fuel</label>
+                <label className="t14-semibold">Transportation cost</label>
               </div>
             </div>
             {CheckWordFuel(Co2_details?.cost_savings?.text)}
