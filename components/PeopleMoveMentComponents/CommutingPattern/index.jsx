@@ -1,13 +1,13 @@
-import dynamic from "next/dynamic"
+import dynamic from "next/dynamic";
 
-import React, { useEffect, useState } from "react"
-import { Container, Filter, FilterComponent, ScrollParent } from "./element"
-import WeeklyDatePicker from "../../daterange/weekly"
+import React, { useEffect, useState } from "react";
+import { Container, Filter, FilterComponent, ScrollParent } from "./element";
+import WeeklyDatePicker from "../../daterange/weekly";
 
-import Image from "next/image"
-import ReactEcharts from "echarts-for-react"
-import { Table } from "./Table"
-import { DropDown } from "../../inputs/dropdown"
+import Image from "next/image";
+import ReactEcharts from "echarts-for-react";
+import { Table } from "./Table";
+import { DropDown } from "../../inputs/dropdown";
 import {
   getGeoJson,
   getLocations,
@@ -17,12 +17,13 @@ import {
   getOriginDestinations,
   getTotalTrip,
   getTotalTrip2,
-} from "./getAPI"
+} from "./getAPI";
 const FlowMap = dynamic(() => import("./Map"), {
   ssr: false, // This will disable server-side rendering for this component
-})
-import DropDownSearch from "../../AccessibilityComponents/dropDownSearch"
-import { DropdownOriginDestination } from "./components/dropdown"
+});
+import DropDownSearch from "../../AccessibilityComponents/dropDownSearch";
+import { DropdownOriginDestination } from "./components/dropdown";
+import { getCountHeatMapFunction } from "../../../api/saga";
 
 const dummy1 = {
   tooltip: {
@@ -33,7 +34,7 @@ const dummy1 = {
       <b>Selected:</b><br/>
       ${a[0].marker}${a[0].seriesName}: <b>${a[0].data}</b><br/>
       ${a[1].marker}${a[1].seriesName}: <b>${a[1].data}</b>
-      </div>`
+      </div>`;
     },
   },
   color: ["#625ADF", "#64B6E1"],
@@ -61,7 +62,7 @@ const dummy1 = {
       showSymbol: false,
     },
   ],
-}
+};
 
 const colorList = [
   "#4f81bd",
@@ -70,7 +71,7 @@ const colorList = [
   "#604a7b",
   "#948a54",
   "#e46c0b",
-]
+];
 const data = [
   [10, 16, 3],
   [16, 18, 15],
@@ -85,8 +86,8 @@ const data = [
       color: "#625ADF",
       barBorderRadius: [3, 3, 0, 0],
     },
-  }
-})
+  };
+});
 const dummy2 = {
   tooltip: {},
   xAxis: {
@@ -97,10 +98,10 @@ const dummy2 = {
     {
       type: "custom",
       renderItem: function (params, api) {
-        var yValue = api.value(2)
-        var start = api.coord([api.value(0), yValue])
-        var size = api.size([api.value(1) - api.value(0), yValue])
-        var style = api.style()
+        var yValue = api.value(2);
+        var start = api.coord([api.value(0), yValue]);
+        var size = api.size([api.value(1) - api.value(0), yValue]);
+        var style = api.style();
         return {
           type: "rect",
           shape: {
@@ -110,7 +111,7 @@ const dummy2 = {
             height: size[1],
           },
           style: style,
-        }
+        };
       },
       label: {
         show: true,
@@ -129,7 +130,7 @@ const dummy2 = {
       },
     },
   ],
-}
+};
 
 const dummy3 = {
   tooltip: {
@@ -154,7 +155,7 @@ const dummy3 = {
       },
     },
   ],
-}
+};
 
 const dummy4 = {
   tooltip: {
@@ -196,50 +197,51 @@ const dummy4 = {
       },
     },
   ],
-}
+};
 
 export const CommutingPattern = () => {
-  const [selectedWeekly, setSelectedWeekly] = useState()
-  const [barStat, setBarStat] = useState(true)
-  const [showTable, setShowTable] = useState(true)
-  const [ODstring, setODstring] = useState()
-  const [allData, setAllData] = useState()
-  const [falseTrue, setFalseTrue] = useState(true)
-  const [OD, setOD] = useState()
-  const [ODC, setODC] = useState()
-  const [ODTrend, setODTrend] = useState()
-  const [totalTravel, setTotalTravel] = useState()
-  const [totalTravel2, setTotalTravel2] = useState()
-  const [modeSplit, setModeSplit] = useState()
-  const [locationsData, setLocationsData] = useState()
-  const [locationsData2, setLocationsData2] = useState()
-  const [geoJson, setGeoJson] = useState()
-  const [origin, setOrigin] = useState()
-  const [destination, setDestination] = useState()
-  const [transport, setTransport] = useState()
-  const [selectedSummray, setSelectedSummary]= useState(null)
+  const [selectedWeekly, setSelectedWeekly] = useState();
+  const [barStat, setBarStat] = useState(true);
+  const [showTable, setShowTable] = useState(true);
+  const [ODstring, setODstring] = useState();
+  const [allData, setAllData] = useState();
+  const [fullData, setFullData] = useState();
+  const [falseTrue, setFalseTrue] = useState(true);
+  const [OD, setOD] = useState();
+  const [ODC, setODC] = useState();
+  const [ODTrend, setODTrend] = useState();
+  const [totalTravel, setTotalTravel] = useState();
+  const [totalTravel2, setTotalTravel2] = useState();
+  const [modeSplit, setModeSplit] = useState();
+  const [locationsData, setLocationsData] = useState();
+  const [locationsData2, setLocationsData2] = useState();
+  const [geoJson, setGeoJson] = useState();
+  const [origin, setOrigin] = useState();
+  const [destination, setDestination] = useState();
+  const [transport, setTransport] = useState();
+  const [selectedSummray, setSelectedSummary] = useState(null);
 
   async function loadLocations() {
-    console.log(transport)
+    console.log(transport);
     try {
-      const data1 = await getLocations({ transport: transport })
-      setLocationsData(data1.dataset.source.slice(1))
+      const data1 = await getLocations({ transport: transport });
+      setLocationsData(data1.dataset.source.slice(1));
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
   }
   async function loadgeoJson(time, transport) {
     try {
-      const data2 = await getGeoJson({ time: time, transport: transport })
-      setGeoJson(data2)
+      const data2 = await getGeoJson({ time: time, transport: transport });
+      setGeoJson(data2);
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
   }
 
   function getTime() {
-    const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"))
-    loadgeoJson(getTime, transport)
+    const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"));
+    loadgeoJson(getTime, transport);
   }
 
   useEffect(() => {
@@ -257,19 +259,19 @@ export const CommutingPattern = () => {
     //     console.log(error)
     //   }
     // }
-    console.log(origin)
+    console.log(origin);
     async function getData2(ODC, transport, getTime) {
       try {
         const data = await getODTRend({
           ODC: ODC,
           transport: transport,
           time: getTime,
-        })
-        console.log(value2)
+        });
+        console.log(value2);
 
-        const hour = data.data1.source.slice(1).map((a) => a[0])
-        const value1 = data.data1.source.slice(1).map((a) => a[1])
-        const value2 = data.data2.source.slice(1).map((a) => a[1])
+        const hour = data.data1.source.slice(1).map((a) => a[0]);
+        const value1 = data.data1.source.slice(1).map((a) => a[1]);
+        const value2 = data.data2.source.slice(1).map((a) => a[1]);
         // console.log(data?.dataset.source[0].count)
         setODTrend({
           tooltip: {
@@ -304,9 +306,9 @@ export const CommutingPattern = () => {
               showSymbol: false,
             },
           ],
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
 
@@ -317,23 +319,23 @@ export const CommutingPattern = () => {
           jakarta: barStat,
           transport: transport,
           time: getTime,
-        })
+        });
         const X1 = data.dataset.source
           .slice(1)
           .map((a) =>
             parseFloat(a[0].split(",")[0].slice(1, -1))
               ? parseFloat(a[0].split(",")[0].slice(1, -1))
               : 0
-          )
+          );
         const X2 = data.dataset.source
           .slice(1)
           .map((a, i) =>
             parseFloat(a[0].split(",")[1].slice(1, -1))
               ? parseFloat(a[0].split(",")[1].slice(1, -1))
               : X1[i] + 10
-          )
-        console.log(X1)
-        console.log(X2)
+          );
+        console.log(X1);
+        console.log(X2);
 
         setTotalTravel2({
           color: [barStat ? "#625ADF" : "#7ACAF4"],
@@ -342,7 +344,7 @@ export const CommutingPattern = () => {
               return `<div style='padding:5px 0px; color:#101828; min-width:100px;'><span style='font-weight:600;'>${a.data[3]}</span><div style='margin:5px 0 ;border-top:1px solid #E4E7EC;'></div>Time: <b>${a.data[0]}-${a.data[1]} Minutes</b>
               <br/>
               Total: <b>${a.data[2]}</b>
-              </div>`
+              </div>`;
             },
           },
           xAxis: {
@@ -353,10 +355,10 @@ export const CommutingPattern = () => {
             {
               type: "custom",
               renderItem: function (params, api) {
-                var yValue = api.value(2)
-                var start = api.coord([api.value(0), yValue])
-                var size = api.size([api.value(1) - api.value(0), yValue])
-                var style = api.style()
+                var yValue = api.value(2);
+                var start = api.coord([api.value(0), yValue]);
+                var size = api.size([api.value(1) - api.value(0), yValue]);
+                var style = api.style();
                 return {
                   type: "rect",
                   shape: {
@@ -366,7 +368,7 @@ export const CommutingPattern = () => {
                     height: size[1],
                   },
                   style: style,
-                }
+                };
               },
               label: {
                 show: true,
@@ -384,9 +386,9 @@ export const CommutingPattern = () => {
                 .map((a, i) => [X1[i], X2[i], a[1], "Train"]),
             },
           ],
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
 
@@ -396,12 +398,12 @@ export const CommutingPattern = () => {
           ODC: ODC,
           transport: transport,
           time: getTime,
-        })
-        const item = data.dataset.source.slice(1).map((a) => a[0])
-        const value = data.dataset.source.slice(1).map((a) => a[1])
+        });
+        const item = data.dataset.source.slice(1).map((a) => a[0]);
+        const value = data.dataset.source.slice(1).map((a) => a[1]);
         const combine = value.map((a, i) => {
-          return { name: item[i], value: a }
-        })
+          return { name: item[i], value: a };
+        });
         setModeSplit({
           tooltip: {
             trigger: "item",
@@ -434,19 +436,19 @@ export const CommutingPattern = () => {
               },
             },
           ],
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
 
     async function getData5(time, transport) {
       try {
-        const data1 = await getLocations({ transport: transport })
+        const data1 = await getLocations({ transport: transport });
 
-        setLocationsData(data1.dataset.source.slice(1))
+        setLocationsData(data1.dataset.source.slice(1));
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
 
@@ -455,15 +457,15 @@ export const CommutingPattern = () => {
         const data = await getLocations({
           transport: transport,
           origin: origin,
-        })
-        setLocationsData2(data.dataset.source.slice(1))
+        });
+        setLocationsData2(data.dataset.source.slice(1));
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
 
     if (transport && origin) {
-      getData7(transport, origin)
+      getData7(transport, origin);
     }
 
     // getData1()
@@ -482,30 +484,33 @@ export const CommutingPattern = () => {
     //   getData5(getTime, transport)
     // }
     if (selectedWeekly && transport) {
-      const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"))
-      getData5(getTime, transport)
+      const getTime = selectedWeekly.map((a) =>
+        a.format("YYYY-MM-DD HH:mm:ss")
+      );
+      getData5(getTime, transport);
       async function getData8() {
         try {
           const data = await getTotalTrip2({
             transport: transport,
             time: getTime,
-          })
-          console.log(data)
-          setAllData(data)
+          });
+          setAllData(data);
         } catch (error) {
-          console.log(error)
+          console.log(error);
         }
       }
-      getData8()
+      getData8();
     }
 
     if (origin && destination && selectedWeekly && transport) {
-      const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"))
+      const getTime = selectedWeekly.map((a) =>
+        a.format("YYYY-MM-DD HH:mm:ss")
+      );
 
-      const getOrigin = locationsData.filter((a) => a[1] === origin)[0]
+      const getOrigin = locationsData.filter((a) => a[1] === origin)[0];
       const getDestination = locationsData.filter(
         (a) => a[1] === destination
-      )[0]
+      )[0];
       try {
         setODC([
           getOrigin[1],
@@ -513,9 +518,9 @@ export const CommutingPattern = () => {
           getDestination[1],
           getDestination[0],
           0,
-        ])
+        ]);
       } catch (error) {
-        setODC(["no data", "no data", "no data", "no data", 0])
+        setODC(["no data", "no data", "no data", "no data", 0]);
       }
       async function getData6() {
         try {
@@ -524,8 +529,8 @@ export const CommutingPattern = () => {
             destination: getDestination[0],
             transport: transport,
             time: getTime,
-          })
-          const getCount = data.dataset.source[0]
+          });
+          const getCount = data.dataset.source[0];
 
           const getInfo = [
             getOrigin[1],
@@ -533,7 +538,7 @@ export const CommutingPattern = () => {
             getDestination[1],
             getCount.did,
             getCount.c,
-          ]
+          ];
           getCount
             ? setODC([
                 getOrigin[1],
@@ -548,16 +553,25 @@ export const CommutingPattern = () => {
                 getDestination[1],
                 getDestination[0],
                 0,
-              ])
-          getData2(getInfo, transport, getTime)
-          getData3(getInfo, barStat, transport, getTime)
-          getData4(getInfo, transport, getTime)
+              ]);
+          getData2(getInfo, transport, getTime);
+          getData3(getInfo, barStat, transport, getTime);
+          getData4(getInfo, transport, getTime);
         } catch (error) {
-          console.log(error)
+          console.log(error);
         }
       }
 
-      getData6()
+      getData6();
+      const HeatMap = async function () {
+        const results = await getCountHeatMapFunction(transport);
+        if (results.status === 200) {
+          setFullData(results?.data?.dataset?.source);
+        } else {
+          return;
+        }
+      };
+      HeatMap();
     }
   }, [
     falseTrue,
@@ -567,7 +581,48 @@ export const CommutingPattern = () => {
     destination,
     selectedWeekly,
     transport,
-  ])
+  ]);
+
+  useEffect(() => {
+    let resultOrigin = null;
+    let resultDest = null;
+    if (origin) {
+      resultOrigin = locationsData.find((item) => item[1] === origin);
+    }
+
+    if (destination) {
+      resultDest = locationsData.find((item) => item[1] === destination);
+    }
+
+    if (origin && destination && fullData.data?.dataset?.source) {
+      const count = fullData.data.dataset.source.find(
+        (item) => item[1] === resultOrigin[0]
+      );
+     
+      if (count) {
+        const temp = {
+          origin: {name: resultOrigin[1]},
+          dest: {name: resultDest[1]},
+          count: count[4],
+        };
+        setSelectedSummary(temp)
+      } else {
+        const temp = {
+          origin: {name: resultOrigin[1]},
+          dest: {name: resultDest[1]},
+          count: null,
+        };
+        setSelectedSummary(temp)
+      }
+    }
+
+  }, [origin, destination]);
+
+  useEffect(() => {
+    // if (selectedSummray.origin) {
+    //   setOrigin(selectedSummray.origin.name)
+    // }
+  }, selectedSummray);
 
   return (
     <Container>
@@ -579,7 +634,6 @@ export const CommutingPattern = () => {
         <div
           style={{
             width: "75%",
-            height: 879,
           }}
         >
           <FilterComponent>
@@ -593,7 +647,7 @@ export const CommutingPattern = () => {
               >
                 <DropDown
                   name={transport}
-                  items={["TJ", "MRT", "LRT"]}
+                  items={["TJ", "MRT", "LRT", "KCI"]}
                   setValue={setTransport}
                   falseTrue={falseTrue}
                   setFalseTrue={setFalseTrue}
@@ -643,53 +697,6 @@ export const CommutingPattern = () => {
                   </div>
                 </DropdownOriginDestination>
               </div>
-
-              {/* <div className="t14-medium">Origin</div>
-              <div
-                style={{
-                  height: 52,
-                }}
-              >
-                <DropDown
-                  name={origin}
-                  items={locationsData ? locationsData.map((a) => a[1]) : []}
-                  setValue={setOrigin}
-                  falseTrue={falseTrue}
-                  setFalseTrue={setFalseTrue}
-                  menu={"CP"}
-                />
-              </div>
-              <div className="t14-medium">Destination</div>
-              <div
-                style={{
-                  // width: 202,
-                  height: 52,
-                }}
-              >
-                <DropDown
-                  name={destination}
-                  items={locationsData ? locationsData.map((a) => a[1]) : []}
-                  setValue={setDestination}
-                  falseTrue={falseTrue}
-                  setFalseTrue={setFalseTrue}
-                  menu={"CP"}
-                />
-              </div> */}
-              {/* <div
-                style={{
-                  // width: 202,
-                  height: 52,
-                }}
-              >
-                <DropDown
-                  name={ODstring}
-                  items={OD}
-                  setValue={setODstring}
-                  falseTrue={falseTrue}
-                  setFalseTrue={setFalseTrue}
-                  menu={"CP"}
-                />
-              </div> */}
               <div
                 style={{
                   height: 52,
@@ -725,16 +732,27 @@ export const CommutingPattern = () => {
           </FilterComponent>
           <div
             style={{
-              height: 879 - 80,
-              overflowY: "scroll",
+              height: "100vh",
+              overflowY: "auto",
             }}
           >
-            <div style={{ height: 1000 }}>
+            <div style={{ height: "100vh" }}>
               {allData ? (
                 showTable ? (
-                  <Table locationsData={locationsData} geoJson={allData} transport={transport} />
+                  <Table
+                    locationsData={locationsData}
+                    setSelectedSummary={setSelectedSummary}
+                    geoJson={allData}
+                    transport={transport}
+                    setFullData={setFullData}
+                  />
                 ) : (
-                  <FlowMap setSelectedSummary={setSelectedSummary} locationsData={locationsData} geoJson={allData} />
+                  <FlowMap
+                    transport={transport}
+                    setSelectedSummary={setSelectedSummary}
+                    locationsData={locationsData}
+                    geoJson={allData}
+                  />
                 )
               ) : (
                 <></>
@@ -746,13 +764,12 @@ export const CommutingPattern = () => {
           style={{
             width: "25%",
             borderLeft: "1px solid var(--gray-300, #D0D5DD)",
-            height: 879,
+            height: "auto",
             padding: 24,
-            overflowY: "scroll",
+            overflowY: "auto",
           }}
         >
-          {console.log(selectedSummray)}
-          <div style={{ height: 2000 }}>
+          <div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <div style={{ fontWeight: 600, fontSize: 18 }}>Summary</div>
               <div>...</div>
@@ -772,7 +789,11 @@ export const CommutingPattern = () => {
                   Origin
                 </div>
                 <div style={{ marginBottom: 5, fontSize: 14 }}>
-                  {selectedSummray ? selectedSummray?.origin?.name : "no data"}
+                  {selectedSummray
+                    ? String(selectedSummray?.origin?.name)
+                        .replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "")
+                        .trim()
+                    : "no data"}
                 </div>
                 <Image
                   src={"icons/arrow.svg"}
@@ -785,8 +806,11 @@ export const CommutingPattern = () => {
                   Destination
                 </div>
                 <div style={{ marginBottom: 5, fontSize: 14 }}>
-                {selectedSummray ? selectedSummray?.dest?.name : "no data"}
-
+                  {selectedSummray
+                    ? String(selectedSummray?.dest?.name)
+                        .replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "")
+                        .trim()
+                    : "no data"}
                 </div>
                 <div
                   style={{
@@ -918,5 +942,5 @@ export const CommutingPattern = () => {
         </div>
       </div>
     </Container>
-  )
-}
+  );
+};
