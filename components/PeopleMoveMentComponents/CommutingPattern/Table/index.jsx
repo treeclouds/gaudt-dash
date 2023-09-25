@@ -8,7 +8,7 @@ import Image from "next/image";
 import Loading from 'react-loading'
 
 
-export const Table = ({transport}) => {
+export const Table = ({transport, setSelectedSummary, setFullData}) => {
   const cookies = new UniversalCookie()
 
   const cookieName = "firstWarning"
@@ -68,7 +68,8 @@ export const Table = ({transport}) => {
         setInitialLoading(false)
         if(results?.data?.dataset?.source.length > 0){
           results?.data?.dataset?.source?.shift();
-  
+          console.log("TABLE", results)
+          setFullData(results);
           const origin = Array.from(
             new Set(results?.data?.dataset?.source?.map((val) => val[0]))
           )
@@ -467,9 +468,16 @@ export const Table = ({transport}) => {
     if (param.componentType === "series") {
       const originIndex = param?.value[0]
       const destinationIndex = param?.value[1] // Get the Y-axis value
-      console.log(`Destination: ${destination[destinationIndex]}`)
-      console.log(`Origin: ${origin[originIndex]}`)
-      console.log(`Count: ${param.value[2]}`)
+      const result = {
+        origin: {
+          name:  origin[originIndex] 
+        },
+        dest: {
+          name:  destination[destinationIndex] 
+        },
+        count: param.value[2]
+      }
+      setSelectedSummary(result)
     }
   }
 
