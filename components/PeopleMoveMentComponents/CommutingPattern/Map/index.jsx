@@ -3,36 +3,35 @@ import { DeckGL } from "deck.gl";
 import { FlowMapLayer } from "@flowmap.gl/layers";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { Map as ReactMapGl } from "react-map-gl";
-import styled from 'styled-components'
+import styled from "styled-components";
 
 const ToolWrapper = styled.div`
-position: absolute;
-top: 0;
-right: 0;
-background: white;
-padding: 8px;
-border-radius: 4px;
-min-width: 200px;
-height: 100px;
-box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
-transform: translate(0, 0);
-text-align: right;
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: white;
+  padding: 8px;
+  border-radius: 4px;
+  min-width: 200px;
+  height: 100px;
+  box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
+  transform: translate(0, 0);
+  text-align: right;
 
-  .hide{
-    display:hidden;
+  .hide {
+    display: hidden;
   }
-  .appear{
-    display:block;
+  .appear {
+    display: block;
   }
-  
-
-`
+`;
 const MAPBOX_ACCESS_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 const MAPBOX_STYLE_DARK = "mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76";
 
 const FlowMap = (props) => {
   const [tooltip, setTooltip] = useState(null);
+  const [miniReload, setMiniReload] = useState(false);
   const viewStateInitial = {
     width: 1,
     height: 1,
@@ -49,7 +48,7 @@ const FlowMap = (props) => {
     normalize: undefined,
   };
 
-  const [viewState, setViewState]=useState(viewStateInitial)
+  const [viewState, setViewState] = useState(viewStateInitial);
   const locations = props?.locationsData?.map((item) => ({
     id: parseInt(item[0]),
     name: item[1],
@@ -65,39 +64,38 @@ const FlowMap = (props) => {
 
   useEffect(() => {
     if (props.transport === "MRT") {
-      // Update the latitude and longitude for MRT
       setViewState({
         ...viewState,
         latitude: -6.193035,
-        longitude:106.823073,
-        zoom: 12
+        longitude: 106.823073,
+        zoom: 12,
       });
-    } else if(props.transport === "LRT") {
+    } else if (props.transport === "LRT") {
       setViewState({
         ...viewState,
         latitude: -6.176054,
-        longitude:106.895582 ,
-        zoom: 12
+        longitude: 106.895582,
+        zoom: 12,
       });
-    }else if(props.transport === "TJ"){
+    } else if (props.transport === "TJ") {
       setViewState({
         ...viewState,
         latitude: -6.155147,
-        longitude:106.836805 ,
-        zoom: 12
-
+        longitude: 106.836805,
+        zoom: 12,
       });
-    }else{
+    } else {
+      // Default case when props.transport doesn't match any condition
       setViewState({
         ...viewState,
         latitude: -6.155147,
-        longitude:106.836805 ,
+        longitude: 106.836805,
+        zoom: 12,
       });
     }
+    setMiniReload(!miniReload);
   }, [props.transport]);
 
-
- 
   let test = {};
 
   const onHover = (event, info) => {
@@ -107,22 +105,32 @@ const FlowMap = (props) => {
       origin: event?.origin,
       dest: event?.dest,
       count: event?.count,
-      name: event?.name 
+      name: event?.name,
     };
-   
-    console.log(event)
+
+    console.log(event);
     const latestValueElement = document.getElementById("latestValue");
 
     const originElement = document.createElement("p");
-    originElement.textContent = ` ${test?.origin?.name.replace(/HALTE|- NONBRT| STASIUN|- BRT/g, "").trim() || "...."}`;
+    originElement.textContent = ` ${
+      test?.origin?.name.replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "").trim() ||
+      "...."
+    }`;
 
     const destinationElement = document.createElement("p");
-    destinationElement.textContent = `${test?.dest?.name.replace(/HALTE|- NONBRT| STASIUN|- BRT/g, "").trim() ||"...."}`;
+    destinationElement.textContent = `${
+      test?.dest?.name.replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "").trim() ||
+      "...."
+    }`;
     const countElement = document.createElement("p");
     countElement.textContent = `Count: ${test?.count || 0}`;
 
     const nameElement = document.createElement("p");
-    nameElement.textContent = `${ String(test?.name)?.replace(/HALTE|- NONBRT| STASIUN|- BRT/g, "").trim() || ""}`;
+    nameElement.textContent = `${
+      String(test?.name)
+        ?.replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "")
+        .trim() || ""
+    }`;
 
     if (test?.name) {
       const concatenatedText = `
@@ -145,7 +153,6 @@ const FlowMap = (props) => {
   };
 
   const handleViewStateChange = () => {
-    const latestValueElement = document.getElementById("latestValue");
   };
   const customColorScheme = ["Purp"];
   const layers = new FlowMapLayer({
@@ -177,35 +184,42 @@ const FlowMap = (props) => {
     onClick: props.setSelectedSummary,
   });
 
+  const commonMapView = (
+    <DeckGL
+      initialViewState={viewState}
+      onViewStateChange={handleViewStateChange}
+      controller={true}
+      interactive={true}
+      layers={layers}
+      style={{ width: "100vw", height: "100vh" }}
+    >
+      <ReactMapGl
+        mapboxAccessToken={MAPBOX_ACCESS_TOKEN}
+        initialViewState={{
+          longitude: -122.4,
+          latitude: 37.8,
+          zoom: 14,
+        }}
+        style={{ width: "100vw", height: "100vh" }}
+        mapStyle={MAPBOX_STYLE_DARK}
+      />
+      {/* {console.log("TOOL TIP", tooltip)} */}
+
+      {/* {this.state.tooltip.origin && this.state.tooltip.dest && (
+        
+      )} */}
+    </DeckGL>
+  );
+
   return (
     <div style={{ position: "relative" }}>
-      <DeckGL
-        initialViewState={viewState}
-        onViewStateChange={handleViewStateChange}
-        controller={true}
-        interactive={true}
-        layers={layers}
-        style={{ width: "100vw", height: "100vh" }}
-      >
-        <ReactMapGl
-          mapboxAccessToken={MAPBOX_ACCESS_TOKEN}
-          initialViewState={{
-            longitude: -122.4,
-            latitude: 37.8,
-            zoom: 14,
-          }}
-          style={{ width: '100vw', height: '100vh' }}
-          mapStyle={MAPBOX_STYLE_DARK}
-        />
-        {/* {console.log("TOOL TIP", tooltip)} */}
+      {miniReload ? (
+        <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+      ) : (
+        commonMapView
+      )}
 
-        {/* {this.state.tooltip.origin && this.state.tooltip.dest && (
-            
-          )} */}
-      </DeckGL>
-
-     <ToolWrapper value={test} id="latestValue" className="appear"/>
- 
+      <ToolWrapper value={test} id="latestValue" className="appear" />
     </div>
   );
 };

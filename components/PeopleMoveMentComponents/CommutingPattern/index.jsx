@@ -723,7 +723,7 @@ export const CommutingPattern = () => {
                   Origin
                 </div>
                 <div style={{ marginBottom: 5, fontSize: 14 }}>
-                  {selectedSummray ? selectedSummray?.origin?.name : "no data"}
+                  {selectedSummray ? String(selectedSummray?.origin?.name).replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "").trim() : "no data"}
                 </div>
                 <Image
                   src={"icons/arrow.svg"}
@@ -736,7 +736,7 @@ export const CommutingPattern = () => {
                   Destination
                 </div>
                 <div style={{ marginBottom: 5, fontSize: 14 }}>
-                {selectedSummray ? selectedSummray?.dest?.name : "no data"}
+                {selectedSummray ? String(selectedSummray?.dest?.name).replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "").trim() : "no data"}
 
                 </div>
                 <div
