@@ -16,9 +16,6 @@ import { expectedAPI } from "./expectedAPI"
 import moment from "moment/moment"
 
 export const Speed = ({
-  setComparedStartDate,
-  setComparedEndDate,
-  CongestionData,
   setCongestionData,
   isCompare,
   setIsCompare,
@@ -38,107 +35,6 @@ export const Speed = ({
   const [option, setOption] = useState(options("speed"))
 
   // TODO: change validation compare with the API data
-
-  function handleDailyPicker() {
-    try {
-      const con = filter[speedPos].split("ly")[0].toLowerCase()
-      async function getData() {
-        const data = await Promise.all([
-          getEchartsDummy("vol", con),
-          getEchartsDummy("speed", con),
-          getEchartsDummy("cost", con),
-          volumeData("vol", con),
-        ])
-        if (data) {
-          const cobaData = data[3].dataset.source[0].map((a, i) => {
-            return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
-          })
-
-          setCongestionData({
-            volume: [
-              data[0].dataset.source.map((a) => a[0]).slice(1),
-              {
-                Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
-                Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
-                Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
-              },
-            ],
-            speed: [
-              data[1].dataset.source.map((a) => a[0]).slice(1),
-              {
-                Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
-                Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
-                Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
-              },
-            ],
-            cost: [
-              data[2].dataset.source.map((a) => a[0]).slice(1),
-              {
-                Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
-                Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
-                Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
-              },
-            ],
-            volumeTest: [
-              cobaData[0].Time,
-              {
-                ...cobaData[1],
-                ...cobaData[2],
-                ...cobaData[3],
-                ...cobaData[4],
-                ...cobaData[5],
-                ...cobaData[6],
-                ...cobaData[7],
-                ...cobaData[8],
-                ...cobaData[9],
-              },
-            ],
-          })
-        }
-      }
-      getData()
-    } catch (error) {
-      console.log(error)
-    }
-  }
-
-  function handleYear() {
-    console.log("tes")
-  }
-  function handleYear2() {
-    console.log("tes")
-  }
-
-  const showHideValue = (key) => {
-    setOption((prevData) => ({
-      ...prevData,
-      legend: {
-        ...prevData.legend,
-        selected: {
-          ...prevData.legend.selected,
-          [key]: !option.legend.selected[key],
-        },
-      },
-    }))
-  }
-
-  function convertToAMPM(time) {
-    const hour = parseInt(time, 10)
-
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
-
-    if (hour === 0) {
-      return "12 AM"
-    } else if (hour < 12) {
-      return formattedHour + " AM"
-    } else if (hour === 12) {
-      return "12 PM"
-    } else {
-      return hour - 12 < 10
-        ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM"
-    }
-  }
 
   useEffect(() => {
     async function getData() {
@@ -824,4 +720,104 @@ export const Speed = ({
       </div>
     </div>
   )
+  function handleDailyPicker() {
+    try {
+      const con = filter[speedPos].split("ly")[0].toLowerCase()
+      async function getData() {
+        const data = await Promise.all([
+          getEchartsDummy("vol", con),
+          getEchartsDummy("speed", con),
+          getEchartsDummy("cost", con),
+          volumeData("vol", con),
+        ])
+        if (data) {
+          const cobaData = data[3].dataset.source[0].map((a, i) => {
+            return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
+          })
+
+          setCongestionData({
+            volume: [
+              data[0].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            speed: [
+              data[1].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            cost: [
+              data[2].dataset.source.map((a) => a[0]).slice(1),
+              {
+                Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
+                Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
+                Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
+              },
+            ],
+            volumeTest: [
+              cobaData[0].Time,
+              {
+                ...cobaData[1],
+                ...cobaData[2],
+                ...cobaData[3],
+                ...cobaData[4],
+                ...cobaData[5],
+                ...cobaData[6],
+                ...cobaData[7],
+                ...cobaData[8],
+                ...cobaData[9],
+              },
+            ],
+          })
+        }
+      }
+      getData()
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  function handleYear() {
+    console.log("tes")
+  }
+  function handleYear2() {
+    console.log("tes")
+  }
+
+  const showHideValue = (key) => {
+    setOption((prevData) => ({
+      ...prevData,
+      legend: {
+        ...prevData.legend,
+        selected: {
+          ...prevData.legend.selected,
+          [key]: !option.legend.selected[key],
+        },
+      },
+    }))
+  }
+
+  function convertToAMPM(time) {
+    const hour = parseInt(time, 10)
+
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+
+    if (hour === 0) {
+      return "12 AM"
+    } else if (hour < 12) {
+      return formattedHour + " AM"
+    } else if (hour === 12) {
+      return "12 PM"
+    } else {
+      return hour - 12 < 10
+        ? `0${hour - 12} PM`
+        : (hour - 12).toString() + " PM"
+    }
+  }
 }

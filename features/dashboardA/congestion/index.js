@@ -187,7 +187,7 @@ export const Congestion = ({
               time2={timespeed2}
               setTime1={setTimespeed1}
               setTime2={setTimespeed2}
-              filter={filter}
+              filters={filter}
             />
           ) : CongestionPos === 1 ? (
             <Volume
