@@ -1,7 +1,7 @@
-export const getDwellTimeMedian = async (a) => {
+export const getDwellTimeMedian = async ({ time1, time2 }) => {
   try {
     const res = await fetch(
-      `https://api.gaudt.com/pmvt/ip/getdwelltime?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2000:00:00%2B07:00&mode=TJ&sort=asc`
+      `https://api.gaudt.com/pmvt/ip/getdwelltime?city=Jakarta&starttime=${time1}%2B07:00&endtime=${time2}%2B07:00&mode=TJ&sort=asc`
     )
     const data = await res.json()
     return data
@@ -9,10 +9,14 @@ export const getDwellTimeMedian = async (a) => {
     console.log("error getDwellTime", error)
   }
 }
-export const getDwellTimeBreakdown = async ({ dwellBreakdownVal }) => {
+export const getDwellTimeBreakdown = async ({
+  dwellBreakdownVal,
+  time1,
+  time2,
+}) => {
   try {
     const res = await fetch(
-      `https://api.gaudt.com/pmvt/ip/getdwelltime?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2000:00:00%2B07:00&mode=${dwellBreakdownVal}&sort=asc&aggregate=false`
+      `https://api.gaudt.com/pmvt/ip/getdwelltime?city=Jakarta&starttime=${time1}%2B07:00&endtime=${time2}%2B07:00&mode=${dwellBreakdownVal}&sort=asc&aggregate=false`
     )
     const data = await res.json()
     return data
@@ -20,10 +24,10 @@ export const getDwellTimeBreakdown = async ({ dwellBreakdownVal }) => {
     console.log("error getDwellTime", error)
   }
 }
-export const getTFFMedian = async (a) => {
+export const getTFFMedian = async ({ time1, time2 }) => {
   try {
     const res = await fetch(
-      `https://api.gaudt.com/pmvt/ip/gettransferflow?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2000:00:00%2B07:00&mode=TJ&origin=HALTE%20ADAM%20MALIK%20-%20BRT&sort=asc`
+      `https://api.gaudt.com/pmvt/ip/gettransferflow?city=Jakarta&starttime=${time1}%2B07:00&endtime=${time2}%2B07:00&mode=TJ&origin=HALTE%20ADAM%20MALIK%20-%20BRT&sort=asc`
     )
     const data = await res.json()
     return data
@@ -35,10 +39,12 @@ export const getTFFMedian = async (a) => {
 export const getTFFBreakdown = async ({
   TranferFlowBreakdownVal,
   TranferFlowBreakdownSt,
+  time1,
+  time2,
 }) => {
   try {
     const res = await fetch(
-      `https://api.gaudt.com/pmvt/ip/gettransferflow?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2000:00:00%2B07:00&mode=${TranferFlowBreakdownVal}&origin=${TranferFlowBreakdownSt}&sort=asc&aggregate=false`
+      `https://api.gaudt.com/pmvt/ip/gettransferflow?city=Jakarta&starttime=${time1}%2B07:00&endtime=${time2}%2B07:00&mode=${TranferFlowBreakdownVal}&origin=${TranferFlowBreakdownSt}&sort=asc&aggregate=false`
     )
     const data = await res.json()
     return data

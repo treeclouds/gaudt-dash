@@ -2,11 +2,14 @@ import moment from "moment"
 import Image from "next/image"
 import styles from "./yearly.module.css"
 import { useEffect, useState } from "react"
+import DateObject from "react-date-object"
 import { Calendar as CalenderTC } from "react-multi-date-picker"
 
 const YearlyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
   const [isVisible, setIsVisible] = useState(false)
-
+  if (!value) {
+    setValue(new DateObject())
+  }
   return (
     <>
       <div

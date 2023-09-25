@@ -5,7 +5,13 @@ import { useEffect, useState } from "react"
 import { Calendar as CalenderTC } from "react-multi-date-picker"
 import DateObject from "react-date-object"
 
-const WeeklyDatePicker = ({ value, setValue, isCompare, handleApply,rangeOneWeek=true }) => {
+const WeeklyDatePicker = ({
+  value,
+  setValue,
+  isCompare,
+  handleApply,
+  rangeOneWeek = true,
+}) => {
   useEffect(() => {
     const defaultValue = [
       new DateObject().subtract(6, "days"),
@@ -20,7 +26,7 @@ const WeeklyDatePicker = ({ value, setValue, isCompare, handleApply,rangeOneWeek
   const handleOnChange = (newValue) => {
     //function state 1 minggu
     // If a date is selected, calculate the range and set the values
-    if (newValue.length === 1 && rangeOneWeek ) {
+    if (newValue.length === 1 && rangeOneWeek) {
       const startDate = newValue[0]
       const endDate = new DateObject(startDate).add(6, "day")
       setValue([startDate, endDate])
@@ -87,7 +93,9 @@ const WeeklyDatePicker = ({ value, setValue, isCompare, handleApply,rangeOneWeek
             <div
               className={`${styles.btnApply}`}
               onClick={() => {
-                handleApply()
+                if (handleApply) {
+                  handleApply()
+                }
                 setIsVisible(false)
               }}
             >

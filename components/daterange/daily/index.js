@@ -12,7 +12,9 @@ const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
     console.log("tes")
   }
   useEffect(() => {
-    // setValue(new DateObject())
+    if (!value) {
+      setValue(new DateObject())
+    }
   }, [])
 
   return (

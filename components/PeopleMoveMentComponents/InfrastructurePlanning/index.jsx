@@ -54,9 +54,10 @@ const InfrastructurePlanning = () => {
   const [TFFMedian, setTFFMedian] = useState()
   const [TFFBreakdown, setTFFBreakdown] = useState()
   const [TFFTransport, setTFFTransport] = useState()
+  const [showDwell, setShowDwell] = useState(false)
+  const [showTFF, setShowTFF] = useState(false)
 
   useEffect(() => {
-    console.log(dwellAscDsc)
     const color = [
       "#625ADF",
       "#7ACAF4",
@@ -65,9 +66,9 @@ const InfrastructurePlanning = () => {
       "#32D583",
       "#388EBC",
     ]
-    async function getDwellMedian() {
+    async function getDwellMedian(time1, time2) {
       try {
-        const data = await getDwellTimeMedian()
+        const data = await getDwellTimeMedian({ time1, time2 })
         const dwellData = data?.dataset.source.slice(1).map((a) => a[1])
         const dwellName = data?.dataset.source.slice(1).map((a) => a[0])
         setDwellMedian({
@@ -108,8 +109,12 @@ const InfrastructurePlanning = () => {
       }
     }
 
-    async function getDwellBreakdown(dwellBreakdownVal) {
-      const data = await getDwellTimeBreakdown({ dwellBreakdownVal })
+    async function getDwellBreakdown(dwellBreakdownVal, time1, time2) {
+      const data = await getDwellTimeBreakdown({
+        dwellBreakdownVal,
+        time1,
+        time2,
+      })
       const dwellData = data?.dataset.source.slice(1).map((a) => a[1])
       const dwellName = data?.dataset.source.slice(1).map((a) => a[0])
 
@@ -176,8 +181,8 @@ const InfrastructurePlanning = () => {
       })
     }
 
-    async function getTFFsMedian() {
-      const data = await getTFFMedian()
+    async function getTFFsMedian(time1, time2) {
+      const data = await getTFFMedian({ time1, time2 })
       const dwellData = data?.dataset.source.slice(1).map((a) => a[1])
       const dwellName = data?.dataset.source.slice(1).map((a) => a[0])
       setTFFMedian({
@@ -217,11 +222,15 @@ const InfrastructurePlanning = () => {
 
     async function getTFFsBreakdown(
       TranferFlowBreakdownVal,
-      TranferFlowBreakdownSt
+      TranferFlowBreakdownSt,
+      time1,
+      time2
     ) {
       const data = await getTFFBreakdown({
         TranferFlowBreakdownVal: TranferFlowBreakdownVal,
         TranferFlowBreakdownSt: TranferFlowBreakdownSt,
+        time1,
+        time2,
       })
       const dwellData = data?.dataset?.source.slice(1).map((a) => a[1])
       const dwellName = data?.dataset?.source.slice(1).map((a) => a[0])
@@ -295,16 +304,33 @@ const InfrastructurePlanning = () => {
       } catch (error) {}
     }
     getLocation()
-    getTFFsBreakdown(TranferFlowBreakdownVal, TranferFlowBreakdownSt)
-    getTFFsMedian()
-    getDwellBreakdown(dwellBreakdownVal)
-    getDwellMedian()
+
+    if (selectedWeekly) {
+      if (selectedWeekly[0] && selectedWeekly[1]) {
+        const time1 = selectedWeekly[0]
+          .format("YYYY-MM-DD%20HH:mm:ss")
+          .toString()
+        const time2 = selectedWeekly[1]
+          .format("YYYY-MM-DD%20HH:mm:ss")
+          .toString()
+        getTFFsMedian(time1, time2)
+        getDwellBreakdown(dwellBreakdownVal, time1, time2)
+        getDwellMedian(time1, time2)
+        getTFFsBreakdown(
+          TranferFlowBreakdownVal,
+          TranferFlowBreakdownSt,
+          time1,
+          time2
+        )
+      }
+    }
   }, [
     dwellAscDsc,
     TranferFlowBreakdownAscDsc,
     dwellBreakdownVal,
     TranferFlowBreakdownVal,
     TranferFlowBreakdownSt,
+    selectedWeekly,
   ])
 
   return (
@@ -324,15 +350,62 @@ const InfrastructurePlanning = () => {
       <Body style={{ height: 901, display: "flex" }}>
         <Box height={"870px"} width={"100%"}>
           <div
-            style={{ fontSize: "18px", fontWeight: "bold", marginBottom: 20 }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              fontSize: "18px",
+              fontWeight: "bold",
+              marginBottom: 20,
+            }}
           >
-            Dwell Time Analysis{" "}
+            <div>Dwell Time Analysis </div>
             <Image
-              src={"/icons/dots.svg"}
-              alt={"/icons/dots.svg"}
-              height={25}
-              width={25}
-            />
+              style={{ cursor: "pointer" }}
+              src={"/icons/inf-icon.svg"}
+              alt={"/icons/inf-icon.svg"}
+              height={14}
+              width={14}
+              onClick={() => setShowDwell(!showDwell)}
+            />{" "}
+            <div>
+              {showDwell ? (
+                <div
+                  style={{
+                    width: 326,
+                    backgroundColor: "white",
+                    position: "absolute",
+                    top: 200,
+                    left: 220,
+                    padding: 12,
+                    zIndex: 100,
+                    borderRadius: 8,
+                    boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: 500,
+                      fontSize: 12,
+                    }}
+                  >
+                    Dwell Time Analysis
+                  </span>
+                  <br />
+                  <span
+                    style={{
+                      fontWeight: 400,
+                      fontSize: 12,
+                    }}
+                  >
+                    The time a vehicle or train stops to either drop off or pick
+                    up passengers at each station. This time is crucial in
+                    determining the total amount of time spent travelling on
+                    public buses or trains.
+                  </span>
+                </div>
+              ) : null}
+            </div>
           </div>
           <Box
             height={"100%"}
@@ -396,11 +469,52 @@ const InfrastructurePlanning = () => {
           >
             Transfer Flow Rate Analysis{" "}
             <Image
-              src={"/icons/dots.svg"}
-              alt={"/icons/dots.svg"}
-              height={25}
-              width={25}
-            />
+              style={{ cursor: "pointer" }}
+              src={"/icons/inf-icon.svg"}
+              alt={"/icons/inf-icon.svg"}
+              height={14}
+              width={14}
+              onClick={() => setShowTFF(!showTFF)}
+            />{" "}
+            <div>
+              {showTFF ? (
+                <div
+                  style={{
+                    width: 326,
+                    backgroundColor: "white",
+                    position: "absolute",
+                    top: 200,
+                    left: "65%",
+                    padding: 12,
+                    zIndex: 100,
+                    borderRadius: 8,
+                    boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: 500,
+                      fontSize: 12,
+                    }}
+                  >
+                    Transfer Flow Rate Analysis
+                  </span>
+                  <br />
+                  <span
+                    style={{
+                      fontWeight: 400,
+                      fontSize: 12,
+                    }}
+                  >
+                    Represents how quickly passengers or cargo are loaded or
+                    unloaded onto/from public transportation, like trains or
+                    buses, at each station or stop. This rate is essential for
+                    optimizing travel time and overall transportation
+                    efficiency.
+                  </span>
+                </div>
+              ) : null}
+            </div>
           </div>
           <Box
             height={"100%"}

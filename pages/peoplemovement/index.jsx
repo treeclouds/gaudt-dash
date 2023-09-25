@@ -8,7 +8,8 @@ import InterventionOpportunity from "../../components/PeopleMoveMentComponents/I
 import InfrastructurePlanning from "../../components/PeopleMoveMentComponents/InfrastructurePlanning"
 import { CommutingPattern } from "../../components/PeopleMoveMentComponents/CommutingPattern"
 import { GlossaryComponent } from "../../components"
-import { useRouter } from 'next/router'
+import { useRouter } from "next/router"
+import InterventionOpportunity2 from "../../components/PeopleMoveMentComponents/InterventionOpportunity2"
 
 const PoepleMovement = () => {
   const router = useRouter()
@@ -19,6 +20,7 @@ const PoepleMovement = () => {
     "Activity Distribution",
     "Infrastructure Planning",
     "Intervention Opportunity",
+    "Intervention Opportunity2",
   ]
   const imageList = [
     "/icons/commutingPattern.svg",
@@ -40,7 +42,13 @@ const PoepleMovement = () => {
 
   return (
     <Layout title="People Movement">
-      {open ? <GlossaryComponent mode="pmvt" title="People Movement" setOpen={setOpen} /> : null}
+      {open ? (
+        <GlossaryComponent
+          mode="pmvt"
+          title="People Movement"
+          setOpen={setOpen}
+        />
+      ) : null}
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
           <div className={`${styles.navBox}`}>
@@ -62,10 +70,7 @@ const PoepleMovement = () => {
               </div>
             ))}
           </div>
-          <div
-            className={`${styles.rightContent}`}
-         
-          >
+          <div className={`${styles.rightContent}`}>
             <div className={`${styles.btnIcon}`} onClick={() => setOpen(true)}>
               <Image
                 alt={"/icons/affordability/rightNavbar.svg"}
@@ -74,8 +79,12 @@ const PoepleMovement = () => {
                 height={24}
               />
             </div>
-            <div className={`${styles.btn}`} onClick={() => router.push("/home/insight")}>Insight</div>
-
+            <div
+              className={`${styles.btn}`}
+              onClick={() => router.push("/home/insight")}
+            >
+              Insight
+            </div>
           </div>
         </div>
       </div>
@@ -90,6 +99,9 @@ const PoepleMovement = () => {
       </div>
       <div style={{ display: pos === 3 ? "initial" : "none" }}>
         <InterventionOpportunity />
+      </div>
+      <div style={{ display: pos === 4 ? "initial" : "none" }}>
+        <InterventionOpportunity2 />
       </div>
     </Layout>
   )

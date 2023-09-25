@@ -1,6 +1,13 @@
 import style from "./switchButton.module.css"
 
-const SwitchButton = ({ items, pos, setPos }) => {
+const SwitchButton = ({
+  items,
+  pos,
+  setPos,
+  congestion,
+  setTime1,
+  setTime2,
+}) => {
   return (
     <div className={`${style.box}`}>
       {items.map((item, index) => (
@@ -9,7 +16,13 @@ const SwitchButton = ({ items, pos, setPos }) => {
             index === pos ? style.active : style.nonActive
           }`}
           key={index}
-          onClick={() => setPos(index)}
+          onClick={() => {
+            if (congestion) {
+              setTime1()
+              setTime2()
+            }
+            setPos(index)
+          }}
         >
           {item}
         </div>
