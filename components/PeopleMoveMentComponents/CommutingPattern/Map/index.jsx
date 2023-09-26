@@ -9,22 +9,24 @@ const ToolWrapper = styled.div`
   position: absolute;
   top: 0;
   right: 0;
-  background: white;
+  background-color: rgba(255, 255, 255, 0.7); /* Set the background color with opacity */
   padding: 8px;
   border-radius: 4px;
   min-width: 200px;
-  height: 100px;
+  min-height: 50px;
   box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.3);
   transform: translate(0, 0);
   text-align: right;
 
-  .hide {
-    display: hidden;
-  }
-  .appear {
-    display: block;
+  /* You can use visibility to hide/show the content */
+  visibility: hidden;
+
+  /* Define a class for making the content visible */
+  &.appear {
+    visibility: visible;
   }
 `;
+
 const MAPBOX_ACCESS_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 const MAPBOX_STYLE_DARK = "mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76";
@@ -108,7 +110,6 @@ const FlowMap = (props) => {
       name: event?.name,
     };
 
-    console.log(event);
     const latestValueElement = document.getElementById("latestValue");
 
     const originElement = document.createElement("p");
