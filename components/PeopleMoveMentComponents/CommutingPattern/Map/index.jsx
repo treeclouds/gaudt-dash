@@ -110,7 +110,6 @@ const FlowMap = (props) => {
       name: event?.name,
     };
 
-    console.log(event);
     const latestValueElement = document.getElementById("latestValue");
 
     const originElement = document.createElement("p");
