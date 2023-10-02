@@ -19,7 +19,6 @@ export const Filter = styled.div`
   gap: 10px;
 `
 
-const test = 123
 export const Body = styled.div`
   flex-shrink: 0;
 `
@@ -68,4 +67,9 @@ export const Divider = styled.div`
   height: 8px;
   width: 100%;
   background: var(--gray-200, #e4e7ec);
+`
+export const MapTableDisplay = styled.div`
+    display: ${props=> props.hide==="appear"? "grid":"none"} ;
+
+
 `

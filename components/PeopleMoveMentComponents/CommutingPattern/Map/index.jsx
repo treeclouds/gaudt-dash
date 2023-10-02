@@ -9,7 +9,12 @@ const ToolWrapper = styled.div`
   position: absolute;
   top: 0;
   right: 0;
-  background-color: rgba(255, 255, 255, 0.7); /* Set the background color with opacity */
+  background-color: rgba(
+    255,
+    255,
+    255,
+    0.7
+  ); /* Set the background color with opacity */
   padding: 8px;
   border-radius: 4px;
   min-width: 200px;
@@ -114,14 +119,16 @@ const FlowMap = (props) => {
 
     const originElement = document.createElement("p");
     originElement.textContent = ` ${
-      test?.origin?.name.replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "").trim() ||
-      "...."
+      test?.origin?.name
+        .replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "")
+        .trim() || "...."
     }`;
 
     const destinationElement = document.createElement("p");
     destinationElement.textContent = `${
-      test?.dest?.name.replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "").trim() ||
-      "...."
+      test?.dest?.name
+        .replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "")
+        .trim() || "...."
     }`;
     const countElement = document.createElement("p");
     countElement.textContent = `Count: ${test?.count || 0}`;
@@ -133,7 +140,19 @@ const FlowMap = (props) => {
         .trim() || ""
     }`;
 
-    if (test?.name) {
+    if (
+      test?.origin?.name === undefined &&
+      test?.dest?.name === undefined &&
+      test?.count === undefined &&
+      test?.name === undefined
+    ) {
+      const concatenatedText = `
+      <div className="appear">
+       Hover over the flow arrow to see the trip counts
+      </div>
+    `;
+      latestValueElement.innerHTML = concatenatedText;
+    } else if (test?.name) {
       const concatenatedText = `
         <div className="appear">
         ${nameElement.textContent}<br/>
@@ -153,8 +172,7 @@ const FlowMap = (props) => {
     }
   };
 
-  const handleViewStateChange = () => {
-  };
+  const handleViewStateChange = () => {};
   const customColorScheme = ["Purp"];
   const layers = new FlowMapLayer({
     id: "my-flowmap-layer",
@@ -164,13 +182,15 @@ const FlowMap = (props) => {
     locationLabelsEnabled: true,
     showTotals: true,
     showLocationAreas: false,
-    pickable: true,
     fadeEnabled: true,
     fadeOpacityEnabled: true,
     fadeAmount: 60,
-    clusteringEnabled: true,
+    clusteringEnabled: false,
+    clusteringAuto: true,
+    animationEnabled: false,
     maxLocationCircleSize: 14,
     maxFlowThickness: 14,
+    pickable: true,
     mixBlendMode: "screen",
     highlightColor: "#4A1F75",
     getLocationCentroid: (loc) => [loc.lon, loc.lat],
