@@ -1,152 +1,84 @@
-import React, { useEffect, useRef, useState } from "react"
+import React, { useEffect, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsA"
+import { options } from "../../../../dummy/optionsA"
 import Image from "next/image"
-import { DateRangePicker } from "../../../../components/inputs/dateRange"
-
 import styles from "./cost.module.css"
 import SwitchButton from "../../../../components/inputs/switchButton"
-import { DateRangePicker2 } from "../../../../components/inputs/dateRange2"
-import YearlyDatePicker from "../../../../components/daterange/yearly"
+import { DropDown } from "../../../../components/inputs/dropdown"
+import DailyDatePicker from "../../../../components/daterange/daily"
 import WeeklyDatePicker from "../../../../components/daterange/weekly"
-import { getEchartsDummy, volumeData } from "../../../../api"
+import YearlyDatePicker from "../../../../components/daterange/yearly"
+import moment from "moment/moment"
+import { useRecoilState } from "recoil"
+import {
+  timecostMonth1,
+  timecostMonth2,
+  timecostYear1,
+  timecostYear2,
+} from "../../atom"
 
-export const Cost = ({
-  startDate,
-  setStartDate,
-  endDate,
-  setEndDate,
-  ComparedstartDate,
-  setComparedStartDate,
-  ComparedendDate,
-  setComparedEndDate,
-  CongestionData,
-  setCongestionData,
-  ComparedCongestionData,
-  setComparedCongestionData,
-  isCompare,
-  setIsCompare,
-  costPos,
-  setCostPos,
-}) => {
+export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   const [count, setCount] = useState(0)
   const [comparison, setComparison] = useState([])
-  // TODO: change validation compare with the API data
   const filter = ["Monthly", "Yearly"]
   const [option, setOption] = useState(options("cost"))
-  const [day, setDay] = useState()
-  const [selectYear, setSelectedYear] = useState()
-  const [selectYear2, setSelectedYear2] = useState()
 
-  function handleYear() {
-    console.log("tes")
-  }
+  const [month1, setMonth1] = useRecoilState(timecostMonth1)
+  const [month2, setMonth2] = useRecoilState(timecostMonth2)
+  const [year1, setYear1] = useRecoilState(timecostYear1)
+  const [year2, setYear2] = useRecoilState(timecostYear2)
 
-  function handleDailyPicker() {
-    try {
-      const con = filter[costPos].split("ly")[0].toLowerCase()
-      async function getData() {
-        const data = await Promise.all([
-          getEchartsDummy("vol", con),
-          getEchartsDummy("cost", con),
-          getEchartsDummy("cost", con),
-          volumeData("vol", con),
-        ])
-        if (data) {
-          const cobaData = data[3].dataset.source[0].map((a, i) => {
-            return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
-          })
+  // TODO: change validation compare with the API data
 
-          setCongestionData({
-            volume: [
-              data[0].dataset.source.map((a) => a[0]).slice(1),
-              {
-                Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
-                Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
-                Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
-              },
-            ],
-            speed: [
-              data[1].dataset.source.map((a) => a[0]).slice(1),
-              {
-                Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
-                Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
-                Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
-              },
-            ],
-            cost: [
-              data[2].dataset.source.map((a) => a[0]).slice(1),
-              {
-                Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
-                Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
-                Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
-              },
-            ],
-            volumeTest: [
-              cobaData[0].Time,
-              {
-                ...cobaData[1],
-                ...cobaData[2],
-                ...cobaData[3],
-                ...cobaData[4],
-                ...cobaData[5],
-                ...cobaData[6],
-                ...cobaData[7],
-                ...cobaData[8],
-                ...cobaData[9],
-              },
-            ],
-          })
-        }
-      }
-      getData()
-    } catch (error) {}
-  }
-
-  const showHideValue = (key) => {
-    setOption((prevData) => ({
-      ...prevData,
-      legend: {
-        ...prevData.legend,
-        selected: {
-          ...prevData.legend.selected,
-          [key]: !option.legend.selected[key],
-        },
-      },
-    }))
-  }
-  function convertToAMPM(time) {
-    const hour = parseInt(time, 10)
-
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
-
-    if (hour === 0) {
-      return "12 AM"
-    } else if (hour < 12) {
-      return formattedHour + " AM"
-    } else if (hour === 12) {
-      return "12 PM"
-    } else {
-      return hour - 12 < 10
-        ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM"
-    }
-  }
   useEffect(() => {
-    async function getData() {
+    async function getData(getTime) {
       try {
         const res = await fetch(
-          filter[costPos] === "Hourly"
-            ? "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=hour&voltype=smp&average=median"
-            : filter[costPos] === "Weekly"
-            ? "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=week&voltype=smp&average=median"
-            : "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=month&voltype=smp&average=median"
+          filter[pos] === "Monthly"
+            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime.format(
+                "YYYY"
+              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+                "YYYY"
+              )}-12-31%2023:59:59%2B07:00&type=cost&period=month`
+            : `https://api-dev.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime.format(
+                "YYYY"
+              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+                "YYYY"
+              )}-12-31%2023:59:59%2B07:00&type=cost&period=year`
         )
+
         const data = await res.json()
-        const xAxis = data.dataset.source.slice(1).map((a) => a[1])
-        const inbound = data.dataset.source.slice(1).map((a) => a[2])
-        const outbound = data.dataset.source.slice(1).map((a) => a[3])
-        const total = data.dataset.source.slice(1).map((a) => a[4])
+        function makeArrayUnique(arr) {
+          const uniqueArray = []
+          const seen = new Set()
+
+          for (const subArray of arr) {
+            const subArrayString = JSON.stringify(subArray)
+
+            if (!seen.has(subArrayString)) {
+              uniqueArray.push(subArray)
+              seen.add(subArrayString)
+            }
+          }
+
+          return uniqueArray
+        }
+        const dataDistinct = makeArrayUnique(data.dataset.source)
+        let day = 0
+        const xAxis = dataDistinct.slice(1).map((a) => {
+          day = day + 1
+          return filter[pos] === "Monthly"
+            ? moment(a[0]).format("MMM")
+            : moment(a[0]).format("MMM")
+        })
+        const inbound = dataDistinct.slice(1).map((a) => a[1])
+        const outbound = dataDistinct.slice(1).map((a) => a[2])
+        const total = dataDistinct.slice(1).map((a) => a[3])
+
         addValueOnly2({
           xAxis,
           inbound,
@@ -157,48 +89,129 @@ export const Cost = ({
         console.log(error)
       }
     }
-    if (isCompare === true) {
-      addComparisonValue()
-    } else {
-      removeComparisonValue()
-      // addValueOnly()
-      getData()
-    }
-  }, [
-    CongestionData,
-    costPos,
-    ComparedCongestionData,
-    isCompare,
-    startDate,
-    endDate,
-    ComparedstartDate,
-    ComparedendDate,
-    day,
-  ])
+    async function getData2(getTime, getTime2) {
+      try {
+        //data 1
+        const res = await fetch(
+          filter[pos] === "Monthly"
+            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime.format(
+                "YYYY"
+              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+                "YYYY"
+              )}-12-31%2023:59:59%2B07:00&type=cost&period=month`
+            : `https://api-dev.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime.format(
+                "YYYY"
+              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+                "YYYY"
+              )}-12-31%2023:59:59%2B07:00&type=cost&period=year`
+        )
+        const data = await res.json()
+        function makeArrayUnique(arr) {
+          const uniqueArray = []
+          const seen = new Set()
 
-  const addValueOnly = () => {
+          for (const subArray of arr) {
+            const subArrayString = JSON.stringify(subArray)
+
+            if (!seen.has(subArrayString)) {
+              uniqueArray.push(subArray)
+              seen.add(subArrayString)
+            }
+          }
+
+          return uniqueArray
+        }
+        const dataDistinct = makeArrayUnique(data.dataset.source)
+        const xAxis = dataDistinct.slice(1).map((a) => a[1])
+        // const xAxis = dataDistinct.slice(1).map((a) => {
+        //   return filter[pos] === "Monthly"
+        //     ? moment(a[0]).format("MMM")
+        //     : moment(a[0]).format("MMM")
+        // })
+        const inbound = dataDistinct.slice(1).map((a) => a[2])
+        const outbound = dataDistinct.slice(1).map((a) => a[3])
+        const total = dataDistinct.slice(1).map((a) => a[4])
+
+        // addValueOnly2({})
+
+        //data2
+        const res2 = await fetch(
+          filter[pos] === "Monthly"
+            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime2.format(
+                "YYYY"
+              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+                "YYYY"
+              )}-12-31%2023:59:59%2B07:00&type=cost&period=month`
+            : `https://api-dev.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime2.format(
+                "YYYY"
+              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+                "YYYY"
+              )}-12-31%2023:59:59%2B07:00&type=cost&period=year`
+        )
+        const data2 = await res2.json()
+
+        const dataDistinct2 = makeArrayUnique(data2.dataset.source)
+        const xAxis2 = dataDistinct2
+          .slice(1)
+          .map((a) =>
+            filter[pos] === "Hourly"
+              ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
+              : moment(a[0]).format("ddd")
+          )
+        const inbound2 = dataDistinct2.slice(1).map((a) => a[2])
+        const outbound2 = dataDistinct2.slice(1).map((a) => a[3])
+        const total2 = dataDistinct2.slice(1).map((a) => a[4])
+
+        addValue3({
+          xAxis,
+          inbound,
+          outbound,
+          total,
+          xAxis2,
+          inbound2,
+          outbound2,
+          total2,
+        })
+      } catch (error) {
+        console.log(error)
+      }
+    }
+
+    if (filter[pos] === "Monthly") {
+      if (month1 && filters) {
+        if (month2) {
+          getData2(month1, month2)
+        } else {
+          getData(month1)
+        }
+      }
+    }
+    if (filter[pos] === "Yearly") {
+      if (year1 && filters) {
+        if (year2) {
+          getData2(year1, year2)
+        } else {
+          getData(year1)
+        }
+      }
+    }
+  }, [pos, isCompare, month1, month2, year1, year2, filters])
+
+  const addValueOnly2 = (costData) => {
     const newOption = {
+      grid: { top: 10 },
       ...options("cost"),
       xAxis: {
         ...options("cost").xAxis,
-        data:
-          filter[costPos] === "Hourly"
-            ? CongestionData.cost[0].map((a) => {
-                return convertToAMPM(a.slice(11, 13))
-              })
-            : filter[costPos] === "Weekly"
-            ? CongestionData.cost[0].map((a) => {
-                const date = new Date(a)
-                const optionss = { weekday: "long" }
-                const dayName = date.toLocaleDateString("en-US", optionss)
-                return dayName.slice(0, 3)
-              })
-            : CongestionData.cost[0].map((a) => {
-                const date = new Date(a)
-                const optionss = { month: "long" }
-                const dayName = date.toLocaleDateString("en-US", optionss)
-                return dayName.slice(0, 3)
-              }),
+        data: costData.xAxis,
       },
     }
 
@@ -216,10 +229,8 @@ export const Cost = ({
       series: [
         {
           name: `Inbound`,
-
-          data: CongestionData.cost[1]["Inbound"],
+          data: costData.inbound,
           type: "line",
-
           smooth: true,
           showSymbol: false,
           lineStyle: {
@@ -230,8 +241,7 @@ export const Cost = ({
         },
         {
           name: `Outbound`,
-
-          data: CongestionData.cost[1]["Outbound"],
+          data: costData.outbound,
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -244,7 +254,7 @@ export const Cost = ({
         {
           name: `Combine`,
 
-          data: CongestionData.cost[1]["Combine"],
+          data: costData.total,
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -259,94 +269,16 @@ export const Cost = ({
     setOption(tryData)
   }
 
-  const addValueOnly2 = (speedData) => {
+  const addValue3 = (costData) => {
     const newOption = {
-      ...options("speed"),
-      xAxis: {
-        ...options("speed").xAxis,
-        data: speedData.xAxis,
-      },
-    }
-
-    const tryData = {
-      ...newOption,
-      legend: {
-        data: [`Inbound`, `Outbound`, `Combine`],
-        selected: {
-          Inbound: true,
-          Outbound: true,
-          Combine: true,
-        },
-        show: false,
-      },
-      series: [
-        {
-          name: `Inbound`,
-          data: speedData.inbound,
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              color: "#625ADF",
-            },
-          },
-        },
-        {
-          name: `Outbound`,
-          data: speedData.outbound,
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              color: "#7ACAF4",
-            },
-          },
-        },
-        {
-          name: `Combine`,
-
-          data: speedData.total,
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              color: "#FDB022",
-            },
-          },
-        },
-      ],
-    }
-    setOption(tryData)
-  }
-  const addComparisonValue = () => {
-    const data = ["Inbound", "Outbound", "Combine"]
-    const newOption = {
+      grid: { top: 10 },
       ...options("cost"),
       xAxis: {
         ...options("cost").xAxis,
-        data:
-          filter[costPos] === "Hourly"
-            ? CongestionData.cost[0].map((a) => {
-                return convertToAMPM(a.slice(11, 13))
-              })
-            : filter[costPos] === "Weekly"
-            ? CongestionData.cost[0].map((a) => {
-                const date = new Date(a)
-                const optionss = { weekday: "long" }
-                const dayName = date.toLocaleDateString("en-US", optionss)
-                return dayName.slice(0, 3)
-              })
-            : CongestionData.cost[0].map((a) => {
-                const date = new Date(a)
-                const optionss = { month: "long" }
-                const dayName = date.toLocaleDateString("en-US", optionss)
-                return dayName.slice(0, 3)
-              }),
+        data: costData.xAxis,
       },
     }
+
     const tryData = {
       ...newOption,
       legend: {
@@ -369,14 +301,48 @@ export const Cost = ({
         show: false,
       },
       series: [
-        ...newOption.series,
+        {
+          name: `Inbound`,
+          data: costData.inbound,
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#625ADF",
+            },
+          },
+        },
+        {
+          name: `Outbound`,
+          data: costData.outbound,
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#7ACAF4",
+            },
+          },
+        },
+        {
+          name: `Combine`,
+
+          data: costData.total,
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            normal: {
+              color: "#FDB022",
+            },
+          },
+        },
         {
           name: `Inbound_1`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#625ADF",
-          },
-          data: ComparedCongestionData?.cost[1]["Inbound"],
+
+          // data: ComparedCongestionData.cost[1]["Inbound"],
+          data: costData.inbound2,
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -389,11 +355,9 @@ export const Cost = ({
         },
         {
           name: `Outbound_1`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#7ACAF4",
-          },
-          data: ComparedCongestionData?.cost[1]["Outbound"],
+
+          // data: ComparedCongestionData.cost[1]["Outbound"],
+          data: costData.outbound2,
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -406,11 +370,9 @@ export const Cost = ({
         },
         {
           name: `Combine_1`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#FDB022",
-          },
-          data: ComparedCongestionData?.cost[1]["Combine"],
+
+          // data: ComparedCongestionData.cost[1]["Combine"],
+          data: costData.total2,
           type: "line",
           smooth: true,
           showSymbol: false,
@@ -424,28 +386,6 @@ export const Cost = ({
       ],
     }
     setOption(tryData)
-  }
-
-  const removeComparisonValue = () => {
-    const data = [`Inbound_1`, `Outbound_1`, `Combine_1`]
-    const newOption = option
-    data.map((getItem) => {
-      setOption((prevData) => ({
-        ...prevData,
-        legend: {
-          ...prevData.legend,
-          data: [...prevData.legend.data.filter((get) => get !== getItem)],
-          selected: {
-            ...prevData.legend.selected,
-            [getItem]: false,
-          },
-        },
-        series: newOption.series
-          .filter((a) => a.name !== "Inbound_1")
-          .filter((a) => a.name !== "Outbound_1")
-          .filter((a) => a.name !== "Combine_1"),
-      }))
-    })
   }
 
   const groupByUnderscore = (arr) => {
@@ -466,47 +406,37 @@ export const Cost = ({
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
-        <SwitchButton items={filter} pos={costPos} setPos={setCostPos} />
+        <SwitchButton items={filter} pos={pos} setPos={setPos} />
       </div>
-      <div className="mt-4 ">
-        <div style={{ position: "relative" }}>
-          {costPos === 0 ? (
-            <>
-              <span className={`${styles.labelDate}`}>Select Year</span>
-              <div
-                style={{
-                  position: "relative",
-                  height: "48px",
-                  marginTop: "8px",
-                }}
-              >
-                <YearlyDatePicker
-                  value={selectYear}
-                  setValue={setSelectedYear}
-                  handleApply={handleYear}
-                />
-              </div>
-            </>
-          ) : (
-            <>
-              <span className={`${styles.labelDate}`}>Select Year</span>
-              <div
-                style={{
-                  position: "relative",
-                  height: "48px",
-                  marginTop: "8px",
-                }}
-              >
-                <YearlyDatePicker
-                  value={selectYear}
-                  setValue={setSelectedYear}
-                  handleApply={handleYear}
-                />
-              </div>
-            </>
-          )}
-        </div>
 
+      <div className=" mt-4 ">
+        {pos === 0 ? (
+          <>
+            <span className={`${styles.labelDate}`}>Select Year</span>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
+              <YearlyDatePicker
+                value={month1}
+                setValue={setMonth1}
+                handleApply={handleYear}
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            <span className={`${styles.labelDate}`}>Select Year</span>
+            <div
+              style={{ position: "relative", height: "48px", marginTop: "8px" }}
+            >
+              <YearlyDatePicker
+                value={year1}
+                setValue={setYear1}
+                handleApply={handleYear}
+              />
+            </div>
+          </>
+        )}
         {isCompare === false ? (
           <span className="text-secondary " style={{ fontSize: 12 }}>
             Add Comparison?{" "}
@@ -539,23 +469,50 @@ export const Cost = ({
       </div>
       {isCompare ? (
         <div className=" mt-4">
-          <span className={`${styles.labelDate}`}>Compared Year</span>
-          <div style={{ position: "relative" }}>
-            <YearlyDatePicker
-              value={selectYear2}
-              setValue={setSelectedYear2}
-              handleApply={handleYear}
-            />
-          </div>
+          <span className={`${styles.labelDate}`}>Compared</span>
+          {pos === 0 ? (
+            <>
+              <span className={`${styles.labelDate}`}> Year</span>
+              <div
+                style={{
+                  position: "relative",
+                  height: "48px",
+                  marginTop: "8px",
+                }}
+              >
+                <YearlyDatePicker
+                  value={month2}
+                  setValue={setMonth2}
+                  handleApply={handleYear2}
+                />
+              </div>
+            </>
+          ) : (
+            <>
+              <span className={`${styles.labelDate}`}> Year</span>
+
+              <div
+                style={{
+                  position: "relative",
+                  height: "48px",
+                  marginTop: "8px",
+                }}
+              >
+                <YearlyDatePicker
+                  value={year2}
+                  setValue={setYear2}
+                  handleApply={handleYear2}
+                />
+              </div>
+            </>
+          )}
 
           <a href="#">
             <span
               className={`${styles.compare}`}
               onClick={() => {
-                removeComparisonValue()
                 setIsCompare(false)
-                setComparedStartDate()
-                setComparedEndDate()
+                setMonth2()
               }}
             >
               Remove Comparison
@@ -565,17 +522,25 @@ export const Cost = ({
       ) : (
         <></>
       )}
+      <br />
       <div className={`${styles.chartContainer}`}>
         <div className={`${styles.legend}`}>
           <div className={`${styles.basedLegend}`}>
-            <div
-              className={`${styles.labelLegend}`}
-              style={{ paddingRight: "16px" }}
-            >
-              Based:{" "}
-            </div>
+            {isCompare ? (
+              <div
+                className={`${styles.labelLegend}`}
+                style={{ paddingRight: "16px" }}
+              >
+                Based:{" "}
+              </div>
+            ) : (
+              <></>
+            )}
             <div className={`${styles.legendImage}`}>
-              <div className={`${styles.lebelImage}`}>
+              <div
+                className={`${styles.lebelImage}`}
+                onClick={() => showHideValue("Inbound")}
+              >
                 <div className={`${styles.icon}`}>
                   <Image
                     alt="/icons/circlepurple.svg"
@@ -588,7 +553,10 @@ export const Cost = ({
               </div>
             </div>
             <div className={`${styles.legendImage}`}>
-              <div className={`${styles.lebelImage}`}>
+              <div
+                className={`${styles.lebelImage}`}
+                onClick={() => showHideValue("Outbound")}
+              >
                 <div className={`${styles.icon}`}>
                   <Image
                     alt="/icons/circleblue.svg"
@@ -601,7 +569,10 @@ export const Cost = ({
               </div>
             </div>
             <div className={`${styles.legendImage}`}>
-              <div className={`${styles.lebelImage}`}>
+              <div
+                className={`${styles.lebelImage}`}
+                onClick={() => showHideValue("Combine")}
+              >
                 <div className={`${styles.icon}`}>
                   <Image
                     alt="/icons/circleyellow.svg"
@@ -617,26 +588,16 @@ export const Cost = ({
 
           {isCompare ? (
             <div className={`${styles.basedLegend}`}>
-              <div className={`${styles.labelLegend}`}>Compare: </div>
+              <div className={`${styles.labelLegend}`}>Compared: </div>
               <div className={`${styles.legendImage}`}>
-                <div className={`${styles.lebelImage}`}>
+                <div
+                  className={`${styles.lebelImage}`}
+                  onClick={() => showHideValue("Inbound_1")}
+                >
                   <div className={`${styles.icon}`}>
                     <Image
-                      alt="/icons/circlepurple.svg"
-                      src={"/icons/circlepurple.svg"}
-                      width={12}
-                      height={12}
-                    />
-                  </div>
-                  <div className={`${styles.text}`}>Outbond</div>
-                </div>
-              </div>
-              <div className={`${styles.legendImage}`}>
-                <div className={`${styles.lebelImage}`}>
-                  <div className={`${styles.icon}`}>
-                    <Image
-                      alt="/icons/circleblue.svg"
-                      src={"/icons/circleblue.svg"}
+                      alt="/icons/circlepurpledashed.svg"
+                      src={"/icons/circlepurpledashed.svg"}
                       width={12}
                       height={12}
                     />
@@ -645,11 +606,30 @@ export const Cost = ({
                 </div>
               </div>
               <div className={`${styles.legendImage}`}>
-                <div className={`${styles.lebelImage}`}>
+                <div
+                  className={`${styles.lebelImage}`}
+                  onClick={() => showHideValue("Outbound_1")}
+                >
                   <div className={`${styles.icon}`}>
                     <Image
-                      alt="/icons/circleyellow.svg"
-                      src={"/icons/circleyellow.svg"}
+                      alt="/icons/circlebluedashed.svg"
+                      src={"/icons/circlebluedashed.svg"}
+                      width={12}
+                      height={12}
+                    />
+                  </div>
+                  <div className={`${styles.text}`}>Outbound</div>
+                </div>
+              </div>
+              <div className={`${styles.legendImage}`}>
+                <div
+                  className={`${styles.lebelImage}`}
+                  onClick={() => showHideValue("Combine_1")}
+                >
+                  <div className={`${styles.icon}`}>
+                    <Image
+                      alt="/icons/circleyellowdashed.svg"
+                      src={"/icons/circleyellowdashed.svg"}
                       width={12}
                       height={12}
                     />
@@ -664,9 +644,109 @@ export const Cost = ({
           <ReactEcharts
             style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
             option={option}
+            notMerge={true}
           />
         </div>
       </div>
     </div>
   )
+  function handleDailyPicker() {
+    // try {
+    //   const con = filter[pos].split("ly")[0].toLowerCase()
+    //   async function getData() {
+    //     const data = await Promise.all([
+    //       getEchartsDummy("vol", con),
+    //       getEchartsDummy("cost", con),
+    //       getEchartsDummy("cost", con),
+    //       volumeData("vol", con),
+    //     ])
+    //     if (data) {
+    //       const cobaData = data[3].dataset.source[0].map((a, i) => {
+    //         return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
+    //       })
+    //       setCongestionData({
+    //         volume: [
+    //           data[0].dataset.source.map((a) => a[0]).slice(1),
+    //           {
+    //             Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
+    //             Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
+    //             Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
+    //           },
+    //         ],
+    //         cost: [
+    //           data[1].dataset.source.map((a) => a[0]).slice(1),
+    //           {
+    //             Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
+    //             Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
+    //             Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
+    //           },
+    //         ],
+    //         cost: [
+    //           data[2].dataset.source.map((a) => a[0]).slice(1),
+    //           {
+    //             Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
+    //             Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
+    //             Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
+    //           },
+    //         ],
+    //         volumeTest: [
+    //           cobaData[0].Time,
+    //           {
+    //             ...cobaData[1],
+    //             ...cobaData[2],
+    //             ...cobaData[3],
+    //             ...cobaData[4],
+    //             ...cobaData[5],
+    //             ...cobaData[6],
+    //             ...cobaData[7],
+    //             ...cobaData[8],
+    //             ...cobaData[9],
+    //           },
+    //         ],
+    //       })
+    //     }
+    //   }
+    //   getData()
+    // } catch (error) {
+    //   console.log(error)
+    // }
+  }
+
+  function handleYear() {
+    console.log("tes")
+  }
+  function handleYear2() {
+    console.log("tes")
+  }
+
+  function showHideValue(key) {
+    setOption((prevData) => ({
+      ...prevData,
+      legend: {
+        ...prevData.legend,
+        selected: {
+          ...prevData.legend.selected,
+          [key]: !option.legend.selected[key],
+        },
+      },
+    }))
+  }
+
+  function convertToAMPM(time) {
+    const hour = parseInt(time, 10)
+
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+
+    if (hour === 0) {
+      return "12 AM"
+    } else if (hour < 12) {
+      return formattedHour + " AM"
+    } else if (hour === 12) {
+      return "12 PM"
+    } else {
+      return hour - 12 < 10
+        ? `0${hour - 12} PM`
+        : (hour - 12).toString() + " PM"
+    }
+  }
 }

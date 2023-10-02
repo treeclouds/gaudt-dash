@@ -1,7 +1,6 @@
 import { useState } from "react"
 import styles from "./multipleSelect.module.css"
 import Image from "next/image"
-import { CheckBoxItem } from "../checkBoxItem"
 
 export const MultipleSelect = ({ options, filter, setFilter, congestion }) => {
   const [isOpen, setIsOpen] = useState(false)
@@ -14,8 +13,9 @@ export const MultipleSelect = ({ options, filter, setFilter, congestion }) => {
     let filterTemp = [...filter]
     if (item.check) {
       newArr[index].check = false
-      var idx = filterTemp.indexOf(item)
-      filterTemp.splice(idx, 1)
+      // var idx = filterTemp.indexOf(item)
+      // filterTemp.splice(idx, 1)
+      filterTemp = filterTemp.filter((a) => a.value !== item.value)
       setFilter(filterTemp)
       setIsSelectedAll(false)
     } else {

@@ -40,8 +40,6 @@ export const Congestion = ({
   const submenu = ["Speed", "Volume", "Cost"]
 
   const [date, setDate] = useState("")
-  const [timespeed1, setTimespeed1] = useState()
-  const [timespeed2, setTimespeed2] = useState()
   function handleSpeedMenu() {
     try {
       const filter = ["Hourly", "Weekly", "Monthly"]
@@ -167,26 +165,10 @@ export const Congestion = ({
 
           {CongestionPos === 0 ? (
             <Speed
-              ComparedstartDate={ComparedstartDate}
-              ComparedendDate={ComparedendDate}
-              setComparedStartDate={setComparedStartDate}
-              setComparedEndDate={setComparedEndDate}
-              startDate={startDate}
-              setStartDate={setStartDate}
-              endDate={endDate}
-              setEndDate={setEndDate}
-              CongestionData={CongestionData}
-              setCongestionData={setCongestionData}
-              ComparedCongestionData={ComparedCongestionData}
-              setComparedCongestionData={setComparedCongestionData}
               isCompare={isCompare}
               setIsCompare={setIsCompare}
-              speedPos={speedPos}
-              setSpeedPos={setSpeedPos}
-              time1={timespeed1}
-              time2={timespeed2}
-              setTime1={setTimespeed1}
-              setTime2={setTimespeed2}
+              pos={speedPos}
+              setPos={setSpeedPos}
               filters={filter}
             />
           ) : CongestionPos === 1 ? (
@@ -207,25 +189,15 @@ export const Congestion = ({
               setIsCompare={setIsCompare}
               volumePos={volumePos}
               setVolumePos={setVolumePos}
+              filters={filter}
             />
           ) : (
             <Cost
-              ComparedstartDate={ComparedstartDate}
-              ComparedendDate={ComparedendDate}
-              setComparedStartDate={setComparedStartDate}
-              setComparedEndDate={setComparedEndDate}
-              startDate={startDate}
-              setStartDate={setStartDate}
-              endDate={endDate}
-              setEndDate={setEndDate}
-              CongestionData={CongestionData}
-              setCongestionData={setCongestionData}
-              ComparedCongestionData={ComparedCongestionData}
-              setComparedCongestionData={setComparedCongestionData}
               isCompare={isCompare}
               setIsCompare={setIsCompare}
-              costPos={costPos}
-              setCostPos={setCostPos}
+              pos={costPos}
+              setPos={setCostPos}
+              filters={filter}
             />
           )}
 

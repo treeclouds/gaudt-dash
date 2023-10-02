@@ -12,6 +12,15 @@ import DailyDatePicker from "../../../../components/daterange/daily"
 import WeeklyDatePicker from "../../../../components/daterange/weekly"
 import YearlyDatePicker from "../../../../components/daterange/yearly"
 import { getEchartsDummy, volumeData } from "../../../../api"
+import { useRecoilState } from "recoil"
+import {
+  timevolumeHour1,
+  timevolumeHour2,
+  timevolumeMonth1,
+  timevolumeMonth2,
+  timevolumeWeek1,
+  timevolumeWeek2,
+} from "../../atom"
 export const Volume = ({
   startDate,
   setStartDate,
@@ -24,17 +33,19 @@ export const Volume = ({
   CongestionData,
   setCongestionData,
   ComparedCongestionData,
-  setComparedCongestionData,
   isCompare,
   setIsCompare,
   volumePos,
   setVolumePos,
+  filters,
 }) => {
   const [count, setCount] = useState(0)
   const [comparison, setComparison] = useState([])
-  const filter = ["Hourly", "Weekly", "Monthly"]
+  const filter = ["Hourly", "Daily", "Monthly"]
   const [traffic, setTraffic] = useState("Inbound")
-  const [filterTransport, setFilterTransport] = useState([])
+  const [filterTransport, setFilterTransport] = useState([
+    { label: "Bus / Truck", value: "bustruck", check: true },
+  ])
   const [option, setOption] = useState(options)
   const [day, setDay] = useState()
   const [selectYear, setSelectedYear] = useState()
@@ -42,13 +53,18 @@ export const Volume = ({
   const [day2, setDay2] = useState()
   const [selectedWeekly2, setSelectedWeekly2] = useState()
   const [selectYear2, setSelectedYear2] = useState()
-  const newData = useRef()
   const volumeOptions = [
-    { label: "Bus / Truck", value: "bustruck", check: false },
+    { label: "Bus / Truck", value: "bustruck", check: true },
     { label: "Car", value: "car", check: false },
     { label: "Motorcycle", value: "motorcycle", check: false },
   ]
-  // TODO: change validation compare with the API data
+  const [hour1, setHour1] = useRecoilState(timevolumeHour1)
+  const [hour2, setHour2] = useRecoilState(timevolumeHour2)
+  const [week1, setWeek1] = useRecoilState(timevolumeWeek1)
+  const [week2, setWeek2] = useRecoilState(timevolumeWeek2)
+  const [month1, setMonth1] = useRecoilState(timevolumeMonth1)
+  const [month2, setMonth2] = useRecoilState(timevolumeMonth2)
+
   function convertToAMPM(time) {
     const hour = parseInt(time, 10)
 
@@ -81,108 +97,549 @@ export const Volume = ({
   }
 
   function handleYear() {
-    console.log("tes")
+    // console.log("tes")
   }
 
-  function handleDailyPicker() {
-    try {
-      const con = filter[volumePos].split("ly")[0].toLowerCase()
-      async function getData() {
-        const data = await Promise.all([
-          getEchartsDummy("vol", con),
-          getEchartsDummy("speed", con),
-          getEchartsDummy("cost", con),
-          volumeData("vol", con),
-        ])
-        if (data) {
-          const cobaData = data[3].dataset.source[0].map((a, i) => {
-            return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
-          })
-
-          setCongestionData({
-            volume: [
-              data[0].dataset.source.map((a) => a[0]).slice(1),
-              {
-                Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
-                Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
-                Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
-              },
-            ],
-            speed: [
-              data[1].dataset.source.map((a) => a[0]).slice(1),
-              {
-                Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
-                Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
-                Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
-              },
-            ],
-            cost: [
-              data[2].dataset.source.map((a) => a[0]).slice(1),
-              {
-                Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
-                Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
-                Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
-              },
-            ],
-            volumeTest: [
-              cobaData[0].Time,
-              {
-                ...cobaData[1],
-                ...cobaData[2],
-                ...cobaData[3],
-                ...cobaData[4],
-                ...cobaData[5],
-                ...cobaData[6],
-                ...cobaData[7],
-                ...cobaData[8],
-                ...cobaData[9],
-              },
-            ],
-          })
-        }
-      }
-      getData()
-    } catch (error) {
-      console.log(error)
-    }
-  }
+  function handleDailyPicker() {}
 
   useEffect(() => {
-    // if (filterTransport.length > volumeOptions.length) {
-    //   setFilterTransport(["car"])
-    // }
-
-    async function getData() {
+    setOption(options)
+    async function withoutComparison(getTime) {
       try {
         const res = await fetch(
           filter[volumePos] === "Hourly"
-            ? "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=hour&voltype=mode&average=median"
-            : filter[volumePos] === "Weekly"
-            ? "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=week&voltype=mode&average=median"
-            : "https://api-dev.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=2023-02-01%2012:00:00%2B07:00&endtime=2023-02-03%2010:35:20%2B07:00&type=vol&period=month&voltype=mode&average=median"
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime.format(
+                "YYYY-MM-DD"
+              )}%2000:00:00%2B07:00&endtime=${getTime.format(
+                "YYYY-MM-DD"
+              )}%2023:59:59%2B07:00&type=vol&period=hour&voltype=mode`
+            : filter[volumePos] === "Daily"
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime[0].format(
+                "YYYY-MM-DD"
+              )}%2000:00:00%2B07:00&endtime=${getTime[1].format(
+                "YYYY-MM-DD"
+              )}%2023:59:59%2B07:00&type=vol&period=day&voltype=mode`
+            : `https://api.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime.format(
+                "YYYY"
+              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+                "YYYY"
+              )}-12-31%2023:59:59%2B07:00&type=vol&period=month&voltype=mode`
         )
         const data = await res.json()
-        console.log(data.dataset.source[0])
-        console.log(
-          data.dataset.source[0].map((a, i) => {
-            return { [a]: data.dataset.source.slice(1).map((b) => b[i]) }
-          })
-        )
-        const repairedData = data.dataset.source[0].map((a, i) => {
-          return { [a]: data.dataset.source.slice(1).map((b) => b[i]) }
+
+        const name = data.dataset.source[0]
+
+        const repairedData = name.map((a, i) => {
+          return {
+            name: a,
+            data: data.dataset.source.map((b) => b[i]).slice(1),
+          }
         })
-        // console.log(data.dataset.source.map((a) => a[0]))
+        const xAxis = repairedData[1].data.slice(1)
+        let yAxis = []
+        if (traffic === "Inbound") {
+          yAxis = repairedData
+            .filter((a) => a.name.split("_")[0] === "In")
+            .map((b) => {
+              if (b.name.split("_")[1] === "bustruck") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#625ADF",
+                  },
+                }
+              } else if (b.name.split("_")[1] === "car") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#7ACAF4",
+                  },
+                }
+              } else if (b.name.split("_")[1] === "motorcycle") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#FDB022",
+                  },
+                }
+              }
+            })
+        } else if (traffic === "Outbound") {
+          yAxis = repairedData
+            .filter((a) => a.name.split("_")[0] === "Out")
+            .map((b) => {
+              if (b.name.split("_")[1] === "bustruck") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#625ADF",
+                  },
+                }
+              } else if (b.name.split("_")[1] === "car") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#7ACAF4",
+                  },
+                }
+              } else if (b.name.split("_")[1] === "motorcycle") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#FDB022",
+                  },
+                }
+              }
+            })
+        } else if (traffic === "Combine") {
+          yAxis = repairedData
+            .filter((a) => a.name.split("_")[0] === "T")
+            .map((b) => {
+              if (b.name.split("_")[1] === "bustruck") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#625ADF",
+                  },
+                }
+              } else if (b.name.split("_")[1] === "car") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#7ACAF4",
+                  },
+                }
+              } else if (b.name.split("_")[1] === "motorcycle") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#FDB022",
+                  },
+                }
+              }
+            })
+        }
+        const yAxis2 = filterTransport.map((a) => {
+          return yAxis.filter((b) => b.name === a.value)[0]
+        })
+        addValueOnly2(xAxis, yAxis2)
       } catch (error) {
         console.log(error)
       }
     }
-    getData()
+    async function withComparison(getTime, getTime2) {
+      try {
+        //value1
+        const res = await fetch(
+          filter[volumePos] === "Hourly"
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime.format(
+                "YYYY-MM-DD"
+              )}%2000:00:00%2B07:00&endtime=${getTime.format(
+                "YYYY-MM-DD"
+              )}%2023:59:59%2B07:00&type=vol&period=hour&voltype=mode`
+            : filter[volumePos] === "Daily"
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime[0].format(
+                "YYYY-MM-DD"
+              )}%2000:00:00%2B07:00&endtime=${getTime[1].format(
+                "YYYY-MM-DD"
+              )}%2023:59:59%2B07:00&type=vol&period=day&voltype=mode`
+            : `https://api.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime.format(
+                "YYYY"
+              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+                "YYYY"
+              )}-12-31%2023:59:59%2B07:00&type=vol&period=month&voltype=mode`
+        )
+        const data = await res.json()
+        const name = data.dataset.source[0]
+        const repairedData = name.map((a, i) => {
+          return {
+            name: a,
+            data: data.dataset.source.map((b) => b[i]).slice(1),
+          }
+        })
+        const xAxis = repairedData[1].data.slice(1)
+        const raw = repairedData[0].data.slice(1)
+        let day = 0
+        // const xAxisTry = raw.map((a) => {
+        //   day = day + 1
+        //   return filter[volumePos] === "Hourly"
+        //     ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
+        //     : filter[volumePos] === "Daily"
+        //     ? `D${day}`
+        //     : a[0]
+        // })
+        // console.log(raw)
+        // console.log(xAxisTry)
+        let yAxis = []
+        if (traffic === "Inbound") {
+          yAxis = repairedData
+            .filter((a) => a.name.split("_")[0] === "In")
+            .map((b) => {
+              if (b.name.split("_")[1] === "bustruck") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#625ADF",
+                  },
+                }
+              } else if (b.name.split("_")[1] === "car") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#7ACAF4",
+                  },
+                }
+              } else if (b.name.split("_")[1] === "motorcycle") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#FDB022",
+                  },
+                }
+              }
+            })
+        } else if (traffic === "Outbound") {
+          yAxis = repairedData
+            .filter((a) => a.name.split("_")[0] === "Out")
+            .map((b) => {
+              if (b.name.split("_")[1] === "bustruck") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#625ADF",
+                  },
+                }
+              } else if (b.name.split("_")[1] === "car") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#7ACAF4",
+                  },
+                }
+              } else if (b.name.split("_")[1] === "motorcycle") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#FDB022",
+                  },
+                }
+              }
+            })
+        } else if (traffic === "Combine") {
+          yAxis = repairedData
+            .filter((a) => a.name.split("_")[0] === "T")
+            .map((b) => {
+              if (b.name.split("_")[1] === "bustruck") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#625ADF",
+                  },
+                }
+              } else if (b.name.split("_")[1] === "car") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#7ACAF4",
+                  },
+                }
+              } else if (b.name.split("_")[1] === "motorcycle") {
+                return {
+                  ...b,
+                  name: b.name.split("_")[1],
+                  type: "line",
+                  smooth: true,
+                  showSymbol: false,
+                  lineStyle: {
+                    color: "#FDB022",
+                  },
+                }
+              }
+            })
+        }
+        const yAxis2 = filterTransport.map((a) => {
+          return yAxis.filter((b) => b.name === a.value)[0]
+        })
+        //value2
+        const res2 = await fetch(
+          filter[volumePos] === "Hourly"
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime2.format(
+                "YYYY-MM-DD"
+              )}%2000:00:00%2B07:00&endtime=${getTime2.format(
+                "YYYY-MM-DD"
+              )}%2023:59:59%2B07:00&type=vol&period=hour&voltype=mode`
+            : filter[volumePos] === "Daily"
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime2[0].format(
+                "YYYY-MM-DD"
+              )}%2000:00:00%2B07:00&endtime=${getTime2[1].format(
+                "YYYY-MM-DD"
+              )}%2023:59:59%2B07:00&type=vol&period=day&voltype=mode`
+            : `https://api.gaudt.com/tcnf/getdata?location=${
+                filters[0].value
+              }&direction=all&starttime=${getTime2.format(
+                "YYYY"
+              )}-01-01%2000:00:00%2B07:00&endtime=${getTime2.format(
+                "YYYY"
+              )}-12-31%2023:59:59%2B07:00&type=vol&period=month&voltype=mode`
+        )
+        const data2 = await res2.json()
+        const name2 = data2.dataset.source[0]
 
-    if (isCompare === true) {
-      addComparisonValue()
-    } else {
-      removeComparisonValue()
-      addValueOnly()
+        if (name2) {
+          const repairedData2 = name2.map((a, i) => {
+            return {
+              name: a,
+              data: data2.dataset.source.map((b) => b[i]).slice(1),
+            }
+          })
+          // const xAxis2 = repairedData2[1].data.slice(1)
+          let yAxis3 = []
+          if (traffic === "Inbound") {
+            yAxis3 = repairedData2
+              .filter((a) => a.name.split("_")[0] === "In")
+              .map((b) => {
+                if (b.name.split("_")[1] === "bustruck") {
+                  return {
+                    ...b,
+                    name: b.name.split("_")[1] + "_1",
+                    type: "line",
+                    smooth: true,
+                    showSymbol: false,
+                    lineStyle: {
+                      color: "#625ADF",
+                      type: "dashed",
+                    },
+                  }
+                } else if (b.name.split("_")[1] === "car") {
+                  return {
+                    ...b,
+                    name: b.name.split("_")[1] + "_1",
+                    type: "line",
+                    smooth: true,
+                    showSymbol: false,
+                    lineStyle: {
+                      type: "dashed",
+                      color: "#7ACAF4",
+                    },
+                  }
+                } else if (b.name.split("_")[1] === "motorcycle") {
+                  return {
+                    ...b,
+                    name: b.name.split("_")[1] + "_1",
+                    type: "line",
+                    smooth: true,
+                    showSymbol: false,
+                    lineStyle: {
+                      type: "dashed",
+                      color: "#FDB022",
+                    },
+                  }
+                }
+              })
+          } else if (traffic === "Outbound") {
+            yAxis3 = repairedData2
+              .filter((a) => a.name.split("_")[0] === "Out")
+              .map((b) => {
+                if (b.name.split("_")[1] === "bustruck") {
+                  return {
+                    ...b,
+                    name: b.name.split("_")[1] + "_1",
+                    type: "line",
+                    smooth: true,
+                    showSymbol: false,
+                    lineStyle: {
+                      type: "dashed",
+                      color: "#625ADF",
+                    },
+                  }
+                } else if (b.name.split("_")[1] === "car") {
+                  return {
+                    ...b,
+                    name: b.name.split("_")[1] + "_1",
+                    type: "line",
+                    smooth: true,
+                    showSymbol: false,
+                    lineStyle: {
+                      type: "dashed",
+                      color: "#7ACAF4",
+                    },
+                  }
+                } else if (b.name.split("_")[1] === "motorcycle") {
+                  return {
+                    ...b,
+                    name: b.name.split("_")[1] + "_1",
+                    type: "line",
+                    smooth: true,
+                    showSymbol: false,
+                    lineStyle: {
+                      type: "dashed",
+                      color: "#FDB022",
+                    },
+                  }
+                }
+              })
+          } else if (traffic === "Combine") {
+            yAxis3 = repairedData2
+              .filter((a) => a.name.split("_")[0] === "T")
+              .map((b) => {
+                if (b.name.split("_")[1] === "bustruck") {
+                  return {
+                    ...b,
+                    name: b.name.split("_")[1] + "_1",
+                    type: "line",
+                    smooth: true,
+                    showSymbol: false,
+                    lineStyle: {
+                      type: "dashed",
+                      color: "#625ADF",
+                    },
+                  }
+                } else if (b.name.split("_")[1] === "car") {
+                  return {
+                    ...b,
+                    name: b.name.split("_")[1] + "_1",
+                    type: "line",
+                    smooth: true,
+                    showSymbol: false,
+                    lineStyle: {
+                      type: "dashed",
+                      color: "#7ACAF4",
+                    },
+                  }
+                } else if (b.name.split("_")[1] === "motorcycle") {
+                  return {
+                    ...b,
+                    name: b.name.split("_")[1] + "_1",
+                    type: "line",
+                    smooth: true,
+                    showSymbol: false,
+                    lineStyle: {
+                      type: "dashed",
+                      color: "#FDB022",
+                    },
+                  }
+                }
+              })
+          }
+          const yAxis4 = filterTransport.map((a) => {
+            return yAxis3.filter((b) => b.name.split("_")[0] === a.value)[0]
+          })
+          addValue3(xAxis, [...yAxis2, ...yAxis4])
+        } else {
+          addValue3(xAxis, [...yAxis2])
+        }
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    if (filter[volumePos] === "Hourly") {
+      if (hour1 && filters) {
+        if (hour2) {
+          withComparison(hour1, hour2)
+        } else {
+          withoutComparison(hour1)
+        }
+      }
+    } else if (filter[volumePos] === "Daily") {
+      if (week1 && filters) {
+        if (week2) {
+          withComparison(week1, week2)
+        } else {
+          withoutComparison(week1)
+        }
+      }
+    } else if (filter[volumePos] === "Monthly") {
+      if (month1 && filters) {
+        if (month2) {
+          withComparison(month1, month2)
+        } else {
+          withoutComparison(month1)
+        }
+      }
     }
   }, [
     CongestionData,
@@ -195,6 +652,13 @@ export const Volume = ({
     ComparedendDate,
     filterTransport,
     traffic,
+    hour1,
+    hour2,
+    week1,
+    week2,
+    month1,
+    month2,
+    filters,
   ])
 
   function filterByKey(arr, key) {
@@ -205,7 +669,7 @@ export const Volume = ({
     }
   }
 
-  const addValueOnly = () => {
+  const addValueOnly2 = (xAxis, yAxis) => {
     const getFilter = filterTransport.map((a) => a.value)
     const newgetFilter = getFilter.map(
       (a) => `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
@@ -223,29 +687,13 @@ export const Volume = ({
       ...options,
       xAxis: {
         ...options.xAxis,
-        data:
-          filter[volumePos] === "Hourly"
-            ? CongestionData.volumeTest[0].map((a) => {
-                return convertToAMPM(a.slice(11, 13))
-              })
-            : filter[volumePos] === "Weekly"
-            ? CongestionData.volumeTest[0].map((a) => {
-                const date = new Date(a)
-                const options = { weekday: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
-                return dayName.slice(0, 3)
-              })
-            : CongestionData.volumeTest[0].map((a) => {
-                const date = new Date(a)
-                const options = { month: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
-                return dayName.slice(0, 3)
-              }),
+        data: xAxis,
       },
     }
 
     const tryData = {
       ...newOption,
+      grid: { top: 10, left: 40, right: 20 },
       legend: {
         data: [`bustruck`, `car`, `motorcycle`],
         selected: {
@@ -255,197 +703,22 @@ export const Volume = ({
         },
         show: false,
       },
-      series: [
-        {
-          name: `bustruck`,
-
-          data: filterByKey(
-            newgetFilter2,
-            newgetFilter.filter((a) => a.split("_")[1] === "bustruck")[0]
-          ),
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              color: "#625ADF",
-            },
-          },
-        },
-        {
-          name: `car`,
-
-          data: filterByKey(
-            newgetFilter2,
-            newgetFilter.filter((a) => a.split("_")[1] === "car")[0]
-          ),
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              color: "#7ACAF4",
-            },
-          },
-        },
-        {
-          name: `motorcycle`,
-
-          data: filterByKey(
-            newgetFilter2,
-            newgetFilter.filter((a) => a.split("_")[1] === "motorcycle")[0]
-          ),
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              color: "#FDB022",
-            },
-          },
-        },
-      ],
+      series: yAxis,
     }
     setOption(tryData)
   }
-  const addValueOnly2 = () => {
-    const getFilter = filterTransport.map((a) => a.value)
-    const newgetFilter = getFilter.map(
-      (a) => `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
-    )
-
-    const newgetFilter2 = newgetFilter.map((a) => {
-      return { [a]: CongestionData.volumeTest[1][a] }
-    })
-
-    //dipake untuk naro value array
-
-    //dipake untuk naro di filterByKey
-
+  const addValue3 = (xAxis, yAxis) => {
     const newOption = {
       ...options,
       xAxis: {
         ...options.xAxis,
-        data:
-          filter[volumePos] === "Hourly"
-            ? CongestionData.volumeTest[0].map((a) => {
-                return convertToAMPM(a.slice(11, 13))
-              })
-            : filter[volumePos] === "Weekly"
-            ? CongestionData.volumeTest[0].map((a) => {
-                const date = new Date(a)
-                const options = { weekday: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
-                return dayName.slice(0, 3)
-              })
-            : CongestionData.volumeTest[0].map((a) => {
-                const date = new Date(a)
-                const options = { month: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
-                return dayName.slice(0, 3)
-              }),
+        data: xAxis,
       },
     }
 
     const tryData = {
       ...newOption,
-      legend: {
-        data: [`bustruck`, `car`, `motorcycle`],
-        selected: {
-          bustruck: true,
-          car: true,
-          motorcycle: true,
-        },
-        show: false,
-      },
-      series: [
-        {
-          name: `bustruck`,
-
-          data: filterByKey(
-            newgetFilter2,
-            newgetFilter.filter((a) => a.split("_")[1] === "bustruck")[0]
-          ),
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              color: "#625ADF",
-            },
-          },
-        },
-        {
-          name: `car`,
-
-          data: filterByKey(
-            newgetFilter2,
-            newgetFilter.filter((a) => a.split("_")[1] === "car")[0]
-          ),
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              color: "#7ACAF4",
-            },
-          },
-        },
-        {
-          name: `motorcycle`,
-
-          data: filterByKey(
-            newgetFilter2,
-            newgetFilter.filter((a) => a.split("_")[1] === "motorcycle")[0]
-          ),
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              color: "#FDB022",
-            },
-          },
-        },
-      ],
-    }
-    setOption(tryData)
-  }
-  const addComparisonValue = () => {
-    const getFilter = filterTransport.map((a) => a.value)
-    const newgetFilter = getFilter.map(
-      (a) => `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
-    )
-
-    const newgetFilter2 = newgetFilter.map((a) => {
-      return { [a]: CongestionData.volumeTest[1][a] }
-    })
-    const newOption = {
-      ...options,
-      xAxis: {
-        ...options.xAxis,
-        data:
-          filter[volumePos] === "Hourly"
-            ? CongestionData.volumeTest[0].map((a) => {
-                return convertToAMPM(a.slice(11, 13))
-              })
-            : filter[volumePos] === "Weekly"
-            ? CongestionData.volumeTest[0].map((a) => {
-                const date = new Date(a)
-                const options = { weekday: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
-                return dayName.slice(0, 3)
-              })
-            : CongestionData.volumeTest[0].map((a) => {
-                const date = new Date(a)
-                const options = { month: "long" }
-                const dayName = date.toLocaleDateString("en-US", options)
-                return dayName.slice(0, 3)
-              }),
-      },
-    }
-    const tryData = {
-      ...newOption,
+      grid: { top: 10, left: 40, right: 20 },
       legend: {
         data: [
           `bustruck`,
@@ -465,149 +738,9 @@ export const Volume = ({
         },
         show: false,
       },
-      series: [
-        {
-          name: `bustruck`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#625ADF",
-          },
-          data: filterByKey(
-            newgetFilter2,
-            newgetFilter.filter((a) => a.split("_")[1] === "bustruck")[0]
-          ),
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              color: "#625ADF",
-            },
-          },
-        },
-        {
-          name: `car`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#7ACAF4",
-          },
-          data: filterByKey(
-            newgetFilter2,
-            newgetFilter.filter((a) => a.split("_")[1] === "car")[0]
-          ),
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              color: "#7ACAF4",
-            },
-          },
-        },
-        {
-          name: `motorcycle`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#FDB022",
-          },
-          data: filterByKey(
-            newgetFilter2,
-            newgetFilter.filter((a) => a.split("_")[1] === "motorcycle")[0]
-          ),
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              color: "#FDB022",
-            },
-          },
-        },
-        {
-          name: `bustruck_1`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#625ADF",
-          },
-          data: filterByKey(
-            newgetFilter2,
-            newgetFilter.filter((a) => a.split("_")[1] === "bustruck")[0]
-          ),
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              type: "dashed",
-              color: "#625ADF",
-            },
-          },
-        },
-        {
-          name: `car_1`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#7ACAF4",
-          },
-          data: filterByKey(
-            newgetFilter2,
-            newgetFilter.filter((a) => a.split("_")[1] === "car")[0]
-          ),
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              type: "dashed",
-              color: "#7ACAF4",
-            },
-          },
-        },
-        {
-          name: `motorcycle_1`,
-          areaStyle: {
-            opacity: 0.1,
-            color: "#FDB022",
-          },
-          data: filterByKey(
-            newgetFilter2,
-            newgetFilter.filter((a) => a.split("_")[1] === "motorcycle")[0]
-          ),
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              type: "dashed",
-              color: "#FDB022",
-            },
-          },
-        },
-      ],
+      series: yAxis,
     }
     setOption(tryData)
-  }
-
-  const removeComparisonValue = () => {
-    const data = [`bustruck_1`, `car_1`, `motorcycle_1`]
-    const newOption = option
-    data.map((getItem) => {
-      setOption((prevData) => ({
-        ...prevData,
-        legend: {
-          ...prevData.legend,
-          data: [...prevData.legend.data.filter((get) => get !== getItem)],
-          selected: {
-            ...prevData.legend.selected,
-            [getItem]: false,
-          },
-        },
-        series: newOption.series
-          .filter((a) => a.name !== "bustruck_1")
-          .filter((a) => a.name !== "car_1")
-          .filter((a) => a.name !== "motorcycle_1"),
-      }))
-    })
   }
 
   const groupByUnderscore = (arr) => {
@@ -633,16 +766,6 @@ export const Volume = ({
       </div>
       <div className=" mt-4 ">
         <div style={{ position: "relative" }}>
-          {/* <DateRangePicker
-            startDate={startDate}
-            setStartDate={setStartDate}
-            endDate={endDate}
-            setEndDate={setEndDate}
-            CongestionData={CongestionData}
-            setCongestionData={setCongestionData}
-            condition={filter[volumePos]}
-            based={true}
-          /> */}
           {volumePos === 0 ? (
             <>
               <span className={`${styles.labelDate}`}>Select Date</span>
@@ -654,8 +777,8 @@ export const Volume = ({
                 }}
               >
                 <DailyDatePicker
-                  value={day}
-                  setValue={setDay}
+                  value={hour1}
+                  setValue={setHour1}
                   handleApply={handleDailyPicker}
                 />
               </div>
@@ -670,10 +793,7 @@ export const Volume = ({
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker
-                  value={selectedWeekly}
-                  setValue={setSelectedWeekly}
-                />
+                <WeeklyDatePicker value={week1} setValue={setWeek1} />
               </div>
             </>
           ) : (
@@ -687,8 +807,8 @@ export const Volume = ({
                 }}
               >
                 <YearlyDatePicker
-                  value={selectYear}
-                  setValue={setSelectedYear}
+                  value={month1}
+                  setValue={setMonth1}
                   handleApply={handleYear}
                 />
               </div>
@@ -740,8 +860,8 @@ export const Volume = ({
                 }}
               >
                 <DailyDatePicker
-                  value={day2}
-                  setValue={setDay2}
+                  value={hour2}
+                  setValue={setHour2}
                   handleApply={handleDailyPicker}
                 />
               </div>
@@ -756,10 +876,7 @@ export const Volume = ({
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker
-                  value={selectedWeekly2}
-                  setValue={setSelectedWeekly2}
-                />
+                <WeeklyDatePicker value={week2} setValue={setWeek2} />
               </div>
             </>
           ) : (
@@ -773,8 +890,8 @@ export const Volume = ({
                 }}
               >
                 <YearlyDatePicker
-                  value={selectYear2}
-                  setValue={setSelectedYear2}
+                  value={month2}
+                  setValue={setMonth2}
                   handleApply={handleYear}
                 />
               </div>
@@ -784,10 +901,10 @@ export const Volume = ({
             <span
               className={`${styles.compare}`}
               onClick={() => {
-                removeComparisonValue()
                 setIsCompare(false)
-                setComparedStartDate()
-                setComparedEndDate()
+                setHour2()
+                setWeek2()
+                setMonth2()
               }}
             >
               Remove Comparison
@@ -937,6 +1054,7 @@ export const Volume = ({
           <ReactEcharts
             style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
             option={option}
+            notMerge={true}
           />
         </div>
       </div>

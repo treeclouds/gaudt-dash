@@ -10,26 +10,129 @@ import { useEffect } from "react"
 import DateObject from "react-date-object"
 import { Charting } from "./charting"
 import Image from "next/image"
+import {
+  compareEnv,
+  timeenvHour1,
+  timeenvHour2,
+  timeenvHour3,
+  timeenvHour4,
+  timeenvMonth1,
+  timeenvMonth2,
+  timeenvMonth3,
+  timeenvMonth4,
+  timeenvWeek1,
+  timeenvWeek2,
+  timeenvWeek3,
+  timeenvWeek4,
+} from "../atom"
+import { useRecoilState } from "recoil"
+import moment from "moment"
 
-const option = (
-  day1,
-  getData1,
-  compared,
-  day2,
-  getData2,
-  layer,
-  line1,
-  line2,
-  line3,
-  line4,
-  setAvail
-) => {
-  const getSeries = [
-    layer?.layer2 !== undefined
-      ? compared
+const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
+  const option = (
+    day1,
+    getData1,
+    compared,
+    day2,
+    getData2,
+    layer,
+    line1,
+    line2,
+    line3,
+    line4,
+    setAvail
+  ) => {
+    const getSeries = [
+      layer?.layer2 !== undefined
+        ? compared
+          ? [
+              {
+                name: layer?.layer1,
+                type: "line",
+                data: getData1 ? getData1.yAxis1 : ["null"],
+                showSymbol: false,
+
+                smooth: true,
+                lineStyle: {
+                  color: "#625ADF",
+                },
+              },
+              {
+                name: layer?.layer1 + " dashed",
+                type: "line",
+                data: totalData1_compared
+                  ? totalData1_compared.yAxis1
+                  : ["null"],
+                showSymbol: false,
+
+                smooth: true,
+                lineStyle: {
+                  type: "dashed",
+                  color: "#625ADF",
+                },
+              },
+              {
+                name: layer?.layer2,
+                type: "line",
+                data: getData2 ? getData2.yAxis1 : ["null"],
+                showSymbol: false,
+
+                smooth: true,
+                lineStyle: {
+                  color: "#64B6E1",
+                },
+              },
+              {
+                name: layer?.layer2 + " dashed",
+                type: "line",
+                data: totalData2_compared
+                  ? totalData2_compared.yAxis1
+                  : ["null"],
+                showSymbol: false,
+
+                smooth: true,
+                lineStyle: {
+                  type: "dashed",
+                  color: "#64B6E1",
+                },
+              },
+            ]
+          : [
+              {
+                name: layer?.layer1,
+                type: "line",
+                data: layer?.layer1
+                  ? getData1
+                    ? getData1.yAxis1
+                    : ["null"]
+                  : ["null"],
+                showSymbol: false,
+
+                smooth: true,
+                lineStyle: {
+                  color: "#525ADF",
+                },
+              },
+              {
+                name: layer?.layer2,
+                type: "line",
+                data: layer?.layer2
+                  ? getData2
+                    ? getData2.yAxis1
+                    : ["null"]
+                  : ["null"],
+                showSymbol: false,
+
+                smooth: true,
+                lineStyle: {
+                  color: "#64B6E1",
+                },
+              },
+            ]
+        : compared
         ? [
             {
-              name: layer?.layer1,
+              name: day1,
               type: "line",
               data: getData1 ? getData1.yAxis1 : ["null"],
               showSymbol: false,
@@ -40,248 +143,231 @@ const option = (
               },
             },
             {
-              name: layer?.layer1 + " dashed",
+              name: day2 + " compared",
               type: "line",
-              data: getData1 ? getData1.yAxis1 : ["null"],
+              data: totalData1_compared ? totalData1_compared.yAxis1 : ["null"],
               showSymbol: false,
 
               smooth: true,
               lineStyle: {
                 type: "dashed",
                 color: "#625ADF",
-              },
-            },
-            {
-              name: layer?.layer2,
-              type: "line",
-              data: getData2 ? getData2.yAxis1 : ["null"],
-              showSymbol: false,
-
-              smooth: true,
-              lineStyle: {
-                color: "#64B6E1",
-              },
-            },
-            {
-              name: layer?.layer2 + " dashed",
-              type: "line",
-              data: getData2 ? getData2.yAxis1 : ["null"],
-              showSymbol: false,
-
-              smooth: true,
-              lineStyle: {
-                type: "dashed",
-                color: "#64B6E1",
               },
             },
           ]
         : [
             {
-              name: layer?.layer1,
+              name: day1,
               type: "line",
-              data: layer?.layer1
-                ? getData1
-                  ? getData1.yAxis1
-                  : ["null"]
-                : ["null"],
+              data: getData1 ? getData1.yAxis1 : ["null"],
               showSymbol: false,
 
               smooth: true,
               lineStyle: {
-                color: "#525ADF",
+                normal: {
+                  color: "#625ADF",
+                },
               },
             },
-            {
-              name: layer?.layer2,
-              type: "line",
-              data: layer?.layer2
-                ? getData2
-                  ? getData2.yAxis1
-                  : ["null"]
-                : ["null"],
-              showSymbol: false,
+          ],
+    ]
+    // setAvail(getSeries)
 
-              smooth: true,
-              lineStyle: {
-                color: "#64B6E1",
-              },
-            },
-          ]
-      : compared
-      ? [
-          {
-            name: day1,
-            type: "line",
-            data: getData1 ? getData1.yAxis1 : ["null"],
-            showSymbol: false,
+    const getLegend = [
+      layer?.layer2
+        ? compared
+          ? [
+              layer?.layer1,
+              layer?.layer1 + " dashed",
+              layer?.layer2,
+              layer?.layer2 + " dashed",
+            ]
+          : [layer?.layer1, layer?.layer2]
+        : compared
+        ? [day1, day2 + " compared"]
+        : [day1],
+    ]
 
-            smooth: true,
-            lineStyle: {
-              color: "#625ADF",
-            },
-          },
-          {
-            name: day2 + " compared",
-            type: "line",
-            data: getData1 ? getData1.yAxis1 : ["null"],
-            showSymbol: false,
-
-            smooth: true,
-            lineStyle: {
-              type: "dashed",
-              color: "#625ADF",
-            },
-          },
-        ]
-      : [
-          {
-            name: day1,
-            type: "line",
-            data: getData1 ? getData1.yAxis1 : ["null"],
-            showSymbol: false,
-
-            smooth: true,
-            lineStyle: {
-              normal: {
-                color: "#625ADF",
-              },
-            },
-          },
-        ],
-  ]
-  // setAvail(getSeries)
-
-  const getLegend = [
-    layer?.layer2
-      ? compared
-        ? [
-            layer?.layer1,
-            layer?.layer1 + " dashed",
-            layer?.layer2,
-            layer?.layer2 + " dashed",
-          ]
-        : [layer?.layer1, layer?.layer2]
-      : compared
-      ? [day1, day2 + " compared"]
-      : [day1],
-  ]
-
-  const getLegendSelected = [
-    layer?.layer2
-      ? compared
-        ? {
-            [layer?.layer1]: line1,
-            [layer?.layer1 + " dashed"]: line2,
-            [layer?.layer2]: line3,
-            [layer?.layer2 + " dashed"]: line4,
-          }
-        : { [layer?.layer1]: line1, [layer?.layer2]: line3 }
-      : compared
-      ? { [day1]: line1, [day2 + " compared"]: line2 }
-      : { [day1]: line1 },
-  ]
-
-  const data = {
-    tooltip: {
-      trigger: "axis",
-      formatter: (a) => {
-        function GetTooltip(a) {
-          if (a?.length === 1) {
-            return `<div style="margin-right:20px;"><b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/></b>
-            <div style="display:flex;align-items:center;">
-            <Image
-            src="/icons/circlepurple.svg"
-            alt="/icons/circlepurple.svg"
-            width={15}
-            height={15}
-            style="margin-right: 5px;"
-          />${a[0].seriesName}: <b> <span style="visibility: hidden;">t</span>CO&#178; ${a[0].value}g</b></div></div>`
-          } else if (
-            (a.length === 2) &
-            (a[1].seriesName.split(" ")[
-              a[1].seriesName.split(" ").length - 1
-            ] ===
-              "compared")
-          ) {
-            return `<div style="margin-right:20px;"><b>${
-              a[0].axisValue
-            }</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/></b>  <div style="display:flex;align-items:center;">
-            <Image
-            src="/icons/circlepurple.svg"
-            alt="/icons/circlepurple.svg"
-            width={15}
-            height={15}
-            style="margin-right: 5px;"
-          />${
-            a[0].seriesName
-          }:  <b> <span style="visibility: hidden;">t</span>CO&#178; ${
-              a[0].value
-            }g</div></b><br/><b>Compared:<br/></b> <div style="display:flex;align-items:center;">
-            <Image
-            src="/icons/circlepurpledashed.svg"
-            alt="/icons/circlepurpledashed.svg"
-            width={15}
-            height={15}
-            style="margin-right: 5px;"
-          />${a[1].seriesName.replace(
-            " compared",
-            ""
-          )}: <span style="visibility: hidden;">t</span><b> CO&#178; ${
-              a[1].value
-            }g</div></b></div>`
-          } else if (a.length === 2) {
-            return `<div style="margin-right:20px;"><b>${
-              a[0].axisValue
-            }</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/></b>
-            <div style="display:flex;align-items:center;">
-            <Image
-            src="/icons/circlepurple.svg"
-            alt="/icons/circlepurple.svg"
-            width={15}
-            height={15}
-            style="margin-right: 5px;"
-          />${a[0].seriesName.replace(
-            " dashed",
-            ""
-          )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
-              a[0].value
-            }g</b></div><div style="display:flex;align-items:center;">
-          <Image
-          src="/icons/circleblue.svg"
-          alt="/icons/circleblue.svg"
-          width={15}
-          height={15}
-          style="margin-right: 5px;"
-        />${a[1].seriesName.replace(
-          " dashed",
-          ""
-        )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
-              a[1].value
-            }g</b></div></div>`
-          } else if (a.length === 3) {
-            console.log(
-              a[0].seriesName.split(" ")[a[0].seriesName.split(" ").length - 1]
-            )
-            if (
-              a[0].seriesName.split(" ")[
-                a[0].seriesName.split(" ").length - 1
-              ] === "dashed"
+    const getLegendSelected = [
+      layer?.layer2
+        ? compared
+          ? {
+              [layer?.layer1]: line1,
+              [layer?.layer1 + " dashed"]: line2,
+              [layer?.layer2]: line3,
+              [layer?.layer2 + " dashed"]: line4,
+            }
+          : { [layer?.layer1]: line1, [layer?.layer2]: line3 }
+        : compared
+        ? { [day1]: line1, [day2 + " compared"]: line2 }
+        : { [day1]: line1 },
+    ]
+    let getX = []
+    // console.log(getData1?.xAxis.length, getData2?.xAxis.length)
+    console.log(totalData1, totalData1_compared)
+    if (totalData1_compared && totalData1) {
+      if (totalData1.xAxis.length < totalData1_compared.xAxis.length) {
+        getX.push(...totalData1_compared.xAxis)
+      } else if (totalData1.xAxis.length >= totalData1_compared.xAxis.length) {
+        getX.push(...totalData1.xAxis)
+      }
+    } else if (totalData1) {
+      getX.push(...totalData1.xAxis)
+    } else if (totalData1_compared) {
+      getX.push(...totalData1_compared.xAxis)
+    }
+    const data = {
+      tooltip: {
+        trigger: "axis",
+        formatter: (a) => {
+          function GetTooltip(a) {
+            if (a?.length === 1) {
+              return `<div style="margin-right:20px;"><b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/></b>
+              <div style="display:flex;align-items:center;">
+              <Image
+              src="/icons/circlepurple.svg"
+              alt="/icons/circlepurple.svg"
+              width={15}
+              height={15}
+              style="margin-right: 5px;"
+            />${a[0].seriesName}: <b> <span style="visibility: hidden;">t</span>CO&#178; ${a[0].value}g</b></div></div>`
+            } else if (
+              (a.length === 2) &
+              (a[1].seriesName.split(" ")[
+                a[1].seriesName.split(" ").length - 1
+              ] ===
+                "compared")
             ) {
-              console.log(a)
               return `<div style="margin-right:20px;"><b>${
                 a[0].axisValue
-              }</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><div style="display:flex;align-items:center;">
+              }</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/></b>  <div style="display:flex;align-items:center;">
+              <Image
+              src="/icons/circlepurple.svg"
+              alt="/icons/circlepurple.svg"
+              width={15}
+              height={15}
+              style="margin-right: 5px;"
+            />${
+              a[0].seriesName
+            }:  <b> <span style="visibility: hidden;">t</span>CO&#178; ${
+                a[0].value
+              }g</div></b><br/><b>Compared:<br/></b> <div style="display:flex;align-items:center;">
+              <Image
+              src="/icons/circlepurpledashed.svg"
+              alt="/icons/circlepurpledashed.svg"
+              width={15}
+              height={15}
+              style="margin-right: 5px;"
+            />${a[1].seriesName.replace(
+              " compared",
+              ""
+            )}: <span style="visibility: hidden;">t</span><b> CO&#178; ${
+                a[1].value
+              }g</div></b></div>`
+            } else if (a.length === 2) {
+              return `<div style="margin-right:20px;"><b>${
+                a[0].axisValue
+              }</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/></b>
+              <div style="display:flex;align-items:center;">
+              <Image
+              src="/icons/circlepurple.svg"
+              alt="/icons/circlepurple.svg"
+              width={15}
+              height={15}
+              style="margin-right: 5px;"
+            />${a[0].seriesName.replace(
+              " dashed",
+              ""
+            )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
+                a[0].value
+              }g</b></div><div style="display:flex;align-items:center;">
             <Image
             src="/icons/circleblue.svg"
             alt="/icons/circleblue.svg"
             width={15}
             height={15}
             style="margin-right: 5px;"
-          /></b>${a[1].seriesName.replace(
+          />${a[1].seriesName.replace(
             " dashed",
             ""
           )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
                 a[1].value
+              }g</b></div></div>`
+            } else if (a.length === 3) {
+              if (
+                a[0].seriesName.split(" ")[
+                  a[0].seriesName.split(" ").length - 1
+                ] === "dashed"
+              ) {
+                return `<div style="margin-right:20px;"><b>${
+                  a[0].axisValue
+                }</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><div style="display:flex;align-items:center;">
+              <Image
+              src="/icons/circleblue.svg"
+              alt="/icons/circleblue.svg"
+              width={15}
+              height={15}
+              style="margin-right: 5px;"
+            /></b>${a[1].seriesName.replace(
+              " dashed",
+              ""
+            )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
+                  a[1].value
+                }g</b></b></div><br/><b>Compared:<br/></b>
+                <div style="display:flex;align-items:center;">
+                <Image
+                src="/icons/circlepurpledashed.svg"
+                alt="/icons/circlepurpledashed.svg"
+                width={15}
+                height={15}
+                style="margin-right: 5px;"
+              />${a[0].seriesName.replace(
+                " dashed",
+                ""
+              )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
+                  a[0].value
+                }g</b></div><div style="display:flex;align-items:center;">
+                <Image
+                src="/icons/circlebluedashed.svg"
+                alt="/icons/circlebluedashed.svg"
+                width={15}
+                height={15}
+                style="margin-right: 5px;"
+              />${a[2].seriesName.replace(
+                " dashed",
+                ""
+              )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
+                  a[2].value
+                }g</b></div></div>`
+              }
+              return "tes"
+            } else if (a.length === 4) {
+              return `<div style="margin-right:20px;"><b>${
+                a[0].axisValue
+              }</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><div style="display:flex;align-items:center;">
+              <Image
+              src="/icons/circlepurple.svg"
+              alt="/icons/circlepurple.svg"
+              width={15}
+              height={15}
+              style="margin-right: 5px;"
+            /></b>${a[0].seriesName.replace(
+              " dashed",
+              ""
+            )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
+                a[0].value
+              }g</div><div style="display:flex;align-items:center;">
+            <Image
+            src="/icons/circleblue.svg"
+            alt="/icons/circleblue.svg"
+            width={15}
+            height={15}
+            style="margin-right: 5px;"
+          /></b>${a[2].seriesName.replace(
+            " dashed",
+            ""
+          )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
+                a[2].value
               }g</b></b></div><br/><b>Compared:<br/></b>
               <div style="display:flex;align-items:center;">
               <Image
@@ -290,11 +376,11 @@ const option = (
               width={15}
               height={15}
               style="margin-right: 5px;"
-            />${a[0].seriesName.replace(
+            />${a[1].seriesName.replace(
               " dashed",
               ""
             )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
-                a[0].value
+                a[1].value
               }g</b></div><div style="display:flex;align-items:center;">
               <Image
               src="/icons/circlebluedashed.svg"
@@ -302,142 +388,90 @@ const option = (
               width={15}
               height={15}
               style="margin-right: 5px;"
-            />${a[2].seriesName.replace(
+            />${a[3].seriesName.replace(
               " dashed",
               ""
             )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
-                a[2].value
+                a[3].value
               }g</b></div></div>`
             }
-            return "tes"
-          } else if (a.length === 4) {
-            return `<div style="margin-right:20px;"><b>${
-              a[0].axisValue
-            }</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><div style="display:flex;align-items:center;">
-            <Image
-            src="/icons/circlepurple.svg"
-            alt="/icons/circlepurple.svg"
-            width={15}
-            height={15}
-            style="margin-right: 5px;"
-          /></b>${a[0].seriesName.replace(
-            " dashed",
-            ""
-          )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
-              a[0].value
-            }g</div><div style="display:flex;align-items:center;">
-          <Image
-          src="/icons/circleblue.svg"
-          alt="/icons/circleblue.svg"
-          width={15}
-          height={15}
-          style="margin-right: 5px;"
-        /></b>${a[2].seriesName.replace(
-          " dashed",
-          ""
-        )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
-              a[2].value
-            }g</b></b></div><br/><b>Compared:<br/></b>
-            <div style="display:flex;align-items:center;">
-            <Image
-            src="/icons/circlepurpledashed.svg"
-            alt="/icons/circlepurpledashed.svg"
-            width={15}
-            height={15}
-            style="margin-right: 5px;"
-          />${a[1].seriesName.replace(
-            " dashed",
-            ""
-          )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
-              a[1].value
-            }g</b></div><div style="display:flex;align-items:center;">
-            <Image
-            src="/icons/circlebluedashed.svg"
-            alt="/icons/circlebluedashed.svg"
-            width={15}
-            height={15}
-            style="margin-right: 5px;"
-          />${a[3].seriesName.replace(
-            " dashed",
-            ""
-          )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
-              a[3].value
-            }g</b></div></div>`
           }
-        }
-        return `${GetTooltip(a)}`
+          return `${GetTooltip(a)}`
+        },
       },
-    },
-    legend: {
-      data: getLegend[0],
-      show: false,
-      icon: "circle",
-      selected: getLegendSelected[0],
-    },
-    grid: {
-      left: "3%",
-      right: "4%",
-      bottom: "3%",
-      containLabel: true,
-    },
-    toolbox: {
-      feature: {
-        saveAsImage: {},
-      },
-    },
-    xAxis: {
-      axisLine: {
+      legend: {
+        data: getLegend[0],
         show: false,
+        icon: "circle",
+        selected: getLegendSelected[0],
       },
-      axisTick: {
-        show: false,
+      grid: {
+        left: "3%",
+        right: "4%",
+        bottom: "3%",
+        containLabel: true,
       },
-      axisLabel: {
-        showMinLabel: false,
-        fontWeight: "bolder",
+      toolbox: {
+        feature: {
+          saveAsImage: {},
+        },
       },
-      type: "category",
-      boundaryGap: false,
-      data: getData1 ? getData1.xAxis : ["null"],
-    },
-    yAxis: {
-      type: "value",
-    },
-    series: getSeries[0],
+      xAxis: {
+        axisLine: {
+          show: false,
+        },
+        axisTick: {
+          show: false,
+        },
+        axisLabel: {
+          showMinLabel: false,
+          fontWeight: "bolder",
+        },
+        type: "category",
+        boundaryGap: false,
+        data: getX,
+      },
+      yAxis: {
+        type: "value",
+      },
+      series: getSeries[0],
+    }
+    return data
   }
-
-  return data
-}
-
-const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
   const listFilter = ["Hourly", "Daily", "Monthly"]
   // const [comparison, setComparison] = useState()
   const [filter, setfilter] = useState(0)
-  const [comparison, setComparison] = useState()
 
   // Use this state to change and get Date Range!
-  const [startDate, setStartDate] = useState("")
-  const [endDate, setEndate] = useState("")
   const [day1, setDay1] = useState()
   const [selectedWeekly, setSelectedWeekly] = useState()
-  const [selectYear, setSelectedYear] = useState()
   const [day2, setDay2] = useState()
-  const [selectedWeekly2, setSelectedWeekly2] = useState()
-  const [selectYear2, setSelectedYear2] = useState()
   const [totalData1, setTotalData1] = useState()
+  const [totalData1_compared, setTotalData1_compared] = useState()
   const [totalData2, setTotalData2] = useState()
-  const [getoption, setgetoption] = useState()
+  const [totalData2_compared, setTotalData2_compared] = useState()
   const [isData1, SetisData1] = useState(true)
+  const [isData1_compared, SetisData1_compared] = useState(true)
   const [isData2, SetisData2] = useState(true)
-  const [avail, setAvail] = useState()
-  const [isCompare, setIsCompare] = useState({
-    compare: true,
-    showCompareDate: false,
-  })
+  const [isData2_compared, SetisData2_compared] = useState(true)
+  const [isCompare, setIsCompare] = useRecoilState(compareEnv)
   const [line1, setLine1] = useState(true)
   const [line2, setLine2] = useState(true)
   const [line3, setLine3] = useState(true)
   const [line4, setLine4] = useState(true)
+
+  const [hour1, setHour1] = useRecoilState(timeenvHour1)
+  const [hour2, setHour2] = useRecoilState(timeenvHour2)
+  const [week1, setWeek1] = useRecoilState(timeenvWeek1)
+  const [week2, setWeek2] = useRecoilState(timeenvWeek2)
+  const [month1, setMonth1] = useRecoilState(timeenvMonth1)
+  const [month2, setMonth2] = useRecoilState(timeenvMonth2)
+  const [hour3, setHour3] = useRecoilState(timeenvHour3)
+  const [hour4, setHour4] = useRecoilState(timeenvHour4)
+  const [week3, setWeek3] = useRecoilState(timeenvWeek3)
+  const [week4, setWeek4] = useRecoilState(timeenvWeek4)
+  const [month3, setMonth3] = useRecoilState(timeenvMonth3)
+  const [month4, setMonth4] = useRecoilState(timeenvMonth4)
 
   function convertToAMPM(time) {
     const hour = parseInt(time, 10)
@@ -468,7 +502,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
     setIsCompare({ compare: true, showCompareDate: true })
   }
   function handleWeek() {
-    setIsCompare({ compare: true, showCompareDate: true })
+    // setIsCompare({ compare: true, showCompareDate: true })
   }
 
   function handleWeek2() {
@@ -477,14 +511,34 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
 
   async function getData1(params) {
     try {
+      const api = "api"
       const data = await fetch(
-        `https://api-dev.gaudt.com/tcnf/getdata?location=${params.layer.replace(
-          " ",
-          "%20"
-        )}&direction=all&starttime=2023-01-01%2000:00:00%2B07:00&endtime=2023-01-31%2023:59:59%2B07:00&type=co2e&period=${params.period.replace(
-          "i",
-          "y"
-        )}`
+        params.period === "Hourly"
+          ? `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+              " ",
+              "%20"
+            )}&direction=all&starttime=${params.time.format(
+              "YYYY-MM-DD"
+            )}%2000:00:00%2B07:00&endtime=${params.time.format(
+              "YYYY-MM-DD"
+            )}%2023:59:59%2B07:00&type=co2e&period=hour`
+          : params.period === "Daily"
+          ? `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+              " ",
+              "%20"
+            )}&direction=all&starttime=${params.time[0].format(
+              "YYYY-MM-DD"
+            )}%2000:00:00%2B07:00&endtime=${params.time[1].format(
+              "YYYY-MM-DD"
+            )}%2023:59:59%2B07:00&type=co2e&period=day`
+          : `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+              " ",
+              "%20"
+            )}&direction=all&starttime=${params.time.format(
+              "YYYY"
+            )}-01-01%2000:00:00%2B07:00&endtime=${params.time.format(
+              "YYYY"
+            )}-12-31%2023:59:59%2B07:00&type=co2e&period=month`
       )
 
       const res = await data.json()
@@ -494,11 +548,13 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             a[0].slice(11, 13)
               ? listFilter[filter] === "Hourly"
                 ? convertToAMPM(a[0].slice(11, 13))
-                : `Day ${i}`
+                : listFilter[filter] === "Daily"
+                ? `Day ${i}`
+                : moment(a[0]).format("MMM")
               : "null"
           )
           .slice(1),
-        yAxis1: res.dataset.source.map((a) => a[3]).slice(1),
+        yAxis1: res.dataset.source.map((a) => a[4]).slice(1),
       }
 
       if (data1.yAxis1.length < 1) {
@@ -507,68 +563,346 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
         SetisData1(true)
       }
       setTotalData1(data1)
+      if (params.time2) {
+        const data = await fetch(
+          params.period === "Hourly"
+            ? `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+                " ",
+                "%20"
+              )}&direction=all&starttime=${params.time2.format(
+                "YYYY-MM-DD"
+              )}%2000:00:00%2B07:00&endtime=${params.time2.format(
+                "YYYY-MM-DD"
+              )}%2023:59:59%2B07:00&type=co2e&period=hour`
+            : params.period === "Daily"
+            ? `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+                " ",
+                "%20"
+              )}&direction=all&starttime=${params.time2[0].format(
+                "YYYY-MM-DD"
+              )}%2000:00:00%2B07:00&endtime=${params.time2[1].format(
+                "YYYY-MM-DD"
+              )}%2023:59:59%2B07:00&type=co2e&period=day`
+            : `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+                " ",
+                "%20"
+              )}&direction=all&starttime=${params.time2.format(
+                "YYYY"
+              )}-01-01%2000:00:00%2B07:00&endtime=${params.time2.format(
+                "YYYY"
+              )}-12-31%2023:59:59%2B07:00&type=co2e&period=month`
+        )
+
+        const res = await data.json()
+        const data1 = {
+          xAxis: res.dataset.source
+            .map((a, i) =>
+              a[0].slice(11, 13)
+                ? listFilter[filter] === "Hourly"
+                  ? convertToAMPM(a[0].slice(11, 13))
+                  : `Day ${i}`
+                : "null"
+            )
+            .slice(1),
+          yAxis1: res.dataset.source.map((a) => a[4]).slice(1),
+        }
+
+        if (data1.yAxis1.length < 1) {
+          SetisData1_compared(false)
+        } else {
+          SetisData1_compared(true)
+        }
+        setTotalData1_compared(data1)
+      }
     } catch (error) {
       console.log("error di trend carbon emission", error)
     }
   }
-
   async function getData2(params) {
     try {
+      const api = "api"
       const data = await fetch(
-        `https://api-dev.gaudt.com/tcnf/getdata?location=${params.layer.replace(
-          " ",
-          "%20"
-        )}&direction=all&starttime=2023-01-01%2000:00:00%2B07:00&endtime=2023-01-31%2023:59:59%2B07:00&type=co2e&period=${params.period.replace(
-          "i",
-          "y"
-        )}`
+        params.period === "Hourly"
+          ? `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+              " ",
+              "%20"
+            )}&direction=all&starttime=${params.time.format(
+              "YYYY-MM-DD"
+            )}%2000:00:00%2B07:00&endtime=${params.time.format(
+              "YYYY-MM-DD"
+            )}%2023:59:59%2B07:00&type=co2e&period=hour`
+          : params.period === "Daily"
+          ? `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+              " ",
+              "%20"
+            )}&direction=all&starttime=${params.time[0].format(
+              "YYYY-MM-DD"
+            )}%2000:00:00%2B07:00&endtime=${params.time[1].format(
+              "YYYY-MM-DD"
+            )}%2023:59:59%2B07:00&type=co2e&period=day`
+          : `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+              " ",
+              "%20"
+            )}&direction=all&starttime=${params.time.format(
+              "YYYY"
+            )}-01-01%2000:00:00%2B07:00&endtime=${params.time.format(
+              "YYYY"
+            )}-12-31%2023:59:59%2B07:00&type=co2e&period=month`
       )
 
       const res = await data.json()
-      const data2 = {
+      const data1 = {
         xAxis: res.dataset.source
           .map((a, i) =>
             a[0].slice(11, 13)
               ? listFilter[filter] === "Hourly"
                 ? convertToAMPM(a[0].slice(11, 13))
-                : `Day ${i}`
+                : listFilter[filter] === "Daily"
+                ? `Day ${i}`
+                : moment(a[0]).format("MMM")
               : "null"
           )
           .slice(1),
-        yAxis1: res.dataset.source.map((a) => a[3]).slice(1),
+        yAxis1: res.dataset.source.map((a) => a[4]).slice(1),
       }
 
-      if (data2.yAxis1.length < 1) {
+      if (data1.yAxis1.length < 1) {
         SetisData2(false)
       } else {
         SetisData2(true)
       }
-      setTotalData2(data2)
+      setTotalData2(data1)
+      if (params.time2) {
+        const data = await fetch(
+          params.period === "Hourly"
+            ? `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+                " ",
+                "%20"
+              )}&direction=all&starttime=${params.time2.format(
+                "YYYY-MM-DD"
+              )}%2000:00:00%2B07:00&endtime=${params.time2.format(
+                "YYYY-MM-DD"
+              )}%2023:59:59%2B07:00&type=co2e&period=hour`
+            : params.period === "Daily"
+            ? `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+                " ",
+                "%20"
+              )}&direction=all&starttime=${params.time2[0].format(
+                "YYYY-MM-DD"
+              )}%2000:00:00%2B07:00&endtime=${params.time2[1].format(
+                "YYYY-MM-DD"
+              )}%2023:59:59%2B07:00&type=co2e&period=day`
+            : `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+                " ",
+                "%20"
+              )}&direction=all&starttime=${params.time2.format(
+                "YYYY"
+              )}-01-01%2000:00:00%2B07:00&endtime=${params.time2.format(
+                "YYYY"
+              )}-12-31%2023:59:59%2B07:00&type=co2e&period=month`
+        )
+
+        const res = await data.json()
+        const data1 = {
+          xAxis: res.dataset.source
+            .map((a, i) =>
+              a[0].slice(11, 13)
+                ? listFilter[filter] === "Hourly"
+                  ? convertToAMPM(a[0].slice(11, 13))
+                  : `Day ${i}`
+                : "null"
+            )
+            .slice(1),
+          yAxis1: res.dataset.source.map((a) => a[4]).slice(1),
+        }
+        if (data1.yAxis1.length < 1) {
+          SetisData2_compared(false)
+        } else {
+          SetisData2_compared(true)
+        }
+
+        setTotalData2_compared(data1)
+      }
     } catch (error) {
-      console.log("error di trend carbon emission 2", error)
+      console.log("error di trend carbon emission", error)
     }
   }
+
+  // async function getData2(params) {
+  //   try {
+  //     const data = await fetch(
+  //       `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+  //         " ",
+  //         "%20"
+  //       )}&direction=all&starttime=2023-01-01%2000:00:00%2B07:00&endtime=2023-01-31%2023:59:59%2B07:00&type=co2e&period=${params.period.replace(
+  //         "i",
+  //         "y"
+  //       )}`
+  //     )
+
+  //     const res = await data.json()
+  //     const data2 = {
+  //       xAxis: res.dataset.source
+  //         .map((a, i) =>
+  //           a[0].slice(11, 13)
+  //             ? listFilter[filter] === "Hourly"
+  //               ? convertToAMPM(a[0].slice(11, 13))
+  //               : `Day ${i}`
+  //             : "null"
+  //         )
+  //         .slice(1),
+  //       yAxis1: res.dataset.source.map((a) => a[3]).slice(1),
+  //     }
+
+  //     if (data2.yAxis1.length < 1) {
+  //       SetisData2(false)
+  //     } else {
+  //       SetisData2(true)
+  //     }
+  //     setTotalData2(data2)
+  //   } catch (error) {
+  //     console.log("error di trend carbon emission 2", error)
+  //   }
+  // }
   useEffect(() => {
-    console.log(layer2)
+    // setTotalData1()
+    // setTotalData1_compared()
+    // setTotalData2()
+    // setTotalData2_compared()
     if (layer1) {
-      getData1({
-        layer: layer1,
-        period: listFilter[filter].split("ly")[0].toLowerCase(),
-      })
+      if (listFilter[filter] === "Hourly") {
+        if (hour2 && hour1) {
+          getData1({
+            layer: layer1,
+            period: listFilter[filter],
+            time: hour1,
+            time2: hour2,
+          })
+          setIsCompare({ compare: true, showCompareDate: true })
+        } else if (hour1) {
+          getData1({
+            layer: layer1,
+            period: listFilter[filter],
+            time: hour1,
+          })
+          setIsCompare({ compare: true, showCompareDate: false })
+          SetisData1_compared(true)
+          setTotalData1_compared()
+        }
+      } else if (listFilter[filter] === "Daily") {
+        if (week2 && week1) {
+          getData1({
+            layer: layer1,
+            period: listFilter[filter],
+            time: week1,
+            time2: week2,
+          })
+          setIsCompare({ compare: true, showCompareDate: true })
+        } else if (week1) {
+          getData1({
+            layer: layer1,
+            period: listFilter[filter],
+            time: week1,
+          })
+          setTotalData1_compared()
+          setIsCompare({ compare: true, showCompareDate: false })
+          SetisData1_compared(true)
+        }
+      } else if (listFilter[filter] === "Monthly") {
+        if (month2 && month1) {
+          getData1({
+            layer: layer1,
+            period: listFilter[filter],
+            time: month1,
+            time2: month2,
+          })
+          setIsCompare({ compare: true, showCompareDate: true })
+        } else if (month1) {
+          getData1({
+            layer: layer1,
+            period: listFilter[filter],
+            time: month1,
+          })
+          setTotalData1_compared()
+          SetisData1_compared(true)
+          setIsCompare({ compare: true, showCompareDate: false })
+        }
+      }
     } else {
       setTotalData1()
     }
 
     if (layer2) {
-      getData2({
-        layer: layer2,
-        period: listFilter[filter].split("ly")[0].toLowerCase(),
-      })
+      if (listFilter[filter] === "Hourly") {
+        if (hour2 && hour1) {
+          getData2({
+            layer: layer2,
+            period: listFilter[filter],
+            time: hour1,
+            time2: hour2,
+          })
+        } else if (hour1) {
+          getData2({
+            layer: layer2,
+            period: listFilter[filter],
+            time: hour1,
+          })
+          SetisData2_compared(true)
+          setTotalData2_compared()
+        }
+      } else if (listFilter[filter] === "Daily") {
+        if (week2 && week1) {
+          getData2({
+            layer: layer2,
+            period: listFilter[filter],
+            time: week1,
+            time2: week2,
+          })
+        } else if (week1) {
+          getData2({
+            layer: layer2,
+            period: listFilter[filter],
+            time: week1,
+          })
+          SetisData2_compared(true)
+          setTotalData2_compared()
+        }
+      } else if (listFilter[filter] === "Monthly") {
+        if (month2 && month1) {
+          getData2({
+            layer: layer2,
+            period: listFilter[filter],
+            time: month1,
+            time2: month2,
+          })
+        } else if (month1) {
+          getData2({
+            layer: layer2,
+            period: listFilter[filter],
+            time: month1,
+          })
+          SetisData2_compared(true)
+          setTotalData2_compared()
+        }
+      }
     } else {
       setTotalData2()
     }
-    // console.log(layer2)
-  }, [layer1, layer2, filter, line1, line2, line3])
+    console.log(totalData1, totalData1_compared, isCompare)
+  }, [
+    layer1,
+    layer2,
+    filter,
+    line1,
+    line2,
+    line3,
+    hour1,
+    hour2,
+    week1,
+    week2,
+    month1,
+    month2,
+  ])
 
   return (
     <div className={`${styles.container}`}>
@@ -580,15 +914,15 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           <>
             <div className={`${styles.dateRangeBox}`}>
               <DailyDatePicker
-                value={day1}
-                setValue={setDay1}
+                value={hour1}
+                setValue={setHour1}
                 handleApply={handleDailyPicker1}
               />
             </div>
             <div className={`${styles.dateRangeBox}`}>
               <DailyDatePicker
-                value={day2}
-                setValue={setDay2}
+                value={hour2}
+                setValue={setHour2}
                 handleApply={handleDailyPicker2}
                 isCompare={isCompare}
               />
@@ -598,15 +932,15 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           <>
             <div className={`${styles.dateRangeBox}`}>
               <WeeklyDatePicker
-                value={selectedWeekly}
-                setValue={setSelectedWeekly}
+                value={week1}
+                setValue={setWeek1}
                 handleApply={handleWeek}
               />
             </div>
             <div className={`${styles.dateRangeBox}`}>
               <WeeklyDatePicker
-                value={selectedWeekly2}
-                setValue={setSelectedWeekly2}
+                value={week2}
+                setValue={setWeek2}
                 handleApply={handleWeek2}
                 isCompare={isCompare}
               />
@@ -616,15 +950,15 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           <>
             <div className={`${styles.dateRangeBox}`}>
               <YearlyDatePicker
-                value={selectYear}
-                setValue={setSelectedYear}
+                value={month1}
+                setValue={setMonth1}
                 handleApply={handleYear}
               />
             </div>
             <div className={`${styles.dateRangeBox}`}>
               <YearlyDatePicker
-                value={selectYear2}
-                setValue={setSelectedYear2}
+                value={month2}
+                setValue={setMonth2}
                 handleApply={handleYear2}
                 isCompare={isCompare}
               />
@@ -635,7 +969,10 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
       <div style={{ display: "flex" }}>
         <div
           style={{
-            display: !isData1 || !isData2 ? "initial" : "none",
+            display:
+              !isData1 || !isData2 || !isData1_compared || !isData2_compared
+                ? "initial"
+                : "none",
             padding: "10px 14px 10px 14px",
             border: "1px dashed #DC6803",
             color: "#DC6803",
@@ -676,19 +1013,23 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                   <div style={{ width: "10px" }} />
                   <span style={{ fontWeight: "bolder" }}> Compared:</span>
                   <div style={{ width: "10px" }} />
-                  <Legend
-                    svg={`circlepurpledashed`}
-                    line={line2}
-                    setLine={setLine2}
-                    label={layer1}
-                  />
+                  <div style={{ color: isData1_compared ? "" : "#DC6803" }}>
+                    <Legend
+                      svg={`circlepurpledashed`}
+                      line={line2}
+                      setLine={setLine2}
+                      label={layer1}
+                    />
+                  </div>
                   <div style={{ width: "10px" }} />
-                  <Legend
-                    svg={`circlebluedashed`}
-                    line={line4}
-                    setLine={setLine4}
-                    label={layer2}
-                  />
+                  <div style={{ color: isData2_compared ? "" : "#DC6803" }}>
+                    <Legend
+                      svg={`circlebluedashed`}
+                      line={line4}
+                      setLine={setLine4}
+                      label={layer2}
+                    />
+                  </div>
                 </>
               ) : (
                 <>
@@ -722,21 +1063,21 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                     setLine={setLine1}
                     label={
                       listFilter[filter] === "Hourly"
-                        ? day1
-                          ? day1.format("DD MM YYYY")
+                        ? hour1
+                          ? hour1.format("DD MM YYYY")
                           : new DateObject().format("DD MM YYYY")
                         : listFilter[filter] === "Daily"
                         ? `${
-                            !selectedWeekly
+                            !week1
                               ? "week data"
-                              : selectedWeekly[0].format("DD MMM YYYY")
+                              : week1[0].format("DD MMM YYYY")
                           } - ${
-                            !selectedWeekly
+                            !week1
                               ? "week data"
-                              : selectedWeekly[1].format("DD MMM YYYY")
+                              : week1[1].format("DD MMM YYYY")
                           }`
-                        : selectYear
-                        ? selectYear.format("YYYY")
+                        : month1
+                        ? month1.format("YYYY")
                         : new DateObject().format("YYYY")
                     }
                   />
@@ -744,31 +1085,37 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                 <div style={{ width: "10px" }} />|
                 <div style={{ width: "10px" }} />
                 <span style={{ fontWeight: "bolder" }}> Compared:</span>
-                <div style={{ width: "10px" }} />
-                <Legend
-                  svg={`circlepurpledashed`}
-                  line={line2}
-                  setLine={setLine2}
-                  label={
-                    listFilter[filter] === "Hourly"
-                      ? day2
-                        ? day2.format("DD MM YYYY")
-                        : new DateObject().format("DD MM YYYY")
-                      : listFilter[filter] === "Daily"
-                      ? `${
-                          !selectedWeekly2
-                            ? "week data"
-                            : selectedWeekly2[0].format("DD MMM YYYY")
-                        } - ${
-                          !selectedWeekly2
-                            ? "week data"
-                            : selectedWeekly2[1].format("DD MMM YYYY")
-                        }`
-                      : selectYear2
-                      ? selectYear2.format("YYYY")
-                      : new DateObject().format("YYYY")
-                  }
+                <div
+                  style={{
+                    width: "10px",
+                  }}
                 />
+                <div style={{ color: isData1_compared ? "" : "#DC6803" }}>
+                  <Legend
+                    svg={`circlepurpledashed`}
+                    line={line2}
+                    setLine={setLine2}
+                    label={
+                      listFilter[filter] === "Hourly"
+                        ? hour2
+                          ? hour2.format("DD MM YYYY")
+                          : new DateObject().format("DD MM YYYY")
+                        : listFilter[filter] === "Daily"
+                        ? `${
+                            !week2
+                              ? "week data"
+                              : week2[0].format("DD MMM YYYY")
+                          } - ${
+                            !week2
+                              ? "week data"
+                              : week2[1].format("DD MMM YYYY")
+                          }`
+                        : month2
+                        ? month2.format("YYYY")
+                        : new DateObject().format("YYYY")
+                    }
+                  />
+                </div>
               </>
             ) : (
               <div style={{ color: isData1 ? "" : "#DC6803" }}>
@@ -778,21 +1125,17 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                   setLine={setLine1}
                   label={
                     listFilter[filter] === "Hourly"
-                      ? day1
-                        ? day1.format("DD MM YYYY")
+                      ? hour1
+                        ? hour1.format("DD MM YYYY")
                         : new DateObject().format("DD MM YYYY")
                       : listFilter[filter] === "Daily"
                       ? `${
-                          !selectedWeekly
-                            ? "week data"
-                            : selectedWeekly[0].format("DD MMM YYYY")
+                          !week1 ? "week data" : week1[0].format("DD MMM YYYY")
                         } - ${
-                          !selectedWeekly
-                            ? "week data"
-                            : selectedWeekly[1].format("DD MMM YYYY")
+                          !week1 ? "week data" : week1[1].format("DD MMM YYYY")
                         }`
-                      : selectYear
-                      ? selectYear.format("YYYY")
+                      : month1
+                      ? month1.format("YYYY")
                       : new DateObject().format("YYYY")
                   }
                 />
@@ -811,17 +1154,17 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                   ? isCompare?.showCompareDate
                     ? option(
                         listFilter[filter] === "Hourly"
-                          ? day1
-                            ? day1.format("DD MM YYYY")
+                          ? hour1
+                            ? hour1.format("DD MM YYYY")
                             : new DateObject().format("DD MM YYYY")
                           : `${
-                              !selectedWeekly
+                              !week1
                                 ? "week data"
-                                : selectedWeekly[0].format("DD MMM YYYY")
+                                : week1[0].format("DD MMM YYYY")
                             } - ${
-                              !selectedWeekly
+                              !week1
                                 ? "week data"
-                                : selectedWeekly[0].format("DD MMM YYYY")
+                                : week1[1].format("DD MMM YYYY")
                             }`,
                         totalData1,
                         true,
@@ -862,17 +1205,17 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                   : isCompare?.showCompareDate
                   ? option(
                       listFilter[filter] === "Hourly"
-                        ? day1
-                          ? day1.format("DD MM YYYY")
+                        ? hour1
+                          ? hour1.format("DD MM YYYY")
                           : new DateObject().format("DD MM YYYY")
                         : `${
-                            !selectedWeekly
+                            !week1
                               ? "week data"
-                              : selectedWeekly[0].format("DD MMM YYYY")
+                              : week1[0].format("DD MMM YYYY")
                           } - ${
-                            !selectedWeekly
+                            !week1
                               ? "week data"
-                              : selectedWeekly[0].format("DD MMM YYYY")
+                              : week1[1].format("DD MMM YYYY")
                           }`,
                       totalData1,
                       true,
@@ -887,17 +1230,17 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                     )
                   : option(
                       listFilter[filter] === "Hourly"
-                        ? day1
-                          ? day1.format("DD MM YYYY")
+                        ? hour1
+                          ? hour1.format("DD MM YYYY")
                           : new DateObject().format("DD MM YYYY")
                         : `${
-                            !selectedWeekly
+                            !week1
                               ? "week data"
-                              : selectedWeekly[0].format("DD MMM YYYY")
+                              : week1[0].format("DD MMM YYYY")
                           } - ${
-                            !selectedWeekly
+                            !week1
                               ? "week data"
-                              : selectedWeekly[0].format("DD MMM YYYY")
+                              : week1[1].format("DD MMM YYYY")
                           }`,
                       totalData1,
                       undefined,
