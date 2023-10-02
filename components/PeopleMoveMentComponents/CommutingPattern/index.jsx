@@ -1,7 +1,7 @@
 import dynamic from "next/dynamic";
 
 import React, { useEffect, useState } from "react";
-import { Container, Filter, FilterComponent, ScrollParent } from "./element";
+import { Container, Filter, FilterComponent, ScrollParent,MapTableDisplay } from "./element";
 import WeeklyDatePicker from "../../daterange/weekly";
 
 import Image from "next/image";
@@ -737,26 +737,29 @@ export const CommutingPattern = () => {
             }}
           >
             <div style={{ height: "100vh" }}>
-              {allData ? (
-                showTable ? (
-                  <Table
+              {allData ? <>
+              <MapTableDisplay hide={showTable ? "appear":"hide"}>
+            <Table
                     locationsData={locationsData}
                     setSelectedSummary={setSelectedSummary}
                     geoJson={allData}
                     transport={transport}
                     setFullData={setFullData}
                   />
-                ) : (
-                  <FlowMap
+
+              </MapTableDisplay>
+              <MapTableDisplay hide={showTable ? "hide":"appear"}>
+          
+<FlowMap
                     transport={transport}
                     setSelectedSummary={setSelectedSummary}
                     locationsData={locationsData}
                     geoJson={allData}
                   />
-                )
-              ) : (
-                <></>
-              )}
+
+              </MapTableDisplay>
+              </>:null}
+
             </div>
           </div>
         </div>
