@@ -45,7 +45,7 @@ export const Header = styled.div`
 
 export const ChartsContainer = styled.div`
   display: grid;
-  grid-template-columns: 33% 33% 33%;
+  grid-template-columns: 55% 45%;
   column-gap: 1rem;
   border-bottom: 1px solid #d0d5dd;
   align-items: center;

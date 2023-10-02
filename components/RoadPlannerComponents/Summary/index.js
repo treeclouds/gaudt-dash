@@ -100,13 +100,17 @@ const Summary = ({
   const CheckWordFuel = (word) => {
     return word.includes("-") ? (
       <p className="t14-bold">
-        <span className="bad-result">{Math.abs(parseInt(word, 10))} %</span>{" "}
-        Less Efficient
+        PT Cost
+        <span className="bad-result">
+          {" "}
+          {Math.abs(parseInt(word, 10))} %
+        </span>{" "}
+        More
       </p>
     ) : (
       <p className="t14-bold">
-        <span className="good-result">{Math.abs(parseInt(word, 10))} %</span>{" "}
-        More Efficient
+        Saved
+        <span className="good-result"> {Math.abs(parseInt(word, 10))} %</span>
       </p>
     );
   };
@@ -162,10 +166,10 @@ const Summary = ({
           </p>
         </div>
       </div>
+      <hr />
       <div>
         <p className="t14-bold">Public Transit vs Driving</p>
       </div>
-
       {Co2_details?.co2e_saved?.text ? (
         <CO2Wrapper>
           <div className="border-dotted">
@@ -195,7 +199,7 @@ const Summary = ({
                 />
               </div>
               <div>
-                <label className="t14-semibold">Transportation cost</label>
+                <label className="t14-semibold">Cost</label>
               </div>
             </div>
             {CheckWordFuel(Co2_details?.cost_savings?.text)}
@@ -326,7 +330,6 @@ const Summary = ({
                             height={34}
                             alt="start-icon"
                             className="responsive-image"
-
                           />
                         </DrivingWrapperImage>
                       ) : (
@@ -335,7 +338,6 @@ const Summary = ({
                           width={20}
                           height={20}
                           alt="start-icon"
-                          
                         />
                       )}
                       <p className="t14-regular">

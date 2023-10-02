@@ -7,7 +7,7 @@ const CardChart = ({ title, icon, option, height, show, setShow, width }) => {
   return (
     <Card>
       <Title className="t16-bold">
-        {title}
+        <label>{title || ""}</label>
         {icon ? (
           <Image
             onClick={() => setShow(!show)}

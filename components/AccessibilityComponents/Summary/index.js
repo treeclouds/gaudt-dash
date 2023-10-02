@@ -27,8 +27,9 @@ const SummaryList = ({
       <div className="content">
         <p className="t14-regular grey">{`${
           data?.category
-            ? `${data?.count_in_category} ${data?.category}`
-            : "Selected area"
+          ? `${data?.count_in_category} ${data?.category}${data?.count_in_category > 1 ? 's' : ''}`
+          : "Selected area"
+        
         }`}</p>
         <p className="t14-bold">{`${
           data?.name ? `Nearest ${data?.name}` : pinName
@@ -37,26 +38,7 @@ const SummaryList = ({
           <p className="t12-medium">{data.distance} m</p>
         ) : null}
       </div>
-      {display !== "hidden" ? (
-        <div className="route-wrapper">
-          <Image
-            src="/icons/arrow-right.svg"
-            alt="Icon"
-            width={10}
-            height={10}
-          />{" "}
-          <label className="t12-regular">{data?.traveltime}</label>
-        </div>
-      ) : (
-        <Image
-          src="/icons/dots.svg"
-          alt="Icon"
-          width={20}
-          height={20}
-          style={{ cursor: "pointer" }}
-          onClick={() => setTime([])}
-        />
-      )}
+    
     </SummaryWrapper>
   );
 };
@@ -102,14 +84,14 @@ const Summary = ({
 
   return (
     <Wrapper>
-      <p className="t18-semibold">Data Isochrone</p>
+      <p className="t18-semibold">Selected Location </p>
       <SummaryList
         display="hidden"
         pinName={poiData?.metadata?.placename?.text}
         setTime={setTime}
       />
       <hr />
-      <p className="t14-bold">Isochrone Minutes</p>
+      <p className="t14-bold">POIs within 1000 m radius</p>
 
       <ContentWrapper>
         {poiData?.dataset?.source?.length === 0 ? (
