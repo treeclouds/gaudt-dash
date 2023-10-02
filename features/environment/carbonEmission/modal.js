@@ -62,7 +62,7 @@ export const ModalCompare = ({
                     handleOpen={handleOpenOrigin1}
                     handleClose={handleCloseDropDown1}
                     listData={data}
-                    label="Origin"
+                    label="Road"
                     setData={setLayer1}
                     data={layer1}
                   />
@@ -91,7 +91,7 @@ export const ModalCompare = ({
                     handleOpen={handleOpenOrigin2}
                     handleClose={handleCloseDropDown2}
                     listData={data}
-                    label="Origin"
+                    label="Road"
                     setData={setLayer2}
                     data={layer2}
                     compared={true}
@@ -107,6 +107,7 @@ export const ModalCompare = ({
                 onClick={() => {
                   setvisible(false)
                   setWarning("")
+                  setLayer2()
                 }}
               >
                 Cancel

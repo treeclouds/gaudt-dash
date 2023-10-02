@@ -443,7 +443,7 @@ export const Volume = ({ filterName }) => {
         <MultipleSelect
           congestion={true}
           options={[
-            { label: "Bus/Truck", value: "bustruck", check: false },
+            { label: "Bus/Truck", value: "bustruck", check: true },
             { label: "Car", value: "car", check: false },
             { label: "Motorcycle", value: "motorcycle", check: false },
           ]}

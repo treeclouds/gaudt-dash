@@ -464,27 +464,27 @@ const InfrastructurePlanning = () => {
           </Box>
         </Box>
         <Box height={"870px"} width={"100%"}>
-          <div
-            style={{ fontSize: "18px", fontWeight: "bold", marginBottom: 20 }}
-          >
-            Transfer Flow Rate Analysis{" "}
-            <Image
-              style={{ cursor: "pointer" }}
-              src={"/icons/inf-icon.svg"}
-              alt={"/icons/inf-icon.svg"}
-              height={14}
-              width={14}
-              onClick={() => setShowTFF(!showTFF)}
-            />{" "}
-            <div>
+          <div style={{ position: "relative" }}>
+            <div
+              style={{ fontSize: "18px", fontWeight: "bold", marginBottom: 20 }}
+            >
+              Transfer Flow Rate Analysis{" "}
+              <Image
+                style={{ cursor: "pointer" }}
+                src={"/icons/inf-icon.svg"}
+                alt={"/icons/inf-icon.svg"}
+                height={14}
+                width={14}
+                onClick={() => setShowTFF(!showTFF)}
+              />{" "}
               {showTFF ? (
                 <div
                   style={{
                     width: 326,
                     backgroundColor: "white",
                     position: "absolute",
-                    top: 200,
-                    left: "65%",
+                    top: -30,
+                    left: 260,
                     padding: 12,
                     zIndex: 100,
                     borderRadius: 8,

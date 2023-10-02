@@ -10,16 +10,7 @@ import {
 import "mapbox-gl/dist/mapbox-gl.css"
 import { fetchData2, liveTraffic } from "../../api"
 
-export default function MapAlternative({
-  submenu,
-  menu,
-  filter,
-  clicked,
-  count,
-  setCount,
-}) {
-  const [volume, setVolume] = useState([])
-
+export default function MapAlternative({ filter, count }) {
   const [zoom, setZoom] = useState(11)
   const [data, setData] = useState()
   const [line, setLine] = useState()
@@ -48,6 +39,7 @@ export default function MapAlternative({
     },
   }
   useEffect(() => {
+    console.log(filter)
     async function getLiveTraffic() {
       try {
         const data = await liveTraffic()
@@ -100,7 +92,7 @@ export default function MapAlternative({
     const interval = setInterval(getLiveTraffic, 20000)
 
     return () => clearInterval(interval)
-  }, [submenu, menu, filter])
+  }, [filter])
 
   const onMapLoad = useCallback(() => {}, [])
 

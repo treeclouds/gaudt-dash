@@ -23,7 +23,6 @@ const CarbonEmission = () => {
   const [mode2, setMode2] = useState(transportData[0])
   const menuList = ["Trend", "Forecasting"]
   const [pos, setPos] = useState(0)
-  const [posFilter, setPosFilter] = useState(0)
 
   async function getData() {
     try {

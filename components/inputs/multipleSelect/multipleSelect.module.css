@@ -4,7 +4,6 @@
   padding: 0;
 }
 
-
 .box {
   display: flex;
   flex-direction: column;
@@ -18,9 +17,8 @@
 }
 
 .box:hover {
-  background: #F9FAFB;
+  background: #f9fafb;
 }
-
 
 .dropbox {
   display: flex;
@@ -33,10 +31,10 @@
 
 .dropboxActive {
   border-radius: 8px;
-  border: 1px solid var(--primary-300, #625ADF);
-  background: var(--base-white, #FFF);
+  border: 1px solid var(--primary-300, #625adf);
+  background: var(--base-white, #fff);
   /* Shadow/xs focused 4px primary-100 */
-  box-shadow: 0px 0px 0px 4px #F4EBFF, 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  box-shadow: 0px 0px 0px 4px #f4ebff, 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
 }
 
 .label {
@@ -93,6 +91,14 @@
   gap: 16px;
   overflow: scroll;
 }
+.containerList-congestion{
+  width: 100%;
+  height: 100%;
+  padding-top: 0px;
+  padding-bottom: 20px;
+  gap: 16px;
+  
+}
 
 .btn {
   display: flex;
@@ -102,10 +108,10 @@
   align-items: center;
   gap: 8px;
   border-radius: 24px;
-  border: 1px solid var(--primary-300, #625ADF);
-  background: var(--primary-300, #625ADF);
+  border: 1px solid var(--primary-300, #625adf);
+  background: var(--primary-300, #625adf);
   box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
-  color: var(--base-white, #FFF);
+  color: var(--base-white, #fff);
   cursor: pointer;
 }
 
@@ -121,8 +127,8 @@
   cursor: pointer;
 }
 
-.checkBoxItemActive:hover{
-  background: #F9FAFB;
+.checkBoxItemActive:hover {
+  background: #f9fafb;
 }
 
 .squareActive {
@@ -133,8 +139,8 @@
   justify-content: center;
   align-items: center;
   border-radius: 6px;
-  border: 1px solid var(--primary-300, #625ADF);
-  background: #E8E7FF;
+  border: 1px solid var(--primary-300, #625adf);
+  background: #e8e7ff;
 }
 
 .sqaure {
@@ -145,6 +151,5 @@
   justify-content: center;
   align-items: center;
   border-radius: 4px;
-  border: 1px solid var(--gray-300, #D0D5DD);
-  
+  border: 1px solid var(--gray-300, #d0d5dd);
 }

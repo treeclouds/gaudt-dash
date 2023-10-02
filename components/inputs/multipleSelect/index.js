@@ -168,7 +168,13 @@ export const MultipleSelect = ({ options, filter, setFilter, congestion }) => {
                 />
               </div>
             )}
-            <div className={`${styles.containerList}`}>
+            <div
+              className={`${
+                congestion
+                  ? styles.containerList - congestion
+                  : styles.containerList
+              }`}
+            >
               {congestion ? (
                 <></>
               ) : isSelectedAll ? (
