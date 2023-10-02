@@ -15,7 +15,7 @@ export const Wrapper = styled.div`
 
 export const SummaryWrapper = styled.div`
   display: grid;
-  grid-template-columns: 7% 1fr auto;
+  grid-template-columns: 7% 1fr;
   .route-wrapper {
     display: flex;
     flex-direction: row;
