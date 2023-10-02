@@ -17,7 +17,11 @@ const WeeklyDatePicker = ({
       new DateObject().subtract(6, "days"),
       new DateObject(),
     ]
-    setValue(defaultValue)
+    if (!isCompare) {
+      if (!value) {
+        setValue(defaultValue)
+      }
+    }
   }, [])
 
   const [isVisible, setIsVisible] = useState(false)

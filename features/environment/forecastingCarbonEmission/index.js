@@ -70,20 +70,21 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
     async function getData3(layer) {
       try {
         const data = await fetch(
-          `https://api-dev.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+          listFilter[filter] === "Hourly"
+            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+            : listFilter[filter] === "Daily"
+            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=day`
+            : `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=month`
         )
 
         const res = await data.json()
+        console.log(res)
         const layer1History = res.dataset.source
           .map((a) => a[3])
           .slice(1)
           .filter((a) => a !== "-")
         setTotalData1({
-          xAxis: res.dataset.source
-            .map((a) =>
-              a[0].slice(11, 13) ? convertToAMPM(a[0].slice(11, 13)) : "null"
-            )
-            .slice(1),
+          xAxis: res.dataset.source.map((a) => a[1]).slice(1),
           yAxis1: res.dataset.source
             .map((a) => a[3])
             .slice(1)
@@ -109,19 +110,22 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
     async function getData4(layer) {
       try {
         const data = await fetch(
-          `https://api-dev.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+          listFilter[filter] === "Hourly"
+            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+            : listFilter[filter] === "Daily"
+            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=day`
+            : `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=month`
         )
 
         const res = await data.json()
+        console.log(res)
         const layer1History = res.dataset.source
           .map((a) => a[3])
           .slice(1)
           .filter((a) => a !== "-")
         setTotalData2({
           xAxis: res.dataset.source
-            .map((a) =>
-              a[0].slice(11, 13) ? convertToAMPM(a[0].slice(11, 13)) : "null"
-            )
+            .map((a) => res.dataset.source.map((a) => a[1]).slice(1))
             .slice(1),
           yAxis1: res.dataset.source
             .map((a) => a[3])

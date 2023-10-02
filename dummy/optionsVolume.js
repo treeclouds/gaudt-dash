@@ -11,11 +11,9 @@ export const options = {
   radius: [20, 10],
   tooltip: {
     trigger: "axis",
-    formatter: (tes, tes2) => {
-      console.log(tes)
+    formatter: (tes) => {
       let getdata = {}
       tes.map((data) => {
-        console.log(data.seriesName)
         data.seriesName.split("_")[1]
           ? (getdata.compared += ` <Image src='/icons/${
               data.seriesName.split("_")[0] == "bustruck"

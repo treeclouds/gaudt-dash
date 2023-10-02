@@ -7,20 +7,12 @@ import SwitchButton from "../../../../components/inputs/switchButton"
 import styles from "./volume.module.css"
 import { DropDown } from "../../../../components/inputs/dropdown"
 
-export const Volume = ({
-  inbound,
-  outbound,
-  total,
-  time,
-  pos,
-  startForecast,
-  historical,
-  forecasting,
-  filterName,
-}) => {
+export const Volume = ({ filterName }) => {
   const [poss, setPoss] = useState(0)
   const filter = ["Hourly", "Daily", "Weekly"]
-  const [filterTransport, setFilterTransport] = useState([])
+  const [filterTransport, setFilterTransport] = useState([
+    { label: "Bus/Truck", value: "bustruck", check: true },
+  ])
   const [traffic, setTraffic] = useState("Inbound")
   const [data, setData] = useState()
 

@@ -18,14 +18,11 @@ export default function MapAlternative({
   count,
   setCount,
 }) {
-  const [speed, setSpeed] = useState([])
   const [volume, setVolume] = useState([])
-  const [cost, setCost] = useState([])
-  const [allRoads, setAllRoads] = useState([])
+
   const [zoom, setZoom] = useState(11)
   const [data, setData] = useState()
   const [line, setLine] = useState()
-  const [getMenu, setGetMenu] = useState()
   const [lngLat, setlngLat] = useState({
     lng: 106.80969,
     lat: -6.20008,
@@ -37,7 +34,7 @@ export default function MapAlternative({
     paint: {
       "line-opacity": 1,
       "line-color": ["get", "color"],
-      "line-width": 5,
+      "line-width": 8,
     },
   }
 
@@ -100,8 +97,6 @@ export default function MapAlternative({
       }
     }
     getLiveTraffic()
-    // setSpeed([])
-    setVolume([])
     const interval = setInterval(getLiveTraffic, 20000)
 
     return () => clearInterval(interval)
@@ -125,7 +120,7 @@ export default function MapAlternative({
           longitude: lngLat.lng,
           latitude: lngLat.lat,
           zoom: zoom,
-          maxZoom:15,
+          maxZoom: 15,
         }}
         style={{ width: "100%", height: "100%" }}
         mapStyle="mapbox://styles/kyotokal/cljp4269t00r101o48q17er71"

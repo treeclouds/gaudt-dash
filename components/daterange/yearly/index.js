@@ -7,8 +7,10 @@ import { Calendar as CalenderTC } from "react-multi-date-picker"
 
 const YearlyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
   const [isVisible, setIsVisible] = useState(false)
-  if (!value) {
-    setValue(new DateObject())
+  if (!isCompare) {
+    if (!value) {
+      setValue(new DateObject())
+    }
   }
   return (
     <>
