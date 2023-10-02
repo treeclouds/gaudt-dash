@@ -14,16 +14,10 @@ import {
   compareEnv,
   timeenvHour1,
   timeenvHour2,
-  timeenvHour3,
-  timeenvHour4,
   timeenvMonth1,
   timeenvMonth2,
-  timeenvMonth3,
-  timeenvMonth4,
   timeenvWeek1,
   timeenvWeek2,
-  timeenvWeek3,
-  timeenvWeek4,
 } from "../atom"
 import { useRecoilState } from "recoil"
 import moment from "moment"
@@ -217,6 +211,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
       getX.push(...totalData1_compared.xAxis)
     }
     const data = {
+      grid: {
+        top: 0,
+      },
       tooltip: {
         trigger: "axis",
         formatter: (a) => {
@@ -230,7 +227,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               width={15}
               height={15}
               style="margin-right: 5px;"
-            />${a[0].seriesName}: <b> <span style="visibility: hidden;">t</span>CO&#178; ${a[0].value}g</b></div></div>`
+            />${a[0].seriesName}: <b> <span style="visibility: hidden;">t</span> ${a[0].value}g CO&#178;</b></div></div>`
             } else if (
               (a.length === 2) &
               (a[1].seriesName.split(" ")[
@@ -249,9 +246,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               style="margin-right: 5px;"
             />${
               a[0].seriesName
-            }:  <b> <span style="visibility: hidden;">t</span>CO&#178; ${
+            }:  <b> <span style="visibility: hidden;">t</span> ${
                 a[0].value
-              }g</div></b><br/><b>Compared:<br/></b> <div style="display:flex;align-items:center;">
+              }g CO&#178;</div></b><br/><b>Compared:<br/></b> <div style="display:flex;align-items:center;">
               <Image
               src="/icons/circlepurpledashed.svg"
               alt="/icons/circlepurpledashed.svg"
@@ -261,9 +258,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             />${a[1].seriesName.replace(
               " compared",
               ""
-            )}: <span style="visibility: hidden;">t</span><b> CO&#178; ${
+            )}: <span style="visibility: hidden;">t</span><b>  ${
                 a[1].value
-              }g</div></b></div>`
+              }g CO&#178;</div></b></div>`
             } else if (a.length === 2) {
               return `<div style="margin-right:20px;"><b>${
                 a[0].axisValue
@@ -278,9 +275,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             />${a[0].seriesName.replace(
               " dashed",
               ""
-            )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
+            )}:<b> <span style="visibility: hidden;">t</span> ${
                 a[0].value
-              }g</b></div><div style="display:flex;align-items:center;">
+              }g CO&#178;</b></div><div style="display:flex;align-items:center;">
             <Image
             src="/icons/circleblue.svg"
             alt="/icons/circleblue.svg"
@@ -290,9 +287,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           />${a[1].seriesName.replace(
             " dashed",
             ""
-          )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
+          )}:<b> <span style="visibility: hidden;">t</span> ${
                 a[1].value
-              }g</b></div></div>`
+              }g CO&#178;</b></div></div>`
             } else if (a.length === 3) {
               if (
                 a[0].seriesName.split(" ")[
@@ -311,9 +308,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             /></b>${a[1].seriesName.replace(
               " dashed",
               ""
-            )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
+            )}:<b> <span style="visibility: hidden;">t</span> ${
                   a[1].value
-                }g</b></b></div><br/><b>Compared:<br/></b>
+                }g CO&#178;</b></b></div><br/><b>Compared:<br/></b>
                 <div style="display:flex;align-items:center;">
                 <Image
                 src="/icons/circlepurpledashed.svg"
@@ -324,9 +321,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               />${a[0].seriesName.replace(
                 " dashed",
                 ""
-              )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
+              )}:<b><span style="visibility: hidden;">t</span>  ${
                   a[0].value
-                }g</b></div><div style="display:flex;align-items:center;">
+                }g CO&#178;</b></div><div style="display:flex;align-items:center;">
                 <Image
                 src="/icons/circlebluedashed.svg"
                 alt="/icons/circlebluedashed.svg"
@@ -336,9 +333,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               />${a[2].seriesName.replace(
                 " dashed",
                 ""
-              )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
+              )}:<b><span style="visibility: hidden;">t</span>  ${
                   a[2].value
-                }g</b></div></div>`
+                }g CO&#178;</b></div></div>`
               }
               return "tes"
             } else if (a.length === 4) {
@@ -354,9 +351,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             /></b>${a[0].seriesName.replace(
               " dashed",
               ""
-            )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
+            )}:<b><span style="visibility: hidden;">t</span>  ${
                 a[0].value
-              }g</div><div style="display:flex;align-items:center;">
+              }g CO&#178;</div><div style="display:flex;align-items:center;">
             <Image
             src="/icons/circleblue.svg"
             alt="/icons/circleblue.svg"
@@ -366,9 +363,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           /></b>${a[2].seriesName.replace(
             " dashed",
             ""
-          )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
+          )}:<b> <span style="visibility: hidden;">t</span> ${
                 a[2].value
-              }g</b></b></div><br/><b>Compared:<br/></b>
+              }g CO&#178;</b></b></div><br/><b>Compared:<br/></b>
               <div style="display:flex;align-items:center;">
               <Image
               src="/icons/circlepurpledashed.svg"
@@ -379,9 +376,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             />${a[1].seriesName.replace(
               " dashed",
               ""
-            )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
+            )}:<b><span style="visibility: hidden;">t</span>  ${
                 a[1].value
-              }g</b></div><div style="display:flex;align-items:center;">
+              }g CO&#178;</b></div><div style="display:flex;align-items:center;">
               <Image
               src="/icons/circlebluedashed.svg"
               alt="/icons/circlebluedashed.svg"
@@ -391,9 +388,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             />${a[3].seriesName.replace(
               " dashed",
               ""
-            )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
+            )}:<b><span style="visibility: hidden;">t</span>  ${
                 a[3].value
-              }g</b></div></div>`
+              }g CO&#178;</b></div></div>`
             }
           }
           return `${GetTooltip(a)}`
@@ -466,12 +463,6 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
   const [week2, setWeek2] = useRecoilState(timeenvWeek2)
   const [month1, setMonth1] = useRecoilState(timeenvMonth1)
   const [month2, setMonth2] = useRecoilState(timeenvMonth2)
-  const [hour3, setHour3] = useRecoilState(timeenvHour3)
-  const [hour4, setHour4] = useRecoilState(timeenvHour4)
-  const [week3, setWeek3] = useRecoilState(timeenvWeek3)
-  const [week4, setWeek4] = useRecoilState(timeenvWeek4)
-  const [month3, setMonth3] = useRecoilState(timeenvMonth3)
-  const [month4, setMonth4] = useRecoilState(timeenvMonth4)
 
   function convertToAMPM(time) {
     const hour = parseInt(time, 10)
@@ -728,47 +719,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
     }
   }
 
-  // async function getData2(params) {
-  //   try {
-  //     const data = await fetch(
-  //       `https://${api}.gaudt.com/tcnf/getdata?location=${params.layer.replace(
-  //         " ",
-  //         "%20"
-  //       )}&direction=all&starttime=2023-01-01%2000:00:00%2B07:00&endtime=2023-01-31%2023:59:59%2B07:00&type=co2e&period=${params.period.replace(
-  //         "i",
-  //         "y"
-  //       )}`
-  //     )
-
-  //     const res = await data.json()
-  //     const data2 = {
-  //       xAxis: res.dataset.source
-  //         .map((a, i) =>
-  //           a[0].slice(11, 13)
-  //             ? listFilter[filter] === "Hourly"
-  //               ? convertToAMPM(a[0].slice(11, 13))
-  //               : `Day ${i}`
-  //             : "null"
-  //         )
-  //         .slice(1),
-  //       yAxis1: res.dataset.source.map((a) => a[3]).slice(1),
-  //     }
-
-  //     if (data2.yAxis1.length < 1) {
-  //       SetisData2(false)
-  //     } else {
-  //       SetisData2(true)
-  //     }
-  //     setTotalData2(data2)
-  //   } catch (error) {
-  //     console.log("error di trend carbon emission 2", error)
-  //   }
-  // }
   useEffect(() => {
-    // setTotalData1()
-    // setTotalData1_compared()
-    // setTotalData2()
-    // setTotalData2_compared()
     if (layer1) {
       if (listFilter[filter] === "Hourly") {
         if (hour2 && hour1) {
@@ -1118,28 +1069,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                 </div>
               </>
             ) : (
-              <div style={{ color: isData1 ? "" : "#DC6803" }}>
-                <Legend
-                  svg={`circlepurple`}
-                  line={line1}
-                  setLine={setLine1}
-                  label={
-                    listFilter[filter] === "Hourly"
-                      ? hour1
-                        ? hour1.format("DD MM YYYY")
-                        : new DateObject().format("DD MM YYYY")
-                      : listFilter[filter] === "Daily"
-                      ? `${
-                          !week1 ? "week data" : week1[0].format("DD MMM YYYY")
-                        } - ${
-                          !week1 ? "week data" : week1[1].format("DD MMM YYYY")
-                        }`
-                      : month1
-                      ? month1.format("YYYY")
-                      : new DateObject().format("YYYY")
-                  }
-                />
-              </div>
+              <></>
             )
           ) : (
             <></>
@@ -1179,17 +1109,17 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                       )
                     : option(
                         listFilter[filter] === "Hourly"
-                          ? day1
-                            ? day1.format("DD MM YYYY")
+                          ? hour1
+                            ? hour1.format("DD MM YYYY")
                             : new DateObject().format("DD MM YYYY")
                           : `${
-                              !selectedWeekly
+                              !week1
                                 ? "week data"
-                                : selectedWeekly[0].format("DD MMM YYYY")
+                                : week1[0].format("DD MMM YYYY")
                             } - ${
-                              !selectedWeekly
+                              !week1
                                 ? "week data"
-                                : selectedWeekly[0].format("DD MMM YYYY")
+                                : week1[0].format("DD MMM YYYY")
                             }`,
                         totalData1,
                         undefined,

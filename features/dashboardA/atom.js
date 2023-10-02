@@ -1,9 +1,10 @@
+import DateObject from "react-date-object"
 import { atom } from "recoil"
 
 //speed
 export const timespeedHour1 = atom({
   key: "timespeedHour1",
-  default: undefined,
+  default: new DateObject("2023/01/01"),
 })
 export const timespeedHour2 = atom({
   key: "timespeedHour2",
@@ -11,7 +12,7 @@ export const timespeedHour2 = atom({
 })
 export const timespeedWeek1 = atom({
   key: "timespeedWeek1",
-  default: undefined,
+  default: [new DateObject("2023/01/01"), new DateObject("2023/01/07")],
 })
 export const timespeedWeek2 = atom({
   key: "timespeedWeek2",
@@ -47,7 +48,7 @@ export const timecostYear2 = atom({
 //volume
 export const timevolumeHour1 = atom({
   key: "timevolumeHour1",
-  default: undefined,
+  default: new DateObject("2023/01/01"),
 })
 export const timevolumeHour2 = atom({
   key: "timevolumeHour2",
@@ -55,7 +56,7 @@ export const timevolumeHour2 = atom({
 })
 export const timevolumeWeek1 = atom({
   key: "timevolumeWeek1",
-  default: undefined,
+  default: [new DateObject("2023/01/01"), new DateObject("2023/01/07")],
 })
 export const timevolumeWeek2 = atom({
   key: "timevolumeWeek2",

@@ -10,9 +10,7 @@ import { formatDate } from "../formatDate"
 import { getEchartsDummy, volumeData } from "../../../api"
 export const Congestion = ({
   count,
-  setCount,
   filter,
-  menu,
   allData,
   CongestionData,
   setCongestionData,
@@ -130,9 +128,6 @@ export const Congestion = ({
       <div className={`${styles.leftContent}`}>
         <MapAlternative
           count={count}
-          setCount={setCount}
-          menu={menu}
-          submenu={submenu[CongestionPos]}
           filter={filter.length > 1 ? [filter[1]] : filter}
         />
       </div>

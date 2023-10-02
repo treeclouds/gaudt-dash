@@ -18,6 +18,7 @@ import {
   timespeedWeek1,
   timespeedWeek2,
 } from "../../atom"
+import DateObject from "react-date-object"
 
 export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   const [count, setCount] = useState(0)
@@ -35,6 +36,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   // TODO: change validation compare with the API data
 
   useEffect(() => {
+    // console.log()
     async function getData(getTime) {
       try {
         const res = await fetch(
