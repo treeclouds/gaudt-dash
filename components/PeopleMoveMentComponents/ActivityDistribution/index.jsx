@@ -69,7 +69,7 @@ const ActivityDistribution = () => {
         const getData = clusters.map((a) => {
           const b = newData.filter((c) => c[2] == a).map((d) => d[1])
           return {
-            name: "C" + a.toString(),
+            name: "Cluster" + a.toString(),
             symbolSize: 5,
             data: b,
             type: "scatter",
@@ -88,10 +88,20 @@ const ActivityDistribution = () => {
             "#039855",
             "#912018",
           ],
-          xAxis: {},
-          yAxis: {},
+          grid: {
+            left: "0",
+            right: "10%",
+            top: "5%",
+            bottom: "10%",
+          },
+          xAxis: {
+            show: false,
+          },
+          yAxis: {
+            show: false,
+          },
           legend: {
-            data: clusters.map((a) => `C${a}`),
+            data: clusters.map((a) => `Cluster${a}`),
           },
           series: getData,
         })
@@ -129,24 +139,32 @@ const ActivityDistribution = () => {
             formatter: "<b>{b0}</b><br/>Total: <b>{c0} users</b>",
             trigger: "item",
           },
-          legend: {
-            icon: "circle",
-            data: newData.map((a) => `C${a[0]}`),
-          },
           series: newData.map((a, i) => {
             return {
-              name: `C${a[0]}`,
+              name: `Cluster${a[0]}`,
               type: "bar",
               stack: "stack",
               data: newData
                 .map((b, j) => {
-                  return j == i ? b[1] : "-"
+                  return j === i ? b[1] : "-"
                 })
                 .reverse(),
+              label: {
+                show: true,
+                position: "right",
+                formatter: "{c}",
+              },
             }
           }),
+          grid: {
+            left: "0",
+            right: "10%",
+            top: "5%",
+            bottom: "10%",
+          },
           yAxis: [
             {
+              show: false,
               type: "category",
               data: newData.map((a) => `Cluster ${a[0]}`).reverse(),
               axisLabel: {
@@ -178,12 +196,18 @@ const ActivityDistribution = () => {
             formatter: "<b>{b0}</b><br/>Total: <b>{c0} users</b>",
             trigger: "item",
           },
+          grid: {
+            left: "15%",
+            right: "10%",
+            top: "10%",
+            bottom: "10%",
+          },
           yAxis: {
-            axisLabel: {
-              interval: 0,
-              rotate: 60,
-              fontSize: 10,
-            },
+            show: true,
+            interval: 0,
+            fontWeight: "bold",
+            textAlign: "left",
+            fontSize: 12,
             data: newData.map((a) => a[0]),
             type: "category",
           },
@@ -389,12 +413,14 @@ const ActivityDistribution = () => {
               ) : (
                 <></>
               )}
+            </ChartsContainer>
+            <div style={{ marginLeft: "3%", marginTop: "2%" }}>
               {tripData ? (
-                <CardChart title="Trip Purpose" option={tripData} />
+                <CardChart title="Cluster Characteristic" option={tripData} />
               ) : (
                 <></>
               )}
-            </ChartsContainer>
+            </div>
             <Divider />
             <Content>
               <div className="t14-medium">Select Persona</div>

@@ -332,11 +332,11 @@ export const Table = ({transport, setSelectedSummary, setFullData}) => {
       setXAxisEnd(100)
       setYAxisEnd(100)
     } else if (transport === "TJ") {
-      setXAxisEnd(2)
-      setYAxisEnd(2)
+      setXAxisEnd(100)
+      setYAxisEnd(100)
     } else if (transport === "MRT") {
-      setXAxisEnd(40)
-      setYAxisEnd(40)
+      setXAxisEnd(100)
+      setYAxisEnd(100)
     } else {
       setXAxisEnd(100)
       setYAxisEnd(100)
@@ -370,10 +370,9 @@ export const Table = ({transport, setSelectedSummary, setFullData}) => {
         show: true,
         interval: 0,
         // rotate: 45,
-        fontSize: 12, // Set the font size to 12
+        fontSize: 12,
         formatter: function (value) {
-          // Add ellipses (...) to the end of the label if it's longer than a certain length
-          const maxLength = 14 // You can adjust this value
+          const maxLength = 10 
           if (value?.length > maxLength) {
             return value?.substring(0, maxLength) + "..."
           }
@@ -382,7 +381,7 @@ export const Table = ({transport, setSelectedSummary, setFullData}) => {
       },
       position: "top",
       axisPointer: {
-        type: "shadow", // Make X-axis labels sticky
+        type: "shadow", 
       },
     },
     yAxis: {
@@ -393,7 +392,7 @@ export const Table = ({transport, setSelectedSummary, setFullData}) => {
         textAlign: "left",
         fontSize: 12,
         formatter: function (value) {
-          const maxLength = 10
+          const maxLength = 8
           if (value?.length > maxLength) {
             return value?.substring(0, maxLength) + "..."
           }
@@ -429,7 +428,7 @@ export const Table = ({transport, setSelectedSummary, setFullData}) => {
         zoomOnMouseWheel: false,
       },
       {
-        type: "slider",
+        type: "inside",
         yAxisIndex: [0], // Apply to the Y-axis
         zoomOnMouseWheel: false,
         start: 0,
