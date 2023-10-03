@@ -291,8 +291,6 @@ const AccessibilityMenu = () => {
         longitude: viewport.longitude,
         latitude: viewport.latitude,
         zoom: viewport.zoom,
-        maxZoom:15,
-        
       }}
       style={{ height: "100vh", width: "100vw" }}
       mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
@@ -323,9 +321,9 @@ const AccessibilityMenu = () => {
             borderRadius: "5px 5px 0 0",
           }}
         />
-      <div style={{ position: "fixed", bottom: 90, left: 40, zIndex: 999 }}>
+      {/* <div style={{ position: "fixed", bottom: 90, left: 40, zIndex: 999 }}>
         Zoom Level: {Math.round(zoom)}
-      </div>
+      </div> */}
       <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
         <div style={{ color: "blue", fontSize: "24px" }}>
           <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />

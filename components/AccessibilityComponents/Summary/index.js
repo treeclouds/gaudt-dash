@@ -4,7 +4,7 @@ import { ContentWrapper, SummaryWrapper, Wrapper } from "./element";
 
 const SummaryList = ({
   display = "appear",
-  type = "title",
+  type,
   data,
   key,
   pinName = "...",
@@ -25,20 +25,23 @@ const SummaryList = ({
         )}
       </div>
       <div className="content">
-        <p className="t14-regular grey">{`${
-          data?.category
-          ? `${data?.count_in_category} ${data?.category}${data?.count_in_category > 1 ? 's' : ''}`
-          : "Selected area"
-        
-        }`}</p>
+        {data?.category ? (
+          <p className="t14-regular grey">{`${data?.count_in_category} ${
+            data?.category
+          }${data?.count_in_category > 1 ? "s" : ""}`}</p>
+        ) : (
+          <p className="t14-bold">
+            {data?.name ? `Nearest ${data?.name}` : pinName}
+          </p>
+        )}
+
         <p className="t14-bold">{`${
-          data?.name ? `Nearest ${data?.name}` : pinName
+          type === "info" && data?.name ? `Nearest ${data?.name}` : ""
         }`}</p>
         {type === "info" ? (
           <p className="t12-medium">{data.distance} m</p>
         ) : null}
       </div>
-    
     </SummaryWrapper>
   );
 };
@@ -51,8 +54,7 @@ const Summary = ({
   setTime,
   buildingCategoryAccepted,
 }) => {
-  const customCategoryOrder = 
-  [
+  const customCategoryOrder = [
     "Airport",
     "Mall",
     "Hospital",
@@ -80,7 +82,7 @@ const Summary = ({
     "Cafe",
     "Gas Station",
     "Fire Station",
-]
+  ];
 
   return (
     <Wrapper>
@@ -89,6 +91,7 @@ const Summary = ({
         display="hidden"
         pinName={poiData?.metadata?.placename?.text}
         setTime={setTime}
+        type="title"
       />
       <hr />
       <p className="t14-bold">POIs within 1000 m radius</p>

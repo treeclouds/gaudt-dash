@@ -103,14 +103,14 @@ const Summary = ({
         PT Cost
         <span className="bad-result">
           {" "}
-          {Math.abs(parseInt(word, 10))} %
+          {Math.abs(parseInt(word, 10))}%
         </span>{" "}
         More
       </p>
     ) : (
       <p className="t14-bold">
         Saved
-        <span className="good-result"> {Math.abs(parseInt(word, 10))} %</span>
+        <span className="good-result"> {Math.abs(parseInt(word, 10))}%</span>
       </p>
     );
   };
