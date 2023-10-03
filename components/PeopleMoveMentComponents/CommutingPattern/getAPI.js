@@ -29,6 +29,31 @@ export const getGeoJson = async ({ transport, time }) => {
     console.log(error)
   }
 }
+export const getAllDataFlowMap = async({transport, time}) => {
+  try {
+    const res = await fetch(
+      `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&sort=desc&f=flow`
+    )
+    const data = await res.json()
+    console.log(data)
+    return data
+  } catch (error) {
+    console.log(error)
+  }
+}
+
+export const getAllDataHeatMap = async({transport, time}) => {
+  try {
+    const res = await fetch(
+      `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&sort=desc`
+    )
+    const data = await res.json()
+    console.log(data)
+    return data
+  } catch (error) {
+    console.log(error)
+  }
+}
 
 export const getTotalTrip = async ({
   origin,
@@ -70,6 +95,8 @@ export const getOriginDestinations = async () => {
     console.log(error)
   }
 }
+
+
 
 export const getODTRend = async ({ ODC, transport, time }) => {
   try {
