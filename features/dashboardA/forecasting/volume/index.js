@@ -12,6 +12,8 @@ export const Volume = ({ filterName }) => {
   const filter = ["Hourly", "Daily", "Weekly"]
   const [filterTransport, setFilterTransport] = useState([
     { label: "Bus/Truck", value: "bustruck", check: true },
+    { label: "Car", value: "car", check: true },
+    { label: "Motorcycle", value: "motorcycle", check: true },
   ])
   const [traffic, setTraffic] = useState("Inbound")
   const [data, setData] = useState()
@@ -444,8 +446,8 @@ export const Volume = ({ filterName }) => {
           congestion={true}
           options={[
             { label: "Bus/Truck", value: "bustruck", check: true },
-            { label: "Car", value: "car", check: false },
-            { label: "Motorcycle", value: "motorcycle", check: false },
+            { label: "Car", value: "car", check: true },
+            { label: "Motorcycle", value: "motorcycle", check: true },
           ]}
           filter={filterTransport}
           setFilter={setFilterTransport}

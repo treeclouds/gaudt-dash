@@ -37,6 +37,7 @@ const ActivityDistribution = () => {
   const [sunburst, setSunburst] = useState()
   const [sunburst2, setSunburst2] = useState()
   const [sankeyData, setSankeyData] = useState()
+  const [node, setNode] = useState()
   const [personaDesc, setPersonaDesc] = useState()
   const [show, setShow] = useState(false)
   const [showDiagram, setShowDiagram] = useState(false)
@@ -291,7 +292,7 @@ const ActivityDistribution = () => {
     }
     async function getSankey(time1, time2) {
       try {
-        const data = await getTripChain({ time1, time2 })
+        const data = await getTripChain({ time1, time2, node })
         if (data.nodes.length > 0 && data.links.length > 0) {
           setSankeyData({
             tooltip: {
@@ -321,13 +322,15 @@ const ActivityDistribution = () => {
     getTrip()
     if (selectedWeekly) {
       if (selectedWeekly[0] && selectedWeekly[1]) {
-        getSankey(
-          selectedWeekly[0].format("YYYY-MM-DD%20HH:mm:ss").toString(),
-          selectedWeekly[1].format("YYYY-MM-DD%20HH:mm:ss").toString()
-        )
+        if (node) {
+          getSankey(
+            selectedWeekly[0].format("YYYY-MM-DD%20HH:mm:ss").toString(),
+            selectedWeekly[1].format("YYYY-MM-DD%20HH:mm:ss").toString()
+          )
+        }
       }
     }
-  }, [cluster, selectedWeekly])
+  }, [cluster, selectedWeekly, node, node])
 
   return (
     <Container>
@@ -623,6 +626,13 @@ const ActivityDistribution = () => {
               <span style={{ fontWeight: "bolder", fontSize: 16 }}>
                 Trip Chaining
               </span>
+              <div style={{ width: 200 }}>
+                <DropDown
+                  name={node}
+                  items={["poi,transport", "poi", "transport"]}
+                  setValue={setNode}
+                />
+              </div>
               <div style={{ overflowX: "scroll" }}>
                 <div style={{ width: "2170px", paddingBottom: 30 }}>
                   {sankeyData ? (
