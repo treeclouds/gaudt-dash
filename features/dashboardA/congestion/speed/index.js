@@ -41,7 +41,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
       try {
         const res = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime.format(
                 "YYYY-MM-DD"
@@ -49,14 +49,14 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                 "YYYY-MM-DD"
               )}%2023:59:59%2B07:00&type=speed&period=hour&average=${filterCentral.toLowerCase()}`
             : filter[pos] === "Daily"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime[0].format(
                 "YYYY-MM-DD"
               )}%2000:00:00%2B07:00&endtime=${getTime[1].format(
                 "YYYY-MM-DD"
               )}%2023:59:59%2B07:00&type=speed&period=day&average=${filterCentral.toLowerCase()}`
-            : `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            : `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime.format(
                 "YYYY"
@@ -65,6 +65,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
               )}-12-31%2023:59:59%2B07:00&type=speed&period=month&average=${filterCentral.toLowerCase()}`
         )
         const data = await res.json()
+        console.log(data)
         function makeArrayUnique(arr) {
           const uniqueArray = []
           const seen = new Set()
@@ -81,16 +82,17 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           return uniqueArray
         }
         const dataDistinct = makeArrayUnique(data.dataset.source)
-        let day = 0
-        // const xAxis = dataDistinct.slice(1).map((a) => a[1])
-        const xAxis = dataDistinct.slice(1).map((a) => {
-          day = day + 1
-          return filter[pos] === "Hourly"
-            ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
-            : filter[pos] === "Daily"
-            ? `D${day}`
-            : a[0]
-        })
+        // let day = 0
+        // // const xAxis = dataDistinct.slice(1).map((a) => a[1])
+        // const xAxis = dataDistinct.slice(1).map((a) => {
+        //   day = day + 1
+        //   return filter[pos] === "Hourly"
+        //     ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
+        //     : filter[pos] === "Daily"
+        //     ? `D${day}`
+        //     : a[0]
+        // })
+        const xAxis = dataDistinct.slice(1).map((a) => a[1])
         const inbound = dataDistinct.slice(1).map((a) => a[2])
         const outbound = dataDistinct.slice(1).map((a) => a[3])
         const total = dataDistinct.slice(1).map((a) => a[4])
@@ -110,7 +112,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //data 1
         const res = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime.format(
                 "YYYY-MM-DD"
@@ -118,14 +120,14 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                 "YYYY-MM-DD"
               )}%2023:59:59%2B07:00&type=speed&period=hour&average=${filterCentral.toLowerCase()}`
             : filter[pos] === "Daily"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime[0].format(
                 "YYYY-MM-DD"
               )}%2000:00:00%2B07:00&endtime=${getTime[1].format(
                 "YYYY-MM-DD"
               )}%2023:59:59%2B07:00&type=speed&period=day&average=${filterCentral.toLowerCase()}`
-            : `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            : `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime.format(
                 "YYYY"
@@ -169,7 +171,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //data2
         const res2 = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime2.format(
                 "YYYY-MM-DD"
@@ -177,14 +179,14 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                 "YYYY-MM-DD"
               )}%2023:59:59%2B07:00&type=speed&period=hour&average=${filterCentral.toLowerCase()}`
             : filter[pos] === "Daily"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime2[0].format(
                 "YYYY-MM-DD"
               )}%2000:00:00%2B07:00&endtime=${getTime2[1].format(
                 "YYYY-MM-DD"
               )}%2023:59:59%2B07:00&type=speed&period=day&average=${filterCentral.toLowerCase()}`
-            : `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            : `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime2.format(
                 "YYYY"

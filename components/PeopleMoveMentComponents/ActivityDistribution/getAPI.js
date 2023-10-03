@@ -46,10 +46,10 @@ export const getActivityDiagram = async ({ cluster }) => {
   }
 }
 
-export const getTripChain = async ({ time1, time2 }) => {
+export const getTripChain = async ({ time1, time2, node }) => {
   try {
     const res = await fetch(
-      `https://api.gaudt.com/pmvt/ad/gettripchain?city=Jakarta&starttime=${time1}%2B07:00&endtime=${time2}%2B07:00&node=poi,transport`
+      `https://api.gaudt.com/pmvt/ad/gettripchain?city=Jakarta&starttime=${time1}%2B07:00&endtime=${time2}%2B07:00&node=${node}`
     )
     const data = await res.json()
     return data

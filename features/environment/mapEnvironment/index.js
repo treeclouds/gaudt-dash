@@ -173,7 +173,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
           position="bottom-left"
           style={{
             position: "absolute",
-            bottom: 50 - -70 - 30,
+            bottom: 80 - -70 - 30,
             left: "1vw",
 
             borderRadius: " 0px 0px 5px 5px",
@@ -183,7 +183,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
           position="bottom-left"
           style={{
             position: "absolute",
-            bottom: 137.4 - -70 - 30,
+            bottom: 167.3 - -70 - 30,
 
             left: "1vw",
             borderBottom: 0,

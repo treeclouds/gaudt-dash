@@ -45,18 +45,14 @@ export const Volume = ({
   const [traffic, setTraffic] = useState("Inbound")
   const [filterTransport, setFilterTransport] = useState([
     { label: "Bus / Truck", value: "bustruck", check: true },
+    { label: "Car", value: "car", check: true },
+    { label: "Motorcycle", value: "motorcycle", check: true },
   ])
   const [option, setOption] = useState(options)
-  const [day, setDay] = useState()
-  const [selectYear, setSelectedYear] = useState()
-  const [selectedWeekly, setSelectedWeekly] = useState()
-  const [day2, setDay2] = useState()
-  const [selectedWeekly2, setSelectedWeekly2] = useState()
-  const [selectYear2, setSelectedYear2] = useState()
   const volumeOptions = [
     { label: "Bus / Truck", value: "bustruck", check: true },
-    { label: "Car", value: "car", check: false },
-    { label: "Motorcycle", value: "motorcycle", check: false },
+    { label: "Car", value: "car", check: true },
+    { label: "Motorcycle", value: "motorcycle", check: true },
   ]
   const [hour1, setHour1] = useRecoilState(timevolumeHour1)
   const [hour2, setHour2] = useRecoilState(timevolumeHour2)

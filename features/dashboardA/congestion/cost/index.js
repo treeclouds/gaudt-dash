@@ -35,14 +35,14 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
       try {
         const res = await fetch(
           filter[pos] === "Monthly"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime.format(
                 "YYYY"
               )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
                 "YYYY"
               )}-12-31%2023:59:59%2B07:00&type=cost&period=month`
-            : `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            : `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime.format(
                 "YYYY"
@@ -94,14 +94,14 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //data 1
         const res = await fetch(
           filter[pos] === "Monthly"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime.format(
                 "YYYY"
               )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
                 "YYYY"
               )}-12-31%2023:59:59%2B07:00&type=cost&period=month`
-            : `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            : `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime.format(
                 "YYYY"
@@ -141,14 +141,14 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //data2
         const res2 = await fetch(
           filter[pos] === "Monthly"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime2.format(
                 "YYYY"
               )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
                 "YYYY"
               )}-12-31%2023:59:59%2B07:00&type=cost&period=month`
-            : `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            : `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime2.format(
                 "YYYY"
