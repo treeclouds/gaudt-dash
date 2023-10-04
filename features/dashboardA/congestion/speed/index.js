@@ -1,175 +1,71 @@
-import React, { useEffect, useRef, useState } from "react"
+import React, { useEffect, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsA"
+import { options } from "../../../../dummy/optionsA"
 import Image from "next/image"
-import { DateRangePicker } from "../../../../components/inputs/dateRange"
 import styles from "./speed.module.css"
-import { DateRangePicker2 } from "../../../../components/inputs/dateRange2"
 import SwitchButton from "../../../../components/inputs/switchButton"
 import { DropDown } from "../../../../components/inputs/dropdown"
 import DailyDatePicker from "../../../../components/daterange/daily"
 import WeeklyDatePicker from "../../../../components/daterange/weekly"
 import YearlyDatePicker from "../../../../components/daterange/yearly"
-import { getDate2 } from "../../formatDate"
-import { getEchartsDummy, volumeData } from "../../../../api"
-import { expectedAPI } from "./expectedAPI"
 import moment from "moment/moment"
+import { useRecoilState } from "recoil"
+import {
+  timespeedHour1,
+  timespeedHour2,
+  timespeedMonth1,
+  timespeedMonth2,
+  timespeedWeek1,
+  timespeedWeek2,
+} from "../../atom"
+import DateObject from "react-date-object"
 
-export const Speed = ({
-  setComparedStartDate,
-  setComparedEndDate,
-  CongestionData,
-  setCongestionData,
-  isCompare,
-  setIsCompare,
-  speedPos,
-  setSpeedPos,
-  time1,
-  time2,
-  setTime1,
-  setTime2,
-  filters,
-}) => {
+export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   const [count, setCount] = useState(0)
   const [comparison, setComparison] = useState([])
   const [filterCentral, setFilterCentral] = useState("Mean")
-  const filter = ["Hourly", "Weekly", "Monthly"]
-  const [selectYear2, setSelectedYear2] = useState()
+  const filter = ["Hourly", "Daily", "Monthly"]
   const [option, setOption] = useState(options("speed"))
+  const [hour1, setHour1] = useRecoilState(timespeedHour1)
+  const [hour2, setHour2] = useRecoilState(timespeedHour2)
+  const [week1, setWeek1] = useRecoilState(timespeedWeek1)
+  const [week2, setWeek2] = useRecoilState(timespeedWeek2)
+  const [month1, setMonth1] = useRecoilState(timespeedMonth1)
+  const [month2, setMonth2] = useRecoilState(timespeedMonth2)
 
   // TODO: change validation compare with the API data
 
-  function handleDailyPicker() {
-    try {
-      const con = filter[speedPos].split("ly")[0].toLowerCase()
-      async function getData() {
-        const data = await Promise.all([
-          getEchartsDummy("vol", con),
-          getEchartsDummy("speed", con),
-          getEchartsDummy("cost", con),
-          volumeData("vol", con),
-        ])
-        if (data) {
-          const cobaData = data[3].dataset.source[0].map((a, i) => {
-            return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
-          })
-
-          setCongestionData({
-            volume: [
-              data[0].dataset.source.map((a) => a[0]).slice(1),
-              {
-                Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
-                Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
-                Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
-              },
-            ],
-            speed: [
-              data[1].dataset.source.map((a) => a[0]).slice(1),
-              {
-                Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
-                Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
-                Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
-              },
-            ],
-            cost: [
-              data[2].dataset.source.map((a) => a[0]).slice(1),
-              {
-                Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
-                Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
-                Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
-              },
-            ],
-            volumeTest: [
-              cobaData[0].Time,
-              {
-                ...cobaData[1],
-                ...cobaData[2],
-                ...cobaData[3],
-                ...cobaData[4],
-                ...cobaData[5],
-                ...cobaData[6],
-                ...cobaData[7],
-                ...cobaData[8],
-                ...cobaData[9],
-              },
-            ],
-          })
-        }
-      }
-      getData()
-    } catch (error) {
-      console.log(error)
-    }
-  }
-
-  function handleYear() {
-    console.log("tes")
-  }
-  function handleYear2() {
-    console.log("tes")
-  }
-
-  const showHideValue = (key) => {
-    setOption((prevData) => ({
-      ...prevData,
-      legend: {
-        ...prevData.legend,
-        selected: {
-          ...prevData.legend.selected,
-          [key]: !option.legend.selected[key],
-        },
-      },
-    }))
-  }
-
-  function convertToAMPM(time) {
-    const hour = parseInt(time, 10)
-
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
-
-    if (hour === 0) {
-      return "12 AM"
-    } else if (hour < 12) {
-      return formattedHour + " AM"
-    } else if (hour === 12) {
-      return "12 PM"
-    } else {
-      return hour - 12 < 10
-        ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM"
-    }
-  }
-
   useEffect(() => {
-    async function getData() {
+    // console.log()
+    async function getData(getTime) {
       try {
         const res = await fetch(
-          filter[speedPos] === "Hourly"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+          filter[pos] === "Hourly"
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
-              }&direction=all&starttime=${time1.format(
+              }&direction=all&starttime=${getTime.format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${time1.format(
+              )}%2000:00:00%2B07:00&endtime=${getTime.format(
                 "YYYY-MM-DD"
               )}%2023:59:59%2B07:00&type=speed&period=hour&average=${filterCentral.toLowerCase()}`
-            : filter[speedPos] === "Weekly"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            : filter[pos] === "Daily"
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
-              }&direction=all&starttime=${time1[0].format(
+              }&direction=all&starttime=${getTime[0].format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${time1[1].format(
+              )}%2000:00:00%2B07:00&endtime=${getTime[1].format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=speed&period=week&average=${filterCentral.toLowerCase()}`
-            : `https://api-dev.gaudt.com/tcnf/getdata?location=${
+              )}%2023:59:59%2B07:00&type=speed&period=day&average=${filterCentral.toLowerCase()}`
+            : `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
-              }&direction=all&starttime=${time1.format(
+              }&direction=all&starttime=${getTime.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${time1.format(
+              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
                 "YYYY"
               )}-12-31%2023:59:59%2B07:00&type=speed&period=month&average=${filterCentral.toLowerCase()}`
         )
-
         const data = await res.json()
+        console.log(data)
         function makeArrayUnique(arr) {
           const uniqueArray = []
           const seen = new Set()
@@ -186,18 +82,20 @@ export const Speed = ({
           return uniqueArray
         }
         const dataDistinct = makeArrayUnique(data.dataset.source)
-        let day = 0
-        const xAxis = dataDistinct.slice(1).map((a) => {
-          day = day + 1
-          return filter[speedPos] === "Hourly"
-            ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
-            : filter[speedPos] === "Weekly"
-            ? `D${day}`
-            : moment(a[0]).format("MMM")
-        })
-        const inbound = dataDistinct.slice(1).map((a) => a[1])
-        const outbound = dataDistinct.slice(1).map((a) => a[2])
-        const total = dataDistinct.slice(1).map((a) => a[3])
+        // let day = 0
+        // // const xAxis = dataDistinct.slice(1).map((a) => a[1])
+        // const xAxis = dataDistinct.slice(1).map((a) => {
+        //   day = day + 1
+        //   return filter[pos] === "Hourly"
+        //     ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
+        //     : filter[pos] === "Daily"
+        //     ? `D${day}`
+        //     : a[0]
+        // })
+        const xAxis = dataDistinct.slice(1).map((a) => a[1])
+        const inbound = dataDistinct.slice(1).map((a) => a[2])
+        const outbound = dataDistinct.slice(1).map((a) => a[3])
+        const total = dataDistinct.slice(1).map((a) => a[4])
 
         addValueOnly2({
           xAxis,
@@ -209,31 +107,31 @@ export const Speed = ({
         console.log(error)
       }
     }
-    async function getData2() {
+    async function getData2(getTime, getTime2) {
       try {
         //data 1
         const res = await fetch(
-          filter[speedPos] === "Hourly"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+          filter[pos] === "Hourly"
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
-              }&direction=all&starttime=${time1.format(
+              }&direction=all&starttime=${getTime.format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${time1.format(
+              )}%2000:00:00%2B07:00&endtime=${getTime.format(
                 "YYYY-MM-DD"
               )}%2023:59:59%2B07:00&type=speed&period=hour&average=${filterCentral.toLowerCase()}`
-            : filter[speedPos] === `Weekly`
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            : filter[pos] === "Daily"
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
-              }&direction=all&starttime=${time1[0].format(
+              }&direction=all&starttime=${getTime[0].format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${time1[1].format(
+              )}%2000:00:00%2B07:00&endtime=${getTime[1].format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=speed&period=week&average=${filterCentral.toLowerCase()}`
-            : `https://api-dev.gaudt.com/tcnf/getdata?location=${
+              )}%2023:59:59%2B07:00&type=speed&period=day&average=${filterCentral.toLowerCase()}`
+            : `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
-              }&direction=all&starttime=${time1.format(
+              }&direction=all&starttime=${getTime.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${time1.format(
+              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
                 "YYYY"
               )}-12-31%2023:59:59%2B07:00&type=speed&period=month&average=${filterCentral.toLowerCase()}`
         )
@@ -253,43 +151,46 @@ export const Speed = ({
 
           return uniqueArray
         }
+
         const dataDistinct = makeArrayUnique(data.dataset.source)
-        const xAxis = dataDistinct
-          .slice(1)
-          .map((a) =>
-            filter[speedPos] === "Hourly"
-              ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
-              : moment(a[0]).format("ddd")
-          )
-        const inbound = dataDistinct.slice(1).map((a) => a[1])
-        const outbound = dataDistinct.slice(1).map((a) => a[2])
-        const total = dataDistinct.slice(1).map((a) => a[3])
+        let day = 0
+        const xAxis = dataDistinct.slice(1).map((a) => {
+          day = day + 1
+          return filter[pos] === "Hourly"
+            ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
+            : filter[pos] === "Daily"
+            ? `D${day}`
+            : a[0]
+        })
+        const inbound = dataDistinct.slice(1).map((a) => a[2])
+        const outbound = dataDistinct.slice(1).map((a) => a[3])
+        const total = dataDistinct.slice(1).map((a) => a[4])
 
         // addValueOnly2({})
 
         //data2
         const res2 = await fetch(
-          filter[speedPos] === "Hourly"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+          filter[pos] === "Hourly"
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
-              }&direction=all&starttime=${time2.format(
+              }&direction=all&starttime=${getTime2.format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${time2.format(
+              )}%2000:00:00%2B07:00&endtime=${getTime2.format(
                 "YYYY-MM-DD"
               )}%2023:59:59%2B07:00&type=speed&period=hour&average=${filterCentral.toLowerCase()}`
-            : filter[speedPos] === "Weekly"
-            ? `https://api-dev.gaudt.com/tcnf/getdata?location=${
+            : filter[pos] === "Daily"
+            ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
-              }&direction=all&starttime=${time2[0].format(
+              }&direction=all&starttime=${getTime2[0].format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${time2[1].format(
+              )}%2000:00:00%2B07:00&endtime=${getTime2[1].format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=speed&period=week&average=${filterCentral.toLowerCase()}`
-            : `https://api-dev.gaudt.com/tcnf/getdata?location=${
+              )}%2023:59:59%2B07:00&type=speed&period=day&average=${filterCentral.toLowerCase()}`
+            : `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
-              }&direction=all&starttime=${time2.format(
+              }&direction=all&starttime=${getTime2.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${time2.format(
+              )}-01-01%2000:00:00%2B07:00&endtime=${getTime2.format(
                 "YYYY"
               )}-12-31%2023:59:59%2B07:00&type=speed&period=month&average=${filterCentral.toLowerCase()}`
         )
@@ -299,13 +200,13 @@ export const Speed = ({
         const xAxis2 = dataDistinct2
           .slice(1)
           .map((a) =>
-            filter[speedPos] === "Hourly"
+            filter[pos] === "Hourly"
               ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
               : moment(a[0]).format("ddd")
           )
-        const inbound2 = dataDistinct2.slice(1).map((a) => a[1])
-        const outbound2 = dataDistinct2.slice(1).map((a) => a[2])
-        const total2 = dataDistinct2.slice(1).map((a) => a[3])
+        const inbound2 = dataDistinct2.slice(1).map((a) => a[2])
+        const outbound2 = dataDistinct2.slice(1).map((a) => a[3])
+        const total2 = dataDistinct2.slice(2).map((a) => a[4])
 
         addValue3({
           xAxis,
@@ -321,14 +222,44 @@ export const Speed = ({
         console.log(error)
       }
     }
-    if (time1 && filters) {
-      if (time2) {
-        getData2()
-      } else {
-        getData()
+
+    if (filter[pos] === "Hourly") {
+      if (hour1 && filters) {
+        if (hour2) {
+          getData2(hour1, hour2)
+        } else {
+          getData(hour1)
+        }
+      }
+    } else if (filter[pos] === "Daily") {
+      if (week1 && filters) {
+        if (week2) {
+          getData2(week1, week2)
+        } else {
+          getData(week1)
+        }
+      }
+    } else if (filter[pos] === "Monthly") {
+      if (month1 && filters) {
+        if (month2) {
+          getData2(month1, month2)
+        } else {
+          getData(month1)
+        }
       }
     }
-  }, [speedPos, isCompare, time1, time2, filters, filterCentral])
+  }, [
+    pos,
+    isCompare,
+    hour1,
+    hour2,
+    week1,
+    week2,
+    month1,
+    month2,
+    filters,
+    filterCentral,
+  ])
 
   const addValueOnly2 = (speedData) => {
     const newOption = {
@@ -531,37 +462,30 @@ export const Speed = ({
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
-        <SwitchButton
-          items={filter}
-          pos={speedPos}
-          setPos={setSpeedPos}
-          setTime1={setTime1}
-          setTime2={setTime2}
-          congestion={true}
-        />
+        <SwitchButton items={filter} pos={pos} setPos={setPos} />
       </div>
 
       <div className=" mt-4 ">
-        {speedPos === 0 ? (
+        {pos === 0 ? (
           <>
             <span className={`${styles.labelDate}`}>Select Date</span>
             <div
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
               <DailyDatePicker
-                value={time1}
-                setValue={setTime1}
+                value={hour1}
+                setValue={setHour1}
                 handleApply={handleDailyPicker}
               />
             </div>
           </>
-        ) : speedPos === 1 ? (
+        ) : pos === 1 ? (
           <>
             <span className={`${styles.labelDate}`}>Select Date Range</span>
             <div
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
-              <WeeklyDatePicker value={time1} setValue={setTime1} />
+              <WeeklyDatePicker value={week1} setValue={setWeek1} />
             </div>
           </>
         ) : (
@@ -571,8 +495,8 @@ export const Speed = ({
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
               <YearlyDatePicker
-                value={time1}
-                setValue={setTime1}
+                value={month1}
+                setValue={setMonth1}
                 handleApply={handleYear}
               />
             </div>
@@ -611,7 +535,7 @@ export const Speed = ({
       {isCompare ? (
         <div className=" mt-4">
           <span className={`${styles.labelDate}`}>Compared</span>
-          {speedPos === 0 ? (
+          {pos === 0 ? (
             <>
               <span className={`${styles.labelDate}`}> Date</span>
               <div
@@ -622,13 +546,13 @@ export const Speed = ({
                 }}
               >
                 <DailyDatePicker
-                  value={time2}
-                  setValue={setTime2}
+                  value={hour2}
+                  setValue={setHour2}
                   handleApply={handleDailyPicker}
                 />
               </div>
             </>
-          ) : speedPos === 1 ? (
+          ) : pos === 1 ? (
             <>
               <span className={`${styles.labelDate}`}> Date Range</span>
 
@@ -639,7 +563,7 @@ export const Speed = ({
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker value={time2} setValue={setTime2} />
+                <WeeklyDatePicker value={week2} setValue={setWeek2} />
               </div>
             </>
           ) : (
@@ -654,30 +578,22 @@ export const Speed = ({
                 }}
               >
                 <YearlyDatePicker
-                  value={selectYear2}
-                  setValue={setSelectedYear2}
+                  value={month2}
+                  setValue={setMonth2}
                   handleApply={handleYear2}
                 />
               </div>
             </>
           )}
-          {/* <DateRangePicker2
-              ComparedstartDate={ComparedstartDate}
-              setComparedStartDate={setComparedStartDate}
-              ComparedendDate={ComparedendDate}
-              setComparedEndDate={setComparedEndDate}
-              ComparedCongestionData={ComparedCongestionData}
-              setComparedCongestionData={setComparedCongestionData}
-              condition={filter[speedPos]}
-              // based={false}
-            /> */}
 
           <a href="#">
             <span
               className={`${styles.compare}`}
               onClick={() => {
                 setIsCompare(false)
-                setTime2()
+                setHour2()
+                setWeek2()
+                setMonth2()
               }}
             >
               Remove Comparison
@@ -824,4 +740,103 @@ export const Speed = ({
       </div>
     </div>
   )
+  function handleDailyPicker() {
+    // try {
+    //   const con = filter[pos].split("ly")[0].toLowerCase()
+    //   async function getData() {
+    //     const data = await Promise.all([
+    //       getEchartsDummy("vol", con),
+    //       getEchartsDummy("speed", con),
+    //       getEchartsDummy("cost", con),
+    //       volumeData("vol", con),
+    //     ])
+    //     if (data) {
+    //       const cobaData = data[3].dataset.source[0].map((a, i) => {
+    //         return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
+    //       })
+    //       setCongestionData({
+    //         volume: [
+    //           data[0].dataset.source.map((a) => a[0]).slice(1),
+    //           {
+    //             Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
+    //             Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
+    //             Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
+    //           },
+    //         ],
+    //         speed: [
+    //           data[1].dataset.source.map((a) => a[0]).slice(1),
+    //           {
+    //             Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
+    //             Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
+    //             Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
+    //           },
+    //         ],
+    //         cost: [
+    //           data[2].dataset.source.map((a) => a[0]).slice(1),
+    //           {
+    //             Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
+    //             Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
+    //             Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
+    //           },
+    //         ],
+    //         volumeTest: [
+    //           cobaData[0].Time,
+    //           {
+    //             ...cobaData[1],
+    //             ...cobaData[2],
+    //             ...cobaData[3],
+    //             ...cobaData[4],
+    //             ...cobaData[5],
+    //             ...cobaData[6],
+    //             ...cobaData[7],
+    //             ...cobaData[8],
+    //             ...cobaData[9],
+    //           },
+    //         ],
+    //       })
+    //     }
+    //   }
+    //   getData()
+    // } catch (error) {
+    //   console.log(error)
+    // }
+  }
+
+  function handleYear() {
+    console.log("tes")
+  }
+  function handleYear2() {
+    console.log("tes")
+  }
+
+  function showHideValue(key) {
+    setOption((prevData) => ({
+      ...prevData,
+      legend: {
+        ...prevData.legend,
+        selected: {
+          ...prevData.legend.selected,
+          [key]: !option.legend.selected[key],
+        },
+      },
+    }))
+  }
+
+  function convertToAMPM(time) {
+    const hour = parseInt(time, 10)
+
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+
+    if (hour === 0) {
+      return "12 AM"
+    } else if (hour < 12) {
+      return formattedHour + " AM"
+    } else if (hour === 12) {
+      return "12 PM"
+    } else {
+      return hour - 12 < 10
+        ? `0${hour - 12} PM`
+        : (hour - 12).toString() + " PM"
+    }
+  }
 }

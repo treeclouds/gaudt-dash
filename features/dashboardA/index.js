@@ -15,6 +15,7 @@ import Image from "next/image"
 import { liveTraffic } from "../../api"
 import { GlossaryComponent } from "../../components"
 import { useRouter } from "next/router"
+import MapAlternative from "../../components/mapAlternative"
 
 // Variable Constant
 const imageList = [
@@ -83,7 +84,13 @@ export const DashboardA = () => {
   }
   return (
     <Layout title="Traffic Congestion & Forecasting">
-      {open ? <GlossaryComponent mode="tcnf" title="Traffic Congestion & Forecasting" setOpen={setOpen} /> : null}
+      {open ? (
+        <GlossaryComponent
+          mode="tcnf"
+          title="Traffic Congestion & Forecasting"
+          setOpen={setOpen}
+        />
+      ) : null}
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
           <div className={`${styles.navBox}`}>

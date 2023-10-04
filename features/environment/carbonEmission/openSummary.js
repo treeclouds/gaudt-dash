@@ -9,6 +9,15 @@ import Image from "next/image"
 import { useEffect } from "react"
 import { useState } from "react"
 import { ModalCompare } from "./modal"
+import { useSetRecoilState } from "recoil"
+import {
+  timeenvHour1,
+  timeenvHour2,
+  timeenvMonth1,
+  timeenvMonth2,
+  timeenvWeek1,
+  timeenvWeek2,
+} from "../atom"
 
 export const GetOpenSummary = ({
   isOpenLayer1,
@@ -38,7 +47,12 @@ export const GetOpenSummary = ({
 }) => {
   const [isCompareSummary, setIsCompareSummary] = useState(false)
   const [visible, setvisible] = useState(false)
-
+  const setHour1 = useSetRecoilState(timeenvHour1)
+  const setHour2 = useSetRecoilState(timeenvHour2)
+  const setWeek1 = useSetRecoilState(timeenvWeek1)
+  const setWeek2 = useSetRecoilState(timeenvWeek2)
+  const setMonth1 = useSetRecoilState(timeenvMonth1)
+  const setMonth2 = useSetRecoilState(timeenvMonth2)
   useEffect(() => {
     // setLayer1(data[0])
   }, [data, layer1, layer2])
@@ -52,7 +66,7 @@ export const GetOpenSummary = ({
             handleOpenOrigin1={handleOpenOrigin1Modal}
             handleCloseDropDown1={handleCloseDropDown1Modal}
             data={data}
-            label="Origin"
+            label="Road"
             setLayer1={setLayer1}
             layer1={layer1}
             isCompareSummary={isCompareSummary}
@@ -74,7 +88,7 @@ export const GetOpenSummary = ({
                   handleOpen={handleOpenOrigin1}
                   handleClose={handleCloseDropDown1}
                   listData={data}
-                  label="Origin"
+                  label="Road"
                   setData={setLayer1}
                   data={layer1}
                 />
@@ -90,7 +104,6 @@ export const GetOpenSummary = ({
                 className={`${styles.btn}`}
                 onClick={() => {
                   function stillCompare() {
-                    console.log(localStorage.getItem("layer2"))
                     setLayer1(localStorage.getItem("layer2"))
                     setIsCompareSummary(false)
                     setLayer2()
@@ -100,6 +113,12 @@ export const GetOpenSummary = ({
                     setOpenSummary(false)
                     setLayer1()
                     setLayer2()
+                    setHour1()
+                    setWeek1()
+                    setMonth1()
+                    setHour2()
+                    setWeek2()
+                    setMonth2()
                   }
                   isCompareSummary ? stillCompare() : dontCompare()
 
@@ -112,6 +131,7 @@ export const GetOpenSummary = ({
                   src={"/icons/cancel.svg"}
                   width={10}
                   height={10}
+                  onClick={() => {}}
                 />
               </div>
             </div>
@@ -133,7 +153,7 @@ export const GetOpenSummary = ({
                       handleOpen={handleOpenOrigin2}
                       handleClose={handleCloseDropDown2}
                       listData={data}
-                      label="Origin"
+                      label="Road"
                       setData={setLayer2}
                       data={layer2}
                       compared={true}
@@ -271,7 +291,7 @@ export const GetOpenSummary = ({
                 handleOpen={handleOpenOrigin1}
                 handleClose={handleCloseDropDown1}
                 listData={data}
-                label="Origin"
+                label="Road"
                 setData={setLayer1}
                 setLayer={setLayer1}
                 layer={layer1}

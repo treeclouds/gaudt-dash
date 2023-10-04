@@ -4,11 +4,11 @@ import { SwitchContent1 } from "../../../components/inputs/switchContent1"
 import styles from "./forecasting.module.css"
 import { Speed } from "./speed"
 import { Volume } from "./volume"
-import { Map } from "../../../components/map"
 import MapAlternative from "../../../components/mapAlternative"
 import { ForecastTraffic } from "../../../api"
+import { formatDate } from "../formatDate"
 
-export const Forecasting = ({ filter, count, setCount }) => {
+export const Forecasting = ({ filter, count, setCount, allData }) => {
   const [time, setTime] = useState([])
   const [inbound, setInbound] = useState([])
   const [outbound, setOutbound] = useState([])
@@ -18,8 +18,17 @@ export const Forecasting = ({ filter, count, setCount }) => {
   const submenu = ["Speed", "Volume"]
   const [historical, setHistorical] = useState()
   const [forecasting, setForecasting] = useState()
+  const [date, setDate] = useState("")
 
   useEffect(() => {
+    if (allData.features) {
+      const date = formatDate(allData.features[0].properties.ts_unix * 1000)
+      setDate(
+        `${date.toString().split(", ")[2]}, ${date.toString().split(", ")[0]} ${
+          date.toString().split(", ")[1]
+        }`
+      )
+    }
     async function getData() {
       const data = await ForecastTraffic(pos, "hour")
       // console.log(data)
@@ -87,10 +96,8 @@ export const Forecasting = ({ filter, count, setCount }) => {
               />
             </div>
           </div>
-          <div className="px-4">
-            <span style={{ color: "#475467" }}>
-              Last Update 11:53 AM, 24 Apr 2023
-            </span>
+          <div className={`px-4 ${styles.lastUpdate}`}>
+            <span>{date ? `Last Update ${date}` : ""}</span>
           </div>
           <div className={`d-flex fw-bolder mt-4`}>
             <SwitchContent1 items={submenu} pos={pos} setPos={setPos} />

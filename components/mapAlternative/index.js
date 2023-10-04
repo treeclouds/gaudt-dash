@@ -10,22 +10,10 @@ import {
 import "mapbox-gl/dist/mapbox-gl.css"
 import { fetchData2, liveTraffic } from "../../api"
 
-export default function MapAlternative({
-  submenu,
-  menu,
-  filter,
-  clicked,
-  count,
-  setCount,
-}) {
-  const [speed, setSpeed] = useState([])
-  const [volume, setVolume] = useState([])
-  const [cost, setCost] = useState([])
-  const [allRoads, setAllRoads] = useState([])
+export default function MapAlternative({ filter, count }) {
   const [zoom, setZoom] = useState(11)
   const [data, setData] = useState()
   const [line, setLine] = useState()
-  const [getMenu, setGetMenu] = useState()
   const [lngLat, setlngLat] = useState({
     lng: 106.80969,
     lat: -6.20008,
@@ -37,7 +25,7 @@ export default function MapAlternative({
     paint: {
       "line-opacity": 1,
       "line-color": ["get", "color"],
-      "line-width": 5,
+      "line-width": 8,
     },
   }
 
@@ -51,6 +39,7 @@ export default function MapAlternative({
     },
   }
   useEffect(() => {
+    console.log(filter)
     async function getLiveTraffic() {
       try {
         const data = await liveTraffic()
@@ -100,12 +89,10 @@ export default function MapAlternative({
       }
     }
     getLiveTraffic()
-    // setSpeed([])
-    setVolume([])
     const interval = setInterval(getLiveTraffic, 20000)
 
     return () => clearInterval(interval)
-  }, [submenu, menu, filter])
+  }, [filter])
 
   const onMapLoad = useCallback(() => {}, [])
 
@@ -125,7 +112,7 @@ export default function MapAlternative({
           longitude: lngLat.lng,
           latitude: lngLat.lat,
           zoom: zoom,
-          maxZoom:15,
+          maxZoom: 15,
         }}
         style={{ width: "100%", height: "100%" }}
         mapStyle="mapbox://styles/kyotokal/cljp4269t00r101o48q17er71"

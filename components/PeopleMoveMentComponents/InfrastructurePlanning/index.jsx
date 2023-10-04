@@ -56,6 +56,7 @@ const InfrastructurePlanning = () => {
   const [TFFTransport, setTFFTransport] = useState()
   const [showDwell, setShowDwell] = useState(false)
   const [showTFF, setShowTFF] = useState(false)
+  const [boxplotData, setBoxplotData] = useState(false)
 
   useEffect(() => {
     const color = [
@@ -305,6 +306,99 @@ const InfrastructurePlanning = () => {
     }
     getLocation()
 
+    async function getBoxPlot(
+      TranferFlowBreakdownVal,
+      TranferFlowBreakdownSt,
+      time1,
+      time2
+    ) {
+      try {
+        const res = await fetch(
+          `https://api.gaudt.com/pmvt/ip/gettransferflow?city=Jakarta&starttime=${time1}%2B07:00&endtime=${time2}%2B07:00&mode=${TranferFlowBreakdownVal}&origin=${TranferFlowBreakdownSt.replace(
+            " ",
+            "%20"
+          )}&sort=asc`
+        )
+        const data = await res.json()
+        const data2 = data.dataset.source.slice(1)
+        const mode = data2.map((a) => a[0])
+        const value = data2.map((a) => a[1])
+        setBoxplotData({
+          color: ["#625ADF", "#A6F4C5"],
+          dataset: [
+            {
+              // prettier-ignore
+              source: value,
+            },
+            {
+              transform: {
+                type: "boxplot",
+                config: {
+                  itemNameFormatter: function (params) {
+                    return mode[params.value]
+                  },
+                },
+              },
+            },
+            {
+              fromDatasetIndex: 1,
+              fromTransformResult: 1,
+            },
+          ],
+          tooltip: {
+            trigger: "item",
+            axisPointer: {
+              type: "shadow",
+            },
+          },
+          grid: {
+            left: "10%",
+            right: "10%",
+            bottom: "15%",
+          },
+          xAxis: {
+            type: "category",
+            boundaryGap: true,
+            nameGap: 30,
+            splitArea: {
+              show: false,
+            },
+            splitLine: {
+              show: false,
+            },
+          },
+          yAxis: {
+            type: "value",
+
+            splitArea: {
+              show: true,
+            },
+          },
+          series: [
+            {
+              name: "boxplot",
+              type: "boxplot",
+              datasetIndex: 1,
+              itemStyle: {
+                color: "#625ADF",
+              },
+              encode: {
+                tooltip: ["min", "Q1", "median", "Q3", "max"],
+                // y: ['min', 'Q1', 'median', 'Q3', 'max'],
+              },
+            },
+            {
+              name: "outlier",
+              type: "scatter",
+              datasetIndex: 2,
+            },
+          ],
+        })
+      } catch (error) {
+        console.log(error)
+      }
+    }
+
     if (selectedWeekly) {
       if (selectedWeekly[0] && selectedWeekly[1]) {
         const time1 = selectedWeekly[0]
@@ -317,6 +411,12 @@ const InfrastructurePlanning = () => {
         getDwellBreakdown(dwellBreakdownVal, time1, time2)
         getDwellMedian(time1, time2)
         getTFFsBreakdown(
+          TranferFlowBreakdownVal,
+          TranferFlowBreakdownSt,
+          time1,
+          time2
+        )
+        getBoxPlot(
           TranferFlowBreakdownVal,
           TranferFlowBreakdownSt,
           time1,
@@ -464,27 +564,27 @@ const InfrastructurePlanning = () => {
           </Box>
         </Box>
         <Box height={"870px"} width={"100%"}>
-          <div
-            style={{ fontSize: "18px", fontWeight: "bold", marginBottom: 20 }}
-          >
-            Transfer Flow Rate Analysis{" "}
-            <Image
-              style={{ cursor: "pointer" }}
-              src={"/icons/inf-icon.svg"}
-              alt={"/icons/inf-icon.svg"}
-              height={14}
-              width={14}
-              onClick={() => setShowTFF(!showTFF)}
-            />{" "}
-            <div>
+          <div style={{ position: "relative" }}>
+            <div
+              style={{ fontSize: "18px", fontWeight: "bold", marginBottom: 20 }}
+            >
+              Transfer Flow Rate Analysis{" "}
+              <Image
+                style={{ cursor: "pointer" }}
+                src={"/icons/inf-icon.svg"}
+                alt={"/icons/inf-icon.svg"}
+                height={14}
+                width={14}
+                onClick={() => setShowTFF(!showTFF)}
+              />{" "}
               {showTFF ? (
                 <div
                   style={{
                     width: 326,
                     backgroundColor: "white",
                     position: "absolute",
-                    top: 200,
-                    left: "65%",
+                    top: -30,
+                    left: 260,
                     padding: 12,
                     zIndex: 100,
                     borderRadius: 8,
@@ -527,7 +627,7 @@ const InfrastructurePlanning = () => {
           >
             <div style={{ fontSize: "16px", fontWeight: "bold" }}>Median</div>
             <div style={{ height: 350 }}>
-              {TFFMedian ? (
+              {boxplotData ? (
                 <ReactEcharts
                   style={{
                     margin: 0,
@@ -535,7 +635,8 @@ const InfrastructurePlanning = () => {
                     width: "100%",
                     height: "100%",
                   }}
-                  option={TFFMedian}
+                  option={boxplotData}
+                  notMerge={true}
                 />
               ) : (
                 <></>
@@ -577,6 +678,7 @@ const InfrastructurePlanning = () => {
                     height: "100%",
                   }}
                   option={TFFBreakdown}
+                  notMerge={true}
                 />
               ) : (
                 <>no data</>

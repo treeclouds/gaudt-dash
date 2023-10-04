@@ -16,7 +16,7 @@ import {
 
 export default function MapEnvironment({ layers, get, openSummary }) {
   const [zoom, setZoom] = useState(12.5)
-  const [source, setSource] = useState({})
+  const [source, setSource] = useState()
   const [source2, setSource2] = useState()
   const [lngLat, setlngLat] = useState({
     lng: 106.80969,
@@ -27,34 +27,49 @@ export default function MapEnvironment({ layers, get, openSummary }) {
   const onMapLoad = useCallback(() => {}, [])
 
   useEffect(() => {
+    async function getData(a) {
+      try {
+        const res = await fetch(
+          `https://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
+        )
+        const data = await res.json()
+        console.log(data)
+        console.log(
+          data.features.filter((b) => b.properties.Route_Name === a),
+          a
+        )
+        const data2 = data.features.filter((b) => b.properties.Route_Name === a)
+        console.log({ ...data, features: data2 })
+        const data3 = { ...data, features: data2 }
+        // const data = await getGeoJsonPerRoad(a)
+
+        if (data3.features) {
+          mapRef.current?.flyTo({
+            center: [
+              data3.features[0].geometry.coordinates[0][4][0],
+              data3.features[0].geometry.coordinates[0][4][1] -
+                (get === "layer1" ? 0.02 : 0),
+            ],
+            zoom: 13,
+          })
+        }
+        setSource(data3)
+      } catch (error) {
+        console.log(error)
+      }
+    }
     async function getData2() {
       try {
-        const data = await getAllroadsforEnvironment()
+        const res = await fetch(
+          `https://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
+        )
+        const data = await res.json()
         setSource2(data)
       } catch (error) {
         console.log(error)
       }
     }
 
-    async function getData(a) {
-      try {
-        const data = await getGeoJsonPerRoad(a)
-
-        if (data?.features) {
-          mapRef.current?.flyTo({
-            center: [
-              data.features[0].geometry.coordinates[0][4][0],
-              data.features[0].geometry.coordinates[0][4][1] -
-                (get === "layer1" ? 0.02 : 0),
-            ],
-            zoom: 13,
-          })
-        }
-        setSource(data)
-      } catch (error) {
-        console.log(error)
-      }
-    }
     getData2()
     getData(layers)
   }, [layers])
@@ -63,44 +78,40 @@ export default function MapEnvironment({ layers, get, openSummary }) {
     id: "vol1",
     type: "line",
     paint: {
-      "line-color": [
-        "interpolate",
-        ["linear"],
-        ["get", "Total_Kilometers"],
-        0,
-        "green",
-        3,
-        "yellow",
-        5,
-        "orange",
-        6,
-        "red",
-      ],
+      "line-color": ["get", "co2e_level_color"],
       "line-width": 5,
     },
   }
-
   const layer2 = {
     id: "vol2",
     type: "line",
     paint: {
       "line-opacity": layers ? 0.3 : 1,
-      "line-color": [
-        "interpolate",
-        ["linear"],
-        ["get", "Total_Kilometers"],
-        0,
-        "green",
-        3,
-        "yellow",
-        5,
-        "orange",
-        6,
-        "red",
-      ],
+      "line-color": ["get", "co2e_level_color"],
       "line-width": 5,
     },
   }
+  // const layer2 = {
+  //   id: "vol2",
+  //   type: "line",
+  //   paint: {
+  //     "line-opacity": layers ? 0.3 : 1,
+  //     "line-color": [
+  //       "interpolate",
+  //       ["linear"],
+  //       ["get", "Total_Kilometers"],
+  //       0,
+  //       "green",
+  //       3,
+  //       "yellow",
+  //       5,
+  //       "orange",
+  //       6,
+  //       "red",
+  //     ],
+  //     "line-width": 5,
+  //   },
+  // }
 
   return (
     <>
@@ -118,7 +129,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
           longitude: lngLat.lng,
           latitude: lngLat.lat,
           zoom: zoom,
-          maxZoom:15,
+          maxZoom: 15,
         }}
         style={{ width: "100%", height: "100%" }}
         mapStyle="mapbox://styles/kyotokal/cljp4269t00r101o48q17er71"
@@ -162,7 +173,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
           position="bottom-left"
           style={{
             position: "absolute",
-            bottom: 50 - -70 - 30,
+            bottom: 80 - -70 - 30,
             left: "1vw",
 
             borderRadius: " 0px 0px 5px 5px",
@@ -172,7 +183,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
           position="bottom-left"
           style={{
             position: "absolute",
-            bottom: 137.4 - -70 - 30,
+            bottom: 167.3 - -70 - 30,
 
             left: "1vw",
             borderBottom: 0,
