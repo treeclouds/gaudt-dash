@@ -11,17 +11,21 @@ const WeeklyDatePicker = ({
   isCompare,
   handleApply,
   rangeOneWeek = true,
+  defaultValue,
 }) => {
+  
   useEffect(() => {
-    const defaultValue = [
-      new DateObject().subtract(6, "days"),
-      new DateObject(),
-    ]
-    if (!isCompare) {
-      if (!value) {
-        setValue(defaultValue)
-      }
+    if (defaultValue) {
+      setValue(defaultValue)
+    } else {
+      const defaultValue = [
+        new DateObject().subtract(6, "days"),
+        new DateObject(),
+      ]
+      console.log("DefaultValue => ", defaultValue)
+      setValue(defaultValue)
     }
+   
   }, [])
 
   const [isVisible, setIsVisible] = useState(false)

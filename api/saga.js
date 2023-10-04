@@ -1,33 +1,50 @@
 import axios from "axios";
 
 const BASE_URL = "https://api.mapbox.com/isochrone/v1";
-const BASE_URL_DEV = "https://api-dev.gaudt.com";
-
+// const BASE_URL_DEV = "https://api-dev.gaudt.com";
+const BASE_URL_DEV = "https://api.gaudt.com";
 export async function getDataAffordability() {
   return new Promise(async (resolve) => {
-    axios.all([
-      axios.get("https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw_v2.geojson"), 
-      axios.get("https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-selatan-rw_v2.geojson"),
-      axios.get("https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-barat-rw_v2.geojson"),
-      axios.get("https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-timur-rw_v2.geojson"),
-      axios.get("https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-utara-rw_v2.geojson")
-    ])
-    .then(axios.spread((data1, data2, data3, data4, data5) =>
-      {
-        // const result = data1.data.features
-        // output of req.
-        console.log('data1', data1, 'data2', data2)
-        // const result = data1 + data2 + data3 + data4 + data5
-        // console.log("RESULT", result)
-        
-        const result = data1.data.features.concat(data2.data.features, data3.data.features, data4.data.features, data5.data.features)
-        console.log("REUSLT", result)
-        resolve(result);
-      }
-    )).catch((err) => {
-      resolve(err);
-    });;
-  })
+    axios
+      .all([
+        axios.get(
+          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw_v2.geojson"
+        ),
+        axios.get(
+          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-selatan-rw_v2.geojson"
+        ),
+        axios.get(
+          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-barat-rw_v2.geojson"
+        ),
+        axios.get(
+          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-timur-rw_v2.geojson"
+        ),
+        axios.get(
+          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-utara-rw_v2.geojson"
+        ),
+      ])
+      .then(
+        axios.spread((data1, data2, data3, data4, data5) => {
+          // const result = data1.data.features
+          // output of req.
+          console.log("data1", data1, "data2", data2);
+          // const result = data1 + data2 + data3 + data4 + data5
+          // console.log("RESULT", result)
+
+          const result = data1.data.features.concat(
+            data2.data.features,
+            data3.data.features,
+            data4.data.features,
+            data5.data.features
+          );
+          console.log("REUSLT", result);
+          resolve(result);
+        })
+      )
+      .catch((err) => {
+        resolve(err);
+      });
+  });
 }
 
 export async function getIsochroneJsonFunction(payload, token) {
@@ -44,6 +61,132 @@ export async function getIsochroneJsonFunction(payload, token) {
         resolve(err);
       });
   });
+}
+
+export async function getPeakTravelTime({
+  origin,
+  destination,
+  transport,
+  time,
+}) {
+  try {
+    if (origin && destination) {
+      return new Promise(async (resolve) => {
+        axios
+          .get(
+            `${BASE_URL_DEV}/pmvt/cp/getodtrend?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&origin=${origin}&destination=${destination}`,
+            {}
+          )
+          .then((res) => {
+            console.log("RES => ", res);
+            resolve(res);
+          })
+          .catch((err) => {
+            resolve(err);
+          });
+      });
+    } else {
+      // return await data.json()
+      return new Promise(async (resolve) => {
+        axios
+          .get(
+            `${BASE_URL_DEV}/pmvt/cp/getodtrend?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}`,
+            {}
+          )
+          .then((res) => {
+            resolve(res);
+          })
+          .catch((err) => {
+            resolve(err);
+          });
+      });
+    }
+  } catch (error) {
+    console.log(error);
+    return [];
+  }
+}
+
+export async function getCountOriginDestination(origin, destination, transport, time) {
+  try {
+    return new Promise(async (resolve) => {
+      axios
+        .get(
+          `${BASE_URL_DEV}/pmvt/cp/getdata?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&origin=${origin}&destination=${destination}`,
+          {}
+        ) 
+        .then((res) => {
+          resolve(res);
+        })
+        .catch((err) => {
+          resolve(err);
+        });
+    });
+  } catch (error) {
+    console.log(error);
+    return [];
+  }
+}
+export async function getDataModeSplit( time) {
+  try {
+    return new Promise(async (resolve) => {
+      axios
+        .get(
+          `${BASE_URL_DEV}/pmvt/cp/getmodesplit?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00`,
+          {}
+        )
+        .then((res) => {
+          console.log("RES => ", res);
+          resolve(res);
+        })
+        .catch((err) => {
+          resolve(err);
+        });
+    });
+    
+  } catch (error) {
+    console.log(error);
+    return [];
+  }
+}
+export async function getTravelTime({origin, destination, transport, time}) {
+  try {
+    console.log("TIME", time)
+    if (origin && destination) {
+      return new Promise(async (resolve) => {
+        axios
+          .get(
+            `${BASE_URL_DEV}/pmvt/cp/getodtraveltime?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&origin=${origin}&destination=${destination}`,
+            {}
+          )
+          .then((res) => {
+            console.log("RES => ", res);
+            resolve(res);
+          })
+          .catch((err) => {
+            resolve(err);
+          });
+      });
+    } else {
+      // return await data.json()
+      return new Promise(async (resolve) => {
+        axios
+          .get(
+            `${BASE_URL_DEV}/pmvt/cp/getodtraveltime?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}`,
+            {}
+          )
+          .then((res) => {
+            resolve(res);
+          })
+          .catch((err) => {
+            resolve(err);
+          });
+      });
+    }
+  } catch (error) {
+    console.log(error);
+    return [];
+  }
 }
 
 export async function getPOIFunction(payload, token) {
@@ -153,13 +296,10 @@ export async function getCountHeatMapFunction(mode) {
   });
 }
 
-export async function getGlossaryList(mode="reports") {
+export async function getGlossaryList(mode = "reports") {
   return new Promise(async (resolve) => {
     axios
-      .get(
-        `https://api-dev.gaudt.com/${mode}/getglossary?city=Jakarta`,
-        {}
-      )
+      .get(`https://api-dev.gaudt.com/${mode}/getglossary?city=Jakarta`, {})
       .then((res) => {
         resolve(res);
       })
