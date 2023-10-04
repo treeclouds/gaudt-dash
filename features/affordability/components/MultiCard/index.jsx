@@ -58,7 +58,7 @@ const MultiCard = ({ color, data }) => {
             width={20}
             height={20}
           />
-          Mortgage
+          Mortgage / Month
         </IconTitle>
         <Row>
           <Value>{formatCurrency(data.mortgage)}</Value>
