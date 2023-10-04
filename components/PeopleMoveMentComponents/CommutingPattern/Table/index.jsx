@@ -6,7 +6,9 @@ import UniversalCookie from "universal-cookie";
 import Image from "next/image";
 import Loading from "react-loading";
 
+
 export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, setTotalTrip, allData, locationsData, setIsSearchDestination }) => {
+
   const cookies = new UniversalCookie();
 
   const cookieName = "firstWarning";
@@ -50,54 +52,73 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
         });
       }
 
-      // Sort the transformedArray alphabetically
-      transformedArray.sort((a, b) => {
-        return a.localeCompare(b);
-      });
-
       return transformedArray;
     };
 
     const HeatMap = async function () {
-      const results = allData;
 
-      setInitialLoading(false);
-      if (results?.dataset?.source.length > 0) {
-        results?.dataset?.source?.shift();
-        console.log("TABLE", locationsData);
-        const origin = Array.from(
-          new Set(results?.dataset?.source?.map((val) => val[0]))
-        );
-        const destination = Array.from(
-          new Set(results?.dataset?.source?.map((val) => val[2]))
-        );
+      const results = await getCountHeatMapFunction(transport);
+      if (results.status === 200) {
+        setInitialLoading(false);
+        if (results?.data?.dataset?.source.length > 0) {
+          results?.data?.dataset?.source?.shift();
+          setFullData(results);
+          const sortedSource = results.data.dataset.source.sort((a, b) => a[0] - b[0]);
+          const uniqueOrigins = [
+            ...new Set(sortedSource.map((entry) => `${entry[0]}-${entry[1]}`)),
+          ];
+          const uniqueDestinations = [
+            ...new Set(sortedSource.map((entry) => `${entry[2]}-${entry[3]}`)),
+          ];
 
-        const highestCount = results.dataset.source.reduce((max, item) => {
-          const count = item[4]; // Access the fifth element (index 4)
-          return count > max ? count : max;
-        }, -Infinity); // Initialize max with negative infinity
+          const uniqueOriginNames = [
+            ...new Set(sortedSource.map((entry) => entry[0])),
+          ];
+          const uniqueDestinationNames = [
+            ...new Set(sortedSource.map((entry) => entry[2])),
+          ];
 
-        const lowestCount = results.dataset.source.reduce((min, item) => {
-          const count = item[4]; // Access the fifth element (index 4)
-          return count < min ? count : min;
-        }, Infinity); // Initialize min with positive infinity
-
-        setMinCount(lowestCount);
-        setMaxCount(highestCount);
-        setOrigin(transformArray(origin, transport));
-        setDestination(transformArray(destination, transport));
-
-        const transformedData = results.dataset.source.map((value) => {
-          const indexOrigin = origin.findIndex((entry) => entry === value[0]);
-          const indexDestination = destination.findIndex(
-            (entry) => entry === value[2]
+          const originLookup = Object.fromEntries(
+            uniqueOrigins.map((key, index) => [key, index])
           );
-          const count = value[4];
+          const destinationLookup = Object.fromEntries(
+            uniqueDestinations.map((key, index) => [key, index])
+          );
 
-          return [indexOrigin, indexDestination, count];
-        });
+          const highestCount = results.data.dataset.source.reduce(
+            (max, item) => {
+              const count = item[4]; // Access the fifth element (index 4)
+              return count > max ? count : max;
+            },
+            -Infinity
+          ); 
 
-        setData(transformedData);
+          const lowestCount = results.data.dataset.source.reduce(
+            (min, item) => {
+              const count = item[4]; // Access the fifth element (index 4)
+              return count < min ? count : min;
+            },
+            Infinity
+          ); 
+
+          const transformedData = sortedSource.map((value) => {
+            const originKey = `${value[0]}-${value[1]}`;
+            const destinationKey = `${value[2]}-${value[3]}`;
+            const indexOrigin = originLookup[originKey];
+            const indexDestination = destinationLookup[destinationKey];
+            const count = value[4];
+            return [indexOrigin, indexDestination, count];
+          }); 
+
+          setData(transformedData);
+          setMinCount(lowestCount);
+          setMaxCount(highestCount);
+          setOrigin(transformArray(uniqueOriginNames, transport));
+          setDestination(transformArray(uniqueDestinationNames, transport));
+        } else {
+          return;
+        }
+
       }
     };
     HeatMap();
@@ -322,11 +343,11 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
       setXAxisEnd(100);
       setYAxisEnd(100);
     } else if (transport === "TJ") {
-      setXAxisEnd(100)
-      setYAxisEnd(100)
+      setXAxisEnd(100);
+      setYAxisEnd(100);
     } else if (transport === "MRT") {
-      setXAxisEnd(100)
-      setYAxisEnd(100)
+      setXAxisEnd(100);
+      setYAxisEnd(100);
     } else {
       setXAxisEnd(100);
       setYAxisEnd(100);
@@ -335,7 +356,7 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
 
   const dummy5 = {
     tooltip: {
-      position: "top",
+      position: "right",
       formatter: function (params) {
         const originIndex = params?.value?.[0];
         const destinationIndex = params?.value?.[1]; // Get the Y-axis value
@@ -362,7 +383,7 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
         // rotate: 45,
         fontSize: 12,
         formatter: function (value) {
-          const maxLength = 10 
+          const maxLength = 10;
           if (value?.length > maxLength) {
             return value?.substring(0, maxLength) + "...";
           }
@@ -371,10 +392,11 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
       },
       position: "top",
       axisPointer: {
-        type: "shadow", 
+        type: "shadow",
       },
     },
     yAxis: {
+      inverse: true,
       axisLabel: {
         show: true,
         interval: 0,
@@ -382,7 +404,7 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
         textAlign: "left",
         fontSize: 12,
         formatter: function (value) {
-          const maxLength = 8
+          const maxLength = 8;
           if (value?.length > maxLength) {
             return value?.substring(0, maxLength) + "...";
           }
@@ -455,6 +477,7 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
 
   const handleChartClick = (param, echarts) => {
     if (param.componentType === "series") {
+
       // const originIndex = param?.value[0];
       // const destinationIndex = param?.value[1]; // Get the Y-axis value
       const originIndex = locationsData.findIndex(subArray => 
@@ -481,6 +504,7 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
       //   count: param.value[2],
       // };
       // setSelectedSummary(result);
+
     }
   };
 

@@ -1,8 +1,12 @@
-import axios from "axios"
 
-const BASE_URL = "https://api.mapbox.com/isochrone/v1"
+import axios from "axios";
+
+const BASE_URL = "https://api.mapbox.com/isochrone/v1";
+const BASE_URL_DEV = "https://api.gaudt.com";
+
+
 // const BASE_URL_DEV = "https://api-dev.gaudt.com";
-const BASE_URL_DEV = "https://api.gaudt.com"
+// const BASE_URL_DEV = "https://api.gaudt.com"
 export async function getDataAffordability() {
   return new Promise(async (resolve) => {
     axios
@@ -289,7 +293,7 @@ export async function getCountHeatMapFunction(mode) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `https://api-dev.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=${mode}&limit=10`
+        `${BASE_URL_DEV}/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=${mode}&limit=10`
       )
       .then((res) => {
         resolve(res)
@@ -303,7 +307,12 @@ export async function getCountHeatMapFunction(mode) {
 export async function getGlossaryList(mode = "reports") {
   return new Promise(async (resolve) => {
     axios
-      .get(`https://api-dev.gaudt.com/${mode}/getglossary?city=Jakarta`, {})
+
+      .get(
+        `${BASE_URL_DEV}/${mode}/getglossary?city=Jakarta`,
+        {}
+      )
+
       .then((res) => {
         resolve(res)
       })

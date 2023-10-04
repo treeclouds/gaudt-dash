@@ -69,13 +69,14 @@ const ActivityDistribution = () => {
         const getData = clusters.map((a) => {
           const b = newData.filter((c) => c[2] == a).map((d) => d[1])
           return {
-            name: "Cluster" + a.toString(),
+            name: "Cluster " + a.toString(),
             symbolSize: 5,
             data: b,
             type: "scatter",
-          }
-        })
-        // console.log("getdata", getData)
+
+          };
+        });
+
         setClusterData({
           color: [
             "#625ADF",
@@ -101,7 +102,8 @@ const ActivityDistribution = () => {
             show: false,
           },
           legend: {
-            data: clusters.map((a) => `Cluster${a}`),
+            data: clusters.map((a) => `Cluster ${a}`),
+            top: 'top',
           },
           series: getData,
         })
