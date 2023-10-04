@@ -5,7 +5,6 @@ const BASE_URL = "https://api.mapbox.com/isochrone/v1";
 const BASE_URL_DEV = "https://api.gaudt.com";
 
 
-const BASE_URL = "https://api.mapbox.com/isochrone/v1"
 // const BASE_URL_DEV = "https://api-dev.gaudt.com";
 const BASE_URL_DEV = "https://api.gaudt.com"
 export async function getDataAffordability() {
