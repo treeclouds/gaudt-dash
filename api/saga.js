@@ -1,8 +1,8 @@
-import axios from "axios";
+import axios from "axios"
 
-const BASE_URL = "https://api.mapbox.com/isochrone/v1";
+const BASE_URL = "https://api.mapbox.com/isochrone/v1"
 // const BASE_URL_DEV = "https://api-dev.gaudt.com";
-const BASE_URL_DEV = "https://api.gaudt.com";
+const BASE_URL_DEV = "https://api.gaudt.com"
 export async function getDataAffordability() {
   return new Promise(async (resolve) => {
     axios
@@ -27,7 +27,7 @@ export async function getDataAffordability() {
         axios.spread((data1, data2, data3, data4, data5) => {
           // const result = data1.data.features
           // output of req.
-          console.log("data1", data1, "data2", data2);
+          console.log("data1", data1, "data2", data2)
           // const result = data1 + data2 + data3 + data4 + data5
           // console.log("RESULT", result)
 
@@ -36,15 +36,15 @@ export async function getDataAffordability() {
             data3.data.features,
             data4.data.features,
             data5.data.features
-          );
-          console.log("REUSLT", result);
-          resolve(result);
+          )
+          console.log("REUSLT", result)
+          resolve(result)
         })
       )
       .catch((err) => {
-        resolve(err);
-      });
-  });
+        resolve(err)
+      })
+  })
 }
 
 export async function getIsochroneJsonFunction(payload, token) {
@@ -55,12 +55,12 @@ export async function getIsochroneJsonFunction(payload, token) {
         {}
       )
       .then((res) => {
-        resolve(res);
+        resolve(res)
       })
       .catch((err) => {
-        resolve(err);
-      });
-  });
+        resolve(err)
+      })
+  })
 }
 
 export async function getPeakTravelTime({
@@ -78,13 +78,13 @@ export async function getPeakTravelTime({
             {}
           )
           .then((res) => {
-            console.log("RES => ", res);
-            resolve(res);
+            console.log("RES => ", res)
+            resolve(res)
           })
           .catch((err) => {
-            resolve(err);
-          });
-      });
+            resolve(err)
+          })
+      })
     } else {
       // return await data.json()
       return new Promise(async (resolve) => {
@@ -94,40 +94,45 @@ export async function getPeakTravelTime({
             {}
           )
           .then((res) => {
-            resolve(res);
+            resolve(res)
           })
           .catch((err) => {
-            resolve(err);
-          });
-      });
+            resolve(err)
+          })
+      })
     }
   } catch (error) {
-    console.log(error);
-    return [];
+    console.log(error)
+    return []
   }
 }
 
-export async function getCountOriginDestination(origin, destination, transport, time) {
+export async function getCountOriginDestination(
+  origin,
+  destination,
+  transport,
+  time
+) {
   try {
     return new Promise(async (resolve) => {
       axios
         .get(
           `${BASE_URL_DEV}/pmvt/cp/getdata?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&origin=${origin}&destination=${destination}`,
           {}
-        ) 
+        )
         .then((res) => {
-          resolve(res);
+          resolve(res)
         })
         .catch((err) => {
-          resolve(err);
-        });
-    });
+          resolve(err)
+        })
+    })
   } catch (error) {
-    console.log(error);
-    return [];
+    console.log(error)
+    return []
   }
 }
-export async function getDataModeSplit( time) {
+export async function getDataModeSplit(time) {
   try {
     return new Promise(async (resolve) => {
       axios
@@ -136,37 +141,36 @@ export async function getDataModeSplit( time) {
           {}
         )
         .then((res) => {
-          console.log("RES => ", res);
-          resolve(res);
+          console.log("RES => ", res)
+          resolve(res)
         })
         .catch((err) => {
-          resolve(err);
-        });
-    });
-    
+          resolve(err)
+        })
+    })
   } catch (error) {
-    console.log(error);
-    return [];
+    console.log(error)
+    return []
   }
 }
-export async function getTravelTime({origin, destination, transport, time}) {
+export async function getTravelTime({ origin, destination, transport, time }) {
   try {
     console.log("TIME", time)
     if (origin && destination) {
       return new Promise(async (resolve) => {
         axios
           .get(
-            `${BASE_URL_DEV}/pmvt/cp/getodtraveltime?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&origin=${origin}&destination=${destination}`,
+            `${BASE_URL_DEV}/pmvt/cp/getodtraveltime?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&origin=${origin[0]}&destination=${destination[0]}`,
             {}
           )
           .then((res) => {
-            console.log("RES => ", res);
-            resolve(res);
+            console.log("RES => ", res)
+            resolve(res)
           })
           .catch((err) => {
-            resolve(err);
-          });
-      });
+            resolve(err)
+          })
+      })
     } else {
       // return await data.json()
       return new Promise(async (resolve) => {
@@ -176,16 +180,16 @@ export async function getTravelTime({origin, destination, transport, time}) {
             {}
           )
           .then((res) => {
-            resolve(res);
+            resolve(res)
           })
           .catch((err) => {
-            resolve(err);
-          });
-      });
+            resolve(err)
+          })
+      })
     }
   } catch (error) {
-    console.log(error);
-    return [];
+    console.log(error)
+    return []
   }
 }
 
@@ -198,12 +202,12 @@ export async function getPOIFunction(payload, token) {
         {}
       )
       .then((res) => {
-        resolve(res);
+        resolve(res)
       })
       .catch((err) => {
-        resolve(err);
-      });
-  });
+        resolve(err)
+      })
+  })
 }
 export async function getNearByPointIconBuildingFunction(api_id) {
   return new Promise(async (resolve) => {
@@ -211,12 +215,12 @@ export async function getNearByPointIconBuildingFunction(api_id) {
       .get(`${BASE_URL_DEV}/acc/getgeojson?json_id=${api_id}`, {})
       // .get("https://api-dev.gaudt.com/acc/getgeojson?api_data_id=mbox_tilequery_20230725-150256%2B0700.geojson",{})
       .then((res) => {
-        resolve(res);
+        resolve(res)
       })
       .catch((err) => {
-        resolve(err);
-      });
-  });
+        resolve(err)
+      })
+  })
 }
 
 export async function getDirectionAPIFunction(start, end, mode) {
@@ -228,12 +232,12 @@ export async function getDirectionAPIFunction(start, end, mode) {
       )
       //  .get("http://api-dev.gaudt.com/nkroute_dev?start=-6.169824990762937,106.90066337585449&end=-6.2774195885844435,106.79861068725587&mode=transit",{})
       .then((res) => {
-        resolve(res);
+        resolve(res)
       })
       .catch((err) => {
-        resolve(err);
-      });
-  });
+        resolve(err)
+      })
+  })
 }
 
 export async function getDataAccessibilityFunction(payload) {
@@ -244,12 +248,12 @@ export async function getDataAccessibilityFunction(payload) {
         {}
       )
       .then((res) => {
-        resolve(res);
+        resolve(res)
       })
       .catch((err) => {
-        resolve(err);
-      });
-  });
+        resolve(err)
+      })
+  })
 }
 
 export async function getCoordinateAccessibilityFunction(payload) {
@@ -260,12 +264,12 @@ export async function getCoordinateAccessibilityFunction(payload) {
         {}
       )
       .then((res) => {
-        resolve(res);
+        resolve(res)
       })
       .catch((err) => {
-        resolve(err);
-      });
-  });
+        resolve(err)
+      })
+  })
 }
 
 export async function getDirectionDetailsTransitOrDrivingFunction(fileName) {
@@ -273,12 +277,12 @@ export async function getDirectionDetailsTransitOrDrivingFunction(fileName) {
     axios
       .get(`${BASE_URL_DEV}/nkroute_file?filename=${fileName}`, {})
       .then((res) => {
-        resolve(res);
+        resolve(res)
       })
       .catch((err) => {
-        resolve(err);
-      });
-  });
+        resolve(err)
+      })
+  })
 }
 
 export async function getCountHeatMapFunction(mode) {
@@ -288,12 +292,12 @@ export async function getCountHeatMapFunction(mode) {
         `https://api-dev.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=${mode}&limit=10`
       )
       .then((res) => {
-        resolve(res);
+        resolve(res)
       })
       .catch((err) => {
-        resolve(err);
-      });
-  });
+        resolve(err)
+      })
+  })
 }
 
 export async function getGlossaryList(mode = "reports") {
@@ -301,10 +305,10 @@ export async function getGlossaryList(mode = "reports") {
     axios
       .get(`https://api-dev.gaudt.com/${mode}/getglossary?city=Jakarta`, {})
       .then((res) => {
-        resolve(res);
+        resolve(res)
       })
       .catch((err) => {
-        resolve(err);
-      });
-  });
+        resolve(err)
+      })
+  })
 }
