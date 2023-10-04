@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import styles from "./dropDown.module.css";
 import Image from "next/image";
-
 const DropDownSearch = ({
   isOpen,
   listData,
@@ -12,6 +11,8 @@ const DropDownSearch = ({
   data,
   icon,
 }) => {
+  // This hook fo
+  const [tempListdata, setTempListData] = useState("");
   const [search, setSearch] = useState("");
   const [filteredData, setFilteredData] = useState([]);
 
@@ -22,18 +23,25 @@ const DropDownSearch = ({
     } else {
       setSearch("");
     }
-    setFilteredData(listData);
+
+    const cleanData = listData.map((subArray) =>
+      subArray.map((item) =>
+        typeof item === "string" ? removeHalte(item) : item
+      )
+    );
+    setTempListData(cleanData);
+    setFilteredData(cleanData);
   }, [listData, data]);
 
   function handleClick(_value) {
-    setSearch(_value?.[1]);
+    setSearch(_value[1]);
     setData(_value);
     handleClose();
   }
 
   function filter(_search) {
     const fData = [
-      ...listData.filter(
+      ...tempListdata.filter(
         (d) => d?.[1].toLowerCase().indexOf(_search.toLowerCase()) != -1
       ),
     ];
@@ -47,10 +55,10 @@ const DropDownSearch = ({
       setFilteredData(data);
     } else if (event.length === 0) {
       setSearch("");
-      setFilteredData(listData);
+      setFilteredData(tempListdata);
     } else {
       setSearch("");
-      setFilteredData(listData);
+      setFilteredData(tempListdata);
     }
   }
 
@@ -69,7 +77,7 @@ const DropDownSearch = ({
           line-height: 20px;
         }
       `}</style>
-      {listData ? (
+      {tempListdata ? (
         <div
           className={`${isOpen ? styles.dropBoxActive : styles.dropBox}`}
           onClick={() => {
@@ -91,11 +99,7 @@ const DropDownSearch = ({
                 console.log(error);
               }
             }}
-            value={
-              search !== ""
-                ? removeHalte(search || "")
-                : removeHalte(data?.[1] || "")
-            }
+            value={search}
             placeholder={`Select ${label}`}
           />
           <div className={styles.image}>
@@ -119,9 +123,7 @@ const DropDownSearch = ({
           </div>
         </div>
       ) : (
-        <div
-          className={`${isOpen ? styles.dropBoxActive : styles.dropBox}`}
-        >
+        <div className={`${isOpen ? styles.dropBoxActive : styles.dropBox}`}>
           <input
             style={{
               width: "100%",

@@ -17,6 +17,7 @@ const DropDownFilter = ({
   destination,
   setDestination,
   handleApply,
+  setIsSearchDestination,
 }) => {
   const [isOpenOrigin, setIsOpenOrigin] = useState(false);
   const [isOpenDestination, setIsOpenDestination] = useState(false);
@@ -26,7 +27,6 @@ const DropDownFilter = ({
 
   async function getListDestination() {
     try {
-      setDestination();
       await getLocations({ transport: transport, origin: temp?.[0] }).then(
         (res) => {
           setDataDestination(res.dataset.source.slice(1));
@@ -43,9 +43,7 @@ const DropDownFilter = ({
       setDataDestination([]);
       getListDestination();
       setTemp2("");
-    }
-   
-    
+    } 
   }, [temp]);
 
   useEffect(() => {

@@ -71,7 +71,7 @@ export default function MapEnvironment({
     lat: -6.20008,
   });
 
-  const [pos, setPos] = useState(1);
+  const [pos, setPos] = useState(0);
   const [startDate, setStartDate] = useState();
   const [endDate, setEndDate] = useState();
   const [ComparedstartDate, setComparedStartDate] = useState();

@@ -41,6 +41,7 @@ export const CommutingPattern = () => {
   const [destination, setDestination] = useState([]); // Destination Fillter
   const [origin, setOrigin] = useState([]); // Origin Filter
   const [selectedWeekly, setSelectedWeekly] = useState(defaultValue); // Date Filter
+  const [isSearchDestination, setIsSearchDestination] = useState(true);
   const [isOpenLocation, setIsOpenLocation] = useState(false);
   const [showTable, setShowTable] = useState(true);
   const [totalTrip, setTotalTrip] = useState();
@@ -205,7 +206,7 @@ export const CommutingPattern = () => {
             ? parseFloat(a[0].split(",")[1].slice(1, -1))
             : X1[i] + 10
         );
-    
+
       setTravelTimeDuration({
         color: [barStat ? "#625ADF" : "#7ACAF4"],
         tooltip: {
@@ -285,7 +286,7 @@ export const CommutingPattern = () => {
               ? parseFloat(a[0].split(",")[1].slice(1, -1))
               : X1[i] + 10
           );
-        setTravelTimeDurationOrigin(option)
+        setTravelTimeDurationOrigin(option);
         setTravelTimeDurationOrigin({
           color: [barStat ? "#625ADF" : "#7ACAF4"],
           tooltip: {
@@ -412,8 +413,8 @@ export const CommutingPattern = () => {
       )
         .then((res) => {
           console.log("REsult getCountOriginDestination => ", res);
-          if (res.data.features) {
-            setTotalTrip(res.data.features[0].properties.c);
+          if (res.data.dataset.source) {
+            setTotalTrip(res.data.dataset.source[1][4]);
           } else {
             setTotalTrip("No Data");
           }
@@ -432,15 +433,6 @@ export const CommutingPattern = () => {
   useEffect(() => {
     InitData();
   }, []);
-
-  // Refresh listDestination after selected Origin
-  useEffect(() => {
-    if (origin) {
-      setDestination(null);
-      setTotalTrip("no Data");
-      getLocationDestination();
-    }
-  }, [origin]);
 
   useEffect(() => {
     if (origin && destination) {
@@ -519,6 +511,7 @@ export const CommutingPattern = () => {
                 handleClose={() => {
                   setIsOpenLocation(false);
                 }}
+                setIsSearchDestination={setIsSearchDestination}
                 handleApply={handleApply}
               />
             </div>
@@ -573,18 +566,27 @@ export const CommutingPattern = () => {
                   <MapTableDisplay hide={showTable ? "appear" : "hide"}>
                     <Table
                       locationsData={listLocationOrigin}
-                      setSelectedSummary={setSelectedSummary}
+                      setSelectedOrigin={setOrigin}
+                      setSelectedDestination={setDestination}
+                      setTotalTrip={setTotalTrip}
                       allData={allDataHeatMap}
                       transport={transport}
+                      setIsSearchDestination={setIsSearchDestination}
                     />
                   </MapTableDisplay>
                   <MapTableDisplay hide={showTable ? "hide" : "appear"}>
-                    <FlowMap
-                      transport={transport}
-                      setSelectedSummary={setSelectedSummary}
-                      locationsData={listLocationOrigin}
-                      geoJson={allDataFlowMap}
-                    />
+                    {allDataFlowMap && (
+                      <FlowMap
+                        transport={transport}
+                        setSelectedSummary={setSelectedSummary}
+                        locationsData={listLocationOrigin}
+                        setSelectedOrigin={setOrigin}
+                        setSelectedDestination={setDestination}
+                        setTotalTrip={setTotalTrip}
+                        setIsSearchDestination={setIsSearchDestination}
+                        geoJson={allDataFlowMap}
+                      />
+                    )}
                   </MapTableDisplay>
                 </>
               ) : null}
@@ -759,17 +761,19 @@ export const CommutingPattern = () => {
                 </div>
               )}
             </div>
-            {barStat ? (travelTimeDuration ? (
-               <ReactEcharts
-               style={{
-                 padding: 0,
-                 width: "100%",
-                 display: "flex",
-               }}
-               option={travelTimeDuration}
-               notMerge={true}
-             />
-            ) : null) :  null}
+            {barStat ? (
+              travelTimeDuration ? (
+                <ReactEcharts
+                  style={{
+                    padding: 0,
+                    width: "100%",
+                    display: "flex",
+                  }}
+                  option={travelTimeDuration}
+                  notMerge={true}
+                />
+              ) : null
+            ) : null}
             {/* <div>AA</div> */}
             {/* {barStat
               ? travelTimeDuration && (

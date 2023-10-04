@@ -36,7 +36,7 @@ const Affordability = () => {
   const [listData, setListData] = useState([]);
   const [allData, setAllData] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [pos, setPos] = useState(2);
+  const [pos, setPos] = useState(0);
   const [open, setOpen] = useState(false);
 
   // const geoJSONURLs = [

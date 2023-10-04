@@ -31,7 +31,7 @@ const imageListActive = [
 
 export const DashboardA = () => {
   const router = useRouter()
-  const [pos, setPos] = useState(1)
+  const [pos, setPos] = useState(0)
   const [count, setCount] = useState(0)
   const [startDate, setStartDate] = useState()
   const [endDate, setEndDate] = useState()

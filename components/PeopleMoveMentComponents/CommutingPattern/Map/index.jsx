@@ -104,7 +104,15 @@ const FlowMap = (props) => {
   }, [props.transport]);
 
   let test = {};
-
+  const onClick = (event, info) => {
+    const arrOri = [event.origin.id, event.origin.name, "", ""];
+    const arrDest = [event.dest.id, event.dest.name, "", ""];
+    const count = event.count;
+    props.setSelectedOrigin(arrOri);
+    props.setSelectedDestination(arrDest);
+    props.setTotalTrip(count);
+    props.setIsSearchDestination(false);
+  }
   const onHover = (event, info) => {
     test = {
       x: event?.x,
@@ -202,7 +210,7 @@ const FlowMap = (props) => {
     getFlowDestId: (flow) => flow.dest,
     getFlowMagnitude: (flow) => flow.count,
     onHover: onHover,
-    onClick: props.setSelectedSummary,
+    onClick: onClick,
   });
 
   const commonMapView = (
