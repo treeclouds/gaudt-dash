@@ -6,7 +6,7 @@ const BASE_URL_DEV = "https://api.gaudt.com";
 
 
 // const BASE_URL_DEV = "https://api-dev.gaudt.com";
-const BASE_URL_DEV = "https://api.gaudt.com"
+// const BASE_URL_DEV = "https://api.gaudt.com"
 export async function getDataAffordability() {
   return new Promise(async (resolve) => {
     axios
