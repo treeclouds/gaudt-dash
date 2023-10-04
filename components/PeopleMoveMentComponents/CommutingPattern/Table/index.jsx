@@ -6,7 +6,9 @@ import UniversalCookie from "universal-cookie";
 import Image from "next/image";
 import Loading from "react-loading";
 
-export const Table = ({ transport, setSelectedSummary, setFullData }) => {
+
+export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, setTotalTrip, allData, locationsData, setIsSearchDestination }) => {
+
   const cookies = new UniversalCookie();
 
   const cookieName = "firstWarning";
@@ -54,6 +56,7 @@ export const Table = ({ transport, setSelectedSummary, setFullData }) => {
     };
 
     const HeatMap = async function () {
+
       const results = await getCountHeatMapFunction(transport);
       if (results.status === 200) {
         setInitialLoading(false);
@@ -115,6 +118,7 @@ export const Table = ({ transport, setSelectedSummary, setFullData }) => {
         } else {
           return;
         }
+
       }
     };
     HeatMap();
@@ -368,7 +372,7 @@ export const Table = ({ transport, setSelectedSummary, setFullData }) => {
     },
     xAxis: {
       type: "category",
-      data: origin || days,
+      data: origin || [],
       splitArea: {
         show: true,
       },
@@ -408,7 +412,7 @@ export const Table = ({ transport, setSelectedSummary, setFullData }) => {
         },
       },
       type: "category",
-      data: destination || hours,
+      data: destination || [],
       axisPointer: {
         type: "shadow", // Make Y-axis labels sticky
       },
@@ -473,18 +477,34 @@ export const Table = ({ transport, setSelectedSummary, setFullData }) => {
 
   const handleChartClick = (param, echarts) => {
     if (param.componentType === "series") {
-      const originIndex = param?.value[0];
-      const destinationIndex = param?.value[1]; // Get the Y-axis value
-      const result = {
-        origin: {
-          name: origin[originIndex],
-        },
-        dest: {
-          name: destination[destinationIndex],
-        },
-        count: param.value[2],
-      };
-      setSelectedSummary(result);
+
+      // const originIndex = param?.value[0];
+      // const destinationIndex = param?.value[1]; // Get the Y-axis value
+      const originIndex = locationsData.findIndex(subArray => 
+        subArray.some(item => 
+            typeof item === 'string' && item.includes(origin[param?.value[0]])
+        )
+      );
+      setSelectedOrigin(locationsData[originIndex])
+      const destinationIndex = locationsData.findIndex(subArray => 
+        subArray.some(item => 
+            typeof item === 'string' && item.includes(destination[param?.value[1]])
+        )
+      );
+      setSelectedDestination(locationsData[destinationIndex])
+      setTotalTrip(param.value[2])
+      setIsSearchDestination(false);
+      // const result = {
+      //   origin: {
+      //     name: origin[originIndex],
+      //   },
+      //   dest: {
+      //     name: destination[destinationIndex],
+      //   },
+      //   count: param.value[2],
+      // };
+      // setSelectedSummary(result);
+
     }
   };
 

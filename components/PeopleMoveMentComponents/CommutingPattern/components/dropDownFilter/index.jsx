@@ -1,0 +1,206 @@
+import { useEffect, useState } from "react";
+import styles from "./dropDownFilter.module.css";
+import Image from "next/image";
+import DropDownSearch from "../dropDownSearch";
+import { getLocations } from "../../getAPI";
+import { formatSubstring } from "../../../../../utils/formatter";
+
+const DropDownFilter = ({
+  listData,
+  transport,
+  placeholder,
+  isOpen,
+  handleOpen,
+  handleClose,
+  origin,
+  setOrigin,
+  destination,
+  setDestination,
+  handleApply,
+  setIsSearchDestination,
+}) => {
+  const [isOpenOrigin, setIsOpenOrigin] = useState(false);
+  const [isOpenDestination, setIsOpenDestination] = useState(false);
+  const [dataDestination, setDataDestination] = useState([]);
+  const [temp, setTemp] = useState("");
+  const [temp2, setTemp2] = useState("");
+
+  async function getListDestination() {
+    try {
+      await getLocations({ transport: transport, origin: temp?.[0] }).then(
+        (res) => {
+          setDataDestination(res.dataset.source.slice(1));
+        }
+      );
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  useEffect(() => {
+    // getData();
+    if (temp) {
+      setDataDestination([]);
+      getListDestination();
+      setTemp2("");
+    } 
+  }, [temp]);
+
+  useEffect(() => {
+    if (origin) {
+      setTemp(origin);
+    } else {
+      setTemp("");
+    }
+
+    if (destination) {
+      setTemp2(destination);
+    } else {
+      setTemp2("");
+    }
+  }, [origin, destination]);
+
+  function handleOpenOrigin() {
+    setIsOpenDestination(false);
+    setIsOpenOrigin(!isOpenOrigin);
+  }
+
+  function handleCloseDropDown() {
+    setIsOpenOrigin(false);
+    setIsOpenDestination(false);
+  }
+
+  function handleOpenDestination() {
+    setIsOpenOrigin(false);
+    setIsOpenDestination(!isOpenDestination);
+  }
+
+  function handleApplyLocal() {
+    setOrigin(temp);
+    setDestination(temp2);
+    handleClose();
+  }
+
+  function handleCancel() {
+    setOrigin("");
+    setDestination("");
+    handleClose();
+  }
+  function removeHalte(_data) {
+    return String(_data)
+      .replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "")
+      .trim();
+  }
+  
+  function selectedFormat() {
+    return (
+      <div className={styles.filterData}>
+        {origin && destination ? (
+          <>
+            {formatSubstring(
+              `${removeHalte(origin?.[1] || "")} → ${removeHalte(
+                destination?.[1] || ""
+              )}`,
+              15
+            )}
+          </>
+        ) : origin ? (
+          <>{removeHalte(origin?.[1] || "")} &#8594;</>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className={`${styles.container}`}>
+      <div
+        className={`${isOpen ? styles.boxActive : styles.box}`}
+        onClick={() => {
+          handleOpen(!isOpen);
+        }}
+      >
+        <div className={styles.dropbox}>
+          {origin?.length < 1 ? (
+            <div className={styles.placeholder}>{placeholder}</div>
+          ) : (
+            <div className={styles.label}>{selectedFormat()}</div>
+          )}
+          <div className={styles.image}>
+            {isOpen ? (
+              <Image
+                alt="/icons/dropdownOpen.svg"
+                src={"/icons/dropdownOpen.svg"}
+                width={13}
+                height={13}
+                style={{ marginRight: "14px" }}
+              />
+            ) : (
+              <Image
+                alt="/icons/dropdownClose.svg"
+                src={"/icons/dropdownClose.svg"}
+                width={13}
+                height={13}
+                style={{ marginRight: "14px" }}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ position: "relative", zIndex: "1" }}>
+        {isOpen ? (
+          <div className={`${styles.modal}`}>
+            <div className={`${styles.modalContent}`}>
+              <div className={`${styles.labelModal}`}>Origin</div>
+              <div style={{ width: "100%" }}>
+                <DropDownSearch
+                  isOpen={isOpenOrigin}
+                  handleOpen={handleOpenOrigin}
+                  handleClose={handleCloseDropDown}
+                  listData={listData}
+                  label="Origin"
+                  data={temp}
+                  setData={setTemp}
+                />
+              </div>
+            </div>
+            <div className={`${styles.modalContent}`}>
+              <div className={`${styles.labelModal}`}>Destination</div>
+              <div style={{ width: "100%" }}>
+                <DropDownSearch
+                  isOpen={isOpenDestination}
+                  handleOpen={handleOpenDestination}
+                  handleClose={handleCloseDropDown}
+                  listData={dataDestination}
+                  label="Destination"
+                  data={temp2}
+                  setData={setTemp2}
+                />
+              </div>
+            </div>
+            <div className={`${styles.actionContent}`}>
+              <div
+                className={`${styles.btnCancel}`}
+                onClick={() => {
+                  handleCancel();
+                }}
+              >
+                Cancel
+              </div>
+              <div
+                className={`${styles.btn}`}
+                onClick={() => {
+                  handleApplyLocal();
+                }}
+              >
+                Apply
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+};
+
+export default DropDownFilter;

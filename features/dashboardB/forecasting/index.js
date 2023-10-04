@@ -11,7 +11,7 @@ export const Forecasting = ({ filter, setFilter }) => {
   const [outbound, setOutbound] = useState([])
   const [total, setTotal] = useState([])
   const [startForecast, setStartForecast] = useState(0)
-  const [pos, setPos] = useState(1)
+  const [pos, setPos] = useState(0)
   const submenu = ["Speed", "Volume"]
   const [historical, setHistorical] = useState()
   const [forecasting, setForecasting] = useState()
