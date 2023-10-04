@@ -27,3 +27,14 @@
   line-height: 24px;
   color: #101828;
 }
+
+.lastUpdate {
+  color: var(--gray-600, #475467);
+
+  /* T14/Regular */
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px; /* 142.857% */
+}

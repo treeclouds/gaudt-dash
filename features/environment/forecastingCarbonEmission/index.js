@@ -18,19 +18,9 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
   const [comparison, setComparison] = useState()
 
   // Use this state to change and get Date Range!
-  const [startDate, setStartDate] = useState("")
-  const [endDate, setEndate] = useState("")
-  const [day1, setDay1] = useState()
-  const [day2, setDay2] = useState()
-  const [selectedWeekly, setSelectedWeekly] = useState()
-  const [selectYear, setSelectedYear] = useState()
   const [totalData1, setTotalData1] = useState()
   const [totalData2, setTotalData2] = useState()
-  const [getoption, setgetoption] = useState()
-  const [isCompare, setIsCompare] = useState({
-    compare: true,
-    showCompareDate: false,
-  })
+
   const [line1, setLine1] = useState(true)
   const [line2, setLine2] = useState(true)
   const [line3, setLine3] = useState(true)
@@ -70,20 +60,21 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
     async function getData3(layer) {
       try {
         const data = await fetch(
-          `https://api-dev.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+          listFilter[filter] === "Hourly"
+            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+            : listFilter[filter] === "Daily"
+            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=day`
+            : `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=month`
         )
 
         const res = await data.json()
+        console.log(res)
         const layer1History = res.dataset.source
           .map((a) => a[3])
           .slice(1)
           .filter((a) => a !== "-")
         setTotalData1({
-          xAxis: res.dataset.source
-            .map((a) =>
-              a[0].slice(11, 13) ? convertToAMPM(a[0].slice(11, 13)) : "null"
-            )
-            .slice(1),
+          xAxis: res.dataset.source.map((a) => a[1]).slice(1),
           yAxis1: res.dataset.source
             .map((a) => a[3])
             .slice(1)
@@ -109,19 +100,22 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
     async function getData4(layer) {
       try {
         const data = await fetch(
-          `https://api-dev.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+          listFilter[filter] === "Hourly"
+            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+            : listFilter[filter] === "Daily"
+            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=day`
+            : `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=month`
         )
 
         const res = await data.json()
+        console.log(res)
         const layer1History = res.dataset.source
           .map((a) => a[3])
           .slice(1)
           .filter((a) => a !== "-")
         setTotalData2({
           xAxis: res.dataset.source
-            .map((a) =>
-              a[0].slice(11, 13) ? convertToAMPM(a[0].slice(11, 13)) : "null"
-            )
+            .map((a) => res.dataset.source.map((a) => a[1]).slice(1))
             .slice(1),
           yAxis1: res.dataset.source
             .map((a) => a[3])
@@ -449,78 +443,59 @@ const option = (
     tooltip: {
       trigger: "axis",
       formatter: (a) => {
+        console.log(a[0].axisValue)
         const array1 = a[1]?.seriesName.split(" ")
         const array2 = a[3]?.seriesName.split(" ")
         if (array2) {
           if (array2[array2.length - 1] === "dashed") {
-            return `<b>${a[0].seriesName
-              .replace(" History", "")
-              .replace(
-                " Forecasting",
-                ""
-              )}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><Image
+            return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br/><Image
               src="/icons/circlepurple.svg"
                 alt="/icons/circlepurple.svg"
                 width={15}
                 height={15}
                 style="margin-right: 5px;"
-                />${layer?.layer1}: CO&#178; ${a[0].value}g
+                />${layer?.layer1}:  ${a[0].value}g CO&#178;
                 <br/><Image
               src="/icons/circleblue.svg"
                 alt="/icons/circlepurple.svg"
                 width={15}
                 height={15}
                 style="margin-right: 5px;"
-                />${layer?.layer2}: CO&#178; ${a[2].value}g</b>`
+                />${layer?.layer2}:  ${a[2].value}g CO&#178;</b>`
           }
         } else if (array1) {
           if (array1[array1.length - 1] === "dashed") {
-            return `<b>${a[0].seriesName
-              .replace(" History", "")
-              .replace(
-                " Forecasting",
-                ""
-              )}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><Image
+            return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br/><Image
               src="/icons/circlepurpledashed.svg"
                 alt="/icons/circlepurple.svg"
                 width={15}
                 height={15}
                 style="margin-right: 5px;"
-                />${layer?.layer1}: CO&#178; ${a[0].value}g
+                />${layer?.layer1}:  ${a[0].value}g CO&#178;
                 <br/><Image
               src="/icons/circlebluedashed.svg"
                 alt="/icons/circlepurple.svg"
                 width={15}
                 height={15}
                 style="margin-right: 5px;"
-                />${layer?.layer2}: CO&#178; ${a[1].value}g</b>`
+                />${layer?.layer2}:  ${a[1].value}g CO&#178;</b>`
           } else {
-            return `<b>${a[0].seriesName
-              .replace(" History", "")
-              .replace(
-                " Forecasting",
-                ""
-              )}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><Image
+            return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br/><Image
               src="/icons/circlepurple.svg"
                 alt="/icons/circlepurple.svg"
                 width={15}
                 height={15}
                 style="margin-right: 5px;"
-                />CO&#178; ${a[0].value}g</b>`
+                /> ${a[0].value}g CO&#178;</b>`
           }
         } else {
-          return `<b>${a[0].seriesName
-            .replace(" History", "")
-            .replace(
-              " Forecasting",
-              ""
-            )}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><Image
+          return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br/><Image
             src="/icons/circlepurple.svg"
               alt="/icons/circlepurple.svg"
               width={15}
               height={15}
               style="margin-right: 5px;"
-              />CO&#178; ${a[0].value}g</b>`
+              /> ${a[0].value}g CO&#178;</b>`
         }
       },
     },

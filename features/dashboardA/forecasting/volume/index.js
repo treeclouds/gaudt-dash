@@ -7,20 +7,14 @@ import SwitchButton from "../../../../components/inputs/switchButton"
 import styles from "./volume.module.css"
 import { DropDown } from "../../../../components/inputs/dropdown"
 
-export const Volume = ({
-  inbound,
-  outbound,
-  total,
-  time,
-  pos,
-  startForecast,
-  historical,
-  forecasting,
-  filterName,
-}) => {
+export const Volume = ({ filterName }) => {
   const [poss, setPoss] = useState(0)
   const filter = ["Hourly", "Daily", "Weekly"]
-  const [filterTransport, setFilterTransport] = useState([])
+  const [filterTransport, setFilterTransport] = useState([
+    { label: "Bus/Truck", value: "bustruck", check: true },
+    { label: "Car", value: "car", check: true },
+    { label: "Motorcycle", value: "motorcycle", check: true },
+  ])
   const [traffic, setTraffic] = useState("Inbound")
   const [data, setData] = useState()
 
@@ -451,9 +445,9 @@ export const Volume = ({
         <MultipleSelect
           congestion={true}
           options={[
-            { label: "Bus/Truck", value: "bustruck", check: false },
-            { label: "Car", value: "car", check: false },
-            { label: "Motorcycle", value: "motorcycle", check: false },
+            { label: "Bus/Truck", value: "bustruck", check: true },
+            { label: "Car", value: "car", check: true },
+            { label: "Motorcycle", value: "motorcycle", check: true },
           ]}
           filter={filterTransport}
           setFilter={setFilterTransport}

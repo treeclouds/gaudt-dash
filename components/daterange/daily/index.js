@@ -8,12 +8,12 @@ import DateObject from "react-date-object"
 const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
   const [isVisible, setIsVisible] = useState(false)
   const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
-  const handleClickOutside = () => {
-    console.log("tes")
-  }
+  const handleClickOutside = () => {}
   useEffect(() => {
-    if (!value) {
-      setValue(new DateObject())
+    if (!isCompare) {
+      if (!value) {
+        setValue(new DateObject())
+      }
     }
   }, [])
 
