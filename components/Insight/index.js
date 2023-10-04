@@ -51,7 +51,9 @@ const IndexPage = () => {
             console.log("download complete");
             const pdfData = await convertBlobToBase64(xhrObj.response);
             await loadPDFWithBlob(pdfData);
-            setLoading(false);
+            setTimeout(() => {
+              setLoading(false);
+            }, 5000);
           }
         }
       } catch (error) {
