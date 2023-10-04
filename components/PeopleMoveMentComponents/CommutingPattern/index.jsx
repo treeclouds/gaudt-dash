@@ -1,86 +1,86 @@
-import dynamic from "next/dynamic";
-import ReactEcharts from "echarts-for-react";
-import { useEffect, useState } from "react";
+import dynamic from "next/dynamic"
+import ReactEcharts from "echarts-for-react"
+import { useEffect, useState } from "react"
 import {
   Container,
   Filter,
   FilterComponent,
   Main,
   MapTableDisplay,
-} from "./element";
+} from "./element"
 
-import { DropDown } from "../../inputs/dropdown";
-import { DropdownOriginDestination } from "./components/dropdown";
-import { getLocations, getAllDataHeatMap, getAllDataFlowMap } from "./getAPI";
-import WeeklyDatePicker from "../../daterange/weekly";
-import { Table } from "./Table";
-import Loading from "react-loading";
-import { LoadingWrapper } from "./Table/element";
-import Image from "next/image";
+import { DropDown } from "../../inputs/dropdown"
+import { DropdownOriginDestination } from "./components/dropdown"
+import { getLocations, getAllDataHeatMap, getAllDataFlowMap } from "./getAPI"
+import WeeklyDatePicker from "../../daterange/weekly"
+import { Table } from "./Table"
+import Loading from "react-loading"
+import { LoadingWrapper } from "./Table/element"
+import Image from "next/image"
 import {
   getCountOriginDestination,
   getDataModeSplit,
   getPeakTravelTime,
   getTravelTime,
-} from "../../../api/saga";
-import DateObject from "react-date-object";
-import DropDownFilter from "./components/dropDownFilter";
+} from "../../../api/saga"
+import DateObject from "react-date-object"
+import DropDownFilter from "./components/dropDownFilter"
 
 const FlowMap = dynamic(() => import("./Map"), {
   ssr: false, // This will disable server-side rendering for this component
-});
+})
 
 const defaultValue = [
   new DateObject({ year: 2023, month: 3, day: 1 }), // 1st March 2023
   new DateObject({ year: 2023, month: 3, day: 7 }), // 11th March 2023
-];
+]
 
 export const CommutingPattern = () => {
   // Hooks
-  const [transport, setTransport] = useState("TJ"); // Transport Filter
-  const [destination, setDestination] = useState([]); // Destination Fillter
-  const [origin, setOrigin] = useState([]); // Origin Filter
-  const [selectedWeekly, setSelectedWeekly] = useState(defaultValue); // Date Filter
-  const [isOpenLocation, setIsOpenLocation] = useState(false);
-  const [showTable, setShowTable] = useState(true);
-  const [totalTrip, setTotalTrip] = useState();
+  const [transport, setTransport] = useState("TJ") // Transport Filter
+  const [destination, setDestination] = useState() // Destination Fillter
+  const [origin, setOrigin] = useState() // Origin Filter
+  const [selectedWeekly, setSelectedWeekly] = useState(defaultValue) // Date Filter
+  const [isOpenLocation, setIsOpenLocation] = useState(false)
+  const [showTable, setShowTable] = useState(true)
+  const [totalTrip, setTotalTrip] = useState()
 
-  const [barStat, setBarStat] = useState(true);
+  const [barStat, setBarStat] = useState(true)
 
   // This hooks for check if the data needs to be changed
   // const [metaData, setMetaData] = useState();
-  const [peakTravelTime, setPeakTravelTime] = useState();
-  const [travelTimeDuration, setTravelTimeDuration] = useState();
+  const [peakTravelTime, setPeakTravelTime] = useState()
+  const [travelTimeDuration, setTravelTimeDuration] = useState()
   // Data Chart for Travel Time Duration (Origin and Destination)
-  const [travelTimeDurationOrigin, setTravelTimeDurationOrigin] = useState();
-  const [multiModalSplit, setMultiModalSplit] = useState();
-  const [allDataFlowMap, setAllDataFlowMap] = useState();
-  const [allDataHeatMap, setAllDataHeatMap] = useState();
-  const [listLocationOrigin, setListLocationOrigin] = useState();
+  const [travelTimeDurationOrigin, setTravelTimeDurationOrigin] = useState()
+  const [multiModalSplit, setMultiModalSplit] = useState()
+  const [allDataFlowMap, setAllDataFlowMap] = useState()
+  const [allDataHeatMap, setAllDataHeatMap] = useState()
+  const [listLocationOrigin, setListLocationOrigin] = useState()
   // This data. triggered by origin data, if origin data is null listdestination is null
-  const [listLocationDestination, setListLocationDestination] = useState();
+  const [listLocationDestination, setListLocationDestination] = useState()
 
-  const [selectedSummray, setSelectedSummary] = useState(null);
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [selectedSummray, setSelectedSummary] = useState(null)
+  const [initialLoading, setInitialLoading] = useState(true)
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true)
 
   function handleLocationOpen() {
-    setIsOpenLocation(!isOpenLocation);
+    setIsOpenLocation(!isOpenLocation)
   }
 
   function handleApply() {
-    console.log("HANDLE APPLY", origin, destination);
+    console.log("HANDLE APPLY", origin, destination)
   }
 
   // Get Data for list Origin for Filter
   async function getLocationOrigin() {
     try {
       await getLocations({ transport: transport }).then((res) => {
-        setListLocationOrigin(res.dataset.source.slice(1));
-      });
+        setListLocationOrigin(res.dataset.source.slice(1))
+      })
     } catch (error) {
-      console.log(error);
+      console.log(error)
     }
   }
 
@@ -89,27 +89,27 @@ export const CommutingPattern = () => {
     try {
       await getLocations({ transport: transport, origin: origin }).then(
         (res) => {
-          setListLocationDestination(res.dataset.source.slice(1));
+          setListLocationDestination(res.dataset.source.slice(1))
         }
-      );
+      )
     } catch (error) {
-      console.log(error);
+      console.log(error)
     }
   }
 
   async function getAllHeatMap() {
-    setIsLoading(true);
+    setIsLoading(true)
     try {
       await getAllDataHeatMap({ transport: transport, time: getTime() })
         .then((res) => {
-          setAllDataHeatMap(res);
+          setAllDataHeatMap(res)
           // setListLocationDestination(res.dataset.source.slice(1));
         })
         .finally(() => {
-          setIsLoading(false);
-        });
+          setIsLoading(false)
+        })
     } catch (error) {
-      console.log(error);
+      console.log(error)
     }
   }
 
@@ -118,30 +118,30 @@ export const CommutingPattern = () => {
       const result = await getAllDataFlowMap({
         transport: transport,
         time: getTime(),
-      });
-      setAllDataFlowMap(result);
+      })
+      setAllDataFlowMap(result)
     } catch (error) {
-      console.log(error);
+      console.log(error)
     }
   }
 
   async function getDataPeakTravel() {
     try {
-      let dataOriginDestOD = [];
-      let dataJakartaOD = [];
+      let dataOriginDestOD = []
+      let dataJakartaOD = []
       if (origin && destination) {
         const result = await getPeakTravelTime({
           origin: origin[0],
           destination: destination[0],
           transport: transport,
           time: getTime(),
-        });
-        dataOriginDestOD = result.data.source.slice(1).map((a) => a[1]);
+        })
+        dataOriginDestOD = result.data.source.slice(1).map((a) => a[1])
       }
-      const result = await getPeakTravelTime({ transport, time: getTime() });
+      const result = await getPeakTravelTime({ transport, time: getTime() })
       if (result.data.source) {
-        const hour = result.data.source.slice(1).map((a) => a[0]);
-        dataJakartaOD = result.data.source.slice(1).map((a) => a[1]) || [];
+        const hour = result.data.source.slice(1).map((a) => a[0])
+        dataJakartaOD = result.data.source.slice(1).map((a) => a[1]) || []
         setPeakTravelTime({
           tooltip: {
             trigger: "axis",
@@ -175,12 +175,12 @@ export const CommutingPattern = () => {
               showSymbol: false,
             },
           ],
-        });
+        })
       } else {
-        setPeakTravelTime(null);
+        setPeakTravelTime(null)
       }
     } catch (error) {
-      console.log(error);
+      console.log(error)
     }
   }
 
@@ -189,31 +189,30 @@ export const CommutingPattern = () => {
       const result = await getTravelTime({
         transport: transport,
         time: getTime(),
-      });
+      })
       const X1 = result.data.dataset.source
         .slice(1)
         .map((a) =>
           parseFloat(a[0].split(",")[0].slice(1, -1))
             ? parseFloat(a[0].split(",")[0].slice(1, -1))
             : 0
-        );
-      console.log("X1", X1);
+        )
       const X2 = result.data.dataset.source
         .slice(1)
         .map((a, i) =>
           parseFloat(a[0].split(",")[1].slice(1, -1))
             ? parseFloat(a[0].split(",")[1].slice(1, -1))
             : X1[i] + 10
-        );
-    
+        )
+
       setTravelTimeDuration({
-        color: [barStat ? "#625ADF" : "#7ACAF4"],
+        color: ["#625ADF"],
         tooltip: {
           formatter: (a) => {
             return `<div style='padding:5px 0px; color:#101828; min-width:100px;'><span style='font-weight:600;'>${a.data[3]}</span><div style='margin:5px 0 ;border-top:1px solid #E4E7EC;'></div>Time: <b>${a.data[0]}-${a.data[1]} Minutes</b>
               <br/>
               Total: <b>${a.data[2]}</b>
-              </div>`;
+              </div>`
           },
         },
         xAxis: {
@@ -224,10 +223,10 @@ export const CommutingPattern = () => {
           {
             type: "custom",
             renderItem: function (params, api) {
-              var yValue = api.value(2);
-              var start = api.coord([api.value(0), yValue]);
-              var size = api.size([api.value(1) - api.value(0), yValue]);
-              var style = api.style();
+              var yValue = api.value(2)
+              var start = api.coord([api.value(0), yValue])
+              var size = api.size([api.value(1) - api.value(0), yValue])
+              var style = api.style()
               return {
                 type: "rect",
                 shape: {
@@ -237,7 +236,7 @@ export const CommutingPattern = () => {
                   height: size[1],
                 },
                 style: style,
-              };
+              }
             },
             label: {
               show: true,
@@ -250,14 +249,14 @@ export const CommutingPattern = () => {
               tooltip: [0, 1, 2],
               itemName: 3,
             },
-            data: data.dataset.source
+            data: result.data.dataset.source
               .slice(1)
-              .map((a, i) => [X1[i], X2[i], a[1], "Train"]),
+              .map((a, i) => [X1[i], X2[i], a[1], transport]),
           },
         ],
-      });
+      })
     } catch (error) {
-      console.log("ERROR", error);
+      console.log("ERROR", error)
     }
   }
 
@@ -269,31 +268,31 @@ export const CommutingPattern = () => {
           destination: destination,
           transport: transport,
           time: getTime(),
-        });
-        console.log("getTravelTime", result);
+        })
         const X1 = result.data.dataset.source
+
           .slice(1)
           .map((a) =>
             parseFloat(a[0].split(",")[0].slice(1, -1))
               ? parseFloat(a[0].split(",")[0].slice(1, -1))
               : 0
-          );
+          )
         const X2 = result.data.dataset.source
           .slice(1)
           .map((a, i) =>
             parseFloat(a[0].split(",")[1].slice(1, -1))
               ? parseFloat(a[0].split(",")[1].slice(1, -1))
               : X1[i] + 10
-          );
-        setTravelTimeDurationOrigin(option)
+          )
+        // setTravelTimeDurationOrigin(option)
         setTravelTimeDurationOrigin({
-          color: [barStat ? "#625ADF" : "#7ACAF4"],
+          color: ["#7ACAF4"],
           tooltip: {
             formatter: (a) => {
               return `<div style='padding:5px 0px; color:#101828; min-width:100px;'><span style='font-weight:600;'>${a.data[3]}</span><div style='margin:5px 0 ;border-top:1px solid #E4E7EC;'></div>Time: <b>${a.data[0]}-${a.data[1]} Minutes</b>
                 <br/>
                 Total: <b>${a.data[2]}</b>
-                </div>`;
+                </div>`
             },
           },
           xAxis: {
@@ -304,10 +303,10 @@ export const CommutingPattern = () => {
             {
               type: "custom",
               renderItem: function (params, api) {
-                var yValue = api.value(2);
-                var start = api.coord([api.value(0), yValue]);
-                var size = api.size([api.value(1) - api.value(0), yValue]);
-                var style = api.style();
+                var yValue = api.value(2)
+                var start = api.coord([api.value(0), yValue])
+                var size = api.size([api.value(1) - api.value(0), yValue])
+                var style = api.style()
                 return {
                   type: "rect",
                   shape: {
@@ -317,7 +316,7 @@ export const CommutingPattern = () => {
                     height: size[1],
                   },
                   style: style,
-                };
+                }
               },
               label: {
                 show: true,
@@ -332,146 +331,141 @@ export const CommutingPattern = () => {
               },
               data: result.data.dataset.source
                 .slice(1)
-                .map((a, i) => [X1[i], X2[i], a[1], "Train"]),
+                .map((a, i) => [X1[i], X2[i], a[1], transport]),
             },
           ],
-        });
+        })
       }
     } catch (error) {
-      console.log("ERROR", error);
+      console.log(error)
     }
   }
 
   async function getModeSplit() {
     try {
-      const result = await getDataModeSplit({
-        ODC: ODC,
-        transport: transport,
-        time: getTime,
-      });
-      const item = result.data.dataset.source.slice(1).map((a) => a[0]);
-      const value = result.data.dataset.source.slice(1).map((a) => a[1]);
+      const result = await getDataModeSplit(getTime())
+      const item = result.data.dataset.source.slice(1).map((a) => a[0])
+      const value = result.data.dataset.source.slice(1).map((a) => a[1])
       const combine = value.map((a, i) => {
-        return { name: item[i], value: a };
-      });
-      setMultiModalSplit({
-        tooltip: {
-          trigger: "item",
-          formatter:
-            "<div style='padding:5px 0px; color:#101828; min-width:100px;'><span style='font-weight:600;'>{b}</span><div style='margin:5px 0 ;border-top:1px solid #E4E7EC;'></div>Total: <b>{c}</b></div>",
-        },
-        legend: {
-          orient: "vertical",
-          bottom: "0%",
-          left: "40%",
-          icon: "circle",
-        },
+        return { name: item[i], value: a }
+      })
+      if (combine) {
+        setMultiModalSplit({
+          tooltip: {
+            trigger: "item",
+            formatter:
+              "<div style='padding:5px 0px; color:#101828; min-width:100px;'><span style='font-weight:600;'>{b}</span><div style='margin:5px 0 ;border-top:1px solid #E4E7EC;'></div>Total: <b>{c}</b></div>",
+          },
+          legend: {
+            orient: "vertical",
+            bottom: "0%",
+            left: "40%",
+            icon: "circle",
+          },
 
-        series: [
-          {
-            label: {
-              position: "inner",
-              formatter: "{d}%",
-              color: "white",
-            },
-            type: "pie",
-            radius: "50%",
-            data: combine,
-            emphasis: {
-              itemStyle: {
-                shadowBlur: 10,
-                shadowOffsetX: 0,
-                shadowColor: "rgba(0, 0, 0, 0.5)",
+          series: [
+            {
+              label: {
+                position: "inner",
+                formatter: "{d}%",
+                color: "white",
+              },
+              type: "pie",
+              radius: "50%",
+              data: combine,
+              emphasis: {
+                itemStyle: {
+                  shadowBlur: 10,
+                  shadowOffsetX: 0,
+                  shadowColor: "rgba(0, 0, 0, 0.5)",
+                },
               },
             },
-          },
-        ],
-      });
+          ],
+        })
+      } else {
+        console.log("gagal")
+        setMultiModalSplit(null)
+      }
     } catch (error) {
-      console.log(error);
+      console.log(error)
     }
   }
   // Function for get Inital data if
   async function InitData() {
-    await getLocationOrigin();
-    await getAllHeatMap();
+    await getLocationOrigin()
+    await getAllHeatMap()
     // await getFlowMap();
-    await getTravelTimeJakarta();
+    await getTravelTimeJakarta()
     // // await getDataODTren();
-    await getDataPeakTravel();
-    await getModeSplit();
+    await getDataPeakTravel()
+    await getModeSplit()
   }
 
   async function getCount() {
     try {
-      await getCountOriginDestination(
+      const result = await getCountOriginDestination(
         origin[0],
         destination[0],
         transport,
         getTime()
       )
-        .then((res) => {
-          console.log("REsult getCountOriginDestination => ", res);
-          if (res.data.features) {
-            setTotalTrip(res.data.features[0].properties.c);
-          } else {
-            setTotalTrip("No Data");
-          }
-
-          // setListLocationDestination(res.dataset.source.slice(1));
-        })
-        .finally(() => {
-          setIsLoading(false);
-        });
+      setTotalTrip(
+        result?.data?.dataset?.source.length > 1
+          ? result.data.dataset.source[1][4]
+          : null
+      )
+      // console.log(result.data.dataset.source[1][4])
     } catch (error) {
-      console.log(error);
+      console.log(error)
     }
   }
 
   // Initial State
   useEffect(() => {
-    InitData();
-  }, []);
+    InitData()
+  }, [])
 
   // Refresh listDestination after selected Origin
   useEffect(() => {
     if (origin) {
-      setDestination(null);
-      setTotalTrip("no Data");
-      getLocationDestination();
+      setDestination(null)
+      setTotalTrip(null)
+      getLocationDestination()
     }
-  }, [origin]);
+  }, [origin])
 
   useEffect(() => {
+    setTravelTimeDurationOrigin()
     if (origin && destination) {
-      getDataPeakTravel();
-      getCount();
-      getTravelTimeOriginDestination();
+      getDataPeakTravel()
+      getCount()
+      getTravelTimeOriginDestination()
     }
-  }, [origin, destination]);
+  }, [origin, destination])
 
   useEffect(() => {
     // TODO: Handle if data change from map to table without change other filter
     if (getTime().length > 1 && transport) {
-      getDataPeakTravel();
+      getDataPeakTravel()
       if (origin && destination) {
-        getCount();
+        getCount()
       }
       if (showTable === true) {
-        setIsLoading(true);
-        getAllHeatMap();
+        setIsLoading(true)
+        getAllHeatMap()
       } else {
         // setIsLoading(true);
-        getLocationOrigin();
-        getFlowMap();
+        getLocationOrigin()
+        getFlowMap()
       }
     }
-  }, [selectedWeekly, transport, showTable]);
+  }, [selectedWeekly, transport, showTable])
 
   // Function Utils
   function getTime() {
-    const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"));
-    return getTime;
+    const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"))
+    return getTime
   }
 
   // function checkStateData() {
@@ -517,7 +511,7 @@ export const CommutingPattern = () => {
                 isOpen={isOpenLocation}
                 handleOpen={handleLocationOpen}
                 handleClose={() => {
-                  setIsOpenLocation(false);
+                  setIsOpenLocation(false)
                 }}
                 handleApply={handleApply}
               />
@@ -719,59 +713,43 @@ export const CommutingPattern = () => {
               >
                 Jakarta
               </div>
-              {origin && destination ? (
-                <div
-                  style={{
-                    cursor: "pointer",
-                    borderBottom: barStat
-                      ? "1px solid #D0D5DD"
-                      : "2px solid #625ADF",
-                    width: "50%",
-                    fontSize: 14,
-                    display: "flex",
-                    justifyContent: "center",
-                    color: barStat ? "#475467" : "#625ADF",
-                    paddingBottom: 10,
-                  }}
-                  onClick={() => {
-                    // TODO: Add Condition if Data origin and Destination is null
-                    setBarStat(false);
-                  }}
-                >
-                  Origin and Destination
-                </div>
-              ) : (
-                <div
-                  style={{
-                    cursor: "not-allowed",
-                    borderBottom: barStat
-                      ? "1px solid #D0D5DD"
-                      : "2px solid #625ADF",
-                    width: "50%",
-                    fontSize: 14,
-                    display: "flex",
-                    justifyContent: "center",
-                    color: barStat ? "#475467" : "#625ADF",
-                    paddingBottom: 10,
-                  }}
-                >
-                  Origin and Destination
-                </div>
-              )}
+              <div
+                style={{
+                  cursor: travelTimeDurationOrigin ? "pointer" : "not-allowed",
+                  borderBottom: barStat
+                    ? "1px solid #D0D5DD"
+                    : "2px solid #625ADF",
+                  width: "50%",
+                  fontSize: 14,
+                  display: "flex",
+                  justifyContent: "center",
+                  color: barStat ? "#475467" : "#625ADF",
+                  paddingBottom: 10,
+                }}
+                onClick={() => {
+                  travelTimeDurationOrigin
+                    ? setBarStat(false)
+                    : setBarStat(true)
+                }}
+              >
+                Origin and Destination
+              </div>
             </div>
-            {barStat ? (travelTimeDuration ? (
-               <ReactEcharts
-               style={{
-                 padding: 0,
-                 width: "100%",
-                 display: "flex",
-               }}
-               option={travelTimeDuration}
-               notMerge={true}
-             />
-            ) : null) :  null}
+            {/* {barStat ? (
+              travelTimeDuration ? (
+                <ReactEcharts
+                  style={{
+                    padding: 0,
+                    width: "100%",
+                    display: "flex",
+                  }}
+                  option={travelTimeDuration}
+                  notMerge={true}
+                />
+              ) : null
+            ) : null} */}
             {/* <div>AA</div> */}
-            {/* {barStat
+            {barStat
               ? travelTimeDuration && (
                   <ReactEcharts
                     style={{
@@ -793,7 +771,7 @@ export const CommutingPattern = () => {
                     option={travelTimeDurationOrigin}
                     notMerge={true}
                   />
-                )} */}
+                )}
           </div>
 
           <div style={{ marginTop: 20, position: "relative" }}>
@@ -824,5 +802,5 @@ export const CommutingPattern = () => {
         </div>
       </div>
     </Container>
-  );
-};
+  )
+}
