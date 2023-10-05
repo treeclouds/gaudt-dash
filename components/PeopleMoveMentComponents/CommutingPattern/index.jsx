@@ -430,7 +430,7 @@ export const CommutingPattern = () => {
   // Refresh listDestination after selected Origin
   useEffect(() => {
     if (origin) {
-      setDestination(null)
+      // setDestination(null)
       setTotalTrip(null)
       getLocationDestination()
     }
