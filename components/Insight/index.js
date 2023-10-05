@@ -53,7 +53,7 @@ const IndexPage = () => {
             await loadPDFWithBlob(pdfData);
             setTimeout(() => {
               setLoading(false);
-            }, 5000);
+            }, 2000);
           }
         }
       } catch (error) {
