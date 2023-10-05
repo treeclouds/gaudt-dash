@@ -57,69 +57,68 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
 
     const HeatMap = async function () {
 
-      const results = await getCountHeatMapFunction(transport);
-      if (results.status === 200) {
-        setInitialLoading(false);
-        if (results?.data?.dataset?.source.length > 0) {
-          results?.data?.dataset?.source?.shift();
-       
-          const sortedSource = results.data.dataset.source.sort((a, b) => a[0] - b[0]);
-          const uniqueOrigins = [
-            ...new Set(sortedSource.map((entry) => `${entry[0]}-${entry[1]}`)),
-          ];
-          const uniqueDestinations = [
-            ...new Set(sortedSource.map((entry) => `${entry[2]}-${entry[3]}`)),
-          ];
+      const results = allData
+    
+      setInitialLoading(false);
+      if (results?.dataset?.source.length > 0) {
+        results?.dataset?.source?.shift();
+        
+        const sortedSource = results.dataset.source.sort((a, b) => a[0] - b[0]);
+        const uniqueOrigins = [
+          ...new Set(sortedSource.map((entry) => `${entry[0]}-${entry[1]}`)),
+        ];
+        const uniqueDestinations = [
+          ...new Set(sortedSource.map((entry) => `${entry[2]}-${entry[3]}`)),
+        ];
 
-          const uniqueOriginNames = [
-            ...new Set(sortedSource.map((entry) => entry[0])),
-          ];
-          const uniqueDestinationNames = [
-            ...new Set(sortedSource.map((entry) => entry[2])),
-          ];
+        const uniqueOriginNames = [
+          ...new Set(sortedSource.map((entry) => entry[0])),
+        ];
+        const uniqueDestinationNames = [
+          ...new Set(sortedSource.map((entry) => entry[2])),
+        ];
 
-          const originLookup = Object.fromEntries(
-            uniqueOrigins.map((key, index) => [key, index])
-          );
-          const destinationLookup = Object.fromEntries(
-            uniqueDestinations.map((key, index) => [key, index])
-          );
+        const originLookup = Object.fromEntries(
+          uniqueOrigins.map((key, index) => [key, index])
+        );
+        const destinationLookup = Object.fromEntries(
+          uniqueDestinations.map((key, index) => [key, index])
+        );
 
-          const highestCount = results.data.dataset.source.reduce(
-            (max, item) => {
-              const count = item[4]; // Access the fifth element (index 4)
-              return count > max ? count : max;
-            },
-            -Infinity
-          ); 
+        const highestCount = results.dataset.source.reduce(
+          (max, item) => {
+            const count = item[4]; // Access the fifth element (index 4)
+            return count > max ? count : max;
+          },
+          -Infinity
+        ); 
 
-          const lowestCount = results.data.dataset.source.reduce(
-            (min, item) => {
-              const count = item[4]; // Access the fifth element (index 4)
-              return count < min ? count : min;
-            },
-            Infinity
-          ); 
+        const lowestCount = results.dataset.source.reduce(
+          (min, item) => {
+            const count = item[4]; // Access the fifth element (index 4)
+            return count < min ? count : min;
+          },
+          Infinity
+        ); 
 
-          const transformedData = sortedSource.map((value) => {
-            const originKey = `${value[0]}-${value[1]}`;
-            const destinationKey = `${value[2]}-${value[3]}`;
-            const indexOrigin = originLookup[originKey];
-            const indexDestination = destinationLookup[destinationKey];
-            const count = value[4];
-            return [indexOrigin, indexDestination, count];
-          }); 
+        const transformedData = sortedSource.map((value) => {
+          const originKey = `${value[0]}-${value[1]}`;
+          const destinationKey = `${value[2]}-${value[3]}`;
+          const indexOrigin = originLookup[originKey];
+          const indexDestination = destinationLookup[destinationKey];
+          const count = value[4];
+          return [indexOrigin, indexDestination, count];
+        }); 
 
-          setData(transformedData);
-          setMinCount(lowestCount);
-          setMaxCount(highestCount);
-          setOrigin(transformArray(uniqueOriginNames, transport));
-          setDestination(transformArray(uniqueDestinationNames, transport));
-        } else {
-          return;
-        }
-
+        setData(transformedData);
+        setMinCount(lowestCount);
+        setMaxCount(highestCount);
+        setOrigin(transformArray(uniqueOriginNames, transport));
+        setDestination(transformArray(uniqueDestinationNames, transport));
+      } else {
+        return;
       }
+     
     };
     HeatMap();
   }, [transport]);
