@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
 import ReactEcharts from "echarts-for-react";
-import { getCountHeatMapFunction } from "../../../../api/saga";
 import { TableWrapper, LoadingWrapper } from "./element";
 import UniversalCookie from "universal-cookie";
 import Image from "next/image";
@@ -62,8 +61,9 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
       setInitialLoading(false);
       if (results?.dataset?.source.length > 0) {
         results?.dataset?.source?.shift();
-        
-        const sortedSource = results.dataset.source.sort((a, b) => a[0] - b[0]);
+        console.log( results?.dataset?.source)
+        const sortedSource = results.dataset.source.sort((a, b) => b[4] - a[4]);
+
         const uniqueOrigins = [
           ...new Set(sortedSource.map((entry) => `${entry[0]}-${entry[1]}`)),
         ];

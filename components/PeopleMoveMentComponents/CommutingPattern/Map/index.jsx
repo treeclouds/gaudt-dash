@@ -4,6 +4,7 @@ import { FlowMapLayer } from "@flowmap.gl/layers";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { Map as ReactMapGl } from "react-map-gl";
 import styled from "styled-components";
+import Image from "next/image";
 
 const ToolWrapper = styled.div`
   position: absolute;
@@ -32,6 +33,23 @@ const ToolWrapper = styled.div`
   }
 `;
 
+const DragWarning = styled.div`
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
+  gap: 1rem;
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid;
+  border-radius: 10px;
+  padding: 1% 2%;
+  background-color: white;
+  z-index: 999;
+`;
+
 const MAPBOX_ACCESS_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 const MAPBOX_STYLE_DARK = "mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76";
@@ -39,6 +57,11 @@ const MAPBOX_STYLE_DARK = "mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76";
 const FlowMap = (props) => {
   const [tooltip, setTooltip] = useState(null);
   const [miniReload, setMiniReload] = useState(false);
+  const [hide, setHide] = useState(false);
+  useEffect(() => {
+    setHide(false);
+
+  }, [props.transport]);
   const viewStateInitial = {
     width: 1,
     height: 1,
@@ -73,31 +96,31 @@ const FlowMap = (props) => {
     if (props.transport === "MRT") {
       setViewState({
         ...viewState,
-        latitude: -6.193035,
-        longitude: 106.823073,
-        zoom: 12,
+        latitude: -6.235837,
+        longitude: 106.825385,
+        zoom: 11,
       });
     } else if (props.transport === "LRT") {
       setViewState({
         ...viewState,
-        latitude: -6.176054,
-        longitude: 106.895582,
-        zoom: 12,
+        latitude: -6.169622,
+        longitude: 106.977923,
+        zoom: 11,
       });
     } else if (props.transport === "TJ") {
       setViewState({
         ...viewState,
-        latitude: -6.155147,
-        longitude: 106.836805,
-        zoom: 12,
+        latitude: -6.188737,
+        longitude: 106.830195,
+        zoom: 11,
       });
     } else {
       // Default case when props.transport doesn't match any condition
       setViewState({
         ...viewState,
-        latitude: -6.155147,
-        longitude: 106.836805,
-        zoom: 12,
+        latitude: -6.188737,
+        longitude: 106.830195,
+        zoom: 11,
       });
     }
     setMiniReload(!miniReload);
@@ -112,7 +135,7 @@ const FlowMap = (props) => {
     props.setSelectedDestination(arrDest);
     props.setTotalTrip(count);
     props.setIsSearchDestination(false);
-  }
+  };
   const onHover = (event, info) => {
     test = {
       x: event?.x,
@@ -242,6 +265,21 @@ const FlowMap = (props) => {
 
   return (
     <div style={{ position: "relative" }}>
+      {hide ? null : (
+        <DragWarning>
+          <Image src="/icons/drag.svg" alt="Icon" width={20} height={20} />
+          Drag the table horizontally or vertically to see origin and
+          destination details
+          <Image
+            className="cursor-pointer"
+            src="/icons/heat_cancel.svg"
+            alt="Icon"
+            width={20}
+            height={20}
+            onClick={() => setHide(true)}
+          />
+        </DragWarning>
+      )}
       {miniReload ? (
         <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
       ) : (
