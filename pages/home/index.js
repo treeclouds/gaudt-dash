@@ -23,7 +23,7 @@ const Home = () => {
   };
   return (
     <Layout>
-      <WelcomeHeader name="Danela" onClick={handleMenu} menu={menu} />
+      <WelcomeHeader name="" onClick={handleMenu} menu={menu} />
       {renderContent()}
     </Layout>
   );

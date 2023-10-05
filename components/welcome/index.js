@@ -7,7 +7,7 @@ const WelcomeHeader = ({name, onClick,menu}) => {
 
   return (
     <WelcomeWrapper>
-      <p className='h48-medium'>Welcome, {name}</p>
+      <p className='h48-medium'>Welcome</p>
       <div className='welcome-button-wrapper'>
         <div className={menu==="demo"?"active":""} onClick={()=>router.push("/home/demo")}>Showcase</div>
         <div className={menu==="explore"?"active":""} onClick={()=>router.push("/home/explore")}>Explore</div>
