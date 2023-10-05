@@ -15,6 +15,7 @@ const WeeklyDatePicker = ({
 }) => {
   
   useEffect(() => {
+    console.log("gero = "+defaultValue);
     if (defaultValue) {
       setValue(defaultValue)
     } else {

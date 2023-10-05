@@ -485,7 +485,8 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             <div
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
-              <WeeklyDatePicker value={week1} setValue={setWeek1} />
+            <WeeklyDatePicker value={[new DateObject("2023/01/02"), new DateObject("2023/01/08")]} setValue={setWeek1} />
+              {/* <WeeklyDatePicker value={week1} setValue={setWeek1} /> */}
             </div>
           </>
         ) : (
@@ -604,14 +605,14 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         <></>
       )}
       <br />
-      <div className={`${styles.labelDate}`}>Central Tendency</div>
+      {/* <div className={`${styles.labelDate}`}>Central Tendency</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <DropDown
           name={filterCentral}
           items={["Mean", "Median"]}
           setValue={setFilterCentral}
         />
-      </div>
+      </div> */}
 
       <div className={`${styles.chartContainer}`}>
         <div className={`${styles.legend}`}>
@@ -732,7 +733,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         </div>
         <div className={`${styles.chart}`}>
           <ReactEcharts
-            style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
+            style={{ margin: 0, padding: 0, width: "150%", height: "100%", scale: ".75", left: "-80%", transform: "translateX(50%)" }}
             option={option}
             notMerge={true}
           />

@@ -155,7 +155,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
               width: "100%",
               height: "100%",
               pointerEvents: "none",
-              opacity: 0.4,
+              opacity: 0.0,
               borderBottom: 0,
               borderRadius: "5px 5px 0 0",
             }}

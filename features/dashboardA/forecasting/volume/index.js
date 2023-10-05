@@ -457,7 +457,7 @@ export const Volume = ({ filterName }) => {
         <div className={`${styles.chart}`}>
           {data ? (
             <ReactEcharts
-              style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
+              style={{ margin: 0, padding: 0, width: "150%", height: "100%", scale: ".75", left: "-73%", transform: "translateX(50%)" }}
               option={data}
               notMerge={true}
             />

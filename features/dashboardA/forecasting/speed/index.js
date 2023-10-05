@@ -263,14 +263,14 @@ export const Speed = ({
         <SwitchButton items={filter} pos={poss} setPos={setPoss} />
       </div>
       <br />
-      <div className={`${styles.labelDate}`}>Central Tendency</div>
+      {/* <div className={`${styles.labelDate}`}>Central Tendency</div>
       <div className="mt-2" style={{ position: "relative" }}>
         <DropDown
           name={filterCentral}
           items={["Mean", "Median"]}
           setValue={setFilterCentral}
         />
-      </div>
+      </div> */}
       <div className={`${styles.chartContainer}`}>
         <div className={`${styles.legend}`}>
           <div className={`${styles.basedLegend}`}>
