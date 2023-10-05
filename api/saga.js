@@ -82,7 +82,6 @@ export async function getPeakTravelTime({
             {}
           )
           .then((res) => {
-            console.log("RES => ", res)
             resolve(res)
           })
           .catch((err) => {
@@ -145,7 +144,6 @@ export async function getDataModeSplit(time) {
           {}
         )
         .then((res) => {
-          console.log("RES => ", res)
           resolve(res)
         })
         .catch((err) => {
@@ -159,7 +157,6 @@ export async function getDataModeSplit(time) {
 }
 export async function getTravelTime({ origin, destination, transport, time }) {
   try {
-    console.log("TIME", time)
     if (origin && destination) {
       return new Promise(async (resolve) => {
         axios
@@ -168,7 +165,6 @@ export async function getTravelTime({ origin, destination, transport, time }) {
             {}
           )
           .then((res) => {
-            console.log("RES => ", res)
             resolve(res)
           })
           .catch((err) => {
@@ -293,7 +289,7 @@ export async function getCountHeatMapFunction(mode) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=${mode}&limit=10`
+        `${BASE_URL_DEV}/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=${mode}&limit=12`
       )
       .then((res) => {
         resolve(res)

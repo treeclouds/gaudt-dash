@@ -45,7 +45,7 @@ export const getAllDataFlowMap = async({transport, time}) => {
 export const getAllDataHeatMap = async({transport, time}) => {
   try {
     const res = await fetch(
-      `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&sort=desc&limit=10`
+      `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&sort=desc&limit=12`
     )
     const data = await res.json()
     console.log(data)
