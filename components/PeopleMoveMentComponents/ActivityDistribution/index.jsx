@@ -25,6 +25,7 @@ import {
 } from "./getAPI"
 import OutsideAlerter from "./Function"
 import { DiagramZoom } from "./DiagramZoom"
+import DateObject from "react-date-object"
 
 const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"]
 const ActivityDistribution = () => {
@@ -375,7 +376,7 @@ const ActivityDistribution = () => {
               <div className="t14-medium">Layer</div>
               <div style={{ position: "relative" }}>
                 <WeeklyDatePicker
-                  value={selectedWeekly}
+                  value={[new DateObject("2023/03/01"), new DateObject("2023/03/06")]}
                   setValue={setSelectedWeekly}
                   rangeOneWeek={false}
                 />

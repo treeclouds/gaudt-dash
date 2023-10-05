@@ -158,7 +158,10 @@ export const CommutingPattern = () => {
             data: hour,
           },
           yAxis: {
-            type: "value",
+            type: 'value',
+            axisLabel: {
+              formatter: val => (val >= 1000 ? `${val / 1000}K` : val),
+            }
           },
           series: [
             {
@@ -219,7 +222,12 @@ export const CommutingPattern = () => {
         xAxis: {
           scale: true,
         },
-        yAxis: {},
+        yAxis: {
+          type: 'value',
+          axisLabel: {
+            formatter: val => (val >= 1000 ? `${val / 1000}K` : val),
+          }
+        },
         series: [
           {
             type: "custom",
@@ -299,7 +307,12 @@ export const CommutingPattern = () => {
           xAxis: {
             scale: true,
           },
-          yAxis: {},
+          yAxis: {
+            type: 'value',
+            axisLabel: {
+              formatter: val => (val >= 1000 ? `${val / 1000}K` : val),
+            }
+          },
           series: [
             {
               type: "custom",
@@ -502,7 +515,7 @@ export const CommutingPattern = () => {
             {/* Filter Origin and Destination */}
             <div style={{ height: 52, width: 300 }}>
               <DropDownFilter
-                placeholder={"Select All Jakarta"}
+                placeholder={"Select Origin and Destination"}
                 transport={transport}
                 listData={listLocationOrigin}
                 origin={origin}
@@ -689,7 +702,7 @@ export const CommutingPattern = () => {
               <ReactEcharts
                 style={{
                   padding: 0,
-                  width: "100%",
+                  width: "110%",
                   display: "flex",
                 }}
                 option={peakTravelTime}
@@ -765,7 +778,7 @@ export const CommutingPattern = () => {
                   <ReactEcharts
                     style={{
                       padding: 0,
-                      width: "100%",
+                      width: "110%",
                       display: "flex",
                     }}
                     option={travelTimeDuration}
@@ -776,7 +789,7 @@ export const CommutingPattern = () => {
                   <ReactEcharts
                     style={{
                       padding: 0,
-                      width: "100%",
+                      width: "110%",
                       display: "flex",
                     }}
                     option={travelTimeDurationOrigin}

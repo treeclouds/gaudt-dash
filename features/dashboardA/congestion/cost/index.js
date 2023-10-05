@@ -16,6 +16,7 @@ import {
   timecostYear1,
   timecostYear2,
 } from "../../atom"
+import DateObject from "react-date-object"
 
 export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   const [count, setCount] = useState(0)
@@ -642,7 +643,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         </div>
         <div className={`${styles.chart}`}>
           <ReactEcharts
-            style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
+            style={{ margin: 0, padding: 0, width: "150%", height: "100%", scale: ".75", left: "-75%", transform: "translateX(50%)" }}
             option={option}
             notMerge={true}
           />

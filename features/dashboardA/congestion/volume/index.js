@@ -21,6 +21,8 @@ import {
   timevolumeWeek1,
   timevolumeWeek2,
 } from "../../atom"
+import DateObject from "react-date-object"
+
 export const Volume = ({
   startDate,
   setStartDate,
@@ -699,6 +701,12 @@ export const Volume = ({
         },
         show: false,
       },
+      yAxis: {
+        type: 'value',
+        axisLabel: {
+          formatter: val => (val >= 1000 ? `${val / 1000}K` : val),
+        }
+      },
       series: yAxis,
     }
     setOption(tryData)
@@ -789,7 +797,8 @@ export const Volume = ({
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker value={week1} setValue={setWeek1} />
+              <WeeklyDatePicker value={[new DateObject("2023/01/02"), new DateObject("2023/01/08")]} setValue={setWeek1} />
+                {/* <WeeklyDatePicker value={week1} setValue={setWeek1} /> */}
               </div>
             </>
           ) : (
@@ -1048,7 +1057,7 @@ export const Volume = ({
         </div>
         <div className={`${styles.chart}`}>
           <ReactEcharts
-            style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
+            style={{ margin: 0, padding: 0, width: "140%", height: "100%", scale: ".75", left: "-73%", transform: "translateX(50%)" }}
             option={option}
             notMerge={true}
           />

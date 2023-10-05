@@ -92,7 +92,7 @@ export const Traffic = ({ filter, menu, allData, count, setCount }) => {
           <div className={`${styles.summaryBox}`}>
             <div className={`${styles.summaryHeader}`}>
               <div className={`${styles.summaryTitle}`}>Summary</div>
-              <div className={`${styles.summaryIcon}`}>
+              {/* <div className={`${styles.summaryIcon}`}>
                 <Image
                   alt="/icons/options.svg"
                   src={"/icons/options.svg"}
@@ -100,7 +100,7 @@ export const Traffic = ({ filter, menu, allData, count, setCount }) => {
                   height={20}
                   style={{ cursor: "pointer" }}
                 />
-              </div>
+              </div> */}
             </div>
             <div className={`${styles.summaryFooter}`}>
               {date ? `Last Update ${date}` : ""}
@@ -110,7 +110,7 @@ export const Traffic = ({ filter, menu, allData, count, setCount }) => {
 
         <div className={`${styles.title}`}>
           Top Congested Road
-          <div className={`${styles.summaryIcon}`}>
+          {/* <div className={`${styles.summaryIcon}`}>
             <Image
               alt="/icons/options.svg"
               src={"/icons/options.svg"}
@@ -118,7 +118,7 @@ export const Traffic = ({ filter, menu, allData, count, setCount }) => {
               height={20}
               style={{ cursor: "pointer" }}
             />
-          </div>
+          </div> */}
         </div>
 
         <div className={`${styles.content}`}>
@@ -149,21 +149,21 @@ export const Traffic = ({ filter, menu, allData, count, setCount }) => {
                 fontSize: 16,
               }}
             >
-              <Image
+              {/* <Image
                 alt="/icons/monitorActive.svg"
                 src={"/icons/monitorActive.svg"}
                 width={20}
                 height={20}
-              />
+              /> */}
               <span s>Real-time Congestion</span>
             </div>
-            <Image
+            {/* <Image
               alt="/icons/options.svg"
               src={"/icons/options.svg"}
               width={20}
               height={20}
               style={{ cursor: "pointer" }}
-            />
+            /> */}
           </div>
         </div>
 
@@ -209,21 +209,21 @@ export const Traffic = ({ filter, menu, allData, count, setCount }) => {
         <div className={`${styles.content}`}>
           <div className={`${styles.titleIcon}`}>
             <div className={`${styles.titleIconLeft}`}>
-              <Image
+              {/* <Image
                 alt="/icons/speed-congestion.svg"
                 src={"/icons/speed-congestion.svg"}
                 width={20}
                 height={20}
-              />
+              /> */}
               <div className={`${styles.titleLeft}`}>Speed</div>
             </div>
-            <Image
+            {/* <Image
               alt="/icons/options.svg"
               src={"/icons/options.svg"}
               width={20}
               height={20}
               style={{ cursor: "pointer" }}
-            />
+            /> */}
           </div>
         </div>
 
@@ -325,21 +325,21 @@ export const Traffic = ({ filter, menu, allData, count, setCount }) => {
         <div className={`${styles.content}`}>
           <div className={`${styles.titleIcon}`}>
             <div className={`${styles.titleIconLeft}`}>
-              <Image
+              {/* <Image
                 alt="/icons/volume-congestion.svg"
                 src={"/icons/volume-congestion.svg"}
                 width={20}
                 height={20}
-              />
+              /> */}
               <div className={`${styles.titleLeft}`}>Volume</div>
             </div>
-            <Image
+            {/* <Image
               alt="/icons/options.svg"
               src={"/icons/options.svg"}
               width={20}
               height={20}
               style={{ cursor: "pointer" }}
-            />
+            /> */}
           </div>
         </div>
         <div className={`${styles.contentCard}`}>

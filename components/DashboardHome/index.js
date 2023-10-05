@@ -160,7 +160,7 @@ const DashboardHome = ({ token }) => {
                 </button>
               ) : (
                 <div className="t12-regular footer-card">
-                  Viewed: {val.date}
+                  {/* Viewed: {val.date} */}
                 </div>
               )}
             </CardItem>
@@ -213,7 +213,7 @@ const DashboardHome = ({ token }) => {
                 </button>
               ) : (
                 <div className="t12-regular footer-card">
-                  Viewed: {val.date}
+                  {/* Viewed: {val.date} */}
                 </div>
               )}
             </CardItem>
@@ -264,7 +264,7 @@ const DashboardHome = ({ token }) => {
                 </button>
               ) : (
                 <div className="t12-regular footer-card">
-                  Viewed: {val.date}
+                  {/* Viewed: {val.date} */}
                 </div>
               )}
             </CardItem>

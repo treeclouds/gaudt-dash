@@ -86,7 +86,7 @@ export const Forecasting = ({ filter, count, setCount, allData }) => {
             className={`${styles.body} d-flex justify-content-between px-4 mb-1 pt-3 fw-bolder`}
           >
             <div className={`${styles.title}`}>Summary</div>
-            <div>
+            {/* <div>
               <Image
                 alt="/icons/options.svg"
                 src={"/icons/options.svg"}
@@ -94,7 +94,7 @@ export const Forecasting = ({ filter, count, setCount, allData }) => {
                 height={20}
                 style={{ cursor: "pointer" }}
               />
-            </div>
+            </div> */}
           </div>
           <div className={`px-4 ${styles.lastUpdate}`}>
             <span>{date ? `Last Update ${date}` : ""}</span>

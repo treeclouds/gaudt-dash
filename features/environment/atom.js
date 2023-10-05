@@ -8,7 +8,8 @@ export const timeenvHour1 = atom({
 })
 export const timeenvHour2 = atom({
   key: "timeenvHour2",
-  default: undefined,
+  default: new DateObject("2023/01/01"),
+  // default: undefined,
 })
 export const timeenvWeek1 = atom({
   key: "timeenvWeek1",
