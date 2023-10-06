@@ -32,14 +32,14 @@ const MultiCard = ({ color, data }) => {
         </IconTitle>
         <div className={`row`}>
           <div className={`col-4 t14-regular`}>Apartment</div>
-          <div className={`col-8 t16-bold`} >
-            : {formatCurrency(data.rentalApart)} / Month
+          <div className={`col-8`}>
+            <span className={`t16-bold`}>: {formatCurrency(data.rentalApart)}</span> <span className={`t14-regular`}>/ Month</span>
           </div>
         </div>
         <div className={`row`}>
           <div className={`col-4 t14-regular`}>House</div>
-          <div className={`col-8 t16-bold`} >
-            : {formatCurrency(data.rentalHouse)} / Month
+          <div className={`col-8`} >
+            <span className={`t16-bold`}>: {formatCurrency(data.rentalHouse)}</span> <span className={`t14-regular`}>/ Month</span>
           </div>
         </div>
         {/* <div className={`row `}>
@@ -58,10 +58,10 @@ const MultiCard = ({ color, data }) => {
             width={20}
             height={20}
           />
-          Mortgage / Month
+          Mortgage
         </IconTitle>
         <Row>
-          <Value>{formatCurrency(data.mortgage)}</Value>
+          <Value>{formatCurrency(data.mortgage)} <span className={`t14-regular`}>/ Month</span></Value>
         </Row>
       </Body>
     </Box>

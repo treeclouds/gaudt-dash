@@ -237,18 +237,15 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             ) {
               return `<div style="margin-right:20px;"><b>${
                 a[0].axisValue
-              }</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/></b>  <div style="display:flex;align-items:center;">
+              }</b><br/>(*g per passenger per trip)</br><div style="display: grid; row-gap: .25rem; margin-top: 1rem;"><b>Selected <span style="font-weight: 400;">(${moment(hour1.toString()).format("DD MMM YYYY")})</span> <br/></b>  <div style="display:flex;align-items:center;">
               <Image
               src="/icons/circlepurple.svg"
               alt="/icons/circlepurple.svg"
               width={15}
               height={15}
-              style="margin-right: 5px;"
-            />${
-              a[0].seriesName
-            }:  <b> <span style="visibility: hidden;">t</span> ${
+            /> <b><span style="visibility: hidden;">t</span> ${
                 a[0].value
-              }g CO&#178;</div></b><br/><b>Compared:<br/></b> <div style="display:flex;align-items:center;">
+              }g CO&#178;</div></div></b><div style="display: grid; row-gap: .25rem; margin-top: 1rem;"><b>Compared <span style="font-weight: 400;">(${moment(hour2.toString()).format("DD MMM YYYY")})</span> <br/></b> <div style="display:flex;align-items:center;">
               <Image
               src="/icons/circlepurpledashed.svg"
               alt="/icons/circlepurpledashed.svg"
@@ -258,9 +255,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             />${a[1].seriesName.replace(
               " compared",
               ""
-            )}: <span style="visibility: hidden;">t</span><b>  ${
+            )} <span style="visibility: hidden;">t</span><b>  ${
                 a[1].value
-              }g CO&#178;</div></b></div>`
+              }g CO&#178;</div></div></b></div>`
             } else if (a.length === 2) {
               return `<div style="margin-right:20px;"><b>${
                 a[0].axisValue

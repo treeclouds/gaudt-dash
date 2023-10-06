@@ -323,7 +323,7 @@ export const Speed = ({
         </div>
         <div className={`${styles.chart}`}>
           <ReactEcharts
-            style={{ margin: 0, padding: 0, width: "100%", height: "100%" }}
+            style={{ margin: 0, padding: 0, width: "140%", height: "100%", scale: ".83", top: "-10%", left: "-77%", transform: "translateX(50%)" }}
             option={option}
           />
         </div>

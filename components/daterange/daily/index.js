@@ -38,12 +38,31 @@ const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
             : moment().format("DD MMM YYYY")}
         </div>
         <div className={`${styles.icon}`}>
-          <Image
-            alt="/icons/calendar.svg"
-            src={"/icons/calendar.svg"}
-            width={16}
-            height={16}
-          />
+          { isCompare ? 
+              value ?
+                <div onClick={()=> setValue(null)}>
+                  <Image
+                    alt="/icons/close.svg"
+                    src={"/icons/close.svg"}
+                    width={16}
+                    height={16}
+                  />
+                </div>
+              :
+                <Image
+                  alt="/icons/calendar.svg"
+                  src={"/icons/calendar.svg"}
+                  width={16}
+                  height={16}
+                />
+            :
+              <Image
+                alt="/icons/calendar.svg"
+                src={"/icons/calendar.svg"}
+                width={16}
+                height={16}
+              /> 
+          }
         </div>
       </div>
       {isVisible ? (
