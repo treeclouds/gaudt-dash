@@ -1,12 +1,9 @@
 import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsForecast"
-import Image from "next/image"
 import { MultipleSelect } from "../../../../components/inputs/multipleSelect"
 import SwitchButton from "../../../../components/inputs/switchButton"
 import styles from "./volume.module.css"
 import { DropDown } from "../../../../components/inputs/dropdown"
-import { findTodayIndex, formatTodayShortTime } from "../utils"
 
 export const Volume = ({ filterName }) => {
   const [poss, setPoss] = useState(0)
@@ -46,22 +43,7 @@ export const Volume = ({ filterName }) => {
               .filter((c) => c !== "-"),
           }
         })
-        let todayIndex = findTodayIndex(AllData[0].Time)
         let time = AllData[1].Short_time
-    if (filter[poss] === filter[1]) {
-      time = formatTodayShortTime(time, todayIndex)
-    }
-    
-      
-        if(filter[poss] === filter[1]) {
-        for (let i = 0; i < time.length; i++) {
-          let dayCount = i - todayIndex
-          let sign = dayCount > 0 ? "+" : ""; 
-          let timeText = `D${sign}${dayCount}`
-          time[i] = timeText
-        }
-        time[todayIndex] = 'Today'
-        }
         const inbound = [
           {
             name: "Car",

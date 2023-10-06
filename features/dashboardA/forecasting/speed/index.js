@@ -1,13 +1,10 @@
 import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsForecast"
+import { options } from "../../../../dummy/optionsForecast"
 import Image from "next/image"
 import styles from "./speed.module.css"
 
 import SwitchButton from "../../../../components/inputs/switchButton"
-import { DropDown } from "../../../../components/inputs/dropdown"
-import { findTodayIndex, formatTodayShortTime } from "../utils"
-import { format } from "date-fns"
 
 export const Speed = ({
   inbound,
@@ -115,12 +112,7 @@ export const Speed = ({
       }
     }
     const timeFormat = uniqueSigns
-    let todayIndex = findTodayIndex(getData[0].Time)
     let timeLabel = getData[1].Short_time
-    if (filter[poss] === filter[1]) {
-      timeLabel = formatTodayShortTime(timeLabel, todayIndex)
-    }
-    
     
     const newOption = {
       ...options("speed"),
