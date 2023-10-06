@@ -39,10 +39,15 @@ import {
   getTFFBreakdown,
   getTFFMedian,
 } from "./getAPI"
+import DateObject from "react-date-object"
 
 const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"]
 const InfrastructurePlanning = () => {
-  const [selectedWeekly, setSelectedWeekly] = useState()
+  const defaultValue = [
+    new DateObject({ year: 2023, month: 3, day: 1 }), // 1st March 2023
+    new DateObject({ year: 2023, month: 3, day: 7 }), // 11th March 2023
+  ]
+  const [selectedWeekly, setSelectedWeekly] = useState(defaultValue)
   const [cluster, setCluster] = useState()
   const [dwellBreakdownVal, setdwellBreakdownVal] = useState()
   const [dwellAscDsc, setdwellAscDsc] = useState()
@@ -446,6 +451,10 @@ const InfrastructurePlanning = () => {
     TranferFlowBreakdownSt,
     selectedWeekly,
   ])
+  function getTime() {
+    const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"))
+    return getTime
+  }
 
   return (
     <Container>
@@ -453,11 +462,13 @@ const InfrastructurePlanning = () => {
         <Filter>
           <div className="t14-medium">Layer</div>
           <div style={{ position: "relative" }}>
-            <WeeklyDatePicker
-              value={selectedWeekly}
-              setValue={setSelectedWeekly}
-              rangeOneWeek={false}
-            />
+          <WeeklyDatePicker
+                defaultValue={defaultValue}
+                value={selectedWeekly}
+                setValue={setSelectedWeekly}
+                handleApply={getTime}
+                rangeOneWeek={false}
+              />
           </div>
         </Filter>
       </FilterComponent>
