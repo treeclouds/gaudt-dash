@@ -29,7 +29,11 @@ import DateObject from "react-date-object"
 
 const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"]
 const ActivityDistribution = () => {
-  const [selectedWeekly, setSelectedWeekly] = useState([new DateObject(), new DateObject().add(7, "day")])
+  const defaultValue = [
+    new DateObject({ year: 2023, month: 3, day: 1 }), // 1st March 2023
+    new DateObject({ year: 2023, month: 3, day: 7 }), // 11th March 2023
+  ]
+  const [selectedWeekly, setSelectedWeekly] = useState(defaultValue)
   const [cluster, setCluster] = useState()
   const [clusterslist, setClusterslist] = useState()
   const [clusterData, setClusterData] = useState()
@@ -53,6 +57,11 @@ const ActivityDistribution = () => {
       objectsArray.push(objectPair)
     }
     return objectsArray
+  }
+
+  function getTime() {
+    const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"))
+    return getTime
   }
 
   useEffect(() => {
@@ -375,11 +384,13 @@ const ActivityDistribution = () => {
             <Filter>
               <div className="t14-medium">Layer</div>
               <div style={{ position: "relative" }}>
-                <WeeklyDatePicker
-                  value={selectedWeekly}
-                  setValue={setSelectedWeekly}
-                  rangeOneWeek={true}
-                />
+              <WeeklyDatePicker
+                defaultValue={defaultValue}
+                value={selectedWeekly}
+                setValue={setSelectedWeekly}
+                handleApply={getTime}
+                rangeOneWeek={false}
+              />
               </div>
             </Filter>
           </FilterComponent>
