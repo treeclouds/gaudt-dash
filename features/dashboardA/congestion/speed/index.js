@@ -485,7 +485,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             <div
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
-            <WeeklyDatePicker value={[new DateObject("2023/01/02"), new DateObject("2023/01/08")]} setValue={setWeek1} />
+            <WeeklyDatePicker value={week1} setValue={setWeek1} />
               {/* <WeeklyDatePicker value={week1} setValue={setWeek1} /> */}
             </div>
           </>

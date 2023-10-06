@@ -29,7 +29,7 @@ import DateObject from "react-date-object"
 
 const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"]
 const ActivityDistribution = () => {
-  const [selectedWeekly, setSelectedWeekly] = useState([])
+  const [selectedWeekly, setSelectedWeekly] = useState([new DateObject(), new DateObject().add(7, "day")])
   const [cluster, setCluster] = useState()
   const [clusterslist, setClusterslist] = useState()
   const [clusterData, setClusterData] = useState()
@@ -376,9 +376,9 @@ const ActivityDistribution = () => {
               <div className="t14-medium">Layer</div>
               <div style={{ position: "relative" }}>
                 <WeeklyDatePicker
-                  value={[new DateObject("2023/03/01"), new DateObject("2023/03/06")]}
+                  value={selectedWeekly}
                   setValue={setSelectedWeekly}
-                  rangeOneWeek={false}
+                  rangeOneWeek={true}
                 />
               </div>
             </Filter>

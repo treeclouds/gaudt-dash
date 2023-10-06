@@ -12,7 +12,7 @@ export const timespeedHour2 = atom({
 })
 export const timespeedWeek1 = atom({
   key: "timespeedWeek1",
-  default: [new DateObject("2023/01/01"), new DateObject("2023/01/07")],
+  default: [new DateObject(), new DateObject().add(7, "day")],
 })
 export const timespeedWeek2 = atom({
   key: "timespeedWeek2",
