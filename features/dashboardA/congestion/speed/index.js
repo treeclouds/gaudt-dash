@@ -459,105 +459,6 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
     })
     return result
   }
-  function handleDailyPicker() {
-    // try {
-    //   const con = filter[pos].split("ly")[0].toLowerCase()
-    //   async function getData() {
-    //     const data = await Promise.all([
-    //       getEchartsDummy("vol", con),
-    //       getEchartsDummy("speed", con),
-    //       getEchartsDummy("cost", con),
-    //       volumeData("vol", con),
-    //     ])
-    //     if (data) {
-    //       const cobaData = data[3].dataset.source[0].map((a, i) => {
-    //         return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
-    //       })
-    //       setCongestionData({
-    //         volume: [
-    //           data[0].dataset.source.map((a) => a[0]).slice(1),
-    //           {
-    //             Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
-    //             Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
-    //             Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
-    //           },
-    //         ],
-    //         speed: [
-    //           data[1].dataset.source.map((a) => a[0]).slice(1),
-    //           {
-    //             Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
-    //             Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
-    //             Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
-    //           },
-    //         ],
-    //         cost: [
-    //           data[2].dataset.source.map((a) => a[0]).slice(1),
-    //           {
-    //             Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
-    //             Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
-    //             Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
-    //           },
-    //         ],
-    //         volumeTest: [
-    //           cobaData[0].Time,
-    //           {
-    //             ...cobaData[1],
-    //             ...cobaData[2],
-    //             ...cobaData[3],
-    //             ...cobaData[4],
-    //             ...cobaData[5],
-    //             ...cobaData[6],
-    //             ...cobaData[7],
-    //             ...cobaData[8],
-    //             ...cobaData[9],
-    //           },
-    //         ],
-    //       })
-    //     }
-    //   }
-    //   getData()
-    // } catch (error) {
-    //   console.log(error)
-    // }
-  }
-
-  function handleYear() {
-    console.log("tes")
-  }
-  function handleYear2() {
-    console.log("tes")
-  }
-
-  function showHideValue(key) {
-    setOption((prevData) => ({
-      ...prevData,
-      legend: {
-        ...prevData.legend,
-        selected: {
-          ...prevData.legend.selected,
-          [key]: !option.legend.selected[key],
-        },
-      },
-    }))
-  }
-
-  function convertToAMPM(time) {
-    const hour = parseInt(time, 10)
-
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
-
-    if (hour === 0) {
-      return "12 AM"
-    } else if (hour < 12) {
-      return formattedHour + " AM"
-    } else if (hour === 12) {
-      return "12 PM"
-    } else {
-      return hour - 12 < 10
-        ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM"
-    }
-  }
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
@@ -585,6 +486,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
             <WeeklyDatePicker value={week1} setValue={setWeek1} />
+              {/* <WeeklyDatePicker value={week1} setValue={setWeek1} /> */}
             </div>
           </>
         ) : (
@@ -839,5 +741,103 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
       </div>
     </div>
   )
- 
+  function handleDailyPicker() {
+    // try {
+    //   const con = filter[pos].split("ly")[0].toLowerCase()
+    //   async function getData() {
+    //     const data = await Promise.all([
+    //       getEchartsDummy("vol", con),
+    //       getEchartsDummy("speed", con),
+    //       getEchartsDummy("cost", con),
+    //       volumeData("vol", con),
+    //     ])
+    //     if (data) {
+    //       const cobaData = data[3].dataset.source[0].map((a, i) => {
+    //         return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
+    //       })
+    //       setCongestionData({
+    //         volume: [
+    //           data[0].dataset.source.map((a) => a[0]).slice(1),
+    //           {
+    //             Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
+    //             Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
+    //             Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
+    //           },
+    //         ],
+    //         speed: [
+    //           data[1].dataset.source.map((a) => a[0]).slice(1),
+    //           {
+    //             Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
+    //             Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
+    //             Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
+    //           },
+    //         ],
+    //         cost: [
+    //           data[2].dataset.source.map((a) => a[0]).slice(1),
+    //           {
+    //             Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
+    //             Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
+    //             Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
+    //           },
+    //         ],
+    //         volumeTest: [
+    //           cobaData[0].Time,
+    //           {
+    //             ...cobaData[1],
+    //             ...cobaData[2],
+    //             ...cobaData[3],
+    //             ...cobaData[4],
+    //             ...cobaData[5],
+    //             ...cobaData[6],
+    //             ...cobaData[7],
+    //             ...cobaData[8],
+    //             ...cobaData[9],
+    //           },
+    //         ],
+    //       })
+    //     }
+    //   }
+    //   getData()
+    // } catch (error) {
+    //   console.log(error)
+    // }
+  }
+
+  function handleYear() {
+    console.log("tes")
+  }
+  function handleYear2() {
+    console.log("tes")
+  }
+
+  function showHideValue(key) {
+    setOption((prevData) => ({
+      ...prevData,
+      legend: {
+        ...prevData.legend,
+        selected: {
+          ...prevData.legend.selected,
+          [key]: !option.legend.selected[key],
+        },
+      },
+    }))
+  }
+
+  function convertToAMPM(time) {
+    const hour = parseInt(time, 10)
+
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+
+    if (hour === 0) {
+      return "12 AM"
+    } else if (hour < 12) {
+      return formattedHour + " AM"
+    } else if (hour === 12) {
+      return "12 PM"
+    } else {
+      return hour - 12 < 10
+        ? `0${hour - 12} PM`
+        : (hour - 12).toString() + " PM"
+    }
+  }
 }
