@@ -76,9 +76,9 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             ? moment(a[0]).format("MMM")
             : moment(a[0]).format("MMM")
         })
-        const inbound = dataDistinct.slice(1).map((a) => a[1])
-        const outbound = dataDistinct.slice(1).map((a) => a[2])
-        const total = dataDistinct.slice(1).map((a) => a[3])
+        const inbound = dataDistinct.slice(1).map((a) => a[2])
+        const outbound = dataDistinct.slice(1).map((a) => a[3])
+        const total = dataDistinct.slice(1).map((a) => a[4])
 
         addValueOnly2({
           xAxis,
