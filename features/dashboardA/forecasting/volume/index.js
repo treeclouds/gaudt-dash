@@ -47,7 +47,7 @@ export const Volume = ({ filterName }) => {
           }
         })
         let todayIndex = findTodayIndex(AllData[0].Time)
-        const time = AllData[1].Short_time
+        let time = AllData[1].Short_time
     if (filter[poss] === filter[1]) {
       time = formatTodayShortTime(time, todayIndex)
     }
@@ -393,7 +393,7 @@ export const Volume = ({ filterName }) => {
             axisLabel: {
               position: 'bottom',  // Position can be 'top', 'bottom', 'middle'
               offset: 0, // You can adjust this value to move the label closer or farther from the tick
-              interval: Math.floor(timeLabel.length / 6) - 1, // Show only 5 labels
+              interval: Math.floor(time.length / 5) - 1, // Show only 5 labels
             }
           },
           yAxis: {

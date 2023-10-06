@@ -159,23 +159,23 @@ const InfrastructurePlanning = () => {
             data:
               dwellAscDsc === "Lowest-Highest"
                 ? dwellData.map((a, i) => {
-                    return {
-                      value: a,
-                      itemStyle: {
-                        color: color[0],
-                        barBorderRadius: [10, 10, 0, 0],
-                      },
-                    }
-                  })
+                  return {
+                    value: a,
+                    itemStyle: {
+                      color: color[0],
+                      barBorderRadius: [10, 10, 0, 0],
+                    },
+                  }
+                })
                 : dwellData?.reverse().map((a, i) => {
-                    return {
-                      value: a,
-                      itemStyle: {
-                        color: color[0],
-                        barBorderRadius: [10, 10, 0, 0],
-                      },
-                    }
-                  }),
+                  return {
+                    value: a,
+                    itemStyle: {
+                      color: color[0],
+                      barBorderRadius: [10, 10, 0, 0],
+                    },
+                  }
+                }),
             type: "bar",
           },
         ],
@@ -275,23 +275,23 @@ const InfrastructurePlanning = () => {
             data:
               TranferFlowBreakdownAscDsc === "Lowest-Highest"
                 ? dwellData.map((a, i) => {
-                    return {
-                      value: a,
-                      itemStyle: {
-                        color: color[0],
-                        barBorderRadius: [10, 10, 0, 0],
-                      },
-                    }
-                  })
+                  return {
+                    value: a,
+                    itemStyle: {
+                      color: color[0],
+                      barBorderRadius: [10, 10, 0, 0],
+                    },
+                  }
+                })
                 : dwellData?.reverse().map((a, i) => {
-                    return {
-                      value: a,
-                      itemStyle: {
-                        color: color[0],
-                        barBorderRadius: [10, 10, 0, 0],
-                      },
-                    }
-                  }),
+                  return {
+                    value: a,
+                    itemStyle: {
+                      color: color[0],
+                      barBorderRadius: [10, 10, 0, 0],
+                    },
+                  }
+                }),
             type: "bar",
           },
         ],
@@ -302,7 +302,7 @@ const InfrastructurePlanning = () => {
       try {
         const data = await getLocations({ transport: TranferFlowBreakdownVal })
         setTFFTransport(data.dataset.source.slice(1).map((a) => a[1]))
-      } catch (error) {}
+      } catch (error) { }
     }
     getLocation()
 
@@ -350,6 +350,18 @@ const InfrastructurePlanning = () => {
             axisPointer: {
               type: "shadow",
             },
+            
+            formatter: function(params) {
+              return `<b>Train Station</b><br>(Passenger/Hour)<br><br>Max: <b>${parseFloat(params.data[5]).toFixed(2)}</b><br>Top Quartile: <b>${parseFloat(params.data[4]).toFixed(2)}</b><br><br>Median: <b>${parseFloat(params.data[3]).toFixed(2)}</b><br><br>Bot Quartile: <b>${parseFloat(params.data[2]).toFixed(2)}</b><br>Min: <b>${parseFloat(params.data[1]).toFixed(2)}</b>`;
+            },
+             
+            rich: {
+              small: {
+                fontSize: 12,  // Set the font size to 12
+                lineHeight: 18  // Set the line height to 18
+              }
+            }
+            
           },
           grid: {
             left: "10%",
@@ -380,7 +392,9 @@ const InfrastructurePlanning = () => {
               type: "boxplot",
               datasetIndex: 1,
               itemStyle: {
-                color: "#625ADF",
+                color: "#6C65D7",
+                borderColor: '#514ABC',
+                borderWidth: 2  // Border line width
               },
               encode: {
                 tooltip: ["min", "Q1", "median", "Q3", "max"],
