@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsForecast"
+import { options } from "../../../../dummy/optionsForecast"
 import Image from "next/image"
 import styles from "./speed.module.css"
 
 import SwitchButton from "../../../../components/inputs/switchButton"
-import { DropDown } from "../../../../components/inputs/dropdown"
+
 export const Speed = ({
   inbound,
   outbound,
@@ -112,11 +112,17 @@ export const Speed = ({
       }
     }
     const timeFormat = uniqueSigns
+    let timeLabel = getData[1].Short_time
+    
     const newOption = {
       ...options("speed"),
       xAxis: {
         ...options("speed").xAxis,
-        data: getData[1].Short_time,
+        data: timeLabel,
+        boundaryGap: false,
+        axisLabel: {
+          interval: Math.floor(timeLabel.length / 6) - 1, // Show only 5 labels
+        },
       },
     }
 

@@ -12,7 +12,7 @@ import Image from "next/image"
 import moment from "moment"
 
 const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
-  const listFilter = ["Hourly", "Daily", "Monthly"]
+  const listFilter = ["Hourly", "Daily", "Weekly"]
   // const [comparison, setComparison] = useState()
   const [filter, setfilter] = useState(0)
   const [comparison, setComparison] = useState()
