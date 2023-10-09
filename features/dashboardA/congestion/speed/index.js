@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { options } from "../../../../dummy/optionsA"
+import { options } from "../../../../dummy/optionsTrendHourly"
 import Image from "next/image"
 import styles from "./speed.module.css"
 import SwitchButton from "../../../../components/inputs/switchButton"
@@ -264,9 +264,9 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   const addValueOnly2 = (speedData) => {
     const newOption = {
       grid: { top: 10 },
-      ...options("speed"),
+      ...options("speed", moment(hour1.toString()).format("DD MMM YYYY"), moment(hour2.toString()).format("DD MMM YYYY")),
       xAxis: {
-        ...options("speed").xAxis,
+        ...options("speed", moment(hour1.toString()).format("DD MMM YYYY"), moment(hour2.toString()).format("DD MMM YYYY")).xAxis,
         data: speedData.xAxis,
       },
     }
@@ -318,7 +318,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             normal: {
               color: "#FDB022",
             },
-          },
+        },
         },
       ],
     }
@@ -328,9 +328,9 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   const addValue3 = (speedData) => {
     const newOption = {
       grid: { top: 10 },
-      ...options("speed"),
+      ...options("speed", moment(week1[0].toString()).format("DD MMM YYYY"), moment(week2[0].toString()).format("DD MMM YYYY")),
       xAxis: {
-        ...options("speed").xAxis,
+        ...options("speed", moment(week1[0].toString()).format("DD MMM YYYY"), moment(week2[0].toString()).format("DD MMM YYYY")).xAxis,
         data: speedData.xAxis,
       },
     }
@@ -485,8 +485,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             <div
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
-            <WeeklyDatePicker value={week1} setValue={setWeek1} />
-              {/* <WeeklyDatePicker value={week1} setValue={setWeek1} /> */}
+            <WeeklyDatePicker value={week1} setValue={setWeek1} defaultValue={week1}/>
             </div>
           </>
         ) : (
@@ -550,6 +549,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   value={hour2}
                   setValue={setHour2}
                   handleApply={handleDailyPicker}
+                  defaultValue={hour2}
                 />
               </div>
             </>
@@ -564,7 +564,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker value={week2} setValue={setWeek2} />
+                <WeeklyDatePicker value={week2} setValue={setWeek2} defaultValue={week2}/>
               </div>
             </>
           ) : (
