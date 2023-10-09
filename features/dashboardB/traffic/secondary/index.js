@@ -52,6 +52,8 @@ export const TrafficSecondary = () => {
             width={20}
             height={20}
             style={{ cursor: "pointer" }}
+            className="hidden"
+
           />
         </div>
       </div>

@@ -75,8 +75,8 @@ const InfrastructurePlanning = () => {
     async function getDwellMedian(time1, time2) {
       try {
         const data = await getDwellTimeMedian({ time1, time2 })
-        const dwellData = data?.dataset.source.slice(1).map((a) => a[1])
-        const dwellName = data?.dataset.source.slice(1).map((a) => a[0])
+        const dwellData = data?.dataset?.source?.slice(1).map((a) => a[1])
+        const dwellName = data?.dataset?.source?.slice(1).map((a) => a[0])
         setDwellMedian({
           tooltip: {
             tringger: "item",
@@ -121,8 +121,8 @@ const InfrastructurePlanning = () => {
         time1,
         time2,
       })
-      const dwellData = data?.dataset.source.slice(1).map((a) => a[1])
-      const dwellName = data?.dataset.source.slice(1).map((a) => a[0])
+      const dwellData = data?.dataset?.source.slice(1).map((a) => a[1])
+      const dwellName = data?.dataset?.source.slice(1).map((a) => a[0])
 
       setDwellBreakdown({
         tooltip: {
@@ -189,8 +189,8 @@ const InfrastructurePlanning = () => {
 
     async function getTFFsMedian(time1, time2) {
       const data = await getTFFMedian({ time1, time2 })
-      const dwellData = data?.dataset.source.slice(1).map((a) => a[1])
-      const dwellName = data?.dataset.source.slice(1).map((a) => a[0])
+      const dwellData = data?.dataset?.source?.slice(1).map((a) => a[1])
+      const dwellName = data?.dataset?.source?.slice(1).map((a) => a[0])
       setTFFMedian({
         tooltip: {
           tringger: "item",
@@ -238,8 +238,8 @@ const InfrastructurePlanning = () => {
         time1,
         time2,
       })
-      const dwellData = data?.dataset?.source.slice(1).map((a) => a[1])
-      const dwellName = data?.dataset?.source.slice(1).map((a) => a[0])
+      const dwellData = data?.dataset?.source?.slice(1).map((a) => a[1])
+      const dwellName = data?.dataset?.source?.slice(1).map((a) => a[0])
       setTFFBreakdown({
         dataZoom: [
           {
@@ -306,7 +306,7 @@ const InfrastructurePlanning = () => {
     async function getLocation() {
       try {
         const data = await getLocations({ transport: TranferFlowBreakdownVal })
-        setTFFTransport(data.dataset.source.slice(1).map((a) => a[1]))
+        setTFFTransport(data?.dataset?.source.slice(1).map((a) => a[1]))
       } catch (error) { }
     }
     getLocation()
@@ -325,7 +325,7 @@ const InfrastructurePlanning = () => {
           )}&sort=asc`
         )
         const data = await res.json()
-        const data2 = data.dataset.source.slice(1)
+        const data2 = data?.dataset?.source?.slice(1)
         const mode = data2.map((a) => a[0])
         const value = data2.map((a) => a[1])
         setBoxplotData({

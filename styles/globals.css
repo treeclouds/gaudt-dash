@@ -306,3 +306,6 @@ line-height: 18px; /* 150% */
   color: #625ADF;
   background: white;
 }
+.hidden{
+  visibility: hidden;
+}
