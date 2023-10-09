@@ -623,7 +623,7 @@ export const CommutingPattern = () => {
         <div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <div style={{ fontWeight: 600, fontSize: 18 }}>Summary</div>
-            <div>...</div>
+            <div className="hidden">...</div>
           </div>
           <div style={{ marginTop: 20 }}>
             <div style={{ marginBottom: 10, fontWeight: 600, fontSize: 14 }}>
