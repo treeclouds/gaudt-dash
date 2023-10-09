@@ -418,6 +418,7 @@ const CompareAffordability = ({
             width={20}
             height={20}
             style={{ cursor: "pointer" }}
+            className="hidden"
           />
         </div>
         <div className="switchLayer">

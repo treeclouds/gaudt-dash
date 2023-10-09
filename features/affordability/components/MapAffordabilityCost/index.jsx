@@ -638,6 +638,8 @@ const MapAffordabilityCost = ({
             width={20}
             height={20}
             style={{ cursor: "pointer" }}
+            className="hidden"
+
           />
         </div>
         {origin && destination ? (
