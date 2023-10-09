@@ -1,14 +1,12 @@
-import { use, useState } from "react"
+import { useState } from "react"
 import SwitchButton from "../../../components/inputs/switchButton"
 import styles from "./trendCarbonEmission.module.css"
 import ReactEcharts from "echarts-for-react"
 import DailyDatePicker from "../../../components/daterange/daily"
-import { height } from "@mui/system"
 import WeeklyDatePicker from "../../../components/daterange/weekly"
 import YearlyDatePicker from "../../../components/daterange/yearly"
 import { useEffect } from "react"
 import DateObject from "react-date-object"
-import { Charting } from "./charting"
 import Image from "next/image"
 import {
   compareEnv,
@@ -22,19 +20,38 @@ import {
 import { useRecoilState } from "recoil"
 import moment from "moment"
 
-const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
+function Legend({ line, setLine, label, svg, isData }) {
+  return (
+    <div
+      onClick={() => {
+        setLine(!line)
+      }}
+      style={{ display: "flex", alignItems: "center" }}
+    >
+      <Image
+        src={`/icons/${svg}.svg`}
+        alt={`/icons/${svg}.svg`}
+        width={15}
+        height={15}
+        style={{ marginRight: "5px" }}
+      />
+      {label}
+    </div>
+  )
+}
+
+const TrendCarbonEmission = ({ layer1, layer2 }) => {
   const option = (
     day1,
-    getData1,
+    getDataLineLayer1,
     compared,
     day2,
-    getData2,
+    getDataLineLayer2,
     layer,
     line1,
     line2,
     line3,
-    line4,
-    setAvail
+    line4
   ) => {
     const getSeries = [
       layer?.layer2 !== undefined
@@ -43,7 +60,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               {
                 name: layer?.layer1,
                 type: "line",
-                data: getData1 ? getData1.yAxis1 : ["null"],
+                data: getDataLineLayer1 ? getDataLineLayer1.yAxis1 : ["null"],
                 showSymbol: false,
 
                 smooth: true,
@@ -54,8 +71,8 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               {
                 name: layer?.layer1 + " dashed",
                 type: "line",
-                data: totalData1_compared
-                  ? totalData1_compared.yAxis1
+                data: totalDataLineLayer1_compared
+                  ? totalDataLineLayer1_compared.yAxis1
                   : ["null"],
                 showSymbol: false,
 
@@ -68,7 +85,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               {
                 name: layer?.layer2,
                 type: "line",
-                data: getData2 ? getData2.yAxis1 : ["null"],
+                data: getDataLineLayer2 ? getDataLineLayer2.yAxis1 : ["null"],
                 showSymbol: false,
 
                 smooth: true,
@@ -79,8 +96,8 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               {
                 name: layer?.layer2 + " dashed",
                 type: "line",
-                data: totalData2_compared
-                  ? totalData2_compared.yAxis1
+                data: totalDataLineLayer2_compared
+                  ? totalDataLineLayer2_compared.yAxis1
                   : ["null"],
                 showSymbol: false,
 
@@ -96,8 +113,8 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                 name: layer?.layer1,
                 type: "line",
                 data: layer?.layer1
-                  ? getData1
-                    ? getData1.yAxis1
+                  ? getDataLineLayer1
+                    ? getDataLineLayer1.yAxis1
                     : ["null"]
                   : ["null"],
                 showSymbol: false,
@@ -111,8 +128,8 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                 name: layer?.layer2,
                 type: "line",
                 data: layer?.layer2
-                  ? getData2
-                    ? getData2.yAxis1
+                  ? getDataLineLayer2
+                    ? getDataLineLayer2.yAxis1
                     : ["null"]
                   : ["null"],
                 showSymbol: false,
@@ -128,7 +145,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             {
               name: day1,
               type: "line",
-              data: getData1 ? getData1.yAxis1 : ["null"],
+              data: getDataLineLayer1 ? getDataLineLayer1.yAxis1 : ["null"],
               showSymbol: false,
 
               smooth: true,
@@ -139,7 +156,9 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             {
               name: day2 + " compared",
               type: "line",
-              data: totalData1_compared ? totalData1_compared.yAxis1 : ["null"],
+              data: totalDataLineLayer1_compared
+                ? totalDataLineLayer1_compared.yAxis1
+                : ["null"],
               showSymbol: false,
 
               smooth: true,
@@ -153,7 +172,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             {
               name: day1,
               type: "line",
-              data: getData1 ? getData1.yAxis1 : ["null"],
+              data: getDataLineLayer1 ? getDataLineLayer1.yAxis1 : ["null"],
               showSymbol: false,
 
               smooth: true,
@@ -197,18 +216,23 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
         : { [day1]: line1 },
     ]
     let getX = []
-    // console.log(getData1?.xAxis.length, getData2?.xAxis.length)
-    console.log(totalData1, totalData1_compared)
-    if (totalData1_compared && totalData1) {
-      if (totalData1.xAxis.length < totalData1_compared.xAxis.length) {
-        getX.push(...totalData1_compared.xAxis)
-      } else if (totalData1.xAxis.length >= totalData1_compared.xAxis.length) {
-        getX.push(...totalData1.xAxis)
+    // console.log(getDataLineLayer1?.xAxis.length, getDataLineLayer2?.xAxis.length)
+    if (totalDataLineLayer1_compared && totalDataLineLayer1) {
+      if (
+        totalDataLineLayer1.xAxis.length <
+        totalDataLineLayer1_compared.xAxis.length
+      ) {
+        getX.push(...totalDataLineLayer1_compared.xAxis)
+      } else if (
+        totalDataLineLayer1.xAxis.length >=
+        totalDataLineLayer1_compared.xAxis.length
+      ) {
+        getX.push(...totalDataLineLayer1.xAxis)
       }
-    } else if (totalData1) {
-      getX.push(...totalData1.xAxis)
-    } else if (totalData1_compared) {
-      getX.push(...totalData1_compared.xAxis)
+    } else if (totalDataLineLayer1) {
+      getX.push(...totalDataLineLayer1.xAxis)
+    } else if (totalDataLineLayer1_compared) {
+      getX.push(...totalDataLineLayer1_compared.xAxis)
     }
     const data = {
       grid: {
@@ -237,15 +261,23 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             ) {
               return `<div style="margin-right:20px;"><b>${
                 a[0].axisValue
-              }</b><br/>(*g per passenger per trip)</br><div style="display: grid; row-gap: .25rem; margin-top: 1rem;"><b>Selected <span style="font-weight: 400;">(${moment(hour1.toString()).format("DD MMM YYYY")})</span> <br/></b>  <div style="display:flex;align-items:center;">
+              }</b><br/>(*g per passenger per trip)</br><div style="display: grid; row-gap: .25rem; margin-top: 1rem;"><b>Selected <span style="font-weight: 400;">(${moment(
+                hour1.toString()
+              ).format(
+                "DD MMM YYYY"
+              )})</span> <br/></b>  <div style="display:flex;align-items:center;">
               <Image
               src="/icons/circlepurple.svg"
               alt="/icons/circlepurple.svg"
               width={15}
               height={15}
             /> <b><span style="visibility: hidden;">t</span> ${
-                a[0].value
-              }g CO&#178;</div></div></b><div style="display: grid; row-gap: .25rem; margin-top: 1rem;"><b>Compared <span style="font-weight: 400;">(${moment(hour2.toString()).format("DD MMM YYYY")})</span> <br/></b> <div style="display:flex;align-items:center;">
+              a[0].value
+            }g CO&#178;</div></div></b><div style="display: grid; row-gap: .25rem; margin-top: 1rem;"><b>Compared <span style="font-weight: 400;">(${moment(
+                hour2.toString()
+              ).format(
+                "DD MMM YYYY"
+              )})</span> <br/></b> <div style="display:flex;align-items:center;">
               <Image
               src="/icons/circlepurpledashed.svg"
               alt="/icons/circlepurpledashed.svg"
@@ -437,13 +469,13 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
   const [filter, setfilter] = useState(0)
 
   // Use this state to change and get Date Range!
-  const [day1, setDay1] = useState()
-  const [selectedWeekly, setSelectedWeekly] = useState()
   const [day2, setDay2] = useState()
-  const [totalData1, setTotalData1] = useState()
-  const [totalData1_compared, setTotalData1_compared] = useState()
-  const [totalData2, setTotalData2] = useState()
-  const [totalData2_compared, setTotalData2_compared] = useState()
+  const [totalDataLineLayer1, setTotalDataLineLayer1] = useState()
+  const [totalDataLineLayer1_compared, setTotalDataLineLayer1_compared] =
+    useState()
+  const [totalDataLineLayer2, setTotalDataLineLayer2] = useState()
+  const [totalDataLineLayer2_compared, setTotalDataLineLayer2_compared] =
+    useState()
   const [isData1, SetisData1] = useState(true)
   const [isData1_compared, SetisData1_compared] = useState(true)
   const [isData2, SetisData2] = useState(true)
@@ -497,7 +529,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
     setIsCompare({ compare: true, showCompareDate: true })
   }
 
-  async function getData1(params) {
+  async function getDataLineLayer1(params) {
     try {
       const api = "api"
       const data = await fetch(
@@ -550,7 +582,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
       } else {
         SetisData1(true)
       }
-      setTotalData1(data1)
+      setTotalDataLineLayer1(data1)
       if (params.time2) {
         const data = await fetch(
           params.period === "Hourly"
@@ -600,13 +632,13 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
         } else {
           SetisData1_compared(true)
         }
-        setTotalData1_compared(data1)
+        setTotalDataLineLayer1_compared(data1)
       }
     } catch (error) {
       console.log("error di trend carbon emission", error)
     }
   }
-  async function getData2(params) {
+  async function getDataLineLayer2(params) {
     try {
       const api = "api"
       const data = await fetch(
@@ -659,7 +691,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
       } else {
         SetisData2(true)
       }
-      setTotalData2(data1)
+      setTotalDataLineLayer2(data1)
       if (params.time2) {
         const data = await fetch(
           params.period === "Hourly"
@@ -709,7 +741,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           SetisData2_compared(true)
         }
 
-        setTotalData2_compared(data1)
+        setTotalDataLineLayer2_compared(data1)
       }
     } catch (error) {
       console.log("error di trend carbon emission", error)
@@ -720,7 +752,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
     if (layer1) {
       if (listFilter[filter] === "Hourly") {
         if (hour2 && hour1) {
-          getData1({
+          getDataLineLayer1({
             layer: layer1,
             period: listFilter[filter],
             time: hour1,
@@ -728,18 +760,18 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           })
           setIsCompare({ compare: true, showCompareDate: true })
         } else if (hour1) {
-          getData1({
+          getDataLineLayer1({
             layer: layer1,
             period: listFilter[filter],
             time: hour1,
           })
           setIsCompare({ compare: true, showCompareDate: false })
           SetisData1_compared(true)
-          setTotalData1_compared()
+          setTotalDataLineLayer1_compared()
         }
       } else if (listFilter[filter] === "Daily") {
         if (week2 && week1) {
-          getData1({
+          getDataLineLayer1({
             layer: layer1,
             period: listFilter[filter],
             time: week1,
@@ -747,18 +779,18 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           })
           setIsCompare({ compare: true, showCompareDate: true })
         } else if (week1) {
-          getData1({
+          getDataLineLayer1({
             layer: layer1,
             period: listFilter[filter],
             time: week1,
           })
-          setTotalData1_compared()
+          setTotalDataLineLayer1_compared()
           setIsCompare({ compare: true, showCompareDate: false })
           SetisData1_compared(true)
         }
       } else if (listFilter[filter] === "Monthly") {
         if (month2 && month1) {
-          getData1({
+          getDataLineLayer1({
             layer: layer1,
             period: listFilter[filter],
             time: month1,
@@ -766,77 +798,77 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           })
           setIsCompare({ compare: true, showCompareDate: true })
         } else if (month1) {
-          getData1({
+          getDataLineLayer1({
             layer: layer1,
             period: listFilter[filter],
             time: month1,
           })
-          setTotalData1_compared()
+          setTotalDataLineLayer1_compared()
           SetisData1_compared(true)
           setIsCompare({ compare: true, showCompareDate: false })
         }
       }
     } else {
-      setTotalData1()
+      setTotalDataLineLayer1()
     }
 
     if (layer2) {
       if (listFilter[filter] === "Hourly") {
         if (hour2 && hour1) {
-          getData2({
+          getDataLineLayer2({
             layer: layer2,
             period: listFilter[filter],
             time: hour1,
             time2: hour2,
           })
         } else if (hour1) {
-          getData2({
+          getDataLineLayer2({
             layer: layer2,
             period: listFilter[filter],
             time: hour1,
           })
           SetisData2_compared(true)
-          setTotalData2_compared()
+          setTotalDataLineLayer2_compared()
         }
       } else if (listFilter[filter] === "Daily") {
         if (week2 && week1) {
-          getData2({
+          getDataLineLayer2({
             layer: layer2,
             period: listFilter[filter],
             time: week1,
             time2: week2,
           })
         } else if (week1) {
-          getData2({
+          getDataLineLayer2({
             layer: layer2,
             period: listFilter[filter],
             time: week1,
           })
           SetisData2_compared(true)
-          setTotalData2_compared()
+          setTotalDataLineLayer2_compared()
         }
       } else if (listFilter[filter] === "Monthly") {
         if (month2 && month1) {
-          getData2({
+          getDataLineLayer2({
             layer: layer2,
             period: listFilter[filter],
             time: month1,
             time2: month2,
           })
         } else if (month1) {
-          getData2({
+          getDataLineLayer2({
             layer: layer2,
             period: listFilter[filter],
             time: month1,
           })
           SetisData2_compared(true)
-          setTotalData2_compared()
+          setTotalDataLineLayer2_compared()
         }
       }
     } else {
-      setTotalData2()
+      setTotalDataLineLayer2()
     }
-    console.log(totalData1, totalData1_compared, isCompare)
+    console.log(totalDataLineLayer1, totalDataLineLayer1_compared, isCompare)
   }, [
     layer1,
     layer2,
@@ -935,7 +967,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
       <div className={`${styles.chartBox}`}>
         <div style={{ display: "flex", justifyContent: "center" }}>
           {layer1 ? (
-            totalData2 ? (
+            totalDataLineLayer2 ? (
               isCompare?.showCompareDate ? (
                 <>
                   <span style={{ fontWeight: "bolder" }}> Selected:</span>
@@ -1077,7 +1109,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             <ReactEcharts
               notMerge={true}
               option={
-                totalData2
+                totalDataLineLayer2
                   ? isCompare?.showCompareDate
                     ? option(
                         listFilter[filter] === "Hourly"
@@ -1093,10 +1125,10 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                                 ? "week data"
                                 : week1[1].format("DD MMM YYYY")
                             }`,
-                        totalData1,
+                        totalDataLineLayer1,
                         true,
                         day2 ? day2.format("DD MM YYYY") : "",
-                        totalData2,
+                        totalDataLineLayer2,
                         { layer1: layer1, layer2: layer2 },
                         line1,
                         line2,
@@ -1118,10 +1150,10 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                                 ? "week data"
                                 : week1[0].format("DD MMM YYYY")
                             }`,
-                        totalData1,
+                        totalDataLineLayer1,
                         undefined,
                         undefined,
-                        totalData2,
+                        totalDataLineLayer2,
                         { layer1: layer1, layer2: layer2 },
                         line1,
                         undefined,
@@ -1144,7 +1176,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                               ? "week data"
                               : week1[1].format("DD MMM YYYY")
                           }`,
-                      totalData1,
+                      totalDataLineLayer1,
                       true,
                       day2 ? day2.format("DD MM YYYY") : "",
                       undefined,
@@ -1169,7 +1201,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                               ? "week data"
                               : week1[1].format("DD MMM YYYY")
                           }`,
-                      totalData1,
+                      totalDataLineLayer1,
                       undefined,
                       undefined,
                       undefined,
@@ -1193,23 +1225,3 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
 }
 
 export default TrendCarbonEmission
-
-function Legend({ line, setLine, label, svg, isData }) {
-  return (
-    <div
-      onClick={() => {
-        setLine(!line)
-      }}
-      style={{ display: "flex", alignItems: "center" }}
-    >
-      <Image
-        src={`/icons/${svg}.svg`}
-        alt={`/icons/${svg}.svg`}
-        width={15}
-        height={15}
-        style={{ marginRight: "5px" }}
-      />
-      {label}
-    </div>
-  )
-}

@@ -14,7 +14,7 @@ import InterventionOpportunity2 from "../../components/PeopleMoveMentComponents/
 const PoepleMovement = () => {
   const router = useRouter()
 
-  const [pos, setPos] = useState(0)
+  const [index, setIndex] = useState(0)
   const menuList = [
     "Commuting Pattern",
     "Activity Distribution",
@@ -56,9 +56,9 @@ const PoepleMovement = () => {
               <div
                 className={`${styles.navItem}`}
                 key={index}
-                onClick={() => setPos(index)}
+                onClick={() => setIndex(index)}
               >
-                {index === pos ? (
+                {index === index ? (
                   <NavItem
                     item={item}
                     icon={imageListActive[index]}
@@ -88,19 +88,19 @@ const PoepleMovement = () => {
           </div>
         </div>
       </div>
-      <div style={{ display: pos === 0 ? "initial" : "none" }}>
+      <div style={{ display: index === 0 ? "initial" : "none" }}>
         <CommutingPattern />
       </div>
-      <div style={{ display: pos === 1 ? "initial" : "none" }}>
+      <div style={{ display: index === 1 ? "initial" : "none" }}>
         <ActivityDistribution />
       </div>
-      <div style={{ display: pos === 2 ? "initial" : "none" }}>
+      <div style={{ display: index === 2 ? "initial" : "none" }}>
         <InfrastructurePlanning />
       </div>
-      <div style={{ display: pos === 3 ? "initial" : "none" }}>
+      <div style={{ display: index === 3 ? "initial" : "none" }}>
         <InterventionOpportunity />
       </div>
-      <div style={{ display: pos === 4 ? "initial" : "none" }}>
+      <div style={{ display: index === 4 ? "initial" : "none" }}>
         <InterventionOpportunity2 />
       </div>
     </Layout>

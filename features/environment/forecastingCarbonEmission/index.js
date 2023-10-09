@@ -1,290 +1,14 @@
-import { use, useState } from "react"
+import { useState } from "react"
 import SwitchButton from "../../../components/inputs/switchButton"
 import styles from "./trendCarbonEmission.module.css"
 import ReactEcharts from "echarts-for-react"
-import DailyDatePicker from "../../../components/daterange/daily"
-import { height } from "@mui/system"
-import WeeklyDatePicker from "../../../components/daterange/weekly"
-import YearlyDatePicker from "../../../components/daterange/yearly"
 import { useEffect } from "react"
-import DateObject from "react-date-object"
 import Image from "next/image"
 import moment from "moment"
-
-const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
-  const listFilter = ["Hourly", "Daily", "Weekly"]
-  // const [comparison, setComparison] = useState()
-  const [filter, setfilter] = useState(0)
-  const [comparison, setComparison] = useState()
-
-  // Use this state to change and get Date Range!
-  const [totalData1, setTotalData1] = useState()
-  const [totalData2, setTotalData2] = useState()
-
-  const [line1, setLine1] = useState(true)
-  const [line2, setLine2] = useState(true)
-  const [line3, setLine3] = useState(true)
-  const [line4, setLine4] = useState(true)
-
-  function convertToAMPM(time) {
-    const hour = parseInt(time, 10)
-
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
-
-    if (hour === 0) {
-      return "12 AM"
-    } else if (hour < 12) {
-      return formattedHour + " AM"
-    } else if (hour === 12) {
-      return "12 PM"
-    } else {
-      return hour - 12 < 10
-        ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM"
-    }
-  }
-
-  function handleDailyPicker1() {
-    console.log(day1)
-  }
-
-  function handleDailyPicker2() {
-    setIsCompare({ compare: true, showCompareDate: true })
-  }
-
-  function handleYear() {
-    console.log("tes")
-  }
-
-  useEffect(() => {
-    async function getData3(layer) {
-      try {
-        const data = await fetch(
-          listFilter[filter] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
-            : listFilter[filter] === "Daily"
-            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=day`
-            : `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=month`
-        )
-
-        const res = await data.json()
-        console.log(res)
-        const layer1History = res.dataset.source
-          .map((a) => a[3])
-          .slice(1)
-          .filter((a) => a !== "-")
-        setTotalData1({
-          xAxis: res.dataset.source.map((a) => a[1]).slice(1),
-          yAxis1: res.dataset.source
-            .map((a) => a[3])
-            .slice(1)
-            .filter((a) => a !== "-"),
-          yAxis2: [
-            ...layer1History.map((a, i) => {
-              if (i < layer1History.length - 1) {
-                return ""
-              } else {
-                return a
-              }
-            }),
-            ...res.dataset.source
-              .map((a) => a[6])
-              .slice(1)
-              .filter((a) => a !== "-"),
-          ],
-        })
-      } catch (error) {
-        console.log("error di forecast", error)
-      }
-    }
-    async function getData4(layer) {
-      try {
-        const data = await fetch(
-          listFilter[filter] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
-            : listFilter[filter] === "Daily"
-            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=day`
-            : `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=month`
-        )
-
-        const res = await data.json()
-        console.log(res)
-        const layer1History = res.dataset.source
-          .map((a) => a[3])
-          .slice(1)
-          .filter((a) => a !== "-")
-        setTotalData2({
-          xAxis: res.dataset.source
-            .map((a) => res.dataset.source.map((a) => a[1]).slice(1))
-            .slice(1),
-          yAxis1: res.dataset.source
-            .map((a) => a[3])
-            .slice(1)
-            .filter((a) => a !== "-"),
-          yAxis2: [
-            ...layer1History.map((a, i) => {
-              if (i < layer1History.length - 1) {
-                return ""
-              } else {
-                return a
-              }
-            }),
-            ...res.dataset.source
-              .map((a) => a[6])
-              .slice(1)
-              .filter((a) => a !== "-"),
-          ],
-        })
-      } catch (error) {
-        console.log("error di forecast", error)
-      }
-    }
-    if (layer1) {
-      getData3(layer1)
-    }
-    if (layer2) {
-      getData4(layer2)
-    } else {
-      setTotalData2()
-    }
-  }, [layer1, layer2, filter])
-
-  return (
-    <div className={`${styles.container}`}>
-      <div className={`${styles.filterBox}`}>
-        <div className={`${styles.filter}`}>
-          <SwitchButton items={listFilter} pos={filter} setPos={setfilter} />
-        </div>
-      </div>
-
-      <div className={`${styles.chartBox}`}>
-        <div style={{ display: "flex", justifyContent: "center" }}>
-          {layer1 ? (
-            totalData2 ? (
-              <>
-                <span style={{ fontWeight: "bolder" }}> {layer1}:</span>
-                <div style={{ width: "10px" }} />
-                <Legend
-                  svg={`purpleline`}
-                  line={line1}
-                  setLine={setLine1}
-                  label={"History"}
-                />
-                <div style={{ width: "10px" }} />{" "}
-                <Legend
-                  svg={`purplelinedashed`}
-                  line={line2}
-                  setLine={setLine2}
-                  label={"Forecast"}
-                />
-                <div style={{ width: "30px" }} />|
-                <div style={{ width: "30px" }} />
-                <span style={{ fontWeight: "bolder" }}> {layer2}:</span>
-                <div style={{ width: "10px" }} />
-                <Legend
-                  svg={`blueline`}
-                  line={line3}
-                  setLine={setLine3}
-                  label={"History"}
-                />
-                <div style={{ width: "10px" }} />
-                <Legend
-                  svg={`bluelinedashed`}
-                  line={line4}
-                  setLine={setLine4}
-                  label={"Forecast"}
-                />
-              </>
-            ) : (
-              <>
-                <div style={{ width: "10px" }} />
-                <Legend
-                  svg={`circlepurple`}
-                  line={line1}
-                  setLine={setLine1}
-                  // label={moment(day1).format("dddd, DD MMMM YYYY ")}
-                  label={"History"}
-                />
-                <div style={{ width: "10px" }} />
-
-                <Legend
-                  svg={`circlepurpledashed`}
-                  line={line2}
-                  setLine={setLine2}
-                  label={"Forecast"}
-                />
-              </>
-            )
-          ) : (
-            <></>
-          )}
-        </div>
-        <>
-          {layer1 ? (
-            <ReactEcharts
-              notMerge={true}
-              option={
-                totalData2
-                  ? option(
-                      "tes 1",
-                      totalData1,
-                      "tes2",
-                      totalData2,
-                      { layer1: layer1, layer2: layer2 },
-                      line1,
-                      line2,
-                      line3,
-                      line4
-                    )
-                  : option(
-                      "tes 1",
-                      totalData1,
-                      "tes2",
-                      totalData2,
-                      { layer1: layer1, layer2: layer2 },
-                      line1,
-                      line2,
-                      line3,
-                      line4
-                    )
-              }
-              style={{ height: "100%" }}
-            />
-          ) : (
-            <></>
-          )}
-        </>
-      </div>
-    </div>
-  )
-}
-
-export default ForecastingCarbonEmission
-
-function Legend({ line, setLine, label, svg }) {
-  return (
-    <div
-      onClick={() => {
-        setLine(!line)
-      }}
-      style={{ display: "flex", alignItems: "center" }}
-    >
-      <Image
-        src={`/icons/${svg}.svg`}
-        alt={`/icons/${svg}.svg`}
-        width={15}
-        height={15}
-        style={{ marginRight: "5px" }}
-      />
-      {label}
-    </div>
-  )
-}
 
 const option = (
   day1,
   getData1,
-  day2,
   getData2,
   layer,
   line1,
@@ -538,4 +262,243 @@ const option = (
   }
 
   return data
+}
+
+const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
+  const listFilter = ["Hourly", "Daily", "Weekly"]
+  // const [comparison, setComparison] = useState()
+  const [filter, setfilter] = useState(0)
+  const [comparison, setComparison] = useState()
+
+  // Use this state to change and get Date Range!
+  const [totalDataLayer1, setTotalDataLayer1] = useState()
+  const [totalDataLayer2, setTotalDataLayer2] = useState()
+
+  const [line1, setLine1] = useState(true)
+  const [line2, setLine2] = useState(true)
+  const [line3, setLine3] = useState(true)
+  const [line4, setLine4] = useState(true)
+
+  useEffect(() => {
+    async function getTotalData1(layer) {
+      try {
+        const data = await fetch(
+          listFilter[filter] === "Hourly"
+            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+            : listFilter[filter] === "Daily"
+            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=day`
+            : `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=month`
+        )
+
+        const res = await data.json()
+        const layer1History = res.dataset.source
+          .map((a) => a[3])
+          .slice(1)
+          .filter((a) => a !== "-")
+        setTotalDataLayer1({
+          xAxis: res.dataset.source.map((a) => a[1]).slice(1),
+          yAxis1: res.dataset.source
+            .map((a) => a[3])
+            .slice(1)
+            .filter((a) => a !== "-"),
+          yAxis2: [
+            ...layer1History.map((a, i) => {
+              if (i < layer1History.length - 1) {
+                return ""
+              } else {
+                return a
+              }
+            }),
+            ...res.dataset.source
+              .map((a) => a[6])
+              .slice(1)
+              .filter((a) => a !== "-"),
+          ],
+        })
+      } catch (error) {
+        console.log("error di forecast", error)
+      }
+    }
+    async function getTotalData2(layer) {
+      try {
+        const data = await fetch(
+          listFilter[filter] === "Hourly"
+            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+            : listFilter[filter] === "Daily"
+            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=day`
+            : `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=month`
+        )
+
+        const res = await data.json()
+        console.log(res)
+        const layer1History = res.dataset.source
+          .map((a) => a[3])
+          .slice(1)
+          .filter((a) => a !== "-")
+        setTotalDataLayer2({
+          xAxis: res.dataset.source
+            .map((a) => res.dataset.source.map((a) => a[1]).slice(1))
+            .slice(1),
+          yAxis1: res.dataset.source
+            .map((a) => a[3])
+            .slice(1)
+            .filter((a) => a !== "-"),
+          yAxis2: [
+            ...layer1History.map((a, i) => {
+              if (i < layer1History.length - 1) {
+                return ""
+              } else {
+                return a
+              }
+            }),
+            ...res.dataset.source
+              .map((a) => a[6])
+              .slice(1)
+              .filter((a) => a !== "-"),
+          ],
+        })
+      } catch (error) {
+        console.log("error di forecast", error)
+      }
+    }
+    if (layer1) {
+      getTotalData1(layer1)
+    }
+    if (layer2) {
+      getTotalData2(layer2)
+    } else {
+      setTotalDataLayer2()
+    }
+  }, [layer1, layer2, filter])
+
+  return (
+    <div className={`${styles.container}`}>
+      <div className={`${styles.filterBox}`}>
+        <div className={`${styles.filter}`}>
+          <SwitchButton items={listFilter} pos={filter} setPos={setfilter} />
+        </div>
+      </div>
+
+      <div className={`${styles.chartBox}`}>
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          {layer1 ? (
+            totalDataLayer2 ? (
+              <>
+                <span style={{ fontWeight: "bolder" }}> {layer1}:</span>
+                <div style={{ width: "10px" }} />
+                <Legend
+                  svg={`purpleline`}
+                  line={line1}
+                  setLine={setLine1}
+                  label={"History"}
+                />
+                <div style={{ width: "10px" }} />{" "}
+                <Legend
+                  svg={`purplelinedashed`}
+                  line={line2}
+                  setLine={setLine2}
+                  label={"Forecast"}
+                />
+                <div style={{ width: "30px" }} />|
+                <div style={{ width: "30px" }} />
+                <span style={{ fontWeight: "bolder" }}> {layer2}:</span>
+                <div style={{ width: "10px" }} />
+                <Legend
+                  svg={`blueline`}
+                  line={line3}
+                  setLine={setLine3}
+                  label={"History"}
+                />
+                <div style={{ width: "10px" }} />
+                <Legend
+                  svg={`bluelinedashed`}
+                  line={line4}
+                  setLine={setLine4}
+                  label={"Forecast"}
+                />
+              </>
+            ) : (
+              <>
+                <div style={{ width: "10px" }} />
+                <Legend
+                  svg={`circlepurple`}
+                  line={line1}
+                  setLine={setLine1}
+                  // label={moment(day1).format("dddd, DD MMMM YYYY ")}
+                  label={"History"}
+                />
+                <div style={{ width: "10px" }} />
+
+                <Legend
+                  svg={`circlepurpledashed`}
+                  line={line2}
+                  setLine={setLine2}
+                  label={"Forecast"}
+                />
+              </>
+            )
+          ) : (
+            <></>
+          )}
+        </div>
+        <>
+          {layer1 ? (
+            <ReactEcharts
+              notMerge={true}
+              option={
+                totalDataLayer2
+                  ? option(
+                      "tes 1",
+                      totalDataLayer1,
+                      "tes2",
+                      totalDataLayer2,
+                      { layer1: layer1, layer2: layer2 },
+                      line1,
+                      line2,
+                      line3,
+                      line4
+                    )
+                  : option(
+                      "tes 1",
+                      totalDataLayer1,
+                      "tes2",
+                      totalDataLayer2,
+                      { layer1: layer1, layer2: layer2 },
+                      line1,
+                      line2,
+                      line3,
+                      line4
+                    )
+              }
+              style={{ height: "100%" }}
+            />
+          ) : (
+            <></>
+          )}
+        </>
+      </div>
+    </div>
+  )
+}
+
+export default ForecastingCarbonEmission
+
+function Legend({ line, setLine, label, svg }) {
+  return (
+    <div
+      onClick={() => {
+        setLine(!line)
+      }}
+      style={{ display: "flex", alignItems: "center" }}
+    >
+      <Image
+        src={`/icons/${svg}.svg`}
+        alt={`/icons/${svg}.svg`}
+        width={15}
+        height={15}
+        style={{ marginRight: "5px" }}
+      />
+      {label}
+    </div>
+  )
 }

@@ -18,7 +18,6 @@ import {
   timespeedWeek1,
   timespeedWeek2,
 } from "../../atom"
-import DateObject from "react-date-object"
 
 export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   const [count, setCount] = useState(0)
@@ -36,8 +35,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   // TODO: change validation compare with the API data
 
   useEffect(() => {
-    // console.log()
-    async function getData(getTime) {
+    async function getDataLineWithoutComparison(getTime) {
       try {
         const res = await fetch(
           filter[pos] === "Hourly"
@@ -97,7 +95,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         const outbound = dataDistinct.slice(1).map((a) => a[3])
         const total = dataDistinct.slice(1).map((a) => a[4])
 
-        addValueOnly2({
+        addValueWithoutComparison({
           xAxis,
           inbound,
           outbound,
@@ -107,7 +105,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         console.log(error)
       }
     }
-    async function getData2(getTime, getTime2) {
+    async function getDataLineWithComparison(getTime, getTime2) {
       try {
         //data 1
         const res = await fetch(
@@ -166,8 +164,6 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         const outbound = dataDistinct.slice(1).map((a) => a[3])
         const total = dataDistinct.slice(1).map((a) => a[4])
 
-        // addValueOnly2({})
-
         //data2
         const res2 = await fetch(
           filter[pos] === "Hourly"
@@ -208,7 +204,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         const outbound2 = dataDistinct2.slice(1).map((a) => a[3])
         const total2 = dataDistinct2.slice(2).map((a) => a[4])
 
-        addValue3({
+        addValueWithComparison({
           xAxis,
           inbound,
           outbound,
@@ -223,28 +219,29 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
       }
     }
 
+    //condition based on time
     if (filter[pos] === "Hourly") {
       if (hour1 && filters) {
         if (hour2) {
-          getData2(hour1, hour2)
+          getDataLineWithComparison(hour1, hour2)
         } else {
-          getData(hour1)
+          getDataLineWithoutComparison(hour1)
         }
       }
     } else if (filter[pos] === "Daily") {
       if (week1 && filters) {
         if (week2) {
-          getData2(week1, week2)
+          getDataLineWithComparison(week1, week2)
         } else {
-          getData(week1)
+          getDataLineWithoutComparison(week1)
         }
       }
     } else if (filter[pos] === "Monthly") {
       if (month1 && filters) {
         if (month2) {
-          getData2(month1, month2)
+          getDataLineWithComparison(month1, month2)
         } else {
-          getData(month1)
+          getDataLineWithoutComparison(month1)
         }
       }
     }
@@ -261,7 +258,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
     filterCentral,
   ])
 
-  const addValueOnly2 = (speedData) => {
+  const addValueWithoutComparison = (speedData) => {
     const newOption = {
       grid: { top: 10 },
       ...options("speed", moment(hour1.toString()).format("DD MMM YYYY"), moment(hour2.toString()).format("DD MMM YYYY")),
@@ -325,7 +322,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
     setOption(tryData)
   }
 
-  const addValue3 = (speedData) => {
+  const addValueWithComparison = (speedData) => {
     const newOption = {
       grid: { top: 10 },
       ...options("speed", moment(week1[0].toString()).format("DD MMM YYYY"), moment(week2[0].toString()).format("DD MMM YYYY")),
@@ -444,21 +441,6 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
     setOption(tryData)
   }
 
-  const groupByUnderscore = (arr) => {
-    const result = {}
-
-    arr.forEach((item) => {
-      const parts = item.split("_")
-      const index = parts[1] || 0
-
-      if (!result[`group${index}`]) {
-        result[`group${index}`] = []
-      }
-
-      result[`group${index}`].push(item)
-    })
-    return result
-  }
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
@@ -733,7 +715,15 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         </div>
         <div className={`${styles.chart}`}>
           <ReactEcharts
-            style={{ margin: 0, padding: 0, width: "150%", height: "100%", scale: ".75", left: "-80%", transform: "translateX(50%)" }}
+            style={{
+              margin: 0,
+              padding: 0,
+              width: "150%",
+              height: "100%",
+              scale: ".75",
+              left: "-80%",
+              transform: "translateX(50%)",
+            }}
             option={option}
             notMerge={true}
           />
@@ -741,74 +731,10 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
       </div>
     </div>
   )
-  function handleDailyPicker() {
-    // try {
-    //   const con = filter[pos].split("ly")[0].toLowerCase()
-    //   async function getData() {
-    //     const data = await Promise.all([
-    //       getEchartsDummy("vol", con),
-    //       getEchartsDummy("speed", con),
-    //       getEchartsDummy("cost", con),
-    //       volumeData("vol", con),
-    //     ])
-    //     if (data) {
-    //       const cobaData = data[3].dataset.source[0].map((a, i) => {
-    //         return { [a]: data[3].dataset.source.map((a) => a[i]).slice(1) }
-    //       })
-    //       setCongestionData({
-    //         volume: [
-    //           data[0].dataset.source.map((a) => a[0]).slice(1),
-    //           {
-    //             Inbound: data[0].dataset.source.map((a) => a[1]).slice(1),
-    //             Outbound: data[0].dataset.source.map((a) => a[2]).slice(1),
-    //             Combine: data[0].dataset.source.map((a) => a[3]).slice(1),
-    //           },
-    //         ],
-    //         speed: [
-    //           data[1].dataset.source.map((a) => a[0]).slice(1),
-    //           {
-    //             Inbound: data[1].dataset.source.map((a) => a[1]).slice(1),
-    //             Outbound: data[1].dataset.source.map((a) => a[2]).slice(1),
-    //             Combine: data[1].dataset.source.map((a) => a[3]).slice(1),
-    //           },
-    //         ],
-    //         cost: [
-    //           data[2].dataset.source.map((a) => a[0]).slice(1),
-    //           {
-    //             Inbound: data[2].dataset.source.map((a) => a[1]).slice(1),
-    //             Outbound: data[2].dataset.source.map((a) => a[2]).slice(1),
-    //             Combine: data[2].dataset.source.map((a) => a[3]).slice(1),
-    //           },
-    //         ],
-    //         volumeTest: [
-    //           cobaData[0].Time,
-    //           {
-    //             ...cobaData[1],
-    //             ...cobaData[2],
-    //             ...cobaData[3],
-    //             ...cobaData[4],
-    //             ...cobaData[5],
-    //             ...cobaData[6],
-    //             ...cobaData[7],
-    //             ...cobaData[8],
-    //             ...cobaData[9],
-    //           },
-    //         ],
-    //       })
-    //     }
-    //   }
-    //   getData()
-    // } catch (error) {
-    //   console.log(error)
-    // }
-  }
+  function handleDailyPicker() {}
 
-  function handleYear() {
-    console.log("tes")
-  }
-  function handleYear2() {
-    console.log("tes")
-  }
+  function handleYear() {}
+  function handleYear2() {}
 
   function showHideValue(key) {
     setOption((prevData) => ({

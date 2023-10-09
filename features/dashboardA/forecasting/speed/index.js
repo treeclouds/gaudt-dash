@@ -6,17 +6,7 @@ import styles from "./speed.module.css"
 
 import SwitchButton from "../../../../components/inputs/switchButton"
 
-export const Speed = ({
-  inbound,
-  outbound,
-  total,
-  time,
-  pos,
-  startForecast,
-  historical,
-  forecasting,
-  filterName,
-}) => {
+export const Speed = ({ time, filterName }) => {
   const [poss, setPoss] = useState(0)
   const filter = ["Hourly", "Daily", "Weekly"]
   const [option, setOption] = useState(options("speed"))
@@ -53,8 +43,7 @@ export const Speed = ({
   }
 
   useEffect(() => {
-    async function getData() {
-      console.log(filterName)
+    async function getDataLine() {
       try {
         const res =
           filter[poss] === filter[0]
@@ -85,16 +74,15 @@ export const Speed = ({
               .filter((c) => c !== "-"),
           }
         })
-        addValue2(AllData)
+        addValueForecastingSpeed(AllData)
       } catch (error) {
         console.log(error)
       }
     }
-    getData()
-    // addValue()
+    getDataLine()
   }, [time, poss, filterName, filterCentral])
 
-  function addValue2(getData) {
+  function addValueForecastingSpeed(getData) {
     var arr = time.map((a) => {
       return convertToAMPM(a.slice(11, 13))
     })
@@ -111,9 +99,8 @@ export const Speed = ({
         uniqueSigns.push(elem)
       }
     }
-    const timeFormat = uniqueSigns
     let timeLabel = getData[1].Short_time
-    
+
     const newOption = {
       ...options("speed"),
       xAxis: {
@@ -329,7 +316,16 @@ export const Speed = ({
         </div>
         <div className={`${styles.chart}`}>
           <ReactEcharts
-            style={{ margin: 0, padding: 0, width: "140%", height: "100%", scale: ".83", top: "-10%", left: "-77%", transform: "translateX(50%)" }}
+            style={{
+              margin: 0,
+              padding: 0,
+              width: "140%",
+              height: "100%",
+              scale: ".83",
+              top: "-10%",
+              left: "-77%",
+              transform: "translateX(50%)",
+            }}
             option={option}
           />
         </div>
