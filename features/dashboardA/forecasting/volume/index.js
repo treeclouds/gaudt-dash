@@ -1,7 +1,5 @@
 import React, { useEffect, useRef, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsForecast"
-import Image from "next/image"
 import { MultipleSelect } from "../../../../components/inputs/multipleSelect"
 import SwitchButton from "../../../../components/inputs/switchButton"
 import styles from "./volume.module.css"
@@ -18,6 +16,7 @@ export const Volume = ({ filterName }) => {
   const [traffic, setTraffic] = useState("Inbound")
   const [data, setData] = useState()
 
+  
   useEffect(() => {
     async function getData() {
       try {
@@ -44,8 +43,7 @@ export const Volume = ({ filterName }) => {
               .filter((c) => c !== "-"),
           }
         })
-
-        const time = AllData[1].Short_time
+        let time = AllData[1].Short_time
         const inbound = [
           {
             name: "Car",
@@ -374,6 +372,11 @@ export const Volume = ({ filterName }) => {
           xAxis: {
             type: "category",
             data: time,
+            axisLabel: {
+              position: 'bottom',  // Position can be 'top', 'bottom', 'middle'
+              offset: 0, // You can adjust this value to move the label closer or farther from the tick
+              interval: Math.floor(time.length / 5) - 1, // Show only 5 labels
+            }
           },
           yAxis: {
             type: "value",

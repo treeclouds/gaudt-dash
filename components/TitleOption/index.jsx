@@ -17,6 +17,7 @@ export const TitleOption = ({ title, handleClick }) => {
           width={20}
           height={20}
           style={{ cursor: "pointer" }}
+          className="hidden"
         />
       </Icon>
     </Container>

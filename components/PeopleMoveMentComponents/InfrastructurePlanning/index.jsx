@@ -39,10 +39,15 @@ import {
   getTFFBreakdown,
   getTFFMedian,
 } from "./getAPI"
+import DateObject from "react-date-object"
 
 const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"]
 const InfrastructurePlanning = () => {
-  const [selectedWeekly, setSelectedWeekly] = useState()
+  const defaultValue = [
+    new DateObject({ year: 2023, month: 3, day: 1 }), // 1st March 2023
+    new DateObject({ year: 2023, month: 3, day: 7 }), // 11th March 2023
+  ]
+  const [selectedWeekly, setSelectedWeekly] = useState(defaultValue)
   const [cluster, setCluster] = useState()
   const [dwellBreakdownVal, setdwellBreakdownVal] = useState()
   const [dwellAscDsc, setdwellAscDsc] = useState()
@@ -70,8 +75,8 @@ const InfrastructurePlanning = () => {
     async function getDwellMedian(time1, time2) {
       try {
         const data = await getDwellTimeMedian({ time1, time2 })
-        const dwellData = data?.dataset.source.slice(1).map((a) => a[1])
-        const dwellName = data?.dataset.source.slice(1).map((a) => a[0])
+        const dwellData = data?.dataset?.source?.slice(1).map((a) => a[1])
+        const dwellName = data?.dataset?.source?.slice(1).map((a) => a[0])
         setDwellMedian({
           tooltip: {
             tringger: "item",
@@ -116,8 +121,8 @@ const InfrastructurePlanning = () => {
         time1,
         time2,
       })
-      const dwellData = data?.dataset.source.slice(1).map((a) => a[1])
-      const dwellName = data?.dataset.source.slice(1).map((a) => a[0])
+      const dwellData = data?.dataset?.source.slice(1).map((a) => a[1])
+      const dwellName = data?.dataset?.source.slice(1).map((a) => a[0])
 
       setDwellBreakdown({
         tooltip: {
@@ -159,23 +164,23 @@ const InfrastructurePlanning = () => {
             data:
               dwellAscDsc === "Lowest-Highest"
                 ? dwellData.map((a, i) => {
-                    return {
-                      value: a,
-                      itemStyle: {
-                        color: color[0],
-                        barBorderRadius: [10, 10, 0, 0],
-                      },
-                    }
-                  })
+                  return {
+                    value: a,
+                    itemStyle: {
+                      color: color[0],
+                      barBorderRadius: [10, 10, 0, 0],
+                    },
+                  }
+                })
                 : dwellData?.reverse().map((a, i) => {
-                    return {
-                      value: a,
-                      itemStyle: {
-                        color: color[0],
-                        barBorderRadius: [10, 10, 0, 0],
-                      },
-                    }
-                  }),
+                  return {
+                    value: a,
+                    itemStyle: {
+                      color: color[0],
+                      barBorderRadius: [10, 10, 0, 0],
+                    },
+                  }
+                }),
             type: "bar",
           },
         ],
@@ -184,8 +189,8 @@ const InfrastructurePlanning = () => {
 
     async function getTFFsMedian(time1, time2) {
       const data = await getTFFMedian({ time1, time2 })
-      const dwellData = data?.dataset.source.slice(1).map((a) => a[1])
-      const dwellName = data?.dataset.source.slice(1).map((a) => a[0])
+      const dwellData = data?.dataset?.source?.slice(1).map((a) => a[1])
+      const dwellName = data?.dataset?.source?.slice(1).map((a) => a[0])
       setTFFMedian({
         tooltip: {
           tringger: "item",
@@ -233,8 +238,8 @@ const InfrastructurePlanning = () => {
         time1,
         time2,
       })
-      const dwellData = data?.dataset?.source.slice(1).map((a) => a[1])
-      const dwellName = data?.dataset?.source.slice(1).map((a) => a[0])
+      const dwellData = data?.dataset?.source?.slice(1).map((a) => a[1])
+      const dwellName = data?.dataset?.source?.slice(1).map((a) => a[0])
       setTFFBreakdown({
         dataZoom: [
           {
@@ -275,23 +280,23 @@ const InfrastructurePlanning = () => {
             data:
               TranferFlowBreakdownAscDsc === "Lowest-Highest"
                 ? dwellData.map((a, i) => {
-                    return {
-                      value: a,
-                      itemStyle: {
-                        color: color[0],
-                        barBorderRadius: [10, 10, 0, 0],
-                      },
-                    }
-                  })
+                  return {
+                    value: a,
+                    itemStyle: {
+                      color: color[0],
+                      barBorderRadius: [10, 10, 0, 0],
+                    },
+                  }
+                })
                 : dwellData?.reverse().map((a, i) => {
-                    return {
-                      value: a,
-                      itemStyle: {
-                        color: color[0],
-                        barBorderRadius: [10, 10, 0, 0],
-                      },
-                    }
-                  }),
+                  return {
+                    value: a,
+                    itemStyle: {
+                      color: color[0],
+                      barBorderRadius: [10, 10, 0, 0],
+                    },
+                  }
+                }),
             type: "bar",
           },
         ],
@@ -301,8 +306,8 @@ const InfrastructurePlanning = () => {
     async function getLocation() {
       try {
         const data = await getLocations({ transport: TranferFlowBreakdownVal })
-        setTFFTransport(data.dataset.source.slice(1).map((a) => a[1]))
-      } catch (error) {}
+        setTFFTransport(data?.dataset?.source.slice(1).map((a) => a[1]))
+      } catch (error) { }
     }
     getLocation()
 
@@ -320,7 +325,7 @@ const InfrastructurePlanning = () => {
           )}&sort=asc`
         )
         const data = await res.json()
-        const data2 = data.dataset.source.slice(1)
+        const data2 = data?.dataset?.source?.slice(1)
         const mode = data2.map((a) => a[0])
         const value = data2.map((a) => a[1])
         setBoxplotData({
@@ -350,6 +355,18 @@ const InfrastructurePlanning = () => {
             axisPointer: {
               type: "shadow",
             },
+            
+            formatter: function(params) {
+              return `<b>Train Station</b><br>(Passenger/Hour)<br><br>Max: <b>${parseFloat(params.data[5]).toFixed(2)}</b><br>Top Quartile: <b>${parseFloat(params.data[4]).toFixed(2)}</b><br><br>Median: <b>${parseFloat(params.data[3]).toFixed(2)}</b><br><br>Bot Quartile: <b>${parseFloat(params.data[2]).toFixed(2)}</b><br>Min: <b>${parseFloat(params.data[1]).toFixed(2)}</b>`;
+            },
+             
+            rich: {
+              small: {
+                fontSize: 12,  // Set the font size to 12
+                lineHeight: 18  // Set the line height to 18
+              }
+            }
+            
           },
           grid: {
             left: "10%",
@@ -380,7 +397,9 @@ const InfrastructurePlanning = () => {
               type: "boxplot",
               datasetIndex: 1,
               itemStyle: {
-                color: "#625ADF",
+                color: "#6C65D7",
+                borderColor: '#514ABC',
+                borderWidth: 2  // Border line width
               },
               encode: {
                 tooltip: ["min", "Q1", "median", "Q3", "max"],
@@ -432,6 +451,10 @@ const InfrastructurePlanning = () => {
     TranferFlowBreakdownSt,
     selectedWeekly,
   ])
+  function getTime() {
+    const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"))
+    return getTime
+  }
 
   return (
     <Container>
@@ -439,11 +462,13 @@ const InfrastructurePlanning = () => {
         <Filter>
           <div className="t14-medium">Layer</div>
           <div style={{ position: "relative" }}>
-            <WeeklyDatePicker
-              value={selectedWeekly}
-              setValue={setSelectedWeekly}
-              rangeOneWeek={false}
-            />
+          <WeeklyDatePicker
+                defaultValue={defaultValue}
+                value={selectedWeekly}
+                setValue={setSelectedWeekly}
+                handleApply={getTime}
+                rangeOneWeek={false}
+              />
           </div>
         </Filter>
       </FilterComponent>

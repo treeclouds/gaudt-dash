@@ -12,7 +12,7 @@ const DropDownFilter = ({
   isOpen,
   handleOpen,
   handleClose,
-  origin,
+  origin="",
   setOrigin,
   destination,
   setDestination,

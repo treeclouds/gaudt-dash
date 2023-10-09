@@ -98,6 +98,8 @@ export const TrafficMain = ({ filter, setFilter, allRoads }) => {
             width={20}
             height={20}
             style={{ cursor: "pointer" }}
+            className="hidden"
+
           />
         </div>
       </div>
@@ -150,6 +152,8 @@ export const TrafficMain = ({ filter, setFilter, allRoads }) => {
             width={20}
             height={20}
             style={{ cursor: "pointer" }}
+            className="hidden"
+
           />
         </div>
       </div>
@@ -244,6 +248,8 @@ export const TrafficMain = ({ filter, setFilter, allRoads }) => {
             width={20}
             height={20}
             style={{ cursor: "pointer" }}
+            className="hidden"
+
           />
         </div>
       </div>

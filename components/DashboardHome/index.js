@@ -93,7 +93,7 @@ const DashboardHome = ({ token }) => {
  
     {
       id: 3,
-      title: "Leaf Map",
+      title: "H+T Classic",
       date: `${today.diff("4 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/multi-icon.svg",
