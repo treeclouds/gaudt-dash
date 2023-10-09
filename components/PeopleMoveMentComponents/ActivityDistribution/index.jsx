@@ -423,7 +423,7 @@ const ActivityDistribution = () => {
                 <></>
               )}
               {personaData ? (
-                <CardChart title="Persona" option={personaData} />
+                <CardChart title="Total User" option={personaData} />
               ) : (
                 <></>
               )}
@@ -437,7 +437,7 @@ const ActivityDistribution = () => {
             </div>
             <Divider />
             <Content>
-              <div className="t14-medium">Select Persona</div>
+              <div className="t14-medium">Select Total User</div>
               <div style={{ width: "320px", height: "48px" }}>
                 {clusterslist ? (
                   <DropDown
@@ -453,7 +453,7 @@ const ActivityDistribution = () => {
                 <div style={{ display: "flex", gap: 20 }}>
                   <PesonaContainer>
                     <span style={{ fontWeight: "bolder", fontSize: 16 }}>
-                      {cluster ? cluster : clusterslist[0]} Persona
+                      {cluster ? cluster : clusterslist[0]} Total User
                     </span>
                     <br />
                     <br />
