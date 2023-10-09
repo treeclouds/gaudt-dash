@@ -1,17 +1,14 @@
-import React, { useEffect, useRef, useState } from "react"
+import React, { useEffect, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsVolume"
+import { options } from "../../../../dummy/optionsVolume"
 import Image from "next/image"
 import { MultipleSelect } from "../../../../components/inputs/multipleSelect"
 import SwitchButton from "../../../../components/inputs/switchButton"
-import { DateRangePicker } from "../../../../components/inputs/dateRange"
 import styles from "./volume.module.css"
-import { DateRangePicker2 } from "../../../../components/inputs/dateRange2"
 import { DropDown } from "../../../../components/inputs/dropdown"
 import DailyDatePicker from "../../../../components/daterange/daily"
 import WeeklyDatePicker from "../../../../components/daterange/weekly"
 import YearlyDatePicker from "../../../../components/daterange/yearly"
-import { getEchartsDummy, volumeData } from "../../../../api"
 import { useRecoilState } from "recoil"
 import {
   timevolumeHour1,
@@ -23,24 +20,7 @@ import {
 } from "../../atom"
 import DateObject from "react-date-object"
 
-export const Volume = ({
-  startDate,
-  setStartDate,
-  endDate,
-  setEndDate,
-  ComparedstartDate,
-  setComparedStartDate,
-  ComparedendDate,
-  setComparedEndDate,
-  CongestionData,
-  setCongestionData,
-  ComparedCongestionData,
-  isCompare,
-  setIsCompare,
-  volumePos,
-  setVolumePos,
-  filters,
-}) => {
+export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   const [count, setCount] = useState(0)
   const [comparison, setComparison] = useState([])
   const filter = ["Hourly", "Daily", "Monthly"]
@@ -105,7 +85,7 @@ export const Volume = ({
     async function withoutComparison(getTime) {
       try {
         const res = await fetch(
-          filter[volumePos] === "Hourly"
+          filter[pos] === "Hourly"
             ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime.format(
@@ -113,7 +93,7 @@ export const Volume = ({
               )}%2000:00:00%2B07:00&endtime=${getTime.format(
                 "YYYY-MM-DD"
               )}%2023:59:59%2B07:00&type=vol&period=hour&voltype=mode`
-            : filter[volumePos] === "Daily"
+            : filter[pos] === "Daily"
             ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime[0].format(
@@ -262,7 +242,7 @@ export const Volume = ({
         const yAxis2 = filterTransport.map((a) => {
           return yAxis.filter((b) => b.name === a.value)[0]
         })
-        addValueOnly2(xAxis, yAxis2)
+        addValueWithoutComparison(xAxis, yAxis2)
       } catch (error) {
         console.log(error)
       }
@@ -271,7 +251,7 @@ export const Volume = ({
       try {
         //value1
         const res = await fetch(
-          filter[volumePos] === "Hourly"
+          filter[pos] === "Hourly"
             ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime.format(
@@ -279,7 +259,7 @@ export const Volume = ({
               )}%2000:00:00%2B07:00&endtime=${getTime.format(
                 "YYYY-MM-DD"
               )}%2023:59:59%2B07:00&type=vol&period=hour&voltype=mode`
-            : filter[volumePos] === "Daily"
+            : filter[pos] === "Daily"
             ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime[0].format(
@@ -308,9 +288,9 @@ export const Volume = ({
         let day = 0
         // const xAxisTry = raw.map((a) => {
         //   day = day + 1
-        //   return filter[volumePos] === "Hourly"
+        //   return filter[pos] === "Hourly"
         //     ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
-        //     : filter[volumePos] === "Daily"
+        //     : filter[pos] === "Daily"
         //     ? `D${day}`
         //     : a[0]
         // })
@@ -440,7 +420,7 @@ export const Volume = ({
         })
         //value2
         const res2 = await fetch(
-          filter[volumePos] === "Hourly"
+          filter[pos] === "Hourly"
             ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime2.format(
@@ -448,7 +428,7 @@ export const Volume = ({
               )}%2000:00:00%2B07:00&endtime=${getTime2.format(
                 "YYYY-MM-DD"
               )}%2023:59:59%2B07:00&type=vol&period=hour&voltype=mode`
-            : filter[volumePos] === "Daily"
+            : filter[pos] === "Daily"
             ? `https://api.gaudt.com/tcnf/getdata?location=${
                 filters[0].value
               }&direction=all&starttime=${getTime2[0].format(
@@ -606,15 +586,15 @@ export const Volume = ({
           const yAxis4 = filterTransport.map((a) => {
             return yAxis3.filter((b) => b.name.split("_")[0] === a.value)[0]
           })
-          addValue3(xAxis, [...yAxis2, ...yAxis4])
+          addValueWithComparison(xAxis, [...yAxis2, ...yAxis4])
         } else {
-          addValue3(xAxis, [...yAxis2])
+          addValueWithComparison(xAxis, [...yAxis2])
         }
       } catch (error) {
         console.log(error)
       }
     }
-    if (filter[volumePos] === "Hourly") {
+    if (filter[pos] === "Hourly") {
       if (hour1 && filters) {
         if (hour2) {
           withComparison(hour1, hour2)
@@ -622,7 +602,7 @@ export const Volume = ({
           withoutComparison(hour1)
         }
       }
-    } else if (filter[volumePos] === "Daily") {
+    } else if (filter[pos] === "Daily") {
       if (week1 && filters) {
         if (week2) {
           withComparison(week1, week2)
@@ -630,7 +610,7 @@ export const Volume = ({
           withoutComparison(week1)
         }
       }
-    } else if (filter[volumePos] === "Monthly") {
+    } else if (filter[pos] === "Monthly") {
       if (month1 && filters) {
         if (month2) {
           withComparison(month1, month2)
@@ -640,14 +620,8 @@ export const Volume = ({
       }
     }
   }, [
-    CongestionData,
-    volumePos,
-    ComparedCongestionData,
+    pos,
     isCompare,
-    startDate,
-    endDate,
-    ComparedstartDate,
-    ComparedendDate,
     filterTransport,
     traffic,
     hour1,
@@ -667,20 +641,7 @@ export const Volume = ({
     }
   }
 
-  const addValueOnly2 = (xAxis, yAxis) => {
-    const getFilter = filterTransport.map((a) => a.value)
-    const newgetFilter = getFilter.map(
-      (a) => `${traffic !== "Combine" ? traffic.split("bound")[0] : "T"}_${a}`
-    )
-
-    const newgetFilter2 = newgetFilter.map((a) => {
-      return { [a]: CongestionData.volumeTest[1][a] }
-    })
-
-    //dipake untuk naro value array
-
-    //dipake untuk naro di filterByKey
-
+  const addValueWithoutComparison = (xAxis, yAxis) => {
     const newOption = {
       ...options,
       xAxis: {
@@ -702,16 +663,16 @@ export const Volume = ({
         show: false,
       },
       yAxis: {
-        type: 'value',
+        type: "value",
         axisLabel: {
-          formatter: val => (val >= 1000 ? `${val / 1000}K` : val),
-        }
+          formatter: (val) => (val >= 1000 ? `${val / 1000}K` : val),
+        },
       },
       series: yAxis,
     }
     setOption(tryData)
   }
-  const addValue3 = (xAxis, yAxis) => {
+  const addValueWithComparison = (xAxis, yAxis) => {
     const newOption = {
       ...options,
       xAxis: {
@@ -747,30 +708,14 @@ export const Volume = ({
     setOption(tryData)
   }
 
-  const groupByUnderscore = (arr) => {
-    const result = {}
-
-    arr.forEach((item) => {
-      const parts = item.split("_")
-      const index = parts[1] || 0
-
-      if (!result[`group${index}`]) {
-        result[`group${index}`] = []
-      }
-
-      result[`group${index}`].push(item)
-    })
-    return result
-  }
-
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
-        <SwitchButton items={filter} pos={volumePos} setPos={setVolumePos} />
+        <SwitchButton items={filter} pos={pos} setPos={setPos} />
       </div>
       <div className=" mt-4 ">
         <div style={{ position: "relative" }}>
-          {volumePos === 0 ? (
+          {pos === 0 ? (
             <>
               <span className={`${styles.labelDate}`}>Select Date</span>
               <div
@@ -787,7 +732,7 @@ export const Volume = ({
                 />
               </div>
             </>
-          ) : volumePos === 1 ? (
+          ) : pos === 1 ? (
             <>
               <span className={`${styles.labelDate}`}>Select Date Range</span>
               <div
@@ -797,7 +742,13 @@ export const Volume = ({
                   marginTop: "8px",
                 }}
               >
-              <WeeklyDatePicker value={[new DateObject("2023/01/02"), new DateObject("2023/01/08")]} setValue={setWeek1} />
+                <WeeklyDatePicker
+                  value={[
+                    new DateObject("2023/01/02"),
+                    new DateObject("2023/01/08"),
+                  ]}
+                  setValue={setWeek1}
+                />
                 {/* <WeeklyDatePicker value={week1} setValue={setWeek1} /> */}
               </div>
             </>
@@ -854,7 +805,7 @@ export const Volume = ({
         <div className=" mt-4">
           <span className={`${styles.labelDate}`}>Compared</span>
 
-          {volumePos === 0 ? (
+          {pos === 0 ? (
             <>
               <span className={`${styles.labelDate}`}> Date</span>
               <div
@@ -871,7 +822,7 @@ export const Volume = ({
                 />
               </div>
             </>
-          ) : volumePos === 1 ? (
+          ) : pos === 1 ? (
             <>
               <span className={`${styles.labelDate}`}> Date Range</span>
               <div
@@ -1057,7 +1008,15 @@ export const Volume = ({
         </div>
         <div className={`${styles.chart}`}>
           <ReactEcharts
-            style={{ margin: 0, padding: 0, width: "140%", height: "100%", scale: ".75", left: "-73%", transform: "translateX(50%)" }}
+            style={{
+              margin: 0,
+              padding: 0,
+              width: "140%",
+              height: "100%",
+              scale: ".75",
+              left: "-73%",
+              transform: "translateX(50%)",
+            }}
             option={option}
             notMerge={true}
           />

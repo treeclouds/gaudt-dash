@@ -14,11 +14,10 @@ export const Volume = ({ filterName }) => {
     { label: "Motorcycle", value: "motorcycle", check: true },
   ])
   const [traffic, setTraffic] = useState("Inbound")
-  const [data, setData] = useState()
+  const [dataLineVolume, setDataLineVolume] = useState()
 
-  
   useEffect(() => {
-    async function getData() {
+    async function getDataLine() {
       try {
         const res =
           filter[poss] === filter[0]
@@ -373,10 +372,10 @@ export const Volume = ({ filterName }) => {
             type: "category",
             data: time,
             axisLabel: {
-              position: 'bottom',  // Position can be 'top', 'bottom', 'middle'
+              position: "bottom", // Position can be 'top', 'bottom', 'middle'
               offset: 0, // You can adjust this value to move the label closer or farther from the tick
               interval: Math.floor(time.length / 5) - 1, // Show only 5 labels
-            }
+            },
           },
           yAxis: {
             type: "value",
@@ -419,12 +418,12 @@ export const Volume = ({ filterName }) => {
           },
           series: get,
         }
-        setData(getData2)
+        setDataLineVolume(getData2)
       } catch (error) {
         console.log(error)
       }
     }
-    getData()
+    getDataLine()
   }, [filterName, poss, traffic, filterTransport])
 
   return (
@@ -458,10 +457,18 @@ export const Volume = ({ filterName }) => {
       </div>
       <div className={`${styles.chartContainer}`}>
         <div className={`${styles.chart}`}>
-          {data ? (
+          {dataLineVolume ? (
             <ReactEcharts
-              style={{ margin: 0, padding: 0, width: "150%", height: "100%", scale: ".75", left: "-73%", transform: "translateX(50%)" }}
-              option={data}
+              style={{
+                margin: 0,
+                padding: 0,
+                width: "150%",
+                height: "100%",
+                scale: ".75",
+                left: "-73%",
+                transform: "translateX(50%)",
+              }}
+              option={dataLineVolume}
               notMerge={true}
             />
           ) : (

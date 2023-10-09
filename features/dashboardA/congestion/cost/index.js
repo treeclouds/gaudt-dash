@@ -1,12 +1,8 @@
 import React, { useEffect, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { options } from "../../../../dummy/optionsA"
 import Image from "next/image"
 import styles from "./cost.module.css"
 import SwitchButton from "../../../../components/inputs/switchButton"
-import { DropDown } from "../../../../components/inputs/dropdown"
-import DailyDatePicker from "../../../../components/daterange/daily"
-import WeeklyDatePicker from "../../../../components/daterange/weekly"
 import YearlyDatePicker from "../../../../components/daterange/yearly"
 import moment from "moment/moment"
 import { useRecoilState } from "recoil"
@@ -17,6 +13,7 @@ import {
   timecostYear2,
 } from "../../atom"
 import DateObject from "react-date-object"
+import { options } from "./optionsCost"
 
 export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   const [count, setCount] = useState(0)
@@ -32,7 +29,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   // TODO: change validation compare with the API data
 
   useEffect(() => {
-    async function getData(getTime) {
+    async function getDataLineWithoutComparison(getTime) {
       try {
         const res = await fetch(
           filter[pos] === "Monthly"
@@ -80,7 +77,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         const outbound = dataDistinct.slice(1).map((a) => a[3])
         const total = dataDistinct.slice(1).map((a) => a[4])
 
-        addValueOnly2({
+        addValueWithoutComparison({
           xAxis,
           inbound,
           outbound,
@@ -90,7 +87,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         console.log(error)
       }
     }
-    async function getData2(getTime, getTime2) {
+    async function getDataLineWithComparison(getTime, getTime2) {
       try {
         //data 1
         const res = await fetch(
@@ -137,7 +134,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         const outbound = dataDistinct.slice(1).map((a) => a[3])
         const total = dataDistinct.slice(1).map((a) => a[4])
 
-        // addValueOnly2({})
+        // addValueWithoutComparison({})
 
         //data2
         const res2 = await fetch(
@@ -171,7 +168,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         const outbound2 = dataDistinct2.slice(1).map((a) => a[3])
         const total2 = dataDistinct2.slice(1).map((a) => a[4])
 
-        addValue3({
+        addValue3WithComparison({
           xAxis,
           inbound,
           outbound,
@@ -189,24 +186,24 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
     if (filter[pos] === "Monthly") {
       if (month1 && filters) {
         if (month2) {
-          getData2(month1, month2)
+          getDataLineWithComparison(month1, month2)
         } else {
-          getData(month1)
+          getDataLineWithoutComparison(month1)
         }
       }
     }
     if (filter[pos] === "Yearly") {
       if (year1 && filters) {
         if (year2) {
-          getData2(year1, year2)
+          getDataLineWithComparison(year1, year2)
         } else {
-          getData(year1)
+          getDataLineWithoutComparison(year1)
         }
       }
     }
   }, [pos, isCompare, month1, month2, year1, year2, filters])
 
-  const addValueOnly2 = (costData) => {
+  const addValueWithoutComparison = (costData) => {
     const newOption = {
       grid: { top: 10 },
       ...options("cost"),
@@ -270,7 +267,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
     setOption(tryData)
   }
 
-  const addValue3 = (costData) => {
+  const addValue3WithComparison = (costData) => {
     const newOption = {
       grid: { top: 10 },
       ...options("cost"),
@@ -389,21 +386,6 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
     setOption(tryData)
   }
 
-  const groupByUnderscore = (arr) => {
-    const result = {}
-
-    arr.forEach((item) => {
-      const parts = item.split("_")
-      const index = parts[1] || 0
-
-      if (!result[`group${index}`]) {
-        result[`group${index}`] = []
-      }
-
-      result[`group${index}`].push(item)
-    })
-    return result
-  }
   return (
     <div className="mx-4">
       <div className="d-flex mt-4 n border rounded-pill ">
@@ -643,7 +625,15 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         </div>
         <div className={`${styles.chart}`}>
           <ReactEcharts
-            style={{ margin: 0, padding: 0, width: "150%", height: "100%", scale: ".75", left: "-75%", transform: "translateX(50%)" }}
+            style={{
+              margin: 0,
+              padding: 0,
+              width: "150%",
+              height: "100%",
+              scale: ".75",
+              left: "-75%",
+              transform: "translateX(50%)",
+            }}
             option={option}
             notMerge={true}
           />
@@ -654,7 +644,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   function handleDailyPicker() {
     // try {
     //   const con = filter[pos].split("ly")[0].toLowerCase()
-    //   async function getData() {
+    //   async function getDataLineWithoutComparison() {
     //     const data = await Promise.all([
     //       getEchartsDummy("vol", con),
     //       getEchartsDummy("cost", con),
@@ -707,7 +697,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
     //       })
     //     }
     //   }
-    //   getData()
+    //   getDataLineWithoutComparison()
     // } catch (error) {
     //   console.log(error)
     // }

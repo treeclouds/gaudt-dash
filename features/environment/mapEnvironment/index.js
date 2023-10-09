@@ -27,7 +27,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
   const onMapLoad = useCallback(() => {}, [])
 
   useEffect(() => {
-    async function getData(a) {
+    async function getSourceofMapLayer1(a) {
       try {
         const res = await fetch(
           `https://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
@@ -58,7 +58,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
         console.log(error)
       }
     }
-    async function getData2() {
+    async function getSourceofMapLayer2() {
       try {
         const res = await fetch(
           `https://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
@@ -70,8 +70,8 @@ export default function MapEnvironment({ layers, get, openSummary }) {
       }
     }
 
-    getData2()
-    getData(layers)
+    getSourceofMapLayer2()
+    getSourceofMapLayer1(layers)
   }, [layers])
 
   const layer = {
@@ -91,27 +91,6 @@ export default function MapEnvironment({ layers, get, openSummary }) {
       "line-width": 5,
     },
   }
-  // const layer2 = {
-  //   id: "vol2",
-  //   type: "line",
-  //   paint: {
-  //     "line-opacity": layers ? 0.3 : 1,
-  //     "line-color": [
-  //       "interpolate",
-  //       ["linear"],
-  //       ["get", "Total_Kilometers"],
-  //       0,
-  //       "green",
-  //       3,
-  //       "yellow",
-  //       5,
-  //       "orange",
-  //       6,
-  //       "red",
-  //     ],
-  //     "line-width": 5,
-  //   },
-  // }
 
   return (
     <>
@@ -119,7 +98,6 @@ export default function MapEnvironment({ layers, get, openSummary }) {
         onLoad={onMapLoad}
         ref={mapRef}
         onMouseMove={(a) => {
-          // setZoom(a.target.getZoom().toFixed(2))
           setlngLat(a.lngLat)
         }}
         onZoom={(a) => {

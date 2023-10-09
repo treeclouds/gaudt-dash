@@ -10,17 +10,13 @@ import { formatDate } from "../formatDate"
 
 export const Forecasting = ({ filter, count, setCount, allData }) => {
   const [time, setTime] = useState([])
-  const [inbound, setInbound] = useState([])
-  const [outbound, setOutbound] = useState([])
-  const [total, setTotal] = useState([])
-  const [startForecast, setStartForecast] = useState(0)
   const [pos, setPos] = useState(0)
   const submenu = ["Speed", "Volume"]
-  const [historical, setHistorical] = useState()
-  const [forecasting, setForecasting] = useState()
+
   const [date, setDate] = useState("")
 
   useEffect(() => {
+    //get time
     if (allData.features) {
       const date = formatDate(allData.features[0].properties.ts_unix * 1000)
       setDate(
@@ -29,6 +25,8 @@ export const Forecasting = ({ filter, count, setCount, allData }) => {
         }`
       )
     }
+
+    //get data
     async function getData() {
       const data = await ForecastTraffic(pos, "hour")
       // console.log(data)
@@ -42,29 +40,6 @@ export const Forecasting = ({ filter, count, setCount, allData }) => {
           getForecast = i
         }
       })
-      // console.log("getForecast", getForecast)
-      setStartForecast(getForecast)
-      const inbound = newData.map((a) => a[2]).filter((a) => a !== "-")
-      const outbound = newData.map((a) => a[3]).filter((a) => a !== "-")
-      const total = newData.map((a) => a[4]).filter((a) => a !== "-")
-      const inbound_forecast = newData.map((a) => a[4]).filter((a) => a !== "-")
-      const outbound_forecast = newData
-        .map((a) => a[5])
-        .filter((a) => a !== "-")
-      const total_forecast = newData.map((a) => a[6]).filter((a) => a !== "-")
-      const newInbound = [...inbound, ...inbound_forecast]
-      const newOutbound = [...outbound, ...outbound_forecast]
-      const newTotal = [...total, ...total_forecast]
-      setInbound(newInbound)
-      setOutbound(newOutbound)
-      setTotal(newTotal)
-      setHistorical({ inbound: inbound, outbound: outbound, combine: total })
-      setForecasting({
-        inbound: inbound_forecast,
-        outbound: outbound_forecast,
-        combine: total_forecast,
-      })
-      // console.log("time", time, inbound, inbound_forecast, newInbound)
     }
     getData()
   }, [pos])
@@ -77,7 +52,6 @@ export const Forecasting = ({ filter, count, setCount, allData }) => {
           submenu={submenu[pos]}
           filter={filter.length > 1 ? [filter[1]] : filter}
           count={count}
-          setCount={setCount}
         />
       </div>
       <div className={`${styles.rightContent}`}>
@@ -103,29 +77,9 @@ export const Forecasting = ({ filter, count, setCount, allData }) => {
             <SwitchContent1 items={submenu} pos={pos} setPos={setPos} />
           </div>
           {pos === 0 ? (
-            <Speed
-              inbound={inbound}
-              outbound={outbound}
-              total={total}
-              historical={historical}
-              forecasting={forecasting}
-              time={time}
-              pos={pos}
-              filterName={filter}
-              startForecast={startForecast}
-            />
+            <Speed time={time} filterName={filter} />
           ) : (
-            <Volume
-              inbound={inbound}
-              outbound={outbound}
-              total={total}
-              historical={historical}
-              forecasting={forecasting}
-              time={time}
-              pos={pos}
-              filterName={filter}
-              startForecast={startForecast}
-            />
+            <Volume filterName={filter} />
           )}
         </div>
       </div>
