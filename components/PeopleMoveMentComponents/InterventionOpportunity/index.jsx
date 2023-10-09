@@ -133,7 +133,7 @@ const InterventionOpportunity = () => {
       load({
         setGetJson,
         setGetJsonBackup,
-        filter,
+        Filter,
         setListFilter,
         setListTime,
         setTime1,
@@ -147,7 +147,7 @@ const InterventionOpportunity = () => {
             .filter((d) => d.O_lat !== "")
             .filter((d) => d.D_lon !== "")
             .filter((d) => d.O_lon !== "")
-            .filter((d) => d.D_WADMKD === filter)
+            .filter((d) => d.D_WADMKD === Filter)
             .filter((d) => d.Time <= time2)
             .filter((d) => d.Time >= time1)
         )
@@ -158,13 +158,13 @@ const InterventionOpportunity = () => {
             .filter((d) => d.O_lat !== "")
             .filter((d) => d.D_lon !== "")
             .filter((d) => d.O_lon !== "")
-            .filter((d) => d.D_WADMKD === filter)
+            .filter((d) => d.D_WADMKD === Filter)
             .filter((d) => d.Time >= time2)
             .filter((d) => d.Time <= time1)
         )
       }
     }
-  }, [filter, time1, time2])
+  }, [Filter, time1, time2])
 
   return (
     <Container>

@@ -793,7 +793,7 @@ const MapTransportationCost = ({
                   <div className={`cardValue`}>
                     {(destination?.["d.dist"] / 1000).toFixed(2) ?? 0}
                   </div>
-                  <div className={`cardParam`}> {console.log(destination)}</div>
+                  <div className={`cardParam`}> KM</div>
                 </div>
                 <div className={`dashed`} />
                 <div className={`cardTitle`}>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import ReactEcharts from "echarts-for-react"
-import { options } from "../../../../dummy/optionsVolume"
+import { data2, getData, options } from "../../../../dummy/optionsVolumeWDate"
 import Image from "next/image"
 import { MultipleSelect } from "../../../../components/inputs/multipleSelect"
 import SwitchButton from "../../../../components/inputs/switchButton"
@@ -18,6 +18,7 @@ import {
   timevolumeWeek1,
   timevolumeWeek2,
 } from "../../atom"
+import moment from "moment/moment"
 import DateObject from "react-date-object"
 
 export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
@@ -30,7 +31,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
     { label: "Car", value: "car", check: true },
     { label: "Motorcycle", value: "motorcycle", check: true },
   ])
-  const [option, setOption] = useState(options)
+  const [option, setOption] = useState(options())
   const volumeOptions = [
     { label: "Bus / Truck", value: "bustruck", check: true },
     { label: "Car", value: "car", check: true },
@@ -643,9 +644,9 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
 
   const addValueWithoutComparison = (xAxis, yAxis) => {
     const newOption = {
-      ...options,
+      ...options(moment(hour1.toString()).format("DD MMM YYYY"), moment(hour2.toString()).format("DD MMM YYYY")),
       xAxis: {
-        ...options.xAxis,
+        ...options(moment(hour1.toString()).format("DD MMM YYYY"), moment(hour2.toString()).format("DD MMM YYYY")).xAxis,
         data: xAxis,
       },
     }
@@ -674,9 +675,9 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   }
   const addValueWithComparison = (xAxis, yAxis) => {
     const newOption = {
-      ...options,
+      ...options(moment(week1[0].toString()).format("DD MMM YYYY"), moment(week2[0].toString()).format("DD MMM YYYY")),
       xAxis: {
-        ...options.xAxis,
+        ...options(moment(week1[0].toString()).format("DD MMM YYYY"), moment(week2[0].toString()).format("DD MMM YYYY")).xAxis,
         data: xAxis,
       },
     }
@@ -742,14 +743,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker
-                  value={[
-                    new DateObject("2023/01/02"),
-                    new DateObject("2023/01/08"),
-                  ]}
-                  setValue={setWeek1}
-                />
-                {/* <WeeklyDatePicker value={week1} setValue={setWeek1} /> */}
+              <WeeklyDatePicker value={week1} setValue={setWeek1} defaultValue={week1}/>
               </div>
             </>
           ) : (
@@ -832,7 +826,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker value={week2} setValue={setWeek2} />
+                <WeeklyDatePicker value={week2} setValue={setWeek2} defaultValue={week2}/>
               </div>
             </>
           ) : (
