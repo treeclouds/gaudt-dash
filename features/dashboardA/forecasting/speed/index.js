@@ -3,6 +3,7 @@ import ReactEcharts from "echarts-for-react"
 import { options } from "../../../../dummy/optionsForecast"
 import Image from "next/image"
 import styles from "./speed.module.css"
+import moment from "moment/moment"
 
 import SwitchButton from "../../../../components/inputs/switchButton"
 
@@ -74,7 +75,7 @@ export const Speed = ({ time, filterName }) => {
               .filter((c) => c !== "-"),
           }
         })
-        addValueForecastingSpeed(AllData)
+        addValueForecastingSpeed(AllData, filter[poss])
       } catch (error) {
         console.log(error)
       }
@@ -82,7 +83,7 @@ export const Speed = ({ time, filterName }) => {
     getDataLine()
   }, [time, poss, filterName, filterCentral])
 
-  function addValueForecastingSpeed(getData) {
+  function addValueForecastingSpeed(getData, type) {
     var arr = time.map((a) => {
       return convertToAMPM(a.slice(11, 13))
     })
@@ -99,7 +100,15 @@ export const Speed = ({ time, filterName }) => {
         uniqueSigns.push(elem)
       }
     }
-    let timeLabel = getData[1].Short_time
+
+    let timeLabel = getData[1].Short_time;
+
+    if(type == "Daily") {
+      timeLabel = getData[0].Time;
+      for (var i = 0; i < timeLabel.length; i++) {
+        timeLabel[i] = moment(timeLabel[i].toString()).format("dddd (DD MMM YYYY)");
+      }
+    }
 
     const newOption = {
       ...options("speed"),
@@ -108,6 +117,9 @@ export const Speed = ({ time, filterName }) => {
         data: timeLabel,
         boundaryGap: false,
         axisLabel: {
+          formatter: function(value) {
+            return (type == "Daily" ? value.substring(0,1) : value);
+          },
           interval: Math.floor(timeLabel.length / 6) - 1, // Show only 5 labels
         },
       },

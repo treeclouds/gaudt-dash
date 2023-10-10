@@ -643,10 +643,15 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   }
 
   const addValueWithoutComparison = (xAxis, yAxis) => {
+    let date1 = "";
+
+    if (filter[pos] === "Hourly") date1 = moment(hour1.toString()).format("DD MMM YYYY");
+    else date1 = moment(week1[0].toString()).format("DD MMM YYYY");
+
     const newOption = {
-      ...options(moment(hour1.toString()).format("DD MMM YYYY"), moment(hour2.toString()).format("DD MMM YYYY")),
+      ...options(date1, null),
       xAxis: {
-        ...options(moment(hour1.toString()).format("DD MMM YYYY"), moment(hour2.toString()).format("DD MMM YYYY")).xAxis,
+        ...options(date1, null).xAxis,
         data: xAxis,
       },
     }
@@ -674,10 +679,22 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
     setOption(tryData)
   }
   const addValueWithComparison = (xAxis, yAxis) => {
+    let date1 = "";
+    let date2 = "";
+    
+    if (filter[pos] === "Hourly") {
+      date1 = moment(hour1.toString()).format("DD MMM YYYY");
+      date2 = moment(hour2.toString()).format("DD MMM YYYY");
+    
+    } else {
+      date1 = moment(week1[0].toString()).format("DD MMM YYYY");
+      date2 = moment(week2[0].toString()).format("DD MMM YYYY");
+    }
+
     const newOption = {
-      ...options(moment(week1[0].toString()).format("DD MMM YYYY"), moment(week2[0].toString()).format("DD MMM YYYY")),
+      ...options(date1, date2),
       xAxis: {
-        ...options(moment(week1[0].toString()).format("DD MMM YYYY"), moment(week2[0].toString()).format("DD MMM YYYY")).xAxis,
+        ...options(date1, date2).xAxis,
         data: xAxis,
       },
     }
@@ -773,6 +790,8 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
               <span
                 className={`${styles.compare}`}
                 onClick={() => {
+                  setHour2(new DateObject("2023/01/02"));
+                  setWeek2([new DateObject("2023/01/02"), new DateObject("2023/01/02").add(6, "day")]);
                   setComparison((prevComparison) => [
                     ...prevComparison,
                     `Compare_${
@@ -826,7 +845,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker value={week2} setValue={setWeek2} defaultValue={week2}/>
+                <WeeklyDatePicker value={week2} setValue={setWeek2}/>
               </div>
             </>
           ) : (

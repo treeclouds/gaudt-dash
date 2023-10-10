@@ -4,6 +4,7 @@ import { MultipleSelect } from "../../../../components/inputs/multipleSelect"
 import SwitchButton from "../../../../components/inputs/switchButton"
 import styles from "./volume.module.css"
 import { DropDown } from "../../../../components/inputs/dropdown"
+import moment from "moment/moment"
 
 export const Volume = ({ filterName }) => {
   const [poss, setPoss] = useState(0)
@@ -43,6 +44,15 @@ export const Volume = ({ filterName }) => {
           }
         })
         let time = AllData[1].Short_time
+
+        if(filter[poss] == "Daily") {
+          time = AllData[0].Time;
+          
+          for (var i = 0; i < time.length; i++) {
+            time[i] = moment(time[i].toString()).format("dddd (DD MMM YYYY)");
+          }
+        }
+
         const inbound = [
           {
             name: "Car",
@@ -372,6 +382,9 @@ export const Volume = ({ filterName }) => {
             type: "category",
             data: time,
             axisLabel: {
+              formatter: function(value) {
+                return (filter[poss] == "Daily" ? value.substring(0,1) : value);
+              },
               position: "bottom", // Position can be 'top', 'bottom', 'middle'
               offset: 0, // You can adjust this value to move the label closer or farther from the tick
               interval: Math.floor(time.length / 5) - 1, // Show only 5 labels
