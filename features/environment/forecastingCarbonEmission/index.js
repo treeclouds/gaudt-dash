@@ -167,7 +167,6 @@ const option = (
     tooltip: {
       trigger: "axis",
       formatter: (a) => {
-        console.log(a[0].axisValue)
         const array1 = a[1]?.seriesName.split(" ")
         const array2 = a[3]?.seriesName.split(" ")
         if (array2) {
@@ -330,7 +329,6 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
         )
 
         const res = await data.json()
-        console.log(res)
         const layer1History = res.dataset.source
           .map((a) => a[3])
           .slice(1)

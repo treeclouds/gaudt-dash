@@ -24,15 +24,6 @@ const CarbonEmission = () => {
   const menuList = ["Trend", "Forecasting"]
   const [pos, setPos] = useState(0)
 
-  async function getData() {
-    try {
-      const temp = await getAllArea("Jakarta")
-      setData(temp.WADMKD.names)
-    } catch (err) {
-      console.log(err)
-    }
-  }
-
   async function getData2() {
     try {
       const temp = await liveTraffic()
@@ -43,7 +34,6 @@ const CarbonEmission = () => {
   }
 
   useEffect(() => {
-    // getData()
     getData2()
   }, [])
 
