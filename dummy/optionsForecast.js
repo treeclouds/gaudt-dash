@@ -47,6 +47,7 @@ export const options = (menu) => {
     tooltip: {
       trigger: "axis",
       formatter: (tes, tes2) => {
+        console.log(tes);
         let getdata = {}
         tes.map((data) => {
           data.seriesName.split("_")[1]

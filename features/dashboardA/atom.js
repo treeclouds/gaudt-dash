@@ -8,7 +8,7 @@ export const timespeedHour1 = atom({
 })
 export const timespeedHour2 = atom({
   key: "timespeedHour2",
-  default: new DateObject("2023/01/02"),
+  default: undefined,
 })
 export const timespeedWeek1 = atom({
   key: "timespeedWeek1",
@@ -16,7 +16,7 @@ export const timespeedWeek1 = atom({
 })
 export const timespeedWeek2 = atom({
   key: "timespeedWeek2",
-  default: [new DateObject("2023/01/02"), new DateObject("2023/01/02").add(6, "day")],
+  default: undefined,
 })
 export const timespeedMonth1 = atom({
   key: "timespeedMonth1",
@@ -52,7 +52,7 @@ export const timevolumeHour1 = atom({
 })
 export const timevolumeHour2 = atom({
   key: "timevolumeHour2",
-  default: new DateObject("2023/01/02"),
+  default: undefined,
 })
 export const timevolumeWeek1 = atom({
   key: "timevolumeWeek1",

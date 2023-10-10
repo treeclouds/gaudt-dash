@@ -9,6 +9,7 @@ import DailyDatePicker from "../../../../components/daterange/daily"
 import WeeklyDatePicker from "../../../../components/daterange/weekly"
 import YearlyDatePicker from "../../../../components/daterange/yearly"
 import moment from "moment/moment"
+import DateObject from "react-date-object"
 import { useRecoilState } from "recoil"
 import {
   timespeedHour1,
@@ -259,11 +260,16 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   ])
 
   const addValueWithoutComparison = (speedData) => {
+    let date1 = "";
+
+    if (filter[pos] === "Hourly") date1 = moment(hour1.toString()).format("DD MMM YYYY");
+    else date1 = moment(week1[0].toString()).format("DD MMM YYYY");
+
     const newOption = {
       grid: { top: 10 },
-      ...options("speed", moment(hour1.toString()).format("DD MMM YYYY"), moment(hour2.toString()).format("DD MMM YYYY")),
+      ...options("speed", date1, null),
       xAxis: {
-        ...options("speed", moment(hour1.toString()).format("DD MMM YYYY"), moment(hour2.toString()).format("DD MMM YYYY")).xAxis,
+        ...options("speed", date1, null).xAxis,
         data: speedData.xAxis,
       },
     }
@@ -323,11 +329,23 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   }
 
   const addValueWithComparison = (speedData) => {
+    let date1 = "";
+    let date2 = "";
+    
+    if (filter[pos] === "Hourly") {
+      date1 = moment(hour1.toString()).format("DD MMM YYYY");
+      date2 = moment(hour2.toString()).format("DD MMM YYYY");
+    
+    } else {
+      date1 = moment(week1[0].toString()).format("DD MMM YYYY");
+      date2 = moment(week2[0].toString()).format("DD MMM YYYY");
+    }
+
     const newOption = {
       grid: { top: 10 },
-      ...options("speed", moment(week1[0].toString()).format("DD MMM YYYY"), moment(week2[0].toString()).format("DD MMM YYYY")),
+      ...options("speed", date1, date2),
       xAxis: {
-        ...options("speed", moment(week1[0].toString()).format("DD MMM YYYY"), moment(week2[0].toString()).format("DD MMM YYYY")).xAxis,
+        ...options("speed", date1, date2).xAxis,
         data: speedData.xAxis,
       },
     }
@@ -492,6 +510,8 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                 className={`${styles.compare}`}
                 onClick={() => {
                   // addComparisonValue()
+                  setHour2(new DateObject("2023/01/02"));
+                  setWeek2([new DateObject("2023/01/02"), new DateObject("2023/01/02").add(6, "day")]);
                   setComparison((prevComparison) => [
                     ...prevComparison,
                     `Compare_${
@@ -530,8 +550,6 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                 <DailyDatePicker
                   value={hour2}
                   setValue={setHour2}
-                  handleApply={handleDailyPicker}
-                  defaultValue={hour2}
                 />
               </div>
             </>
@@ -546,7 +564,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker value={week2} setValue={setWeek2} defaultValue={week2}/>
+                <WeeklyDatePicker value={week2} setValue={setWeek2}/>
               </div>
             </>
           ) : (
