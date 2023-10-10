@@ -59,6 +59,7 @@ export const Navbar = ({ title }) => {
               src={"/icons/optionsWhite.svg"}
               width={15}
               height={15}
+              className="hidden"
             />
           </div>
         </div>

@@ -1,34 +1,34 @@
-import { useState } from "react"
-import styles from "./peoplemovement.module.css"
-import Layout from "../../components/layout"
-import NavItem from "../../components/navitem"
-import Image from "next/image"
-import ActivityDistribution from "../../components/PeopleMoveMentComponents/ActivityDistribution"
-import InterventionOpportunity from "../../components/PeopleMoveMentComponents/InterventionOpportunity"
-import InfrastructurePlanning from "../../components/PeopleMoveMentComponents/InfrastructurePlanning"
-import { CommutingPattern } from "../../components/PeopleMoveMentComponents/CommutingPattern"
-import { GlossaryComponent } from "../../components"
-import { useRouter } from "next/router"
-import InterventionOpportunity2 from "../../components/PeopleMoveMentComponents/InterventionOpportunity2"
+import { useState } from "react";
+import styles from "./peoplemovement.module.css";
+import Layout from "../../components/layout";
+import NavItem from "../../components/navitem";
+import Image from "next/image";
+import ActivityDistribution from "../../components/PeopleMoveMentComponents/ActivityDistribution";
+import InterventionOpportunity from "../../components/PeopleMoveMentComponents/InterventionOpportunity";
+import InfrastructurePlanning from "../../components/PeopleMoveMentComponents/InfrastructurePlanning";
+import { CommutingPattern } from "../../components/PeopleMoveMentComponents/CommutingPattern";
+import { GlossaryComponent } from "../../components";
+import { useRouter } from "next/router";
+import InterventionOpportunity2 from "../../components/PeopleMoveMentComponents/InterventionOpportunity2";
 
 const PoepleMovement = () => {
-  const router = useRouter()
+  const router = useRouter();
 
-  const [index, setIndex] = useState(0)
+  const [indexMenu, setIndex] = useState(0);
   const menuList = [
     "Commuting Pattern",
     "Activity Distribution",
     "Infrastructure Planning",
     "Intervention Opportunity",
     "Intervention Opportunity2",
-  ]
+  ];
   const imageList = [
     "/icons/commutingPattern.svg",
     "/icons/affordability/transportation.svg",
     "/icons/affordability/affordability.svg",
     "/icons/affordability/affordability.svg",
     "/icons/affordability/affordability.svg",
-  ]
+  ];
 
   const imageListActive = [
     "/icons/affordability/housingCostActive.svg",
@@ -36,9 +36,9 @@ const PoepleMovement = () => {
     "/icons/affordability/affordabilityActive.svg",
     "/icons/affordability/affordabilityActive.svg",
     "/icons/affordability/affordabilityActive.svg",
-  ]
+  ];
 
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
 
   return (
     <Layout title="People Movement">
@@ -58,15 +58,15 @@ const PoepleMovement = () => {
                 key={index}
                 onClick={() => setIndex(index)}
               >
-                {index === index ? (
-                  <NavItem
-                    item={item}
-                    icon={imageListActive[index]}
-                    active={true}
-                  />
-                ) : (
-                  <NavItem item={item} icon={imageList[index]} active={false} />
-                )}
+                <NavItem
+                  item={item}
+                  icon={
+                    indexMenu === index
+                      ? imageListActive[index]
+                      : imageList[index]
+                  }
+                  active={indexMenu === index ? true : false}
+                />
               </div>
             ))}
           </div>
@@ -88,23 +88,23 @@ const PoepleMovement = () => {
           </div>
         </div>
       </div>
-      <div style={{ display: index === 0 ? "initial" : "none" }}>
+      <div style={{ display: indexMenu === 0 ? "initial" : "none" }}>
         <CommutingPattern />
       </div>
-      <div style={{ display: index === 1 ? "initial" : "none" }}>
+      <div style={{ display: indexMenu === 1 ? "initial" : "none" }}>
         <ActivityDistribution />
       </div>
-      <div style={{ display: index === 2 ? "initial" : "none" }}>
+      <div style={{ display: indexMenu === 2 ? "initial" : "none" }}>
         <InfrastructurePlanning />
       </div>
-      <div style={{ display: index === 3 ? "initial" : "none" }}>
+      <div style={{ display: indexMenu === 3 ? "initial" : "none" }}>
         <InterventionOpportunity />
       </div>
-      <div style={{ display: index === 4 ? "initial" : "none" }}>
+      <div style={{ display: indexMenu === 4 ? "initial" : "none" }}>
         <InterventionOpportunity2 />
       </div>
     </Layout>
-  )
-}
+  );
+};
 
-export default PoepleMovement
+export default PoepleMovement;

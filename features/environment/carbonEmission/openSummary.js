@@ -1,4 +1,4 @@
-import React from "react"
+import React, {useEffect} from "react"
 import styles from "./carbonEmission.module.css"
 import DropDownSearch from "../../../components/inputs/dropDownSearch"
 import { DropDown } from "../../../components/inputs/dropdown"
@@ -6,7 +6,6 @@ import MapEnvironment from "../mapEnvironment"
 import TrendCarbonEmission from "../trendCarbonEmission"
 import ForecastingCarbonEmission from "../forecastingCarbonEmission"
 import Image from "next/image"
-import { useEffect } from "react"
 import { useState } from "react"
 import { ModalCompare } from "./modal"
 import { useSetRecoilState } from "recoil"
@@ -47,15 +46,44 @@ export const GetOpenSummary = ({
 }) => {
   const [isCompareSummary, setIsCompareSummary] = useState(false)
   const [visible, setvisible] = useState(false)
+  const [lastUpdate, setLastUpdate] = useState('')
+
   const setHour1 = useSetRecoilState(timeenvHour1)
   const setHour2 = useSetRecoilState(timeenvHour2)
   const setWeek1 = useSetRecoilState(timeenvWeek1)
   const setWeek2 = useSetRecoilState(timeenvWeek2)
   const setMonth1 = useSetRecoilState(timeenvMonth1)
   const setMonth2 = useSetRecoilState(timeenvMonth2)
+
   useEffect(() => {
-    // setLayer1(data[0])
-  }, [data, layer1, layer2])
+    async function getSourceofMapLayer1(location) {
+      try {
+        const res = await fetch(
+          `https://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
+        )
+        const data = await res.json()
+        const data2 = data?.features?.filter((b) => b?.properties.Route_Name === location)
+        setLastUpdate(data2[0].properties?.ts_text)
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    getSourceofMapLayer1(layer1)
+  }, [layer1])
+
+  const formatDate = (dateString) => {
+    const options = {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    };
+    
+    const date = new Date(dateString);
+    return date.toLocaleString('en-US', options);
+  };
 
   return (
     <div>
@@ -203,6 +231,7 @@ export const GetOpenSummary = ({
                   src={"/icons/options.svg"}
                   width={20}
                   height={20}
+                  className="hidden"
                 />
               </div>
               <div>
@@ -240,7 +269,7 @@ export const GetOpenSummary = ({
                 Trend and Forecasting Data
               </div>
               <div className={`${styles.dateUpdate}`}>
-                Last Update 11:53 AM, 24 Apr 2023
+                Last Update {lastUpdate &&formatDate(lastUpdate)}
               </div>
             </div>
             <div className={`${styles.switching}`}>

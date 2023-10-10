@@ -33,13 +33,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
           `https://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
         )
         const data = await res.json()
-        console.log(data)
-        console.log(
-          data.features.filter((b) => b.properties.Route_Name === a),
-          a
-        )
-        const data2 = data.features.filter((b) => b.properties.Route_Name === a)
-        console.log({ ...data, features: data2 })
+        const data2 = data?.features?.filter((b) => b?.properties.Route_Name === a)
         const data3 = { ...data, features: data2 }
         // const data = await getGeoJsonPerRoad(a)
 
@@ -90,6 +84,17 @@ export default function MapEnvironment({ layers, get, openSummary }) {
       "line-color": ["get", "co2e_level_color"],
       "line-width": 5,
     },
+  }
+  function TextInput({ fontSize, value }) {
+    return (
+      <span
+        style={{
+          fontSize: fontSize,
+        }}
+      >
+        {value}
+      </span>
+    )
   }
 
   return (
@@ -308,14 +313,4 @@ export default function MapEnvironment({ layers, get, openSummary }) {
   }
 }
 
-function TextInput({ fontSize, value }) {
-  return (
-    <span
-      style={{
-        fontSize: fontSize,
-      }}
-    >
-      {value}
-    </span>
-  )
-}
+

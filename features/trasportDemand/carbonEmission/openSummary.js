@@ -63,7 +63,7 @@ export const GetOpenSummary = ({
             isOpenLayer1={isOpenLayer1Modal}
             handleOpenOrigin1={handleOpenOrigin1Modal}
             handleCloseDropDown1={handleCloseDropDown1Modal}
-            data={data}
+            data={data} 
             label="Origin"
             setLayer1={setLayer1}
             layer1={layer1}
@@ -192,6 +192,7 @@ export const GetOpenSummary = ({
                   src={"/icons/options.svg"}
                   width={20}
                   height={20}
+                  className="hidden"
                 />
               </div>
               <div>

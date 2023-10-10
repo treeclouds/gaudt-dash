@@ -404,6 +404,7 @@ const ActivityDistribution = () => {
                   width={20}
                   height={20}
                   style={{ cursor: "pointer" }}
+                  className="hidden"
                 />
               </Header>
               <div className="t14-regular">
