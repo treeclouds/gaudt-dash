@@ -17,7 +17,7 @@ export const timeenvWeek1 = atom({
 })
 export const timeenvWeek2 = atom({
   key: "timeenvWeek2",
-  default: undefined,
+  default: [new DateObject("2023/01/02"), new DateObject("2023/01/08")],
 })
 export const timeenvMonth1 = atom({
   key: "timeenvMonth1",
