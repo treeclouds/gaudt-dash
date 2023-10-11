@@ -60,7 +60,7 @@ export const timevolumeWeek1 = atom({
 })
 export const timevolumeWeek2 = atom({
   key: "timevolumeWeek2",
-  default: [new DateObject("2023/01/02"), new DateObject("2023/01/02").add(6, "day")],
+  default: undefined,
 })
 export const timevolumeMonth1 = atom({
   key: "timevolumeMonth1",
