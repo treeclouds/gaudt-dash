@@ -247,6 +247,9 @@ const option = (
         show: false,
       },
       axisLabel: {
+        formatter: function(value) {
+          return (value.length > 5 ? value.substring(0,1) : value);
+        },
         showMinLabel: false,
         fontWeight: "bolder",
       },
@@ -288,14 +291,14 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
             ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=day`
             : `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=month`
         )
-
+        
         const res = await data.json()
         const layer1History = res.dataset.source
           .map((a) => a[3])
           .slice(1)
           .filter((a) => a !== "-")
         setTotalDataLayer1({
-          xAxis: res.dataset.source.map((a) => a[1]).slice(1),
+          xAxis: listFilter[filter] === "Daily" ? res.dataset.source.map((a) => moment(a[0]).format("dddd DD MMM YYYY")).slice(1) : res.dataset.source.map((a) => a[1]).slice(1),
           yAxis1: res.dataset.source
             .map((a) => a[3])
             .slice(1)
