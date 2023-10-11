@@ -582,6 +582,11 @@ const TrendCarbonEmission = ({ layer1, layer2 }) => {
       } else {
         SetisData1(true)
       }
+
+      if (data1.xAxis.length > 7) {
+        data1.xAxis = data1.xAxis.slice(0, -1);
+      }
+
       setTotalDataLineLayer1(data1)
       if (params.time2) {
         const data = await fetch(
@@ -632,6 +637,11 @@ const TrendCarbonEmission = ({ layer1, layer2 }) => {
         } else {
           SetisData1_compared(true)
         }
+
+        if (data1.xAxis.length > 7) {
+          data1.xAxis = data1.xAxis.slice(0, -1);
+        }
+        
         setTotalDataLineLayer1_compared(data1)
       }
     } catch (error) {
