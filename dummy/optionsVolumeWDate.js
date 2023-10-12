@@ -1,3 +1,5 @@
+import moment from "moment/moment"
+
 export const options = (date1, date2) => {
   return {
     legend: {
@@ -35,16 +37,30 @@ export const options = (date1, date2) => {
                 data.value
               }</b> <br />`)
         })
-        return `<div className = "p-2">${tes[0].axisValue.includes("D") ? "Day "+tes[0].axisValue.substring(1) : tes[0].axisValue}<br/>
-        <b>Selected <span style="font-weight: 400;">(${date1})</span> : </b><br/>${getdata.based.replace("undefined", "")}${
+        return `<div className = "p-2">
+          ${tes[0].axisValue.split(";")[0].includes("D")
+              ? "Day "+tes[0].axisValue.split(";")[0].substring(1)
+              : tes[0].axisValue.split(";")[0]}<br/>
+          <b>Selected <span style="font-weight: 400;">
+          (${tes[0].axisValue.split(";")[0].includes("D")
+            ? moment(tes[0].axisValue.split(";")[1]).format("DD MMM YYYY") 
+            : date1})
+          </span> : </b><br/>${getdata.based.replace("undefined", "")}${
           getdata.compared
-            ? `<b>Compared <span style="font-weight: 400;">(${date2})</span> : </b><br/>${getdata.compared.replace("undefined", "")}`
+            ? `<b>Compared <span style="font-weight: 400;">
+                (${tes[0].axisValue.split(";")[0].includes("D")
+                  ? moment(tes[0].axisValue.split(";")[2]).format("DD MMM YYYY")
+                  : date2})
+              </span> : </b><br/>${getdata.compared.replace("undefined", "")}`
             : ""
         } </div>`
       },
     },
     xAxis: {
       axisLabel: {
+        formatter: (value) => {
+          return (value.split(";")[0].includes("D") ? "Day "+value.split(";")[0].substring(1) : value.split(";")[0]);
+        },
         showMinLabel: false,
         fontWeight: "bolder",
       },
