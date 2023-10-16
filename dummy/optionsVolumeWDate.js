@@ -42,15 +42,15 @@ export const options = (date1, date2) => {
               ? "Day "+tes[0].axisValue.split(";")[0].substring(1)
               : tes[0].axisValue.split(";")[0]}<br/>
           <b>Selected <span style="font-weight: 400;">
-          (${tes[0].axisValue.split(";")[0].includes("D")
+          (${tes[0].axisValue.split(";")[0].includes("D") 
             ? moment(tes[0].axisValue.split(";")[1]).format("DD MMM YYYY") 
-            : date1})
+            : tes[0].axisValue.split(";")[0]})
           </span> : </b><br/>${getdata.based.replace("undefined", "")}${
           getdata.compared
             ? `<b>Compared <span style="font-weight: 400;">
-                (${tes[0].axisValue.split(";")[0].includes("D")
-                  ? moment(tes[0].axisValue.split(";")[2]).format("DD MMM YYYY")
-                  : date2})
+                (${tes[0].axisValue.split(";")[0].includes("D") 
+                  ? moment(tes[0].axisValue.split(";")[2]).format("DD MMM YYYY") 
+                  : tes[0].axisValue.split(";")[0]})
               </span> : </b><br/>${getdata.compared.replace("undefined", "")}`
             : ""
         } </div>`
