@@ -64,7 +64,6 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
               )}-12-31%2023:59:59%2B07:00&type=speed&period=month&average=${filterCentral.toLowerCase()}`
         )
         const data = await res.json()
-        console.log(data)
         function makeArrayUnique(arr) {
           const uniqueArray = []
           const seen = new Set()
@@ -91,7 +90,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //     ? `D${day}`
         //     : a[0]
         // })
-        const xAxis = dataDistinct.slice(1).map((a) => a[1])
+        const xAxis = dataDistinct.slice(1).map((a) => a[1] + ";" + a[0])
         const inbound = dataDistinct.slice(1).map((a) => a[2])
         const outbound = dataDistinct.slice(1).map((a) => a[3])
         const total = dataDistinct.slice(1).map((a) => a[4])
@@ -153,7 +152,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
 
         const dataDistinct = makeArrayUnique(data.dataset.source)
         let day = 0
-        const xAxis = dataDistinct.slice(1).map((a) => {
+        let xAxis = dataDistinct.slice(1).map((a) => {
           day = day + 1
           return filter[pos] === "Hourly"
             ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
@@ -204,6 +203,16 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         const inbound2 = dataDistinct2.slice(1).map((a) => a[2])
         const outbound2 = dataDistinct2.slice(1).map((a) => a[3])
         const total2 = dataDistinct2.slice(2).map((a) => a[4])
+
+        if(filter[pos] === "Daily") {
+          xAxis = [];
+          let arrDistinct1 = dataDistinct.slice(1);
+          let arrDistinct2 = dataDistinct2.slice(2);
+
+          for (let i = 0; i < arrDistinct1.length; i++) {
+            xAxis.push(arrDistinct1[i][1] + ";" + arrDistinct1[i][0] + ";" + arrDistinct2[i][0]);
+          }
+        }
 
         addValueWithComparison({
           xAxis,

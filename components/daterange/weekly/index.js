@@ -23,7 +23,6 @@ const WeeklyDatePicker = ({
           new DateObject().subtract(6, "days"),
           new DateObject(),
         ]
-        console.log("DefaultValue => ", defaultValue)
         setValue(defaultValue)
       }
     }

@@ -227,7 +227,8 @@ const TrendCarbonEmission = ({ layer1, layer2 }) => {
         totalDataLineLayer1.xAxis.length >=
         totalDataLineLayer1_compared.xAxis.length
       ) {
-        getX.push(...totalDataLineLayer1.xAxis)
+        getX.push(...totalDataLineLayer1_compared.xAxis)
+        // getX.push(...totalDataLineLayer1.xAxis)
       }
     } else if (totalDataLineLayer1) {
       getX.push(...totalDataLineLayer1.xAxis)
@@ -259,37 +260,34 @@ const TrendCarbonEmission = ({ layer1, layer2 }) => {
               ] ===
                 "compared")
             ) {
+              let axisValueDate = a[0].axisValue.split(";");
               return `<div style="margin-right:20px;"><b>${
-                a[0].axisValue
-              }</b><br/>(*g per passenger per trip)</br><div style="display: grid; row-gap: .25rem; margin-top: 1rem;"><b>Selected <span style="font-weight: 400;">(${moment(
-                hour1.toString()
-              ).format(
-                "DD MMM YYYY"
-              )})</span> <br/></b>  <div style="display:flex;align-items:center;">
-              <Image
-              src="/icons/circlepurple.svg"
-              alt="/icons/circlepurple.svg"
-              width={15}
-              height={15}
-            /> <b><span style="visibility: hidden;">t</span> ${
-              a[0].value
-            }g CO&#178;</div></div></b><div style="display: grid; row-gap: .25rem; margin-top: 1rem;"><b>Compared <span style="font-weight: 400;">(${moment(
-                hour2.toString()
-              ).format(
-                "DD MMM YYYY"
-              )})</span> <br/></b> <div style="display:flex;align-items:center;">
-              <Image
-              src="/icons/circlepurpledashed.svg"
-              alt="/icons/circlepurpledashed.svg"
-              width={15}
-              height={15}
-              style="margin-right: 5px;"
-            />${a[1].seriesName.replace(
-              " compared",
-              ""
-            )} <span style="visibility: hidden;">t</span><b>  ${
-                a[1].value
-              }g CO&#178;</div></div></b></div>`
+                  axisValueDate[0]
+                }</b><br/>(*g per passenger per trip)</br><div style="display: grid; row-gap: .25rem; margin-top: 1rem;"><b>Selected <span style="font-weight: 400;">
+                  ${axisValueDate.length > 1 ? "("+moment(axisValueDate[1]).format("DD MMM YYYY")+")" : " :"}
+                </span> <br/></b>  <div style="display:flex;align-items:center;">
+                <Image
+                src="/icons/circlepurple.svg"
+                alt="/icons/circlepurple.svg"
+                width={15}
+                height={15}
+              /> <b><span style="visibility: hidden;">t</span> ${
+                a[0].value
+              }g CO&#178;</div></div></b><div style="display: grid; row-gap: .25rem; margin-top: 1rem;"><b>Compared <span style="font-weight: 400;">
+                ${axisValueDate.length > 1 ? "("+moment(axisValueDate[2]).format("DD MMM YYYY")+")" : " :"}
+              </span> <br/></b> <div style="display:flex;align-items:center;">
+                <Image
+                src="/icons/circlepurpledashed.svg"
+                alt="/icons/circlepurpledashed.svg"
+                width={15}
+                height={15}
+                style="margin-right: 5px;"
+              />${a[1].seriesName.replace(
+                " compared",
+                ""
+              )} <span style="visibility: hidden;">t</span><b>  ${
+                  a[1].value
+                }g CO&#178;</div></div></b></div>`
             } else if (a.length === 2) {
               return `<div style="margin-right:20px;"><b>${
                 a[0].axisValue
@@ -450,6 +448,10 @@ const TrendCarbonEmission = ({ layer1, layer2 }) => {
           show: false,
         },
         axisLabel: {
+          formatter: (value) => {
+            value = value.split(";");
+            return (value[0].includes("D") ? value[0] : value[0]);
+          },
           showMinLabel: false,
           fontWeight: "bolder",
         },
@@ -561,20 +563,32 @@ const TrendCarbonEmission = ({ layer1, layer2 }) => {
             )}-12-31%2023:59:59%2B07:00&type=co2e&period=month`
       )
 
-      const res = await data.json()
+      const dataJson1 = await data.json()
+      let xAxisData = [];
+      let arrData1 = dataJson1.dataset.source.slice(2);
+
+      if(listFilter[filter] === "Daily") {
+        for (let i = 0; i < arrData1.length; i++) {
+          xAxisData[i] = ("Day "+(i+1)) + ";" + arrData1[i][0];
+        }
+
+      } else {
+        xAxisData = dataJson1.dataset.source
+                    .map((a, i) =>
+                      a[0].slice(11, 13)
+                        ? listFilter[filter] === "Hourly"
+                          ? convertToAMPM(a[0].slice(11, 13))
+                          : listFilter[filter] === "Daily"
+                          ? `Day ${i}`
+                          : moment(a[0]).format("MMM")
+                        : "null"
+                    )
+                    .slice(1)
+      }
+
       const data1 = {
-        xAxis: res.dataset.source
-          .map((a, i) =>
-            a[0].slice(11, 13)
-              ? listFilter[filter] === "Hourly"
-                ? convertToAMPM(a[0].slice(11, 13))
-                : listFilter[filter] === "Daily"
-                ? `Day ${i}`
-                : moment(a[0]).format("MMM")
-              : "null"
-          )
-          .slice(1),
-        yAxis1: res.dataset.source.map((a) => a[4]).slice(1),
+        xAxis: xAxisData,
+        yAxis1: dataJson1.dataset.source.map((a) => a[4]).slice(1),
       }
 
       if (data1.yAxis1.length < 1) {
@@ -619,16 +633,28 @@ const TrendCarbonEmission = ({ layer1, layer2 }) => {
         )
 
         const res = await data.json()
+        let arrData2 = res.dataset.source.slice(2);
+        xAxisData = [];
+
+        if(listFilter[filter] === "Daily") {
+          for (let i = 0; i < arrData1.length; i++) {
+            xAxisData[i] = ("Day "+(i+1)) + ";" + arrData1[i][0] + ";" + arrData2[i][0];
+          }
+
+        } else {
+          xAxisData = res.dataset.source
+                      .map((a, i) =>
+                        a[0].slice(11, 13)
+                          ? listFilter[filter] === "Hourly"
+                            ? convertToAMPM(a[0].slice(11, 13))
+                            : `Day ${i}`
+                          : "null"
+                      )
+                      .slice(1)
+        }
+
         const data1 = {
-          xAxis: res.dataset.source
-            .map((a, i) =>
-              a[0].slice(11, 13)
-                ? listFilter[filter] === "Hourly"
-                  ? convertToAMPM(a[0].slice(11, 13))
-                  : `Day ${i}`
-                : "null"
-            )
-            .slice(1),
+          xAxis: xAxisData,
           yAxis1: res.dataset.source.map((a) => a[4]).slice(1),
         }
 
@@ -688,7 +714,7 @@ const TrendCarbonEmission = ({ layer1, layer2 }) => {
               ? listFilter[filter] === "Hourly"
                 ? convertToAMPM(a[0].slice(11, 13))
                 : listFilter[filter] === "Daily"
-                ? `Day ${i}`
+                ? `D ${i}`
                 : moment(a[0]).format("MMM")
               : "null"
           )

@@ -1,3 +1,5 @@
+import moment from "moment/moment"
+
 export const getData = () => {
   const data = fetch("https://jsonplaceholder.typicode.com/todos/1")
     .then((response) => response.json())
@@ -66,6 +68,7 @@ export const options = (menu, date1, date2) => {
       formatter: (tes, tes2) => {
         let getdata = {}
         tes.map((data) => {
+          console.log(tes[0].axisValue);
           data.seriesName.split("_")[1]
             ? (getdata.compared += ` <Image src='/icons/${
                 data.seriesName.split("_")[0] == "Inbound"
@@ -90,12 +93,23 @@ export const options = (menu, date1, date2) => {
                 menu === "speed" ? `km / hours` : ``
               }</b> <br />`)
         })
-        return `<div className = "p-2"><b>${tes[0].axisValue.includes("D") ? "Day "+tes[0].axisValue.substring(1) : tes[0].axisValue}<br/>
-        Selected <span style="font-weight: 400;">(${date1})</span> : </b><br/>${
-          getdata.based ? getdata.based.replace("undefined", "") : ""
+        return `<div className = "p-2"><b>
+            ${tes[0].axisValue.split(";")[0].includes("D")
+            ? "Day "+tes[0].axisValue.split(";")[0].substring(1)
+            : tes[0].axisValue.split(";")[0]}
+          <br/> Selected <span style="font-weight: 400;">
+            (${tes[0].axisValue.split(";")[0].includes("D") 
+              ? moment(tes[0].axisValue.split(";")[1]).format("DD MMM YYYY") 
+              : tes[0].axisValue.split(";")[0]})
+          </span> : </b><br/>${
+            getdata.based ? getdata.based.replace("undefined", "") : ""
         }${
           getdata.compared
-            ? `<b>Compared: <span style="font-weight: 400;">(${date2})</span></b><br/>${
+            ? `<b>Compared: <span style="font-weight: 400;">
+                (${tes[0].axisValue.split(";")[0].includes("D") 
+                  ? moment(tes[0].axisValue.split(";")[2]).format("DD MMM YYYY") 
+                  : tes[0].axisValue.split(";")[0]})
+                </span></b><br/>${
                 getdata.compared
                   ? getdata.compared.replace("undefined", "")
                   : ""
@@ -106,6 +120,9 @@ export const options = (menu, date1, date2) => {
     },
     xAxis: {
       axisLabel: {
+        formatter: (value) => {
+          return (value.split(";")[0].includes("D") ? "Day "+value.split(";")[0].substring(1) : value.split(";")[0]);
+        },
         showMinLabel: false,
         fontWeight: "bolder",
       },

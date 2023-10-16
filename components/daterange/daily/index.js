@@ -85,7 +85,7 @@ const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
             <div
               className={`${styles.btnApply}`}
               onClick={() => {
-                handleApply()
+                // handleApply()
                 setIsVisible(false)
               }}
             >

@@ -120,7 +120,19 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             data: data.dataset.source.map((b) => b[i]).slice(1),
           }
         })
-        const xAxis = repairedData[1].data.slice(1)
+
+        let xAxis = repairedData[1].data.slice(1)
+
+        if(filter[pos] === "Daily") {
+          xAxis = [];
+          let arrDataDate1 = repairedData[0].data.slice(1);
+          let arrDataDay1 = repairedData[1].data.slice(1);
+
+          for (let i = 0; i < arrDataDate1.length; i++) {
+            xAxis.push(arrDataDay1[i] + ";" + arrDataDate1[i]);
+          }
+        }
+        
         let yAxis = []
         if (traffic === "Inbound") {
           yAxis = repairedData
@@ -284,7 +296,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             data: data.dataset.source.map((b) => b[i]).slice(1),
           }
         })
-        const xAxis = repairedData[1].data.slice(1)
+        let xAxis = repairedData[1].data.slice(1)
         const raw = repairedData[0].data.slice(1)
         let day = 0
         // const xAxisTry = raw.map((a) => {
@@ -456,6 +468,18 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             }
           })
           // const xAxis2 = repairedData2[1].data.slice(1)
+
+          if(filter[pos] === "Daily") {
+            xAxis = [];
+            let arrDataDate1 = repairedData[0].data.slice(1);
+            let arrDataDay1 = repairedData[1].data.slice(1);
+            let arrDataDate2 = repairedData2[0].data.slice(1);
+
+            for (let i = 0; i < arrDataDate1.length; i++) {
+              xAxis.push(arrDataDay1[i] + ";" + arrDataDate1[i] + ";" + arrDataDate2[i]);
+            }
+          }
+
           let yAxis3 = []
           if (traffic === "Inbound") {
             yAxis3 = repairedData2
