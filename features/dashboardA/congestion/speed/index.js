@@ -90,7 +90,15 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //     ? `D${day}`
         //     : a[0]
         // })
-        const xAxis = dataDistinct.slice(1).map((a) => a[1] + ";" + a[0])
+        let day_index = 1;
+        let xAxis = [];
+        if(filter[pos] === "Daily") {
+          xAxis = dataDistinct.slice(1).map((a, index) => ("D" + (index+1)) + ";" + a[0])
+        } else {
+          xAxis = dataDistinct.slice(1).map((a) => a[1] + ";" + a[0])
+        }
+
+        console.log(xAxis);
         const inbound = dataDistinct.slice(1).map((a) => a[2])
         const outbound = dataDistinct.slice(1).map((a) => a[3])
         const total = dataDistinct.slice(1).map((a) => a[4])

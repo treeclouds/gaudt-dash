@@ -129,7 +129,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           let arrDataDay1 = repairedData[1].data.slice(1);
 
           for (let i = 0; i < arrDataDate1.length; i++) {
-            xAxis.push(arrDataDay1[i] + ";" + arrDataDate1[i]);
+            xAxis.push(("D" + (i+1)) + ";" + arrDataDate1[i]);
           }
         }
         
@@ -476,7 +476,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             let arrDataDate2 = repairedData2[0].data.slice(1);
 
             for (let i = 0; i < arrDataDate1.length; i++) {
-              xAxis.push(arrDataDay1[i] + ";" + arrDataDate1[i] + ";" + arrDataDate2[i]);
+              xAxis.push(("D" + (i+1)) + ";" + arrDataDate1[i] + ";" + arrDataDate2[i]);
             }
           }
 
