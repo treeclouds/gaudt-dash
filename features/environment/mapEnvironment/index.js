@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react"
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   FullscreenControl,
   Layer,
@@ -6,35 +6,39 @@ import {
   NavigationControl,
   ScaleControl,
   Source,
-} from "react-map-gl"
-import "mapbox-gl/dist/mapbox-gl.css"
+} from "react-map-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 import {
   getAllroadsforEnvironment,
   getGeoJsonPerRoad,
   liveTraffic,
-} from "../../../api"
+} from "../../../api";
 
 export default function MapEnvironment({ layers, get, openSummary }) {
-  const [zoom, setZoom] = useState(12.5)
-  const [source, setSource] = useState()
-  const [source2, setSource2] = useState()
+  const [zoom, setZoom] = useState(12.5);
+  const [source, setSource] = useState();
+  const [source2, setSource2] = useState();
+  const [legend, setLegend] = useState(null);
   const [lngLat, setlngLat] = useState({
     lng: 106.80969,
     lat: -6.20008,
-  })
+  });
 
-  const mapRef = useRef()
-  const onMapLoad = useCallback(() => {}, [])
+  const mapRef = useRef();
+  const onMapLoad = useCallback(() => {}, []);
+  const URL_BASE_API = "https://api-dev.gaudt.com";
 
   useEffect(() => {
     async function getSourceofMapLayer1(a) {
       try {
         const res = await fetch(
-          `https://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
-        )
-        const data = await res.json()
-        const data2 = data?.features?.filter((b) => b?.properties.Route_Name === a)
-        const data3 = { ...data, features: data2 }
+          `${URL_BASE_API}/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
+        );
+        const data = await res.json();
+        const data2 = data?.features?.filter(
+          (b) => b?.properties.Route_Name === a
+        );
+        const data3 = { ...data, features: data2 };
         // const data = await getGeoJsonPerRoad(a)
 
         if (data3.features) {
@@ -45,28 +49,38 @@ export default function MapEnvironment({ layers, get, openSummary }) {
                 (get === "layer1" ? 0.02 : 0),
             ],
             zoom: 13,
-          })
+          });
         }
-        setSource(data3)
+        setSource(data3);
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
     async function getSourceofMapLayer2() {
       try {
         const res = await fetch(
-          `https://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
-        )
-        const data = await res.json()
-        setSource2(data)
+          `${URL_BASE_API}/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
+        );
+        const data = await res.json();
+        setSource2(data);
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
-
-    getSourceofMapLayer2()
-    getSourceofMapLayer1(layers)
-  }, [layers])
+    async function getLegendLevelEmission() {
+      try {
+        const res = await fetch(`${URL_BASE_API}/tcnf/datavizhints`);
+        const data = await res.json();
+        console.log("lege", data);
+        setLegend(data);
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    getLegendLevelEmission();
+    getSourceofMapLayer2();
+    getSourceofMapLayer1(layers);
+  }, [layers]);
 
   const layer = {
     id: "vol1",
@@ -75,7 +89,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
       "line-color": ["get", "co2e_level_color"],
       "line-width": 5,
     },
-  }
+  };
   const layer2 = {
     id: "vol2",
     type: "line",
@@ -84,7 +98,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
       "line-color": ["get", "co2e_level_color"],
       "line-width": 5,
     },
-  }
+  };
   function TextInput({ fontSize, value }) {
     return (
       <span
@@ -94,7 +108,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
       >
         {value}
       </span>
-    )
+    );
   }
 
   return (
@@ -103,10 +117,10 @@ export default function MapEnvironment({ layers, get, openSummary }) {
         onLoad={onMapLoad}
         ref={mapRef}
         onMouseMove={(a) => {
-          setlngLat(a.lngLat)
+          setlngLat(a.lngLat);
         }}
         onZoom={(a) => {
-          setZoom(a.viewState.zoom.toFixed(2))
+          setZoom(a.viewState.zoom.toFixed(2));
         }}
         initialViewState={{
           longitude: lngLat.lng,
@@ -199,7 +213,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
         <LegendMap />
       </Map>
     </>
-  )
+  );
   function LegendMap() {
     return (
       <div
@@ -210,7 +224,6 @@ export default function MapEnvironment({ layers, get, openSummary }) {
           left: 30,
           backgroundColor: "white",
           height: 92,
-          width: openSummary ? 228 : 548,
           padding: 20,
           paddingTop: 0,
         }}
@@ -226,91 +239,23 @@ export default function MapEnvironment({ layers, get, openSummary }) {
         >
           Level Carbon Emission
         </div>
-        <div className="d-flex  justify-content-center">
-          <div>
-            <div
-              style={{
-                width: openSummary ? 20 : 60,
-                height: 14,
-                backgroundColor: "#377D61",
-              }}
-            />
-            <TextInput fontSize={12} value={openSummary ? 0 : "0"} />
-          </div>
-          <div style={{ marginLeft: 3 }}>
-            <div
-              style={{
-                width: openSummary ? 20 : 60,
-                height: 14,
-                backgroundColor: "#69A443",
-              }}
-            />
-            <TextInput fontSize={12} value={openSummary ? 2 : "2.000"} />
-          </div>
-          <div style={{ marginLeft: 3 }}>
-            <div
-              style={{
-                width: openSummary ? 20 : 60,
-                height: 14,
-                backgroundColor: "#8CB73D",
-              }}
-            />
-            <TextInput fontSize={12} value={openSummary ? 4 : "4.000"} />
-          </div>
-          <div style={{ marginLeft: 3 }}>
-            <div
-              style={{
-                width: openSummary ? 20 : 60,
-                height: 14,
-                backgroundColor: "#B1CB40",
-              }}
-            />
-            <TextInput fontSize={12} value={openSummary ? 6 : "6.000"} />
-          </div>
-          <div style={{ marginLeft: 3 }}>
-            <div
-              style={{
-                width: openSummary ? 20 : 60,
-                height: 14,
-                backgroundColor: "#F8ED33",
-              }}
-            />
-            <TextInput fontSize={12} value={openSummary ? 8 : "8.000"} />
-          </div>
-          <div style={{ marginLeft: 3 }}>
-            <div
-              style={{
-                width: openSummary ? 20 : 60,
-                height: 14,
-                backgroundColor: "#F8CD1C",
-              }}
-            />
-            <TextInput fontSize={12} value={openSummary ? 10 : "10.000"} />
-          </div>
-          <div style={{ marginLeft: 3 }}>
-            <div
-              style={{
-                width: openSummary ? 20 : 60,
-                height: 14,
-                backgroundColor: "#F39E1D",
-              }}
-            />
-            <TextInput fontSize={12} value={openSummary ? 12 : "12.000"} />
-          </div>
-          <div style={{ marginLeft: 3 }}>
-            <div
-              style={{
-                width: openSummary ? 20 : 60,
-                height: 14,
-                backgroundColor: "#B9481C",
-              }}
-            />
-            <TextInput fontSize={12} value={openSummary ? ">14" : ">14.000"} />
-          </div>
+        <div className="d-flex ">
+          {legend?.emissions?.slice(2, 6).map((val, index) => {
+            return (
+              <div style={{ marginLeft: 3 }} key={index}>
+                <div
+                  style={{
+                    width: openSummary ? 20 : 60,
+                    height: 14,
+                    backgroundColor: val.color,
+                  }}
+                />
+                <TextInput fontSize={12} value={openSummary ? 2 : val.value} />
+              </div>
+            );
+          })}
         </div>
       </div>
-    )
+    );
   }
 }
-
-

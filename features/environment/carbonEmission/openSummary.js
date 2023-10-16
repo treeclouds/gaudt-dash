@@ -122,11 +122,11 @@ export const GetOpenSummary = ({
                 />
               </div>
               <div className={`${styles.filterSplit}`}>
-                <DropDown
+                {/* <DropDown
                   name={mode1}
                   items={transportData}
                   setValue={setMode1}
-                />
+                /> */}
               </div>
               <div
                 className={`${styles.btn}`}
@@ -326,13 +326,13 @@ export const GetOpenSummary = ({
                 layer={layer1}
               />
             </div>
-            <div className={`${styles.filter}`}>
+            {/* <div className={`${styles.filter}`}>
               <DropDown
                 name={mode1}
                 items={transportData}
                 setValue={setMode1}
               />
-            </div>
+            </div> */}
           </div>
 
           <div className={`${styles.map}`}>

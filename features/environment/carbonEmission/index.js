@@ -27,7 +27,10 @@ const CarbonEmission = () => {
   async function getData2() {
     try {
       const temp = await liveTraffic()
-      setData([...new Set(temp.features.map((a) => a.properties.Route_Name))])
+      const routeNames = temp.features.map((a) => a.properties.Route_Name);
+      const sortedRouteNames = [...new Set(routeNames)].sort();
+      setData(sortedRouteNames);
+      
     } catch (err) {
       console.log(err)
     }
