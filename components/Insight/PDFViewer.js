@@ -15,15 +15,21 @@ const PDFViewer = ({ pdfUrl }) => {
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
         const page = await pdf.getPage(pageNumber);
 
-        const viewport = page.getViewport({ scale: 2.15 });
+        const viewport = page.getViewport({ scale: 1 }); // Set the initial scale to 1
 
         const canvas = document.createElement('canvas');
         pdfContainerRef.current.appendChild(canvas);
 
-         // Set canvas dimensions to match the PDF page dimensions
-         canvas.width = viewport.width;
-         canvas.height = viewport.height;
- 
+        // Calculate the scale factor to fit the page to 100vw
+        const scale = window.innerWidth / viewport.width;
+
+        // Update the viewport with the calculated scale
+        viewport = page.getViewport({ scale });
+
+        // Set canvas dimensions to match the PDF page dimensions
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
         const renderContext = {
           canvasContext: canvas.getContext('2d'),
           viewport,
@@ -36,19 +42,8 @@ const PDFViewer = ({ pdfUrl }) => {
     renderPDF();
   }, [pdfUrl]);
 
-  return     <div className="pdf-container">
-  <style jsx>
-    {`
-      .pdf-container {
-        width: 100%; /* Make the container full width */
-        justify-content: center; /* Center the content horizontally */
-        align-items: center; /* Center the content vertically */
-       
-      }
-    `}
-  </style>
-  <div ref={pdfContainerRef}></div>
-</div>
+  return <div ref={pdfContainerRef}></div>
+
 };
 
 export default PDFViewer;

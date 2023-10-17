@@ -22,7 +22,10 @@ const IndexPage = () => {
       const response = await axios.get(url);
       if (response.status === 200) {
         setPdfData(response.data.report01);
-        setLoading(false)
+        
+        setTimeout(() => {
+          setLoading(false);
+        }, 2000);
       }
     };
     getPDFData();
@@ -94,7 +97,7 @@ const IndexPage = () => {
           </DownloadWrapper>
         )}
 
-        {pdfData ? <PDFViewer pdfUrl={pdfData?.url} /> : null}
+        {loading===false && pdfData ? <PDFViewer pdfUrl={pdfData?.url} /> : null}
       </div>
     );
   }

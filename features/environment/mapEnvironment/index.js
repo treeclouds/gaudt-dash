@@ -14,6 +14,8 @@ import {
   liveTraffic,
 } from "../../../api";
 
+import {WrapperBottom} from './element'
+
 export default function MapEnvironment({ layers, get, openSummary }) {
   const [zoom, setZoom] = useState(12.5);
   const [source, setSource] = useState();
@@ -187,30 +189,32 @@ export default function MapEnvironment({ layers, get, openSummary }) {
             borderRadius: "5px 5px 0 0",
           }}
         />
-        <div
-          style={{
-            position: "absolute",
-            bottom: 30,
-            right: "1.5vw",
-            backgroundColor: "white",
-            padding: 5,
-            paddingLeft: 10,
-            paddingRight: 10,
-            borderRadius: 10,
-            width: 226,
-          }}
-        >
+        <WrapperBottom openSummary={openSummary}>
+          <LegendMap />
+
           <div
-            className="d-flex justify-content-between fw-bolder"
-            style={{ fontSize: 8 }}
+            className="zoom-section"
+            style={{
+              backgroundColor: "white",
+              padding: 5,
+              paddingLeft: 10,
+              paddingRight: 10,
+              borderRadius: 10,
+              width:openSummary? 190:220,
+            }}
           >
-            <div>Zoom: {zoom}</div>
-            <div>
-              Lat, Long: {lngLat.lat.toFixed(5)}, {lngLat.lng.toFixed(5)}
+            <div
+              className="d-flex justify-content-between fw-bolder"
+              style={{ fontSize: 8 }}
+            >
+              <div>Zoom: {zoom}</div>
+              <div>
+                Lat, Long: {lngLat.lat.toFixed(5)}, {lngLat.lng.toFixed(5)}
+              </div>
             </div>
           </div>
-        </div>
-        <LegendMap />
+
+        </WrapperBottom>
       </Map>
     </>
   );
@@ -219,13 +223,12 @@ export default function MapEnvironment({ layers, get, openSummary }) {
       <div
         style={{
           borderRadius: 6,
-          position: "absolute",
-          bottom: 30,
-          left: 30,
           backgroundColor: "white",
           height: 92,
           padding: 20,
           paddingTop: 0,
+          width:"max-content"
+
         }}
       >
         <div
@@ -245,12 +248,12 @@ export default function MapEnvironment({ layers, get, openSummary }) {
               <div style={{ marginLeft: 3 }} key={index}>
                 <div
                   style={{
-                    width: openSummary ? 20 : 60,
+                    width: 60,
                     height: 14,
                     backgroundColor: val.color,
                   }}
                 />
-                <TextInput fontSize={12} value={openSummary ? 2 : val.value} />
+                <TextInput fontSize={12} value={val.value} />
               </div>
             );
           })}
