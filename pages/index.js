@@ -33,7 +33,7 @@ export default function Home() {
             <div className="col">
               <Link
                 className={`${styles.btn}`}
-                href="/dashboard?user=A"
+                href="/tcnf?user=A"
                 locale="en"
               >
                 Dashboard A English
@@ -51,7 +51,7 @@ export default function Home() {
             <div className="col">
               <Link
                 className={`${styles.btn}`}
-                href="/dashboard?user=A"
+                href="/tcnf?user=A"
                 locale="id"
               >
                 Dashboard A Indonesian

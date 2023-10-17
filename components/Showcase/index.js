@@ -9,20 +9,20 @@ const DashboardHome = () => {
 
   const dummyData = [
     {
-      id: 1,
-      title: "Route Planner",
-      description: "Road Planner description.",
-      disable: false,
-      logo: "/icons/road-planner-icon.svg",
-      location:'/accessibility/route-planner'
-    },
-    {
       id: 2,
       title: "Accessibility",
       description: "Accessibility description.",
       disable: false,
       logo: "/icons/accessibility-icon.svg",
       location:'/accessibility/main'
+    },
+    {
+      id: 1,
+      title: "Route Planner",
+      description: "Road Planner description.",
+      disable: false,
+      logo: "/icons/road-planner-icon.svg",
+      location:'/accessibility/route-planner'
     },
   ];
 

@@ -237,7 +237,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
             fontSize: 14,
           }}
         >
-          Level Carbon Emission
+         {legend?.emissions?.[0]?.label}: {legend?.emissions?.[1]?.unit}
         </div>
         <div className="d-flex ">
           {legend?.emissions?.slice(2, 6).map((val, index) => {

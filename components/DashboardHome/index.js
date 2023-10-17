@@ -20,7 +20,7 @@ const DashboardHome = ({ token }) => {
       location:
         token === "tokenValueHex64B"
           ? "/dashboard?user=B"
-          : "/dashboard?user=A",
+          : "/tcnf?user=A",
     },
     {
       id: 2,
