@@ -188,11 +188,11 @@ export const GetOpenSummary = ({
                     />
                   </div>
                   <div className={`${styles.filterSplit}`}>
-                    <DropDown
+                    {/* <DropDown
                       name={mode2}
                       items={transportData}
                       setValue={setMode2}
-                    />
+                    /> */}
                   </div>
                   <div
                     className={`${styles.btn}`}
