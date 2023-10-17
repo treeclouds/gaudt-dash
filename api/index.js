@@ -1,6 +1,6 @@
 import axios from "axios"
 const BASE_URL = "https://api.mapbox.com/isochrone/v1"
-const BASE_URL_DEV = "https://api-dev.gaudt.com"
+const BASE_URL_DEV = "https://api.gaudt.com"
 
 export async function getDataVizhints() {
   try {
@@ -55,7 +55,7 @@ export async function getEconomicData() {
   try {
     const res = await fetch(
       // "https://api-dev.gaudt.com/hnt/getinsights?location=Jakarta%20DKI"
-      "https://api-dev.gaudt.com/hnt/geteconomicdata?location=Jakarta%20Pusat&type=all"
+      `${BASE_URL_DEV}/hnt/geteconomicdata?location=Jakarta%20Pusat&type=all`
     )
     if (!res.ok) {
       throw new Error("Failed to fetch data")
@@ -71,7 +71,7 @@ export async function getEconomicData() {
 export async function fetchData() {
   try {
     const res = await fetch(
-      "https://api.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all"
+      `${BASE_URL_DEV}/tcnf/livetraffic?city=Jakarta&location=all`
     )
     if (!res.ok) {
       throw new Error("Failed to fetch data")
@@ -88,7 +88,7 @@ export async function fetchData() {
 export const fetchData2 = async () => {
   try {
     const res = await fetch(
-      `https://api.gaudt.com/tcnf/getlocations?city=Jakarta`
+      `${BASE_URL_DEV}/tcnf/getlocations?city=Jakarta`
     )
     if (!res.ok) {
       throw new Error("Failed to fetch data")
@@ -113,7 +113,7 @@ export const fetchData2 = async () => {
 export const liveTraffic = async () => {
   try {
     const res = await fetch(
-      "https://api.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all"
+      `${BASE_URL_DEV}/tcnf/livetraffic?city=Jakarta&location=all`
     )
     const data = await res.json()
     return data
@@ -131,7 +131,7 @@ export const getEchartsData = async (
 ) => {
   try {
     const res = await fetch(
-      `https://api.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=vol&period=hour`
+      `${BASE_URL_DEV}/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=vol&period=hour`
     )
     const data = await res.json()
     return data
@@ -149,7 +149,7 @@ export async function getEchartsDummy(type, condition) {
     const endTime = "10:35:20"
 
     const res = await fetch(
-      `https://api.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=${type}&period=${condition}`
+      `${BASE_URL_DEV}/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=${type}&period=${condition}`
     )
     const data = await res.json()
     return data
@@ -165,7 +165,7 @@ export async function volumeData(type, condition) {
     const endDate = "2023-02-07"
     const endTime = "10:35:20"
     const volumeTest = await fetch(
-      `https://api.gaudt.com/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=${type}&period=${condition}&voltype=mode`
+      `${BASE_URL_DEV}/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=${type}&period=${condition}&voltype=mode`
     )
     const datatest = await volumeTest.json()
     return datatest
@@ -177,7 +177,7 @@ export async function volumeData(type, condition) {
 export async function getAllArea(_city) {
   try {
     const res = await fetch(
-      `https://api.gaudt.com/hnt/getlocations?city=${_city}`
+      `${BASE_URL_DEV}/hnt/getlocations?city=${_city}`
     )
     const data = await res.json()
     return data
@@ -188,7 +188,7 @@ export async function getAllArea(_city) {
 
 export const MonitorTable = async (page, dataTable) => {
   const getData = await fetch(
-    "https://api.gaudt.com/tcnf/gettop10?type=speed&sort=asc&options=in"
+    `${BASE_URL_DEV}/tcnf/gettop10?type=speed&sort=asc&options=in`
   )
   const res = await getData.json()
   const data = res.dataset.source.slice(1).map((a) => {
@@ -212,7 +212,7 @@ export const MonitorTable = async (page, dataTable) => {
 export const ForecastTraffic = async (pos, period) => {
   const submenu = ["speed", "vol"]
   const res = await fetch(
-    `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=Balikpapan&direction=all&type=${submenu[pos]}&period=${period}`
+    `${BASE_URL_DEV}/tcnf/livetraffic_forecast?city=Jakarta&location=Balikpapan&direction=all&type=${submenu[pos]}&period=${period}`
   )
   const data = await res.json()
   return data.dataset.source
@@ -221,7 +221,7 @@ export const ForecastTraffic = async (pos, period) => {
 export const getGeoJsonPerRoad = async (a) => {
   try {
     const res = await fetch(
-      `https://api.gaudt.com/tcnf/getgeojson?location=${a}&direction=in`
+      `${BASE_URL_DEV}/tcnf/getgeojson?location=${a}&direction=in`
     )
     const data = await res.json()
     return data
@@ -233,7 +233,7 @@ export const getGeoJsonPerRoad = async (a) => {
 export const getAllroadsforEnvironment = async (a) => {
   try {
     const res = await fetch(
-      `https://api-dev.gaudt.com/tcnf/getgeojson?city=Jakarta&location=all`
+      `${BASE_URL_DEV}/tcnf/getgeojson?city=Jakarta&location=all`
     )
     const data = await res.json()
     return data
