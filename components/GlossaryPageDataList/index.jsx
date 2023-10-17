@@ -21,9 +21,9 @@ const GlossaryList = ({ list }) => {
     return acc;
   }, {});
 
-  const handleOpenModal = () => {
-    setModal(true);
-  };
+  // const handleOpenModal = () => {
+  //   setModal(true);
+  // };
   const handleClose = () => {
     setModal(false);
   };
@@ -65,7 +65,7 @@ const GlossaryList = ({ list }) => {
         <div style={{ display: "grid", placeSelf: "center" }}>Not found</div>
       )}
 
-      <div className="last-item-section">
+      {/* <div className="last-item-section">
         <div>Interested in learning more about our methodology?</div>
         <div
           className="button-base button-primary t14-semibold"
@@ -73,7 +73,7 @@ const GlossaryList = ({ list }) => {
         >
           Learn More
         </div>
-      </div>
+      </div> */}
 
       <Modal
         open={modal}
