@@ -28,7 +28,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
 
   const mapRef = useRef();
   const onMapLoad = useCallback(() => {}, []);
-  const URL_BASE_API = "https://api-dev.gaudt.com";
+  const URL_BASE_API = "https://api.gaudt.com";
 
   useEffect(() => {
     async function getSourceofMapLayer1(a) {

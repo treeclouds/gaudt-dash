@@ -4,6 +4,9 @@ import { LineLayer, ScatterplotLayer } from "@deck.gl/layers"
 import { useState } from "react"
 import { Container } from "./element"
 import Papa from "papaparse"
+
+import { getInterventionFuntion } from "../../../api/saga"
+
 const MAPBOX_ACCESS_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ"
 const MALE_COLOR = [0, 128, 255]
@@ -11,6 +14,7 @@ const FEMALE_COLOR = [255, 0, 128]
 const DATA_URL =
   "https://raw.githubusercontent.com/visgl/deck.gl-data/master/examples/scatterplot/manhattan.json"
 // Viewport settings
+
 const INITIAL_VIEW_STATE = {
   longitude: 106.80969,
   latitude: -6.20008,
@@ -89,6 +93,8 @@ const InterventionOpportunity2 = ({
   const [listFilter, setListFilter] = useState()
   const [listTime, setListTime] = useState()
 
+  const [dataIntervention, setDataIntervention] = useState(null)
+
   const [zoom, setZoom] = useState(12.5)
   const [source, setSource] = useState({})
   const [lngLat, setlngLat] = useState({
@@ -99,6 +105,7 @@ const InterventionOpportunity2 = ({
   const [display, setDisplay] = useState(false)
   const [time1, setTime1] = useState()
   const [time2, setTime2] = useState()
+  const DUMMY_URL = "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/pmvt_data/kepler_OD+line.html"
 
   const layers = [
     new ScatterplotLayer({
@@ -167,11 +174,23 @@ const InterventionOpportunity2 = ({
     }
   }, [filter, time1, time2])
 
+  useEffect(()=>{
+    const Intervention = async function(){
+      const result = await getInterventionFuntion()
+      if(result.status===200){
+        setDataIntervention((result.data))
+      }
+    }
+
+    Intervention()
+  },[])
+
+
   return (
     <Container>
       <div style={{ height: "90vh" }}>
         <iframe
-          src="https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/pmvt_data/kepler_OD+line.html"
+          src={dataIntervention?.viz01?.url_html || DUMMY_URL}
           width="100%"
           height="100%"
         ></iframe>

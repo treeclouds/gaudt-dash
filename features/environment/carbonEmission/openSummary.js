@@ -59,7 +59,7 @@ export const GetOpenSummary = ({
     async function getSourceofMapLayer1(location) {
       try {
         const res = await fetch(
-          `https://api-dev.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
+          `https://api.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
         )
         const data = await res.json()
         const data2 = data?.features?.filter((b) => b?.properties.Route_Name === location)

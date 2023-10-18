@@ -70,7 +70,7 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
     async function getData3(layer) {
       try {
         const data = await fetch(
-          `https://api-dev.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+          `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
         )
 
         const res = await data.json()
@@ -109,7 +109,7 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
     async function getData4(layer) {
       try {
         const data = await fetch(
-          `https://api-dev.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+          `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
         )
 
         const res = await data.json()

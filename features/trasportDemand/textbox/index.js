@@ -51,7 +51,6 @@ export const CongestionMain = ({
   const [forecasting, setForecasting] = useState()
 async function getDataforcast() {
     const data = await ForecastTraffic(pos, "hour")
-    console.log(data)
     const newData = data.slice(1)
     const time = newData.map((a) => a[0]).filter((a) => a !== "-")
     console.log(time)

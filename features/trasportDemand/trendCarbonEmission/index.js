@@ -466,7 +466,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
   async function getData1(params) {
     try {
       const data = await fetch(
-        `https://api-dev.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+        `https://api.gaudt.com/tcnf/getdata?location=${params.layer.replace(
           " ",
           "%20"
         )}&direction=all&starttime=2023-01-01%2000:00:00%2B07:00&endtime=2023-01-31%2023:59:59%2B07:00&type=co2e&period=${params.period.replace(
@@ -497,7 +497,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
     console.log(params)
     try {
       const data = await fetch(
-        `https://api-dev.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+        `https://api.gaudt.com/tcnf/getdata?location=${params.layer.replace(
           " ",
           "%20"
         )}&direction=all&starttime=2023-01-01%2000:00:00%2B07:00&endtime=2023-01-31%2023:59:59%2B07:00&type=co2e&period=${params.period.replace(

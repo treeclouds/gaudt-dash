@@ -35,7 +35,6 @@ export const getAllDataFlowMap = async({transport, time}) => {
       `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&sort=desc&f=flow`
     )
     const data = await res.json()
-    console.log(data)
     return data
   } catch (error) {
     console.log(error)
@@ -48,7 +47,6 @@ export const getAllDataHeatMap = async({transport, time}) => {
       `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&sort=desc&limit=12`
     )
     const data = await res.json()
-    console.log(data)
     return data
   } catch (error) {
     console.log(error)
@@ -67,7 +65,6 @@ export const getTotalTrip = async ({
       `https://${domain}.gaudt.com/pmvt/cp/getdata?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&origin=${origin}&destination=${destination}&sort=desc&f=flow`
     )
     const data = await res.json()
-    console.log(data)
     return data
   } catch (error) {
     console.log(error)

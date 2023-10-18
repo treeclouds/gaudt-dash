@@ -1,6 +1,6 @@
 export const MonitorTable = async (page, dataTable) => {
   const getData = await fetch(
-    "http://api-dev.gaudt.com/tcnf/gettop10?type=speed&sort=asc&options=in"
+    "http://api.gaudt.com/tcnf/gettop10?type=speed&sort=asc&options=in"
   )
   const res = await getData.json()
   // console.log(
