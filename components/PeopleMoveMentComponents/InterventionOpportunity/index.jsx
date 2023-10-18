@@ -15,6 +15,7 @@ import {
 import Papa from "papaparse"
 import { DropDown } from "../../inputs/dropdown"
 import Image from "next/image"
+import { getInterventionFuntion } from "../../../api/saga"
 const MAPBOX_ACCESS_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ"
 const MALE_COLOR = [0, 128, 255]
@@ -88,46 +89,16 @@ const load = ({
 }
 
 const InterventionOpportunity = () => {
-  const [radius, setRadius] = useState(10)
   const [getJson, setGetJson] = useState()
   const [getJsonBackup, setGetJsonBackup] = useState()
   const [listFilter, setListFilter] = useState()
   const [listTime, setListTime] = useState()
 
-  const [zoom, setZoom] = useState(12.5)
-
   const [time1, setTime1] = useState()
   const [time2, setTime2] = useState()
 
-  const layers = [
-    new ScatterplotLayer({
-      id: "Destination",
-      data: getJson ? getJson : [],
-      filled: true,
-      getPosition: (d) => [parseFloat(d.D_lon), parseFloat(d.D_lat)],
-      getRadius: (d) => Math.pow(2, radius),
-      getFillColor: [255, 200, 0],
-    }),
-    new ScatterplotLayer({
-      id: "Origin",
-      data: getJson ? getJson : [],
-      filled: true,
-      getPosition: (d) => [parseFloat(d.O_lon), parseFloat(d.O_lat)],
-      getRadius: (d) => Math.pow(2, radius),
-      getFillColor: [255, 200, 0],
-    }),
-
-    new LineLayer({
-      id: "line-layer",
-      data: getJson ? getJson : [],
-      pickable: true,
-      getWidth: 1,
-      getSourcePosition: (d) => [parseFloat(d.O_lon), parseFloat(d.O_lat)],
-      getTargetPosition: (d) => [parseFloat(d.D_lon), parseFloat(d.D_lat)],
-      // getFillColor: [255, 200, 0]
-    }),
-  ]
-
+  const [dataIntervention, setDataIntervention] = useState(null)
+  const DUMMY_URL = "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/pmvt_data/kepler_Heatmap.html"
   useEffect(() => {
     if (!getJsonBackup) {
       load({
@@ -166,11 +137,22 @@ const InterventionOpportunity = () => {
     }
   }, [Filter, time1, time2])
 
+  useEffect(()=>{
+    const Intervention = async function(){
+      const result = await getInterventionFuntion()
+      if(result.status===200){
+        setDataIntervention((result.data))
+      }
+    }
+
+    Intervention()
+  },[])
+
   return (
     <Container>
       <div style={{ height: "90vh" }}>
         <iframe
-          src="https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/pmvt_data/kepler_Heatmap.html"
+          src={dataIntervention?.viz02?.url_html || DUMMY_URL}
           width="100%"
           height="100%"
         ></iframe>

@@ -314,3 +314,18 @@ export async function getGlossaryList(mode = "reports") {
       })
   })
 }
+
+export async function getInterventionFuntion() {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/pmvt/io/getdata2?city=Jakarta&json_id=123`
+      )
+      .then((res) => {
+        resolve(res)
+      })
+      .catch((err) => {
+        resolve(err)
+      })
+  })
+}
