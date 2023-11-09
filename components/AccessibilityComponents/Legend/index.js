@@ -4,7 +4,9 @@ import { ContentWrapper, Wrapper } from "./element";
 const Legend = () => {
   return (
     <Wrapper>
-      <p className="t14-bold">Isochrone Layer</p>
+      <div>
+        <label className="t14-bold">Isochrone Layer</label>
+      </div>
       <ContentWrapper>
         <div className="minute-15"> </div>
         <div className="minute-30"></div>
