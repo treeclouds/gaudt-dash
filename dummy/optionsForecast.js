@@ -56,10 +56,10 @@ export const options = (menu) => {
                   : data.seriesName.split("_")[0] == "Outbound"
                   ? "circlebluedashed.svg"
                   : "circleyellowdashed.svg"
-              }' width={15} height={15}/> ${
-                data.seriesName.split("_")[0]
-              }: <b>${data.value} ${
-                menu === "speed" ? `km / hours` : ``
+              }' width={15} height={15}/> 
+              <span class="d-none">${data.seriesName.split("_")[0]}:</span>
+              <b>${data.value} ${
+                menu === "speed" ? `km / h` : ``
               }</b></div>`)
             : (getdata.based += `<div><Image src='/icons/${
                 data.seriesName.split("_")[0] == "Inbound"
@@ -67,9 +67,11 @@ export const options = (menu) => {
                   : data.seriesName.split("_")[0] == "Outbound"
                   ? "circleblue.svg"
                   : "circleyellow.svg"
-              }' width={15} height={15}/> ${data.seriesName}: <b>${
+              }' width={15} height={15}/> 
+              <span class="d-none">${data.seriesName}:</span>
+              <b>${
                 data.value
-              } ${menu === "speed" ? `km / hours` : ``}</b></div>`)
+              } ${menu === "speed" ? `km / h` : ``}</b></div>`)
         })
         const based = getdata.based
           ? getdata.based.split("<b>")[1].split("</b>")[0]

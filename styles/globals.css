@@ -342,3 +342,5 @@ line-height: 18px; /* 150% */
 .mt-3 { margin-top: 1rem; }
 
 .semibold { font-weight: 600; }
+
+.d-none { display: none; }
