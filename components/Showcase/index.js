@@ -11,7 +11,7 @@ const DashboardHome = () => {
     {
       id: 2,
       title: "Accessibility",
-      description: "Accessibility description.",
+      description: "The extent to which a location, service, or infrastructure can be easily and comfortably used by individuals with disabilities, ensuring inclusivity.",
       disable: false,
       logo: "/icons/accessibility-icon.svg",
       location:'/accessibility/main'
@@ -19,7 +19,7 @@ const DashboardHome = () => {
     {
       id: 1,
       title: "Route Planner",
-      description: "Road Planner description.",
+      description: "The process of finding the most efficient path or route for transportation, considering factors such as distance, traffic conditions, and road quality.",
       disable: false,
       logo: "/icons/road-planner-icon.svg",
       location:'/accessibility/route-planner'

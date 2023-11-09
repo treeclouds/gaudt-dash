@@ -9,14 +9,16 @@ export const Wrapper = styled.div`
   border-radius: 6px;
   background-color: white;
   z-index: 101;
-  padding: 2% 2%;
+
+  display: grid;
+  align-items:center;
+  padding: 1% 1% ;
 `;
 
 export const ContentWrapper = styled.div`
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   column-gap: 5px;
-  margin-top: 1rem;
   .minute-15 {
     background-color: #625adf;
     height: 10px;
