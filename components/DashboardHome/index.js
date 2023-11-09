@@ -28,8 +28,7 @@ const DashboardHome = ({ token }) => {
       date: `${today.diff("6 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/afford-icon.svg",
-      description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+      description:"Empower urban planners to identify areas in need of improved public transportation services. Utilize data-driven insights to predict demand and optimize public transportation planning, enhancing accessibility and convenience for urban residents",
       location: "/affordability",
     },
     {
@@ -52,7 +51,7 @@ const DashboardHome = ({ token }) => {
       disable: false,
       logo: "/icons/environmental-icon.svg",
       description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+        "Enable transportation sector policy makers to effectively assess CO2 emissions with our environmental dashboard. Use data-driven insights to target and enhance green transportation solutions in areas of greatest need for sustainable urban planning",
       location: "/environment",
     },
     {
@@ -86,7 +85,7 @@ const DashboardHome = ({ token }) => {
       disable: false,
       logo: "/icons/people-icon.svg",
       description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+        "Access critical insights into people movement with our dashboard, enabling you to analyze commuting patterns, peak travel times, activity distribution, and more. Leverage this data to design user-centered services and make informed planning decisions",
       location: "/peoplemovement",
     },
 
@@ -144,14 +143,19 @@ const DashboardHome = ({ token }) => {
                     height={58}
                   />
                 </div>
+                {val.disable ? 
+                null
+                :
                 <Tooltip content={val.description || "oke"} rounded>
-                  <Image
-                    src="/icons/info_1.svg"
-                    alt="Info Icon"
-                    width={24}
-                    height={24}
-                  />
-                </Tooltip>
+                <Image
+                  src="/icons/info_1.svg"
+                  alt="Info Icon"
+                  width={24}
+                  height={24}
+                />
+              </Tooltip>
+                }
+              
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
               {val.date === "Coming soon" ? (
@@ -197,14 +201,18 @@ const DashboardHome = ({ token }) => {
                     height={58}
                   />
                 </div>
+                {val.disable ? 
+                null
+                :
                 <Tooltip content={val.description || "oke"} rounded>
-                  <Image
-                    src="/icons/info_1.svg"
-                    alt="Info Icon"
-                    width={24}
-                    height={24}
-                  />
-                </Tooltip>
+                <Image
+                  src="/icons/info_1.svg"
+                  alt="Info Icon"
+                  width={24}
+                  height={24}
+                />
+              </Tooltip>
+                }
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
               {val.date === "Coming soon" ? (
@@ -248,14 +256,18 @@ const DashboardHome = ({ token }) => {
                     height={58}
                   />
                 </div>
+                {val.disable ? 
+                null
+                :
                 <Tooltip content={val.description || "oke"} rounded>
-                  <Image
-                    src="/icons/info_1.svg"
-                    alt="Info Icon"
-                    width={24}
-                    height={24}
-                  />
-                </Tooltip>
+                <Image
+                  src="/icons/info_1.svg"
+                  alt="Info Icon"
+                  width={24}
+                  height={24}
+                />
+              </Tooltip>
+                }
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
               {val.date === "Coming soon" ? (
