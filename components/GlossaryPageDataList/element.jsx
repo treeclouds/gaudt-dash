@@ -4,8 +4,8 @@ export const Wrapper = styled.div`
   display: grid;
   row-gap: 1rem;
   padding: 3%;
-  height: 88vh;
-  margin-top: 25%;
+  height: calc(100vh - 338px);
+  margin-top: 222px;
   overflow-y: auto;
   background-color:white ;
   &::-webkit-scrollbar {

@@ -18,12 +18,13 @@ const Map = () => {
       <Iframe
         url="./map.html"
         width="100%"
-        height="620px"
+        height="calc(100vh - 56px)"
         id="map"
         className=""
         display="block"
         position="relative"
         onLoad={handleIframeLoad}
+        styles={{ height: "calc(100vh - 56px)" }}
       />
     </div>
   );

@@ -150,7 +150,7 @@ const InterventionOpportunity = () => {
 
   return (
     <Container>
-      <div style={{ height: "90vh" }}>
+      <div style={{ height: "calc(100vh - 116px)", overflow: "hidden" }}>
         <iframe
           src={dataIntervention?.viz02?.url_html || DUMMY_URL}
           width="100%"
