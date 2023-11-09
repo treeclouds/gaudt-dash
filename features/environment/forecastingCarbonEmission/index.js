@@ -171,7 +171,7 @@ const option = (
         const array2 = a[3]?.seriesName.split(" ")
         if (array2) {
           if (array2[array2.length - 1] === "dashed") {
-            return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br/><Image
+            return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br><p class="semibold mb-1">Selected:<br/></p><Image
               src="/icons/circlepurple.svg"
                 alt="/icons/circlepurple.svg"
                 width={15}
@@ -188,7 +188,7 @@ const option = (
           }
         } else if (array1) {
           if (array1[array1.length - 1] === "dashed") {
-            return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br/><Image
+            return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br><p class="semibold mb-1">Selected:<br/></p><Image
               src="/icons/circlepurpledashed.svg"
                 alt="/icons/circlepurple.svg"
                 width={15}
@@ -203,7 +203,7 @@ const option = (
                 style="margin-right: 5px;"
                 />${layer?.layer2}:  ${a[1].value}g CO&#178;</b>`
           } else {
-            return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br/><Image
+            return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br><p class="semibold mb-1">Selected:<br/></p><Image
               src="/icons/circlepurple.svg"
                 alt="/icons/circlepurple.svg"
                 width={15}
@@ -212,7 +212,7 @@ const option = (
                 /> ${a[0].value}g CO&#178;</b>`
           }
         } else {
-          return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br/><Image
+          return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br><p class="semibold mb-1">Selected:<br/></p><Image
             src="/icons/circlepurple.svg"
               alt="/icons/circlepurple.svg"
               width={15}

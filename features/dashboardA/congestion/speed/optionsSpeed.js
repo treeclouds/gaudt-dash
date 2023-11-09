@@ -90,9 +90,11 @@ export const options = (menu) => {
                 menu === "speed" ? `km / hours` : ``
               }</b> <br />`)
         })
-        return `<div className = "p-2"><b>${
-          tes[0].axisValue
-        }<br/>Selected: </b><br/>${
+        return `<div className = "p-2">
+          <b>
+            <p>${tes[0].axisValue}</p>
+            <p>Selected: </p>
+          </b><br/>${
           getdata.based ? getdata.based.replace("undefined", "") : ""
         }${
           getdata.compared

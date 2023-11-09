@@ -424,9 +424,9 @@ export const Volume = ({ filterName }) => {
               const data2 = makeArrayUnique(data).filter((a) => a[1] !== "")
               let string = ""
               data2.map((a) => {
-                string += `${a[2]} ${a[0]}: ${a[1]}<br/>`
+                string += `<div>${a[2]} ${a[0]}: <b>${a[1]}</b></div>`
               })
-              return `${data2[0][3]}<br/>${string}`
+              return `<div class="mb-1"><b>${data2[0][3]}</b></div><div class="tooltip-item__wrapper">${string}</div>`
             },
           },
           series: get,

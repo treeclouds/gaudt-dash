@@ -47,11 +47,10 @@ export const options = (menu) => {
     tooltip: {
       trigger: "axis",
       formatter: (tes, tes2) => {
-        console.log(tes);
         let getdata = {}
         tes.map((data) => {
           data.seriesName.split("_")[1]
-            ? (getdata.compared += ` <Image src='/icons/${
+            ? (getdata.compared += `<div><Image src='/icons/${
                 data.seriesName.split("_")[0] == "Inbound"
                   ? "circlepurpledashed.svg"
                   : data.seriesName.split("_")[0] == "Outbound"
@@ -61,8 +60,8 @@ export const options = (menu) => {
                 data.seriesName.split("_")[0]
               }: <b>${data.value} ${
                 menu === "speed" ? `km / hours` : ``
-              }</b> <br />`)
-            : (getdata.based += `<Image src='/icons/${
+              }</b></div>`)
+            : (getdata.based += `<div><Image src='/icons/${
                 data.seriesName.split("_")[0] == "Inbound"
                   ? "circlepurple.svg"
                   : data.seriesName.split("_")[0] == "Outbound"
@@ -70,23 +69,24 @@ export const options = (menu) => {
                   : "circleyellow.svg"
               }' width={15} height={15}/> ${data.seriesName}: <b>${
                 data.value
-              } ${menu === "speed" ? `km / hours` : ``}</b> <br />`)
+              } ${menu === "speed" ? `km / hours` : ``}</b></div>`)
         })
         const based = getdata.based
           ? getdata.based.split("<b>")[1].split("</b>")[0]
           : ""
         const compared = getdata.compared.split("<b>")[1].split("</b>")[0]
-        return `<div className = "p-2">${tes[0].axisValue}${
-          getdata.based
-            ? "<br/><b>History: </b><br/>" +
-              getdata.based.replace("undefined", "")
-            : ""
-        }${
+        return `<div className = "p-2">
+        <div>
+          <p class="mb-2"><b>${tes[0].axisValue}</b></p>
+          ${ getdata.based ? `<p class="mb-1"><b>History:</b></p>` : `` }
+        </div>
+        ${ getdata.based ? `<div class="tooltip-item__wrapper">`+getdata.based.replace("undefined", "")+`</div>` : `` }
+        ${
           compared.split(" ")[0] !== "-"
             ? compared !== based
-              ? `<br/><b>Forecast: </b><br/>${
+              ? `<div class="mb-1"><b>Forecast: </b></div>${
                   getdata.compared
-                    ? getdata.compared.replace("undefined", "")
+                    ? `<div class="tooltip-item__wrapper">`+getdata.compared.replace("undefined", "")+`</div>`
                     : ""
                 }`
               : ""

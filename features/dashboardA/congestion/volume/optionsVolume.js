@@ -15,7 +15,7 @@ export const options = {
       let getdata = {}
       tes.map((data) => {
         data.seriesName.split("_")[1]
-          ? (getdata.compared += ` <Image src='/icons/${
+          ? (getdata.compared += `<div><Image src='/icons/${
               data.seriesName.split("_")[0] == "bustruck"
                 ? "circlepurpledashed.svg"
                 : data.seriesName.split("_")[0] == "car"
@@ -23,8 +23,8 @@ export const options = {
                 : "circleyellowdashed.svg"
             }' width={15} height={15}/> ${data.seriesName.split("_")[0]}: <b>${
               data.value
-            }</b> <br />`)
-          : (getdata.based += `<Image src='/icons/${
+            }</b></div>`)
+          : (getdata.based += `<div><Image src='/icons/${
               data.seriesName == "bustruck"
                 ? "circlepurple.svg"
                 : data.seriesName == "car"
@@ -32,7 +32,7 @@ export const options = {
                 : "circleyellow.svg"
             }' width={15} height={15}/> ${data.seriesName}: <b>${
               data.value
-            }</b> <br />`)
+            }</b><div>`)
       })
       return `<div className = "p-2">${
         tes[0].axisValue
