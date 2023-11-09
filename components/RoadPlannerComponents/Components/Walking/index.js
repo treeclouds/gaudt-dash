@@ -1,38 +1,23 @@
 import React from "react";
 import Image from "next/image";
 import { sanitize } from "dompurify";
-import { Wrapper, DetailSteps, DotWrapper } from "./element";
+import { Wrapper, DetailSteps, DotWrapper, ContainerWalking } from "./element";
 import Accordion from "@mui/material/Accordion";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import AccordionSummary from "@mui/material/AccordionSummary";
 
 const Walkings = ({ steps }) => {
   return (
-    <>
-   
-
+    <ContainerWalking>
       <Wrapper>
         <div className="header">
-          <Image
-            src={`/icons/walking.svg`}
-            width={35}
-            height={35}
-            alt="vehicle-icon"
-            className="responsive-image"
-          />
-          <div className="color-div"></div>
+          <img src={`/icons/walking-circle.svg`} />
         </div>
         <div className="t14-semibold">Walking</div>
-        <div className="t14-semibold"></div>
       </Wrapper>
       <DetailSteps>
         <div className="background-custom">
-          <Image
-            src={`/icons/white-dot.svg`}
-            width={12}
-            height={12}
-            alt="start-icon"
-          />
+          <img src={`/icons/white-dot.svg`} />
         </div>
         <div className="t12-medium space-between">
           <Accordion defaultExpanded={true}>
@@ -76,9 +61,7 @@ const Walkings = ({ steps }) => {
             </>
           </Accordion>
         </div>
-        <div className="t12-medium space-between"></div>
       </DetailSteps>
-
       <DotWrapper>
         <Image
           src={`/icons/grey-dot.svg`}
@@ -88,7 +71,7 @@ const Walkings = ({ steps }) => {
         />
         <hr />
       </DotWrapper>
-    </>
+    </ContainerWalking>
   );
 };
 

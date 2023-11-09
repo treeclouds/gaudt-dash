@@ -1,0 +1,33 @@
+<svg width="38" height="39" viewBox="0 0 38 39" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_dd_6889_15334)">
+<rect x="7" y="3.25" width="24" height="24" rx="12" fill="white"/>
+<rect x="7" y="3.25" width="24" height="24" rx="12" stroke="#039855" stroke-width="2"/>
+<g clip-path="url(#clip0_6889_15334)">
+<path d="M19.6667 10.5833C20.0349 10.5833 20.3333 10.2849 20.3333 9.91667C20.3333 9.54848 20.0349 9.25 19.6667 9.25C19.2985 9.25 19 9.54848 19 9.91667C19 10.2849 19.2985 10.5833 19.6667 10.5833Z" stroke="#475467" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15.667 21.2502L17.667 18.5835" stroke="#475467" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M21.6663 21.2502L20.333 18.5835L18.333 16.5835L18.9997 12.5835" stroke="#475467" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 15.2502L16.3333 13.2502L19 12.5835L21 14.5835L23 15.2502" stroke="#475467" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_dd_6889_15334" x="0" y="0.25" width="38" height="38" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="2" operator="erode" in="SourceAlpha" result="effect1_dropShadow_6889_15334"/>
+<feOffset dx="1" dy="2"/>
+<feGaussianBlur stdDeviation="2"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0627451 0 0 0 0 0.0941176 0 0 0 0 0.156863 0 0 0 0.1 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_6889_15334"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="2" operator="erode" in="SourceAlpha" result="effect2_dropShadow_6889_15334"/>
+<feOffset dy="4"/>
+<feGaussianBlur stdDeviation="4"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0627451 0 0 0 0 0.0941176 0 0 0 0 0.156863 0 0 0 0.22 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_6889_15334" result="effect2_dropShadow_6889_15334"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_6889_15334" result="shape"/>
+</filter>
+<clipPath id="clip0_6889_15334">
+<rect width="16" height="16" fill="white" transform="translate(11 7.25)"/>
+</clipPath>
+</defs>
+</svg>

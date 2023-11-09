@@ -1,31 +1,30 @@
 import styled from "styled-components";
 
 export const Wrapper = styled.div`
+  display: grid;
+
+  grid-template-columns: auto 15%;
+  margin-left: 1rem;
+  
+  padding: 10% 2%;
+  .description{
+    border-bottom: 1px solid #e4e7ec;
+
+  }
+  
+
+`;
+
+export const ContainerDriving = styled.div`
   position: relative;
   display: grid;
-  grid-template-columns: 5% 1fr auto;
-  margin-left: 13px;
+  grid-template-columns: 5% auto;
+  margin-left: 1rem;
+  margin-top: -20px;
+  margin-bottom: -15px;
 
- 
-  > div:not(:first-child) {
-    border-bottom: 1px solid #e4e7ec;
-    margin-left: 15px;
-  }
-  > div:last-child {
-    margin-left: 0;
-  }
-
-  .description {
-    padding: 0 2%;
-  }
-  .header {
-    text-align: center;
+  .sidebar {
     background-color: #45b2ef;
-    align-items: center;
-    display: flex;
-    justify-content: center;
     min-height: 4rem;
   }
-
-  
 `;

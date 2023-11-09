@@ -121,36 +121,6 @@ export const EmptyCO2 = styled.div`
 `;
 
 export const DrivingWrapperImage = styled.div`
-  position: relative;
-  .responsive-image {
-    width: 34px;
-    height: 34px;
-    @media (min-width: 1440px) and (min-height: 1000px) {
-      width: 38px;
-      height: 38px;
-    }
-  }
-
-  .blue-driving {
-    position: absolute;
-    background-color: #45b2ef;
-    width: 16px;
-    right: 16px;
-    @media (min-width: 1440px) and (min-height: 1000px) {
-      right: 20px;
-    }
-  }
-
-  .blue-driving-end {
-    top: -10px;
-    height: 20px;
-
-  }
-
-  .blue-driving-start {
-    top: 23px;
-    z-index: 20;
-    height: 40px;
-
-  }
+  text-align: center;
+  z-index:444 ;
 `;

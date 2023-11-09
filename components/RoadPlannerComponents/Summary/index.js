@@ -323,13 +323,9 @@ const Summary = ({
                     <WalkingCardWrapper type={filter[0].value}>
                       {filter[0].value === "driving" ? (
                         <DrivingWrapperImage>
-                          <div className="blue-driving blue-driving-start"></div>
-                          <Image
-                            src={`/icons/ic_origin.svg`}
-                            width={34}
-                            height={34}
-                            alt="start-icon"
-                            className="responsive-image"
+                          <img
+                            src={`/icons/ic_origin2.svg`}
+                            alt="origin-driving"
                           />
                         </DrivingWrapperImage>
                       ) : (
@@ -370,13 +366,10 @@ const Summary = ({
                     <WalkingCardWrapper>
                       {filter[0].value === "driving" ? (
                         <DrivingWrapperImage>
-                          <div className="blue-driving blue-driving-end"></div>
                           <Image
-                            src={`/icons/ic_destination.svg`}
-                            width={34}
-                            height={34}
-                            alt="start-icon"
-                            className="responsive-image"
+                            src={`/icons/anchor.svg`}
+                            width={20}
+                            height={20}
                           />
                         </DrivingWrapperImage>
                       ) : (
@@ -387,6 +380,7 @@ const Summary = ({
                           alt="start-icon"
                         />
                       )}
+
                       <p className="t14-regular">
                         {`Destination : ${shortenAddress(info?.end_address)}`}
                       </p>

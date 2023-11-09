@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { sanitize } from "dompurify";
-import { Wrapper, DetailSteps, DotWrapper } from "./element";
+import { Wrapper, DetailSteps, DotWrapper,ContainerTransit } from "./element";
 import moment from "moment";
 
 const index = ({ steps }) => {
@@ -39,36 +39,33 @@ const index = ({ steps }) => {
   const getModeIconPath = (mode) => {
     switch (mode?.toLowerCase()) {
       case "bus":
-        return "/icons/bus.svg";
+        return "/icons/bus-circle.svg";
       case "train":
-        return "/icons/train.svg";
+        return "/icons/train-circle.svg";
       case "mrt":
       case "subway":
-        return "/icons/MRT_start.svg";
+        return "/icons/mrt-circle.svg";
       case "lrt":
       case "tram":
-        return "/icons/LRT_start.svg";
+        return "/icons/lrt-circle.svg";
       case "mikrotrans":
       case "angkot":
-        return "/icons/Microbus_start.svg";
+        return "/icons/microbus-circle.svg";
       case "others":
-        return "/icons/Others_start.svg";
+        return "/icons/others-circle.svg";
       default:
-        return "/icons/Others_start.svg";
+        return "/icons/others-circle.svg";
     }
   };
   return (
-    <>
+    <ContainerTransit>
       <Wrapper type={steps?.transit_details?.line?.vehicle?.name}>
         <div className="header">
-          <Image
+          <img
             src={getModeIconPath(steps?.transit_details?.line?.vehicle?.name)}
-            width={35}
-            height={35}
             alt="vehicle-icon"
-            className="responsive-image"
           />
-          <div className="color-div"></div>
+   
         </div>
         <div className="t14-semibold">
           {steps?.transit_details?.departure_stop?.name}
@@ -121,7 +118,7 @@ const index = ({ steps }) => {
         />
         <hr />
       </DotWrapper>
-    </>
+    </ContainerTransit>
   );
 };
 

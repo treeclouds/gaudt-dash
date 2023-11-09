@@ -4,15 +4,8 @@ export const Wrapper = styled.div`
   display: grid;
   grid-template-columns: 7.1% 1fr auto;
   column-gap: 0.7rem;
-  margin: 3% 0 0 1%;
-  .responsive-image {
-    width: 35px;
-    height: 35px;
-    @media (min-width: 1440px) and (min-height: 1000px) {
-      width: 39px;
-      height: 39px;
-    }
-  }
+  margin: 3% 0 -25px 1%;
+
   .header {
     text-align: center;
     align-items: center;
@@ -52,7 +45,6 @@ export const Wrapper = styled.div`
       width: 1rem;
     }
   }
-
 `;
 
 export const DetailSteps = styled.div`
@@ -64,7 +56,6 @@ export const DetailSteps = styled.div`
 
   .background-custom {
     display: flex;
-    padding: 15% 10%;
     background-color: ${(props) => {
       switch (props.type.toLowerCase()) {
         case "train":
@@ -88,10 +79,10 @@ export const DetailSteps = styled.div`
     }};
     height: 100%;
     align-items: flex-end;
+    justify-content: center;
     border-radius: 0 0 15px 15px;
-    @media (min-width: 1440px) and (min-height: 1000px) {
-      padding: 15% 12%;
-
+    img {
+      margin-bottom: 0.2rem;
     }
   }
 
@@ -100,6 +91,7 @@ export const DetailSteps = styled.div`
     flex-direction: column;
     justify-content: space-between;
     height: 5rem;
+    margin-top: 2rem;
   }
 `;
 
@@ -108,4 +100,9 @@ export const DotWrapper = styled.div`
   grid-template-columns: 9% auto;
   align-items: center;
   padding: 0 2.5%;
+`;
+
+export const ContainerTransit = styled.div`
+  position: relative;
+  display: grid;
 `;
