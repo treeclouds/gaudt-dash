@@ -4,6 +4,7 @@ import Image from "next/image"
 import NavItem from "../navitem"
 import { useRouter } from "next/router"
 import GlossaryComponent from "../GlossaryComponent"
+import Head from "next/head";
 
 const Menu = ({ MenuList, setOpen, open }) => {
   const router = useRouter()
@@ -17,6 +18,7 @@ const Menu = ({ MenuList, setOpen, open }) => {
 
   return (
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
+      <Head><title>{router.query.slug==="main"?"Accessibility":"Route Planner"}</title></Head>
       {open ? <GlossaryComponent mode={router.query.slug==="main"?"acc":"rp"} title={router.query.slug==="main"?"Accessibility":"Route Planner"} setOpen={setOpen} /> : null}
       <div className={`navBox`}>
         {MenuList?.map((val, index) => {

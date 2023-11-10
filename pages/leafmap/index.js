@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Loading from "react-loading";
 import Iframe from "react-iframe";
 import { Navbar } from "../../components/navbar";
+import Head from "next/head";
 
 const Map = () => {
   const [loading, setLoading] = useState(true);
@@ -12,6 +13,7 @@ const Map = () => {
 
   return (
     <div>
+      <Head><title>H+T Classic</title></Head>
       <Navbar title="Leaf Map" />
 
       {loading ?<> <Loading type={"bars"} color={"#625ADF"} /> Loading..</>  : null}
