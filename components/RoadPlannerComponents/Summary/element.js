@@ -4,7 +4,7 @@ export const Wrapper = styled.div`
   position: absolute;
   top: 115px;
   right: 0;
-  height: 92vh;
+  height: calc(100vh - 116px);
   width: 30vw;
   background-color: white;
   z-index: 101;
@@ -62,7 +62,7 @@ export const TravelDetailWrapper = styled.div`
 `;
 export const WalkingCardWrapper = styled.div`
   display: grid;
-  grid-template-columns: 13% 1fr;
+  grid-template-columns: 13% 1fr auto;
 
   margin: 1% 1% -3% 1%;
 `;
