@@ -78,7 +78,7 @@ export const CommutingPattern = () => {
   async function getLocationOrigin() {
     try {
       await getLocations({ transport: transport }).then((res) => {
-        setListLocationOrigin(res.dataset.source.slice(1))
+        setListLocationOrigin(res?.dataset?.source?.slice(1))
       })
     } catch (error) {
       console.log(error)
@@ -90,7 +90,7 @@ export const CommutingPattern = () => {
     try {
       await getLocations({ transport: transport, origin: origin }).then(
         (res) => {
-          setListLocationDestination(res.dataset.source.slice(1))
+          setListLocationDestination(res?.dataset?.source?.slice(1))
         }
       )
     } catch (error) {
@@ -137,12 +137,12 @@ export const CommutingPattern = () => {
           transport: transport,
           time: getTime(),
         })
-        dataOriginDestOD = result.data.source.slice(1).map((a) => a[1])
+        dataOriginDestOD = result?.data?.source?.slice(1).map((a) => a[1])
       }
       const result = await getPeakTravelTime({ transport, time: getTime() })
       if (result.data.source) {
-        const hour = result.data.source.slice(1).map((a) => a[0])
-        dataJakartaOD = result.data.source.slice(1).map((a) => a[1]) || []
+        const hour = result?.data?.source?.slice(1).map((a) => a[0])
+        dataJakartaOD = result?.data?.source?.slice(1).map((a) => a[1]) || []
         setPeakTravelTime({
           tooltip: {
             trigger: "axis",
@@ -197,15 +197,15 @@ export const CommutingPattern = () => {
       const X1 = result.data.dataset.source
         .slice(1)
         .map((a) =>
-          parseFloat(a[0].split(",")[0].slice(1, -1))
-            ? parseFloat(a[0].split(",")[0].slice(1, -1))
+          parseFloat(a[0].split(",")[0]?.slice(1, -1))
+            ? parseFloat(a[0].split(",")[0]?.slice(1, -1))
             : 0
         )
       const X2 = result.data.dataset.source
-        .slice(1)
+        ?.slice(1)
         .map((a, i) =>
-          parseFloat(a[0].split(",")[1].slice(1, -1))
-            ? parseFloat(a[0].split(",")[1].slice(1, -1))
+          parseFloat(a[0].split(",")[1]?.slice(1, -1))
+            ? parseFloat(a[0].split(",")[1]?.slice(1, -1))
             : X1[i] + 10
         )
 
@@ -258,8 +258,7 @@ export const CommutingPattern = () => {
               tooltip: [0, 1, 2],
               itemName: 3,
             },
-            data: result.data.dataset.source
-              .slice(1)
+            data: result.data.dataset.source?.slice(1)
               .map((a, i) => [X1[i], X2[i], a[1], transport]),
           },
         ],
@@ -279,18 +278,17 @@ export const CommutingPattern = () => {
           time: getTime(),
         })
         const X1 = result.data.dataset.source
-
-          .slice(1)
+          ?.slice(1)
           .map((a) =>
-            parseFloat(a[0].split(",")[0].slice(1, -1))
-              ? parseFloat(a[0].split(",")[0].slice(1, -1))
+            parseFloat(a[0]?.split(",")[0]?.slice(1, -1))
+              ? parseFloat(a[0]?.split(",")[0]?.slice(1, -1))
               : 0
           )
         const X2 = result.data.dataset.source
-          .slice(1)
+          ?.slice(1)
           .map((a, i) =>
-            parseFloat(a[0].split(",")[1].slice(1, -1))
-              ? parseFloat(a[0].split(",")[1].slice(1, -1))
+            parseFloat(a[0].split(",")[1]?.slice(1, -1))
+              ? parseFloat(a[0].split(",")[1]?.slice(1, -1))
               : X1[i] + 10
           )
         // setTravelTimeDurationOrigin(option)
@@ -344,7 +342,7 @@ export const CommutingPattern = () => {
                 itemName: 3,
               },
               data: result.data.dataset.source
-                .slice(1)
+                ?.slice(1)
                 .map((a, i) => [X1[i], X2[i], a[1], transport]),
             },
           ],
@@ -358,8 +356,8 @@ export const CommutingPattern = () => {
   async function getModeSplit() {
     try {
       const result = await getDataModeSplit(getTime())
-      const item = result.data.dataset.source.slice(1).map((a) => a[0])
-      const value = result.data.dataset.source.slice(1).map((a) => a[1])
+      const item = result?.data?.dataset?.source?.slice(1).map((a) => a[0])
+      const value = result?.data?.dataset?.source?.slice(1).map((a) => a[1])
       const combine = value.map((a, i) => {
         return { name: item[i], value: a }
       })
@@ -644,7 +642,7 @@ export const CommutingPattern = () => {
                   ? String(origin[1])
                       .replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "")
                       .trim()
-                  : "no data"}
+                  : "..."}
               </div>
               <Image
                 src={"icons/arrow.svg"}
@@ -661,7 +659,7 @@ export const CommutingPattern = () => {
                   ? String(destination?.[1])
                       .replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "")
                       .trim()
-                  : "no data"}
+                  : "..."}
               </div>
               <div
                 style={{
@@ -688,7 +686,7 @@ export const CommutingPattern = () => {
                 Total Trip
               </span>
               <span style={{ fontSize: "16px", fontWeight: 700 }}>
-                {totalTrip ? totalTrip : "no data"}
+                {totalTrip ? totalTrip : "..."}
               </span>
             </div>
           </div>
@@ -710,7 +708,7 @@ export const CommutingPattern = () => {
                 notMerge={true}
               />
             ) : (
-              "no data"
+              "..."
             )}
           </div>
           <div style={{ marginTop: 12 }}>

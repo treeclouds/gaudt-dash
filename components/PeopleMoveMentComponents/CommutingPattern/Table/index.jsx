@@ -61,7 +61,6 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
       setInitialLoading(false);
       if (results?.dataset?.source.length > 0) {
         results?.dataset?.source?.shift();
-        console.log( results?.dataset?.source)
         const sortedSource = results.dataset.source.sort((a, b) => b[4] - a[4]);
 
         const uniqueOrigins = [
@@ -283,6 +282,7 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
             typeof item === 'string' && item.includes(destination[param?.value[1]])
         )
       );
+
       setSelectedDestination(locationsData[destinationIndex])
       setTotalTrip(param.value[2])
       setIsSearchDestination(false);
