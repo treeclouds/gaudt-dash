@@ -10,6 +10,7 @@ import { CommutingPattern } from "../../components/PeopleMoveMentComponents/Comm
 import { GlossaryComponent } from "../../components";
 import { useRouter } from "next/router";
 import InterventionOpportunity2 from "../../components/PeopleMoveMentComponents/InterventionOpportunity2";
+import Head from "next/head";
 
 const PoepleMovement = () => {
   const router = useRouter();
@@ -42,6 +43,9 @@ const PoepleMovement = () => {
 
   return (
     <Layout title="People Movement">
+      <Head>
+        <title>People Movement</title>
+      </Head>
       {open ? (
         <GlossaryComponent
           mode="pmvt"

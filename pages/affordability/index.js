@@ -12,6 +12,8 @@ import { GlossaryComponent, LoadingScreen } from "../../components";
 import { getDataVizhints, getEconomicData } from "../../api";
 import { useRouter } from 'next/router'
 import { getDataAffordability } from "../../api/saga";
+import Head from "next/head";
+
 
 // TODO: Translation
 const menuList = ["Housing Cost", "Transportation Cost", "Affordability Cost"];
@@ -87,10 +89,20 @@ const Affordability = () => {
   }, []);
 
   if (loading) {
-    return <LoadingScreen />;
+    return (
+      <>
+        <Head>
+          <title>Affordability (H+T)</title>
+        </Head>
+        <LoadingScreen />
+      </>
+    )
   } else {
     return (
       <div style={{ minWidth: "1280px", minHeight: "720px" }}>
+        <Head>
+          <title>Affordability (H+T)</title>
+        </Head>
         {open ? 
         <GlossaryComponent mode="hnt" title="Affordability" setOpen={setOpen}/>
         :null}

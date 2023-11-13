@@ -6,6 +6,7 @@ import styles from "./environment.module.css"
 import CarbonEmission from "../../features/environment/carbonEmission"
 import { GlossaryComponent } from "../../components"
 import { useRouter } from 'next/router'
+import Head from "next/head";
 
 // TODO: Translation
 const menuList = ["Carbon Emission"]
@@ -22,6 +23,9 @@ const Environment = () => {
   return (
     <div style={{ minWidth: "1280px", minHeight: "720px" }}>
       {open ? <GlossaryComponent mode="env" title="Environmental Impact" setOpen={setOpen}/>:null}
+      <Head>
+        <title>Environmental Impact</title>
+      </Head>
       <Navbar title="Environmental Impact" />
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>

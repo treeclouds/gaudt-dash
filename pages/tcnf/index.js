@@ -12,7 +12,8 @@ const Dashboard = () => {
     <>
       {router.query.user ? (
         <Head>
-          <title> {router.query.user}</title>
+        <title>TCNF</title>
+          {/* <title> {router.query.user}</title> */}
         </Head>
       ) : (
         <Head>
