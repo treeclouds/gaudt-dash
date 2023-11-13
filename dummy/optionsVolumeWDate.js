@@ -18,7 +18,7 @@ export const options = (date1, date2) => {
         let getdata = {}
         tes.map((data) => {
           data.seriesName.split("_")[1]
-            ? (getdata.compared += ` <Image src='/icons/${
+            ? (getdata.compared += `<div><Image src='/icons/${
                 data.seriesName.split("_")[0] == "bustruck"
                   ? "circlepurpledashed.svg"
                   : data.seriesName.split("_")[0] == "car"
@@ -26,8 +26,8 @@ export const options = (date1, date2) => {
                   : "circleyellowdashed.svg"
               }' width={15} height={15}/> ${data.seriesName.split("_")[0]}: <b>${
                 data.value
-              }</b> <br />`)
-            : (getdata.based += `<Image src='/icons/${
+              }</b></div>`)
+            : (getdata.based += `<div><Image src='/icons/${
                 data.seriesName == "bustruck"
                   ? "circlepurple.svg"
                   : data.seriesName == "car"
@@ -35,25 +35,38 @@ export const options = (date1, date2) => {
                   : "circleyellow.svg"
               }' width={15} height={15}/> ${data.seriesName}: <b>${
                 data.value
-              }</b> <br />`)
+              }</b></div>`)
         })
         return `<div className = "p-2">
-          ${tes[0].axisValue.split(";")[0].includes("D")
-              ? "Day "+tes[0].axisValue.split(";")[0].substring(1)
-              : tes[0].axisValue.split(";")[0]}<br/>
-          <b>Selected <span style="font-weight: 400;">
-          (${tes[0].axisValue.split(";")[0].includes("D") 
-            ? moment(tes[0].axisValue.split(";")[1]).format("DD MMM YYYY") 
-            : tes[0].axisValue.split(";")[0]})
-          </span> : </b><br/>${getdata.based.replace("undefined", "")}${
-          getdata.compared
-            ? `<b>Compared <span style="font-weight: 400;">
+          <div class="tooltip-title__wrapper pb-1">
+            <b>
+              ${tes[0].axisValue.split(";")[0].includes("D")
+                ? "Day "+tes[0].axisValue.split(";")[0].substring(1)
+                : tes[0].axisValue.split(";")[0]}
+            </b>
+            <b>
+              Selected
+              <span style="font-weight: 400;">
                 (${tes[0].axisValue.split(";")[0].includes("D") 
-                  ? moment(tes[0].axisValue.split(";")[2]).format("DD MMM YYYY") 
+                  ? moment(tes[0].axisValue.split(";")[1]).format("DD MMM YYYY") 
                   : tes[0].axisValue.split(";")[0]})
-              </span> : </b><br/>${getdata.compared.replace("undefined", "")}`
-            : ""
-        } </div>`
+              </span> :
+            </b>
+          </div>
+          <div class="tooltip-item__wrapper">${getdata.based.replace("undefined", "")}</div>
+          ${
+            getdata.compared
+              ? `<div class="mt-2 py-1"><b>Compared: <span style="font-weight: 400;">
+                  (${tes[0].axisValue.split(";")[0].includes("D") 
+                    ? moment(tes[0].axisValue.split(";")[2]).format("DD MMM YYYY") 
+                    : tes[0].axisValue.split(";")[0]})
+                  </span></b></div>${
+                  getdata.compared
+                    ? `<div class="tooltip-item__wrapper">`+getdata.compared.replace("undefined", "")+`</div>`
+                    : ""
+                }`
+              : ""
+          } </div>`
       },
     },
     xAxis: {

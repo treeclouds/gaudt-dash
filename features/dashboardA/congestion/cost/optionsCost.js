@@ -67,42 +67,47 @@ export const options = (menu) => {
         let getdata = {}
         tes.map((data) => {
           data.seriesName.split("_")[1]
-            ? (getdata.compared += ` <Image src='/icons/${
+            ? (getdata.compared += `<div><Image src='/icons/${
                 data.seriesName.split("_")[0] == "Inbound"
                   ? "circlepurpledashed.svg"
                   : data.seriesName.split("_")[0] == "Outbound"
                   ? "circlebluedashed.svg"
                   : "circleyellowdashed.svg"
-              }' width={15} height={15}/> ${
-                data.seriesName.split("_")[0]
-              }: <b>${menu === "cost" ? `Rp` : ``}${data.value} ${
-                menu === "speed" ? `km / hours` : ``
-              }</b> <br />`)
-            : (getdata.based += `<Image src='/icons/${
+              }' width={15} height={15}/> 
+              <span class="d-none">${ data.seriesName.split("_")[0] }: </span>
+              <b>${menu === "cost" ? `Rp` : ``}${data.value} ${
+                menu === "speed" ? `km / h` : ``
+              }</b></div>`)
+            : (getdata.based += `<div><Image src='/icons/${
                 data.seriesName.split("_")[0] == "Inbound"
                   ? "circlepurple.svg"
                   : data.seriesName.split("_")[0] == "Outbound"
                   ? "circleblue.svg"
                   : "circleyellow.svg"
-              }' width={15} height={15}/> ${data.seriesName}: <b>${
+              }' width={15} height={15}/> 
+              <span class="d-none">${data.seriesName}: </span> 
+              <b>${
                 menu === "cost" ? `Rp` : ``
               }${data.value} ${
-                menu === "speed" ? `km / hours` : ``
-              }</b> <br />`)
+                menu === "speed" ? `km / h` : ``
+              }</b></div>`)
         })
-        return `<div className = "p-2"><b>${
-          tes[0].axisValue
-        }<br/>Selected: </b><br/>${
-          getdata.based ? getdata.based.replace("undefined", "") : ""
-        }${
-          getdata.compared
-            ? `<b>Compared: </b><br/>${
-                getdata.compared
-                  ? getdata.compared.replace("undefined", "")
-                  : ""
-              }`
-            : ""
-        } </div>`
+        return `<div className = "p-2">
+          <div>
+            <p class="mb-2"><b>${tes[0].axisValue}</b></p>
+            <p class="mb-1"><b>Selected:</b></p>
+          </div>
+          <div class="tooltip-item__wrapper">${getdata.based.replace("undefined", "")}</div>
+          ${
+            getdata.compared
+              ? `<div class="mt-2 py-1"><b>Compared:</b></div>
+                ${
+                  getdata.compared
+                    ? `<div class="tooltip-item__wrapper">`+getdata.compared.replace("undefined", "")+`</div>`
+                    : ""
+                }`
+              : ""
+          } </div>`
       },
     },
     xAxis: {

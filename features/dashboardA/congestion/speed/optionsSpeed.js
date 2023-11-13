@@ -76,7 +76,7 @@ export const options = (menu) => {
               }' width={15} height={15}/> ${
                 data.seriesName.split("_")[0]
               }: <b>${menu === "cost" ? `Rp` : ``}${data.value} ${
-                menu === "speed" ? `km / hours` : ``
+                menu === "speed" ? `km / h` : ``
               }</b> <br />`)
             : (getdata.based += `<Image src='/icons/${
                 data.seriesName.split("_")[0] == "Inbound"
@@ -87,12 +87,14 @@ export const options = (menu) => {
               }' width={15} height={15}/> ${data.seriesName}: <b>${
                 menu === "cost" ? `Rp` : ``
               }${data.value} ${
-                menu === "speed" ? `km / hours` : ``
+                menu === "speed" ? `km / h` : ``
               }</b> <br />`)
         })
-        return `<div className = "p-2"><b>${
-          tes[0].axisValue
-        }<br/>Selected: </b><br/>${
+        return `<div className = "p-2">
+          <b>
+            <p>${tes[0].axisValue}</p>
+            <p>Selected: </p>
+          </b><br/>${
           getdata.based ? getdata.based.replace("undefined", "") : ""
         }${
           getdata.compared
