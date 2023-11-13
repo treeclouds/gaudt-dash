@@ -5,6 +5,7 @@ export const Wrapper = styled.div`
   width: 100%;
   background-color: #f9fafb;
   padding: 20px;
+  min-height: 222px;
   .text-field {
     background-color: #fff !important;
   }
