@@ -6,7 +6,7 @@ import Image from "next/image";
 import Loading from "react-loading";
 
 
-export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, setTotalTrip, allData, locationsData, setIsSearchDestination, setFullData }) => {
+export const Table = ({ transport, allData, locationsData, setIsSearchDestination, setFullData, setSummaryData  }) => {
 
   const cookies = new UniversalCookie();
 
@@ -61,7 +61,6 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
       setInitialLoading(false);
       if (results?.dataset?.source.length > 0) {
         results?.dataset?.source?.shift();
-        console.log( results?.dataset?.source)
         const sortedSource = results.dataset.source.sort((a, b) => b[4] - a[4]);
 
         const uniqueOrigins = [
@@ -269,7 +268,8 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
   };
 
   const handleChartClick = (param, echarts) => {
-    if (param.componentType === "series") {
+
+    if (param?.componentType === "series") {
       // const originIndex = param?.value[0];
       // const destinationIndex = param?.value[1]; // Get the Y-axis value
       const originIndex = locationsData.findIndex(subArray => 
@@ -277,14 +277,21 @@ export const Table = ({ transport, setSelectedOrigin, setSelectedDestination, se
             typeof item === 'string' && item.includes(origin[param?.value[0]])
         )
       );
-      setSelectedOrigin(locationsData[originIndex])
       const destinationIndex = locationsData.findIndex(subArray => 
         subArray.some(item => 
             typeof item === 'string' && item.includes(destination[param?.value[1]])
         )
       );
-      setSelectedDestination(locationsData[destinationIndex])
-      setTotalTrip(param.value[2])
+
+      let payload = {
+        destination: locationsData[destinationIndex]?.[1] || "error cek API",
+        origin: locationsData[originIndex]?.[1] ||"error cek API",
+        totalTrip : param?.value[2]
+      }
+      console.log(payload)
+
+      setSummaryData(payload)
+
       setIsSearchDestination(false);
      
     }
