@@ -28,6 +28,8 @@ const Summary = ({
   let start_address = direction?.features?.[0].properties?.start_address || "";
   let Co2_details = direction?.features?.[0].properties?.co2_emissions || {};
   let geo_file = direction?.features?.[0].properties?.geojson_filename || "";
+  let arrival_time = direction?.features?.[0].properties?.arrival_time.text || "";
+  let departure_time = direction?.features?.[0].properties?.departure_time.text || "";
   const [routeData, setRouteData] = useState([]);
   useEffect(() => {
     const GetRouteJSON = async function () {
@@ -339,6 +341,7 @@ const Summary = ({
                       <p className="t14-regular">
                         {`Origin : ${shortenAddress(info?.start_address)}`}
                       </p>
+                      <p className="t14-semibold">{departure_time}</p>
                     </WalkingCardWrapper>
 
                     {info.steps.map((steps, index3) => {
@@ -384,6 +387,7 @@ const Summary = ({
                       <p className="t14-regular">
                         {`Destination : ${shortenAddress(info?.end_address)}`}
                       </p>
+                      <p className="t14-semibold">{arrival_time}</p>
                     </WalkingCardWrapper>
                   </div>
                 );
