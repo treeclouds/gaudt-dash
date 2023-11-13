@@ -11,6 +11,8 @@
 .rightContent {
   width: 25%;
   height: 78.9vh;
+  max-height: calc(100vh - 196px);
+  
   overflow: scroll;
 }
 

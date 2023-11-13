@@ -61,8 +61,8 @@ const Environment = () => {
 
           </div>
         </div>
+        {pos == 0 ? <CarbonEmission /> : null}
       </div>
-      {pos == 0 ? <CarbonEmission /> : null}
     </div>
   )
 }

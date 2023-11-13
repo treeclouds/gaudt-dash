@@ -130,7 +130,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
           zoom: zoom,
           maxZoom: 15,
         }}
-        style={{ width: "100%", height: "100%" }}
+        style={{ width: "100%", height: "calc(100vh - 203px)" }}
         mapStyle="mapbox://styles/kyotokal/cljp4269t00r101o48q17er71"
         mapboxAccessToken="pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ"
       >
