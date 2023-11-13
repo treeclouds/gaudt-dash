@@ -614,7 +614,7 @@ export const CommutingPattern = () => {
         style={{
           width: "25%",
           borderLeft: "1px solid var(--gray-300, #D0D5DD)",
-          maxHeight: "680px",
+          maxHeight: "calc(100vh - 117px)",
           padding: 24,
           overflowY: "auto",
           overflowX:"hidden" 
