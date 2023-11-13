@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { SearchSection, GlossaryList } from "..";
 import { getGlossaryList } from "../../api/saga";
 import { Wrapper, LoadingWrapper } from "./element";
+import Loading from "react-loading";
 
 const GlossaryComponent = ({ setOpen, mode = "reports", title="-" }) => {
   const dummyData = [
@@ -71,7 +72,7 @@ const GlossaryComponent = ({ setOpen, mode = "reports", title="-" }) => {
       />
       { 
         isLoading
-          ? <LoadingWrapper><Loading type={"bars"} color={"#625ADF"} /></LoadingWrapper>
+          ? <LoadingWrapper><Loading type={"bubbles"} color={"#625ADF"} /></LoadingWrapper>
           : <GlossaryList list={filteredData} />
       }
     </Wrapper>
