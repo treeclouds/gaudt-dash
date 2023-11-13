@@ -10,3 +10,13 @@ export const Wrapper = styled.div`
 
   border-left: 1px solid #d0d5dd;
 `;
+
+export const LoadingWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100vh - 338px);
+  margin-top: 222px;
+  padding: 3%;
+  background-color: white;
+`;

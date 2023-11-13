@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { SearchSection, GlossaryList } from "..";
 import { getGlossaryList } from "../../api/saga";
-import { Wrapper } from "./element";
+import { Wrapper, LoadingWrapper } from "./element";
 
 const GlossaryComponent = ({ setOpen, mode = "reports", title="-" }) => {
   const dummyData = [
@@ -44,12 +44,14 @@ const GlossaryComponent = ({ setOpen, mode = "reports", title="-" }) => {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [data, setData] = useState(dummyData);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const ListLocation = async function () {
       const results = await getGlossaryList(mode);
       if (results.status === 200) {
         setData(results?.data);
+        setIsLoading(false);
       }
     };
     ListLocation();
@@ -67,7 +69,11 @@ const GlossaryComponent = ({ setOpen, mode = "reports", title="-" }) => {
         list={filteredData}
         title={title}
       />
-      <GlossaryList list={filteredData} />
+      { 
+        isLoading
+          ? <LoadingWrapper><Loading type={"bars"} color={"#625ADF"} /></LoadingWrapper>
+          : <GlossaryList list={filteredData} />
+      }
     </Wrapper>
   );
 };

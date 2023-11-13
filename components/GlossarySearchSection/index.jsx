@@ -9,7 +9,6 @@ const Search = ({ setSearchTerm, searchTerm, setOpen, list, title }) => {
     setSearchTerm(e.target.value);
   };
   const popularSearch = list.filter(item => item.count === 1);
-    console.log(popularSearch)
   return (
     <Wrapper>
       <div style={{ float: "right", cursor: "pointer" }}>
