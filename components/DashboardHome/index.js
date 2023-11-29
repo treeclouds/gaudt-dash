@@ -4,8 +4,10 @@ import Image from "next/image";
 import { Tooltip } from "@nextui-org/react";
 import moment from "moment";
 import { useRouter } from "next/router";
+import { LoadingScreen } from "..";
 
 const DashboardHome = ({ token }) => {
+  const [loading,setLoading]= React.useState(false)
   const router = useRouter();
   const today = moment();
   const EconomyDummy = [
@@ -111,6 +113,14 @@ const DashboardHome = ({ token }) => {
       location: "/",
     },
   ];
+
+  const handleClick =(link)=>{
+    router.push(link)
+    setLoading(true)
+  }
+  if(loading){
+    return (<LoadingScreen/>)
+  }
   return (
     <Wrapper>
       <ContentWrapper>
@@ -129,7 +139,7 @@ const DashboardHome = ({ token }) => {
               disable={val.disable}
               onClick={() => {
                 if (!val.disable) {
-                  router.push(val.location);
+                  handleClick(val.location);
                 }
               }}
             >
@@ -187,7 +197,7 @@ const DashboardHome = ({ token }) => {
               disable={val.disable}
               onClick={() => {
                 if (!val.disable) {
-                  router.push(val.location);
+                  handleClick(val.location);
                 }
               }}
             >
@@ -242,7 +252,7 @@ const DashboardHome = ({ token }) => {
               disable={val.disable}
               onClick={() => {
                 if (!val.disable) {
-                  router.push(val.location);
+                  handleClick(val.location);
                 }
               }}
             >
