@@ -136,14 +136,26 @@ const DropDownFilter = ({
                 height={13}
                 style={{ marginRight: "14px" }}
               />
-            ) : (
-              <Image
-                alt="/icons/dropdownClose.svg"
-                src={"/icons/dropdownClose.svg"}
-                width={13}
-                height={13}
-                style={{ marginRight: "14px" }}
-              />
+            ) : ( 
+              origin && destination ?
+                <Image
+                  alt="/icons/dropdownClose.svg"
+                  src={"/icons/close.svg"}
+                  width={17}
+                  height={17}
+                  style={{ marginRight: "14px" }}
+                  onClick={() => {
+                    handleCancel();
+                  }}
+                /> 
+              : 
+                <Image
+                  alt="/icons/dropdownClose.svg"
+                  src={"/icons/dropdownClose.svg"}
+                  width={13}
+                  height={13}
+                  style={{ marginRight: "14px" }}
+                />
             )}
           </div>
         </div>
