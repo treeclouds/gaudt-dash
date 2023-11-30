@@ -28,7 +28,7 @@ const Home = () => {
   
   return (
     <Layout>
-      <WelcomeHeader name="Danela" menu={menu} />
+      <WelcomeHeader name="Danelas" menu={menu} />
       <Wrapper>
         <div className={menu === "explore" ? "appear" : "hide"}>
           <DashboardHome token={token} />;
