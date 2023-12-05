@@ -12,7 +12,7 @@ const DashboardHome = () => {
       id: 2,
       title: "Accessibility",
       description:
-        "The extent to which a location, service, or infrastructure can be easily and comfortably used by individuals with disabilities, ensuring inclusivity.",
+        "Accessibility is a module in GauDT that provides mobility indicator of the possibilities and limitations for people to move from A to B, and how they can reach places of employment and education, parks, and other destinations, by all means of transport – walking, public transit, private vehicles, or cycling",
       disable: false,
       logo: "/icons/accessibility-icon.svg",
       location: "/accessibility/main",
