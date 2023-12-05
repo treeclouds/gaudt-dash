@@ -5,7 +5,7 @@ export const Wrapper = styled.div`
   grid-template-columns: 7.1% 1fr auto;
   column-gap: 0.7rem;
   margin: 3% 0 -15px 1%;
- 
+
   .header {
     text-align: center;
     align-items: center;
@@ -13,7 +13,6 @@ export const Wrapper = styled.div`
     justify-content: center;
     position: relative;
   }
- 
 `;
 
 export const DetailSteps = styled.div`
@@ -31,10 +30,10 @@ export const DetailSteps = styled.div`
     background-color: #027948;
     height: 100%;
     align-items: flex-end;
-    justify-content:center;
+    justify-content: center;
     border-radius: 0 0 15px 15px;
-    img{
-      margin-bottom: .2rem;
+    img {
+      margin-bottom: 0.2rem;
     }
   }
   .detail-steps {
@@ -57,6 +56,22 @@ export const DetailSteps = styled.div`
   .MuiButtonBase-root {
     padding-left: 0 !important;
     margin-top: -1rem !important;
+  }
+
+  @media (max-width: 1280px) {
+    .item-wrapper {
+      margin-bottom: 1rem;
+      margin-left: -7%;
+      img{ border:2px solid}
+    }
+  }
+
+  @media (min-width: 1281px) {
+    .item-wrapper {
+      margin-bottom: 1rem;
+      margin-left: -6%;
+
+    }
   }
 `;
 
