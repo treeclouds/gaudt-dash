@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { AccessibilityComponents, MenuNav, RoadPlanner } from "../../components";
 import Layout from "../../components/layout";
 import { Navbar } from "../../components/navbar";
+import { Sidebar } from "../../components/sidebar";
 import Head from "next/head";
 
 const Accessibility = () => {
@@ -11,6 +12,7 @@ const Accessibility = () => {
   ];
   const [open, setOpen] = useState(true); //klo false div pas klik tombol icon glossary akan hilang
   const [section, setSection] = useState(1);
+  const [ sidebarState, setSidebarState ] = useState(false);
 
   const menuNavProps = {
     MenuList,
@@ -21,7 +23,8 @@ const Accessibility = () => {
   return (
     <>
     <Head><title>Accessibility</title></Head>
-    <Navbar/>
+    <Sidebar sidebarState={sidebarState} setSidebarState={setSidebarState}/>
+    <Navbar title={title} setSidebarState={setSidebarState}/>
       <MenuNav {...menuNavProps} />
       {section === 0 ? <AccessibilityComponents /> : <RoadPlanner/>}
     </>

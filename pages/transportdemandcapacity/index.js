@@ -17,7 +17,7 @@ const Environment = () => {
   const [day, setDay] = useState()
   const [pos, setPos] = useState(0)
   return (
-    <div style={{ minWidth: "1280px", minHeight: "720px" }}>
+    <div style={{ minHeight: "720px" }}>
       <Navbar title="Transport Demand and Capacity" />
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>

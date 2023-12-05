@@ -61,7 +61,7 @@ export const FilterContainer = styled.div`
 
 export const Summary = styled.div`
   width: 28%;
-  height: 85vh;
+  height: calc(100vh - 116px);
   overflow: scroll;
   border-left: 1px solid var(--gray-300, #D0D5DD);
   padding: 20px;
