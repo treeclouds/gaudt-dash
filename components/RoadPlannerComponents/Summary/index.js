@@ -1,6 +1,7 @@
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { getDirectionDetailsTransitOrDrivingFunction } from "../../../api/saga";
+import { Tooltip } from "@nextui-org/react";
 
 import Driving from "../Components/Driving";
 import Transit from "../Components/Transit";
@@ -184,8 +185,16 @@ const Summary = ({
                   alt="start-icon"
                 />
               </div>
-              <div>
+              <div className="wrap-summary-title">
                 <label className="t14-semibold">Carbon Emission</label>
+                <Tooltip content={"oke"} rounded>
+                  <Image
+                    src="/icons/info_1.svg"
+                    alt="Info Icon"
+                    width={14}
+                    height={14}
+                  />
+              </Tooltip>
               </div>
             </div>
             {CheckWordCarbon(Co2_details?.co2e_saved?.text)}
@@ -200,8 +209,16 @@ const Summary = ({
                   alt="start-icon"
                 />
               </div>
-              <div>
+              <div className="wrap-summary-title">
                 <label className="t14-semibold">Cost</label>
+                <Tooltip content={"oke"} rounded>
+                  <Image
+                    src="/icons/info_1.svg"
+                    alt="Info Icon"
+                    width={14}
+                    height={14}
+                  />
+              </Tooltip>
               </div>
             </div>
             {CheckWordFuel(Co2_details?.cost_savings?.text)}
