@@ -24,7 +24,7 @@ const Accessibility = () => {
     <>
     <Head><title>Accessibility</title></Head>
     <Sidebar sidebarState={sidebarState} setSidebarState={setSidebarState}/>
-    <Navbar title={title} setSidebarState={setSidebarState}/>
+    <Navbar setSidebarState={setSidebarState}/>
       <MenuNav {...menuNavProps} />
       {section === 0 ? <AccessibilityComponents /> : <RoadPlanner/>}
     </>
