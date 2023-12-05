@@ -2,7 +2,7 @@ import { useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { Drawer } from '@mui/material';
 import styles from "./sidebar.module.css";
-import { Transform } from "@mui/icons-material";
+import Link from 'next/link'
 export const Sidebar = ({ sidebarState, setSidebarState }) => {
   const drawerWidth = 320;
 
@@ -26,11 +26,11 @@ export const Sidebar = ({ sidebarState, setSidebarState }) => {
           <div className={styles.sidebarLinkWrapper}>
             <div>
               <img src="" alt="" />
-              <a href="/accessibility/route-planner">Route Planner</a>
+              <Link href="/accessibility/route-planner">Route Planner</Link>
             </div>
             <div>
               <img src="" alt="" />
-              <a href="/accessibility/accessibility">Accessibility</a>
+              <Link href="/accessibility/accessibility">Accessibility</Link>
             </div>
           </div>
         </div>
@@ -39,11 +39,11 @@ export const Sidebar = ({ sidebarState, setSidebarState }) => {
           <div className={styles.sidebarLinkWrapper}>
             <div>
               <img src="" alt="" />
-              <a href="/tcnf?user=A">Traffic Congestion & Forecasting</a>
+              <Link href="/tcnf?user=A">Traffic Congestion & Forecasting</Link>
             </div>
             <div>
               <img src="" alt="" />
-              <a href="/affordability">Affordability</a>
+              <Link href="/affordability">Affordability</Link>
             </div>
           </div>
         </div>
@@ -52,15 +52,15 @@ export const Sidebar = ({ sidebarState, setSidebarState }) => {
           <div className={styles.sidebarLinkWrapper}>
             <div>
               <img src="" alt="" />
-              <a href="#">Multimodal Scoring</a>
+              <Link href="#">Multimodal Scoring</Link>
             </div>
             <div>
               <img src="" alt="" />
-              <a href="/environment">Environmental Impact</a>
+              <Link href="/environment">Environmental Impact</Link>
             </div>
             <div>
               <img src="" alt="" />
-              <a href="#">Transport Deman & Capacity</a>
+              <Link href="#">Transport Deman & Capacity</Link>
             </div>
           </div>
         </div>
@@ -69,7 +69,7 @@ export const Sidebar = ({ sidebarState, setSidebarState }) => {
           <div className={styles.sidebarLinkWrapper}>
             <div>
               <img src="" alt="" />
-              <a href="/peoplemovement">People Movement</a>
+              <Link href="/peoplemovement">People Movement</Link>
             </div>
           </div>
         </div>
