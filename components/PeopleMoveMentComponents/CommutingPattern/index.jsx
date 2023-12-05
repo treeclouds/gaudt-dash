@@ -85,12 +85,18 @@ export const CommutingPattern = () => {
         getTime()
       );
 
+      
+
       let newValue = {
         origin:origin?.[1],
         destination:destination?.[1],
-        totalTrip: result?.data?.dataset?.length>0? result.data.dataset.source[1][4] :"No data" 
+        totalTrip: result?.data?.dataset?.source?.length>0? result?.data?.dataset?.source[1]?.[4] :"0" 
       }
-      await setSummaryData(newValue)
+ 
+      await setSummaryData(prevState => ({
+        ...prevState,
+        ...newValue
+      }));
 
     }
   }
@@ -450,10 +456,10 @@ export const CommutingPattern = () => {
       );
       setTotalTrip(
         result?.data?.dataset?.source.length > 1
-          ? result.data.dataset.source[1][4]
+          ? result?.data?.dataset?.source[1][4]
           : null
       );
-      // console.log(result.data.dataset.source[1][4])
+   
     } catch (error) {
       console.log(error);
     }
@@ -665,10 +671,7 @@ export const CommutingPattern = () => {
                 Origin
               </div>
               <div style={{ marginBottom: 5, fontSize: 14 }}>
-                  {summary?.origin
-                  ?.replace(pattern, "")
-                  ?.replace(/\s+/g, " ")
-                  ?.trim() || "-"}
+                  {summary?.origin}
               </div>
               <Image
                 src={"icons/arrow.svg"}
@@ -681,10 +684,7 @@ export const CommutingPattern = () => {
                 Destination
               </div>
               <div style={{ marginBottom: 5, fontSize: 14 }}>
-                {summary?.destination
-                  ?.replace(pattern, "")
-                  ?.replace(/\s+/g, " ")
-                  ?.trim() || "-"}
+                {summary?.destination}
 
               </div>
               <div
@@ -712,7 +712,7 @@ export const CommutingPattern = () => {
                 Total Trip
               </span>
               <span style={{ fontSize: "16px", fontWeight: 700 }}>
-                {summary.totalTrip || "-"}
+                {summary?.totalTrip}
               </span>
             </div>
           </div>
