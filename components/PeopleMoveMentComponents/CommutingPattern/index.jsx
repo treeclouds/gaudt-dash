@@ -671,7 +671,7 @@ export const CommutingPattern = () => {
                 Origin
               </div>
               <div style={{ marginBottom: 5, fontSize: 14 }}>
-                  {summary?.origin}
+                  {summary?.origin?.replace(pattern,"").trim()}
               </div>
               <Image
                 src={"icons/arrow.svg"}
@@ -684,8 +684,7 @@ export const CommutingPattern = () => {
                 Destination
               </div>
               <div style={{ marginBottom: 5, fontSize: 14 }}>
-                {summary?.destination}
-
+                {summary?.destination?.replace(pattern,"").trim()}
               </div>
               <div
                 style={{
