@@ -32,7 +32,7 @@ const Walkings = ({ steps }) => {
                 {` About ${steps?.duration?.text}, ${steps?.distance?.text}`}
               </label>
             </AccordionSummary>
-            <>
+            <div className="item-wrapper">
               {steps?.steps?.length > 0 &&
                 steps?.steps?.map((val, index) => {
                   if (val?.html_instructions) {
@@ -58,7 +58,7 @@ const Walkings = ({ steps }) => {
                     return null;
                   }
                 })}
-            </>
+            </div>
           </Accordion>
         </div>
       </DetailSteps>

@@ -49,6 +49,11 @@ export const CO2Wrapper = styled.div`
   .border-dotted {
     border-bottom: 1px dotted #d0d5dd;
   }
+  .wrap-summary-title{
+    display:flex;
+    flex-direction:row;
+    gap:5px;
+  }
   .bad-result{
     color: var(--error-500, #F04438);
   }
