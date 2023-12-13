@@ -6,7 +6,7 @@ const Legend = ({ label, pos, listColor,  listGrade}) => {
 
   return (
     <Wrapper porps={listColor}>
-      <p className="t14-bold">{label}</p>
+      <p className="t14-bold">{label} (IDR)</p>
       <ContentWrapper>
           <Color color={listColor[0]}/>
           <Color color={listColor[1]}/>
