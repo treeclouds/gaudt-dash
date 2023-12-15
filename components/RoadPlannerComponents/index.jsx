@@ -201,7 +201,7 @@ const RoadPlanner = () => {
           position="bottom-left"
           style={{
             position: "fixed",
-            bottom: 10,
+            bottom: 30,
             left: "1vw",
 
             borderRadius: " 0px 0px 5px 5px",
@@ -211,7 +211,7 @@ const RoadPlanner = () => {
           position="bottom-left"
           style={{
             position: "fixed",
-            bottom: 98,
+            bottom: 118,
 
             left: "1vw",
             borderBottom: 0,
