@@ -72,30 +72,31 @@ const Summary = ({
     return word.includes("-") ? (
       <p className="t14-bold">
         <span className="bad-result">
-          {Math.abs(parseInt(word, 10))} Minutes
+          {Math.abs(parseInt(word, 10))} minutes
         </span>{" "}
-        Slower
+        slower
       </p>
     ) : (
       <p className="t14-bold">
         <span className="good-result">
-          {Math.abs(parseInt(word, 10))} Minutes
+          {Math.abs(parseInt(word, 10))} minutes
         </span>{" "}
-        Faster
+        faster
       </p>
     );
   };
 
   const CheckWordDistance = (word) => {
+    console.log(word)
     return word.includes("-") ? (
       <p className="t14-bold">
-        <span className="bad-result">{Math.abs(parseInt(word, 10))} Km</span>{" "}
-        Further
+        <span className="bad-result">{Math.abs(parseFloat(word, 10).toFixed(1))} km</span>{" "}
+        further
       </p>
     ) : (
       <p className="t14-bold">
-        <span className="good-result">{Math.abs(parseInt(word, 10))} Km</span>{" "}
-        Nearer
+        <span className="good-result">{Math.abs(parseFloat(word, 10).toFixed(1))} km</span>{" "}
+        nearer
       </p>
     );
   };
@@ -108,11 +109,11 @@ const Summary = ({
           {" "}
           {Math.abs(parseInt(word, 10))}%
         </span>{" "}
-        More
+        more
       </p>
     ) : (
       <p className="t14-bold">
-        Saved
+        saved
         <span className="good-result"> {Math.abs(parseInt(word, 10))}%</span>
       </p>
     );
@@ -122,12 +123,12 @@ const Summary = ({
     return word.includes("-") ? (
       <p className="t14-bold">
         <span className="bad-result">{Math.abs(parseInt(word, 10))} g</span>{" "}
-        More
+        more
       </p>
     ) : (
       <p className="t14-bold">
         <span className="good-result">{Math.abs(parseInt(word, 10))} g</span>{" "}
-        Less
+        less
       </p>
     );
   };
