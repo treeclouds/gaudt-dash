@@ -288,7 +288,6 @@ export const Table = ({ transport, allData, locationsData, setIsSearchDestinatio
         origin: locationsData[originIndex]?.[1] ||"error cek API",
         totalTrip : param?.value[2]
       }
-      console.log(payload)
 
       setSummaryData(payload)
 

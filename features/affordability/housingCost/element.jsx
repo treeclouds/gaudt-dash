@@ -2,7 +2,7 @@ import styled from "styled-components";
 
 export const Container = styled.div`
   width: 100%;
-  height: 85vh;
+  height: calc(100vh - 116px);
   position: relative;
 `;
 
@@ -21,7 +21,7 @@ export const SummaryContent = styled.div `
   display: flex;
   flex-direction: column;
   gap: 20px;
-  height: 85vh;
+  height: calc(100vh - 116px);
   width: 25%;
   padding: 20px;
   border-left: 1px solid var(--gray-300, #D0D5DD);

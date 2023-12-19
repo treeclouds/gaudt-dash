@@ -76,15 +76,35 @@ export const CommutingPattern = () => {
     setIsOpenLocation(!isOpenLocation);
   }
 
-  function handleApply() {
-    console.log("HANDLE APPLY", origin, destination);
+  async function handleApply() {
+    if(origin && destination){
+      const result = await getCountOriginDestination(
+        origin[0],
+        destination[0],
+        transport,
+        getTime()
+      );
+
+      
+
+      let newValue = {
+        origin:origin?.[1],
+        destination:destination?.[1],
+        totalTrip: result?.data?.dataset?.source?.length>0? result?.data?.dataset?.source[1]?.[4] :"0" 
+      }
+ 
+      await setSummaryData(prevState => ({
+        ...prevState,
+        ...newValue
+      }));
+
+    }
   }
 
   // Get Data for list Origin for Filter
   async function getLocationOrigin() {
     try {
       await getLocations({ transport: transport }).then((res) => {
-        console.log("data all", res?.dataset?.source?.slice(1));
         setListLocationOrigin(res?.dataset?.source?.slice(1));
       });
     } catch (error) {
@@ -436,10 +456,10 @@ export const CommutingPattern = () => {
       );
       setTotalTrip(
         result?.data?.dataset?.source.length > 1
-          ? result.data.dataset.source[1][4]
+          ? result?.data?.dataset?.source[1][4]
           : null
       );
-      // console.log(result.data.dataset.source[1][4])
+   
     } catch (error) {
       console.log(error);
     }
@@ -651,10 +671,7 @@ export const CommutingPattern = () => {
                 Origin
               </div>
               <div style={{ marginBottom: 5, fontSize: 14 }}>
-                {summary?.origin
-                  ?.replace(pattern, "")
-                  .replace(/\s+/g, " ")
-                  .trim() || "-"}
+                  {summary?.origin?.replace(pattern,"").trim()}
               </div>
               <Image
                 src={"icons/arrow.svg"}
@@ -667,10 +684,7 @@ export const CommutingPattern = () => {
                 Destination
               </div>
               <div style={{ marginBottom: 5, fontSize: 14 }}>
-                {summary?.destination
-                  .replace(pattern, "")
-                  .replace(/\s+/g, " ")
-                  .trim() || "-"}
+                {summary?.destination?.replace(pattern,"").trim()}
               </div>
               <div
                 style={{
@@ -697,7 +711,7 @@ export const CommutingPattern = () => {
                 Total Trip
               </span>
               <span style={{ fontSize: "16px", fontWeight: 700 }}>
-                {summary.totalTrip || "-"}
+                {summary?.totalTrip}
               </span>
             </div>
           </div>

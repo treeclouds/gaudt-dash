@@ -16,6 +16,7 @@ const DropDownFilter = ({
   setOrigin,
   destination,
   setDestination,
+  
   handleApply,
   setIsSearchDestination,
 }) => {
@@ -58,6 +59,7 @@ const DropDownFilter = ({
     } else {
       setTemp2("");
     }
+    handleApply()
   }, [origin, destination]);
 
   function handleOpenOrigin() {

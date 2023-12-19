@@ -9,13 +9,12 @@ const Layout = (props) => {
 
   return (
     <>
-      <div style={{ minWidth: "1280px", minHeight: "720px"}}>
+      <div style={{ minHeight: "720px" }}>
         <Sidebar sidebarState={sidebarState} setSidebarState={setSidebarState}/>
         <Navbar title={title} setSidebarState={setSidebarState}/>
         <div>
           {children}
         </div>
-        
       </div>
     </>
   )

@@ -1,31 +1,40 @@
-import React from "react";
-import { Wrapper, ContentWrapper, CardItem } from "./element";
-import Image from "next/image";
 import { Tooltip } from "@nextui-org/react";
-import { useRouter } from 'next/router'
-
+import Image from "next/image";
+import { Router, useRouter } from "next/router";
+import React from "react";
+import { LoadingScreen } from "..";
+import { CardItem, ContentWrapper, Wrapper } from "./element";
 const DashboardHome = () => {
+  const [loading,setLoading]= React.useState(false)
   const router = useRouter()
-
   const dummyData = [
     {
       id: 2,
       title: "Accessibility",
-      description: "The extent to which a location, service, or infrastructure can be easily and comfortably used by individuals with disabilities, ensuring inclusivity.",
+      description:
+        "Accessibility is a module in GauDT that provides mobility indicator of the possibilities and limitations for people to move from A to B, and how they can reach places of employment and education, parks, and other destinations, by all means of transport – walking, public transit, private vehicles, or cycling",
       disable: false,
       logo: "/icons/accessibility-icon.svg",
-      location:'/accessibility/main'
+      location: "/accessibility/main",
     },
     {
       id: 1,
       title: "Route Planner",
-      description: "The process of finding the most efficient path or route for transportation, considering factors such as distance, traffic conditions, and road quality.",
+      description:
+        "The process of finding the most efficient path or route for transportation, considering factors such as distance, traffic conditions, and road quality.",
       disable: false,
       logo: "/icons/road-planner-icon.svg",
-      location:'/accessibility/route-planner'
+      location: "/accessibility/route-planner",
     },
   ];
 
+  const handleClick =(link)=>{
+    router.push(link)
+    setLoading(true)
+  }
+  if(loading){
+    return (<LoadingScreen/>)
+  }
   return (
     <Wrapper>
       <ContentWrapper>
@@ -39,7 +48,11 @@ const DashboardHome = () => {
         </div>
         {dummyData.map((val, index) => {
           return (
-            <CardItem key={index} disable={val.disable} onClick={()=> router.push(val.location)}>
+            <CardItem
+              key={index}
+              disable={val.disable}
+              onClick={() => handleClick(val.location)}
+            >
               <div className="header-card">
                 <div>
                   <Image
@@ -49,10 +62,7 @@ const DashboardHome = () => {
                     height={58}
                   />
                 </div>
-                <Tooltip
-                  content={val.description || "oke"}
-                  rounded
-                >
+                <Tooltip content={val.description || "oke"} rounded>
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"

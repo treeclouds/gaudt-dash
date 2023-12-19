@@ -1,6 +1,7 @@
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { getDirectionDetailsTransitOrDrivingFunction } from "../../../api/saga";
+import { Tooltip } from "@nextui-org/react";
 
 import Driving from "../Components/Driving";
 import Transit from "../Components/Transit";
@@ -28,8 +29,8 @@ const Summary = ({
   let start_address = direction?.features?.[0].properties?.start_address || "";
   let Co2_details = direction?.features?.[0].properties?.co2_emissions || {};
   let geo_file = direction?.features?.[0].properties?.geojson_filename || "";
-  let arrival_time = direction?.features?.[0].properties?.arrival_time.text || "";
-  let departure_time = direction?.features?.[0].properties?.departure_time.text || "";
+  let arrival_time = direction?.features?.[0].properties?.arrival_time?.text || "";
+  let departure_time = direction?.features?.[0].properties?.departure_time?.text || "";
   const [routeData, setRouteData] = useState([]);
   useEffect(() => {
     const GetRouteJSON = async function () {
@@ -71,30 +72,31 @@ const Summary = ({
     return word.includes("-") ? (
       <p className="t14-bold">
         <span className="bad-result">
-          {Math.abs(parseInt(word, 10))} Minutes
+          {Math.abs(parseInt(word, 10))} minutes
         </span>{" "}
-        Slower
+        slower
       </p>
     ) : (
       <p className="t14-bold">
         <span className="good-result">
-          {Math.abs(parseInt(word, 10))} Minutes
+          {Math.abs(parseInt(word, 10))} minutes
         </span>{" "}
-        Faster
+        faster
       </p>
     );
   };
 
   const CheckWordDistance = (word) => {
+    console.log(word)
     return word.includes("-") ? (
       <p className="t14-bold">
-        <span className="bad-result">{Math.abs(parseInt(word, 10))} Km</span>{" "}
-        Further
+        <span className="bad-result">{Math.abs(parseFloat(word, 10).toFixed(1))} km</span>{" "}
+        further
       </p>
     ) : (
       <p className="t14-bold">
-        <span className="good-result">{Math.abs(parseInt(word, 10))} Km</span>{" "}
-        Nearer
+        <span className="good-result">{Math.abs(parseFloat(word, 10).toFixed(1))} km</span>{" "}
+        nearer
       </p>
     );
   };
@@ -107,11 +109,11 @@ const Summary = ({
           {" "}
           {Math.abs(parseInt(word, 10))}%
         </span>{" "}
-        More
+        more
       </p>
     ) : (
       <p className="t14-bold">
-        Saved
+        saved
         <span className="good-result"> {Math.abs(parseInt(word, 10))}%</span>
       </p>
     );
@@ -121,12 +123,12 @@ const Summary = ({
     return word.includes("-") ? (
       <p className="t14-bold">
         <span className="bad-result">{Math.abs(parseInt(word, 10))} g</span>{" "}
-        More
+        more
       </p>
     ) : (
       <p className="t14-bold">
         <span className="good-result">{Math.abs(parseInt(word, 10))} g</span>{" "}
-        Less
+        less
       </p>
     );
   };
@@ -184,8 +186,16 @@ const Summary = ({
                   alt="start-icon"
                 />
               </div>
-              <div>
+              <div className="wrap-summary-title">
                 <label className="t14-semibold">Carbon Emission</label>
+                <Tooltip content={"oke"} rounded>
+                  <Image
+                    src="/icons/info_1.svg"
+                    alt="Info Icon"
+                    width={14}
+                    height={14}
+                  />
+              </Tooltip>
               </div>
             </div>
             {CheckWordCarbon(Co2_details?.co2e_saved?.text)}
@@ -200,8 +210,16 @@ const Summary = ({
                   alt="start-icon"
                 />
               </div>
-              <div>
+              <div className="wrap-summary-title">
                 <label className="t14-semibold">Cost</label>
+                <Tooltip content={"oke"} rounded>
+                  <Image
+                    src="/icons/info_1.svg"
+                    alt="Info Icon"
+                    width={14}
+                    height={14}
+                  />
+              </Tooltip>
               </div>
             </div>
             {CheckWordFuel(Co2_details?.cost_savings?.text)}

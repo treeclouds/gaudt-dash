@@ -6,4 +6,7 @@ module.exports = {
   experimental: {
     esmExternals: "loose",
   },
+  devIndicators: {
+    buildActivity: false
+  }
 }
