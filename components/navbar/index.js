@@ -5,7 +5,7 @@ import useTranslation from "next-translate/useTranslation"
 import styles from "./navbar.module.css"
 import moment from "moment"
 import "moment-timezone"
-export const Navbar = ({ title }) => {
+export const Navbar = ({ title, setSidebarState }) => {
   const router = useRouter()
   let { t } = useTranslation()
   const currentTime = moment().tz("Asia/Jakarta").format("h:mm A")
@@ -15,25 +15,25 @@ export const Navbar = ({ title }) => {
     <div className={`${styles.navbar}`} style={{ backgroundColor: "#141049" }}>
       <div className={`${styles.container}`}>
         <div className={`${styles.logo}`}>
-          <a href={`/home`}>
+          <div onClick={() => setSidebarState(true)}>
             <Image
               alt="/icons/menu.svg"
               src={"/icons/menu.svg"}
               width={24}
               height={24}
             />
-          </a>
+          </div>
         </div>
         <div className={`${styles.verticalDivider}`} />
         <div className={`${styles.navContent}`}>
-          <div className={`${styles.navLogo}`}>
+          <a href={`/home`} className={`${styles.navLogo}`}>
             <Image
               alt="/icons/goudt.svg"
               src={"/icons/goudt.svg"}
               width={107.49}
               height={24}
             />
-          </div>
+          </a>
           {title ? (
             <div className={`${styles.navText}`}>{title}</div>
           ) : (

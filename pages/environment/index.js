@@ -21,7 +21,7 @@ const Environment = () => {
   const [pos, setPos] = useState(0)
   const [open, setOpen]= useState(false)
   return (
-    <div style={{ minWidth: "1280px", minHeight: "720px" }}>
+    <div style={{ minHeight: "720px" }}>
       {open ? <GlossaryComponent mode="env" title="Environmental Impact" setOpen={setOpen}/>:null}
       <Head>
         <title>Environmental Impact</title>
