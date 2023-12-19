@@ -9,12 +9,14 @@ export const Sidebar = ({ sidebarState, setSidebarState }) => {
   return (
     <div className={styles.sidebarWrapper}>
       <Drawer
+        className={styles.sidebarBox}
         anchor="left"
         open={sidebarState}
         onClose={false}
         sx={{
           display: { xs: 'none', sm: 'block' },
-          '& .MuiDrawer-paper': { rowGap: "2.75rem", boxSizing: 'border-box', width: drawerWidth, padding: "1rem 1.25rem"},
+          '& .MuiDrawer-paper': { rowGap: "2.75rem", boxSizing: 'border-box', width: drawerWidth, padding: "1rem 1.25rem", scrollbarWidth:"none" },
+          '& .MuiDrawer-paper::-webkit-scrollbar': { display:"none" },
         }}
       > 
         <div style={{ display: "flex", justifyContent:"space-between", alignItems:"center", padding: "0 1.25rem" }}>
