@@ -104,6 +104,37 @@ const MapTransportationCost = ({
   transport2,
   setTransport2,
 }) => {
+  const dummy = {
+    xAxis: {
+      type: "category",
+      data: ["Driving", "Ride Hailing", "Transit"],
+    },
+    yAxis: {
+      type: "value",
+      axisLabel: {
+        formatter: "{value}K",
+      },
+    },
+    series: [
+      {
+        data: [
+          {
+            value: 0,
+            itemStyle: { color: "#625ADF", barBorderRadius: [10, 10, 0, 0] },
+          },
+          {
+            value: 0,
+            itemStyle: { color: "#7ACAF4", barBorderRadius: [10, 10, 0, 0] },
+          },
+          {
+            value: 0,
+            itemStyle: { color: "#FDB022", barBorderRadius: [10, 10, 0, 0] },
+          },
+        ],
+        type: "bar",
+      },
+    ],
+  };
   const mapRef = useRef();
   const [allLocation, setAllLocation] = useState();
   const [layer, setLayer] = useState({});
@@ -111,7 +142,7 @@ const MapTransportationCost = ({
   const [listGrade, setListGrade] = useState([]);
   const [isOpenLocation, setIsOpenLocation] = useState(false);
   const [summary, setSummary] = useState("");
-  const [option, setOption] = useState();
+  const [option, setOption] = useState(dummy);
   // const [transport, setTransport] = useState("Public Transport");
   const [fillOriginStyle, setFillOriginStyle] = useState(originPolygon);
   const [openModal, setOpenModal] = useState(false);

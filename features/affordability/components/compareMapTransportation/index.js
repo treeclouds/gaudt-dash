@@ -184,10 +184,13 @@ const CompareMapTransportation = ({
       setTransport2(null);
       setOrigin2(null);
       setDestination2(null);
+      setOption(dummy)
     } else {
       setTransport2(null);
       setOrigin2(null);
       setDestination2(null);
+      setOption(dummy)
+
     }
     setIsCompare(false);
   }
@@ -225,16 +228,16 @@ const CompareMapTransportation = ({
             <Color color={listColor[5]} />
             <Color color={listColor[6]} />
             <Color color={listColor[7]} />
-            <div className="t12-regular">{listGrade[0] / 1000}</div>
-            <div className="t12-regular">{listGrade[1] / 1000}</div>
-            <div className="t12-regular">{listGrade[2] / 1000}</div>
-            <div className="t12-regular">{listGrade[3] / 1000}</div>
-            <div className="t12-regular">{listGrade[4] / 1000}</div>
-            <div className="t12-regular">{listGrade[5] / 1000}</div>
-            <div className="t12-regular">{listGrade[6] / 1000}</div>
+            <div className="t12-regular">{listGrade[0] / 1000}K</div>
+            <div className="t12-regular">{listGrade[1] / 1000}K</div>
+            <div className="t12-regular">{listGrade[2] / 1000}K</div>
+            <div className="t12-regular">{listGrade[3] / 1000}K</div>
+            <div className="t12-regular">{listGrade[4] / 1000}K</div>
+            <div className="t12-regular">{listGrade[5] / 1000}K</div>
+            <div className="t12-regular">{listGrade[6] / 1000}K</div>
             <div className="t12-regular">
               {">"}
-              {listGrade[7] / 1000}
+              {listGrade[7] / 1000}K
             </div>
           </ContentWrapper>
         </Wrapper>
@@ -270,16 +273,16 @@ const CompareMapTransportation = ({
             <Color color={listColor[5]} />
             <Color color={listColor[6]} />
             <Color color={listColor[7]} />
-            <div className="t12-regular">{listGrade[0] / 1000}</div>
-            <div className="t12-regular">{listGrade[1] / 1000}</div>
-            <div className="t12-regular">{listGrade[2] / 1000}</div>
-            <div className="t12-regular">{listGrade[3] / 1000}</div>
-            <div className="t12-regular">{listGrade[4] / 1000}</div>
-            <div className="t12-regular">{listGrade[5] / 1000}</div>
-            <div className="t12-regular">{listGrade[6] / 1000}</div>
+            <div className="t12-regular">{listGrade[0] / 1000}K</div>
+            <div className="t12-regular">{listGrade[1] / 1000}K</div>
+            <div className="t12-regular">{listGrade[2] / 1000}K</div>
+            <div className="t12-regular">{listGrade[3] / 1000}K</div>
+            <div className="t12-regular">{listGrade[4] / 1000}K</div>
+            <div className="t12-regular">{listGrade[5] / 1000}K</div>
+            <div className="t12-regular">{listGrade[6] / 1000}K</div>
             <div className="t12-regular">
               {">"}
-              {listGrade[7] / 1000}
+              {listGrade[7] / 1000}K
             </div>
           </ContentWrapper>
         </WrapperRight>
