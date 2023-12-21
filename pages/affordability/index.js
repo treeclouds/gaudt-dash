@@ -99,7 +99,7 @@ const Affordability = () => {
     )
   } else {
     return (
-      <div style={{ minHeight: "720px" }}>
+      <div>
         <Head>
           <title>Affordability (H+T)</title>
         </Head>
