@@ -31,7 +31,7 @@ const DropDownCardAfforadbility = ({
   async function getData() {
     try {
       const temp = await getAllArea("Jakarta");
-      setData(temp.WADMKD.names);
+      setData(temp?.kelurahan?.names);
     } catch (err) {
       console.log(err);
     }

@@ -462,6 +462,7 @@ const MapAffordabilityCost = ({
 
   function handleOpenModal() {
     setOpenModal(true);
+    // alert("ok")
   }
 
   const selectedHover = (hoverInfo && hoverInfo.OBJECTID) || "";
@@ -515,8 +516,6 @@ const MapAffordabilityCost = ({
               className={`btnCompare`}
               onClick={() => {
                 handleOpenModal();
-
-                // setIsCompare(true);
               }}
             >
               Compare Map
@@ -531,6 +530,7 @@ const MapAffordabilityCost = ({
             </div>
             {openModal ? (
               <ModalCompareMap
+                transportData={transportData}
                 listData={listData}
                 setOpenModal={setOpenModal}
                 setIsCompare={setIsCompare}
@@ -550,23 +550,7 @@ const MapAffordabilityCost = ({
             ) : null}
           </div>
         </FilterContainer>
-        {/* <FilterComponent
-          setIsCompare={false}
-          listData={listData}
-          origin={origin}
-          setOrigin={setOrigin}
-          destination={destination}
-          setDestination={setDestination}
-          origin2={origin2}
-          setOrigin2={setOrigin2}
-          destination2={destination2}
-          setDestination2={setDestination2}
-          transport={transport}
-          setTransport={setTransport}
-          transport2={transport2}
-          setTransport2={setTransport2}
-          handleApply={handleApplyFilter}
-        /> */}
+   
         <Map
           ref={mapRef}
           onClick={onClick}

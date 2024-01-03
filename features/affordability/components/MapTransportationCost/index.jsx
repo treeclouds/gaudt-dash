@@ -666,6 +666,7 @@ const MapTransportationCost = ({
             </div>
             {openModal ? (
               <ModalCompareMap
+                transportData={transportData}
                 listData={listData}
                 setOpenModal={setOpenModal}
                 setIsCompare={setIsCompare}
