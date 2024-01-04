@@ -24,7 +24,7 @@ import Search from "./dropDownSearch"
 const AccessibilityMenu = () => {
   const intialData = [
     { label: "Driving", value: "driving" },
-    { label: "Driving-Traffic", value: "driving-traffic" },
+    { label: "Driving with realtime traffic", value: "driving-traffic" },
     { label: "Walking", value: "walking" },
     { label: "Cycling", value: "cycling" },
   ]
