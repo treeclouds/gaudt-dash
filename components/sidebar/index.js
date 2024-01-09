@@ -3,7 +3,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { Drawer } from '@mui/material';
 import styles from "./sidebar.module.css";
 import Link from 'next/link'
-export const Sidebar = ({ sidebarState, setSidebarState }) => {
+export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
   const drawerWidth = 320;
 
   return (
@@ -11,8 +11,8 @@ export const Sidebar = ({ sidebarState, setSidebarState }) => {
       <Drawer
         className={styles.sidebarBox}
         anchor="left"
-        open={sidebarState}
-        onClose={false}
+        open={drawerOpen}
+        onClose={handleDrawerClose}
         sx={{
           display: { xs: 'none', sm: 'block' },
           '& .MuiDrawer-paper': { rowGap: "2.75rem", boxSizing: 'border-box', width: drawerWidth, padding: "1rem 1.25rem", scrollbarWidth:"none" },
@@ -21,7 +21,6 @@ export const Sidebar = ({ sidebarState, setSidebarState }) => {
       > 
         <div style={{ display: "flex", justifyContent:"space-between", alignItems:"center", padding: "0 1.25rem" }}>
           <img src={"/icons/gaudt-black.svg"}/>
-          <img src={"/icons/close.svg"} onClick={() => setSidebarState(false)} style={{ width:"20px", height:"20px" }}/>
         </div>
         <div className={styles.sidebarItemWrapper}>
           <h2>SHOWCASE</h2>
