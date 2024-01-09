@@ -172,7 +172,8 @@ export const CommutingPattern = () => {
       }
       const result = await getPeakTravelTime({ transport, time: getTime() });
       if (result.data.source) {
-        const hour = result?.data?.source?.slice(1).map((a) => a[0]+" am");
+        const hour = result?.data?.source?.slice(1).map((a) => a[0] > 12 ? (a[0] - 12)+" pm" : a[0]+" am");
+        console.log(result?.data?.source);
         dataJakartaOD = result?.data?.source?.slice(1).map((a) => a[1]) || [];
         setPeakTravelTime({
           tooltip: {
