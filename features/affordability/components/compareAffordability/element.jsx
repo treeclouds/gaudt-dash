@@ -150,12 +150,10 @@ export const WrapperRight = styled.div`
   position: fixed;
   bottom: 20px;
   left: 40%;
-  height: 100px;
-  width: 22%;
   border-radius: 6px;
   background-color: white;
   z-index: 101;
-  padding: 2% 2%;
+  padding: .75rem 1.25rem;
 `
 
 export const Color = styled.div`

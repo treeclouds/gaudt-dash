@@ -20,7 +20,7 @@ const Layout = (props) => {
 
   return (
     <>
-      <div style={{ minHeight: "720px" }}>
+      <div>
         <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose}/>
         <Navbar title={title} handleDrawerOpen={handleDrawerOpen}/>
         <div>

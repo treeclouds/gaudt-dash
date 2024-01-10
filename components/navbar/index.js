@@ -15,7 +15,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
     <div className={`${styles.navbar}`} style={{ backgroundColor: "#141049" }}>
       <div className={`${styles.container}`}>
         <div className={`${styles.logo}`}>
-          <div onClick={handleDrawerOpen}>
+          <div onClick={handleDrawerOpen} style={{ cursor: 'pointer' }}>
             <Image
               alt="/icons/menu.svg"
               src={"/icons/menu.svg"}

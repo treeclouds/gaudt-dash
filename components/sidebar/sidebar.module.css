@@ -27,6 +27,11 @@
   background-color: #EFEEFC;
 }
 
+.sidebarLinkWrapper div:hover a {
+  font-weight: 600;
+  color: #625ADF;
+}
+
 .sidebarLinkWrapper div:hover img:nth-child(1)  {
   display: block;
 }

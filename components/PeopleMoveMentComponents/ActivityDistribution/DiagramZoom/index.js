@@ -22,6 +22,12 @@ export const DiagramZoom = ({
     >
       <div
         className="btn btn-danger"
+        style={{
+          position:'sticky',
+          top:20,
+          zIndex:999,
+          cursor:"pointer" 
+        }}
         onClick={() => setShowDiagram(!showDiagram)}
       >
         Close
