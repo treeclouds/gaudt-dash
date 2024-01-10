@@ -23,8 +23,9 @@ import Search from "./dropDownSearch"
 
 const AccessibilityMenu = () => {
   const intialData = [
+    { label: "Select Mode", value: "" },
     { label: "Driving", value: "driving" },
-    { label: "Driving with realtime traffic", value: "driving-traffic" },
+    { label: "Driving with real time traffic", value: "driving-traffic" },
     { label: "Walking", value: "walking" },
     { label: "Cycling", value: "cycling" },
   ]
@@ -69,12 +70,12 @@ const AccessibilityMenu = () => {
   const token =
     "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ"
 
-  const [time, setTime] = useState(["30 Minutes"])
+  const [time, setTime] = useState(["Select Isochrone"])
   const [value, setValue] = useState(5)
   const [zoom, setZoom] = useState(14)
 
   const [customTimeChecked, setCustomTimeChecked] = useState(false)
-  const [filter, setFilter] = useState([{ label: "Driving", value: "driving" }])
+  const [filter, setFilter] = useState([{ label: "Select Mode", value: "" }])
   const [viewport, setViewport] = useState({
     longitude: 106.8456,
     latitude: -6.2088,
@@ -95,7 +96,10 @@ const AccessibilityMenu = () => {
     setValue(newValue)
   }
   const handleChange = (event) => {
-    setTime(event.target.value)
+    const selectedValue = event.target.value;
+    const updatedOptions = selectedValue.filter(option => option !== "Select Isochrone");
+    const sortedOptions = updatedOptions.sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]));
+    setTime(sortedOptions);
   }
 
   const handleCustomTimeCheck = (event) => {
