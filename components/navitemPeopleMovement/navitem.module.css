@@ -1,0 +1,58 @@
+.barHeader {
+  box-sizing: border-box;
+  cursor: pointer;
+
+
+  /* Auto layout */
+  
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  
+  width: 100%;
+  height: 100%;
+}
+
+.barHeader:hover {
+  color: #667085;
+}
+
+.box {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px;
+  gap: 8px;
+
+}
+
+.label {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+
+.non_active {
+  background-color: #f2f4f7;
+  color: #98A2B3;
+}
+
+.active {
+  border-bottom: 3px solid #625adf;
+  color: #625adf;
+}
+
+/* .box {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+  gap: 8px;
+
+  width: 144px;
+  height: 20px;
+} */

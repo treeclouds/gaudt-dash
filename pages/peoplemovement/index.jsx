@@ -1,7 +1,8 @@
 import { useState } from "react";
 import styles from "./peoplemovement.module.css";
 import Layout from "../../components/layout";
-import NavItem from "../../components/navitem";
+import NavItemPeopleMovement from "../../components/navitemPeopleMovement";
+import { DropdownMoreNav } from "../../components/inputs/dropdownMoreNav";
 import Image from "next/image";
 import ActivityDistribution from "../../components/PeopleMoveMentComponents/ActivityDistribution";
 import InterventionOpportunity from "../../components/PeopleMoveMentComponents/InterventionOpportunity";
@@ -15,6 +16,7 @@ import Head from "next/head";
 const PoepleMovement = () => {
   const router = useRouter();
 
+  const [transport, setTransport] = useState("2 more...");
   const [indexMenu, setIndex] = useState(0);
   const menuList = [
     "Commuting Pattern",
@@ -62,7 +64,7 @@ const PoepleMovement = () => {
                 key={index}
                 onClick={() => setIndex(index)}
               >
-                <NavItem
+                <NavItemPeopleMovement
                   item={item}
                   icon={
                     indexMenu === index
@@ -73,6 +75,13 @@ const PoepleMovement = () => {
                 />
               </div>
             ))}
+            <DropdownMoreNav
+              className={`${styles.dropdownMoreNav}`}
+              name={transport}
+              items={["2 more...", "Intervention Opportunity", "Intervention Opportunity2"]}
+              setValue={setTransport}
+              setIndex={setIndex}
+            />
           </div>
           <div className={`${styles.rightContent}`}>
             <div className={`${styles.btnIcon}`} onClick={() => setOpen(true)}>
