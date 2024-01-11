@@ -172,12 +172,25 @@ export const CommutingPattern = () => {
       }
       const result = await getPeakTravelTime({ transport, time: getTime() });
       if (result.data.source) {
-        const hour = result?.data?.source?.slice(1).map((a) => a[0] > 12 ? (a[0] - 12)+" pm" : a[0]+" am");
-        console.log(result?.data?.source);
+        const hour = result?.data?.source?.slice(1).map((a) => a[0]);
         dataJakartaOD = result?.data?.source?.slice(1).map((a) => a[1]) || [];
         setPeakTravelTime({
-          tooltip: {
+          tooltip: {            
             trigger: "axis",
+            formatter: (a) => {
+              console.log(a[0]);
+              return `
+                <div style='padding:5px 0px; color:#101828; min-width:100px;font-size: 12px; font-weight: 600; font-family: Inter;'>
+                  <p style='font-weight:600; margin-bottom: 12px'>${a[0].axisValueLabel}</p>
+                  <div>
+                    <p style='color:#101828; font-size: 12px; font-weight: 600; margin-bottom: 4px'>Selected:</p>
+                    <div style='display: flex; align-items: center; column-gap: 6px;'>
+                      <Image src='/icons/circlepurple.svg' width={15} height={15}/> 
+                      <span style='font-size: 12px;font-weight: 400;color:#475467;'>Jakarta: <b style='font-weight: 700;color:#475467;'>${a[0].value}</b></span>
+                    </div>
+                  </div>
+                </div>`;
+            },
           },
           color: ["#625ADF", "#64B6E1"],
           legend: {
