@@ -99,7 +99,11 @@ const Affordability = () => {
     )
   } else {
     return (
-      <div>
+
+
+      <div style={{overflowY:"hidden" }}>
+
+
         <Head>
           <title>Affordability (H+T)</title>
         </Head>

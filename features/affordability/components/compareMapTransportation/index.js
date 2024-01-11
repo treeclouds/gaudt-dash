@@ -184,10 +184,13 @@ const CompareMapTransportation = ({
       setTransport2(null);
       setOrigin2(null);
       setDestination2(null);
+      setOption(dummy)
     } else {
       setTransport2(null);
       setOrigin2(null);
       setDestination2(null);
+      setOption(dummy)
+
     }
     setIsCompare(false);
   }
@@ -234,7 +237,7 @@ const CompareMapTransportation = ({
             <div className="t12-regular">{listGrade[6] / 1000}K</div>
             <div className="t12-regular">
               {">"}
-              {listGrade[7] / 1000}
+              {listGrade[7] / 1000}K
             </div>
           </ContentWrapper>
         </Wrapper>
@@ -279,7 +282,7 @@ const CompareMapTransportation = ({
             <div className="t12-regular">{listGrade[6] / 1000}K</div>
             <div className="t12-regular">
               {">"}
-              {listGrade[7] / 1000}
+              {listGrade[7] / 1000}K
             </div>
           </ContentWrapper>
         </WrapperRight>

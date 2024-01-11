@@ -454,7 +454,7 @@ const MapTransport = ({
         onMouseMove={onHover}
         mapboxAccessToken={MAPBOX_TOKEN}
         initialViewState={viewPort}
-        style={{ width: "100%", height: 800 }}
+        style={{ width: "100%" }}
         mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
         interactiveLayerIds={["data"]}
       >
