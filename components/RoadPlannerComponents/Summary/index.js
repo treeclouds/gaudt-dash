@@ -31,6 +31,8 @@ const Summary = ({
   let geo_file = direction?.features?.[0].properties?.geojson_filename || "";
   let arrival_time = direction?.features?.[0].properties?.arrival_time?.text || "";
   let departure_time = direction?.features?.[0].properties?.departure_time?.text || "";
+  let co2_tooltip = direction?.features?.[0].properties?.co2_emissions?.route_co2e?.text || "";
+  let cost_tooltip = direction?.features?.[0].properties?.journey_summary.fare_standard || "";
   const [routeData, setRouteData] = useState([]);
   useEffect(() => {
     const GetRouteJSON = async function () {
@@ -188,7 +190,7 @@ const Summary = ({
               </div>
               <div className="wrap-summary-title">
                 <label className="t14-semibold">Carbon Emission</label>
-                <Tooltip content={"oke"} rounded>
+                <Tooltip content={co2_tooltip} rounded>
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"
@@ -212,7 +214,7 @@ const Summary = ({
               </div>
               <div className="wrap-summary-title">
                 <label className="t14-semibold">Cost</label>
-                <Tooltip content={"oke"} rounded>
+                <Tooltip content={cost_tooltip} rounded>
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"
