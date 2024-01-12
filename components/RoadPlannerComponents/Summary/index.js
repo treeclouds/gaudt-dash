@@ -190,7 +190,7 @@ const Summary = ({
               </div>
               <div className="wrap-summary-title">
                 <label className="t14-semibold">Carbon Emission</label>
-                <Tooltip content={"co2_tooltip"} rounded>
+                <Tooltip content={co2_tooltip} rounded>
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"
@@ -214,7 +214,7 @@ const Summary = ({
               </div>
               <div className="wrap-summary-title">
                 <label className="t14-semibold">Cost</label>
-                <Tooltip content={"cost_tooltip"} rounded>
+                <Tooltip content={cost_tooltip} rounded>
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"
