@@ -243,11 +243,15 @@ export const CommutingPattern = () => {
       setTravelTimeDuration({
         color: ["#625ADF"],
         tooltip: {
+          borderRadius: 8,
+          borderColor: '#E4E7EC',
           formatter: (a) => {
-            return `<div style='padding:5px 0px; color:#101828; min-width:100px;'><span style='font-weight:600;'>${a.data[3]}</span><div style='margin:5px 0 ;border-top:1px solid #E4E7EC;'></div>Time: <b>${a.data[0]}-${a.data[1]} Minutes</b>
-              <br/>
-              Total: <b>${a.data[2]}</b>
-              </div>`;
+            return ` <div style='color:#101828; min-width:100px; font-family: Inter'>
+              <p style='padding: 8px 0; margin-bottom: 0; font-weight:600;'>${a.data[3]}</p>
+              <div style='margin: 0; border-top:1px solid #E4E7EC;'></div>
+              <p style='margin-top: 12px; margin-bottom: 0; font-weight: 400;'>Time: <b style='font-weight: 700;'>${a.data[0]}-${a.data[1]} Minutes</b></p>
+              <p style='margin-top: 12px; margin-bottom: 0; font-weight: 400;'>Total: <b style='font-weight: 700;'>${a.data[2]}</b></p>
+            </div>`;
           },
         },
         xAxis: {
