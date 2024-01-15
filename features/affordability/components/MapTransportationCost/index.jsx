@@ -657,8 +657,8 @@ const MapTransportationCost = ({
               Compare Map
               <div>
                 <Image
-                  alt="/icons/dropDownCloseWhite_v2.svg"
-                  src={"/icons/dropDownCloseWhite_v2.svg"}
+                  alt="/icons/dropDownCloseWhite.svg"
+                  src={"/icons/dropDownCloseWhite.svg"}
                   width={13}
                   height={13}
                 />
