@@ -521,8 +521,8 @@ const MapAffordabilityCost = ({
               Compare Map
               <div>
                 <Image
-                  alt="/icons/dropdownCloseWhite.svg"
-                  src={"/icons/dropdownCloseWhite.svg"}
+                  alt="/icons/dropDownCloseWhite.svg"
+                  src={"/icons/dropDownCloseWhite.svg"}
                   width={13}
                   height={13}
                 />

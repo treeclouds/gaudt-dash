@@ -15,8 +15,8 @@ const DropDownCompare = ({ isOpen, handleOpen, handleOpenModal, setCompare }) =>
         <div className={``}>Compare Map</div>
         <div>
           <Image
-            alt="/icons/dropdownCloseWhite.svg"
-            src={"/icons/dropdownCloseWhite.svg"}
+            alt="/icons/dropDownCloseWhite.svg"
+            src={"/icons/dropDownCloseWhite.svg"}
             width={13}
             height={13}
             style={{ marginLeft: "8px" }}
