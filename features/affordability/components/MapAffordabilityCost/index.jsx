@@ -486,7 +486,7 @@ const MapAffordabilityCost = ({
     <Container>
       <MapContainer>
         <FilterContainer>
-          <div className={`label`}>Layerss</div>
+          <div className={`label`}>Layer</div>
           <div className={`inputContainer`}>
             <DropDownCardAfforadbility
               placeholder={"Select Origin and Destination"}
