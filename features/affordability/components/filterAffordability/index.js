@@ -89,8 +89,8 @@ const FilterComponent = ({
           Compare Map
           <div>
             <Image
-              alt="/icons/dropdownCloseWhite.svg"
-              src={"/icons/dropdownCloseWhite.svg"}
+              alt="/icons/dropDownCloseWhite_v2.svg"
+              src={"/icons/dropDownCloseWhite_v2.svg"}
               width={13}
               height={13}
             />

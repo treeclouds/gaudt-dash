@@ -486,7 +486,7 @@ const MapAffordabilityCost = ({
     <Container>
       <MapContainer>
         <FilterContainer>
-          <div className={`label`}>Layer</div>
+          <div className={`label`}>Layerss</div>
           <div className={`inputContainer`}>
             <DropDownCardAfforadbility
               placeholder={"Select Origin and Destination"}
@@ -521,8 +521,8 @@ const MapAffordabilityCost = ({
               Compare Map
               <div>
                 <Image
-                  alt="/icons/dropdownCloseWhite.svg"
-                  src={"/icons/dropdownCloseWhite.svg"}
+                  alt="/icons/dropDownCloseWhite_v2.svg"
+                  src={"/icons/dropDownCloseWhite_v2.svg"}
                   width={13}
                   height={13}
                 />
