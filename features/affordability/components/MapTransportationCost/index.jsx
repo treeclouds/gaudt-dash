@@ -848,7 +848,7 @@ const MapTransportationCost = ({
             <div className={`chart`}>
               <div className={`t14-semibold`}>Average Cost</div>
               <ReactEcharts
-                style={{ margin: 0, padding: 0, width: "100%" }}
+                style={{ margin: 0, padding: 0, width: "108%" }}
                 option={option}
               />
             </div>
