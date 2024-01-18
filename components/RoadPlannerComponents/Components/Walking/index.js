@@ -7,6 +7,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import AccordionSummary from "@mui/material/AccordionSummary";
 
 const Walkings = ({ steps }) => {
+  console.log("ss",steps)
   return (
     <ContainerWalking>
       <Wrapper>
