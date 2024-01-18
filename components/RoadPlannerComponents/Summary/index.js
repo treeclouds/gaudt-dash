@@ -6,6 +6,7 @@ import { Tooltip } from "@nextui-org/react";
 import Driving from "../Components/Driving";
 import Transit from "../Components/Transit";
 import Walking from "../Components/Walking";
+import TooltipRoutePlan from "../Components/TooltipRoutePlan";
 import {
   CO2Wrapper,
   EstimateWrapper,
@@ -33,6 +34,7 @@ const Summary = ({
   let departure_time = direction?.features?.[0].properties?.departure_time?.text || "";
   let co2_tooltip = direction?.features?.[0].properties?.co2_emissions?.route_co2e?.text || "";
   let cost_tooltip = direction?.features?.[0].properties?.journey_summary.fare_standard || "";
+  console.log(direction?.features?.[0]);
   const [routeData, setRouteData] = useState([]);
   useEffect(() => {
     const GetRouteJSON = async function () {
@@ -190,7 +192,7 @@ const Summary = ({
               </div>
               <div className="wrap-summary-title">
                 <label className="t14-semibold">Carbon Emission</label>
-                <Tooltip content={co2_tooltip} rounded>
+                <Tooltip content={<TooltipRoutePlan type="co2_emission" co2_public_trans={co2_tooltip} />} rounded>
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"
@@ -214,7 +216,7 @@ const Summary = ({
               </div>
               <div className="wrap-summary-title">
                 <label className="t14-semibold">Cost</label>
-                <Tooltip content={cost_tooltip} rounded>
+                <Tooltip content={<TooltipRoutePlan type="cost" cost_public_trans={cost_tooltip} />} rounded>
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"
