@@ -41,7 +41,7 @@ const load = ({
   setListFilter,
   setListTime,
   setTime1,
-  setTime2,
+  setTime2
 }) => {
   Papa.parse(
     "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/pmvt_data/202303_March_OD_count_by+15min.csv",
@@ -88,7 +88,7 @@ const load = ({
   )
 }
 
-const InterventionOpportunity = () => {
+const InterventionOpportunity = ({setIndex}) => {
   const [getJson, setGetJson] = useState()
   const [getJsonBackup, setGetJsonBackup] = useState()
   const [listFilter, setListFilter] = useState()
@@ -99,6 +99,9 @@ const InterventionOpportunity = () => {
 
   const [dataIntervention, setDataIntervention] = useState(null)
   const DUMMY_URL = "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/pmvt_data/kepler_Heatmap.html"
+
+  const [graphicMap, setGraphicMap] = useState("Graphic Map 1");
+
   useEffect(() => {
     if (!getJsonBackup) {
       load({
@@ -148,9 +151,32 @@ const InterventionOpportunity = () => {
     Intervention()
   },[])
 
+  useEffect(() => {
+    if(graphicMap == "Graphic Map 2") {
+      setIndex(4);
+    }
+  }, [graphicMap]);
+
   return (
     <Container>
-      <div style={{ height: "calc(100vh - 116px)", overflow: "hidden" }}>
+      <FilterComponent>
+        <Filter>
+          <div className="t14-medium">Layer</div>
+          <div
+            style={{
+              width: 255,
+              height: 52,
+            }}
+          >
+            <DropDown
+              name={graphicMap}
+              items={["Graphic Map 1", "Graphic Map 2"]}
+              setValue={setGraphicMap}
+            />
+          </div>
+        </Filter>
+      </FilterComponent>
+      <div style={{ height: "calc(100vh - 201px)", overflow: "hidden" }}>
         <iframe
           src={dataIntervention?.viz02?.url_html || DUMMY_URL}
           width="100%"

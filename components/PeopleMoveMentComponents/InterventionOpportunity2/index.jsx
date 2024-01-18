@@ -2,8 +2,13 @@
 import React, { useEffect } from "react"
 import { LineLayer, ScatterplotLayer } from "@deck.gl/layers"
 import { useState } from "react"
-import { Container } from "./element"
+import { 
+  Container,
+  Filter,
+  FilterComponent
+} from "./element"
 import Papa from "papaparse"
+import { DropDown } from "../../inputs/dropdown"
 
 import { getInterventionFuntion } from "../../../api/saga"
 
@@ -84,6 +89,7 @@ const InterventionOpportunity2 = ({
   data = DATA_URL,
   maleColor = MALE_COLOR,
   femaleColor = FEMALE_COLOR,
+  setIndex,
 }) => {
   const [selectedWeekly, setSelectedWeekly] = useState()
   const [radius, setRadius] = useState(10)
@@ -106,6 +112,8 @@ const InterventionOpportunity2 = ({
   const [time1, setTime1] = useState()
   const [time2, setTime2] = useState()
   const DUMMY_URL = "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/pmvt_data/kepler_OD+line.html"
+
+  const [graphicMap, setGraphicMap] = useState("Graphic Map 2");
 
   const layers = [
     new ScatterplotLayer({
@@ -185,10 +193,32 @@ const InterventionOpportunity2 = ({
     Intervention()
   },[])
 
+  useEffect(() => {
+    if(graphicMap == "Graphic Map 1") {
+      setIndex(3);
+    }
+  }, [graphicMap]);
 
   return (
     <Container>
-      <div style={{ height: "calc(100vh - 116px)", overflow: "hidden" }}>
+      <FilterComponent>
+        <Filter>
+          <div className="t14-medium">Layer</div>
+          <div
+            style={{
+              width: 255,
+              height: 52,
+            }}
+          >
+            <DropDown
+              name={graphicMap}
+              items={["Graphic Map 1", "Graphic Map 2"]}
+              setValue={setGraphicMap}
+            />
+          </div>
+        </Filter>
+      </FilterComponent>
+      <div style={{ height: "calc(100vh - 201px)", overflow: "hidden" }}>
         <iframe
           src={dataIntervention?.viz01?.url_html || DUMMY_URL}
           width="100%"
