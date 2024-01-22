@@ -6,6 +6,7 @@ import Cookies from "universal-cookie";
 const Home = () => {
   const cookies = new Cookies();
 
+  const [activeMenu, setActiveMenu] = useState("showcase");
   const [menu, setMenu] = useState("demo");
   const token = cookies.get("getUserInfo");
   const handleMenu = (menu) => {
@@ -13,9 +14,9 @@ const Home = () => {
   };
 
   const renderContent = () => {
-    if (menu === "explore") {
+    if (activeMenu === "explore") {
       return <DashboardHome token={token}/>;
-    } else if (menu === "demo") {
+    } else if (activeMenu === "showcase") {
       return <Showcase />
     } else {
       return <Insight/>
@@ -23,8 +24,10 @@ const Home = () => {
   };
   return (
     <Layout>
-      <WelcomeHeader name="" onClick={handleMenu} menu={menu} />
-      {renderContent()}
+      <WelcomeHeader name="" onClick={handleMenu} activeMenu={activeMenu} setActiveMenu={setActiveMenu} />
+      <div className={activeMenu === "showcase" ? "" : "d-none"}><Showcase/></div>
+      <div className={activeMenu === "explore" ? "" : "d-none"}><DashboardHome token={token}/></div>
+      <div className={activeMenu === "insight" ? "" : "d-none"}><Insight/></div>
     </Layout>
   );
 };
