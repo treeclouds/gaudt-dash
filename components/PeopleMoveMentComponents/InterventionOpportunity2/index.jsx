@@ -10,7 +10,7 @@ import {
 import Papa from "papaparse"
 import { DropDown } from "../../inputs/dropdown"
 
-import { getInterventionFuntion } from "../../../api/saga"
+import { getInterventionFuntion, getIntervetionList } from "../../../api/saga"
 
 const MAPBOX_ACCESS_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ"
@@ -100,6 +100,7 @@ const InterventionOpportunity2 = ({
   const [listTime, setListTime] = useState()
 
   const [dataIntervention, setDataIntervention] = useState(null)
+  const [interventionList, setInterventionList] = useState(null)
 
   const [zoom, setZoom] = useState(12.5)
   const [source, setSource] = useState({})
@@ -113,7 +114,7 @@ const InterventionOpportunity2 = ({
   const [time2, setTime2] = useState()
   const DUMMY_URL = "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/pmvt_data/kepler_OD+line.html"
 
-  const [graphicMap, setGraphicMap] = useState("Graphic Map 2");
+  const [graphicMap, setGraphicMap] = useState("");
 
   const layers = [
     new ScatterplotLayer({
@@ -189,14 +190,25 @@ const InterventionOpportunity2 = ({
         setDataIntervention((result.data))
       }
     }
+    
+    const InterventionList = async function(){
+      const result = await getIntervetionList()
+      if(result.status===200){
+        setGraphicMap(result.data[1].title)
+        setInterventionList((result.data))
+      }
+    }
 
-    Intervention()
-  },[])
+    Intervention();
+    InterventionList();
+  },[graphicMap])
 
   useEffect(() => {
-    if(graphicMap == "Graphic Map 1") {
-      setIndex(3);
-    }
+    interventionList?.map((a) => {
+      if(graphicMap == a.title) {
+        if(a.id == 1) setIndex(3);
+      }
+    })
   }, [graphicMap]);
 
   return (
@@ -212,7 +224,7 @@ const InterventionOpportunity2 = ({
           >
             <DropDown
               name={graphicMap}
-              items={["Graphic Map 1", "Graphic Map 2"]}
+              items={interventionList?.map((a) => a.title)}
               setValue={setGraphicMap}
             />
           </div>

@@ -15,7 +15,7 @@ import {
 import Papa from "papaparse"
 import { DropDown } from "../../inputs/dropdown"
 import Image from "next/image"
-import { getInterventionFuntion } from "../../../api/saga"
+import { getInterventionFuntion, getIntervetionList } from "../../../api/saga"
 const MAPBOX_ACCESS_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ"
 const MALE_COLOR = [0, 128, 255]
@@ -98,9 +98,10 @@ const InterventionOpportunity = ({setIndex}) => {
   const [time2, setTime2] = useState()
 
   const [dataIntervention, setDataIntervention] = useState(null)
+  const [interventionList, setInterventionList] = useState(null)
   const DUMMY_URL = "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/pmvt_data/kepler_Heatmap.html"
 
-  const [graphicMap, setGraphicMap] = useState("Graphic Map 1");
+  const [graphicMap, setGraphicMap] = useState("");
 
   useEffect(() => {
     if (!getJsonBackup) {
@@ -147,14 +148,25 @@ const InterventionOpportunity = ({setIndex}) => {
         setDataIntervention((result.data))
       }
     }
+    
+    const InterventionList = async function(){
+      const result = await getIntervetionList()
+      if(result.status===200){
+        setGraphicMap(result.data[0].title)
+        setInterventionList((result.data))
+      }
+    }
 
-    Intervention()
-  },[])
+    Intervention();
+    InterventionList();
+  },[graphicMap])
 
   useEffect(() => {
-    if(graphicMap == "Graphic Map 2") {
-      setIndex(4);
-    }
+    interventionList?.map((a) => {
+      if(graphicMap == a.title) {
+        if(a.id == 2) setIndex(4);
+      }
+    })
   }, [graphicMap]);
 
   return (
@@ -170,7 +182,7 @@ const InterventionOpportunity = ({setIndex}) => {
           >
             <DropDown
               name={graphicMap}
-              items={["Graphic Map 1", "Graphic Map 2"]}
+              items={interventionList?.map((a) => a.title)}
               setValue={setGraphicMap}
             />
           </div>
