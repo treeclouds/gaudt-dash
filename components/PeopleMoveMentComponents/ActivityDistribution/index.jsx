@@ -1,5 +1,5 @@
-import { useState } from "react"
-import WeeklyDatePicker from "../../daterange/weekly"
+import { useState } from "react";
+import WeeklyDatePicker from "../../daterange/weekly";
 import {
   Body,
   ChartsContainer,
@@ -11,79 +11,81 @@ import {
   FilterComponent,
   Header,
   PesonaContainer,
-} from "./element"
-import Image from "next/image"
-import CardChart from "../../CardChart"
-import { DropDown } from "../../inputs/dropdown"
-import { useEffect } from "react"
+} from "./element";
+import Image from "next/image";
+import CardChart from "../../CardChart";
+import { DropDown } from "../../inputs/dropdown";
+import DropDownCustom from "../../inputs/dropdownCustomTrip";
+
+import { useEffect } from "react";
 import {
   getActivityDiagram,
   getClusterDistribution,
   getPersonaGroups,
   getTripChain,
   getTripPurpose,
-} from "./getAPI"
-import OutsideAlerter from "./Function"
-import { DiagramZoom } from "./DiagramZoom"
-import DateObject from "react-date-object"
+} from "./getAPI";
+import OutsideAlerter from "./Function";
+import { DiagramZoom } from "./DiagramZoom";
+import DateObject from "react-date-object";
 
-const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"]
+const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"];
 const ActivityDistribution = () => {
   const defaultValue = [
     new DateObject({ year: 2023, month: 3, day: 1 }), // 1st March 2023
     new DateObject({ year: 2023, month: 3, day: 7 }), // 11th March 2023
-  ]
-  const [selectedWeekly, setSelectedWeekly] = useState(defaultValue)
-  const [cluster, setCluster] = useState()
-  const [clusterslist, setClusterslist] = useState()
-  const [clusterData, setClusterData] = useState()
-  const [personaData, setPersonaData] = useState()
-  const [tripData, setTripData] = useState()
-  const [sunburst, setSunburst] = useState()
-  const [sunburst2, setSunburst2] = useState()
-  const [sankeyData, setSankeyData] = useState()
-  const [node, setNode] = useState()
-  const [personaDesc, setPersonaDesc] = useState()
-  const [show, setShow] = useState(false)
-  const [showDiagram, setShowDiagram] = useState(false)
+  ];
+  const [selectedWeekly, setSelectedWeekly] = useState(defaultValue);
+  const [cluster, setCluster] = useState();
+  const [clusterslist, setClusterslist] = useState();
+  const [clusterData, setClusterData] = useState();
+  const [personaData, setPersonaData] = useState();
+  const [tripData, setTripData] = useState();
+  const [sunburst, setSunburst] = useState();
+  const [sunburst2, setSunburst2] = useState();
+  const [sankeyData, setSankeyData] = useState();
+  const [node, setNode] = useState();
+  const [personaDesc, setPersonaDesc] = useState();
+  const [show, setShow] = useState(false);
+  const [showDiagram, setShowDiagram] = useState(false);
+  const [custom, setCustom] = useState();
 
   function createObjects(names, values) {
-    const objectsArray = []
+    const objectsArray = [];
     for (let i = 0; i < names.length; i++) {
       const objectPair = names[i].map((name, index) => ({
         name,
         value: values[i][index],
-      }))
-      objectsArray.push(objectPair)
+      }));
+      objectsArray.push(objectPair);
     }
-    return objectsArray
+    return objectsArray;
   }
 
   function getTime() {
-    const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"))
-    return getTime
+    const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"));
+    return getTime;
   }
 
   useEffect(() => {
     async function getCluster() {
       try {
-        const data = await getClusterDistribution()
+        const data = await getClusterDistribution();
 
-        const newData = data.source.slice(1, data.source.length)
+        const newData = data.source.slice(1, data.source.length);
         const clusters = newData
           .map((a) => a[2])
           .filter((value, index, self) => {
-            return self.indexOf(value) === index
-          })
+            return self.indexOf(value) === index;
+          });
 
         const getData = clusters.map((a) => {
-          const b = newData.filter((c) => c[2] == a).map((d) => d[1])
+          const b = newData.filter((c) => c[2] == a).map((d) => d[1]);
           return {
             name: "Cluster " + a.toString(),
             symbolSize: 5,
             data: b,
             type: "scatter",
-
           };
         });
 
@@ -113,27 +115,27 @@ const ActivityDistribution = () => {
           },
           legend: {
             data: clusters.map((a) => `Cluster ${a}`),
-            top: 'top',
+            top: "top",
           },
           series: getData,
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
     async function getPersona() {
       try {
-        const data = await getPersonaGroups()
+        const data = await getPersonaGroups();
         // const newData =  data.source.slice(1,data.source.length)
-        const newData = data.source.slice(1, data.source.length)
-        setClusterslist(newData.map((a) => "Cluster " + a[0].toString()))
+        const newData = data.source.slice(1, data.source.length);
+        setClusterslist(newData.map((a) => "Cluster " + a[0].toString()));
         if (cluster) {
-          getDiagram(cluster)
-          setPersonaDesc(newData[cluster.split(" ")[1] - 1])
+          getDiagram(cluster);
+          setPersonaDesc(newData[cluster.split(" ")[1] - 1]);
         } else {
-          getDiagram(newData.map((a) => "Cluster " + a[0].toString())[0])
+          getDiagram(newData.map((a) => "Cluster " + a[0].toString())[0]);
 
-          setPersonaDesc(newData[0])
+          setPersonaDesc(newData[0]);
         }
         setPersonaData({
           color: [
@@ -158,7 +160,7 @@ const ActivityDistribution = () => {
               stack: "stack",
               data: newData
                 .map((b, j) => {
-                  return j === i ? b[1] : "-"
+                  return j === i ? b[1] : "-";
                 })
                 .reverse(),
               label: {
@@ -166,7 +168,7 @@ const ActivityDistribution = () => {
                 position: "right",
                 formatter: "{c}",
               },
-            }
+            };
           }),
           grid: {
             left: "0",
@@ -190,17 +192,17 @@ const ActivityDistribution = () => {
               type: "value",
             },
           ],
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
     async function getTrip() {
       try {
-        const data = await getTripPurpose()
+        const data = await getTripPurpose();
         // const newData = data.source.slice(1, data.source.length)
-        const data2 = data.source.slice(1).sort((a, b) => a[1] - b[1])
-        const newData = data2.slice(data2.length - 10, data2.length - 1)
+        const data2 = data.source.slice(1).sort((a, b) => a[1] - b[1]);
+        const newData = data2.slice(data2.length - 10, data2.length - 1);
 
         setTripData({
           color: ["#625ADF"],
@@ -230,16 +232,16 @@ const ActivityDistribution = () => {
               type: "bar",
             },
           ],
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
     async function getDiagram(cluster) {
       try {
         const data = await getActivityDiagram({
           cluster: cluster.split(" ")[1],
-        })
+        });
         const setdata = data.dataset.source.map((a) => {
           return {
             name: a.name.slice(0, 5) + "..",
@@ -255,14 +257,14 @@ const ActivityDistribution = () => {
                           return {
                             name: d.name.slice(0, 5) + "..",
                             value: d.value,
-                          }
+                          };
                         }),
-                  }
+                  };
                 }),
-              }
+              };
             }),
-          }
-        })
+          };
+        });
         setSunburst({
           tooltip: {
             trigger: "item",
@@ -289,11 +291,11 @@ const ActivityDistribution = () => {
               rotate: "radial",
               color: "white",
               formatter: (a) => {
-                return a.value > 50 ? a.name.slice(0, 4) + ".." : " "
+                return a.value > 50 ? a.name.slice(0, 4) + ".." : " ";
               },
             },
           },
-        })
+        });
         setSunburst2({
           tooltip: {
             trigger: "item",
@@ -321,14 +323,14 @@ const ActivityDistribution = () => {
               color: "white",
             },
           },
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
     async function getSankey(time1, time2) {
       try {
-        const data = await getTripChain({ time1, time2, node })
+        const data = await getTripChain({ time1, time2, node });
         if (data.nodes.length > 0 && data.links.length > 0) {
           setSankeyData({
             tooltip: {
@@ -344,29 +346,29 @@ const ActivityDistribution = () => {
               data: data.nodes,
               links: data.links,
             },
-          })
+          });
         } else {
-          setSankeyData()
+          setSankeyData();
         }
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
 
-    getPersona()
-    getCluster()
-    getTrip()
+    getPersona();
+    getCluster();
+    getTrip();
     if (selectedWeekly) {
       if (selectedWeekly[0] && selectedWeekly[1]) {
         if (node) {
           getSankey(
             selectedWeekly[0].format("YYYY-MM-DD%20HH:mm:ss").toString(),
             selectedWeekly[1].format("YYYY-MM-DD%20HH:mm:ss").toString()
-          )
+          );
         }
       }
     }
-  }, [cluster, selectedWeekly, node, node])
+  }, [cluster, selectedWeekly, node, node]);
 
   return (
     <Container>
@@ -384,13 +386,13 @@ const ActivityDistribution = () => {
             <Filter>
               <div className="t14-medium">Layer</div>
               <div style={{ position: "relative" }}>
-              <WeeklyDatePicker
-                defaultValue={defaultValue}
-                value={selectedWeekly}
-                setValue={setSelectedWeekly}
-                handleApply={getTime}
-                rangeOneWeek={false}
-              />
+                <WeeklyDatePicker
+                  defaultValue={defaultValue}
+                  value={selectedWeekly}
+                  setValue={setSelectedWeekly}
+                  handleApply={getTime}
+                  rangeOneWeek={false}
+                />
               </div>
             </Filter>
           </FilterComponent>
@@ -674,6 +676,9 @@ const ActivityDistribution = () => {
                   setValue={setNode}
                 />
               </div>
+              <div style={{ width: 400 }}>
+                <DropDownCustom name={custom} setValue={setCustom} />
+              </div>
               <div style={{ overflowX: "scroll" }}>
                 <div style={{ width: "2170px", paddingBottom: 30 }}>
                   {sankeyData ? (
@@ -688,7 +693,7 @@ const ActivityDistribution = () => {
         </>
       )}
     </Container>
-  )
-}
+  );
+};
 
-export default ActivityDistribution
+export default ActivityDistribution;
