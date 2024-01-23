@@ -4,7 +4,7 @@ import { Container, HalfMap, SplitContainer, SummaryContent } from "./element";
 import "mapbox-gl/dist/mapbox-gl.css";
 
 import { dataLayer, filterLayerMain, highlightLayer } from "./mapStyles";
-import { Layer, Map, Marker, Popup, Source, useMap } from "react-map-gl";
+import { Layer, Map, Marker, Popup, Source, useMap, NavigationControl } from "react-map-gl";
 import { getEconomicData } from "../../../api";
 import { LoadingScreen } from "../../../components";
 import { TitleOption } from "../../../components/TitleOption";
@@ -314,6 +314,15 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
                 interactiveLayerIds={["data"]}
                 onMouseMove={onHover}
               >
+              <NavigationControl
+          position="bottom-left"
+          style={{
+            position: "absolute",
+            bottom: 60 - -70,
+            left: "1vw",
+            borderRadius: " 0px 0px 5px 5px",
+          }}
+        />
                 {housingData ? (
                   <Source type="geojson" data={housingData}>
                     <Layer beforeId="waterway-label" {...layer} />
@@ -389,6 +398,15 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
                   generateId={true}
                   onMouseMove={onHover}
                 >
+                      <NavigationControl
+          position="bottom-left"
+          style={{
+            position: "absolute",
+            bottom: 60 - -70,
+            left: "1vw",
+            borderRadius: " 0px 0px 5px 5px",
+          }}
+        />
                   <Source type="geojson" data={housingData}>
                     <Layer beforeId="waterway-label" {...layer} />
                     <Layer beforeId="waterway-label" {...filterLayerMain} />

@@ -8,7 +8,7 @@ import {
   Summary,
   SummaryEmpty,
 } from "./element";
-import { Layer, Map, Marker, Popup, Source } from "react-map-gl";
+import { Layer, Map, Marker, Popup, Source, FullscreenControl, NavigationControl } from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import ReactEcharts from "echarts-for-react";
 import Image from "next/image";
@@ -713,6 +713,16 @@ const MapTransportationCost = ({
           mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
           interactiveLayerIds={["data"]}
         >
+       
+        <NavigationControl
+          position="bottom-left"
+          style={{
+            position: "absolute",
+            bottom: 60 - -50,
+            left: "1vw",
+            borderRadius: " 0px 0px 5px 5px",
+          }}
+        />
           {allLocation ? (
             <Source type="geojson" data={allLocation}>
               <Layer beforeId="waterway-label" {...layer} />
@@ -848,7 +858,7 @@ const MapTransportationCost = ({
             <div className={`chart`}>
               <div className={`t14-semibold`}>Average Cost</div>
               <ReactEcharts
-                style={{ margin: 0, padding: 0, width: "100%" }}
+                style={{ margin: 0, padding: 0, width: "108%" }}
                 option={option}
               />
             </div>

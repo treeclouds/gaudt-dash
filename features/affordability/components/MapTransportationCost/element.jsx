@@ -86,7 +86,6 @@ export const Summary = styled.div`
     align-items: center;
     justify-content: center;
     gap: 2px;
-    text-decoratoin: 
   }
 
   .description {
