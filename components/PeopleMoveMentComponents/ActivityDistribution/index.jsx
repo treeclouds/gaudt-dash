@@ -11,6 +11,8 @@ import {
   FilterComponent,
   Header,
   PesonaContainer,
+  StyledSelect,
+  CustomTimeWrapper,
 } from "./element"
 import Image from "next/image"
 import CardChart from "../../CardChart"
@@ -26,6 +28,12 @@ import {
 import OutsideAlerter from "./Function"
 import { DiagramZoom } from "./DiagramZoom"
 import DateObject from "react-date-object"
+import Checkbox from "@mui/material/Checkbox";
+import FormControl from "@mui/material/FormControl";
+import ListItemText from "@mui/material/ListItemText";
+import MenuItem from "@mui/material/MenuItem";
+import Slider from "@mui/material/Slider";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"]
 const ActivityDistribution = () => {
@@ -46,6 +54,10 @@ const ActivityDistribution = () => {
   const [personaDesc, setPersonaDesc] = useState()
   const [show, setShow] = useState(false)
   const [showDiagram, setShowDiagram] = useState(false)
+  const [time, setTime] = useState(["30 Minutes"])
+  const names = ["15 Minutes", "30 Minutes", "60 Minutes"]
+  const [value, setValue] = useState(.5)
+  const [customTimeChecked, setCustomTimeChecked] = useState(false)
 
   function createObjects(names, values) {
     const objectsArray = []
@@ -62,6 +74,18 @@ const ActivityDistribution = () => {
   function getTime() {
     const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"))
     return getTime
+  }
+
+  const handleChange = (event) => {
+    setTime(event.target.value)
+  }
+
+  const handleCustomTimeCheck = (event) => {
+    setCustomTimeChecked(event.target.checked)
+  }
+  
+  const handleChangeSlider = (event, newValue) => {
+    setValue(newValue)
   }
 
   useEffect(() => {
@@ -667,12 +691,73 @@ const ActivityDistribution = () => {
               <span style={{ fontWeight: "bolder", fontSize: 16 }}>
                 Trip Chaining
               </span>
-              <div style={{ width: 200 }}>
-                <DropDown
-                  name={node}
-                  items={["poi,transport", "poi", "transport"]}
-                  setValue={setNode}
-                />
+              <div className="d-flex" style={{columnGap:"10px"}}>
+                <div style={{ width: 200 }}>
+                  <DropDown
+                    name={node}
+                    items={["poi,transport", "poi", "transport"]}
+                    setValue={setNode}
+                  />
+                </div>
+                <FormControl style={{ width: 300 }}>
+                  <StyledSelect
+                    IconComponent={ExpandMoreIcon}
+                    native={false}
+                    displayEmpty={true}
+                    inputProps={{ "aria-label": "Without label" }}
+                    multiple
+                    fullWidth
+                    value={time}
+                    style={{
+                      fontWeight: 500,
+                      fontFamily: "Inter",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                    }}
+                    onChange={handleChange}
+                    renderValue={(selected) => {
+                      let selectedValue = selected.filter((el) => el !== undefined)
+                        return `${value} Kilometers`
+                    }}
+                  >
+                    <p className="label-dropdown" style={{ marginLeft: "1rem" }}>
+                      Select Radius
+                    </p>
+                    <MenuItem>
+                      <ListItemText
+                        primaryTypographyProps={{
+                          fontSize: "14px",
+                          fontFamily: "Inter",
+                          fontWeight: 600,
+                        }}
+                        primary={`${value} Kilometers`}
+                      />
+                    </MenuItem>
+                    <CustomTimeWrapper>
+                      <Slider
+                        style={{
+                          color: "#625ADF",
+                        }}
+                        aria-label="Volume"
+                        marks={true}
+                        step={.5}
+                        min={.5}
+                        max={20}
+                        defaultValue={.5}
+                        valueLabelDisplay="auto"
+                        value={value}
+                        onChange={handleChangeSlider}
+                      />
+                    </CustomTimeWrapper>
+                  </StyledSelect>
+                </FormControl>
+                <div style={{ width: 200 }}>
+                  <DropDown
+                    name={node}
+                    items={["poi,transport", "poi", "transport"]}
+                    setValue={setNode}
+                  />
+                </div>
               </div>
               <div style={{ overflowX: "scroll" }}>
                 <div style={{ width: "2170px", paddingBottom: 30 }}>

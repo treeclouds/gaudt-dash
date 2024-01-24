@@ -1,3 +1,4 @@
+import Select from "@mui/material/Select";
 import styled from "styled-components"
 
 export const Container = styled.div`
@@ -68,3 +69,11 @@ export const Divider = styled.div`
   width: 100%;
   background: var(--gray-200, #e4e7ec);
 `
+export const StyledSelect = styled(Select)`
+  border-radius: 8px;
+  font-size: 14px;
+`;
+
+export const CustomTimeWrapper = styled.div`
+  padding: 0 10%;
+`;
