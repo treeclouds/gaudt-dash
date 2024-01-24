@@ -7,6 +7,7 @@ import { styled } from "@mui/material/styles";
 import { formatSubstring } from "../../../utils/formatter";
 import { ChipWrapper } from "./element";
 import AddIcon from '@mui/icons-material/Add';
+import Button from '@mui/material/Button';
 const DropDownCustom = ({
   name,
   // items,
@@ -150,7 +151,7 @@ const DropDownCustom = ({
                   variant="outlined"
                   label={data.label}
                   onDelete={handleDelete(data)}
-                  className="chipset-style"
+                  className="chipset-style t14-semibold"
                 />
                 <span> to </span>
               </div>

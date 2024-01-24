@@ -5,7 +5,7 @@ export const ChipWrapper = styled.div`
   grid-template-columns: 1fr 1fr;
   row-gap:1rem;
   .chipset-style{
-    padding: 8% 8%;
+    padding: 1% 1%;
     border-radius: 5px;
   }
   .addingChip-icon{
@@ -13,8 +13,9 @@ export const ChipWrapper = styled.div`
     border-radius: 5px;
     width:  25px;
     padding-left: 1.5rem ;
-    .MuiChip-label .MuiChip-labelMedium .css-6od3lo-MuiChip-label{
-      display:none;
-    }
+   
+    span{
+        display:none !important;
+      }
   }
 `
