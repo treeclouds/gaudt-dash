@@ -6,7 +6,8 @@ import TagFacesIcon from "@mui/icons-material/TagFaces";
 import { styled } from "@mui/material/styles";
 import { formatSubstring } from "../../../utils/formatter";
 import { ChipWrapper } from "./element";
-import AddIcon from '@mui/icons-material/Add';
+import AddIcon from "@mui/icons-material/Add";
+import Button from "@mui/material/Button";
 const DropDownCustom = ({
   name,
   // items,
@@ -24,27 +25,33 @@ const DropDownCustom = ({
     { key: 1, label: "Transportation" },
   ]);
 
+  const [openOption, setOpenOption] = React.useState(false);
+  const [isDropdownOpen, setDropdownOpen] = React.useState(true); //bootstrap behavior dropdown
   const handleDelete = (chipToDelete) => () => {
     setChipData((chips) =>
       chips.filter((chip) => chip.key !== chipToDelete.key)
     );
   };
 
-  const addNewChip = () => {
+  const addNewChip = (type) => {
     const latestKey = chipData[chipData.length - 1].key;
     const newKey = latestKey + 1;
 
-    // Determine the label based on the previous one
-    const previousLabel = chipData[chipData.length - 1].label;
-    const newLabel =
-      previousLabel === "Point of interest"
-        ? "Transportation"
-        : "Point of interest";
-
-    const newChip = { key: newKey, label: newLabel };
+    const newChip = { key: newKey, label: type };
 
     setChipData([...chipData, newChip]);
+    setOpenOption(false)
+
   };
+  const handleButtonAdd=()=>{
+    setDropdownOpen(false)
+    setOpenOption(true)
+  }
+  const handleApplyChip=()=>{
+      setDropdownOpen(true)
+      setOpenOption(false)
+
+  }
   return (
     <div className={`dropdown ${styles.container}`}>
       <style jsx>{`
@@ -65,7 +72,7 @@ const DropDownCustom = ({
       <div
         className={`${styles.btn}`}
         id="dropdownMenuButton1"
-        data-bs-toggle="dropdown"
+        data-bs-toggle={isDropdownOpen ? 'dropdown' : undefined}
       >
         {name === "" || !name ? (
           <div className={styles.placeholder}>{placeholder}</div>
@@ -150,19 +157,32 @@ const DropDownCustom = ({
                   variant="outlined"
                   label={data.label}
                   onDelete={handleDelete(data)}
-                  className="chipset-style"
+                  className="chipset-style t14-semibold"
                 />
                 <span> to </span>
               </div>
             );
           })}
 
-          <Chip
-            className="addingChip-icon"
-            variant="outlined"
-            onDelete={addNewChip}
-            deleteIcon={<AddIcon />}
-          />
+          <div className="wrapper-add-section">
+            <Chip
+              className="addingChip-icon"
+              variant="outlined"
+              onDelete={handleButtonAdd}
+              deleteIcon={<AddIcon />}
+            />
+            {openOption && (
+              <div className="selection-section">
+                <p onClick={() => addNewChip("Point of interest")}>
+                  Point of interest
+                </p>
+                <p onClick={() => addNewChip("Transportation")}>
+                  Transportation
+                </p>
+              </div>
+            )}
+          </div>
+          <Button variant="outlined" onClick={handleApplyChip}>Apply</Button>
         </ChipWrapper>
       </div>
     </div>

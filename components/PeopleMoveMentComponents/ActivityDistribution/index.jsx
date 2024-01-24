@@ -763,7 +763,7 @@ const ActivityDistribution = () => {
                     </div>
                   </StyledSelect>
                 </FormControl>
-                <div style={{ width: 300 }}>
+                <div style={{ width: 400 }}>
                   <DropDownCustom name={custom} setValue={setCustom} />
                 </div>
               </div>
