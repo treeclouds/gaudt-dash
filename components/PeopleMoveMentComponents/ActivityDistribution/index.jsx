@@ -35,6 +35,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Slider from "@mui/material/Slider";
 import { styled } from '@mui/material/styles';
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import DropDownCustom from "../../inputs/dropdownCustomTrip";
 
 const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"]
 const ActivityDistribution = () => {
@@ -59,6 +60,7 @@ const ActivityDistribution = () => {
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"]
   const [value, setValue] = useState(.5)
   const [customTimeChecked, setCustomTimeChecked] = useState(false)
+  const [custom, setCustom] = useState();
 
   function createObjects(names, values) {
     const objectsArray = []
@@ -761,12 +763,8 @@ const ActivityDistribution = () => {
                     </div>
                   </StyledSelect>
                 </FormControl>
-                <div style={{ width: 200 }}>
-                  <DropDown
-                    name={node}
-                    items={["poi,transport", "poi", "transport"]}
-                    setValue={setNode}
-                  />
+                <div style={{ width: 300 }}>
+                  <DropDownCustom name={custom} setValue={setCustom} />
                 </div>
               </div>
               <div style={{ overflowX: "scroll" }}>
