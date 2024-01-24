@@ -383,7 +383,7 @@ export const Volume = ({ filterName }) => {
             data: time,
             axisLabel: {
               formatter: function(value) {
-                return (filter[poss] == "Daily" ? value.substring(0,1) : value);
+                return (filter[poss] == "Daily" ? value.substring(0,3) : value);
               },
               position: "bottom", // Position can be 'top', 'bottom', 'middle'
               offset: 0, // You can adjust this value to move the label closer or farther from the tick
