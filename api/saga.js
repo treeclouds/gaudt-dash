@@ -329,3 +329,18 @@ export async function getInterventionFuntion() {
       })
   })
 }
+
+export async function getIntervetionList() {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/pmvt/io/getdata3?city=Jakarta`,
+      )
+      .then((res) => {
+        resolve(res)
+      })
+      .catch((err) => {
+        resolve(err)
+      })
+  })
+}

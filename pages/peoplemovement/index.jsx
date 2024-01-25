@@ -22,8 +22,7 @@ const PoepleMovement = () => {
     "Commuting Pattern",
     "Activity Distribution",
     "Infrastructure Planning",
-    "Intervention Opportunity",
-    "Intervention Opportunity2",
+    "Intervention Opportunity"
   ];
   const imageList = [
     "/icons/commutingPattern.svg",
@@ -111,10 +110,10 @@ const PoepleMovement = () => {
         <InfrastructurePlanning />
       </div>
       <div style={{ display: indexMenu === 3 ? "initial" : "none" }}>
-        <InterventionOpportunity />
+        <InterventionOpportunity setIndex={setIndex}/>
       </div>
       <div style={{ display: indexMenu === 4 ? "initial" : "none" }}>
-        <InterventionOpportunity2 />
+        <InterventionOpportunity2 setIndex={setIndex}/>
       </div>
     </Layout>
   );

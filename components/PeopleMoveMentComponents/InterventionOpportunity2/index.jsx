@@ -2,10 +2,15 @@
 import React, { useEffect } from "react"
 import { LineLayer, ScatterplotLayer } from "@deck.gl/layers"
 import { useState } from "react"
-import { Container } from "./element"
+import { 
+  Container,
+  Filter,
+  FilterComponent
+} from "./element"
 import Papa from "papaparse"
+import { DropDown } from "../../inputs/dropdown"
 
-import { getInterventionFuntion } from "../../../api/saga"
+import { getInterventionFuntion, getIntervetionList } from "../../../api/saga"
 
 const MAPBOX_ACCESS_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ"
@@ -84,6 +89,7 @@ const InterventionOpportunity2 = ({
   data = DATA_URL,
   maleColor = MALE_COLOR,
   femaleColor = FEMALE_COLOR,
+  setIndex,
 }) => {
   const [selectedWeekly, setSelectedWeekly] = useState()
   const [radius, setRadius] = useState(10)
@@ -94,6 +100,7 @@ const InterventionOpportunity2 = ({
   const [listTime, setListTime] = useState()
 
   const [dataIntervention, setDataIntervention] = useState(null)
+  const [interventionList, setInterventionList] = useState(null)
 
   const [zoom, setZoom] = useState(12.5)
   const [source, setSource] = useState({})
@@ -106,6 +113,8 @@ const InterventionOpportunity2 = ({
   const [time1, setTime1] = useState()
   const [time2, setTime2] = useState()
   const DUMMY_URL = "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/pmvt_data/kepler_OD+line.html"
+
+  const [graphicMap, setGraphicMap] = useState("");
 
   const layers = [
     new ScatterplotLayer({
@@ -181,14 +190,47 @@ const InterventionOpportunity2 = ({
         setDataIntervention((result.data))
       }
     }
+    
+    const InterventionList = async function(){
+      const result = await getIntervetionList()
+      if(result.status===200){
+        setGraphicMap(result.data[1].title)
+        setInterventionList((result.data))
+      }
+    }
 
-    Intervention()
-  },[])
+    Intervention();
+    InterventionList();
+  },[graphicMap])
 
+  useEffect(() => {
+    interventionList?.map((a) => {
+      if(graphicMap == a.title) {
+        if(a.id == 1) setIndex(3);
+      }
+    })
+  }, [graphicMap]);
 
   return (
     <Container>
-      <div style={{ height: "calc(100vh - 116px)", overflow: "hidden" }}>
+      <FilterComponent>
+        <Filter>
+          <div className="t14-medium">Layer</div>
+          <div
+            style={{
+              width: 255,
+              height: 52,
+            }}
+          >
+            <DropDown
+              name={graphicMap}
+              items={interventionList?.map((a) => a.title)}
+              setValue={setGraphicMap}
+            />
+          </div>
+        </Filter>
+      </FilterComponent>
+      <div style={{ height: "calc(100vh - 201px)", overflow: "hidden" }}>
         <iframe
           src={dataIntervention?.viz01?.url_html || DUMMY_URL}
           width="100%"
