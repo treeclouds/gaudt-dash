@@ -19,7 +19,7 @@ const DropDownCustom = ({
   handleApply,
   OriginDestination,
 }) => {
-  let items = ["All Nodes", "Transportation Only", "Custom"];
+  let items = ["All Nodes", "Transportation Only", "Point of interest only","Custom"];
   const [chipData, setChipData] = React.useState([
     { key: 0, label: "Point of interest" },
     { key: 1, label: "Transportation" },
@@ -78,7 +78,7 @@ const DropDownCustom = ({
           <div className={styles.placeholder}>{placeholder}</div>
         ) : (
           <div className={`${styles.label} t14-medium`}>
-            {menu === "CP" ? name.slice(0, 19) + "..." : name}
+            {name}
           </div>
         )}
 
@@ -111,9 +111,7 @@ const DropDownCustom = ({
                   }}
                 >
                   <div>
-                    {menu !== "CP"
-                      ? formatSubstring(data, 16)
-                      : data.slice(0, 100)}
+                    {data}
                   </div>
                   <div className={`${styles.imageCheck}`}>
                     <Image
@@ -137,18 +135,17 @@ const DropDownCustom = ({
                     }
                   }}
                 >
-                  {menu !== "CP"
-                    ? formatSubstring(data, 16)
-                    : data.slice(0, 100)}
+                  {data}
                 </a>
               )}
+                 {index === 2 && <hr />} 
             </li>
           ))
         ) : (
           <></>
         )}
 
-        <hr />
+        <div style={{margin: "5% 0"}} />
         <ChipWrapper>
           {chipData.map((data) => {
             return (
@@ -158,8 +155,9 @@ const DropDownCustom = ({
                   label={data.label}
                   onDelete={handleDelete(data)}
                   className="chipset-style t14-semibold"
+                  disabled={name!=="Custom"}
                 />
-                <span> to </span>
+                <span className="text-to"> to</span>
               </div>
             );
           })}
@@ -170,6 +168,7 @@ const DropDownCustom = ({
               variant="outlined"
               onDelete={handleButtonAdd}
               deleteIcon={<AddIcon />}
+              disabled={chipData?.length > 4}
             />
             {openOption && (
               <div className="selection-section">

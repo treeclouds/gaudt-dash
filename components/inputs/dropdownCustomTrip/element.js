@@ -5,18 +5,32 @@ export const ChipWrapper = styled.div`
   grid-template-columns: 1fr 1fr;
   row-gap: 1rem;
   .chipset-style {
-    padding: 1% 1%;
+    padding: 10% 2%;
     border-radius: 5px;
+    width: 155px;
   }
+  .text-to{
+      color: #625ADF;
+      font-family: Inter;
+font-size: 14px;
+font-style: normal;
+font-weight: 400;
+line-height: 20px;
+    }
   .addingChip-icon {
     padding: 8% 8%;
-    border-radius: 5px;
-    width: 25px;
+    border-radius: 8px;
+    width: 40px;
+    height: 40px;
     padding-left: 1.5rem;
 
+    background-color: #EFEEFC;
+    border: 1px solid #625ADF;
     span {
       display: none !important;
     }
+ 
+   
   }
   .wrapper-add-section {
     position: relative;
