@@ -726,39 +726,28 @@ const ActivityDistribution = () => {
                     onChange={handleChange}
                     renderValue={(selected) => {
                       let selectedValue = selected.filter((el) => el !== undefined)
-                        return `${value} Kilometers`
+                        return `${value == 0 ? 1 : value} Km`
                     }}
                   >
                     <p className="label-dropdown" style={{ fontSize: "12px", fontWeight: "400", margin: "0 0 .75rem 0" }}>
                       Select Radius
                     </p>
-                    <MenuItem style={{ fontSize: "14px", fontWeight: "500", padding: "0", margin: "0 0 .5rem 0" }}>
-                      <ListItemText
-                        primaryTypographyProps={{
-                          fontSize: "14px",
-                          fontFamily: "Inter",
-                          fontWeight: 600,
-                        }}
-                        primary={`${value} Kilometers`}
-                      />
-                    </MenuItem>
                     <CustomTimeWrapper style={{ padding: "0 0 0 10px" }}>
                       <Slider
                         style={{
                           color: "#625ADF",
                         }}
                         aria-label="Volume"
-                        step={.5}
-                        min={.5}
+                        step={5}
+                        min={0}
                         max={20}
-                        defaultValue={.5}
-                        valueLabelDisplay="on" 
+                        defaultValue={0}
                         value={value}
                         onChange={handleChangeSlider}
                       />
                     </CustomTimeWrapper>
                     <div className="d-flex justify-content-between">
-                      <p className="m-0" style={{ fontSize: "12px", fontFamily: "Inter" }}>0,5 Km</p>
+                      <p className="m-0" style={{ fontSize: "12px", fontFamily: "Inter" }}>1 Km</p>
                       <p className="m-0" style={{ fontSize: "12px", fontFamily: "Inter" }}>20 Km</p>
                     </div>
                   </StyledSelect>
