@@ -52,7 +52,6 @@ export const getTripChain = async ({ time1, time2, viewport,distance, result }) 
     const res = await fetch(
       `https://api.gaudt.com/pmvt/ad/gettripchain2?city=Jakarta&coordinates=${viewport.longitude},${viewport.latitude}&radius=${distance}&starttime=${time1}%2B07:00&endtime=${time2}%2B07:00&node=${result}`
     )
-    console.log( `https://api.gaudt.com/pmvt/ad/gettripchain2?city=Jakarta&coordinates=${viewport.longitude},${viewport.latitude}&radius=${distance}&starttime=${time1}%2B07:00&endtime=${time2}%2B07:00&node=${result}`)
     const data = await res.json()
     return data
   } catch (error) {
