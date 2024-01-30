@@ -108,6 +108,11 @@ const MapTransportationCost = ({
     xAxis: {
       type: "category",
       data: ["Driving", "Ride Hailing", "Transit"],
+      axisLabel: {
+        fontSize: 8,
+        overflow: "break",
+        hideOverlap: false,
+      },
     },
     yAxis: {
       type: "value",
@@ -260,6 +265,11 @@ const MapTransportationCost = ({
           xAxis: {
             type: "category",
             data: ["Driving", "Ride Hailing", "Transit"],
+            axisLabel: {
+              fontSize: 8,
+              overflow: "break",
+              hideOverlap: false,
+            },
           },
           yAxis: {
             type: "value",
@@ -328,6 +338,11 @@ const MapTransportationCost = ({
           xAxis: {
             type: "category",
             data: ["Driving", "Ride Hailing", "Transit"],
+            axisLabel: {
+              fontSize: 8,
+              overflow: "break",
+              hideOverlap: false,
+            },
           },
           yAxis: {
             type: "value",
@@ -532,6 +547,11 @@ const MapTransportationCost = ({
               xAxis: {
                 type: "category",
                 data: ["Driving", "Ride Hailing", "Transit"],
+                axisLabel: {
+                  fontSize: 8,
+                  overflow: "break",
+                  hideOverlap: false,
+                },
               },
               yAxis: {
                 type: "value",
@@ -615,6 +635,13 @@ const MapTransportationCost = ({
       setHoverInfo(null);
     }
   }
+
+  // function autoFontSize() {
+  //   let width = document.getElementById('myChart').offsetWidth;
+  //   let newFontSize = Math.round(width / 11);
+  //   console.log(`Current width : ${width}, Updating Fontsize to ${newFontSize}`);
+  //   return newFontSize;
+  // };
 
   return (
     <Container>
@@ -848,6 +875,7 @@ const MapTransportationCost = ({
             <div className={`chart`}>
               <div className={`t14-semibold`}>Average Cost</div>
               <ReactEcharts
+                id="affordabilityCharts"
                 style={{ margin: 0, padding: 0, width: "108%" }}
                 option={option}
               />
