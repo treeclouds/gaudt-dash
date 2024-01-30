@@ -18,12 +18,14 @@ const DropDownCustom = ({
   menu,
   handleApply,
   OriginDestination,
+  setCustomValue,
+  chipData,
+  setChipData,
+  setApplyCustomSelection,
+  applyCustomSelection
 }) => {
-  let items = ["All Nodes", "Transportation Only", "Custom"];
-  const [chipData, setChipData] = React.useState([
-    { key: 0, label: "Point of interest" },
-    { key: 1, label: "Transportation" },
-  ]);
+  let items = ["All Nodes", "Transportation Only", "Point of interest only","Custom"];
+ 
 
   const [openOption, setOpenOption] = React.useState(false);
   const [isDropdownOpen, setDropdownOpen] = React.useState(true); //bootstrap behavior dropdown
@@ -33,11 +35,11 @@ const DropDownCustom = ({
     );
   };
 
-  const addNewChip = (type) => {
+  const addNewChip = (type,value) => {
     const latestKey = chipData[chipData.length - 1].key;
     const newKey = latestKey + 1;
 
-    const newChip = { key: newKey, label: type };
+    const newChip = { key: newKey, label: type,value:value };
 
     setChipData([...chipData, newChip]);
     setOpenOption(false)
@@ -50,7 +52,7 @@ const DropDownCustom = ({
   const handleApplyChip=()=>{
       setDropdownOpen(true)
       setOpenOption(false)
-
+      setApplyCustomSelection(!applyCustomSelection)
   }
   return (
     <div className={`dropdown ${styles.container}`}>
@@ -78,7 +80,7 @@ const DropDownCustom = ({
           <div className={styles.placeholder}>{placeholder}</div>
         ) : (
           <div className={`${styles.label} t14-medium`}>
-            {menu === "CP" ? name.slice(0, 19) + "..." : name}
+            {name}
           </div>
         )}
 
@@ -105,15 +107,14 @@ const DropDownCustom = ({
                   className={`dropdown-item ${styles.dropDownContentActive}`}
                   onClick={() => {
                     setValue(data);
+                    setDropdownOpen(false)
                     if (typeof falseTrue === "boolean") {
                       setFalseTrue(!falseTrue);
                     }
                   }}
                 >
                   <div>
-                    {menu !== "CP"
-                      ? formatSubstring(data, 16)
-                      : data.slice(0, 100)}
+                    {data}
                   </div>
                   <div className={`${styles.imageCheck}`}>
                     <Image
@@ -129,6 +130,8 @@ const DropDownCustom = ({
                   className={`dropdown-item ${styles.dropDownContent}`}
                   onClick={() => {
                     setValue(data);
+                    setDropdownOpen(false)
+
                     if (handleApply) {
                       handleApply();
                     }
@@ -137,18 +140,17 @@ const DropDownCustom = ({
                     }
                   }}
                 >
-                  {menu !== "CP"
-                    ? formatSubstring(data, 16)
-                    : data.slice(0, 100)}
+                  {data}
                 </a>
               )}
+                 {index === 2 && <hr />} 
             </li>
           ))
         ) : (
           <></>
         )}
 
-        <hr />
+        <div style={{margin: "5% 0"}} />
         <ChipWrapper>
           {chipData.map((data) => {
             return (
@@ -158,8 +160,9 @@ const DropDownCustom = ({
                   label={data.label}
                   onDelete={handleDelete(data)}
                   className="chipset-style t14-semibold"
+                  disabled={name!=="Custom"}
                 />
-                <span> to </span>
+                <span className="text-to"> to</span>
               </div>
             );
           })}
@@ -170,13 +173,14 @@ const DropDownCustom = ({
               variant="outlined"
               onDelete={handleButtonAdd}
               deleteIcon={<AddIcon />}
+              disabled={chipData?.length > 4 || name!=="Custom"}
             />
             {openOption && (
               <div className="selection-section">
-                <p onClick={() => addNewChip("Point of interest")}>
+                <p onClick={() => addNewChip("Point of interest","p")}>
                   Point of interest
                 </p>
-                <p onClick={() => addNewChip("Transportation")}>
+                <p onClick={() => addNewChip("Transportation","t")}>
                   Transportation
                 </p>
               </div>
