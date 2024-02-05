@@ -528,7 +528,6 @@ export const CommutingPattern = () => {
   //     return false
   //   }
   // }
-  console.log("summary", summary)
 
   return (
     <Container>
