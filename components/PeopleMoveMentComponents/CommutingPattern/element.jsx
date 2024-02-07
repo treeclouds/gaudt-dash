@@ -85,7 +85,7 @@ export const MultimodalWrapper =styled.div`
   display: grid;
   grid-template-columns: 10% 1fr 1fr;
   align-items:center ;
-
+  padding: 3% 0; 
   & > :last-child {
     text-align: right;
   }
