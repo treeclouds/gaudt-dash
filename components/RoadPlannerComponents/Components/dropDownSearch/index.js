@@ -17,12 +17,19 @@ const DropDownSearch = ({
   destination,
   isClick,
   startAddress,
-  endAddress
+  endAddress,
+  clearStartAddress,
+  clearEndAddress,
 }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
   const token =
     "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
+  const [apiDestination, setApiDestination] = useState(destination?.name);
+  const [apiOrigin, setApiOrigin] = useState(origin?.name);
+  const [ tempStartAddress, setTempStartAddress] = useState(startAddress)
+  const [ tempEndAddress, setTempEndAddress] = useState(endAddress)
+
 
   useEffect(() => {
     if (search !== "") {
@@ -43,11 +50,7 @@ const DropDownSearch = ({
 
   function handleChange(event) {
     setIsOpen(true);
-    if (event.length > 0) {
-      setSearch(event);
-    } else {
-      setSearch("");
-    }
+    setSearch(event);
   }
 
   const handleClick = (value) => {
@@ -66,32 +69,46 @@ const DropDownSearch = ({
     }
   };
 
-  const getLabel = () => {
+  const getLabel = (id) => {
     if (search !== "") {
       return search;
     }
-  
+    const inputElement = document.getElementById(id);
+    inputElement?.addEventListener("keydown", function (event) {
+      if (event.key === "Backspace" && label === "Destination") {
+        clearEndAddress(); // Implement a function to clear endAddress
+        setApiDestination("");
+        setTempEndAddress("") 
+      } else if (event.key === "Backspace" && label === "Origin") {
+        clearStartAddress(); // Implement a function to clear startAddress
+        setApiOrigin("");
+        setTempStartAddress("")
+      }
+    });
+
     if (!isClick) {
-      if (label === "Destination" && destination !== null) {
-        return destination?.name;
-      } else if (label === "Origin" && origin !== null) {
-        return origin?.name;
+      if (label === "Destination" && apiDestination !== "") {
+        return apiDestination;
+      } else if (label === "Origin" && apiOrigin !== "") {
+        return apiOrigin;
       }
     } else {
       if (label === "Origin" && startAddress) {
-        return startAddress;
+        return tempStartAddress;
       } else if (label === "Destination" && endAddress) {
-        return endAddress;
+        return tempEndAddress;
       }
     }
+    return "";
   };
-  
-  const handleSelectAll = (id)=>{
+
+
+  const handleSelectAll = (id) => {
     const inputElement = document.getElementById(id); // Replace 'myInput' with the actual element ID or use a different method to select the element
     if (inputElement) {
       inputElement.select();
     }
-  }
+  };
   return (
     <div className={styles.dropDownSearch}>
       <style jsx>{`
@@ -116,8 +133,8 @@ const DropDownSearch = ({
             fontSize: "14px",
           }}
           onChange={(e) => handleChange(e.target.value)}
-          onClick={()=>handleSelectAll(`textfield_${label}`)}
-          value={getLabel()}
+          onClick={() => handleSelectAll(`textfield_${label}`)}
+          value={getLabel(`textfield_${label}`)}
           id={`textfield_${label}`}
           placeholder={`Select ${label}`}
         />
