@@ -10,11 +10,18 @@ const DropDownSearch = ({
   setData,
   data,
   icon,
+  globalSummary,
+  searchByDropdown,
+  setSearchByDropdown
 }) => {
   // This hook fo
   const [tempListdata, setTempListData] = useState("");
   const [search, setSearch] = useState("");
   const [filteredData, setFilteredData] = useState([]);
+  const defaultValue =
+    globalSummary && globalSummary.length > 0
+      ? globalSummary[label === "Origin" ? 0 : 1]
+      : "";
 
   useEffect(() => {
     if (data) {
@@ -24,7 +31,7 @@ const DropDownSearch = ({
       setSearch("");
     }
 
-    const cleanData = listData.map((subArray) =>
+    const cleanData = listData?.map((subArray) =>
       subArray.map((item) =>
         typeof item === "string" ? removeHalte(item) : item
       )
@@ -37,6 +44,7 @@ const DropDownSearch = ({
     setSearch(_value[1]);
     setData(_value);
     handleClose();
+    setSearchByDropdown(true)
   }
 
   function filter(_search) {
@@ -49,6 +57,7 @@ const DropDownSearch = ({
   }
 
   function handleChange(event) {
+    setSearchByDropdown(true)
     if (event.length > 0) {
       setSearch(event);
       const data = filter(event);
@@ -99,50 +108,10 @@ const DropDownSearch = ({
                 console.log(error);
               }
             }}
-            value={search}
-            placeholder={`Select ${label}`}
-          />
-          <div className={styles.image}>
-            {isOpen ? (
-              <Image
-                alt={icon ? icon : "/icons/dropdownOpen.svg"}
-                src={icon ? icon : "/icons/dropdownOpen.svg"}
-                width={13}
-                height={13}
-                style={{ marginRight: "14px" }}
-              />
-            ) : (
-              <Image
-                alt={icon ? icon : "/icons/dropdownClose.svg"}
-                src={icon ? icon : "/icons/dropdownClose.svg"}
-                width={13}
-                height={13}
-                style={{ marginRight: "14px" }}
-              />
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className={`${isOpen ? styles.dropBoxActive : styles.dropBox}`}>
-          <input
-            style={{
-              width: "100%",
-              height: "100%",
-              border: "none",
-              outline: "none",
-              fontSize: "14px",
-            }}
-            onChange={(e) => {
-              try {
-                handleChange(e.target.value);
-              } catch (error) {
-                console.log(error);
-              }
-            }}
             value={
-              search !== ""
-                ? removeHalte(search || "")
-                : removeHalte(data?.[1] || "")
+              search === "" || searchByDropdown === false
+                ? defaultValue
+                : search
             }
             placeholder={`Select ${label}`}
           />
@@ -166,6 +135,8 @@ const DropDownSearch = ({
             )}
           </div>
         </div>
+      ) : (
+        <></>
       )}
 
       <div style={{ position: "relative" }}>

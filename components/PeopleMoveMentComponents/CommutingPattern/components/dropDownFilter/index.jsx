@@ -28,6 +28,7 @@ const DropDownFilter = ({
   const [temp, setTemp] = useState("");
   const [temp2, setTemp2] = useState("");
 
+
   async function getListDestination() {
     try {
       await getLocations({ transport: transport, origin: temp?.[0] }).then(
@@ -195,6 +196,9 @@ const DropDownFilter = ({
                   label="Origin"
                   data={temp}
                   setData={setTemp}
+                  globalSummary={[globalSummary?.origin, globalSummary?.destination]}
+                  searchByDropdown={searchByDropdown}
+                  setSearchByDropdown={setSearchByDropdown}
                 />
               </div>
             </div>
@@ -209,6 +213,9 @@ const DropDownFilter = ({
                   label="Destination"
                   data={temp2}
                   setData={setTemp2}
+                  globalSummary={[globalSummary?.origin, globalSummary?.destination]}
+                  searchByDropdown={searchByDropdown}
+                  setSearchByDropdown={setSearchByDropdown}
                 />
               </div>
             </div>
