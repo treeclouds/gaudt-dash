@@ -32,7 +32,7 @@ const DropDownSearch = ({
     }
 
     const cleanData = listData?.map((subArray) =>
-      subArray.map((item) =>
+      subArray?.map((item) =>
         typeof item === "string" ? removeHalte(item) : item
       )
     );

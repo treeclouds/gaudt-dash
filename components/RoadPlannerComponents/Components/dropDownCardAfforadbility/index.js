@@ -47,6 +47,18 @@ const DropDownCardAfforadbility = ({
     setEndPoint(null)
     handleClose()
   }
+  const clearStartAddress = () => {
+    setOrigin("")
+    // setStartPoint(null)
+
+  };
+
+  const clearEndAddress = () => {
+    setDestination("")
+    // setEndPoint(null)
+
+
+  };
 
   function handleApply() {
     let searchStart = [origin?.latitude, origin?.longitude]
@@ -129,6 +141,8 @@ const DropDownCardAfforadbility = ({
                   isClick={isClick}
                   startAddress={startAddress}
                   endAddress={endAddress}
+                  clearStartAddress={clearStartAddress}
+                  clearEndAddress={clearEndAddress}
                 />
               </div>
             </div>
@@ -148,7 +162,8 @@ const DropDownCardAfforadbility = ({
                   isClick={isClick}
                   startAddress={startAddress}
                   endAddress={endAddress}
-
+                  clearStartAddress={clearStartAddress}
+                  clearEndAddress={clearEndAddress}
                 />
               </div>
             </div>

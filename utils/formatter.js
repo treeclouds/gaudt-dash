@@ -5,8 +5,8 @@ export function formatCurrency(_price) {
 }
 
 export function formatSubstring(_str, _total) {
-  if (_str.length <= 16) {
-    return `${_str.substring(0,_total)}`
+  if (_str.length <= 25) {
+    return `${_str.substring(0,25)}`
   } else {
     return `${_str.substring(0,_total)}..`
   }
