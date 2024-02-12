@@ -80,3 +80,26 @@ export const MapTableDisplay = styled.div`
 
 
 `
+
+export const MultimodalWrapper =styled.div`
+  display: grid;
+  grid-template-columns: 10% 1fr 1fr;
+  align-items:center ;
+  padding: 3% 0; 
+  & > :last-child {
+    text-align: right;
+  }
+`
+export const TitleWrapper = styled.div`
+  display: flex;
+  flex-direction:row;
+  justify-content: space-between ;
+  color:#475467;
+  font-size: 14px;
+
+  margin-top:-70px ;
+  margin-bottom:1rem ;
+
+  border-bottom: 1px solid #D4D4D4 ;
+
+`
