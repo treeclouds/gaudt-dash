@@ -7,7 +7,7 @@ import Head from "next/head";
 
 const Accessibility = () => {
   const MenuList = [
-    { name: "Accessiblity", icon: "/icons/monitorActive.svg" },
+    { name: "Accessibility", icon: "/icons/monitorActive.svg" },
     { name: "Route Planner ", icon: "/icons/monitorActive.svg" },
   ];
   const [open, setOpen] = useState(true); //klo false div pas klik tombol icon glossary akan hilang

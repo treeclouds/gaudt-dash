@@ -557,7 +557,7 @@ export const CommutingPattern = () => {
       <Main>
         <FilterComponent>
           <Filter>
-            <div className="t14-medium">Layer</div>
+            <div className="t14-medium">Filters</div>
             <div
               style={{
                 width: 255,

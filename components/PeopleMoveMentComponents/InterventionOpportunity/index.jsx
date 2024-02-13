@@ -173,7 +173,7 @@ const InterventionOpportunity = ({setIndex}) => {
     <Container>
       <FilterComponent>
         <Filter>
-          <div className="t14-medium">Layer</div>
+          <div className="t14-medium">Filter</div>
           <div
             style={{
               width: 255,

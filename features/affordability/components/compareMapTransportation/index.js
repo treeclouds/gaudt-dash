@@ -311,7 +311,7 @@ const CompareMapTransportation = ({
                 setPosLayer(index);
               }}
             >
-              Layer {item}
+              Filter {item}
             </div>
           ))}
         </div>

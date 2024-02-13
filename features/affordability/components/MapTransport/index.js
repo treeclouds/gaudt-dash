@@ -391,7 +391,7 @@ const MapTransport = ({
   return (
     <>
       <FilterContainer>
-        <div className={`label`}>Layer</div>
+        <div className={`label`}>Filters</div>
         <div className={`inputContainer`}>
           <DropDownCardAfforadbility
             placeholder={"Select Origin and Destination"}

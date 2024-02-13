@@ -361,7 +361,7 @@ const RoadPlanner = () => {
   return (
     <div>
       <Wrapper>
-        <div>Layer</div>
+        <div>Filter</div>
         <div style={{ zIndex: "200" }}>
           <DropDownCardAfforadbility
             placeholder={"Select Origin and Destination"}
