@@ -6,7 +6,7 @@ import Image from "next/image";
 import Loading from "react-loading";
 
 
-export const Table = ({ transport, allData, locationsData, setIsSearchDestination, setFullData, setSummaryData  }) => {
+export const Table = ({ setSearchByDropdown,transport, allData, locationsData, setIsSearchDestination, setFullData, setSummaryData  }) => {
 
   const cookies = new UniversalCookie();
 
@@ -268,7 +268,7 @@ export const Table = ({ transport, allData, locationsData, setIsSearchDestinatio
   };
 
   const handleChartClick = (param, echarts) => {
-
+    setSearchByDropdown(false)
     if (param?.componentType === "series") {
       // const originIndex = param?.value[0];
       // const destinationIndex = param?.value[1]; // Get the Y-axis value

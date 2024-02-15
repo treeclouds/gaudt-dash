@@ -8,7 +8,7 @@ import {
   Summary,
   SummaryEmpty,
 } from "./element";
-import { Layer, Map, Marker, Popup, Source } from "react-map-gl";
+import { Layer, Map, Marker, Popup, Source, FullscreenControl, NavigationControl } from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import ReactEcharts from "echarts-for-react";
 import Image from "next/image";
@@ -104,6 +104,37 @@ const MapTransportationCost = ({
   transport2,
   setTransport2,
 }) => {
+  const dummy = {
+    xAxis: {
+      type: "category",
+      data: ["Driving", "Ride Hailing", "Transit"],
+    },
+    yAxis: {
+      type: "value",
+      axisLabel: {
+        formatter: "{value}K",
+      },
+    },
+    series: [
+      {
+        data: [
+          {
+            value: 0,
+            itemStyle: { color: "#625ADF", barBorderRadius: [10, 10, 0, 0] },
+          },
+          {
+            value: 0,
+            itemStyle: { color: "#7ACAF4", barBorderRadius: [10, 10, 0, 0] },
+          },
+          {
+            value: 0,
+            itemStyle: { color: "#FDB022", barBorderRadius: [10, 10, 0, 0] },
+          },
+        ],
+        type: "bar",
+      },
+    ],
+  };
   const mapRef = useRef();
   const [allLocation, setAllLocation] = useState();
   const [layer, setLayer] = useState({});
@@ -111,7 +142,7 @@ const MapTransportationCost = ({
   const [listGrade, setListGrade] = useState([]);
   const [isOpenLocation, setIsOpenLocation] = useState(false);
   const [summary, setSummary] = useState("");
-  const [option, setOption] = useState();
+  const [option, setOption] = useState(dummy);
   // const [transport, setTransport] = useState("Public Transport");
   const [fillOriginStyle, setFillOriginStyle] = useState(originPolygon);
   const [openModal, setOpenModal] = useState(false);
@@ -589,7 +620,7 @@ const MapTransportationCost = ({
     <Container>
       <MapContainer>
         <FilterContainer>
-          <div className={`label`}>Layer</div>
+          <div className={`label`}>Filters</div>
           <div className={`inputContainer`}>
             <DropDownCardAfforadbility
               placeholder={"Select Origin and Destination"}
@@ -626,8 +657,8 @@ const MapTransportationCost = ({
               Compare Map
               <div>
                 <Image
-                  alt="/icons/dropdownCloseWhite.svg"
-                  src={"/icons/dropdownCloseWhite.svg"}
+                  alt="/icons/dropDownCloseWhite.svg"
+                  src={"/icons/dropDownCloseWhite.svg"}
                   width={13}
                   height={13}
                 />
@@ -635,6 +666,7 @@ const MapTransportationCost = ({
             </div>
             {openModal ? (
               <ModalCompareMap
+                transportData={transportData}
                 listData={listData}
                 setOpenModal={setOpenModal}
                 setIsCompare={setIsCompare}
@@ -681,6 +713,16 @@ const MapTransportationCost = ({
           mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
           interactiveLayerIds={["data"]}
         >
+       
+        <NavigationControl
+          position="bottom-left"
+          style={{
+            position: "absolute",
+            bottom: 60 - -50,
+            left: "1vw",
+            borderRadius: " 0px 0px 5px 5px",
+          }}
+        />
           {allLocation ? (
             <Source type="geojson" data={allLocation}>
               <Layer beforeId="waterway-label" {...layer} />
@@ -816,7 +858,7 @@ const MapTransportationCost = ({
             <div className={`chart`}>
               <div className={`t14-semibold`}>Average Cost</div>
               <ReactEcharts
-                style={{ margin: 0, padding: 0, width: "100%" }}
+                style={{ margin: 0, padding: 0, width: "108%" }}
                 option={option}
               />
             </div>

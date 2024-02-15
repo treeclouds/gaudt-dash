@@ -8,7 +8,7 @@ import {
   Summary,
   SummaryEmpty,
 } from "./element";
-import { Layer, Map, Marker, Popup, Source } from "react-map-gl";
+import { Layer, Map, Marker, Popup, Source, NavigationControl } from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import ReactEcharts from "echarts-for-react";
 import Image from "next/image";
@@ -462,6 +462,7 @@ const MapAffordabilityCost = ({
 
   function handleOpenModal() {
     setOpenModal(true);
+    // alert("ok")
   }
 
   const selectedHover = (hoverInfo && hoverInfo.OBJECTID) || "";
@@ -485,7 +486,7 @@ const MapAffordabilityCost = ({
     <Container>
       <MapContainer>
         <FilterContainer>
-          <div className={`label`}>Layer</div>
+          <div className={`label`}>Filters</div>
           <div className={`inputContainer`}>
             <DropDownCardAfforadbility
               placeholder={"Select Origin and Destination"}
@@ -515,15 +516,13 @@ const MapAffordabilityCost = ({
               className={`btnCompare`}
               onClick={() => {
                 handleOpenModal();
-
-                // setIsCompare(true);
               }}
             >
               Compare Map
               <div>
                 <Image
-                  alt="/icons/dropdownCloseWhite.svg"
-                  src={"/icons/dropdownCloseWhite.svg"}
+                  alt="/icons/dropDownCloseWhite.svg"
+                  src={"/icons/dropDownCloseWhite.svg"}
                   width={13}
                   height={13}
                 />
@@ -531,6 +530,7 @@ const MapAffordabilityCost = ({
             </div>
             {openModal ? (
               <ModalCompareMap
+                transportData={transportData}
                 listData={listData}
                 setOpenModal={setOpenModal}
                 setIsCompare={setIsCompare}
@@ -550,23 +550,7 @@ const MapAffordabilityCost = ({
             ) : null}
           </div>
         </FilterContainer>
-        {/* <FilterComponent
-          setIsCompare={false}
-          listData={listData}
-          origin={origin}
-          setOrigin={setOrigin}
-          destination={destination}
-          setDestination={setDestination}
-          origin2={origin2}
-          setOrigin2={setOrigin2}
-          destination2={destination2}
-          setDestination2={setDestination2}
-          transport={transport}
-          setTransport={setTransport}
-          transport2={transport2}
-          setTransport2={setTransport2}
-          handleApply={handleApplyFilter}
-        /> */}
+   
         <Map
           ref={mapRef}
           onClick={onClick}
@@ -577,6 +561,16 @@ const MapAffordabilityCost = ({
           mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
           interactiveLayerIds={["data"]}
         >
+
+<NavigationControl
+          position="bottom-left"
+          style={{
+            position: "absolute",
+            bottom: 60 - -50,
+            left: "1vw",
+            borderRadius: " 0px 0px 5px 5px",
+          }}
+        />
           {allLocation ? (
             <Source type="geojson" data={allLocation}>
               <Layer beforeId="waterway-label" {...layer} />

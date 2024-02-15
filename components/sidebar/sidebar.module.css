@@ -18,4 +18,37 @@
 .sidebarLinkWrapper div {
   display: flex;
   padding: .75rem 1.25rem;
+  column-gap: .75rem;
+  border-radius: 6px;
+}
+
+.sidebarLinkWrapper div:hover {
+  cursor: pointer;
+  background-color: #EFEEFC;
+}
+
+.sidebarLinkWrapper div:hover a {
+  font-weight: 600;
+  color: #625ADF;
+}
+
+.sidebarLinkWrapper div:hover img:nth-child(1)  {
+  display: block;
+}
+
+.sidebarLinkWrapper div:hover img:nth-child(2) {
+  display: none;
+}
+
+.sidebarLinkWrapper div img {
+  width: 20px;
+  height: 20px;
+}
+
+.sidebarLinkWrapper div img:nth-child(1) {
+  display: none;
+}
+
+.sidebarLinkWrapper div img:nth-child(2) {
+  display: block;
 }

@@ -13,6 +13,7 @@ import { getDataVizhints, getEconomicData } from "../../api";
 import { useRouter } from 'next/router'
 import { getDataAffordability } from "../../api/saga";
 import Head from "next/head";
+import { Sidebar } from "../../components/sidebar";
 
 
 // TODO: Translation
@@ -40,6 +41,18 @@ const Affordability = () => {
   const [loading, setLoading] = useState(true);
   const [pos, setPos] = useState(0);
   const [open, setOpen] = useState(false);
+
+  const [stateDrawer, setStateDrawer] = useState({
+    mobileView: false,
+    drawerOpen: false,
+  });
+
+  const drawerOpen = stateDrawer.drawerOpen;
+
+  const handleDrawerOpen = () =>
+    setStateDrawer(prevState => ({ ...prevState, drawerOpen: !drawerOpen }));
+  const handleDrawerClose = () =>
+    setStateDrawer(prevState => ({ ...prevState, drawerOpen: false }));
 
   // const geoJSONURLs = [
   //   "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw_v2.geojson",
@@ -99,14 +112,19 @@ const Affordability = () => {
     )
   } else {
     return (
-      <div style={{ minHeight: "720px" }}>
+
+
+      <div style={{overflowY:"hidden" }}>
+
+
         <Head>
           <title>Affordability (H+T)</title>
         </Head>
         {open ? 
         <GlossaryComponent mode="hnt" title="Affordability" setOpen={setOpen}/>
         :null}
-        <Navbar title="Affordability" />
+        <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose}/>
+        <Navbar title="Affordability" handleDrawerOpen={handleDrawerOpen}/>
         <div className={`${styles.container}`}>
           <div className="d-flex border-bottom" style={{ height: "60px" }}>
             <div className={`${styles.navBox}`}>

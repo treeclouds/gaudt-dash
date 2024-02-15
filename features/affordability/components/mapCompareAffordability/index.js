@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Layer, Map, Marker, Popup, Source } from "react-map-gl";
+import { Layer, Map, Marker, Popup, Source, NavigationControl } from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import { FilterContainer } from "../MapTransportationCost/element";
 import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
@@ -541,6 +541,15 @@ const MapCompareAffordability = ({
         mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
         interactiveLayerIds={["data"]}
       >
+        <NavigationControl
+          position="bottom-left"
+          style={{
+            position: "absolute",
+            bottom: 60 - -50,
+            left: "1vw",
+            borderRadius: " 0px 0px 5px 5px",
+          }}
+        />
         {allLocation ? (
           <Source type="geojson" data={allLocation}>
             <Layer beforeId="waterway-label" {...layer} />

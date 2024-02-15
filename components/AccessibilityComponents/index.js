@@ -143,7 +143,7 @@ const AccessibilityMenu = () => {
 
       let payload2 = {
         limit: 50,
-        radius: 1000,
+        radius: 800,
         location: `${viewport.longitude},${viewport.latitude}`,
       }
 
@@ -383,7 +383,7 @@ const AccessibilityMenu = () => {
   return (
     <>
       <Wrapper>
-        <div>Layer</div>
+        <div>Filters</div>
         <div style={{ zIndex: "200" }}>
           <Filter
             options={intialData}

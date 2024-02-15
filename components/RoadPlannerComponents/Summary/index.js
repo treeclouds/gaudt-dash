@@ -6,6 +6,7 @@ import { Tooltip } from "@nextui-org/react";
 import Driving from "../Components/Driving";
 import Transit from "../Components/Transit";
 import Walking from "../Components/Walking";
+import TooltipRoutePlan from "../Components/TooltipRoutePlan";
 import {
   CO2Wrapper,
   EstimateWrapper,
@@ -31,6 +32,10 @@ const Summary = ({
   let geo_file = direction?.features?.[0].properties?.geojson_filename || "";
   let arrival_time = direction?.features?.[0].properties?.arrival_time?.text || "";
   let departure_time = direction?.features?.[0].properties?.departure_time?.text || "";
+  let co2_tooltip = direction?.features?.[0].properties?.co2_emissions?.route_co2e?.text || "";
+  let cost_tooltip = direction?.features?.[0].properties?.journey_summary.fare_standard || "";
+  let co2_driving = (direction?.features?.[0].properties?.co2_emissions?.route_co2e?.value + direction?.features?.[0].properties?.co2_emissions?.co2e_saved?.value)+" g" || "";
+  let cost_driving = direction?.features?.[0].properties?.baseline_driving?.fuel_cost_sedan || "";
   const [routeData, setRouteData] = useState([]);
   useEffect(() => {
     const GetRouteJSON = async function () {
@@ -87,7 +92,6 @@ const Summary = ({
   };
 
   const CheckWordDistance = (word) => {
-    console.log(word)
     return word.includes("-") ? (
       <p className="t14-bold">
         <span className="bad-result">{Math.abs(parseFloat(word, 10).toFixed(1))} km</span>{" "}
@@ -188,7 +192,7 @@ const Summary = ({
               </div>
               <div className="wrap-summary-title">
                 <label className="t14-semibold">Carbon Emission</label>
-                <Tooltip content={"oke"} rounded>
+                <Tooltip content={<TooltipRoutePlan type="co2_emission" co2_public_trans={co2_tooltip} co2_driving={co2_driving} />} rounded>
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"
@@ -212,7 +216,7 @@ const Summary = ({
               </div>
               <div className="wrap-summary-title">
                 <label className="t14-semibold">Cost</label>
-                <Tooltip content={"oke"} rounded>
+                <Tooltip content={<TooltipRoutePlan type="cost" cost_public_trans={cost_tooltip} cost_driving={cost_driving} />} rounded>
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"

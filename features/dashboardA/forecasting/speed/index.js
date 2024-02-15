@@ -105,6 +105,7 @@ export const Speed = ({ time, filterName }) => {
 
     if(type == "Daily") {
       timeLabel = getData[0].Time;
+      console.log(timeLabel.length);
       for (var i = 0; i < timeLabel.length; i++) {
         timeLabel[i] = moment(timeLabel[i].toString()).format("dddd (DD MMM YYYY)");
       }
@@ -118,9 +119,9 @@ export const Speed = ({ time, filterName }) => {
         boundaryGap: false,
         axisLabel: {
           formatter: function(value) {
-            return (type == "Daily" ? value.substring(0,1) : value);
+            return (type == "Daily" ? value.substring(0,3) : value);
           },
-          interval: Math.floor(timeLabel.length / 6) - 1, // Show only 5 labels
+          interval: 1, // Show only 5 labels
         },
       },
     }

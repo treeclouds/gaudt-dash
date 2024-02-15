@@ -21,16 +21,11 @@ const ModalCompareMap = ({
   transport2,
   setTransport2,
   listData,
+  transportData
 }) => {
   const [data, setData] = useState([]);
 
-  const transportData = [
-    "Public Transport",
-    "Ride Hailing Car",
-    "Ride Hailing Motorcycle",
-    "Private Car",
-    "Private Motorcycle",
-  ];
+
 
   // Variable Accordion
   const [openLayer1, setOpenLayer1] = useState(true);
@@ -109,7 +104,7 @@ const ModalCompareMap = ({
               setOpenLayer1(!openLayer1);
             }}
           >
-            Layer 1
+            Filter 1
             <div className={`${styles.image}`}>
               {openLayer1 ? (
                 <Image
@@ -173,7 +168,8 @@ const ModalCompareMap = ({
                     name={transport}
                     items={transportData}
                     setValue={setTransport}
-                  />
+                  /> 
+
                 </div>
               </div>
             </div>
@@ -188,7 +184,7 @@ const ModalCompareMap = ({
               setOpenLayer2(!openLayer2);
             }}
           >
-            Layer 2
+            Filter 2
             <div className={`${styles.image}`}>
               {openLayer2 ? (
                 <Image
@@ -248,11 +244,11 @@ const ModalCompareMap = ({
               <div className={`${styles.filterContent}`}>
                 <div className={`${styles.filterSearch}`}>
                   <div className={`${styles.label}`}>Mode Choices</div>
-                  <DropDown
+                   <DropDown
                     name={transport2}
                     items={transportData}
                     setValue={setTransport2}
-                  />
+                  /> 
                 </div>
               </div>
             </div>

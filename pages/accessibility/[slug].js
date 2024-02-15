@@ -8,7 +8,7 @@ const Accessibility = () => {
   const router = useRouter()
 
   const MenuList = [
-    { name: "Accessiblity", icon: "/icons/monitorActive.svg", slug:"main"},
+    { name: "Accessibility", icon: "/icons/monitorActive.svg", slug:"main"},
     { name: "Route Planner ", icon: "/icons/monitorActive.svg", slug:"route-planner"},
   ];
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
@@ -19,10 +19,23 @@ const Accessibility = () => {
     setOpen,
     open
   };
+
+  const [stateDrawer, setStateDrawer] = useState({
+    mobileView: false,
+    drawerOpen: false,
+  });
+
+  const drawerOpen = stateDrawer.drawerOpen;
+
+  const handleDrawerOpen = () =>
+    setStateDrawer(prevState => ({ ...prevState, drawerOpen: !drawerOpen }));
+  const handleDrawerClose = () =>
+    setStateDrawer(prevState => ({ ...prevState, drawerOpen: false }));
+    
   return (
     <>
-    <Sidebar sidebarState={sidebarState} setSidebarState={setSidebarState}/>
-    <Navbar title="Showcase" setSidebarState={setSidebarState}/>
+    <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose}/>
+    <Navbar title="Showcase" handleDrawerOpen={handleDrawerOpen}/>
       <MenuNav {...menuNavProps} />
       {router.query.slug === "main" ? <AccessibilityComponents /> : <RoadPlanner/>}
     </>

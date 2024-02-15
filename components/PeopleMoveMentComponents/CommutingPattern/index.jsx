@@ -7,6 +7,8 @@ import {
   FilterComponent,
   Main,
   MapTableDisplay,
+  MultimodalWrapper,
+  TitleWrapper
 } from "./element";
 
 import { DropDown } from "../../inputs/dropdown";
@@ -74,12 +76,14 @@ export const CommutingPattern = () => {
   });
   var today = moment();
 
+  const [searchByDropdown, setSearchByDropdown]=useState(false)
+
   function handleLocationOpen() {
     setIsOpenLocation(!isOpenLocation);
   }
 
   async function handleApply() {
-    if(origin && destination){
+    if (origin && destination) {
       const result = await getCountOriginDestination(
         origin[0],
         destination[0],
@@ -87,19 +91,19 @@ export const CommutingPattern = () => {
         getTime()
       );
 
-      
-
       let newValue = {
-        origin:origin?.[1],
-        destination:destination?.[1],
-        totalTrip: result?.data?.dataset?.source?.length>0? result?.data?.dataset?.source[1]?.[4] :"0" 
-      }
- 
-      await setSummaryData(prevState => ({
-        ...prevState,
-        ...newValue
-      }));
+        origin: origin?.[1],
+        destination: destination?.[1],
+        totalTrip:
+          result?.data?.dataset?.source?.length > 0
+            ? result?.data?.dataset?.source[1]?.[4]
+            : "0",
+      };
 
+      await setSummaryData((prevState) => ({
+        ...prevState,
+        ...newValue,
+      }));
     }
   }
 
@@ -273,11 +277,15 @@ export const CommutingPattern = () => {
       setTravelTimeDuration({
         color: ["#625ADF"],
         tooltip: {
+          borderRadius: 8,
+          borderColor: "#E4E7EC",
           formatter: (a) => {
-            return `<div style='padding:5px 0px; color:#101828; min-width:100px;'><span style='font-weight:600;'>${a.data[3]}</span><div style='margin:5px 0 ;border-top:1px solid #E4E7EC;'></div>Time: <b>${a.data[0]}-${a.data[1]} Minutes</b>
-              <br/>
-              Total: <b>${a.data[2]}</b>
-              </div>`;
+            return ` <div style='color:#101828; min-width:100px; font-family: Inter'>
+              <p style='padding: 8px 0; margin-bottom: 0; font-weight:600;'>${a.data[3]}</p>
+              <div style='margin: 0; border-top:1px solid #E4E7EC;'></div>
+              <p style='margin-top: 12px; margin-bottom: 0; font-weight: 400;'>Time: <b style='font-weight: 700;'>${a.data[0]}-${a.data[1]} Minutes</b></p>
+              <p style='margin-top: 12px; margin-bottom: 0; font-weight: 400;'>Total: <b style='font-weight: 700;'>${a.data[2]}</b></p>
+            </div>`;
           },
         },
         xAxis: {
@@ -430,12 +438,12 @@ export const CommutingPattern = () => {
             formatter:
               "<div style='padding:5px 0px; color:#101828; min-width:100px;'><span style='font-weight:600;'>{b}</span><div style='margin:5px 0 ;border-top:1px solid #E4E7EC;'></div>Total: <b>{c}</b></div>",
           },
-          legend: {
-            orient: "vertical",
-            bottom: "0%",
-            left: "40%",
-            icon: "circle",
-          },
+          // legend: {
+          //   orient: "vertical",
+          //   bottom: "0%",
+          //   left: "40%",
+          //   icon: "circle",
+          // },
 
           series: [
             {
@@ -489,7 +497,6 @@ export const CommutingPattern = () => {
           ? result?.data?.dataset?.source[1][4]
           : null
       );
-   
     } catch (error) {
       console.log(error);
     }
@@ -542,6 +549,31 @@ export const CommutingPattern = () => {
     return getTime;
   }
 
+  const totalSum = multiModalSplit?.series[0].data.reduce(
+    (sum, entry) => sum + entry.value,
+    0
+  );
+  console.log(totalSum);
+  const getColorByStation = (name) => {
+    switch (name) {
+      case "TJ":
+        return "#5C7BD9";
+      case "MRT":
+        return "#9FE080";
+      case "LRT":
+        return "#FFDC60"; // Replace with the actual color code for LRT
+      default:
+        return "#000000"; // Default color if 'name' doesn't match any case
+    }
+  };
+  const dataForMultimodalSplit = multiModalSplit?.series[0].data.map(
+    (entry) => ({
+      ...entry,
+      value: Math.ceil((entry.value / totalSum) * 10000) / 100,
+      color: getColorByStation(entry.name),
+    })
+  );
+
   // function checkStateData() {
   //   if (metaData) {
   //     return false;
@@ -558,7 +590,7 @@ export const CommutingPattern = () => {
       <Main>
         <FilterComponent>
           <Filter>
-            <div className="t14-medium">Layer</div>
+            <div className="t14-medium">Filters</div>
             <div
               style={{
                 width: 255,
@@ -589,6 +621,9 @@ export const CommutingPattern = () => {
                 }}
                 setIsSearchDestination={setIsSearchDestination}
                 handleApply={handleApply}
+                globalSummary={summary}
+                setSearchByDropdown={setSearchByDropdown}
+                searchByDropdown={searchByDropdown}
               />
             </div>
             <div
@@ -642,6 +677,7 @@ export const CommutingPattern = () => {
                   <MapTableDisplay hide={showTable ? "appear" : "hide"}>
                     <Table
                       setSummaryData={setSummaryData}
+                      setSearchByDropdown={setSearchByDropdown}
                       locationsData={listLocationOrigin}
                       // setSelectedOrigin={setOrigin}
                       // setSelectedDestination={setDestination}
@@ -701,7 +737,7 @@ export const CommutingPattern = () => {
                 Origin
               </div>
               <div style={{ marginBottom: 5, fontSize: 14 }}>
-                  {summary?.origin?.replace(pattern,"").trim()}
+                {summary?.origin?.replace(pattern, "").trim()}
               </div>
               <Image
                 src={"icons/arrow.svg"}
@@ -714,7 +750,7 @@ export const CommutingPattern = () => {
                 Destination
               </div>
               <div style={{ marginBottom: 5, fontSize: 14 }}>
-                {summary?.destination?.replace(pattern,"").trim()}
+                {summary?.destination?.replace(pattern, "").trim()}
               </div>
               <div
                 style={{
@@ -876,6 +912,30 @@ export const CommutingPattern = () => {
             ) : (
               ""
             )}
+
+            
+            <TitleWrapper>
+              <p className="t14-regular">Status</p>
+              <p className="t14-regular">%</p>
+            </TitleWrapper>
+            {dataForMultimodalSplit?.map((val, index) => {
+              return (
+                <MultimodalWrapper key={index}>
+                  <div>
+                    <div
+                      style={{
+                        width: "10px",
+                        height: "10px",
+                        borderRadius: "5px",
+                        backgroundColor: val.color,
+                      }}
+                    />
+                  </div>
+                  <div className="t14-regular">{val.name}</div>
+                  <div className="t14-semibold">{val.value}%</div>
+                </MultimodalWrapper>
+              );
+            })}
           </div>
         </div>
       </div>

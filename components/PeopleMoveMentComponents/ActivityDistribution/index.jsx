@@ -382,7 +382,7 @@ const ActivityDistribution = () => {
           {" "}
           <FilterComponent>
             <Filter>
-              <div className="t14-medium">Layer</div>
+              <div className="t14-medium">Filter</div>
               <div style={{ position: "relative" }}>
               <WeeklyDatePicker
                 defaultValue={defaultValue}
@@ -438,7 +438,7 @@ const ActivityDistribution = () => {
             </div>
             <Divider />
             <Content>
-              <div className="t14-medium">Select Total User</div>
+              <div className="t14-medium">Select Cluster</div>
               <div style={{ width: "320px", height: "48px" }}>
                 {clusterslist ? (
                   <DropDown
@@ -454,7 +454,7 @@ const ActivityDistribution = () => {
                 <div style={{ display: "flex", gap: 20 }}>
                   <PesonaContainer>
                     <span style={{ fontWeight: "bolder", fontSize: 16 }}>
-                      {cluster ? cluster : clusterslist[0]} Total User
+                      {cluster ? cluster : clusterslist[0]} Persona
                     </span>
                     <br />
                     <br />

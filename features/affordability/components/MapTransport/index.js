@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Layer, Map, Marker, Popup, Source } from "react-map-gl";
+import { Layer, Map, Marker, Popup, Source, NavigationControl } from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import { FilterContainer } from "../MapTransportationCost/element";
 import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
@@ -391,7 +391,7 @@ const MapTransport = ({
   return (
     <>
       <FilterContainer>
-        <div className={`label`}>Layer</div>
+        <div className={`label`}>Filters</div>
         <div className={`inputContainer`}>
           <DropDownCardAfforadbility
             placeholder={"Select Origin and Destination"}
@@ -454,10 +454,19 @@ const MapTransport = ({
         onMouseMove={onHover}
         mapboxAccessToken={MAPBOX_TOKEN}
         initialViewState={viewPort}
-        style={{ width: "100%", height: 800 }}
+        style={{ width: "100%" }}
         mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
         interactiveLayerIds={["data"]}
       >
+            <NavigationControl
+          position="bottom-left"
+          style={{
+            position: "absolute",
+            bottom: 60 - -80,
+            left: "1vw",
+            borderRadius: " 0px 0px 5px 5px",
+          }}
+        />
         {allLocation ? (
           <Source type="geojson" data={allLocation}>
             <Layer beforeId="waterway-label" {...layer} />

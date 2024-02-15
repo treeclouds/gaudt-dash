@@ -39,7 +39,7 @@ const Search = ({ setSearchTerm, searchTerm, setOpen, list, title }) => {
       <br />
       <br />
 
-      <PopularSection>
+      <PopularSection style={{ overflow:"hidden" }}>
         {popularSearch.map((val, index) => {
           return (
             <div key={index}>

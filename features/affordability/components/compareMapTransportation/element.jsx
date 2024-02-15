@@ -4,7 +4,7 @@ export const Summary = styled.div`
   width: 24%;
   overflow: scroll;
   height: 600px;
-  border-left: 1px solid var(--gray-300, #D0D5DD);
+  border-left: 1px solid var(--gray-300, #d0d5dd);
   padding: 20px;
 
   .switchLayer {
@@ -19,12 +19,12 @@ export const Summary = styled.div`
     width: 50%;
     padding-bottom: 0px;
     justify-content: center;
-    align-items: center; 
+    align-items: center;
     cursor: pointer;
   }
-  
+
   .active {
-    border-bottom: 2px solid var(--primary-300, #625ADF);
+    border-bottom: 2px solid var(--primary-300, #625adf);
   }
 
   .title {
@@ -39,7 +39,6 @@ export const Summary = styled.div`
     display: flex;
     align-items: center;
     gap: 2px;
-    
   }
 
   .iconLabel {
@@ -47,7 +46,6 @@ export const Summary = styled.div`
     align-items: center;
     justify-content: center;
     gap: 2px;
-    text-decoratoin: 
   }
 
   .description {
@@ -64,7 +62,7 @@ export const Summary = styled.div`
     margin-bottom: 20px;
     gap: 16px;
   }
-  
+
   .contentCard {
     display: flex;
     width: 100%;
@@ -121,7 +119,6 @@ export const Summary = styled.div`
     border-top: 1px dashed #d0d5dd;
     width: 100%;
   }
-  
 
   .chart {
     display: flex;
@@ -134,31 +131,34 @@ export const Wrapper = styled.div`
   position: fixed;
   bottom: 20px;
   left: 20px;
-  height: 100px;
-  width: 22%;
   border-radius: 6px;
   background-color: white;
   z-index: 101;
+
   padding: 2% 2%;
-`
+`;
+
 
 export const WrapperRight = styled.div`
   position: fixed;
   bottom: 20px;
   left: 40%;
+
   height: 100px;
-  width: 22%;
+  width: 26%;
   border-radius: 6px;
   background-color: white;
   z-index: 101;
   padding: 2% 2%;
-`
+`;
+
+
+
 
 export const Color = styled.div`
-  background-color:  ${(props) =>
-    props.color ? props.color : "#FDF4DC"};
+  background-color: ${(props) => (props.color ? props.color : "#FDF4DC")};
   height: 10px;
-`
+`;
 
 export const ContentWrapper = styled.div`
   display: grid;

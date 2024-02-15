@@ -78,7 +78,7 @@ export const options = (menu, date1, date2) => {
               }' width={15} height={15}/> 
               <span class="d-none">${ data.seriesName.split("_")[0]}: </span>
               <b>${menu === "cost" ? `Rp` : ``}${data.value} ${
-                menu === "speed" ? `km/hr` : ``
+                menu === "speed" ? `km/h` : ``
               }</b></div>`)
             : (getdata.based += `<div><Image src='/icons/${
                 data.seriesName.split("_")[0] == "Inbound"
@@ -91,7 +91,7 @@ export const options = (menu, date1, date2) => {
               <b>${
                 menu === "cost" ? `Rp` : ``
               }${data.value} ${
-                menu === "speed" ? `km/hr` : ``
+                menu === "speed" ? `km/h` : ``
               }</b></div>`)
         })
         return `<div class="bg-red p-2">
