@@ -104,7 +104,7 @@ const ModalCompareMap = ({
               setOpenLayer1(!openLayer1);
             }}
           >
-            Layer 1
+            Filter 1
             <div className={`${styles.image}`}>
               {openLayer1 ? (
                 <Image
@@ -184,7 +184,7 @@ const ModalCompareMap = ({
               setOpenLayer2(!openLayer2);
             }}
           >
-            Layer 2
+            Filter 2
             <div className={`${styles.image}`}>
               {openLayer2 ? (
                 <Image

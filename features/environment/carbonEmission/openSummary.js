@@ -109,7 +109,7 @@ export const GetOpenSummary = ({
           />
           <div className={`${styles.main}`}>
             <div className={`${styles.filterContainer}`}>
-              <div className={`${styles.labelFilter}`}>Layer</div>
+              <div className={`${styles.labelFilter}`}>Filter</div>
               <div className={`${styles.filterSplit}`}>
                 <DropDownSearch
                   isOpen={isOpenLayer1}
@@ -174,7 +174,7 @@ export const GetOpenSummary = ({
             {isCompareSummary ? (
               <>
                 <div className={`${styles.filterContainer}`}>
-                  <div className={`${styles.labelFilter}`}>Layer</div>
+                  <div className={`${styles.labelFilter}`}>Filter</div>
                   <div className={`${styles.filterSplit}`}>
                     <DropDownSearch
                       isOpen={isOpenLayer2}
@@ -313,7 +313,7 @@ export const GetOpenSummary = ({
         // If Open Summary is False
         <div>
           <div className={`${styles.filterContainer2}`}>
-            <div className={`${styles.labelFilter}`}>Layer</div>
+            <div className={`${styles.labelFilter}`}>Filter</div>
             <div className={`${styles.filter}`}>
               <DropDownSearch
                 isOpen={isOpenLayer1}

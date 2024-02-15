@@ -48,7 +48,7 @@ export const FilterDashboard = ({
   return (
     <div className={`${styles.container}`}>
       <div className={`${styles.box}`}>
-        <div className={`${styles.label}`}>Layer</div>
+        <div className={`${styles.label}`}>Filter</div>
         <div className={`${styles.filter}`}>
           <Filter
             setCount={setCount}

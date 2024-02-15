@@ -432,7 +432,7 @@ const CompareAffordability = ({
                 setPosLayer(index);
               }}
             >
-              Layer {item}
+              Filters {item}
             </div>
           ))}
         </div>

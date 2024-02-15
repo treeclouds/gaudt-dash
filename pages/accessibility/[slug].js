@@ -8,7 +8,7 @@ const Accessibility = () => {
   const router = useRouter()
 
   const MenuList = [
-    { name: "Accessiblity", icon: "/icons/monitorActive.svg", slug:"main"},
+    { name: "Accessibility", icon: "/icons/monitorActive.svg", slug:"main"},
     { name: "Route Planner ", icon: "/icons/monitorActive.svg", slug:"route-planner"},
   ];
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang

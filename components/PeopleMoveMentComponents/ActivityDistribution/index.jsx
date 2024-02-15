@@ -382,7 +382,7 @@ const ActivityDistribution = () => {
           {" "}
           <FilterComponent>
             <Filter>
-              <div className="t14-medium">Layer</div>
+              <div className="t14-medium">Filter</div>
               <div style={{ position: "relative" }}>
               <WeeklyDatePicker
                 defaultValue={defaultValue}

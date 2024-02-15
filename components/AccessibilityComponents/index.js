@@ -383,7 +383,7 @@ const AccessibilityMenu = () => {
   return (
     <>
       <Wrapper>
-        <div>Layer</div>
+        <div>Filters</div>
         <div style={{ zIndex: "200" }}>
           <Filter
             options={intialData}
