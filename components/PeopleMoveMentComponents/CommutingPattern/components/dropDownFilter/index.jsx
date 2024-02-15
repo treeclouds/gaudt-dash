@@ -12,19 +12,22 @@ const DropDownFilter = ({
   isOpen,
   handleOpen,
   handleClose,
-  origin="",
+  origin = "",
   setOrigin,
   destination,
   setDestination,
-  
+
   handleApply,
-  setIsSearchDestination,
+  globalSummary,
+  setSearchByDropdown,
+  searchByDropdown,
 }) => {
   const [isOpenOrigin, setIsOpenOrigin] = useState(false);
   const [isOpenDestination, setIsOpenDestination] = useState(false);
   const [dataDestination, setDataDestination] = useState([]);
   const [temp, setTemp] = useState("");
   const [temp2, setTemp2] = useState("");
+
 
   async function getListDestination() {
     try {
@@ -44,7 +47,7 @@ const DropDownFilter = ({
       setDataDestination([]);
       getListDestination();
       setTemp2("");
-    } 
+    }
   }, [temp]);
 
   useEffect(() => {
@@ -59,7 +62,7 @@ const DropDownFilter = ({
     } else {
       setTemp2("");
     }
-    handleApply()
+    handleApply();
   }, [origin, destination]);
 
   function handleOpenOrigin() {
@@ -81,6 +84,7 @@ const DropDownFilter = ({
     setOrigin(temp);
     setDestination(temp2);
     handleClose();
+    setSearchByDropdown(true);
   }
 
   function handleCancel() {
@@ -93,7 +97,7 @@ const DropDownFilter = ({
       .replace(/HALTE|- NONBRT| STASIUN|- BRT|"|'/g, "")
       .trim();
   }
-  
+
   function selectedFormat() {
     return (
       <div className={styles.filterData}>
@@ -113,6 +117,19 @@ const DropDownFilter = ({
     );
   }
 
+  function selectedFormatFromMap() {
+    return (
+      <div className={styles.filterData}>
+        {formatSubstring(
+          `${removeHalte(globalSummary?.origin)}->${removeHalte(
+            globalSummary?.destination
+          )}`,
+          15
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className={`${styles.container}`}>
       <div
@@ -121,11 +138,16 @@ const DropDownFilter = ({
           handleOpen(!isOpen);
         }}
       >
+
         <div className={styles.dropbox}>
-          {origin?.length < 1 ? (
+          {origin?.length < 1 &&
+          (globalSummary.origin === "" || globalSummary.destination === "") &&
+          !searchByDropdown ? (
             <div className={styles.placeholder}>{placeholder}</div>
           ) : (
-            <div className={styles.label}>{selectedFormat()}</div>
+            <div className={styles.label}>
+              {!searchByDropdown ? selectedFormatFromMap() : selectedFormat()}
+            </div>
           )}
           <div className={styles.image}>
             {isOpen ? (
@@ -136,26 +158,25 @@ const DropDownFilter = ({
                 height={13}
                 style={{ marginRight: "14px" }}
               />
-            ) : ( 
-              origin && destination ?
-                <Image
-                  alt="/icons/dropdownClose.svg"
-                  src={"/icons/close.svg"}
-                  width={17}
-                  height={17}
-                  style={{ marginRight: "14px" }}
-                  onClick={() => {
-                    handleCancel();
-                  }}
-                /> 
-              : 
-                <Image
-                  alt="/icons/dropdownClose.svg"
-                  src={"/icons/dropdownClose.svg"}
-                  width={13}
-                  height={13}
-                  style={{ marginRight: "14px" }}
-                />
+            ) : origin && destination ? (
+              <Image
+                alt="/icons/dropdownClose.svg"
+                src={"/icons/close.svg"}
+                width={17}
+                height={17}
+                style={{ marginRight: "14px" }}
+                onClick={() => {
+                  handleCancel();
+                }}
+              />
+            ) : (
+              <Image
+                alt="/icons/dropdownClose.svg"
+                src={"/icons/dropdownClose.svg"}
+                width={13}
+                height={13}
+                style={{ marginRight: "14px" }}
+              />
             )}
           </div>
         </div>
@@ -175,6 +196,9 @@ const DropDownFilter = ({
                   label="Origin"
                   data={temp}
                   setData={setTemp}
+                  globalSummary={[globalSummary?.origin, globalSummary?.destination]}
+                  searchByDropdown={searchByDropdown}
+                  setSearchByDropdown={setSearchByDropdown}
                 />
               </div>
             </div>
@@ -189,6 +213,9 @@ const DropDownFilter = ({
                   label="Destination"
                   data={temp2}
                   setData={setTemp2}
+                  globalSummary={[globalSummary?.origin, globalSummary?.destination]}
+                  searchByDropdown={searchByDropdown}
+                  setSearchByDropdown={setSearchByDropdown}
                 />
               </div>
             </div>

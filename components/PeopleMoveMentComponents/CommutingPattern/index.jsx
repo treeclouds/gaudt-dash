@@ -73,6 +73,8 @@ export const CommutingPattern = () => {
     totalTrip: 0,
   });
 
+  const [searchByDropdown, setSearchByDropdown]=useState(false)
+
   function handleLocationOpen() {
     setIsOpenLocation(!isOpenLocation);
   }
@@ -588,6 +590,9 @@ export const CommutingPattern = () => {
                 }}
                 setIsSearchDestination={setIsSearchDestination}
                 handleApply={handleApply}
+                globalSummary={summary}
+                setSearchByDropdown={setSearchByDropdown}
+                searchByDropdown={searchByDropdown}
               />
             </div>
             <div
@@ -641,6 +646,7 @@ export const CommutingPattern = () => {
                   <MapTableDisplay hide={showTable ? "appear" : "hide"}>
                     <Table
                       setSummaryData={setSummaryData}
+                      setSearchByDropdown={setSearchByDropdown}
                       locationsData={listLocationOrigin}
                       // setSelectedOrigin={setOrigin}
                       // setSelectedDestination={setDestination}
