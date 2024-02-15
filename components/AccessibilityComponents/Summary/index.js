@@ -94,7 +94,7 @@ const Summary = ({
         type="title"
       />
       <hr />
-      <p className="t14-bold">POIs within 1000 m radius</p>
+      <p className="t14-bold">POIs within 800 m radius</p>
 
       <ContentWrapper>
         {poiData?.dataset?.source?.length === 0 ? (

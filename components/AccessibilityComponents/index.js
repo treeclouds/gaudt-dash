@@ -143,7 +143,7 @@ const AccessibilityMenu = () => {
 
       let payload2 = {
         limit: 50,
-        radius: 1000,
+        radius: 800,
         location: `${viewport.longitude},${viewport.latitude}`,
       }
 
