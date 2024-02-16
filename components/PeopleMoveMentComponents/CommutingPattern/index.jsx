@@ -27,6 +27,8 @@ import {
 } from "../../../api/saga";
 import DateObject from "react-date-object";
 import DropDownFilter from "./components/dropDownFilter";
+import moment from "moment";
+
 const FlowMap = dynamic(() => import("./Map"), {
   ssr: false, // This will disable server-side rendering for this component
 });
@@ -72,6 +74,7 @@ export const CommutingPattern = () => {
     destination: "",
     totalTrip: 0,
   });
+  var today = moment();
 
   const [searchByDropdown, setSearchByDropdown]=useState(false)
 
@@ -178,8 +181,22 @@ export const CommutingPattern = () => {
         const hour = result?.data?.source?.slice(1).map((a) => a[0]);
         dataJakartaOD = result?.data?.source?.slice(1).map((a) => a[1]) || [];
         setPeakTravelTime({
-          tooltip: {
+          tooltip: {            
             trigger: "axis",
+            formatter: (a) => {
+              today.set({hour: a[0].axisValueLabel});
+              return `
+                <div style='padding:5px 0px; color:#101828; min-width:100px;font-size: 12px; font-weight: 600; font-family: Inter;'>
+                  <p style='font-weight:600; margin-bottom: 12px'>${moment(today).format('h A')}</p>
+                  <div>
+                    <p style='color:#101828; font-size: 12px; font-weight: 600; margin: 0 0 4px 0'>Selected:</p>
+                    <div style='display: flex; align-items: center; column-gap: 6px;'>
+                      <Image src='/icons/circlepurple.svg' width={12} height={12}/> 
+                      <span style='font-size: 12px;font-weight: 400;color:#475467;'>Jakarta: <b style='font-weight: 700;color:#475467;'>${a[0].value}</b></span>
+                    </div>
+                  </div>
+                </div>`;
+            },
           },
           color: ["#625ADF", "#64B6E1"],
           legend: {
@@ -190,6 +207,20 @@ export const CommutingPattern = () => {
           xAxis: {
             type: "category",
             data: hour,
+            axisLabel: {
+              interval: 0,
+              fontSize: 12,
+              lineHeight: 18,
+              formatter: (val, index) => {
+                if(val == 2) return "2 AM";
+                else if(val == 6) return "6 AM";
+                else if(val == 10) return "10 AM";
+                else if(val == 14) return "2 PM";
+                else if(val == 18) return "6 PM";
+                else if(val == 22) return "10 PM";
+                else return "";
+              },
+            },
           },
           yAxis: {
             type: "value",
