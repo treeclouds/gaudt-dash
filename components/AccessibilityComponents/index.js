@@ -14,7 +14,7 @@ import {
   getPOIFunction,
 } from "../../api/saga"
 import Filter from "../filter/components/layer"
-import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element"
+import { CustomTimeWrapper, StyledSelect, Wrapper, WrapperIconMap } from "./element"
 import Legend from "./Legend"
 import Summary from "./Summary"
 
@@ -267,7 +267,9 @@ const AccessibilityMenu = () => {
       if (acceptedCategories) {
         return acceptedCategories.includes(val.properties.category_en)
       }
-    })
+    }) //filter icon
+
+    // let modifiedFeatures = originalIcon?.features //keluarin semua icon
     const modifiedResultIcon = {
       ...originalIcon,
       features: modifiedFeatures,
@@ -293,7 +295,8 @@ const AccessibilityMenu = () => {
         zoom: viewport.zoom,
       }}
       style={{ height: "calc(100vh - 196px)", width: "100%" }}
-      mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
+      // mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji" // this is with icon
+      mapStyle="mapbox://styles/kyotokal/cljp4z80500re01p51k963rcl" //this one with no icon
       mapboxAccessToken={token}
       onClick={handleMapClick}
       onZoom={(e) => {
@@ -321,40 +324,40 @@ const AccessibilityMenu = () => {
             borderRadius: "5px 5px 0 0",
           }}
         />
-      {/* <div style={{ position: "fixed", bottom: 90, left: 40, zIndex: 999 }}>
+      <div style={{ position: "fixed", bottom: 90, left: 40, zIndex: 999 }}>
         Zoom Level: {Math.round(zoom)}
-      </div> */}
+      </div>
       <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
         <div style={{ color: "blue", fontSize: "24px" }}>
           <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
         </div>
       </Marker>
       {/* comment this first just in case */}
-      {/* {filteredIconBuildings &&
+      {filteredIconBuildings &&
         filteredIconBuildings?.features?.map((val, index) => (
           <div key={index}>
             <Marker
               latitude={val.geometry.coordinates[1]}
               longitude={val.geometry.coordinates[0]}
             >
-              <div
-                style={{
-                  color: "black",
-                  fontSize: "12px",
-                  fontFamily: "Inter",
-                }}
+              <WrapperIconMap
+               className="wrapper-icon-map"
+  
               >
-                <Image
-                  src={`/icons_maki/${val.properties.maki}.svg`}
-                  alt="Icon"
-                  width={15}
-                  height={15}
-                />
-                <label> {val?.properties?.name || ""}</label>
-              </div>
+                <div>
+
+                  <Image
+                    src={`/icons_maki/${val.properties.maki}.svg`}
+                    alt="Icon"
+                    width={22}
+                    height={22}
+                  />
+                </div>
+                <p> {val?.properties?.name || ""}</p>
+              </WrapperIconMap>
             </Marker>
           </div>
-        ))} */}
+        ))}
 
       {isoData && (
         <Source id="iso" type="geojson" data={isoData}>

@@ -9,6 +9,8 @@ export const Wrapper = styled.div`
   align-items: center;
   height: 80px;
   padding-left: 2%;
+
+ 
 `;
 
 export const CustomTimeWrapper = styled.div`
@@ -18,3 +20,22 @@ export const StyledSelect = styled(Select)`
   border-radius: 8px;
   font-size: 14px;
 `;
+
+export const WrapperIconMap = styled.div`
+ display: grid;
+    justify-content: center;
+    align-items: center;
+    color: black;
+    font-size: 12px;
+    font-family: "Inter";
+    text-align: center; 
+    max-width: 100px; 
+    p {
+        max-width: 100%; 
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: normal; 
+    }
+
+    border: 1px dotted green ;
+`
