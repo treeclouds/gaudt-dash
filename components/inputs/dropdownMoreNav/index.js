@@ -85,6 +85,7 @@ export const DropdownMoreNav = ({
                     setValue(data)
                     if(data == "Intervention Opportunity") setIndex(3)
                     else if (data == "Intervention Opportunity2")setIndex(4)
+                    else if (data == "Intervention Opportunity3")setIndex(5)
 
                     if (handleApply) {
                       handleApply()
