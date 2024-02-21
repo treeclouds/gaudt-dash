@@ -370,15 +370,13 @@ const ActivityDistribution = () => {
 
   return (
     <Container>
-      {showDiagram ? (
-        <DiagramZoom
-          height={1000}
-          option={sunburst2}
-          showDiagram={showDiagram}
-          setShowDiagram={setShowDiagram}
-        />
-      ) : (
-        <>
+      <DiagramZoom
+        height={1000}
+        option={sunburst2}
+        showDiagram={showDiagram}
+        setShowDiagram={setShowDiagram}
+      />
+        <div>
           {" "}
           <FilterComponent>
             <Filter>
@@ -685,8 +683,7 @@ const ActivityDistribution = () => {
               </div>
             </Content>
           </Body>
-        </>
-      )}
+        </div>
     </Container>
   )
 }

@@ -10,20 +10,25 @@ export const DiagramZoom = ({
 }) => {
   return (
     <div
-      style={{
-        position: "absolute",
-        width: "100vw",
-        height: "100vh",
-        backgroundColor: "white",
-        zIndex: 3000,
-        top: 0,
-        padding: 10,
-      }}
+      style={showDiagram ? 
+        {
+          display: 'block',
+          position: "fixed",
+          width: "100%",
+          height: "100%",
+          backgroundColor: "white",
+          zIndex: 3000,
+          top: 0,
+          padding: 10,
+        } : {
+          display: 'none'
+        }
+      }
     >
       <div
         className="btn btn-danger"
         style={{
-          position:'sticky',
+          position:'absolute',
           top:20,
           zIndex:999,
           cursor:"pointer" 
