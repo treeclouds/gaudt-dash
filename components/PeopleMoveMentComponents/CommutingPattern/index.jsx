@@ -529,6 +529,7 @@ export const CommutingPattern = () => {
     // TODO: Handle if data change from map to table without change other filter
     if (getTime().length > 1 && transport) {
       getDataPeakTravel();
+      getTravelTimeJakarta();
       if (origin && destination) {
         getCount();
       }
