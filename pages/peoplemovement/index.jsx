@@ -11,6 +11,7 @@ import { CommutingPattern } from "../../components/PeopleMoveMentComponents/Comm
 import { GlossaryComponent } from "../../components";
 import { useRouter } from "next/router";
 import InterventionOpportunity2 from "../../components/PeopleMoveMentComponents/InterventionOpportunity2";
+import InterventionOpportunity3 from "../../components/PeopleMoveMentComponents/InterventionOpportunity3";
 import Head from "next/head";
 
 const PoepleMovement = () => {
@@ -77,7 +78,7 @@ const PoepleMovement = () => {
             <DropdownMoreNav
               className={`${styles.dropdownMoreNav}`}
               name={transport}
-              items={["2 more...", "Intervention Opportunity", "Intervention Opportunity2"]}
+              items={["2 more...", "Intervention Opportunity", "Intervention Opportunity2", "Intervention Opportunity3"]}
               setValue={setTransport}
               setIndex={setIndex}
             />
@@ -114,6 +115,9 @@ const PoepleMovement = () => {
       </div>
       <div style={{ display: indexMenu === 4 ? "initial" : "none" }}>
         <InterventionOpportunity2 setIndex={setIndex}/>
+      </div>
+      <div style={{ display: indexMenu === 5 ? "initial" : "none" }}>
+        <InterventionOpportunity3 setIndex={setIndex}/>
       </div>
     </Layout>
   );

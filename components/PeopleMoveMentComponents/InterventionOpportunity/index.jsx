@@ -165,6 +165,7 @@ const InterventionOpportunity = ({setIndex}) => {
     interventionList?.map((a) => {
       if(graphicMap == a.title) {
         if(a.id == 2) setIndex(4);
+        if(a.id == 3) setIndex(5);
       }
     })
   }, [graphicMap]);
@@ -190,7 +191,7 @@ const InterventionOpportunity = ({setIndex}) => {
       </FilterComponent>
       <div style={{ height: "calc(100vh - 201px)", overflow: "hidden" }}>
         <iframe
-          src={dataIntervention?.viz02?.url_html || DUMMY_URL}
+          src={interventionList?.[0]?.url_html || DUMMY_URL}
           width="100%"
           height="100%"
         ></iframe>
