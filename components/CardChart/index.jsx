@@ -75,7 +75,7 @@ const CardChart = ({ title, icon, option, height, show, setShow, width }) => {
           width: width ? width : "100%",
           height: height ? height : "364px",
         }}
-        option={option}
+        option={option ? option : {}}
         notMerge={true}
       />
     </Card>
