@@ -1,5 +1,5 @@
-import { useState } from "react"
-import WeeklyDatePicker from "../../daterange/weekly"
+import { useState } from "react";
+import WeeklyDatePicker from "../../daterange/weekly";
 import {
   Body,
   ChartsContainer,
@@ -11,79 +11,120 @@ import {
   FilterComponent,
   Header,
   PesonaContainer,
-} from "./element"
-import Image from "next/image"
-import CardChart from "../../CardChart"
-import { DropDown } from "../../inputs/dropdown"
-import { useEffect } from "react"
+  StyledSelect,
+  CustomTimeWrapper,
+} from "./element";
+import Image from "next/image";
+import CardChart from "../../CardChart";
+import { DropDown } from "../../inputs/dropdown";
+import { useEffect } from "react";
 import {
   getActivityDiagram,
   getClusterDistribution,
   getPersonaGroups,
   getTripChain,
   getTripPurpose,
-} from "./getAPI"
-import OutsideAlerter from "./Function"
-import { DiagramZoom } from "./DiagramZoom"
-import DateObject from "react-date-object"
+} from "./getAPI";
+import OutsideAlerter from "./Function";
+import { DiagramZoom } from "./DiagramZoom";
+import DateObject from "react-date-object";
+import Checkbox from "@mui/material/Checkbox";
+import FormControl from "@mui/material/FormControl";
+import ListItemText from "@mui/material/ListItemText";
+import MenuItem from "@mui/material/MenuItem";
+import Slider from "@mui/material/Slider";
+import { styled } from "@mui/material/styles";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import DropDownCustom from "../../inputs/dropdownCustomTrip";
+import Search from "./dropDownSearch";
 
-const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"]
+const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"];
 const ActivityDistribution = () => {
   const defaultValue = [
     new DateObject({ year: 2023, month: 3, day: 1 }), // 1st March 2023
     new DateObject({ year: 2023, month: 3, day: 7 }), // 11th March 2023
-  ]
-  const [selectedWeekly, setSelectedWeekly] = useState(defaultValue)
-  const [cluster, setCluster] = useState()
-  const [clusterslist, setClusterslist] = useState()
-  const [clusterData, setClusterData] = useState()
-  const [personaData, setPersonaData] = useState()
-  const [tripData, setTripData] = useState()
-  const [sunburst, setSunburst] = useState()
-  const [sunburst2, setSunburst2] = useState()
-  const [sankeyData, setSankeyData] = useState()
-  const [node, setNode] = useState()
-  const [personaDesc, setPersonaDesc] = useState()
-  const [show, setShow] = useState(false)
-  const [showDiagram, setShowDiagram] = useState(false)
+  ];
+  const [selectedWeekly, setSelectedWeekly] = useState(defaultValue);
+  const [cluster, setCluster] = useState();
+  const [clusterslist, setClusterslist] = useState();
+  const [clusterData, setClusterData] = useState();
+  const [personaData, setPersonaData] = useState();
+  const [tripData, setTripData] = useState();
+  const [sunburst, setSunburst] = useState();
+  const [sunburst2, setSunburst2] = useState();
+  const [sankeyData, setSankeyData] = useState();
+  const [node, setNode] = useState();
+  const [personaDesc, setPersonaDesc] = useState();
+  const [show, setShow] = useState(false);
+  const [showDiagram, setShowDiagram] = useState(false);
+  const [time, setTime] = useState(["30 Minutes"]);
+  const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
+  const [value, setValue] = useState(0.5);
+  const [customTimeChecked, setCustomTimeChecked] = useState(false);
+  const [custom, setCustom] = useState("All Nodes");
+  const [chipData, setChipData] = useState([
+    { key: 0, label: "Point of Interest", value: "p" },
+    { key: 1, label: "Transportation", value: "t" },
+  ]);
+  const [applyCustomSelection, setApplyCustomSelection] = useState(false);
+
+  //for search
+  const [isOpen, setIsopen] = useState(false);
+  const [viewport, setViewport] = useState({
+    longitude: 106.82289418760786,
+    latitude: -6.191863916599827,
+    zoom: 14,
+  });
+  const [miniReload, setMiniReload] = useState(false);
 
   function createObjects(names, values) {
-    const objectsArray = []
+    const objectsArray = [];
     for (let i = 0; i < names.length; i++) {
       const objectPair = names[i].map((name, index) => ({
         name,
         value: values[i][index],
-      }))
-      objectsArray.push(objectPair)
+      }));
+      objectsArray.push(objectPair);
     }
-    return objectsArray
+    return objectsArray;
   }
 
   function getTime() {
-    const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"))
-    return getTime
+    const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"));
+    return getTime;
   }
+
+  const handleChange = (event) => {
+    setTime(event.target.value);
+  };
+
+  const handleCustomTimeCheck = (event) => {
+    setCustomTimeChecked(event.target.checked);
+  };
+
+  const handleChangeSlider = (event, newValue) => {
+    setValue(newValue);
+  };
 
   useEffect(() => {
     async function getCluster() {
       try {
-        const data = await getClusterDistribution()
+        const data = await getClusterDistribution();
 
-        const newData = data.source.slice(1, data.source.length)
+        const newData = data.source.slice(1, data.source.length);
         const clusters = newData
           .map((a) => a[2])
           .filter((value, index, self) => {
-            return self.indexOf(value) === index
-          })
+            return self.indexOf(value) === index;
+          });
 
         const getData = clusters.map((a) => {
-          const b = newData.filter((c) => c[2] == a).map((d) => d[1])
+          const b = newData.filter((c) => c[2] == a).map((d) => d[1]);
           return {
             name: "Cluster " + a.toString(),
             symbolSize: 5,
             data: b,
             type: "scatter",
-
           };
         });
 
@@ -113,27 +154,27 @@ const ActivityDistribution = () => {
           },
           legend: {
             data: clusters.map((a) => `Cluster ${a}`),
-            top: 'top',
+            top: "top",
           },
           series: getData,
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
     async function getPersona() {
       try {
-        const data = await getPersonaGroups()
+        const data = await getPersonaGroups();
         // const newData =  data.source.slice(1,data.source.length)
-        const newData = data.source.slice(1, data.source.length)
-        setClusterslist(newData.map((a) => "Cluster " + a[0].toString()))
+        const newData = data.source.slice(1, data.source.length);
+        setClusterslist(newData.map((a) => "Cluster " + a[0].toString()));
         if (cluster) {
-          getDiagram(cluster)
-          setPersonaDesc(newData[cluster.split(" ")[1] - 1])
+          getDiagram(cluster);
+          setPersonaDesc(newData[cluster.split(" ")[1] - 1]);
         } else {
-          getDiagram(newData.map((a) => "Cluster " + a[0].toString())[0])
+          getDiagram(newData.map((a) => "Cluster " + a[0].toString())[0]);
 
-          setPersonaDesc(newData[0])
+          setPersonaDesc(newData[0]);
         }
         setPersonaData({
           color: [
@@ -158,7 +199,7 @@ const ActivityDistribution = () => {
               stack: "stack",
               data: newData
                 .map((b, j) => {
-                  return j === i ? b[1] : "-"
+                  return j === i ? b[1] : "-";
                 })
                 .reverse(),
               label: {
@@ -166,7 +207,7 @@ const ActivityDistribution = () => {
                 position: "right",
                 formatter: "{c}",
               },
-            }
+            };
           }),
           grid: {
             left: "0",
@@ -190,17 +231,17 @@ const ActivityDistribution = () => {
               type: "value",
             },
           ],
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
     async function getTrip() {
       try {
-        const data = await getTripPurpose()
+        const data = await getTripPurpose();
         // const newData = data.source.slice(1, data.source.length)
-        const data2 = data.source.slice(1).sort((a, b) => a[1] - b[1])
-        const newData = data2.slice(data2.length - 10, data2.length - 1)
+        const data2 = data.source.slice(1).sort((a, b) => a[1] - b[1]);
+        const newData = data2.slice(data2.length - 10, data2.length - 1);
 
         setTripData({
           color: ["#625ADF"],
@@ -230,16 +271,16 @@ const ActivityDistribution = () => {
               type: "bar",
             },
           ],
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
     async function getDiagram(cluster) {
       try {
         const data = await getActivityDiagram({
           cluster: cluster.split(" ")[1],
-        })
+        });
         const setdata = data.dataset.source.map((a) => {
           return {
             name: a.name.slice(0, 5) + "..",
@@ -255,14 +296,14 @@ const ActivityDistribution = () => {
                           return {
                             name: d.name.slice(0, 5) + "..",
                             value: d.value,
-                          }
+                          };
                         }),
-                  }
+                  };
                 }),
-              }
+              };
             }),
-          }
-        })
+          };
+        });
         setSunburst({
           tooltip: {
             trigger: "item",
@@ -289,11 +330,11 @@ const ActivityDistribution = () => {
               rotate: "radial",
               color: "white",
               formatter: (a) => {
-                return a.value > 50 ? a.name.slice(0, 4) + ".." : " "
+                return a.value > 50 ? a.name.slice(0, 4) + ".." : " ";
               },
             },
           },
-        })
+        });
         setSunburst2({
           tooltip: {
             trigger: "item",
@@ -321,14 +362,34 @@ const ActivityDistribution = () => {
               color: "white",
             },
           },
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
     async function getSankey(time1, time2) {
       try {
-        const data = await getTripChain({ time1, time2, node })
+        let distance = value * 1000;
+        let result = "poi,transport";
+        if (custom === "All Nodes") {
+          result = "poi,transport";
+        } else if (custom === "Transportation Only") {
+          result = "transport";
+        } else if (custom === "Point of interest only") {
+          result = "poi";
+        } else if (custom === "Custom") {
+          const resultString = chipData?.map((item) => item.value).join(",");
+          result = resultString;
+        }
+
+        const data = await getTripChain({
+          time1,
+          time2,
+          viewport,
+          distance,
+          result,
+        });
+
         if (data.nodes.length > 0 && data.links.length > 0) {
           setSankeyData({
             tooltip: {
@@ -344,29 +405,33 @@ const ActivityDistribution = () => {
               data: data.nodes,
               links: data.links,
             },
-          })
+          });
         } else {
-          setSankeyData()
+          setSankeyData();
         }
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
 
-    getPersona()
-    getCluster()
-    getTrip()
+    getPersona();
+    getCluster();
+    getTrip();
     if (selectedWeekly) {
       if (selectedWeekly[0] && selectedWeekly[1]) {
-        if (node) {
-          getSankey(
-            selectedWeekly[0].format("YYYY-MM-DD%20HH:mm:ss").toString(),
-            selectedWeekly[1].format("YYYY-MM-DD%20HH:mm:ss").toString()
-          )
-        }
+        getSankey(
+          selectedWeekly[0].format("YYYY-MM-DD%20HH:mm:ss").toString(),
+          selectedWeekly[1].format("YYYY-MM-DD%20HH:mm:ss").toString()
+        );
       }
     }
-  }, [cluster, selectedWeekly, node, node])
+  }, [cluster, selectedWeekly, node, viewport, value, applyCustomSelection]);
+
+  const CustomSlider = styled(Slider)(() => ({
+    "& .MuiSlider-rail": {
+      backgroundColor: "#EFEEFC",
+    },
+  }));
 
   return (
     <Container>
@@ -384,13 +449,13 @@ const ActivityDistribution = () => {
             <Filter>
               <div className="t14-medium">Filter</div>
               <div style={{ position: "relative" }}>
-              <WeeklyDatePicker
-                defaultValue={defaultValue}
-                value={selectedWeekly}
-                setValue={setSelectedWeekly}
-                handleApply={getTime}
-                rangeOneWeek={false}
-              />
+                <WeeklyDatePicker
+                  defaultValue={defaultValue}
+                  value={selectedWeekly}
+                  setValue={setSelectedWeekly}
+                  handleApply={getTime}
+                  rangeOneWeek={false}
+                />
               </div>
             </Filter>
           </FilterComponent>
@@ -667,12 +732,78 @@ const ActivityDistribution = () => {
               <span style={{ fontWeight: "bolder", fontSize: 16 }}>
                 Trip Chaining
               </span>
-              <div style={{ width: 200 }}>
-                <DropDown
-                  name={node}
-                  items={["poi,transport", "poi", "transport"]}
-                  setValue={setNode}
-                />
+              <div className="d-flex" style={{ columnGap: "10px" }}>
+                <div style={{ width: 400 }}>
+                  <Search
+                    locationClicked={"Select Location"}
+                    isOpen={isOpen}
+                    setIsopen={setIsopen}
+                    setViewport={setViewport}
+                    viewport={viewport}
+                    setMiniReload={setMiniReload}
+                  />
+                </div>
+                <FormControl style={{ width: 300 }}>
+                  <StyledSelect
+                    IconComponent={ExpandMoreIcon}
+                    native={false}
+                    displayEmpty={true}
+                    inputProps={{ "aria-label": "Without label" }}
+                    multiple
+                    fullWidth
+                    value={time}
+                    style={{
+                      fontWeight: 500,
+                      fontFamily: "Inter",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                    }}
+                    onChange={handleChange}
+                    renderValue={(selected) => {
+                      let selectedValue = selected.filter((el) => el !== undefined)
+                        return `${value == 0 ? 1 : value} Km`
+                    }}
+                  >
+                    <p
+                      className="label-dropdown"
+                      style={{
+                        fontSize: "12px",
+                        fontWeight: "400",
+                        margin: "0 0 .75rem 0",
+                      }}
+                    >
+                      Select Radius
+                    </p>
+                    <CustomTimeWrapper style={{ padding: "0 0 0 10px" }}>
+                      <Slider
+                        style={{
+                          color: "#625ADF",
+                        }}
+                        aria-label="Volume"
+                        step={5}
+                        min={0}
+                        max={20}
+                        defaultValue={0}
+                        value={value}
+                        onChange={handleChangeSlider}
+                      />
+                    </CustomTimeWrapper>
+                    <div className="d-flex justify-content-between">
+                      <p className="m-0" style={{ fontSize: "12px", fontFamily: "Inter" }}>1 Km</p>
+                      <p className="m-0" style={{ fontSize: "12px", fontFamily: "Inter" }}>20 Km</p>
+                    </div>
+                  </StyledSelect>
+                </FormControl>
+                <div style={{ width: 400 }}>
+                  <DropDownCustom
+                    name={custom}
+                    setValue={setCustom}
+                    chipData={chipData}
+                    setChipData={setChipData}
+                    setApplyCustomSelection={setApplyCustomSelection}
+                    applyCustomSelection={applyCustomSelection}
+                  />
+                </div>
               </div>
               <div style={{ overflowX: "scroll" }}>
                 <div style={{ width: "2170px", paddingBottom: 30 }}>
@@ -688,7 +819,7 @@ const ActivityDistribution = () => {
         </>
       )}
     </Container>
-  )
-}
+  );
+};
 
-export default ActivityDistribution
+export default ActivityDistribution;
