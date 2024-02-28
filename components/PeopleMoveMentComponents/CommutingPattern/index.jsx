@@ -544,6 +544,15 @@ export const CommutingPattern = () => {
     }
   }, [selectedWeekly, transport, showTable]);
 
+  useEffect(() => {
+    if(summary.origin != "" && summary.destination != "") {
+      listLocationOrigin?.map((val) => {
+        if(val[1] == summary.origin) setOrigin(val);
+        if(val[1] == summary.destination) setDestination(val);
+      })
+    }
+  }, [summary.origin, summary.destination]);
+
   // Function Utils
   function getTime() {
     const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"));

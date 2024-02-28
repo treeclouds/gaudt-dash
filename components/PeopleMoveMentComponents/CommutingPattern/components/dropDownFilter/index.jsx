@@ -27,7 +27,7 @@ const DropDownFilter = ({
   const [dataDestination, setDataDestination] = useState([]);
   const [temp, setTemp] = useState("");
   const [temp2, setTemp2] = useState("");
-
+  
 
   async function getListDestination() {
     try {
@@ -81,8 +81,8 @@ const DropDownFilter = ({
   }
 
   function handleApplyLocal() {
-    setOrigin(temp);
-    setDestination(temp2);
+  setOrigin(temp);
+  setDestination(temp2);
     handleClose();
     setSearchByDropdown(true);
   }
@@ -196,7 +196,7 @@ const DropDownFilter = ({
                   label="Origin"
                   data={temp}
                   setData={setTemp}
-                  globalSummary={[globalSummary?.origin, globalSummary?.destination]}
+                  globalSummary={[removeHalte(globalSummary?.origin), removeHalte(globalSummary?.destination)]}
                   searchByDropdown={searchByDropdown}
                   setSearchByDropdown={setSearchByDropdown}
                 />
@@ -213,7 +213,7 @@ const DropDownFilter = ({
                   label="Destination"
                   data={temp2}
                   setData={setTemp2}
-                  globalSummary={[globalSummary?.origin, globalSummary?.destination]}
+                  globalSummary={[removeHalte(globalSummary?.origin), removeHalte(globalSummary?.destination)]}
                   searchByDropdown={searchByDropdown}
                   setSearchByDropdown={setSearchByDropdown}
                 />
