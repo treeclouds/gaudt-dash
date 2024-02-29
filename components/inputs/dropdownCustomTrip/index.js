@@ -30,9 +30,14 @@ const DropDownCustom = ({
   const [openOption, setOpenOption] = React.useState(false);
   const [isDropdownOpen, setDropdownOpen] = React.useState(true); //bootstrap behavior dropdown
   const handleDelete = (chipToDelete) => () => {
-    setChipData((chips) =>
-      chips.filter((chip) => chip.key !== chipToDelete.key)
-    );
+
+    if(chipData.length <3){
+      alert("Minimum have at least 2 Nodes")
+    }else{
+      setChipData((chips) =>
+        chips.filter((chip) => chip.key !== chipToDelete.key)
+      );
+    }
   };
 
   const addNewChip = (type,value) => {
@@ -160,7 +165,7 @@ const DropDownCustom = ({
                   label={data.label}
                   onDelete={handleDelete(data)}
                   className="chipset-style t14-semibold"
-                  disabled={name!=="Custom"}
+                  disabled={name!=="Custom" }
                 />
                 <span className="text-to"> to</span>
               </div>

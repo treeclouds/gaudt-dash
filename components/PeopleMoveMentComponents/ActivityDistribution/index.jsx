@@ -768,11 +768,12 @@ const ActivityDistribution = () => {
                         fontSize: "12px",
                         fontWeight: "400",
                         margin: "0 0 .75rem 0",
+                        padding:"0 5%" 
                       }}
                     >
                       Select Radius
                     </p>
-                    <CustomTimeWrapper style={{ padding: "0 0 0 10px" }}>
+                    <CustomTimeWrapper>
                       <Slider
                         style={{
                           color: "#625ADF",
@@ -786,7 +787,7 @@ const ActivityDistribution = () => {
                         onChange={handleChangeSlider}
                       />
                     </CustomTimeWrapper>
-                    <div className="d-flex justify-content-between">
+                    <div className="d-flex justify-content-between" style={{padding:"0 5%"}}>
                       <p className="m-0" style={{ fontSize: "12px", fontFamily: "Inter" }}>1 Km</p>
                       <p className="m-0" style={{ fontSize: "12px", fontFamily: "Inter" }}>20 Km</p>
                     </div>
