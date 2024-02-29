@@ -344,3 +344,20 @@ export async function getIntervetionList() {
       })
   })
 }
+
+export async function getWalkScoreFunction(lat, lon, address, apiKey) {
+  let tempCORS = 'https://cors-anywhere.herokuapp.com/'
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${tempCORS}https://api.walkscore.com/score?format=json&address=${encodeURIComponent(address)}&lat=${lat}&lon=${lon}&transit=1&bike=1&wsapikey=${apiKey}`,
+      
+        )
+      .then((res) => {
+        resolve(res)
+      })
+      .catch((err) => {
+        resolve(err)
+      })
+  })
+}

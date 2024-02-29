@@ -84,6 +84,7 @@ const AccessibilityMenu = () => {
   const handleMapClick = (event) => {
     const clickedLatitude = event.lngLat.lat
     const clickedLongitude = event.lngLat.lng
+    console.log("event",event)
     setIsopen(false)
     setViewport({
       ...viewport,
@@ -503,6 +504,7 @@ const AccessibilityMenu = () => {
           // time={time}
           // value={value}
           // customTimeChecked={customTimeChecked}
+          viewport={viewport}
           setTime={setTime}
           buildingCategoryAccepted={buildingCategoryAccepted}
         />

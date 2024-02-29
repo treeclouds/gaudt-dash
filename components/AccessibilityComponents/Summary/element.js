@@ -41,7 +41,7 @@ export const SummaryWrapper = styled.div`
 export const ContentWrapper = styled.div`
   display: grid;
   overflow-y: auto;
-  height: 80%;
+  height: 30%;
   margin-top: 1rem;
 
   &::-webkit-scrollbar {
@@ -50,5 +50,23 @@ export const ContentWrapper = styled.div`
 
   &::-webkit-scrollbar-thumb {
     background-color: #e4e7ec; /* Replace with your desired thumb color */
+  }
+`;
+
+export const WalkScoreWrapper = styled.div`
+  display: grid;
+  border: 1px dotted;
+  border-radius: 5px;
+  
+  text-align: center;
+  padding: 1% 5% ;
+
+  .item-container{
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr ;
+  }
+  h6{
+    min-height:50px ;
+
   }
 `;

@@ -1,7 +1,13 @@
 import Image from "next/image";
-import React from "react";
-import { ContentWrapper, SummaryWrapper, Wrapper } from "./element";
-
+import React, { useEffect, useState } from "react";
+import {
+  ContentWrapper,
+  SummaryWrapper,
+  Wrapper,
+  WalkScoreWrapper,
+} from "./element";
+import CircularProgress from "@mui/material/CircularProgress";
+import { getWalkScoreFunction } from "../../../api/saga";
 const SummaryList = ({
   display = "appear",
   type,
@@ -53,6 +59,7 @@ const Summary = ({
   customTimeChecked,
   setTime,
   buildingCategoryAccepted,
+  viewport,
 }) => {
   const customCategoryOrder = [
     "Airport",
@@ -84,15 +91,75 @@ const Summary = ({
     "Fire Station",
   ];
 
+  const [walkScore, setWalkScore] = useState(null);
+
+  console.log("walkScore", walkScore);
+
+  useEffect(() => {
+    const WalkingScore = async function () {
+      const lat = viewport.latitude;
+      const lon = viewport.longitude;
+      const address = poiData?.metadata?.placename?.text;
+      const apiKey = "db804b6a2cd7716ba5d698df7ff8dff8";
+      const result = await getWalkScoreFunction(lat, lon, address, apiKey);
+      console.log(result);
+      if (result.status === 200) {
+        setWalkScore(result.data);
+      }
+
+      return result;
+    };
+    WalkingScore();
+  }, [viewport]);
+
   return (
     <Wrapper>
+    
+
       <p className="t18-semibold">Selected Location </p>
+      
       <SummaryList
         display="hidden"
         pinName={poiData?.metadata?.placename?.text}
         setTime={setTime}
         type="title"
       />
+
+<WalkScoreWrapper>
+        <h3>Walkscore</h3>
+
+        <div className="item-container">
+          <div>
+            <h6>{walkScore?.description ||"No walk data"}</h6>
+            <CircularProgress
+              variant="determinate"
+              color="success"
+              value={walkScore?.walkscore || 0}
+            />
+            <p>{walkScore?.walkscore}</p>
+          </div>
+          <div>
+            <h6>{walkScore?.bike?.description ||"No bike data"}</h6>
+            <CircularProgress
+              variant="determinate"
+              color="secondary"
+              value={walkScore?.bike?.score || 0}
+            />
+            <p>{walkScore?.bike?.score}</p>
+          </div>
+          <div>
+          <h6>{walkScore?.transit?.description ||"No transit data"}</h6>
+            <CircularProgress
+              variant="determinate"
+              value={walkScore?.transit?.score || 0}
+              color="inherit"
+            />
+            <p>{walkScore?.transit?.score}</p>
+
+
+          </div>
+        </div>
+      </WalkScoreWrapper>
       <hr />
       <p className="t14-bold">POIs within 800 m radius</p>
 
