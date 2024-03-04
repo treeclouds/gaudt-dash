@@ -166,5 +166,5 @@ export const dwellBreakdown = {
   ],
 }
 
-export const listdwellBreakdown = ["TJ", "LRTJ", "MRTJ", "KCI"]
+export const listdwellBreakdown = ["TJ", "LRT", "MRT"]
 export const listdwellAscDsc = ["Highest-Lowest", "Lowest-Highest"]
