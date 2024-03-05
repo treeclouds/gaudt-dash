@@ -22,38 +22,45 @@ const DropDownCustom = ({
   chipData,
   setChipData,
   setApplyCustomSelection,
-  applyCustomSelection
+  applyCustomSelection,
 }) => {
-  let items = ["All Nodes", "Transportation Only", "Point of interest only","Custom"];
- 
+  let items = [
+    "All Nodes",
+    "Transportation Only",
+    "Point of interest only",
+    "Custom",
+  ];
 
   const [openOption, setOpenOption] = React.useState(false);
   const [isDropdownOpen, setDropdownOpen] = React.useState(true); //bootstrap behavior dropdown
   const handleDelete = (chipToDelete) => () => {
-    setChipData((chips) =>
-      chips.filter((chip) => chip.key !== chipToDelete.key)
-    );
+    if (chipData.length < 3) {
+      alert("Minimum have at least 2 Nodes");
+    } else {
+      setChipData((chips) =>
+        chips.filter((chip) => chip.key !== chipToDelete.key)
+      );
+    }
   };
 
-  const addNewChip = (type,value) => {
+  const addNewChip = (type, value) => {
     const latestKey = chipData[chipData.length - 1].key;
     const newKey = latestKey + 1;
 
-    const newChip = { key: newKey, label: type,value:value };
+    const newChip = { key: newKey, label: type, value: value };
 
     setChipData([...chipData, newChip]);
-    setOpenOption(false)
-
+    setOpenOption(false);
   };
-  const handleButtonAdd=()=>{
-    setDropdownOpen(false)
-    setOpenOption(true)
-  }
-  const handleApplyChip=()=>{
-      setDropdownOpen(true)
-      setOpenOption(false)
-      setApplyCustomSelection(!applyCustomSelection)
-  }
+  const handleButtonAdd = () => {
+    setDropdownOpen(false);
+    setOpenOption(true);
+  };
+  const handleApplyChip = () => {
+    setDropdownOpen(true);
+    setOpenOption(false);
+    setApplyCustomSelection(!applyCustomSelection);
+  };
   return (
     <div className={`dropdown ${styles.container}`}>
       <style jsx>{`
@@ -74,14 +81,12 @@ const DropDownCustom = ({
       <div
         className={`${styles.btn}`}
         id="dropdownMenuButton1"
-        data-bs-toggle={isDropdownOpen ? 'dropdown' : undefined}
+        data-bs-toggle={isDropdownOpen ? "dropdown" : undefined}
       >
         {name === "" || !name ? (
           <div className={styles.placeholder}>{placeholder}</div>
         ) : (
-          <div className={`${styles.label} t14-medium`}>
-            {name}
-          </div>
+          <div className={`${styles.label} t14-medium`}>{name}</div>
         )}
 
         <div className={`${styles.icon}`}>
@@ -107,15 +112,13 @@ const DropDownCustom = ({
                   className={`dropdown-item ${styles.dropDownContentActive}`}
                   onClick={() => {
                     setValue(data);
-                    setDropdownOpen(false)
+                    setDropdownOpen(false);
                     if (typeof falseTrue === "boolean") {
                       setFalseTrue(!falseTrue);
                     }
                   }}
                 >
-                  <div>
-                    {data}
-                  </div>
+                  <div>{data}</div>
                   <div className={`${styles.imageCheck}`}>
                     <Image
                       alt="/icons/affordability/check.svg"
@@ -130,7 +133,7 @@ const DropDownCustom = ({
                   className={`dropdown-item ${styles.dropDownContent}`}
                   onClick={() => {
                     setValue(data);
-                    setDropdownOpen(false)
+                    setDropdownOpen(false);
 
                     if (handleApply) {
                       handleApply();
@@ -143,14 +146,14 @@ const DropDownCustom = ({
                   {data}
                 </a>
               )}
-                 {index === 2 && <hr />} 
+              {index === 2 && <hr />}
             </li>
           ))
         ) : (
           <></>
         )}
 
-        <div style={{margin: "5% 0"}} />
+        <div style={{ margin: "5% 0" }} />
         <ChipWrapper>
           {chipData.map((data) => {
             return (
@@ -160,7 +163,7 @@ const DropDownCustom = ({
                   label={data.label}
                   onDelete={handleDelete(data)}
                   className="chipset-style t14-semibold"
-                  disabled={name!=="Custom"}
+                  disabled={name !== "Custom"}
                 />
                 <span className="text-to"> to</span>
               </div>
@@ -173,21 +176,25 @@ const DropDownCustom = ({
               variant="outlined"
               onDelete={handleButtonAdd}
               deleteIcon={<AddIcon />}
-              disabled={chipData?.length > 4 || name!=="Custom"}
+              disabled={chipData?.length > 4 || name !== "Custom"}
             />
             {openOption && (
               <div className="selection-section">
-                <p onClick={() => addNewChip("Point of interest","p")}>
+                <p onClick={() => addNewChip("Point of interest", "p")}>
                   Point of interest
                 </p>
-                <p onClick={() => addNewChip("Transportation","t")}>
+                <p onClick={() => addNewChip("Transportation", "t")}>
                   Transportation
                 </p>
               </div>
             )}
           </div>
-          <Button variant="outlined" onClick={handleApplyChip}>Apply</Button>
         </ChipWrapper>
+        <div style={{ float: "right", marginRight: "1rem" }}>
+          <Button variant="outlined" onClick={handleApplyChip}>
+            Apply
+          </Button>
+        </div>
       </div>
     </div>
   );
