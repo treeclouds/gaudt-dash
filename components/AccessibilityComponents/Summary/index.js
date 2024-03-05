@@ -1,13 +1,12 @@
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
+import { getWalkScoreFunction } from "../../../api/saga";
 import {
   ContentWrapper,
   SummaryWrapper,
-  Wrapper,
   WalkScoreWrapper,
+  Wrapper,
 } from "./element";
-import CircularProgress from "@mui/material/CircularProgress";
-import { getWalkScoreFunction } from "../../../api/saga";
 const SummaryList = ({
   display = "appear",
   type,
@@ -17,7 +16,8 @@ const SummaryList = ({
   setTime,
 }) => {
   return (
-    <SummaryWrapper id={key}>
+    
+    <SummaryWrapper id={key} style={type ==="title"?{border:"none"}:{}}>
       <div>
         {data?.category ? (
           <Image
@@ -114,10 +114,129 @@ const Summary = ({
 
   return (
     <Wrapper>
-    
+      <p className="t18-semibold">Walkscore</p>
+      {/* <WalkScoreWrapper>
+        <div className="item-container">
+          <div className="item-section">
+            <div className="avatar-section">
+              <Image src="/icons/walk.svg" alt="Icon" width={20} height={20} />
+              <p className="t14-bold">Walk</p>
+            </div>
+            <p className="score-section t18-bold">
+              {walkScore?.walkscore || 0}
+            </p>
+            <p className="description-section t12-regular">
+              {walkScore?.description || "No walk data"}
+            </p>
+          </div>
+          <div className="item-section">
+            <div className="avatar-section">
+              <Image src="/icons/cycle.svg" alt="Icon" width={20} height={20} />
+              <p className="t14-bold">Cycle</p>
+            </div>
+            <p className="score-section t18-bold">
+              {walkScore?.bike?.score || 0}
+            </p>
+            <p className="description-section t12-regular">
+              {walkScore?.bike?.description || "No bike data"}
+            </p>
+          </div>
+          <div className="item-section">
+            <div className="avatar-section">
+              <Image
+                src="/icons/transit.svg"
+                alt="Icon"
+                width={20}
+                height={20}
+              />
+              <p className="t14-bold">Transit</p>
+            </div>
+            <p className="score-section t18-bold">
+              {walkScore?.transit?.score || 0}
+            </p>
+            <p className=" description-section t12-regular">
+              {walkScore?.transit?.description || "No transit data"}
+            </p>
+          </div>
+        </div>
+      </WalkScoreWrapper> */}
 
-      <p className="t18-semibold">Selected Location </p>
-      
+      <WalkScoreWrapper>
+        <table className="custom-table">
+          <tr>
+            <td className="separator">
+              <div className="avatar-section">
+                <Image
+                  src="/icons/walk.svg"
+                  alt="Icon"
+                  width={20}
+                  height={20}
+                />
+                <p className="t14-bold">Walk</p>
+              </div>
+            </td>
+            <td className="separator">
+              <div className="avatar-section">
+                <Image
+                  src="/icons/cycle.svg"
+                  alt="Icon"
+                  width={20}
+                  height={20}
+                />
+                <p className="t14-bold">Cycle</p>
+              </div>
+            </td>
+            <td>
+              <div className="avatar-section">
+                <Image
+                  src="/icons/transit.svg"
+                  alt="Icon"
+                  width={20}
+                  height={20}
+                />
+                <p className="t14-bold">Transit</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td className="separator ">
+              <p className="score-section t18-bold">
+                {walkScore?.walkscore || 0}
+              </p>
+            </td>
+            <td className="separator custom-padding">
+              <p className="score-section t18-bold">
+                {walkScore?.bike?.score || 0}
+              </p>
+            </td>
+            <td className="custom-padding">
+              <p className="score-section t18-bold">
+                {walkScore?.transit?.score || 0}
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td className="separator">
+              <p className="description-section t12-regular">
+                {walkScore?.description || "No walk data"}
+              </p>
+            </td>
+            <td className="separator custom-padding">
+              <p className="description-section t12-regular">
+                {walkScore?.bike?.description || "No bike data"}
+              </p>
+            </td>
+            <td className="custom-padding">
+              <p className="description-section t12-regular">
+                {walkScore?.transit?.description || "No transit data"}
+              </p>
+            </td>
+          </tr>
+        </table>
+      </WalkScoreWrapper>
+
+      <p className="t18-semibold">Selected Area </p>
+
       <SummaryList
         display="hidden"
         pinName={poiData?.metadata?.placename?.text}
@@ -125,41 +244,6 @@ const Summary = ({
         type="title"
       />
 
-<WalkScoreWrapper>
-        <h3>Walkscore</h3>
-
-        <div className="item-container">
-          <div>
-            <h6>{walkScore?.description ||"No walk data"}</h6>
-            <CircularProgress
-              variant="determinate"
-              color="success"
-              value={walkScore?.walkscore || 0}
-            />
-            <p>{walkScore?.walkscore}</p>
-          </div>
-          <div>
-            <h6>{walkScore?.bike?.description ||"No bike data"}</h6>
-            <CircularProgress
-              variant="determinate"
-              color="secondary"
-              value={walkScore?.bike?.score || 0}
-            />
-            <p>{walkScore?.bike?.score}</p>
-          </div>
-          <div>
-          <h6>{walkScore?.transit?.description ||"No transit data"}</h6>
-            <CircularProgress
-              variant="determinate"
-              value={walkScore?.transit?.score || 0}
-              color="inherit"
-            />
-            <p>{walkScore?.transit?.score}</p>
-
-
-          </div>
-        </div>
-      </WalkScoreWrapper>
       <hr />
       <p className="t14-bold">POIs within 800 m radius</p>
 

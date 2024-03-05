@@ -350,7 +350,7 @@ export async function getWalkScoreFunction(lat, lon, address, apiKey) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${tempCORS}https://api.walkscore.com/score?format=json&address=${encodeURIComponent(address)}&lat=${lat}&lon=${lon}&transit=1&bike=1&wsapikey=${apiKey}`,
+        `https://api.walkscore.com/score?format=json&address=${encodeURIComponent(address)}&lat=${lat}&lon=${lon}&transit=1&bike=1&wsapikey=${apiKey}`,
       
         )
       .then((res) => {

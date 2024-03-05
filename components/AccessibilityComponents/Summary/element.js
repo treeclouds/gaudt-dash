@@ -17,6 +17,14 @@ export const Wrapper = styled.div`
 export const SummaryWrapper = styled.div`
   display: grid;
   grid-template-columns: 7% 1fr;
+  border: 1px solid #D0D5DD;
+  border-radius: 6px;
+  margin-bottom:1rem ;
+  padding: 2% 2% ;
+
+  .no-border{
+    border: none !important;
+  }
   .route-wrapper {
     display: flex;
     flex-direction: row;
@@ -55,18 +63,47 @@ export const ContentWrapper = styled.div`
 
 export const WalkScoreWrapper = styled.div`
   display: grid;
-  border: 1px dotted;
-  border-radius: 5px;
-  
-  text-align: center;
-  padding: 1% 5% ;
+  border: 1px solid #d0d5dd;
+  border-radius: 15px;
 
-  .item-container{
+  padding: .81rem;
+
+  .item-container {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr ;
+    justify-content:center ;
+    column-gap: 2rem;
   }
-  h6{
-    min-height:50px ;
+  .item-section {
+    display: grid;
+    text-align: left ;
+  }
+  .avatar-section {
+    display: flex;
+    flex-direction:row ;
+    color: #625adf;
+    height: 25px ;
+    justify-content:center ;
 
   }
+  .score-section{
+    display: grid;
+    align-items: center;
+  }
+
+  .description-section{
+    width: 70% ;
+    white-space: pre-line;
+  }
+  .separator{
+    border-right: 1px dotted #D0D5DD;
+  }
+  .custom-table{
+    width: 100%; /* Set the table width */
+  table-layout: fixed; /* Distribute width evenly among columns */
+  }
+
+  .custom-padding{
+   padding-left: 2%;
+  }
+  
 `;
