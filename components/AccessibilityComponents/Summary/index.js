@@ -1,7 +1,12 @@
 import Image from "next/image";
-import React from "react";
-import { ContentWrapper, SummaryWrapper, Wrapper } from "./element";
-
+import React, { useEffect, useState } from "react";
+import { getWalkScoreFunction } from "../../../api/saga";
+import {
+  ContentWrapper,
+  SummaryWrapper,
+  WalkScoreWrapper,
+  Wrapper,
+} from "./element";
 const SummaryList = ({
   display = "appear",
   type,
@@ -11,7 +16,8 @@ const SummaryList = ({
   setTime,
 }) => {
   return (
-    <SummaryWrapper id={key}>
+    
+    <SummaryWrapper id={key} style={type ==="title"?{border:"none"}:{}}>
       <div>
         {data?.category ? (
           <Image
@@ -53,6 +59,7 @@ const Summary = ({
   customTimeChecked,
   setTime,
   buildingCategoryAccepted,
+  viewport,
 }) => {
   const customCategoryOrder = [
     "Airport",
@@ -84,15 +91,159 @@ const Summary = ({
     "Fire Station",
   ];
 
+  const [walkScore, setWalkScore] = useState(null);
+
+  console.log("walkScore", walkScore);
+
+  useEffect(() => {
+    const WalkingScore = async function () {
+      const lat = viewport.latitude;
+      const lon = viewport.longitude;
+      const address = poiData?.metadata?.placename?.text;
+      const apiKey = "db804b6a2cd7716ba5d698df7ff8dff8";
+      const result = await getWalkScoreFunction(lat, lon, address, apiKey);
+      console.log(result);
+      if (result.status === 200) {
+        setWalkScore(result.data);
+      }
+
+      return result;
+    };
+    WalkingScore();
+  }, [viewport]);
+
   return (
     <Wrapper>
-      <p className="t18-semibold">Selected Location </p>
+      <p className="t18-semibold">Walkscore</p>
+      {/* <WalkScoreWrapper>
+        <div className="item-container">
+          <div className="item-section">
+            <div className="avatar-section">
+              <Image src="/icons/walk.svg" alt="Icon" width={20} height={20} />
+              <p className="t14-bold">Walk</p>
+            </div>
+            <p className="score-section t18-bold">
+              {walkScore?.walkscore || 0}
+            </p>
+            <p className="description-section t12-regular">
+              {walkScore?.description || "No walk data"}
+            </p>
+          </div>
+          <div className="item-section">
+            <div className="avatar-section">
+              <Image src="/icons/cycle.svg" alt="Icon" width={20} height={20} />
+              <p className="t14-bold">Cycle</p>
+            </div>
+            <p className="score-section t18-bold">
+              {walkScore?.bike?.score || 0}
+            </p>
+            <p className="description-section t12-regular">
+              {walkScore?.bike?.description || "No bike data"}
+            </p>
+          </div>
+          <div className="item-section">
+            <div className="avatar-section">
+              <Image
+                src="/icons/transit.svg"
+                alt="Icon"
+                width={20}
+                height={20}
+              />
+              <p className="t14-bold">Transit</p>
+            </div>
+            <p className="score-section t18-bold">
+              {walkScore?.transit?.score || 0}
+            </p>
+            <p className=" description-section t12-regular">
+              {walkScore?.transit?.description || "No transit data"}
+            </p>
+          </div>
+        </div>
+      </WalkScoreWrapper> */}
+
+      <WalkScoreWrapper>
+        <table className="custom-table">
+          <tr>
+            <td className="separator">
+              <div className="avatar-section">
+                <Image
+                  src="/icons/walk.svg"
+                  alt="Icon"
+                  width={20}
+                  height={20}
+                />
+                <p className="t14-bold">Walk</p>
+              </div>
+            </td>
+            <td className="separator">
+              <div className="avatar-section">
+                <Image
+                  src="/icons/cycle.svg"
+                  alt="Icon"
+                  width={20}
+                  height={20}
+                />
+                <p className="t14-bold">Cycle</p>
+              </div>
+            </td>
+            <td>
+              <div className="avatar-section">
+                <Image
+                  src="/icons/transit.svg"
+                  alt="Icon"
+                  width={20}
+                  height={20}
+                />
+                <p className="t14-bold">Transit</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td className="separator ">
+              <p className="score-section t18-bold">
+                {walkScore?.walkscore || 0}
+              </p>
+            </td>
+            <td className="separator custom-padding">
+              <p className="score-section t18-bold">
+                {walkScore?.bike?.score || 0}
+              </p>
+            </td>
+            <td className="custom-padding">
+              <p className="score-section t18-bold">
+                {walkScore?.transit?.score || 0}
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td className="separator">
+              <p className="description-section t12-regular">
+                {walkScore?.description || "No walk data"}
+              </p>
+            </td>
+            <td className="separator custom-padding">
+              <p className="description-section t12-regular">
+                {walkScore?.bike?.description || "No bike data"}
+              </p>
+            </td>
+            <td className="custom-padding">
+              <p className="description-section t12-regular">
+                {walkScore?.transit?.description || "No transit data"}
+              </p>
+            </td>
+          </tr>
+        </table>
+      </WalkScoreWrapper>
+
+      <p className="t18-semibold">Selected Area </p>
+
       <SummaryList
         display="hidden"
         pinName={poiData?.metadata?.placename?.text}
         setTime={setTime}
         type="title"
       />
+
       <hr />
       <p className="t14-bold">POIs within 800 m radius</p>
 

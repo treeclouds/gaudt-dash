@@ -17,6 +17,14 @@ export const Wrapper = styled.div`
 export const SummaryWrapper = styled.div`
   display: grid;
   grid-template-columns: 7% 1fr;
+  border: 1px solid #D0D5DD;
+  border-radius: 6px;
+  margin-bottom:1rem ;
+  padding: 2% 2% ;
+
+  .no-border{
+    border: none !important;
+  }
   .route-wrapper {
     display: flex;
     flex-direction: row;
@@ -41,7 +49,7 @@ export const SummaryWrapper = styled.div`
 export const ContentWrapper = styled.div`
   display: grid;
   overflow-y: auto;
-  height: 80%;
+  height: 30%;
   margin-top: 1rem;
 
   &::-webkit-scrollbar {
@@ -51,4 +59,51 @@ export const ContentWrapper = styled.div`
   &::-webkit-scrollbar-thumb {
     background-color: #e4e7ec; /* Replace with your desired thumb color */
   }
+`;
+
+export const WalkScoreWrapper = styled.div`
+  display: grid;
+  border: 1px solid #d0d5dd;
+  border-radius: 15px;
+
+  padding: .81rem;
+
+  .item-container {
+    display: grid;
+    justify-content:center ;
+    column-gap: 2rem;
+  }
+  .item-section {
+    display: grid;
+    text-align: left ;
+  }
+  .avatar-section {
+    display: flex;
+    flex-direction:row ;
+    color: #625adf;
+    height: 25px ;
+    justify-content:center ;
+
+  }
+  .score-section{
+    display: grid;
+    align-items: center;
+  }
+
+  .description-section{
+    width: 70% ;
+    white-space: pre-line;
+  }
+  .separator{
+    border-right: 1px dotted #D0D5DD;
+  }
+  .custom-table{
+    width: 100%; /* Set the table width */
+  table-layout: fixed; /* Distribute width evenly among columns */
+  }
+
+  .custom-padding{
+   padding-left: 2%;
+  }
+  
 `;
