@@ -16,6 +16,7 @@ import Papa from "papaparse"
 import { DropDown } from "../../inputs/dropdown"
 import Image from "next/image"
 import { getInterventionFuntion, getIntervetionList } from "../../../api/saga"
+
 const MAPBOX_ACCESS_TOKEN =
   "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ"
 const MALE_COLOR = [0, 128, 255]
@@ -103,6 +104,7 @@ const InterventionOpportunity = ({setIndex}) => {
 
   const [graphicMap, setGraphicMap] = useState("");
 
+
   useEffect(() => {
     if (!getJsonBackup) {
       load({
@@ -142,31 +144,31 @@ const InterventionOpportunity = ({setIndex}) => {
   }, [Filter, time1, time2])
 
   useEffect(()=>{
-    const Intervention = async function(){
-      const result = await getInterventionFuntion()
-      if(result.status===200){
-        setDataIntervention((result.data))
-      }
-    }
-    
     const InterventionList = async function(){
       const result = await getIntervetionList()
       if(result.status===200){
-        setGraphicMap(result.data[0].title)
         setInterventionList((result.data))
       }
     }
 
-    Intervention();
     InterventionList();
-  },[graphicMap])
+  },[])
 
   useEffect(() => {
-    interventionList?.map((a) => {
-      if(graphicMap == a.title) {
-        if(a.id == 2) setIndex(4);
-      }
-    })
+
+    setGraphicMap(graphicMap)
+
+    //what for???????
+
+    // interventionList?.map((a) => {
+    //   if(graphicMap == a.title) {
+    //     if(a.id == 2) setIndex(4);
+    //   }
+    // })
+
+    let data = interventionList?.filter((val)=> val.title == graphicMap)
+    console.log(data)
+    setDataIntervention((data))
   }, [graphicMap]);
 
   return (
@@ -190,7 +192,7 @@ const InterventionOpportunity = ({setIndex}) => {
       </FilterComponent>
       <div style={{ height: "calc(100vh - 201px)", overflow: "hidden" }}>
         <iframe
-          src={dataIntervention?.viz02?.url_html || DUMMY_URL}
+          src={dataIntervention?.[0]?.url_html || DUMMY_URL}
           width="100%"
           height="100%"
         ></iframe>
