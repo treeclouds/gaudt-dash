@@ -33,7 +33,7 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
             <div>
               <img src={"/icons/accessibility-icon.svg"} alt="accessibility-icon"/>
               <img src={"/icons/accessibility-black-icon.svg"} alt="accessibility-icon"/>
-              <Link href="/accessibility/accessibility">Accessibility</Link>
+              <Link href="/accessibility/main">Accessibility</Link>
             </div>
           </div>
         </div>
