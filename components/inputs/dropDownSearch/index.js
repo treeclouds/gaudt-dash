@@ -82,7 +82,7 @@ const DropDownSearch = ({
           value={search ? search : data}
           placeholder={`Select ${label}`}
         />
-        <div className={styles.image}>
+        {/* <div className={styles.image}>
           {isOpen ? (
             <Image
               alt={icon ? icon : "/icons/dropdownOpen.svg"}
@@ -100,7 +100,7 @@ const DropDownSearch = ({
               style={{ marginRight: "14px" }}
             />
           )}
-        </div>
+        </div> */}
       </div>
       <div style={{ position: "relative" }}>
         {isOpen ? (
