@@ -72,6 +72,7 @@ export const Divider = styled.div`
 export const StyledSelect = styled(Select)`
   border-radius: 8px;
   font-size: 14px;
+  border: 1px solid #e4e7ec;
 `;
 
 export const CustomTimeWrapper = styled.div`

@@ -163,7 +163,7 @@ const DropDownCustom = ({
                   label={data.label}
                   onDelete={handleDelete(data)}
                   className="chipset-style t14-semibold"
-                  disabled={name !== "Custom"}
+                  disabled={name !== "Custom" || chipData?.length <3 }
                 />
                 <span className="text-to"> to</span>
               </div>
@@ -171,6 +171,7 @@ const DropDownCustom = ({
           })}
 
           <div className="wrapper-add-section">
+        
             <Chip
               className="addingChip-icon"
               variant="outlined"
