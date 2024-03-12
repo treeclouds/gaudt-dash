@@ -10,6 +10,9 @@ import MenuNav from './MenuNav'
 import GlossaryComponent from './GlossaryComponent'
 import AccessibilityComponents from './AccessibilityComponents'
 import RoadPlanner from './RoadPlannerComponents'
+import GoodCityComponent from './GoodCityComponents'
+import MenuNavGoodCity from './MenuNavGoodCity'
+
 
 export {
   WelcomeHeader,
@@ -23,5 +26,7 @@ export {
   SearchSection,
   MenuNav,
   AccessibilityComponents,
-  RoadPlanner
+  RoadPlanner,
+  GoodCityComponent,
+  MenuNavGoodCity
 };
