@@ -59,7 +59,7 @@ const DashboardHome = ({ token }) => {
     {
       id: 1,
       title: "Good City Score",
-      date: "Coming soon",
+      date: `${today.diff("2 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/multi-icon.svg",
       description:
