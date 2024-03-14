@@ -18,7 +18,6 @@ const Menu = ({ MenuList, setOpen, open }) => {
             <div
               className="navItem"
               key={index}
-              onClick={() => handleClick(index)}
             >
               <NavItem
                 item={val.name}
