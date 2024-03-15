@@ -472,6 +472,11 @@ const AccessibilityMenu = () => {
               key={index}
               paths={convertDataForGoogle(polygon.geometry.coordinates?.[0])}
               options={polygon.properties}
+              onLoad={polygon => {
+                polygon.addListener("click", (e) => {
+                  handleMapClick(e);
+                });
+              }}
             />
           ))}
       </GoogleMap>
