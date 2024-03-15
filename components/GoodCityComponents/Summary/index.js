@@ -92,7 +92,6 @@ const Summary = ({
 
   const [walkScore, setWalkScore] = useState(null);
 
-  console.log("walkScore", walkScore);
 
   useEffect(() => {
     const WalkingScore = async function () {
@@ -101,7 +100,7 @@ const Summary = ({
       const address = poiData?.metadata?.placename?.text;
       const apiKey = "db804b6a2cd7716ba5d698df7ff8dff8";
       const result = await getWalkScoreFunction(lat, lon, address, apiKey);
-      console.log(result);
+
       if (result.status === 200) {
         setWalkScore(result.data);
       }

@@ -26,7 +26,12 @@ import Summary from "./Summary";
 
 import EmptyComponent from "./EmptyContent";
 import Search from "./dropDownSearch";
-import { GoogleMap, LoadScript } from "@react-google-maps/api";
+import {
+  GoogleMap,
+  LoadScript,
+  Marker as MarkerGoogle,
+  Polygon,
+} from "@react-google-maps/api";
 
 const AccessibilityMenu = () => {
   const intialData = [
@@ -85,20 +90,21 @@ const AccessibilityMenu = () => {
     { label: "Driving", value: "driving" },
   ]);
   const [viewport, setViewport] = useState({
-    longitude: 106.8456,
-    latitude: -6.2088,
+    longitude: -122.3295,
+    latitude: 47.6085,
     zoom: 14,
   });
 
   const handleMapClick = (event) => {
-    const clickedLatitude = event.lngLat.lat;
-    const clickedLongitude = event.lngLat.lng;
-    console.log("event", event);
+    const { latLng } = event;
+    const lat = latLng.lat();
+    const lng = latLng.lng();
+
     setIsopen(false);
     setViewport({
       ...viewport,
-      longitude: clickedLongitude,
-      latitude: clickedLatitude,
+      longitude: lng,
+      latitude: lat,
     });
   };
   const handleChangeSlider = (event, newValue) => {
@@ -443,14 +449,31 @@ const AccessibilityMenu = () => {
     </Map>
   );
 
+  const convertDataForGoogle = (value) => {
+    return value.map(([lng, lat]) => ({ lat: lat, lng: lng }));
+  };
+
   const googleMapView = (
-    <LoadScript googleMapsApiKey="YOUR_API_KEY">
+    <LoadScript googleMapsApiKey="AIzaSyCzU8L17m3l1GxNtzaC2CRpFwtFirf41Uk">
       <GoogleMap
         mapContainerStyle={{ height: "calc(100vh - 196px)", width: "100%" }}
-        zoom={10}
+        zoom={15}
         center={{ lat: viewport.latitude, lng: viewport.longitude }}
+        onClick={handleMapClick}
       >
-        {/* Add additional components like markers, polygons, etc. here */}
+        <MarkerGoogle
+          position={{ lat: viewport.latitude, lng: viewport.longitude }}
+          title="Center Location"
+        />
+
+        {isoData &&
+          isoData?.features.map((polygon, index) => (
+            <Polygon
+              key={index}
+              paths={convertDataForGoogle(polygon.geometry.coordinates?.[0])}
+              options={polygon.properties}
+            />
+          ))}
       </GoogleMap>
     </LoadScript>
   );
@@ -562,13 +585,13 @@ const AccessibilityMenu = () => {
         </div>
       </Wrapper>
       <div>
-        {miniReload ? (
+        {/* {miniReload ? (
           <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
         ) : (
           commonMapView
-        )}
+        )} */}
 
-        {/* {googleMapView} */}
+        {googleMapView}
       </div>
 
       {time?.length === 0 ? (
