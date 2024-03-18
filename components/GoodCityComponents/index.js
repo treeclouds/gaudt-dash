@@ -1,0 +1,629 @@
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import Checkbox from "@mui/material/Checkbox";
+import FormControl from "@mui/material/FormControl";
+import ListItemText from "@mui/material/ListItemText";
+import MenuItem from "@mui/material/MenuItem";
+import Slider from "@mui/material/Slider";
+import "mapbox-gl/dist/mapbox-gl.css";
+import Image from "next/image";
+import React, { useEffect, useState, useCallback } from "react";
+import Map, {
+  Layer,
+  Marker,
+  Source,
+  FullscreenControl,
+  NavigationControl,
+} from "react-map-gl";
+import {
+  getIsochroneJsonFunction,
+  getNearByPointIconBuildingFunction,
+  getPOIFunction,
+} from "../../api/saga";
+import Filter from "../filter/components/layer";
+import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
+import Legend from "./Legend";
+import Summary from "./Summary";
+
+import EmptyComponent from "./EmptyContent";
+import Search from "./dropDownSearch";
+import {
+  GoogleMap,
+  LoadScript,
+  Marker as MarkerGoogle,
+  Polygon,
+} from "@react-google-maps/api";
+
+const AccessibilityMenu = () => {
+  const intialData = [
+    { label: "Driving", value: "driving" },
+    { label: "Driving-Traffic", value: "driving-traffic" },
+    { label: "Walking", value: "walking" },
+    { label: "Cycling", value: "cycling" },
+  ];
+
+  //if u want to display selected category just uncomment the one that you wanted to display
+  const buildingCategoryAccepted = [
+    // "Airport",
+    // "Mall",
+    // "Hospital",
+    // "University",
+    // "College",
+    // "School",
+    // "Kindergarten",
+    // "Commercial Area",
+    // "Convenience Store",
+    // "Marketplace",
+    // "Park",
+    // "Playground",
+    // "Pitch",
+    // "Car Parking",
+    // "Church",
+    // "Place of Worship",
+    // "Buddhist Temple",
+    // "Mosque",
+    // "Clinic",
+    // "Dentist",
+    // "Pharmacy",
+    // "Hotel",
+    // "Bakery",
+    // "Restaurant",
+    // "Cafe",
+    // "Gas Station",
+    // "Fire Station",
+  ];
+
+  const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
+  const [isoData, setIsoData] = useState(null);
+  const [iconBuildings, setIconBuildings] = useState(null);
+  const [poiData, setPoiData] = useState(null);
+  const [miniReload, setMiniReload] = useState(false);
+  const [isOpen, setIsopen] = useState(false);
+  const token =
+    "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+
+  const [time, setTime] = useState(["30 Minutes"]);
+  const [value, setValue] = useState(5);
+  const [zoom, setZoom] = useState(14);
+
+  const [customTimeChecked, setCustomTimeChecked] = useState(false);
+  const [filter, setFilter] = useState([
+    { label: "Driving", value: "driving" },
+  ]);
+  const [viewport, setViewport] = useState({
+    longitude: -122.3295,
+    latitude: 47.6085,
+    zoom: 14,
+  });
+
+  const handleMapClick = (event) => {
+    const { latLng } = event;
+    const lat = latLng.lat();
+    const lng = latLng.lng();
+
+    setIsopen(false);
+    setViewport({
+      ...viewport,
+      longitude: lng,
+      latitude: lat,
+    });
+  };
+  const handleChangeSlider = (event, newValue) => {
+    setValue(newValue);
+  };
+  const handleChange = (event) => {
+    setTime(event.target.value);
+  };
+
+  const handleCustomTimeCheck = (event) => {
+    setCustomTimeChecked(event.target.checked);
+  };
+  useEffect(() => {
+    const IsoChrone = async function () {
+      const newTime = customTimeChecked ? [...time, value] : time;
+      const resultTime = newTime
+        .map((item) => {
+          if (typeof item === "string") {
+            const valueWithoutMinutes = item.replace(/ minutes/gi, "");
+            return parseInt(valueWithoutMinutes);
+          } else {
+            return item;
+          }
+        })
+        .filter((item) => !isNaN(item));
+
+      const uniqueResultTime = [...new Set(resultTime)]; //remove duplicate minutes
+      let payload = {
+        time: uniqueResultTime.join(),
+        mode: filter[0].value,
+        location: `${viewport.longitude},${viewport.latitude}`,
+      };
+      const result = await getIsochroneJsonFunction(payload, token);
+      if (result.status === 200) {
+        setIsoData(result.data);
+      }
+      return result;
+    };
+
+    const POI = async function () {
+      const newTime = customTimeChecked ? [...time, value] : time;
+      const resultTime = newTime
+        .map((item) => {
+          if (typeof item === "string") {
+            const valueWithoutMinutes = item.replace(/ minutes/gi, "");
+            return parseInt(valueWithoutMinutes);
+          } else {
+            return item;
+          }
+        })
+        .filter((item) => !isNaN(item));
+
+      let payload2 = {
+        limit: 50,
+        radius: 800,
+        location: `${viewport.longitude},${viewport.latitude}`,
+      };
+
+      const result = await getPOIFunction(payload2, token);
+      if (result?.status === 200) {
+        const minDistances = {};
+
+        const filteredArray = result?.data?.dataset.source.reduce(
+          (result, item) => {
+            const category = item.category;
+            const distance = item.distance;
+
+            if (!minDistances[category] || distance < minDistances[category]) {
+              minDistances[category] = distance;
+              result[category] = [item];
+            } else if (distance === minDistances[category]) {
+              result[category].push(item);
+            }
+
+            return result;
+          },
+          {}
+        );
+
+        const finalResult = Object.values(filteredArray).flatMap(
+          (items) => items
+        );
+
+        result.data.dataset.source = finalResult;
+
+        setPoiData(result?.data);
+
+        let poiDataID = result?.data?.metadata?.json_id;
+        if (poiDataID) {
+          const encodedUrl = poiDataID.replace("+", "%2B");
+          const resultIcon = await getNearByPointIconBuildingFunction(
+            encodedUrl
+          );
+          if (resultIcon?.status === 200) {
+            let modifiedFeatures;
+
+            modifiedFeatures = resultIcon?.data?.features?.filter((val) => {
+              const zoomToAcceptedCategories = {
+                13: ["Mall", "Airport", "Hospital", "University", "College"],
+                14: [
+                  "Museum",
+                  "Park",
+                  "Supermarket",
+                  "Marketplace",
+                  "Convenience Store",
+                ],
+                15: [
+                  "Car Parking",
+                  "Gas Station",
+                  "Clinic",
+                  "Stadium",
+                  "Commercial Area",
+                  "Fire Station",
+                ],
+                16: [
+                  "Playground",
+                  "Church",
+                  "Pitch",
+                  "Place of Worship",
+                  "Kindergarten",
+                  "Dentist",
+                  "Pharmacy",
+                  "Buddhist Temple",
+                ],
+                17: ["Hotel", "Bakery", "Restaurant", "Cafe", "Mosque"],
+              };
+              if (zoom >= 18) {
+                return true;
+              }
+              const acceptedCategories = zoomToAcceptedCategories[zoom];
+              if (acceptedCategories) {
+                return acceptedCategories.includes(val.properties.category_en);
+              }
+            });
+            const modifiedResultIcon = {
+              ...resultIcon.data,
+              features: modifiedFeatures,
+            };
+            const originalIcon = { ...resultIcon.data };
+            setIconBuildings(modifiedResultIcon); //display initially first
+            setOriginalIconBuildings(originalIcon); //for generate whole iconPOI for filter without API
+          }
+        }
+      }
+      return result;
+    };
+
+    POI();
+    IsoChrone();
+    return () => {
+      setIsoData(null);
+      setPoiData(null);
+      setIconBuildings(null);
+    };
+  }, [time, value, filter, viewport]); // eslint-disable-line
+
+  const [originalIcon, setOriginalIconBuildings] = useState(null);
+  const handleZoom = (newZoom) => {
+    setZoom(Math.round(newZoom));
+    handleIconBuildingsModification(); // useCallback for performance
+  };
+
+  const handleIconBuildingsModification = useCallback(() => {
+    let modifiedFeatures = originalIcon?.features?.filter((val) => {
+      const zoomToAcceptedCategories = {
+        13: ["Mall", "Airport", "Hospital", "University", "College"],
+        14: [
+          "Mall",
+          "Airport",
+          "Hospital",
+          "University",
+          "College",
+          "Museum",
+          "Park",
+          "Supermarket",
+          "Marketplace",
+          "Convenience Store",
+        ],
+        15: [
+          "Car Parking",
+          "Gas Station",
+          "Clinic",
+          "Stadium",
+          "Commercial Area",
+          "Fire Station",
+          "Museum",
+          "Park",
+          "Supermarket",
+          "Marketplace",
+          "Convenience Store",
+        ],
+        16: [
+          "Car Parking",
+          "Gas Station",
+          "Clinic",
+          "Stadium",
+          "Commercial Area",
+          "Fire Station",
+          "Playground",
+          "Church",
+          "Pitch",
+          "Place of Worship",
+          "Kindergarten",
+          "Dentist",
+          "Pharmacy",
+          "Buddhist Temple",
+        ],
+        17: [
+          "Hotel",
+          "Bakery",
+          "Restaurant",
+          "Cafe",
+          "Mosque",
+          "Playground",
+          "Church",
+          "Pitch",
+          "Place of Worship",
+          "Kindergarten",
+          "Dentist",
+          "Pharmacy",
+          "Buddhist Temple",
+        ],
+      };
+      if (zoom >= 18) {
+        return true;
+      }
+      const acceptedCategories = zoomToAcceptedCategories[zoom];
+      if (acceptedCategories) {
+        return acceptedCategories.includes(val.properties.category_en);
+      }
+    });
+    const modifiedResultIcon = {
+      ...originalIcon,
+      features: modifiedFeatures,
+    };
+    setIconBuildings(modifiedResultIcon);
+  }, [originalIcon, zoom]);
+
+  const filteredIconBuildings = {
+    ...iconBuildings,
+    features:
+      buildingCategoryAccepted.length === 0
+        ? iconBuildings?.features
+        : iconBuildings?.features?.filter((feature) =>
+            buildingCategoryAccepted.includes(feature?.properties?.category_en)
+          ),
+  };
+
+  const commonMapView = (
+    <Map
+      initialViewState={{
+        longitude: viewport.longitude,
+        latitude: viewport.latitude,
+        zoom: viewport.zoom,
+      }}
+      style={{ height: "calc(100vh - 196px)", width: "100%" }}
+      mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
+      mapboxAccessToken={token}
+      onClick={handleMapClick}
+      onZoom={(e) => {
+        handleZoom(e.viewState.zoom);
+      }}
+    >
+      <NavigationControl
+        position="bottom-left"
+        style={{
+          position: "fixed",
+          bottom: 60 - -70,
+          left: "1vw",
+
+          borderRadius: " 0px 0px 5px 5px",
+        }}
+      />
+      <FullscreenControl
+        position="bottom-left"
+        style={{
+          position: "fixed",
+          bottom: 147.4 - -70,
+
+          left: "1vw",
+          borderBottom: 0,
+          borderRadius: "5px 5px 0 0",
+        }}
+      />
+      <div style={{ position: "fixed", bottom: 90, left: 40, zIndex: 999 }}>
+        Zoom Level: {Math.round(zoom)}
+      </div>
+      <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
+        <div style={{ color: "blue", fontSize: "24px" }}>
+          <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
+        </div>
+      </Marker>
+      {/* comment this first just in case */}
+      {/* {filteredIconBuildings &&
+        filteredIconBuildings?.features?.map((val, index) => (
+          <div key={index}>
+            <Marker
+              latitude={val.geometry.coordinates[1]}
+              longitude={val.geometry.coordinates[0]}
+            >
+              <div
+                style={{
+                  color: "black",
+                  fontSize: "12px",
+                  fontFamily: "Inter",
+                }}
+              >
+                <Image
+                  src={`/icons_maki/${val.properties.maki}.svg`}
+                  alt="Icon"
+                  width={15}
+                  height={15}
+                />
+                <label> {val?.properties?.name || ""}</label>
+              </div>
+            </Marker>
+          </div>
+        ))} */}
+
+      {isoData && (
+        <Source id="iso" type="geojson" data={isoData}>
+          <Layer
+            id="isoLayer"
+            type="fill"
+            paint={{
+              "fill-color": [
+                "match",
+                ["get", "contour"],
+                15,
+                "#625ADF",
+                30,
+                "#64B6E1",
+                60,
+                "#FEC84B",
+                "#F79009",
+              ],
+              "fill-opacity": 0.2,
+            }}
+          />
+        </Source>
+      )}
+    </Map>
+  );
+
+  const convertDataForGoogle = (value) => {
+    return value.map(([lng, lat]) => ({ lat: lat, lng: lng }));
+  };
+
+  const googleMapView = (
+    <LoadScript googleMapsApiKey="AIzaSyCzU8L17m3l1GxNtzaC2CRpFwtFirf41Uk">
+      <GoogleMap
+        mapContainerStyle={{ height: "calc(100vh - 196px)", width: "100%" }}
+        zoom={15}
+        center={{ lat: viewport.latitude, lng: viewport.longitude }}
+        onClick={handleMapClick}
+      >
+        <MarkerGoogle
+          position={{ lat: viewport.latitude, lng: viewport.longitude }}
+          title="Center Location"
+        />
+
+        {isoData &&
+          isoData?.features.map((polygon, index) => (
+            <Polygon
+              key={index}
+              paths={convertDataForGoogle(polygon.geometry.coordinates?.[0])}
+              options={polygon.properties}
+              onLoad={polygon => {
+                polygon.addListener("click", (e) => {
+                  handleMapClick(e);
+                });
+              }}
+            />
+          ))}
+      </GoogleMap>
+    </LoadScript>
+  );
+  return (
+    <>
+      <Wrapper>
+        <div>Filters</div>
+        <div style={{ zIndex: "200" }}>
+          <Filter
+            options={intialData}
+            value={filter}
+            setValue={setFilter}
+            searchBar="hidden"
+          />
+        </div>
+        <div>
+          <FormControl fullWidth>
+            <StyledSelect
+              IconComponent={ExpandMoreIcon}
+              native={false}
+              displayEmpty={true}
+              inputProps={{ "aria-label": "Without label" }}
+              multiple
+              fullWidth
+              value={time}
+              style={{
+                fontWeight: 500,
+                fontFamily: "Inter",
+                fontSize: "14px",
+                lineHeight: "20px",
+              }}
+              onChange={handleChange}
+              renderValue={(selected) => {
+                let selectedValue = selected.filter((el) => el !== undefined);
+                if (selectedValue.length === 0 && customTimeChecked === false) {
+                  return <label>Select time</label>;
+                } else if (selectedValue.length === 0 && customTimeChecked) {
+                  return `${value} minutes`; // Show custom time text directly
+                } else if (customTimeChecked && selectedValue.length > 0) {
+                  return `${selectedValue.join(", ")}, ${value} Minutes`;
+                } else {
+                  return selectedValue.join(", ");
+                }
+              }}
+            >
+              <p className="label-dropdown" style={{ marginLeft: "1rem" }}>
+                Select time
+              </p>
+
+              {names.map((name) => (
+                <MenuItem className="label-dropdown" key={name} value={name}>
+                  <Checkbox
+                    style={{
+                      color: "#625ADF",
+                    }}
+                    checked={time.indexOf(name) > -1}
+                  />
+                  <ListItemText
+                    primaryTypographyProps={{
+                      fontSize: "14px",
+                      fontFamily: "Inter",
+                      fontWeight: 600,
+                    }}
+                    primary={name}
+                  />
+                </MenuItem>
+              ))}
+              <hr />
+
+              <p className="label-dropdown" style={{ marginLeft: "1rem" }}>
+                Custom time
+              </p>
+              <MenuItem>
+                <Checkbox
+                  style={{
+                    color: "#625ADF",
+                  }}
+                  checked={customTimeChecked}
+                  onChange={handleCustomTimeCheck}
+                />
+                <ListItemText
+                  primaryTypographyProps={{
+                    fontSize: "14px",
+                    fontFamily: "Inter",
+                    fontWeight: 600,
+                  }}
+                  primary={`${value} Minutes`}
+                />
+              </MenuItem>
+              <CustomTimeWrapper>
+                <Slider
+                  style={{
+                    color: "#625ADF",
+                  }}
+                  aria-label="Volume"
+                  marks={true}
+                  step={5}
+                  min={5}
+                  max={60}
+                  defaultValue={15}
+                  valueLabelDisplay="auto"
+                  disabled={!customTimeChecked}
+                  value={value}
+                  onChange={handleChangeSlider}
+                />
+              </CustomTimeWrapper>
+            </StyledSelect>
+          </FormControl>
+        </div>
+      </Wrapper>
+      <div>
+        {/* {miniReload ? (
+          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+        ) : (
+          commonMapView
+        )} */}
+
+        {googleMapView}
+      </div>
+
+      {time?.length === 0 ? (
+        <EmptyComponent />
+      ) : (
+        <Summary
+          poiData={poiData}
+          // time={time}
+          // value={value}
+          // customTimeChecked={customTimeChecked}
+          viewport={viewport}
+          setTime={setTime}
+          buildingCategoryAccepted={buildingCategoryAccepted}
+        />
+      )}
+      <Legend />
+
+      <Search
+        locationClicked={poiData?.metadata?.placename?.text}
+        isOpen={isOpen}
+        setIsopen={setIsopen}
+        setViewport={setViewport}
+        viewport={viewport}
+        setMiniReload={setMiniReload}
+      />
+    </>
+  );
+};
+
+export default AccessibilityMenu;

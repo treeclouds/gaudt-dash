@@ -58,13 +58,13 @@ const DashboardHome = ({ token }) => {
     },
     {
       id: 1,
-      title: "Multimodal Scoring",
-      date: "Coming soon",
-      disable: true,
+      title: "Good City Score",
+      date: `${today.diff("2 July 2023", "days")} days ago`,
+      disable: false,
       logo: "/icons/multi-icon.svg",
       description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/environment",
+        "Gain Walk score point for bike travel and transit",
+      location: "/goodcity",
     },
  
     {

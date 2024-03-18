@@ -122,70 +122,7 @@ const Summary = ({
         type="title"
       />
 
-      <p className="t18-semibold">Walkscore</p>
-      <WalkScoreWrapper>
-        <div className="custom-table">
-          <div className="row">
-            <div className="cell separator">
-              <div className="avatar-section">
-                <img src="/icons/walk.svg" alt="Icon" width={20} height={20} />
-                <p className="t14-bold">Walk</p>
-              </div>
-            </div>
-            <div className="cell separator">
-              <div className="avatar-section">
-                <img src="/icons/cycle.svg" alt="Icon" width={20} height={20} />
-                <p className="t14-bold">Cycle</p>
-              </div>
-            </div>
-            <div className="cell">
-              <div className="avatar-section">
-                <img
-                  src="/icons/transit.svg"
-                  alt="Icon"
-                  width={20}
-                  height={20}
-                />
-                <p className="t14-bold">Transit</p>
-              </div>
-            </div>
-          </div>
-          <div className="row">
-            <div className="cell separator">
-              <p className="score-section t18-bold">
-                {walkScore?.walkscore || 0}
-              </p>
-            </div>
-            <div className="cell separator custom-padding">
-              <p className="score-section t18-bold">
-                {walkScore?.bike?.score || 0}
-              </p>
-            </div>
-            <div className="cell custom-padding">
-              <p className="score-section t18-bold">
-                {walkScore?.transit?.score || 0}
-              </p>
-            </div>
-          </div>
-          <div className="row">
-            <div className="cell separator">
-              <p className="description-section t12-regular">
-                {walkScore?.description || "No walk data"}
-              </p>
-            </div>
-            <div className="cell separator custom-padding">
-              <p className="description-section t12-regular">
-                {walkScore?.bike?.description || "No bike data"}
-              </p>
-            </div>
-            <div className="cell custom-padding">
-              <p className="description-section t12-regular">
-                {walkScore?.transit?.description || "No transit data"}
-              </p>
-            </div>
-          </div>
-        </div>
-      </WalkScoreWrapper>
+  
       <hr />
 
       <p className="t14-bold">POIs within 800 m radius</p>
