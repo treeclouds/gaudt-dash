@@ -486,6 +486,14 @@ const AccessibilityMenu = () => {
     <>
       <Wrapper>
         <div>Filters</div>
+        <Search
+        locationClicked={poiData?.metadata?.placename?.text}
+        isOpen={isOpen}
+        setIsopen={setIsopen}
+        setViewport={setViewport}
+        viewport={viewport}
+        setMiniReload={setMiniReload}
+      />
         <div style={{ zIndex: "200" }}>
           <Filter
             options={intialData}
@@ -614,14 +622,7 @@ const AccessibilityMenu = () => {
       )}
       <Legend />
 
-      <Search
-        locationClicked={poiData?.metadata?.placename?.text}
-        isOpen={isOpen}
-        setIsopen={setIsopen}
-        setViewport={setViewport}
-        viewport={viewport}
-        setMiniReload={setMiniReload}
-      />
+
     </>
   );
 };
