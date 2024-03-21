@@ -92,7 +92,6 @@ const Summary = ({
 
   const [walkScore, setWalkScore] = useState(null);
 
-
   useEffect(() => {
     const WalkingScore = async function () {
       const lat = viewport.latitude;
@@ -121,45 +120,27 @@ const Summary = ({
         type="title"
       />
 
-      <p className="t18-semibold">Walkscore</p>
+      <p className="t18-semibold">Walk score</p>
       <WalkScoreWrapper>
-        <div className="custom-table">
-          <div className="row">
-            <div className="cell separator">
-              <div className="avatar-section">
-                <p className="t14-bold">Walk</p>
-              </div>
-            </div>
-            <div className="cell separator">
-              <div className="avatar-section">
-                <p className="t14-bold">Cycle</p>
-              </div>
-            </div>
-            <div className="cell">
-              <div className="avatar-section">
-              
-                <p className="t14-bold">Transit</p>
-              </div>
-            </div>
+        <div className="row">
+          <div className="cell">
+            <p className="t14-bold avatar-section">Walk</p>
+            <p className="score-section t18-bold">
+              {walkScore?.walkscore || 0}
+            </p>
           </div>
-          <div className="row">
-            <div className="cell separator">
-              <p className="score-section t18-bold">
-                {walkScore?.walkscore || 0}
-              </p>
-            </div>
-            <div className="cell separator custom-padding">
-              <p className="score-section t18-bold">
-                {walkScore?.bike?.score || 0}
-              </p>
-            </div>
-            <div className="cell custom-padding">
-              <p className="score-section t18-bold">
-                {walkScore?.transit?.score || 0}
-              </p>
-            </div>
+          <div className="cell">
+          <p className="t14-bold avatar-section">Transit</p>
+            <p className="score-section t18-bold">
+              {walkScore?.transit?.score || 0}
+            </p>
           </div>
-    
+          <div className="cell">
+          <p className="t14-bold avatar-section">Cycle</p>
+            <p className="score-section t18-bold">
+              {walkScore?.bike?.score || 0}
+            </p>
+          </div>
         </div>
       </WalkScoreWrapper>
       <hr />

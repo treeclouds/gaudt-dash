@@ -359,3 +359,28 @@ export async function getWalkScoreFunction(lat, lon, address, apiKey) {
       })
   })
 }
+
+export async function getPOIGoogleMap(payload, apiKey) {
+const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${payload.location}&type=${payload.type}&radius=${payload.radius}&key=${apiKey}`;
+
+  return new Promise(async (resolve) => {
+    
+    axios
+      .get(
+        url,
+        )
+      .then((res) => {
+        resolve(res)
+      })
+      .catch((err) => {
+        resolve(err)
+      })
+  })
+}
+
+const apiKey = 'YOUR_API_KEY';
+const location = 'latitude,longitude'; // Example: '40.7128,-74.0060' for New York City
+const radius = 5000; // Search radius in meters
+const type = 'restaurant'; // Type of places to search for
+
+// Construct URL for Nearby Search request
