@@ -22,16 +22,15 @@ export const ChipWrapper = styled.div`
     position: relative;
   }
   .selection-section {
-    position: absolute;
 
-    top: 34px;
-    right: 38px;
+   
     width: 142px;
     border-radius: 8px;
     border: 1px solid var(--primary-300, #625adf);
     background: var(--base-white, #fff);
 
     padding: 5% 5% 2% 5%;
+    margin: 5% 0 ;
     p {
       cursor: pointer;
     }

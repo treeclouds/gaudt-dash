@@ -59,7 +59,7 @@ const ActivityDistribution = () => {
   const [showDiagram, setShowDiagram] = useState(false);
   const [time, setTime] = useState(["30 Minutes"]);
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
-  const [value, setValue] = useState(0.5);
+  const [value, setValue] = useState(10);
   const [customTimeChecked, setCustomTimeChecked] = useState(false);
   const [custom, setCustom] = useState("All Nodes");
   const [chipData, setChipData] = useState([
