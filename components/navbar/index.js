@@ -26,14 +26,14 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
         </div>
         <div className={`${styles.verticalDivider}`} />
         <div className={`${styles.navContent}`}>
-          <a href={`/home`} className={`${styles.navLogo}`}>
             <Image
               alt="/icons/goudt.svg"
               src={"/icons/goudt.svg"}
               width={107.49}
               height={24}
+              onClick={()=> router.push('/home')}
+              style={{cursor:"pointer"}}
             />
-          </a>
           {title ? (
             <div className={`${styles.navText}`}>{title}</div>
           ) : (

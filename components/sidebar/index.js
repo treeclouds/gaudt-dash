@@ -2,10 +2,17 @@ import { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { Drawer } from '@mui/material';
 import styles from "./sidebar.module.css";
-import Link from 'next/link'
+import { useRouter } from "next/router"
+
 export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
   const drawerWidth = 320;
-
+  const router = useRouter()
+  const handleLink = (e, url) => {
+    e.preventDefault();
+    router.push(url);
+    handleDrawerClose()
+  };
+  
   return (
     <div className={styles.sidebarWrapper}>
       <Drawer
@@ -28,12 +35,12 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
             <div>
               <img src={"/icons/road-planner-icon.svg"} alt="route-planner-icon"/>
               <img src={"/icons/road-planner-black-icon.svg"} alt="route-planner-icon"/>
-              <Link href="/accessibility/route-planner">Route Planner</Link>
+              <span onClick={(e)=>handleLink(e,"/accessibility/route-planner")}>Route Planner</span>
             </div>
             <div>
               <img src={"/icons/accessibility-icon.svg"} alt="accessibility-icon"/>
               <img src={"/icons/accessibility-black-icon.svg"} alt="accessibility-icon"/>
-              <Link href="/accessibility/main">Accessibility</Link>
+              <span onClick={(e)=>handleLink(e,"/accessibility/main")}>Accessibility</span>
             </div>
           </div>
         </div>
@@ -43,12 +50,12 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
             <div>
               <img src={"/icons/tcnf-icon.svg"} alt="tcnf-icon"/>
               <img src={"/icons/tcnf-black-icon.svg"} alt="tcnf-icon"/>
-              <Link href="/tcnf?user=A">Traffic Congestion & Forecasting</Link>
+              <span onClick={(e)=>handleLink(e,"/tcnf?user=A")}>Traffic Congestion & Forecasting</span>
             </div>
             <div>
               <img src={"/icons/affordability-icon.svg"} alt="affordability-icon"/>
               <img src={"/icons/affordability-black-icon.svg"} alt="affordability-icon"/>
-              <Link href="/affordability">Affordability</Link>
+              <span onClick={(e)=>handleLink(e,"/affordability")}>Affordability</span>
             </div>
           </div>
         </div>
@@ -58,7 +65,7 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
             <div>
               <img src={"/icons/environmental-icon.svg"} alt="environmental-icon"/>
               <img src={"/icons/environmental-black-icon.svg"} alt="environmental-icon"/>
-              <Link href="/environment">Environmental Impact</Link>
+              <span onClick={(e)=>handleLink(e,"/environment")}>Environmental Impact</span>
             </div>
           </div>
         </div>
@@ -68,7 +75,7 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
             <div>
               <img src={"/icons/people-movement-icon.svg"} alt="people-movement-icon"/>
               <img src={"/icons/people-movement-black-icon.svg"} alt="people-movement-icon"/>
-              <Link href="/peoplemovement">People Movement</Link>
+              <span onClick={(e)=>handleLink(e,"/peoplemovement")}>People Movement</span>
             </div>
           </div>
         </div>
