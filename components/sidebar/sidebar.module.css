@@ -7,7 +7,7 @@
   opacity: .5;
 }
 
-.sidebarLinkWrapper a {
+.sidebarLinkWrapper span {
   margin: 0;
 
   color: #667085;
