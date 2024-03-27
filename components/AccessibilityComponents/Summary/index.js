@@ -14,7 +14,28 @@ const SummaryList = ({
   key,
   pinName = "...",
   setTime,
+  viewport,
+  poiData
 }) => {
+  const [walkScore, setWalkScore] = useState(null);
+
+
+  useEffect(() => {
+    const WalkingScore = async function () {
+      const lat = viewport?.latitude;
+      const lon = viewport?.longitude;
+      const address = poiData?.metadata?.placename?.text;
+      const apiKey = "db804b6a2cd7716ba5d698df7ff8dff8";
+      const result = await getWalkScoreFunction(lat, lon, address, apiKey);
+
+      if (result.status === 200) {
+        setWalkScore(result.data);
+      }
+
+      return result;
+    };
+    WalkingScore();
+  }, [viewport]);
   return (
     <SummaryWrapper id={key} style={type === "title" ? { border: "none" } : {}}>
       <div>
@@ -122,7 +143,29 @@ const Summary = ({
         type="title"
       />
 
-  
+      <p className="t18-semibold">Walk score</p>
+      <WalkScoreWrapper>
+        <div className="row">
+          <div className="cell">
+            <p className="t14-bold avatar-section">Walk</p>
+            <p className="score-section t18-bold">
+              {walkScore?.walkscore || 0}
+            </p>
+          </div>
+          <div className="cell">
+            <p className="t14-bold avatar-section">Transit</p>
+            <p className="score-section t18-bold">
+              {walkScore?.transit?.score || 0}
+            </p>
+          </div>
+          <div className="cell">
+            <p className="t14-bold avatar-section">Cycle</p>
+            <p className="score-section t18-bold">
+              {walkScore?.bike?.score || 0}
+            </p>
+          </div>
+        </div>
+      </WalkScoreWrapper>
       <hr />
 
       <p className="t14-bold">POIs within 800 m radius</p>

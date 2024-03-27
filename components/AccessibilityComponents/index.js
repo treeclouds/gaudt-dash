@@ -383,8 +383,16 @@ const AccessibilityMenu = () => {
   )
   return (
     <>
-      <Wrapper>
+     <Wrapper>
         <div>Filters</div>
+        <Search
+        locationClicked={poiData?.metadata?.placename?.text}
+        isOpen={isOpen}
+        setIsopen={setIsopen}
+        setViewport={setViewport}
+        viewport={viewport}
+        setMiniReload={setMiniReload}
+      />
         <div style={{ zIndex: "200" }}>
           <Filter
             options={intialData}
@@ -411,15 +419,15 @@ const AccessibilityMenu = () => {
               }}
               onChange={handleChange}
               renderValue={(selected) => {
-                let selectedValue = selected.filter((el) => el !== undefined)
+                let selectedValue = selected.filter((el) => el !== undefined);
                 if (selectedValue.length === 0 && customTimeChecked === false) {
-                  return <label>Select time</label>
+                  return <label>Select time</label>;
                 } else if (selectedValue.length === 0 && customTimeChecked) {
-                  return `${value} minutes` // Show custom time text directly
+                  return `${value} minutes`; // Show custom time text directly
                 } else if (customTimeChecked && selectedValue.length > 0) {
-                  return `${selectedValue.join(", ")}, ${value} Minutes`
+                  return `${selectedValue.join(", ")}, ${value} Minutes`;
                 } else {
-                  return selectedValue.join(", ")
+                  return selectedValue.join(", ");
                 }
               }}
             >
