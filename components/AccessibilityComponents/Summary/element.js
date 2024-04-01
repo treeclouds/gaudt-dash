@@ -65,8 +65,7 @@ export const WalkScoreWrapper = styled.div`
   display: grid;
   border: 1px solid #d0d5dd;
   border-radius: 15px;
-
-  padding: 0.81rem;
+  padding: 0 1rem;
 
   .item-container {
     display: grid;
@@ -81,38 +80,29 @@ export const WalkScoreWrapper = styled.div`
     display: flex;
     flex-direction: row;
     color: #625adf;
-    height: 25px;
-    justify-content: center;
   }
-  .score-section {
-    display: grid;
-    align-items: center;
-  }
-
-  .description-section {
-    width: 70%;
-    white-space: pre-line;
-  }
-  .custom-table {
-    display: flex;
-    flex-direction: column;
-  }
-
   .row {
-    display: flex;
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px; /* Adjust the gap between cells as needed */
   }
 
   .cell {
-    flex: 1;
-    
+    padding: 0.5rem;
+    text-align: left; /* Center-align content within cells */
+  }
+  .cell:not(:last-child) {
+    border-right: 1px dotted grey;
   }
 
-  .separator {
-    border-right: 1px dotted #d0d5dd;
+  .t14-bold {
+    font-size: 14px;
+    font-weight: bold;
   }
 
-  .custom-padding {
-    padding-left: 2%;
+  .score-section {
+    font-size: 18px;
+    font-weight: bold;
   }
 `;
+

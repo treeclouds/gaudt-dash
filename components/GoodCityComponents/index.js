@@ -90,10 +90,11 @@ const AccessibilityMenu = () => {
     { label: "Driving", value: "driving" },
   ]);
   const [viewport, setViewport] = useState({
-    longitude: -122.3295,
-    latitude: 47.6085,
+    longitude: -73.9654,
+    latitude: 40.7829,
     zoom: 14,
   });
+  
 
   const handleMapClick = (event) => {
     const { latLng } = event;
