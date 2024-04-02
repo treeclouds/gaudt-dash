@@ -22,6 +22,7 @@ export const SummaryWrapper = styled.div`
   margin-bottom: 1rem;
   padding: 2% 2%;
 
+  cursor: pointer;
   .no-border {
     border: none !important;
   }
@@ -49,7 +50,7 @@ export const SummaryWrapper = styled.div`
 export const ContentWrapper = styled.div`
   display: grid;
   overflow-y: auto;
-  height: 100%;
+  height: max-content;
   margin-top: 1rem;
 
   &::-webkit-scrollbar {

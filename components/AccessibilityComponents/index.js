@@ -421,22 +421,23 @@ const AccessibilityMenu = () => {
               renderValue={(selected) => {
                 let selectedValue = selected.filter((el) => el !== undefined);
                 if (selectedValue.length === 0 && customTimeChecked === false) {
-                  return <label>Select time</label>;
+                  return <label className="label-dropdown">Select time</label>;
                 } else if (selectedValue.length === 0 && customTimeChecked) {
-                  return `${value} minutes`; // Show custom time text directly
+                  return <label className="label-dropdown">{`${value} minutes`}</label>;
                 } else if (customTimeChecked && selectedValue.length > 0) {
-                  return `${selectedValue.join(", ")}, ${value} Minutes`;
+                  return <label className="label-dropdown">{`${selectedValue.join(", ")}, ${value} Minutes`}</label>;
                 } else {
-                  return selectedValue.join(", ");
+                  return <label className="label-dropdown">{selectedValue.join(", ")}</label>;
                 }
               }}
+              
             >
-              <p className="label-dropdown" style={{ marginLeft: "1rem" }}>
+              <p  className="label-dropdown" style={{ marginLeft: "1rem" }}>
                 Select time
               </p>
 
               {names.map((name) => (
-                <MenuItem className="label-dropdown" key={name} value={name}>
+                <MenuItem  key={name} value={name}>
                   <Checkbox
                     style={{
                       color: "#625ADF",
@@ -447,8 +448,9 @@ const AccessibilityMenu = () => {
                     primaryTypographyProps={{
                       fontSize: "14px",
                       fontFamily: "Inter",
-                      fontWeight: 600,
+                      fontWeight: 500,
                     }}
+
                     primary={name}
                   />
                 </MenuItem>

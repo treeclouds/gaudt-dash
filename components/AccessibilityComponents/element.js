@@ -16,11 +16,24 @@ export const CustomTimeWrapper = styled.div`
 `;
 export const StyledSelect = styled(Select)`
   border: 1px solid #d0d5dd;
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 14px;
 
   &:hover {
     border: 1px solid #d0d5dd;
-    background-color: #F9FAFB;
+    background-color: #f9fafb;
   }
+
+  .active {
+    border: 1px solid #d0d5dd;
+    background-color: #f9fafb;
+  }
+
+  .label-dropdown {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px; /* 142.857% */
+  }
+
+
 `;
