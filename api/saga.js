@@ -1,4 +1,3 @@
-
 import axios from "axios";
 
 const BASE_URL = "https://api.mapbox.com/isochrone/v1";
@@ -28,7 +27,7 @@ export async function getDataAffordability() {
         axios.spread((data1, data2, data3, data4, data5) => {
           // const result = data1.data.features
           // output of req.
-          console.log("data1", data1, "data2", data2)
+          console.log("data1", data1, "data2", data2);
           // const result = data1 + data2 + data3 + data4 + data5
           // console.log("RESULT", result)
 
@@ -37,15 +36,15 @@ export async function getDataAffordability() {
             data3.data.features,
             data4.data.features,
             data5.data.features
-          )
-          console.log("REUSLT", result)
-          resolve(result)
+          );
+          console.log("REUSLT", result);
+          resolve(result);
         })
       )
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 
 export async function getIsochroneJsonFunction(payload, token) {
@@ -56,12 +55,12 @@ export async function getIsochroneJsonFunction(payload, token) {
         {}
       )
       .then((res) => {
-        resolve(res)
+        resolve(res);
       })
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 
 export async function getPeakTravelTime({
@@ -79,12 +78,12 @@ export async function getPeakTravelTime({
             {}
           )
           .then((res) => {
-            resolve(res)
+            resolve(res);
           })
           .catch((err) => {
-            resolve(err)
-          })
-      })
+            resolve(err);
+          });
+      });
     } else {
       // return await data.json()
       return new Promise(async (resolve) => {
@@ -94,16 +93,16 @@ export async function getPeakTravelTime({
             {}
           )
           .then((res) => {
-            resolve(res)
+            resolve(res);
           })
           .catch((err) => {
-            resolve(err)
-          })
-      })
+            resolve(err);
+          });
+      });
     }
   } catch (error) {
-    console.log(error)
-    return []
+    console.log(error);
+    return [];
   }
 }
 
@@ -121,15 +120,15 @@ export async function getCountOriginDestination(
           {}
         )
         .then((res) => {
-          resolve(res)
+          resolve(res);
         })
         .catch((err) => {
-          resolve(err)
-        })
-    })
+          resolve(err);
+        });
+    });
   } catch (error) {
-    console.log(error)
-    return []
+    console.log(error);
+    return [];
   }
 }
 export async function getDataModeSplit(time) {
@@ -141,15 +140,15 @@ export async function getDataModeSplit(time) {
           {}
         )
         .then((res) => {
-          resolve(res)
+          resolve(res);
         })
         .catch((err) => {
-          resolve(err)
-        })
-    })
+          resolve(err);
+        });
+    });
   } catch (error) {
-    console.log(error)
-    return []
+    console.log(error);
+    return [];
   }
 }
 export async function getTravelTime({ origin, destination, transport, time }) {
@@ -162,12 +161,12 @@ export async function getTravelTime({ origin, destination, transport, time }) {
             {}
           )
           .then((res) => {
-            resolve(res)
+            resolve(res);
           })
           .catch((err) => {
-            resolve(err)
-          })
-      })
+            resolve(err);
+          });
+      });
     } else {
       // return await data.json()
       return new Promise(async (resolve) => {
@@ -177,16 +176,16 @@ export async function getTravelTime({ origin, destination, transport, time }) {
             {}
           )
           .then((res) => {
-            resolve(res)
+            resolve(res);
           })
           .catch((err) => {
-            resolve(err)
-          })
-      })
+            resolve(err);
+          });
+      });
     }
   } catch (error) {
-    console.log(error)
-    return []
+    console.log(error);
+    return [];
   }
 }
 
@@ -199,12 +198,12 @@ export async function getPOIFunction(payload, token) {
         {}
       )
       .then((res) => {
-        resolve(res)
+        resolve(res);
       })
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 export async function getNearByPointIconBuildingFunction(api_id) {
   return new Promise(async (resolve) => {
@@ -212,12 +211,12 @@ export async function getNearByPointIconBuildingFunction(api_id) {
       .get(`${BASE_URL_DEV}/acc/getgeojson?json_id=${api_id}`, {})
       // .get("https://api-dev.gaudt.com/acc/getgeojson?api_data_id=mbox_tilequery_20230725-150256%2B0700.geojson",{})
       .then((res) => {
-        resolve(res)
+        resolve(res);
       })
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 
 export async function getDirectionAPIFunction(start, end, mode) {
@@ -229,28 +228,28 @@ export async function getDirectionAPIFunction(start, end, mode) {
       )
       //  .get("http://api-dev.gaudt.com/nkroute_dev?start=-6.169824990762937,106.90066337585449&end=-6.2774195885844435,106.79861068725587&mode=transit",{})
       .then((res) => {
-        resolve(res)
+        resolve(res);
       })
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 
 export async function getDataAccessibilityFunction(payload) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${payload.name}.json?country=id&access_token=${payload.token}`,
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${payload.name}.json?bbox=-74.25909,40.477399,-73.700180,40.917577&access_token=${payload.token}`,
         {}
       )
       .then((res) => {
-        resolve(res)
+        resolve(res);
       })
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 
 export async function getCoordinateAccessibilityFunction(payload) {
@@ -261,12 +260,12 @@ export async function getCoordinateAccessibilityFunction(payload) {
         {}
       )
       .then((res) => {
-        resolve(res)
+        resolve(res);
       })
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 
 export async function getDirectionDetailsTransitOrDrivingFunction(fileName) {
@@ -274,12 +273,12 @@ export async function getDirectionDetailsTransitOrDrivingFunction(fileName) {
     axios
       .get(`${BASE_URL_DEV}/nkroute_file?filename=${fileName}`, {})
       .then((res) => {
-        resolve(res)
+        resolve(res);
       })
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 
 export async function getCountHeatMapFunction(mode) {
@@ -289,98 +288,90 @@ export async function getCountHeatMapFunction(mode) {
         `${BASE_URL_DEV}/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=${mode}&limit=12`
       )
       .then((res) => {
-        resolve(res)
+        resolve(res);
       })
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 
 export async function getGlossaryList(mode = "reports") {
   return new Promise(async (resolve) => {
     axios
 
-      .get(
-        `${BASE_URL_DEV}/${mode}/getglossary?city=Jakarta`,
-        {}
-      )
+      .get(`${BASE_URL_DEV}/${mode}/getglossary?city=Jakarta`, {})
 
       .then((res) => {
-        resolve(res)
+        resolve(res);
       })
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 
 export async function getInterventionFuntion() {
   return new Promise(async (resolve) => {
     axios
-      .get(
-        `${BASE_URL_DEV}/pmvt/io/getdata2?city=Jakarta&json_id=123`
-      )
+      .get(`${BASE_URL_DEV}/pmvt/io/getdata2?city=Jakarta&json_id=123`)
       .then((res) => {
-        resolve(res)
+        resolve(res);
       })
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 
 export async function getIntervetionList() {
   return new Promise(async (resolve) => {
     axios
-      .get(
-        `${BASE_URL_DEV}/pmvt/io/getdata3?city=Jakarta`,
-      )
+      .get(`${BASE_URL_DEV}/pmvt/io/getdata3?city=Jakarta`)
       .then((res) => {
-        resolve(res)
+        resolve(res);
       })
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 
 export async function getWalkScoreFunction(lat, lon, address, apiKey) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `https://api.gaudt.com/acc/walkscore?address=${encodeURIComponent(address)}&lat=${lat}&lon=${lon}&transit=1&bike=1&wsapikey=${apiKey}&f=json`,
-        )
+        `https://api.gaudt.com/acc/walkscore?address=${encodeURIComponent(
+          address
+        )}&lat=${lat}&lon=${lon}&transit=1&bike=1&wsapikey=${apiKey}&f=json`
+      )
       .then((res) => {
-        resolve(res)
+        resolve(res);
       })
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 
 export async function getPOIGoogleMap(payload, apiKey) {
-const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${payload.location}&type=${payload.type}&radius=${payload.radius}&key=${apiKey}`;
+  const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${payload.location}&type=${payload.type}&radius=${payload.radius}&key=${apiKey}`;
 
   return new Promise(async (resolve) => {
-    
     axios
-      .get(
-        url,
-        )
+      .get(url)
       .then((res) => {
-        resolve(res)
+        resolve(res);
       })
       .catch((err) => {
-        resolve(err)
-      })
-  })
+        resolve(err);
+      });
+  });
 }
 
-const apiKey = 'YOUR_API_KEY';
-const location = 'latitude,longitude'; // Example: '40.7128,-74.0060' for New York City
+const apiKey = "YOUR_API_KEY";
+const location = "latitude,longitude"; // Example: '40.7128,-74.0060' for New York City
 const radius = 5000; // Search radius in meters
-const type = 'restaurant'; // Type of places to search for
+const type = "restaurant"; // Type of places to search for
 
 // Construct URL for Nearby Search request
