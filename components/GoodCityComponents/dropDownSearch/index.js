@@ -26,7 +26,7 @@ const DropDownSearch = ({
           name: stringWithoutSpaces || "",
           token: token,
         };
-        const results = await getDataAccessibilityFunction(payload);
+        const results = await getDataAccessibilityFunction(payload, "newyork");
         if (results) {
           setDataSuggestion(results?.data?.features);
           setMiniReload(true);
