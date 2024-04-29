@@ -67,6 +67,11 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
               <img src={"/icons/environmental-black-icon.svg"} alt="environmental-icon"/>
               <span onClick={(e)=>handleLink(e,"/environment")}>Environmental Impact</span>
             </div>
+            <div>
+              <img src={"/icons/people-movement-icon.svg"} alt="people-movement-icon"/>
+              <img src={"/icons/people-movement-black-icon.svg"} alt="people-movement-icon"/>
+              <span onClick={(e)=>handleLink(e,"/goodcity")}>Good City Score</span>
+            </div>
           </div>
         </div>
         <div className={styles.sidebarItemWrapper}>
@@ -77,8 +82,11 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
               <img src={"/icons/people-movement-black-icon.svg"} alt="people-movement-icon"/>
               <span onClick={(e)=>handleLink(e,"/peoplemovement")}>People Movement</span>
             </div>
+      
           </div>
         </div>
+ 
+        
       </Drawer>
     </div>
   )
