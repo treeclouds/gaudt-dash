@@ -19,8 +19,10 @@ export const StyledSelect = styled(Select)`
   border-radius: 8px;
   font-size: 14px;
 
+  
   &:hover {
     border: 1px solid #d0d5dd;
     background-color: #F9FAFB;
   }
+
 `;

@@ -66,7 +66,7 @@
 }
 
 .itemList:hover {
-  color: #625adf;
+  color: #625adf !important;
 }
 
 .textList {

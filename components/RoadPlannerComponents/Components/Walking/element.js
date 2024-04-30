@@ -38,7 +38,7 @@ export const DetailSteps = styled.div`
   }
   .detail-steps {
     display: grid;
-    grid-template-columns: 2% 10% 1fr auto;
+    grid-template-columns: 1.3% 10% 1fr auto;
     padding: 1% 0;
     align-items: flex-start;
   }
