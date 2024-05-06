@@ -275,7 +275,7 @@ const Summary = ({
     series: [
       {
         type: "pie",
-        radius: ["5%", "100%"],
+        radius: ["15%", "60%"],
         roseType: "area",
         label: {
           show: true,
