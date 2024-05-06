@@ -8,6 +8,8 @@ import {
   WalkScoreWrapper,
   Wrapper,
 } from "./element";
+import ReactEcharts from "echarts-for-react";
+import Switch from "@mui/material/Switch";
 
 const SummaryList = ({
   display = "appear",
@@ -217,6 +219,83 @@ const Summary = ({
     },
   ];
 
+  const data = [
+    { value: 80, name: "Public Space", icon: "/icons/circleblue.svg" },
+    { value: 30, name: "Shopping", icon: "/icons/co2.svg" },
+    { value: 70, name: "School", icon: "/icons/co2.svg" },
+    { value: 30, name: "Transit", icon: "/icons/co2.svg" },
+    { value: 80, name: "Gas Station", icon: "/icons/co2.svg" },
+    { value: 30, name: "Entertainment", icon: "/icons/co2.svg" },
+    { value: 70, name: "Housing", icon: "/icons/co2.svg" },
+    { value: 30, name: "Hospital", icon: "/icons/co2.svg" },
+  ];
+
+  const indicatorNames = data.map((item) => item.name);
+  const indicatorValues = data.map((item) => item.value);
+  const maxValue = Math.max(...indicatorValues);
+  const optionsRadar = {
+    tooltip: {},
+    radar: {
+      radius: "55%",
+      shape: "polygon", // Shape of the radar
+      indicator: indicatorNames.map((name) => ({ name, max: maxValue })), // Radar indicators
+    },
+    series: [
+      {
+        type: "radar",
+        data: [
+          {
+            value: indicatorValues, // Radar chart values
+            name: "Value", // Series name
+            areaStyle: {
+              color: "rgba(0, 128, 255, 0.3)", // Area fill color
+            },
+            lineStyle: {
+              width: 1, // Line width
+            },
+          },
+        ],
+      },
+    ],
+  };
+  // Calculate angles for each category
+  const total = data.reduce((acc, cur) => acc + cur.value, 0);
+  const angles = data.map((item) => (item.value / total) * 360);
+  const getColorByValue = (value) => {
+    if (value > 60) {
+      return "#625ADF";
+    } else if (value <= 60 && value > 30) {
+      return "#D0CDF5";
+    } else {
+      return "#EFEEFC";
+    }
+  };
+
+  const options = {
+    series: [
+      {
+        type: "pie",
+        radius: ["5%", "100%"],
+        roseType: "area",
+        label: {
+          show: true,
+          position: "outside",
+        },
+        data: data.map((item) => ({
+          value: item.value,
+          name: item.name,
+          itemStyle: {
+            color: getColorByValue(item.value),
+          },
+        })),
+      },
+    ],
+    tooltip: {
+      trigger: "item", // Show tooltip on hover over chart elements
+      formatter: "{b}: {c}", // Format tooltip content (b: category name, c: value)
+    },
+  };
+
   const [walkScore, setWalkScore] = useState(null);
   const [level, setLevel] = useState("main");
   const [tempName, setTempName] = useState("");
@@ -261,19 +340,23 @@ const Summary = ({
     };
     WalkingScore();
   }, [viewport]);
+  const label = { inputProps: { "aria-label": "Size switch demo" } };
+  const [switching, setSwitching] = useState(true);
 
+  const handleSwitchChange = (event) => {
+    setSwitching(event.target.checked);
+  };
   return (
     <Wrapper>
       <p className="t18-semibold">Selected Area </p>
-
       <SummaryList
         display="hidden"
         pinName={poiData?.metadata?.placename?.text}
         setTime={setTime}
         type="title"
       />
+      <p className="t18-semibold">{switching ? "Walk score" : "Score"}</p>
 
-      <p className="t18-semibold">Walk score</p>
       <WalkScoreWrapper>
         <div className="row">
           <div className="cell">
@@ -298,8 +381,18 @@ const Summary = ({
       </WalkScoreWrapper>
       <hr />
 
-      <p className="t14-bold">POIs within 800 m radius</p>
+      <Switch {...label} onChange={handleSwitchChange} defaultChecked />
+      <WalkScoreWrapper>
+        <ReactEcharts
+          option={switching ? options : optionsRadar}
+          style={{ height: "400px", width: "100%" }}
+          opts={{ renderer: "svg" }}
+          notMerge={true}
+        />
+      </WalkScoreWrapper>
+      <hr />
 
+      <p className="t14-bold">POIs within 800 m radius</p>
       {/* <ContentWrapper>
         {poiData?.dataset?.source?.length === 0 ? (
           <div>No data to show</div>
@@ -338,7 +431,6 @@ const Summary = ({
             })
         )}
       </ContentWrapper> */}
-
       {/* --- dummy ---- */}
       {level === "sub" || level === "last" ? (
         <>
@@ -352,7 +444,6 @@ const Summary = ({
           Back
         </>
       ) : null}
-
       <ContentWrapper>
         {tempData &&
           tempData?.map((val, index) => {
