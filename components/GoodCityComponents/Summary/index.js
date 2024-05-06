@@ -355,7 +355,7 @@ const Summary = ({
         setTime={setTime}
         type="title"
       />
-      <p className="t18-semibold">{switching ? "Walk score" : "Score"}</p>
+      <p className="t18-semibold">Walk score</p>
 
       <WalkScoreWrapper>
         <div className="row">
@@ -381,6 +381,7 @@ const Summary = ({
       </WalkScoreWrapper>
       <hr />
 
+      <span> {!switching ? "Radar Chart" : "Nightingale Chart"} </span>
       <Switch {...label} onChange={handleSwitchChange} defaultChecked />
       <WalkScoreWrapper>
         <ReactEcharts
