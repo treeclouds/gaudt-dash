@@ -220,14 +220,14 @@ const Summary = ({
   ];
 
   const data = [
-    { value: 80, name: "Public Space", icon: "/icons/circleblue.svg" },
-    { value: 30, name: "Shopping", icon: "/icons/co2.svg" },
+    { value: 100, name: "Public Space", icon: "/icons/circleblue.svg" },
+    { value: 50, name: "Shopping", icon: "/icons/co2.svg" },
     { value: 70, name: "School", icon: "/icons/co2.svg" },
-    { value: 30, name: "Transit", icon: "/icons/co2.svg" },
+    { value: 69, name: "Transit", icon: "/icons/co2.svg" },
     { value: 80, name: "Gas Station", icon: "/icons/co2.svg" },
-    { value: 30, name: "Entertainment", icon: "/icons/co2.svg" },
+    { value: 50, name: "Entertainment", icon: "/icons/co2.svg" },
     { value: 70, name: "Housing", icon: "/icons/co2.svg" },
-    { value: 30, name: "Hospital", icon: "/icons/co2.svg" },
+    { value: 49, name: "Hospital", icon: "/icons/co2.svg" },
   ];
 
   const indicatorNames = data.map((item) => item.name);
