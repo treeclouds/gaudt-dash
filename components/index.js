@@ -5,16 +5,17 @@ import Insight from "./Insight";
 import Footer from "./footerLogin";
 import LoadingScreen from "./loading";
 import GlossaryList from "./GlossaryPageDataList";
-import SearchSection from './GlossarySearchSection'
-import MenuNav from './MenuNav'
-import GlossaryComponent from './GlossaryComponent'
-import AccessibilityComponents from './AccessibilityComponents'
-import RoadPlanner from './RoadPlannerComponents'
-import GoodCityComponent from './GoodCityComponents'
-import MenuNavGoodCity from './MenuNavGoodCity'
-
+import SearchSection from "./GlossarySearchSection";
+import MenuNav from "./MenuNav";
+import GlossaryComponent from "./GlossaryComponent";
+import AccessibilityComponents from "./AccessibilityComponents";
+import RoadPlanner from "./RoadPlannerComponents";
+import GoodCityComponent from "./GoodCityComponents";
+import MenuNavGoodCity from "./MenuNavGoodCity";
+import NewGoodCityComponent from "./NewGoodCityComponents";
 
 export {
+  NewGoodCityComponent,
   WelcomeHeader,
   GlossaryComponent,
   DashboardHome,
@@ -28,5 +29,5 @@ export {
   AccessibilityComponents,
   RoadPlanner,
   GoodCityComponent,
-  MenuNavGoodCity
+  MenuNavGoodCity,
 };

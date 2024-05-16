@@ -259,6 +259,19 @@ export async function getDataAccessibilityFunction(payload, city = "jakarta") {
   });
 }
 
+export async function getGoodCitySuggestionFunction(payload, city = "jakarta") {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/goodcity/locations?city=New%20York`, {})
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
 export async function getCoordinateAccessibilityFunction(payload) {
   return new Promise(async (resolve) => {
     axios
@@ -309,6 +322,19 @@ export async function getGlossaryList(mode = "reports") {
 
       .get(`${BASE_URL_DEV}/${mode}/getglossary?city=Jakarta`, {})
 
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getChoroplethDataFunction() {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/goodcity/score?city=New%20York&f=geojson`, {})
       .then((res) => {
         resolve(res);
       })
