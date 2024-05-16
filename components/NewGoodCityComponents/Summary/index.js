@@ -37,43 +37,10 @@ const LastCategoryList = ({ data, key }) => {
 
 const Summary = ({
   searching,
-  time,
-  value,
-  customTimeChecked,
-  setTime,
-  buildingCategoryAccepted,
+  resultDataSearch,
+
   viewport,
 }) => {
-  const customCategoryOrder = [
-    "Airport",
-    "Mall",
-    "Hospital",
-    "University",
-    "College",
-    "School",
-    "Kindergarten",
-    "Commercial Area",
-    "Convenience Store",
-    "Marketplace",
-    "Park",
-    "Playground",
-    "Pitch",
-    "Car Parking",
-    "Church",
-    "Place of Worship",
-    "Buddhist Temple",
-    "Mosque",
-    "Clinic",
-    "Dentist",
-    "Pharmacy",
-    "Hotel",
-    "Bakery",
-    "Restaurant",
-    "Cafe",
-    "Gas Station",
-    "Fire Station",
-  ];
-
   const dummyObject = [
     {
       category: "Health Care",
@@ -313,13 +280,13 @@ const Summary = ({
   return (
     <Wrapper>
       <p className="t18-semibold">Selected Area </p>
-
+      {console.log("resultDataSearch", resultDataSearch)}
       <SummaryWrapper style={{ border: "none" }}>
         <div>
           <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
         </div>
         <div className="content">
-          <p>{searching || "-"}</p>
+          <p>{resultDataSearch?.location || "-"}</p>
         </div>
       </SummaryWrapper>
 
@@ -330,19 +297,19 @@ const Summary = ({
           <div className="cell">
             <p className="t14-bold avatar-section">Walk</p>
             <p className="score-section t18-bold">
-              {walkScore?.walkscore || 0}
+              {resultDataSearch?.greenspace_score || 0}
             </p>
           </div>
           <div className="cell">
             <p className="t14-bold avatar-section">Transit</p>
             <p className="score-section t18-bold">
-              {walkScore?.transit?.score || 0}
+              {resultDataSearch?.public_transit_score || 0}
             </p>
           </div>
           <div className="cell">
-            <p className="t14-bold avatar-section">Cycle</p>
+            <p className="t14-bold avatar-section">Total</p>
             <p className="score-section t18-bold">
-              {walkScore?.bike?.score || 0}
+              {resultDataSearch?.total_score || 0}
             </p>
           </div>
         </div>

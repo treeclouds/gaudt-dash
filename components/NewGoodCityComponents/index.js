@@ -20,6 +20,7 @@ import {
   getNearByPointIconBuildingFunction,
   getPOIFunction,
   getChoroplethDataFunction,
+  getSearchResultFunction,
 } from "../../api/saga";
 import Filter from "../filter/components/layer";
 import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
@@ -44,13 +45,13 @@ const AccessibilityMenu = () => {
   ];
 
   const [searching, setSearching] = useState("");
+  const [resultDataSearch, setResultDataSearch] = useState(null);
   const [poiData, setPoiData] = useState(null);
   const [miniReload, setMiniReload] = useState(false);
   const [isOpen, setIsopen] = useState(false);
   const token =
     "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 
-  const [time, setTime] = useState(["30 Minutes"]);
   const [zoom, setZoom] = useState(14);
 
   const [viewport, setViewport] = useState({
@@ -70,7 +71,6 @@ const AccessibilityMenu = () => {
     });
   };
 
-  const [originalIcon, setOriginalIconBuildings] = useState(null);
   const handleZoom = (newZoom) => {
     setZoom(Math.round(newZoom));
   };
@@ -96,6 +96,16 @@ const AccessibilityMenu = () => {
     };
     ChoroplethData();
   }, []);
+
+  useEffect(() => {
+    const ResultSearch = async function () {
+      const result = await getSearchResultFunction(searching);
+      if (result.status === 200) {
+        setResultDataSearch(result.data);
+      }
+    };
+    ResultSearch();
+  }, [searching]);
 
   function calculatePolygonCentroid(coordinates) {
     if (!coordinates || !Array.isArray(coordinates)) {
@@ -383,7 +393,11 @@ const AccessibilityMenu = () => {
         <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
       </div>
 
-      <Summary searching={searching} viewport={viewport} setTime={setTime} />
+      <Summary
+        searching={searching}
+        resultDataSearch={resultDataSearch}
+        viewport={viewport}
+      />
 
       <Legend />
     </>

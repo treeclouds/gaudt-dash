@@ -387,6 +387,23 @@ export async function getWalkScoreFunction(lat, lon, address, apiKey) {
   });
 }
 
+export async function getSearchResultFunction(address) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=New%20York&location=${encodeURIComponent(
+          address
+        )}&f=json`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
 export async function getPOIGoogleMap(payload, apiKey) {
   const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${payload.location}&type=${payload.type}&radius=${payload.radius}&key=${apiKey}`;
 
