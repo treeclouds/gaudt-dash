@@ -11,7 +11,6 @@ const DropDownSearch = ({
   setViewport,
   isOpen,
   setIsopen,
-  setMiniReload,
   locationClicked,
   setSearching,
 }) => {
@@ -45,7 +44,6 @@ const DropDownSearch = ({
     setIsopen(false);
   };
   const handleClick = (value) => {
-    setMiniReload(false);
     setSearching(value.name);
     setSearch(value);
     handleClose();
@@ -74,6 +72,7 @@ const DropDownSearch = ({
             }}
             value={search.name}
             placeholder={locationClicked}
+            onClick={(e) => e.target.select()}
           />
           <div className={styles.image}>
             <Image

@@ -1,53 +1,27 @@
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import Checkbox from "@mui/material/Checkbox";
-import FormControl from "@mui/material/FormControl";
-import ListItemText from "@mui/material/ListItemText";
-import MenuItem from "@mui/material/MenuItem";
-import Slider from "@mui/material/Slider";
 import "mapbox-gl/dist/mapbox-gl.css";
 import Image from "next/image";
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Map, {
+  FullscreenControl,
   Layer,
   Marker,
-  Source,
-  FullscreenControl,
   NavigationControl,
-  Popup,
+  Source,
 } from "react-map-gl";
 import {
-  getIsochroneJsonFunction,
-  getNearByPointIconBuildingFunction,
-  getPOIFunction,
   getChoroplethDataFunction,
   getSearchResultFunction,
 } from "../../api/saga";
-import Filter from "../filter/components/layer";
-import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
 import Legend from "./Legend";
 import Summary from "./Summary";
+import { Wrapper, WrapperPoint } from "./element";
 
-import EmptyComponent from "./EmptyContent";
 import Search from "./dropDownSearch";
-import {
-  GoogleMap,
-  LoadScript,
-  Marker as MarkerGoogle,
-  Polygon,
-} from "@react-google-maps/api";
 
 const AccessibilityMenu = () => {
-  const intialData = [
-    { label: "Driving", value: "driving" },
-    { label: "Driving-Traffic", value: "driving-traffic" },
-    { label: "Walking", value: "walking" },
-    { label: "Cycling", value: "cycling" },
-  ];
-
   const [searching, setSearching] = useState("");
   const [resultDataSearch, setResultDataSearch] = useState(null);
   const [poiData, setPoiData] = useState(null);
-  const [miniReload, setMiniReload] = useState(false);
   const [isOpen, setIsopen] = useState(false);
   const token =
     "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -107,54 +81,6 @@ const AccessibilityMenu = () => {
     ResultSearch();
   }, [searching]);
 
-  function calculatePolygonCentroid(coordinates) {
-    if (!coordinates || !Array.isArray(coordinates)) {
-      return null;
-    }
-
-    let sumX = 0;
-    let sumY = 0;
-    let numVertices = 0;
-
-    // Function to recursively collect vertices from nested arrays
-    function collectVertices(coords) {
-      coords.forEach((coord) => {
-        if (Array.isArray(coord)) {
-          collectVertices(coord); // Recursively process nested arrays
-        } else if (typeof coord === "number" && !isNaN(coord)) {
-          if (numVertices % 2 === 0) {
-            sumX += coord; // Accumulate X-coordinate
-          } else {
-            sumY += coord; // Accumulate Y-coordinate
-          }
-          numVertices++;
-        }
-      });
-    }
-
-    // Collect vertices from nested coordinates
-    collectVertices(coordinates);
-
-    // Check if valid vertices were collected
-    if (numVertices < 2 || numVertices % 2 !== 0) {
-      return null; // Invalid vertex count
-    }
-
-    // Calculate centroid coordinates
-    const centroidX = sumX / (numVertices / 2); // Average of X-coordinates
-    const centroidY = sumY / (numVertices / 2); // Average of Y-coordinates
-
-    return [centroidX, centroidY]; // Return centroid coordinates as [longitude, latitude]
-  }
-
-  const colors = ["blue", "green", "red", "orange", "purple"];
-
-  // Helper function to get color based on feature index
-  function getColorByIndex(index) {
-    const colorIndex = index % colors.length;
-    return colors[colorIndex];
-  }
-
   const [hoveredFeature, setHoveredFeature] = useState(null);
 
   const squareGeoJson = {
@@ -184,18 +110,89 @@ const AccessibilityMenu = () => {
   const [polygonCoordinates, setPolygonCoordinates] = useState(squareGeoJson);
   const mapRef = useRef(null);
 
-  // Set up hover effect for polygons
-  const handleMouseEnter = (e) => {
-    const feature = e.features[0];
-    setHoveredFeature(feature);
+  const dataPoint = {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        properties: {
+          score: 9.2,
+        },
+        geometry: {
+          type: "Point",
+          coordinates: [-73.9857, 40.7484], // Near Empire State Building
+        },
+      },
+      {
+        type: "Feature",
+        properties: {
+          score: 6.2,
+        },
+        geometry: {
+          type: "Point",
+          coordinates: [-73.9851, 40.7589], // Near Times Square
+        },
+      },
+      {
+        type: "Feature",
+        properties: {
+          score: 3.1,
+        },
+        geometry: {
+          type: "Point",
+          coordinates: [-73.9742, 40.7831], // Near Central Park
+        },
+      },
+      {
+        type: "Feature",
+        properties: {
+          score: 7.5,
+        },
+        geometry: {
+          type: "Point",
+          coordinates: [-73.968, 40.7616], // Near Rockefeller Center
+        },
+      },
+      {
+        type: "Feature",
+        properties: {
+          score: 5.8,
+        },
+        geometry: {
+          type: "Point",
+          coordinates: [-73.9819, 40.7587], // Near Bryant Park
+        },
+      },
+      {
+        type: "Feature",
+        properties: {
+          score: 4.5,
+        },
+        geometry: {
+          type: "Point",
+          coordinates: [-73.9903, 40.758], // Near Hudson Yards
+        },
+      },
+      {
+        type: "Feature",
+        properties: {
+          score: 8.0,
+        },
+        geometry: {
+          type: "Point",
+          coordinates: [-73.9841, 40.7693], // Near Carnegie Hall
+        },
+      },
+      // Add more features here...
+    ],
   };
 
-  const handleMouseLeave = () => {
-    setHoveredFeature(null);
+  const handleMarkerClick = (score) => {
+    alert(`Score: ${score}`);
   };
 
   useEffect(() => {
-    const map = mapRef.current?.getMap(); // Use optional chaining to safely access getMap()
+    const map = mapRef.current?.getMap();
     if (map) {
       const handleMouseMove = (e) => {
         const features = map.queryRenderedFeatures(e.point, {
@@ -254,30 +251,6 @@ const AccessibilityMenu = () => {
       }}
       interactiveLayerIds={["circle-layer"]}
     >
-      <NavigationControl
-        position="bottom-left"
-        style={{
-          position: "fixed",
-          bottom: 60 - -70,
-          left: "1vw",
-
-          borderRadius: " 0px 0px 5px 5px",
-        }}
-      />
-      <FullscreenControl
-        position="bottom-left"
-        style={{
-          position: "fixed",
-          bottom: 147.4 - -70,
-
-          left: "1vw",
-          borderBottom: 0,
-          borderRadius: "5px 5px 0 0",
-        }}
-      />
-      <div style={{ position: "fixed", bottom: 90, left: 40, zIndex: 999 }}>
-        Zoom Level: {Math.round(zoom)}
-      </div>
       <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
         <div style={{ color: "blue", fontSize: "24px" }}>
           <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
@@ -292,6 +265,7 @@ const AccessibilityMenu = () => {
             paint={{
               "line-color": "#088",
               "line-width": 1,
+              "line-dasharray": [2, 2],
             }}
           />
           <Layer
@@ -318,42 +292,46 @@ const AccessibilityMenu = () => {
           />
         </Source>
       )}
-      {/* efek dot warna warni */}
-      {features &&
-        features.map((feature, index) => {
-          const { type, coordinates } = feature.geometry || {};
-          if (
-            type === "MultiPolygon" &&
-            Array.isArray(coordinates) &&
-            coordinates.length > 0
-          ) {
-            const polygonCoordinates = coordinates[0];
-            const centroid = calculatePolygonCentroid(polygonCoordinates);
-            if (centroid) {
-              const color = getColorByIndex(index);
-              return (
-                <Marker
-                  key={index}
-                  latitude={centroid[1]}
-                  longitude={centroid[0]}
-                  offsetLeft={-12}
-                  offsetTop={-24}
-                >
-                  <div
-                    style={{
-                      width: 10,
-                      height: 10,
-                      borderRadius: "50%",
-                      backgroundColor: color,
-                      opacity: 0.8,
-                    }}
-                  />
-                </Marker>
-              );
-            }
-          }
-          return null;
-        })}
+
+      <Source id="points" type="geojson" data={dataPoint}>
+        <Layer
+          id="points-layer"
+          type="circle"
+          paint={{
+            "circle-radius": 25,
+            "circle-color": [
+              "interpolate",
+              ["linear"],
+              ["get", "score"],
+              0,
+              "#DC143C", // Crimson Red for score 0-2
+              2,
+              "#FFC0CB", // Pink for score 2-4
+              4,
+              "#FFA500", // Orange for score 4-6
+              6,
+              "#90EE90", // Light Green for score 6-8
+              8,
+              "#008000", // Green for score > 8
+            ],
+          }}
+        />
+      </Source>
+
+      {dataPoint?.features.map((feature, index) => (
+        <Marker
+          key={index}
+          latitude={feature.geometry.coordinates[1]}
+          longitude={feature.geometry.coordinates[0]}
+        >
+          <WrapperPoint
+            className="marker"
+            onClick={() => handleMarkerClick(feature.properties.score)}
+          >
+            <span>{feature.properties.score}</span>
+          </WrapperPoint>
+        </Marker>
+      ))}
 
       {hoveredFeature && hoveredFeature?.feature?.properties && (
         <div
@@ -386,7 +364,6 @@ const AccessibilityMenu = () => {
           setIsopen={setIsopen}
           setViewport={setViewport}
           viewport={viewport}
-          setMiniReload={setMiniReload}
         />
       </Wrapper>
       <div>

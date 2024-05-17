@@ -7,7 +7,7 @@ import { useRouter } from "next/router";
 import { LoadingScreen } from "..";
 
 const DashboardHome = ({ token }) => {
-  const [loading,setLoading]= React.useState(false)
+  const [loading, setLoading] = React.useState(false);
   const router = useRouter();
   const today = moment();
   const EconomyDummy = [
@@ -20,9 +20,7 @@ const DashboardHome = ({ token }) => {
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
       location:
-        token === "tokenValueHex64B"
-          ? "/dashboard?user=B"
-          : "/tcnf?user=A",
+        token === "tokenValueHex64B" ? "/dashboard?user=B" : "/tcnf?user=A",
     },
     {
       id: 2,
@@ -30,7 +28,8 @@ const DashboardHome = ({ token }) => {
       date: `${today.diff("6 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/afford-icon.svg",
-      description:"Empower urban planners to identify areas in need of improved public transportation services. Utilize data-driven insights to predict demand and optimize public transportation planning, enhancing accessibility and convenience for urban residents",
+      description:
+        "Empower urban planners to identify areas in need of improved public transportation services. Utilize data-driven insights to predict demand and optimize public transportation planning, enhancing accessibility and convenience for urban residents",
       location: "/affordability",
     },
     {
@@ -62,11 +61,10 @@ const DashboardHome = ({ token }) => {
       date: `${today.diff("2 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/multi-icon.svg",
-      description:
-        "Gain Walk score point for bike travel and transit",
-      location: "/goodcity",
+      description: "Gain Walk score point for bike travel and transit",
+      location: "/goodcity/new",
     },
- 
+
     {
       id: 3,
       title: "Transport Demand & Capacity",
@@ -91,15 +89,13 @@ const DashboardHome = ({ token }) => {
       location: "/peoplemovement",
     },
 
- 
     {
       id: 3,
       title: "H+T Classic",
       date: `${today.diff("4 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/multi-icon.svg",
-      description:
-        "Leafmap example",
+      description: "Leafmap example",
       location: "/leafmap",
     },
     {
@@ -114,12 +110,12 @@ const DashboardHome = ({ token }) => {
     },
   ];
 
-  const handleClick =(link)=>{
-    router.push(link)
-    setLoading(true)
-  }
-  if(loading){
-    return (<LoadingScreen/>)
+  const handleClick = (link) => {
+    router.push(link);
+    setLoading(true);
+  };
+  if (loading) {
+    return <LoadingScreen />;
   }
   return (
     <Wrapper>
@@ -153,19 +149,16 @@ const DashboardHome = ({ token }) => {
                     height={58}
                   />
                 </div>
-                {val.disable ? 
-                null
-                :
-                <Tooltip content={val.description || "oke"} rounded>
-                <Image
-                  src="/icons/info_1.svg"
-                  alt="Info Icon"
-                  width={24}
-                  height={24}
-                />
-              </Tooltip>
-                }
-              
+                {val.disable ? null : (
+                  <Tooltip content={val.description || "oke"} rounded>
+                    <Image
+                      src="/icons/info_1.svg"
+                      alt="Info Icon"
+                      width={24}
+                      height={24}
+                    />
+                  </Tooltip>
+                )}
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
               {val.date === "Coming soon" ? (
@@ -211,18 +204,16 @@ const DashboardHome = ({ token }) => {
                     height={58}
                   />
                 </div>
-                {val.disable ? 
-                null
-                :
-                <Tooltip content={val.description || "oke"} rounded>
-                <Image
-                  src="/icons/info_1.svg"
-                  alt="Info Icon"
-                  width={24}
-                  height={24}
-                />
-              </Tooltip>
-                }
+                {val.disable ? null : (
+                  <Tooltip content={val.description || "oke"} rounded>
+                    <Image
+                      src="/icons/info_1.svg"
+                      alt="Info Icon"
+                      width={24}
+                      height={24}
+                    />
+                  </Tooltip>
+                )}
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
               {val.date === "Coming soon" ? (
@@ -266,18 +257,16 @@ const DashboardHome = ({ token }) => {
                     height={58}
                   />
                 </div>
-                {val.disable ? 
-                null
-                :
-                <Tooltip content={val.description || "oke"} rounded>
-                <Image
-                  src="/icons/info_1.svg"
-                  alt="Info Icon"
-                  width={24}
-                  height={24}
-                />
-              </Tooltip>
-                }
+                {val.disable ? null : (
+                  <Tooltip content={val.description || "oke"} rounded>
+                    <Image
+                      src="/icons/info_1.svg"
+                      alt="Info Icon"
+                      width={24}
+                      height={24}
+                    />
+                  </Tooltip>
+                )}
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
               {val.date === "Coming soon" ? (

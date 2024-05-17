@@ -19,10 +19,20 @@ export const StyledSelect = styled(Select)`
   border-radius: 8px;
   font-size: 14px;
 
-  
   &:hover {
     border: 1px solid #d0d5dd;
-    background-color: #F9FAFB;
+    background-color: #f9fafb;
   }
+`;
 
+export const WrapperPoint = styled.div`
+  display: grid;
+  color: white;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  text-align: center;
+  align-items: center;
+
+  font-weight: 500;
 `;
