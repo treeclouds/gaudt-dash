@@ -3,12 +3,28 @@ import styled from "styled-components";
 
 export const Wrapper = styled.div`
   display: grid;
-  grid-template-columns: 3% 20% 20% 20%;
+  grid-template-columns: 6% 20% 6% 20%;
   column-gap: 1rem;
   border-bottom: 1px solid #d0d5dd;
   align-items: center;
   height: 80px;
   padding-left: 2%;
+  .red-dot {
+    margin-right: 1rem;
+    width: 10px;
+    height: 10px;
+    background-color: red;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .blue-dot {
+    margin-right: 1rem;
+    width: 10px;
+    height: 10px;
+    background-color: blue;
+    border-radius: 50%;
+    display: inline-block;
+  }
 `;
 
 export const CustomTimeWrapper = styled.div`

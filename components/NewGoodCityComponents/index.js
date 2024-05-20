@@ -10,6 +10,7 @@ import Map, {
 } from "react-map-gl";
 import {
   getChoroplethDataFunction,
+  getChoroplethPointDataFunction,
   getSearchResultFunction,
 } from "../../api/saga";
 import Legend from "./Legend";
@@ -17,10 +18,25 @@ import Summary from "./Summary";
 import { Wrapper, WrapperPoint } from "./element";
 
 import Search from "./dropDownSearch";
+const useSearchResults = (searchTerm, setResultData) => {
+  useEffect(() => {
+    const fetchSearchResults = async () => {
+      const result = await getSearchResultFunction(searchTerm);
+      if (result.status === 200) {
+        setResultData(result.data);
+      }
+    };
+    fetchSearchResults();
+  }, [searchTerm]);
+};
 
 const AccessibilityMenu = () => {
   const [searching, setSearching] = useState("");
+  const [searchingAreaB, setSearchingAreaB] = useState("");
+
   const [resultDataSearch, setResultDataSearch] = useState(null);
+  const [resultDataSearchB, setResultDataSearchB] = useState(null);
+
   const [poiData, setPoiData] = useState(null);
   const [isOpen, setIsopen] = useState(false);
   const token =
@@ -50,6 +66,7 @@ const AccessibilityMenu = () => {
   };
 
   const [geojsonData, setGeojsonData] = useState(null);
+  const [points, setPoints] = useState(null);
   const [features, setFeatures] = useState([]);
   useEffect(() => {
     const ChoroplethData = async function () {
@@ -68,18 +85,32 @@ const AccessibilityMenu = () => {
         console.error("Error fetching GeoJSON data:", error);
       }
     };
+
+    // MASIH 403 dari API.. check lagi nanti
+
+    // const ChoroplethDataPoint = async function () {
+    //   try {
+    //     const result = await getChoroplethPointDataFunction();
+    //     const response = await fetch(result.data.url);
+    //     console.log("aaa", response);
+    //     if (!response.ok) {
+    //       throw new Error("Network response was not ok");
+    //     }
+    //     const data = await response.json();
+    //     setPoints(data);
+
+    //     console.log("point", data);
+    //   } catch (error) {
+    //     console.error("Error fetching GeoJSON data:", error);
+    //   }
+    // };
+
+    // ChoroplethDataPoint();
     ChoroplethData();
   }, []);
 
-  useEffect(() => {
-    const ResultSearch = async function () {
-      const result = await getSearchResultFunction(searching);
-      if (result.status === 200) {
-        setResultDataSearch(result.data);
-      }
-    };
-    ResultSearch();
-  }, [searching]);
+  useSearchResults(searching, setResultDataSearch);
+  useSearchResults(searchingAreaB, setResultDataSearchB);
 
   const [hoveredFeature, setHoveredFeature] = useState(null);
 
@@ -356,10 +387,30 @@ const AccessibilityMenu = () => {
   return (
     <>
       <Wrapper>
-        <div>Filters</div>
+        <div>
+          <span>
+            <div class="red-dot"></div>
+          </span>
+          Area 1
+        </div>
         <Search
           locationClicked={poiData?.metadata?.placename?.text}
           setSearching={setSearching}
+          isOpen={isOpen}
+          setIsopen={setIsopen}
+          setViewport={setViewport}
+          viewport={viewport}
+        />
+
+        <div>
+          <span>
+            <div class="blue-dot"></div>
+          </span>
+          Area 2
+        </div>
+        <Search
+          locationClicked={poiData?.metadata?.placename?.text}
+          setSearching={setSearchingAreaB}
           isOpen={isOpen}
           setIsopen={setIsopen}
           setViewport={setViewport}
@@ -372,6 +423,7 @@ const AccessibilityMenu = () => {
 
       <Summary
         searching={searching}
+        resultDataSearchB={resultDataSearchB}
         resultDataSearch={resultDataSearch}
         viewport={viewport}
       />

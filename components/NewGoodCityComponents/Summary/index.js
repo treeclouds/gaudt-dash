@@ -38,7 +38,7 @@ const LastCategoryList = ({ data, key }) => {
 const Summary = ({
   searching,
   resultDataSearch,
-
+  resultDataSearchB,
   viewport,
 }) => {
   const dummyObject = [
@@ -280,18 +280,32 @@ const Summary = ({
   return (
     <Wrapper>
       <p className="t18-semibold">Selected Area </p>
-      {console.log("resultDataSearch", resultDataSearch)}
-      <SummaryWrapper style={{ border: "none" }}>
-        <div>
-          <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
-        </div>
-        <div className="content">
-          <p>{resultDataSearch?.location || "-"}</p>
-        </div>
-      </SummaryWrapper>
-
+      <div className="destionation-section">
+        <SummaryWrapper>
+          <div className="red-dot"></div>
+          <div className="content">
+            <p className="t14-semibold">{resultDataSearch?.location || "-"}</p>
+            <p>width: 800m </p>
+          </div>
+        </SummaryWrapper>
+        <div className="grey-line"></div>
+        <SummaryWrapper>
+          <div className="blue-dot"></div>
+          <div className="content">
+            <p className="t14-semibold">{resultDataSearchB?.location || "-"}</p>
+            <p>width: 800m </p>
+          </div>
+        </SummaryWrapper>
+      </div>
+      <br />
+      <div className="t14-regular">
+        Transportation costs are considered affordable if they are 15% or less
+        of household income, or $9,258/yr for the Regional Typical Household. In
+        this location, estimated driving costs for this household are
+        $15,419/yr.
+      </div>
+      <br />
       <p className="t18-semibold">Walk score</p>
-
       <WalkScoreWrapper>
         <div className="row">
           <div className="cell">
@@ -315,10 +329,41 @@ const Summary = ({
         </div>
       </WalkScoreWrapper>
       <hr />
-
       <span> {!switching ? "Radar Chart" : "Nightingale Chart"} </span>
       <Switch {...label} onChange={handleSwitchChange} defaultChecked />
+      <p className="t14-semibold">Score </p>
       <WalkScoreWrapper>
+        <br />
+        <div className="location-wrapper">
+          <div className="location-section">
+            <span className="red-dot"></span>
+            <p className="t14-semibold">{resultDataSearch?.location || "-"}</p>
+          </div>
+          <div>
+            <p className="t16-semibold">
+              {" "}
+              {resultDataSearch?.total_score || 0}
+            </p>
+          </div>
+        </div>
+        <div className="location-wrapper">
+          <div className="location-section">
+            <span className="blue-dot"></span>
+            <p className="t14-semibold">{resultDataSearchB?.location || "-"}</p>
+          </div>
+          <div>
+            <p className="t16-semibold">
+              {resultDataSearchB?.total_score || 0}
+            </p>
+          </div>
+        </div>
+
+        <hr
+          style={{
+            border: "none",
+            borderTop: "1px dotted black",
+          }}
+        />
         <ReactEcharts
           option={switching ? options : optionsRadar}
           style={{ height: "400px", width: "100%" }}

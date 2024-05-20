@@ -344,6 +344,22 @@ export async function getChoroplethDataFunction() {
   });
 }
 
+export async function getChoroplethPointDataFunction() {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=New%20York&type=point&f=geojson`,
+        {}
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
 export async function getInterventionFuntion() {
   return new Promise(async (resolve) => {
     axios
