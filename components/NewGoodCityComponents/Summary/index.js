@@ -329,8 +329,7 @@ const Summary = ({
         </div>
       </WalkScoreWrapper>
       <hr />
-      <span> {!switching ? "Radar Chart" : "Nightingale Chart"} </span>
-      <Switch {...label} onChange={handleSwitchChange} defaultChecked />
+
       <p className="t14-semibold">Score </p>
       <WalkScoreWrapper>
         <br />
@@ -364,6 +363,8 @@ const Summary = ({
             borderTop: "1px dotted black",
           }}
         />
+        <span> {!switching ? "Radar Chart" : "Nightingale Chart"} </span>
+        <Switch {...label} onChange={handleSwitchChange} defaultChecked />
         <ReactEcharts
           option={switching ? options : optionsRadar}
           style={{ height: "400px", width: "100%" }}
