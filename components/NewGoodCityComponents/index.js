@@ -80,32 +80,26 @@ const AccessibilityMenu = () => {
         setGeojsonData(data);
         const extractedFeatures = data.features || [];
         setFeatures(extractedFeatures);
-        console.log("ChoroplethData", data);
       } catch (error) {
         console.error("Error fetching GeoJSON data:", error);
       }
     };
 
-    // MASIH 403 dari API.. check lagi nanti
+    const ChoroplethDataPoint = async function () {
+      try {
+        const result = await getChoroplethPointDataFunction();
+        const response = await fetch(result.data.url);
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+        const data = await response.json();
+        setPoints(data);
+      } catch (error) {
+        console.error("Error fetching GeoJSON data:", error);
+      }
+    };
 
-    // const ChoroplethDataPoint = async function () {
-    //   try {
-    //     const result = await getChoroplethPointDataFunction();
-    //     const response = await fetch(result.data.url);
-    //     console.log("aaa", response);
-    //     if (!response.ok) {
-    //       throw new Error("Network response was not ok");
-    //     }
-    //     const data = await response.json();
-    //     setPoints(data);
-
-    //     console.log("point", data);
-    //   } catch (error) {
-    //     console.error("Error fetching GeoJSON data:", error);
-    //   }
-    // };
-
-    // ChoroplethDataPoint();
+    ChoroplethDataPoint();
     ChoroplethData();
   }, []);
 
@@ -141,85 +135,9 @@ const AccessibilityMenu = () => {
   const [polygonCoordinates, setPolygonCoordinates] = useState(squareGeoJson);
   const mapRef = useRef(null);
 
-  const dataPoint = {
-    type: "FeatureCollection",
-    features: [
-      {
-        type: "Feature",
-        properties: {
-          score: 9.2,
-        },
-        geometry: {
-          type: "Point",
-          coordinates: [-73.9857, 40.7484], // Near Empire State Building
-        },
-      },
-      {
-        type: "Feature",
-        properties: {
-          score: 6.2,
-        },
-        geometry: {
-          type: "Point",
-          coordinates: [-73.9851, 40.7589], // Near Times Square
-        },
-      },
-      {
-        type: "Feature",
-        properties: {
-          score: 3.1,
-        },
-        geometry: {
-          type: "Point",
-          coordinates: [-73.9742, 40.7831], // Near Central Park
-        },
-      },
-      {
-        type: "Feature",
-        properties: {
-          score: 7.5,
-        },
-        geometry: {
-          type: "Point",
-          coordinates: [-73.968, 40.7616], // Near Rockefeller Center
-        },
-      },
-      {
-        type: "Feature",
-        properties: {
-          score: 5.8,
-        },
-        geometry: {
-          type: "Point",
-          coordinates: [-73.9819, 40.7587], // Near Bryant Park
-        },
-      },
-      {
-        type: "Feature",
-        properties: {
-          score: 4.5,
-        },
-        geometry: {
-          type: "Point",
-          coordinates: [-73.9903, 40.758], // Near Hudson Yards
-        },
-      },
-      {
-        type: "Feature",
-        properties: {
-          score: 8.0,
-        },
-        geometry: {
-          type: "Point",
-          coordinates: [-73.9841, 40.7693], // Near Carnegie Hall
-        },
-      },
-      // Add more features here...
-    ],
-  };
-
-  const handleMarkerClick = (score) => {
-    alert(`Score: ${score}`);
+  const handleMarkerClick = (data) => {
+    console.log(`Score: ${data.score}`);
+    alert(JSON.stringify(data, null, 2));
   };
 
   useEffect(() => {
@@ -324,7 +242,7 @@ const AccessibilityMenu = () => {
         </Source>
       )}
 
-      <Source id="points" type="geojson" data={dataPoint}>
+      <Source id="points" type="geojson" data={points}>
         <Layer
           id="points-layer"
           type="circle"
@@ -335,21 +253,29 @@ const AccessibilityMenu = () => {
               ["linear"],
               ["get", "score"],
               0,
-              "#DC143C", // Crimson Red for score 0-2
+              "#f04438", // Red for score 0-1
+              1,
+              "#f97066", // Light Red for score 1-2
               2,
-              "#FFC0CB", // Pink for score 2-4
+              "#f2a46a", // Orange for score 2-3
+              3,
+              "#f79009", // Yellow-Orange for score 3-4
               4,
-              "#FFA500", // Orange for score 4-6
+              "#fae451", // Light Yellow for score 4-5
+              5,
+              "#f6d809", // Yellow for score 5-6
               6,
-              "#90EE90", // Light Green for score 6-8
+              "#6ce9a6", // Light Green for score 6-7
+              7,
+              "#12b76a", // Green for score 7-8
               8,
-              "#008000", // Green for score > 8
+              "#12b76a", // Green for score > 8
             ],
           }}
         />
       </Source>
 
-      {dataPoint?.features.map((feature, index) => (
+      {points?.features.map((feature, index) => (
         <Marker
           key={index}
           latitude={feature.geometry.coordinates[1]}
@@ -357,7 +283,7 @@ const AccessibilityMenu = () => {
         >
           <WrapperPoint
             className="marker"
-            onClick={() => handleMarkerClick(feature.properties.score)}
+            onClick={() => handleMarkerClick(feature.properties)}
           >
             <span>{feature.properties.score}</span>
           </WrapperPoint>
