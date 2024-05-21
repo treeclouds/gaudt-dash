@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
+  SimulationAccessibility,
   GoodCityComponent,
   MenuNavGoodCity,
   NewGoodCityComponent,
@@ -13,6 +14,11 @@ const Accessibility = () => {
 
   const MenuList = [
     { name: "New Good City", icon: "/icons/monitorActive.svg", slug: "new" },
+    {
+      name: "Accessibility Score Simulator",
+      icon: "/icons/monitorActive.svg",
+      slug: "simulation",
+    },
     {
       name: "Good City ",
       icon: "/icons/monitorActive.svg",
@@ -47,6 +53,8 @@ const Accessibility = () => {
       <MenuNavGoodCity {...menuNavProps} />
       {router.query.slug === "new" ? (
         <NewGoodCityComponent />
+      ) : router.query.slug === "simulation" ? (
+        <SimulationAccessibility />
       ) : (
         <GoodCityComponent />
       )}

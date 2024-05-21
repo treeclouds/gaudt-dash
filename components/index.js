@@ -13,8 +13,10 @@ import RoadPlanner from "./RoadPlannerComponents";
 import GoodCityComponent from "./GoodCityComponents";
 import MenuNavGoodCity from "./MenuNavGoodCity";
 import NewGoodCityComponent from "./NewGoodCityComponents";
+import SimulationAccessibility from "./SimulationAccessibility";
 
 export {
+  SimulationAccessibility,
   NewGoodCityComponent,
   WelcomeHeader,
   GlossaryComponent,

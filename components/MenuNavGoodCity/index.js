@@ -11,6 +11,8 @@ const Menu = ({ MenuList, setOpen, open }) => {
   const handleClick = (index) => {
     if (index === 0) {
       router.push("/goodcity/new");
+    } else if (index === 1) {
+      router.push("/goodcity/simulation");
     } else {
       router.push("/goodcity/default");
     }
@@ -20,18 +22,12 @@ const Menu = ({ MenuList, setOpen, open }) => {
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
       <Head>
         <title>
-          {router.query.slug === "main" ? "Accessibility" : "Route Planner"}
+          {router.query.slug === "new"
+            ? "Good City New"
+            : "Accessibility Score Simulator"}
         </title>
       </Head>
-      {open ? (
-        <GlossaryComponent
-          mode={router.query.slug === "main" ? "acc" : "rp"}
-          title={
-            router.query.slug === "main" ? "Accessibility" : "Route Planner"
-          }
-          setOpen={setOpen}
-        />
-      ) : null}
+
       <div className={`navBox`}>
         {MenuList?.map((val, index) => {
           return (
