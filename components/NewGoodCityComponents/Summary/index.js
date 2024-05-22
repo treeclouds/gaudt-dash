@@ -40,6 +40,8 @@ const Summary = ({
   resultDataSearch,
   resultDataSearchB,
   viewport,
+  area1,
+  area2,
 }) => {
   const dummyObject = [
     {
@@ -335,25 +337,20 @@ const Summary = ({
         <br />
         <div className="location-wrapper">
           <div className="location-section">
-            <span className="red-dot"></span>
-            <p className="t14-semibold">{resultDataSearch?.location || "-"}</p>
+            <div className="red-dot"></div>
+            <p className="t14-semibold">{area1?.ntaname || "-"}</p>
           </div>
           <div>
-            <p className="t16-semibold">
-              {" "}
-              {resultDataSearch?.total_score || 0}
-            </p>
+            <p className="t16-semibold">{area1?.score || 0}</p>
           </div>
         </div>
         <div className="location-wrapper">
           <div className="location-section">
-            <span className="blue-dot"></span>
-            <p className="t14-semibold">{resultDataSearchB?.location || "-"}</p>
+            <div className="blue-dot"></div>
+            <p className="t14-semibold">{area2?.ntaname || "-"}</p>
           </div>
           <div>
-            <p className="t16-semibold">
-              {resultDataSearchB?.total_score || 0}
-            </p>
+            <p className="t16-semibold">{area2?.score || 0}</p>
           </div>
         </div>
 

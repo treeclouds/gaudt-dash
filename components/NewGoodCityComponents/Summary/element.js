@@ -38,7 +38,7 @@ export const SummaryWrapper = styled.div`
     background-color: red;
     border-radius: 50%;
     display: inline-block;
-    margin-top: 0.6rem;
+    margin-top: 0.4rem;
   }
   .blue-dot {
     margin-right: 2rem;
@@ -47,7 +47,7 @@ export const SummaryWrapper = styled.div`
     background-color: blue;
     border-radius: 50%;
     display: inline-block;
-    margin-top: 0.6rem;
+    margin-top: 0.4rem;
   }
   cursor: pointer;
   .no-border {
@@ -96,9 +96,8 @@ export const WalkScoreWrapper = styled.div`
   padding: 0 1rem;
 
   .location-wrapper {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: auto 10%;
   }
   .red-dot {
     width: 10px;
@@ -117,9 +116,8 @@ export const WalkScoreWrapper = styled.div`
     margin-top: 0.4rem;
   }
   .location-section {
-    display: flex;
-    flex-direction: row;
-    gap: 0.41rem;
+    display: grid;
+    grid-template-columns: 6% auto;
   }
 
   .item-container {

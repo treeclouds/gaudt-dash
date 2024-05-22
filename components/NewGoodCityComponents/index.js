@@ -49,6 +49,7 @@ const AccessibilityMenu = () => {
     latitude: 40.7829,
     zoom: 14,
   });
+  const [clickMode, setClickMode] = useState("start");
 
   const handleMapClick = (event) => {
     const clickedLatitude = event.lngLat.lat;
@@ -134,10 +135,17 @@ const AccessibilityMenu = () => {
   };
   const [polygonCoordinates, setPolygonCoordinates] = useState(squareGeoJson);
   const mapRef = useRef(null);
+  const [area1, setArea1] = useState(null);
+  const [area2, setArea2] = useState(null);
 
   const handleMarkerClick = (data) => {
-    console.log(`Score: ${data.score}`);
-    alert(JSON.stringify(data, null, 2));
+    if (clickMode === "start") {
+      setClickMode("end");
+      setArea1(data);
+    } else if (clickMode === "end") {
+      setClickMode("start");
+      setArea2(data);
+    }
   };
 
   useEffect(() => {
@@ -200,11 +208,11 @@ const AccessibilityMenu = () => {
       }}
       interactiveLayerIds={["circle-layer"]}
     >
-      <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
+      {/* <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
         <div style={{ color: "blue", fontSize: "24px" }}>
           <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
         </div>
-      </Marker>
+      </Marker> */}
 
       {geojsonData && (
         <Source id="geojson-data" type="geojson" data={geojsonData}>
@@ -352,6 +360,8 @@ const AccessibilityMenu = () => {
         resultDataSearchB={resultDataSearchB}
         resultDataSearch={resultDataSearch}
         viewport={viewport}
+        area1={area1}
+        area2={area2}
       />
 
       <Legend />
