@@ -12,6 +12,15 @@ export const Wrapper = styled.div`
 
   border-left: 1px solid #d0d5dd;
   padding: 2% 2%;
+  .reset-btn {
+    cursor: pointer;
+  }
+  .reset-section {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
 `;
 
 export const SummaryWrapper = styled.div`

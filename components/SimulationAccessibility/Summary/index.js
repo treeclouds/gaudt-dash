@@ -1,38 +1,67 @@
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
-import { getWalkScoreFunction } from "../../../api/saga";
 import {
   ContentWrapper,
-  FinalWrapper,
   SummaryWrapper,
-  WalkScoreWrapper,
   Wrapper,
   WrapperCalculation,
 } from "./element";
-import ReactEcharts from "echarts-for-react";
-import Switch from "@mui/material/Switch";
+import Button from "@mui/material/Button";
 
 const SummaryList = ({
-  display = "appear",
+  miniReload,
   type,
   data,
   key,
+  index,
   pinName = "...",
-  setTime,
-  viewport,
-  poiData,
+  setMiniReload,
+  reset,
+  setReset,
 }) => {
   const [modifyPOI, setModifyPOI] = useState(false);
-  const [value, setValue] = useState(1);
-
-  const decreaseNumber = () => {
-    setValue((prevNumber) => prevNumber - 1);
-  };
+  const [value, setValue] = useState(0);
 
   const incrementNumber = () => {
-    setValue((prevNumber) => prevNumber + 1);
+    setMiniReload(!miniReload);
+    setValue((prevNumber) => {
+      const newValue = prevNumber + 1;
+      updateNewScore(newValue);
+      return newValue;
+    });
   };
 
+  const decreaseNumber = () => {
+    setMiniReload(!miniReload);
+
+    setValue((prevNumber) => {
+      const newValue = prevNumber - 1;
+      updateNewScore(newValue);
+      return newValue;
+    });
+  };
+
+  const editPoi = () => {
+    setReset(false);
+    setMiniReload(!miniReload);
+    setModifyPOI(true);
+    setValue(1); // Start from 1 when editing
+    updateNewScore(1); // Ensure new_score is updated immediately
+  };
+  const updateNewScore = (newValue) => {
+    if (data) {
+      data.new_score = 15 * newValue;
+    }
+  };
+
+  useEffect(() => {
+    if (data) {
+      data.new_score = 15 * value;
+    }
+    if (reset) {
+      setValue(0);
+    }
+  }, [value, data, reset]);
   return (
     <SummaryWrapper id={key} style={type === "title" ? { border: "none" } : {}}>
       <div>
@@ -50,17 +79,25 @@ const SummaryList = ({
       <div className="content">
         <div>
           {data?.category ? (
-            <div className="title-score">
-              <p className="t14-regular grey">{`${data?.count_in_category} ${data?.category}`}</p>
-              <div className="current-box t12-bold">{data.score}</div>
-            </div>
+            <>
+              <div className="title-score">
+                <p className="t14-regular grey">{`${data?.count_in_category} ${data?.category}`}</p>
+                <div className="current-box t12-bold">{data.score}</div>
+              </div>
+              {value > 0 && (
+                <div className="title-score">
+                  <p className="t14-regular grey">New {value} added POI</p>
+                  <div className="new-box t12-bold">{data.new_score}</div>
+                </div>
+              )}
+            </>
           ) : (
             <p className="t14-bold">
               {data?.name ? ` ${data?.name}` : pinName}
             </p>
           )}
         </div>
-        <hr />
+        {type !== "title" && <hr />}
         <div className="title-score">
           <div>
             {type === "info" && data?.nearest && (
@@ -70,67 +107,27 @@ const SummaryList = ({
               <p className="t12-medium">{`${data.distance} m`}</p>
             )}
           </div>
-          {modifyPOI ? (
-            <div className="modify-section">
-              <span onClick={decreaseNumber}> - </span>
-              <label> {value} </label>
-              <span onClick={incrementNumber}> + </span>
-            </div>
-          ) : (
-            <div>
-              <button
-                className="styled-button primary"
-                onClick={() => setModifyPOI(true)}
-              >
-                +
-              </button>
-            </div>
-          )}
+          {type !== "title" &&
+            (modifyPOI && value > 0 ? (
+              <div className="modify-section">
+                <span onClick={decreaseNumber}> - </span>
+                <label> {value} </label>
+                <span onClick={incrementNumber}> + </span>
+              </div>
+            ) : (
+              <div>
+                <button className="styled-button primary" onClick={editPoi}>
+                  +
+                </button>
+              </div>
+            ))}
         </div>
       </div>
     </SummaryWrapper>
   );
 };
 
-const Summary = ({
-  poiData,
-  time,
-  value,
-  customTimeChecked,
-  setTime,
-  buildingCategoryAccepted,
-  viewport,
-}) => {
-  const customCategoryOrder = [
-    "Airport",
-    "Mall",
-    "Hospital",
-    "University",
-    "College",
-    "School",
-    "Kindergarten",
-    "Commercial Area",
-    "Convenience Store",
-    "Marketplace",
-    "Park",
-    "Playground",
-    "Pitch",
-    "Car Parking",
-    "Church",
-    "Place of Worship",
-    "Buddhist Temple",
-    "Mosque",
-    "Clinic",
-    "Dentist",
-    "Pharmacy",
-    "Hotel",
-    "Bakery",
-    "Restaurant",
-    "Cafe",
-    "Gas Station",
-    "Fire Station",
-  ];
-
+const Summary = ({ poiData, setTime }) => {
   const dummyObject = [
     {
       category: "Health Care",
@@ -173,119 +170,31 @@ const Summary = ({
       new_score: 0,
     },
   ];
-
-  const data = [
-    { value: 100, name: "Public Space", icon: "/icons/circleblue.svg" },
-    { value: 50, name: "Shopping", icon: "/icons/co2.svg" },
-    { value: 70, name: "School", icon: "/icons/co2.svg" },
-    { value: 69, name: "Transit", icon: "/icons/co2.svg" },
-    { value: 80, name: "Gas Station", icon: "/icons/co2.svg" },
-    { value: 50, name: "Entertainment", icon: "/icons/co2.svg" },
-    { value: 70, name: "Housing", icon: "/icons/co2.svg" },
-    { value: 49, name: "Hospital", icon: "/icons/co2.svg" },
-  ];
-
-  const indicatorNames = data.map((item) => item.name);
-  const indicatorValues = data.map((item) => item.value);
-  const maxValue = Math.max(...indicatorValues);
-  const optionsRadar = {
-    tooltip: {},
-    radar: {
-      radius: "55%",
-      shape: "polygon", // Shape of the radar
-      indicator: indicatorNames.map((name) => ({ name, max: maxValue })), // Radar indicators
-    },
-    series: [
-      {
-        type: "radar",
-        data: [
-          {
-            value: indicatorValues, // Radar chart values
-            name: "Value", // Series name
-            areaStyle: {
-              color: "rgba(0, 128, 255, 0.3)", // Area fill color
-            },
-            lineStyle: {
-              width: 1, // Line width
-            },
-          },
-        ],
-      },
-    ],
-  };
-  // Calculate angles for each category
-  const total = data.reduce((acc, cur) => acc + cur.value, 0);
-  const angles = data.map((item) => (item.value / total) * 360);
-  const getColorByValue = (value) => {
-    if (value > 60) {
-      return "#625ADF";
-    } else if (value <= 60 && value > 30) {
-      return "#D0CDF5";
-    } else {
-      return "#EFEEFC";
-    }
-  };
-
-  const options = {
-    series: [
-      {
-        type: "pie",
-        radius: ["15%", "60%"],
-        roseType: "area",
-        label: {
-          show: true,
-          position: "outside",
-        },
-        data: data.map((item) => ({
-          value: item.value,
-          name: item.name,
-          itemStyle: {
-            color: getColorByValue(item.value),
-          },
-        })),
-      },
-    ],
-    tooltip: {
-      trigger: "item", // Show tooltip on hover over chart elements
-      formatter: "{b}: {c}", // Format tooltip content (b: category name, c: value)
-    },
-  };
-
-  const [walkScore, setWalkScore] = useState(null);
-  const [level, setLevel] = useState("main");
-  const [tempName, setTempName] = useState("");
   const [tempData, setTempData] = useState(dummyObject);
+  const [miniReload, setMiniReload] = useState(true);
+  const [totalNewScore, setTotalNewScore] = useState(0);
+  const [totalNewPoi, setTotalNewPoi] = useState(0);
+  const [reset, setReset] = useState(false);
 
-  const HandleDisplayDeepestCategory = (targetName) => {
-    let obj = tempData.find((obj) => obj.name === targetName);
-    setTempData(obj.last_category);
-    setLevel("last");
+  const propsObjectReset = {
+    reset: reset,
+    setReset: setReset,
   };
 
-  const handleReturn = () => {
+  useEffect(() => {
+    const count = tempData.reduce((total, item) => total + item.new_score, 0);
+    const newPoi = count / 15;
+    setTotalNewScore(count);
+    setTotalNewPoi(newPoi);
+  }, [miniReload]);
+
+  const handleReset = () => {
     setTempData(dummyObject);
-    setLevel("main");
+    setReset(true);
+    setTotalNewScore(0);
+    setTotalNewPoi(0);
   };
 
-  const HandleDisplaySubCategory = (targetName) => {
-    setTempName(targetName);
-    let obj = dummyObject.find((obj) => obj.name === targetName);
-    setTempData(obj.sub_category);
-    setLevel("sub");
-  };
-
-  const handleReturnSub = () => {
-    setLevel("sub");
-    let obj = dummyObject.find((obj) => obj.name === tempName);
-    setTempData(obj.sub_category);
-  };
-
-  const label = { inputProps: { "aria-label": "Size switch demo" } };
-  const [switching, setSwitching] = useState(true);
-
-  const handleSwitchChange = (event) => {
-    setSwitching(event.target.checked);
-  };
   return (
     <Wrapper>
       <p className="t18-semibold">Selected Area </p>
@@ -319,62 +228,37 @@ const Summary = ({
           <div>
             <label className="primary t14-regular">New</label>
             <br />
-            <label className="grey t12-medium ">3 added POI</label>
+            <label className="grey t12-medium ">{totalNewPoi} added POI</label>
           </div>
-          <div className="t14-bold new-box">65</div>
+          <div className="t14-bold new-box">{totalNewScore}</div>
         </div>
       </WrapperCalculation>
 
       <hr />
 
       <p className="t14-bold">POIs within 800 m radius</p>
-      <span className="t12-regular">Click “Reset” to cancel simulation</span>
-      {/* <ContentWrapper>
-        {poiData?.dataset?.source?.length === 0 ? (
-          <div>No data to show</div>
-        ) : (
-          poiData?.dataset?.source
-            ?.filter((item) => {
-              if (buildingCategoryAccepted?.length === 0) {
-                return true;
-              } else {
-                return buildingCategoryAccepted.includes(item.category);
-              }
-            })
-            .sort((a, b) => {
-              const indexA = customCategoryOrder.indexOf(a.category);
-              const indexB = customCategoryOrder.indexOf(b.category);
+      <div className="reset-section">
+        <span className="t12-regular">Click “Reset” to cancel simulation</span>
 
-              if (indexA !== -1 && indexB !== -1) {
-                return indexA - indexB;
-              }
-
-              if (indexA !== -1) {
-                return -1;
-              }
-              if (indexB !== -1) {
-                return 1;
-              }
-
-              return 0;
-            })
-            .map((val, index) => {
-              return (
-                <React.Fragment key={index}>
-                  <SummaryList data={val} type="info" />
-                </React.Fragment>
-              );
-            })
-        )}
-      </ContentWrapper> */}
-      {/* --- dummy ---- */}
+        <div className="t14-semibold reset-btn" onClick={handleReset}>
+          Reset
+        </div>
+      </div>
 
       <ContentWrapper>
         {tempData &&
           tempData?.map((val, index) => {
             return (
               <React.Fragment key={index}>
-                <SummaryList data={val} type="info" />
+                <SummaryList
+                  miniReload={miniReload}
+                  setMiniReload={setMiniReload}
+                  tempData={tempData}
+                  data={val}
+                  index={index}
+                  type="info"
+                  {...propsObjectReset}
+                />
               </React.Fragment>
             );
           })}
