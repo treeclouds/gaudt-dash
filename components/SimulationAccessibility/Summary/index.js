@@ -13,8 +13,7 @@ const SummaryList = ({
   type,
   data,
   key,
-  index,
-  pinName = "...",
+
   setMiniReload,
   reset,
   setReset,
@@ -78,49 +77,36 @@ const SummaryList = ({
       </div>
       <div className="content">
         <div>
-          {data?.category ? (
-            <>
-              <div className="title-score">
-                <p className="t14-regular grey">{`${data?.count_in_category} ${data?.category}`}</p>
-                <div className="current-box t12-bold">{data.score}</div>
-              </div>
-              {value > 0 && (
-                <div className="title-score">
-                  <p className="t14-regular grey">New {value} added POI</p>
-                  <div className="new-box t12-bold">{data.new_score}</div>
-                </div>
-              )}
-            </>
-          ) : (
-            <p className="t14-bold">
-              {data?.name ? ` ${data?.name}` : pinName}
-            </p>
+          <div className="title-score">
+            <p className="t14-regular grey">{`${data?.count_in_category} ${data?.category}`}</p>
+            <div className="current-box t12-bold">{data.score}</div>
+          </div>
+          {value > 0 && (
+            <div className="title-score">
+              <p className="t14-regular grey">New {value} added POI</p>
+              <div className="new-box t12-bold">{data.new_score}</div>
+            </div>
           )}
         </div>
-        {type !== "title" && <hr />}
+        <hr />
         <div className="title-score">
           <div>
-            {type === "info" && data?.nearest && (
-              <p className="t14-bold">{`Nearest: ${data.nearest}`}</p>
-            )}
-            {type === "info" && data?.distance && (
-              <p className="t12-medium">{`${data.distance} m`}</p>
-            )}
+            <p className="t14-bold">{`Nearest: ${data?.nearest}`}</p>
+            <p className="t12-medium">{`${data?.distance} m`}</p>
           </div>
-          {type !== "title" &&
-            (modifyPOI && value > 0 ? (
-              <div className="modify-section">
-                <span onClick={decreaseNumber}> - </span>
-                <label> {value} </label>
-                <span onClick={incrementNumber}> + </span>
-              </div>
-            ) : (
-              <div>
-                <button className="styled-button primary" onClick={editPoi}>
-                  +
-                </button>
-              </div>
-            ))}
+          {modifyPOI && value > 0 ? (
+            <div className="modify-section">
+              <span onClick={decreaseNumber}> - </span>
+              <label> {value} </label>
+              <span onClick={incrementNumber}> + </span>
+            </div>
+          ) : (
+            <div>
+              <button className="styled-button primary" onClick={editPoi}>
+                +
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </SummaryWrapper>
@@ -198,12 +184,11 @@ const Summary = ({ poiData, setTime }) => {
   return (
     <Wrapper>
       <p className="t18-semibold">Selected Area </p>
-      <SummaryList
-        display="hidden"
-        pinName={poiData?.metadata?.placename?.text}
-        setTime={setTime}
-        type="title"
-      />
+
+      <div style={{ display: "flex", flexDirection: "row", gap: "0.51rem" }}>
+        <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
+        <p className="t14-bold">{poiData?.metadata?.placename?.text}</p>
+      </div>
 
       <p className="t14-regular">
         Transportation costs are considered affordable if they are 15% or less
