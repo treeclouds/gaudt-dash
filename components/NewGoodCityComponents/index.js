@@ -134,17 +134,18 @@ const AccessibilityMenu = () => {
     ],
   };
   const [polygonCoordinates, setPolygonCoordinates] = useState(squareGeoJson);
+  const [polygonStart, setPolygonStart] = useState(squareGeoJson);
+  const [polygonEnd, setPolygonEnd] = useState(squareGeoJson);
+
   const mapRef = useRef(null);
   const [area1, setArea1] = useState(null);
   const [area2, setArea2] = useState(null);
 
   const handleMarkerClick = (data) => {
     if (clickMode === "start") {
-      setClickMode("end");
-      setArea1(data);
+      setArea1(data.properties);
     } else if (clickMode === "end") {
-      setClickMode("start");
-      setArea2(data);
+      setArea2(data.properties);
     }
   };
 
@@ -182,14 +183,66 @@ const AccessibilityMenu = () => {
         }
       };
 
+      const handleClick = (e) => {
+        console.log(clickMode);
+        const features = map.queryRenderedFeatures(e.point, {
+          layers: ["polygon-layer"],
+        });
+
+        if (features.length > 0) {
+          const clickedFeature = features[0];
+          const polygonCoordinates = clickedFeature.geometry.coordinates[0];
+
+          if (clickMode === "start") {
+            setClickMode("end");
+            setPolygonStart({
+              type: "FeatureCollection",
+              features: [
+                {
+                  type: "Feature",
+                  geometry: {
+                    type: "Polygon",
+                    coordinates: [polygonCoordinates],
+                  },
+                  properties: {
+                    id: 1,
+                    name: "Square",
+                  },
+                },
+              ],
+            });
+          } else if (clickMode === "end") {
+            setClickMode("start");
+            setPolygonEnd({
+              type: "FeatureCollection",
+              features: [
+                {
+                  type: "Feature",
+                  geometry: {
+                    type: "Polygon",
+                    coordinates: [polygonCoordinates],
+                  },
+                  properties: {
+                    id: 1,
+                    name: "Square",
+                  },
+                },
+              ],
+            });
+          }
+        }
+      };
+
       map.on("mousemove", "polygon-layer", handleMouseMove);
+      map.on("click", "polygon-layer", handleClick);
 
       return () => {
         map.off("mousemove", "polygon-layer", handleMouseMove);
+        map.off("click", "polygon-layer", handleClick);
         setHoveredFeature(null);
       };
     }
-  }, [mapRef.current]);
+  }, [mapRef.current, clickMode]);
   const commonMapView = (
     <Map
       ref={mapRef}
@@ -236,7 +289,7 @@ const AccessibilityMenu = () => {
         </Source>
       )}
 
-      {/* efek hover */}
+      {/* hover */}
       {geojsonData && (
         <Source id="geojson-data2" type="geojson" data={polygonCoordinates}>
           <Layer
@@ -245,6 +298,38 @@ const AccessibilityMenu = () => {
             paint={{
               "fill-color": "#f00",
               "fill-opacity": 0.3,
+            }}
+          />
+        </Source>
+      )}
+
+      {/* click start */}
+      {polygonStart && (
+        <Source
+          id="geojson-data-click-start"
+          type="geojson"
+          data={polygonStart}
+        >
+          <Layer
+            id="clicked-polygon-layer-start"
+            type="fill"
+            paint={{
+              "fill-color": "#F04438",
+              "fill-opacity": 0.4,
+            }}
+          />
+        </Source>
+      )}
+
+      {/* click end */}
+      {polygonEnd && (
+        <Source id="geojson-data-click-end" type="geojson" data={polygonEnd}>
+          <Layer
+            id="clicked-polygon-layer-end"
+            type="fill"
+            paint={{
+              "fill-color": "#625ADF",
+              "fill-opacity": 0.4,
             }}
           />
         </Source>
@@ -291,14 +376,14 @@ const AccessibilityMenu = () => {
         >
           <WrapperPoint
             className="marker"
-            onClick={() => handleMarkerClick(feature.properties)}
+            onClick={() => handleMarkerClick(feature)}
           >
             <span>{feature.properties.score}</span>
           </WrapperPoint>
         </Marker>
       ))}
 
-      {hoveredFeature && hoveredFeature?.feature?.properties && (
+      {/* {hoveredFeature && hoveredFeature?.feature?.properties && (
         <div
           style={{
             position: "absolute",
@@ -314,7 +399,7 @@ const AccessibilityMenu = () => {
             {JSON.stringify(hoveredFeature?.feature?.properties, null, 2)}
           </pre>
         </div>
-      )}
+      )} */}
     </Map>
   );
 
