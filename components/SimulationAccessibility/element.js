@@ -19,10 +19,39 @@ export const StyledSelect = styled(Select)`
   border-radius: 8px;
   font-size: 14px;
 
-  
   &:hover {
     border: 1px solid #d0d5dd;
-    background-color: #F9FAFB;
+    background-color: #f9fafb;
   }
 
+  .active {
+    border: 1px solid #d0d5dd;
+    background-color: #f9fafb;
+  }
+
+  .label-dropdown {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px; /* 142.857% */
+  }
+`;
+
+export const CustomMarker = styled.div`
+  .marker-container {
+    position: relative;
+    display: inline-block;
+  }
+
+  .dashed-circle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 60px; /* Adjust size as needed */
+    height: 60px; /* Adjust size as needed */
+    margin-top: -30px; /* Half of the height */
+    margin-left: -30px; /* Half of the width */
+    border: 2px dashed blue; /* Adjust color and dash style as needed */
+    border-radius: 50%;
+    pointer-events: none; /* Prevent the circle from capturing mouse events */
+  }
 `;

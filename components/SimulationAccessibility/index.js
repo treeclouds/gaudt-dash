@@ -20,7 +20,12 @@ import {
   getPOIFunction,
 } from "../../api/saga";
 import Filter from "../filter/components/layer";
-import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
+import {
+  CustomMarker,
+  CustomTimeWrapper,
+  StyledSelect,
+  Wrapper,
+} from "./element";
 import Legend from "./Legend";
 import Summary from "./Summary";
 
@@ -351,6 +356,23 @@ const AccessibilityMenu = () => {
           ),
   };
 
+  const radiusInMeters = 800; // 800 meters radius
+
+  // Convert meters to pixels based on current zoom and latitude
+  const metersToPixelsAtLatitude = (meters, latitude, zoom) => {
+    const earthCircumference = 40075017; // Earth's circumference in meters
+    const latitudeRadians = latitude * (Math.PI / 180); // Convert latitude to radians
+    const metersPerPixel =
+      (earthCircumference * Math.cos(latitudeRadians)) / Math.pow(2, zoom + 8);
+    return meters / metersPerPixel;
+  };
+
+  const radiusInPixels = metersToPixelsAtLatitude(
+    radiusInMeters,
+    viewport.latitude,
+    viewport.zoom
+  );
+
   const commonMapView = (
     <Map
       initialViewState={{
@@ -389,9 +411,27 @@ const AccessibilityMenu = () => {
       />
 
       <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
-        <div style={{ color: "blue", fontSize: "24px" }}>
-          <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
-        </div>
+        <CustomMarker>
+          <div className="marker-container">
+            <div
+              className="dashed-circle"
+              style={{
+                width: `${radiusInPixels * 2}px`, // Diameter
+                height: `${radiusInPixels * 2}px`, // Diameter
+                marginTop: `-${radiusInPixels}px`, // Center vertically
+                marginLeft: `-${radiusInPixels}px`, // Center horizontally
+              }}
+            ></div>
+            <div style={{ color: "blue", fontSize: "24px" }}>
+              <Image
+                src="/icons/anchor.svg"
+                alt="Icon"
+                width={30}
+                height={30}
+              />
+            </div>
+          </div>
+        </CustomMarker>
       </Marker>
       {/* comment this first just in case */}
       {/* {filteredIconBuildings &&

@@ -435,6 +435,19 @@ export async function getPOIGoogleMap(payload, apiKey) {
   });
 }
 
+export async function getPOICategorySimulationFunction() {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/goodcity/poicategories?city=New%20York`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
 const apiKey = "YOUR_API_KEY";
 const location = "latitude,longitude"; // Example: '40.7128,-74.0060' for New York City
 const radius = 5000; // Search radius in meters

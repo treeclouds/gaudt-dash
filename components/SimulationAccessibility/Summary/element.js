@@ -14,12 +14,24 @@ export const Wrapper = styled.div`
   padding: 2% 2%;
   .reset-btn {
     cursor: pointer;
+    margin-left: 3rem;
   }
   .reset-section {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+  .category-count {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background-color: #d0d5dd; /* Change to your desired color */
+    color: black;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 20px;
+    margin-left: 5px;
   }
 `;
 
@@ -44,9 +56,17 @@ export const SummaryWrapper = styled.div`
   }
   .new-box {
     width: max-content;
-    padding: 1% 2%;
+    padding: 5%;
     border-radius: 4px;
     background-color: #f6d809;
+  }
+  .box-empty {
+    width: max-content;
+
+    padding: 5% 20%;
+    border-radius: 4px;
+    background-color: #d0d5dd;
+    text-align: center;
   }
 
   cursor: pointer;

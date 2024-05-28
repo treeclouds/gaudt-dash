@@ -7,7 +7,13 @@ import {
   WrapperCalculation,
 } from "./element";
 import Button from "@mui/material/Button";
-
+import { StyledSelect } from "../element";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import Checkbox from "@mui/material/Checkbox";
+import FormControl from "@mui/material/FormControl";
+import ListItemText from "@mui/material/ListItemText";
+import MenuItem from "@mui/material/MenuItem";
+import { getPOICategorySimulationFunction } from "../../../api/saga";
 const SummaryList = ({
   miniReload,
   type,
@@ -81,18 +87,23 @@ const SummaryList = ({
             <p className="t14-regular grey">{`${data?.count_in_category} ${data?.category}`}</p>
             <div className="current-box t12-bold">{data.score}</div>
           </div>
-          {value > 0 && (
-            <div className="title-score">
-              <p className="t14-regular grey">New {value} added POI</p>
-              <div className="new-box t12-bold">{data.new_score}</div>
-            </div>
-          )}
         </div>
         <hr />
         <div className="title-score">
           <div>
-            <p className="t14-bold">{`Nearest: ${data?.nearest}`}</p>
-            <p className="t12-medium">{`${data?.distance} m`}</p>
+            {value > 0 ? (
+              <>
+                <p className="t14-regular grey">
+                  New: {value} {data?.category}
+                </p>
+                <p className="new-box t12-bold">{data.new_score}</p>
+              </>
+            ) : (
+              <>
+                <p className="t14-regular grey">New:</p>
+                <p className="box-empty t12-bold"> - </p>
+              </>
+            )}
           </div>
           {modifyPOI && value > 0 ? (
             <div className="modify-section">
@@ -181,25 +192,60 @@ const Summary = ({ poiData, setTime }) => {
     setTotalNewPoi(0);
   };
 
+  const [category, setCategory] = useState([]);
+  const [resetCounter, setResetCounter] = useState(0);
+
+  const [names, setNamesCategory] = useState([]);
+  useEffect(() => {
+    const POICategory = async function () {
+      const result = await getPOICategorySimulationFunction();
+      console.info("result", result);
+      if (result.status === 200) {
+        const makiMapping = {
+          "Childcare facility": "playground",
+          "Community center": "place-of-worship",
+          "Food Access": "grocery",
+          Greenspace: "park",
+          "Primary healthcare": "hospital",
+          "Public transit": "bus",
+          Retail: "shop",
+          "Sports and Recreation": "pitch",
+        };
+        const newData = result.data.map((item) => ({
+          ...item,
+          maki: makiMapping[item.title],
+        }));
+
+        console.log(newData);
+        setNamesCategory(newData);
+      }
+      return result;
+    };
+
+    POICategory();
+    return () => {
+      setNamesCategory([]);
+    };
+  }, []); // eslint-disable-line
+
+  const handleChange = (event) => {
+    setCategory(event.target.value);
+  };
+  const handleUncheckAll = () => {
+    setResetCounter((prev) => prev + 1);
+  };
+  useEffect(() => {
+    setCategory([]);
+  }, [resetCounter]);
   return (
     <Wrapper>
       <p className="t18-semibold">Selected Area </p>
-
       <div style={{ display: "flex", flexDirection: "row", gap: "0.51rem" }}>
         <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
         <p className="t14-bold">{poiData?.metadata?.placename?.text}</p>
       </div>
 
-      <p className="t14-regular">
-        Transportation costs are considered affordable if they are 15% or less
-        of household income, or $9,258/yr for the Regional Typical Household. In
-        this location, estimated driving costs for this household are
-        $15,419/yr.
-      </p>
-
-      <hr />
       <p className="t16-semibold">Accessibility Score</p>
-
       <WrapperCalculation>
         <div className="current-total">
           <div>
@@ -218,18 +264,97 @@ const Summary = ({ poiData, setTime }) => {
           <div className="t14-bold new-box">{totalNewScore}</div>
         </div>
       </WrapperCalculation>
-
+      <br />
+      <p className="t14-regular">
+        Transportation costs are considered affordable if they are 15% or less
+        of household income, or $9,258/yr for the Regional Typical Household. In
+        this location, estimated driving costs for this household are
+        $15,419/yr.
+      </p>
       <hr />
-
       <p className="t14-bold">POIs within 800 m radius</p>
+      <p className="t12-regular">Click “Reset” to cancel simulation</p>
       <div className="reset-section">
-        <span className="t12-regular">Click “Reset” to cancel simulation</span>
-
+        <FormControl fullWidth>
+          <StyledSelect
+            IconComponent={ExpandMoreIcon}
+            native={false}
+            displayEmpty={true}
+            inputProps={{ "aria-label": "Without label" }}
+            multiple
+            fullWidth
+            value={category}
+            style={{
+              fontWeight: 500,
+              fontFamily: "Inter",
+              fontSize: "14px",
+              lineHeight: "20px",
+            }}
+            renderValue={(selected) => {
+              let selectedValue = selected.filter((el) => el !== undefined);
+              if (selectedValue.length === 0) {
+                return <label className="label-dropdown">Category</label>;
+              } else {
+                return (
+                  <label className="label-dropdown">
+                    Category
+                    <span className="category-count">
+                      {selectedValue.length}
+                    </span>
+                  </label>
+                );
+              }
+            }}
+            onChange={handleChange}
+          >
+            <MenuItem
+              className="t14-semibold reset-btn"
+              onClick={handleUncheckAll}
+            >
+              Reset
+            </MenuItem>
+            {names.map((name) => (
+              <MenuItem
+                key={name}
+                value={name.title}
+                style={{ display: "flex", justifyContent: "space-between" }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "row",
+                    alignItems: "center",
+                  }}
+                >
+                  <Image
+                    src={`/icons_maki/${name.maki}.svg`}
+                    alt="Icon"
+                    width={15}
+                    height={15}
+                  />
+                  <ListItemText
+                    primaryTypographyProps={{
+                      fontSize: "14px",
+                      fontFamily: "Inter",
+                      fontWeight: 500,
+                    }}
+                    primary={name.title}
+                  />
+                </div>
+                <Checkbox
+                  style={{
+                    color: "#625ADF",
+                  }}
+                  checked={category.indexOf(name.title) > -1}
+                />
+              </MenuItem>
+            ))}
+          </StyledSelect>
+        </FormControl>
         <div className="t14-semibold reset-btn" onClick={handleReset}>
           Reset
         </div>
       </div>
-
       <ContentWrapper>
         {tempData &&
           tempData?.map((val, index) => {
