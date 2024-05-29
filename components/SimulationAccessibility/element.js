@@ -50,7 +50,7 @@ export const CustomMarker = styled.div`
     height: 60px; /* Adjust size as needed */
     margin-top: -30px; /* Half of the height */
     margin-left: -30px; /* Half of the width */
-    border: 2px dashed blue; /* Adjust color and dash style as needed */
+    border: 2px dashed red; /* Adjust color and dash style as needed */
     border-radius: 50%;
     pointer-events: none; /* Prevent the circle from capturing mouse events */
   }

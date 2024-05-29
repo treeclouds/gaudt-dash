@@ -69,6 +69,7 @@ const AccessibilityMenu = () => {
   const [geojsonData, setGeojsonData] = useState(null);
   const [points, setPoints] = useState(null);
   const [features, setFeatures] = useState([]);
+
   useEffect(() => {
     const ChoroplethData = async function () {
       try {
@@ -138,14 +139,21 @@ const AccessibilityMenu = () => {
   const [polygonEnd, setPolygonEnd] = useState(squareGeoJson);
 
   const mapRef = useRef(null);
+
   const [area1, setArea1] = useState(null);
   const [area2, setArea2] = useState(null);
 
+  const [globalAreaA, setGlobalAreaA] = useState("");
+  const [globalAreaB, setGlobalAreaB] = useState("");
+
   const handleMarkerClick = (data) => {
+    console.log(data.properties.ntaname);
     if (clickMode === "start") {
       setArea1(data.properties);
+      setGlobalAreaA(data.properties.ntaname); //just for the sake of label search
     } else if (clickMode === "end") {
       setArea2(data.properties);
+      setGlobalAreaB(data.properties.ntaname);
     }
   };
 
@@ -184,7 +192,6 @@ const AccessibilityMenu = () => {
       };
 
       const handleClick = (e) => {
-        console.log(clickMode);
         const features = map.queryRenderedFeatures(e.point, {
           layers: ["polygon-layer"],
         });
@@ -261,12 +268,6 @@ const AccessibilityMenu = () => {
       }}
       interactiveLayerIds={["circle-layer"]}
     >
-      {/* <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
-        <div style={{ color: "blue", fontSize: "24px" }}>
-          <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
-        </div>
-      </Marker> */}
-
       {geojsonData && (
         <Source id="geojson-data" type="geojson" data={geojsonData}>
           <Layer
@@ -419,6 +420,7 @@ const AccessibilityMenu = () => {
           setIsopen={setIsopen}
           setViewport={setViewport}
           viewport={viewport}
+          setArea={setGlobalAreaA}
         />
 
         <div>
@@ -434,6 +436,7 @@ const AccessibilityMenu = () => {
           setIsopen={setIsopen}
           setViewport={setViewport}
           viewport={viewport}
+          setArea={setGlobalAreaB}
         />
       </Wrapper>
       <div>
@@ -441,12 +444,14 @@ const AccessibilityMenu = () => {
       </div>
 
       <Summary
-        searching={searching}
-        resultDataSearchB={resultDataSearchB}
+        // searching={searching}
+        // resultDataSearchB={resultDataSearchB}
+        // viewport={viewport}
         resultDataSearch={resultDataSearch}
-        viewport={viewport}
         area1={area1}
         area2={area2}
+        globalAreaA={globalAreaA}
+        globalAreaB={globalAreaB}
       />
 
       <Legend />

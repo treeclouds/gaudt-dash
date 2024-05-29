@@ -36,12 +36,11 @@ const LastCategoryList = ({ data, key }) => {
 };
 
 const Summary = ({
-  searching,
   resultDataSearch,
-  resultDataSearchB,
-  viewport,
   area1,
   area2,
+  globalAreaA,
+  globalAreaB,
 }) => {
   const dummyObject = [
     {
@@ -229,50 +228,6 @@ const Summary = ({
     },
   };
 
-  const [walkScore, setWalkScore] = useState(null);
-  const [level, setLevel] = useState("main");
-  const [tempName, setTempName] = useState("");
-  const [tempData, setTempData] = useState(dummyObject);
-
-  const HandleDisplayDeepestCategory = (targetName) => {
-    let obj = tempData.find((obj) => obj.name === targetName);
-    setTempData(obj.last_category);
-    setLevel("last");
-  };
-
-  const handleReturn = () => {
-    setTempData(dummyObject);
-    setLevel("main");
-  };
-
-  const HandleDisplaySubCategory = (targetName) => {
-    setTempName(targetName);
-    let obj = dummyObject.find((obj) => obj.name === targetName);
-    setTempData(obj.sub_category);
-    setLevel("sub");
-  };
-
-  const handleReturnSub = () => {
-    setLevel("sub");
-    let obj = dummyObject.find((obj) => obj.name === tempName);
-    setTempData(obj.sub_category);
-  };
-  useEffect(() => {
-    const WalkingScore = async function () {
-      const lat = viewport.latitude;
-      const lon = viewport.longitude;
-      const address = searching;
-      const apiKey = "db804b6a2cd7716ba5d698df7ff8dff8";
-      const result = await getWalkScoreFunction(lat, lon, address, apiKey);
-
-      if (result.status === 200) {
-        setWalkScore(result.data);
-      }
-
-      return result;
-    };
-    WalkingScore();
-  }, [viewport]);
   const label = { inputProps: { "aria-label": "Size switch demo" } };
   const [switching, setSwitching] = useState(true);
 
@@ -286,7 +241,7 @@ const Summary = ({
         <SummaryWrapper>
           <div className="red-dot"></div>
           <div className="content">
-            <p className="t14-semibold">{resultDataSearch?.location || "-"}</p>
+            <p className="t14-semibold">{globalAreaA || "-"}</p>
             <p>width: 800m </p>
           </div>
         </SummaryWrapper>
@@ -294,7 +249,7 @@ const Summary = ({
         <SummaryWrapper>
           <div className="blue-dot"></div>
           <div className="content">
-            <p className="t14-semibold">{resultDataSearchB?.location || "-"}</p>
+            <p className="t14-semibold">{globalAreaB || "-"}</p>
             <p>width: 800m </p>
           </div>
         </SummaryWrapper>
@@ -338,7 +293,7 @@ const Summary = ({
         <div className="location-wrapper">
           <div className="location-section">
             <div className="red-dot"></div>
-            <p className="t14-semibold">{area1?.ntaname || "-"}</p>
+            <p className="t14-semibold">{globalAreaA || "-"}</p>
           </div>
           <div>
             <p className="t16-semibold">{area1?.score || 0}</p>
@@ -347,7 +302,7 @@ const Summary = ({
         <div className="location-wrapper">
           <div className="location-section">
             <div className="blue-dot"></div>
-            <p className="t14-semibold">{area2?.ntaname || "-"}</p>
+            <p className="t14-semibold">{globalAreaB || "-"}</p>
           </div>
           <div>
             <p className="t16-semibold">{area2?.score || 0}</p>

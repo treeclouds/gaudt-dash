@@ -13,6 +13,7 @@ const DropDownSearch = ({
   setIsopen,
   locationClicked,
   setSearching,
+  setArea,
 }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
@@ -46,6 +47,7 @@ const DropDownSearch = ({
   const handleClick = (value) => {
     setSearching(value.name);
     setSearch(value);
+    setArea(value.name);
     handleClose();
   };
 
