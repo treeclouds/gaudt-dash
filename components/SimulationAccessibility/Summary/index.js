@@ -123,11 +123,10 @@ const SummaryList = ({
     </SummaryWrapper>
   );
 };
-
 const Summary = ({ poiData, setTime }) => {
   const dummyObject = [
     {
-      category: "Health Care",
+      category: "Primary healthcare",
       count_in_category: 14,
       distance: 200,
       maki: "hospital",
@@ -137,31 +136,21 @@ const Summary = ({ poiData, setTime }) => {
       new_score: 0,
     },
     {
-      category: "Recreation",
+      category: "Retail",
       count_in_category: 10,
       distance: 150,
-      maki: "park",
+      maki: "shop",
       nearest: "Gandaria City Mall",
       traveltime: "< 10 mins",
       score: 30,
       new_score: 0,
     },
     {
-      category: "Shopping",
-      count_in_category: 8,
-      distance: 250,
-      maki: "shop",
-      nearest: "Pondok Indah Mall",
-      traveltime: "< 15 mins",
-      score: 30,
-      new_score: 0,
-    },
-    {
-      category: "Education",
+      category: "Greenspace",
       count_in_category: 5,
       distance: 300,
-      maki: "school",
-      nearest: "Al-Azhar School",
+      maki: "park",
+      nearest: "Al-Azhar park",
       traveltime: "< 20 mins",
       score: 30,
       new_score: 0,
@@ -199,7 +188,6 @@ const Summary = ({ poiData, setTime }) => {
   useEffect(() => {
     const POICategory = async function () {
       const result = await getPOICategorySimulationFunction();
-      console.info("result", result);
       if (result.status === 200) {
         const makiMapping = {
           "Childcare facility": "playground",
@@ -216,8 +204,9 @@ const Summary = ({ poiData, setTime }) => {
           maki: makiMapping[item.title],
         }));
 
-        console.log(newData);
         setNamesCategory(newData);
+        const initialCategories = dummyObject.map((item) => item.category);
+        setCategory(initialCategories);
       }
       return result;
     };
@@ -231,6 +220,13 @@ const Summary = ({ poiData, setTime }) => {
   const handleChange = (event) => {
     setCategory(event.target.value);
   };
+
+  useEffect(() => {
+    const filtered = dummyObject.filter((item) =>
+      category.includes(item.category)
+    );
+    setTempData(filtered);
+  }, [category]);
   const handleUncheckAll = () => {
     setResetCounter((prev) => prev + 1);
   };
@@ -313,6 +309,7 @@ const Summary = ({ poiData, setTime }) => {
             >
               Reset
             </MenuItem>
+
             {names.map((name) => (
               <MenuItem
                 key={name}

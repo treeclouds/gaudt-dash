@@ -262,32 +262,8 @@ const Summary = ({
         $15,419/yr.
       </div>
       <br />
-      <p className="t18-semibold">Walk score</p>
-      <WalkScoreWrapper>
-        <div className="row">
-          <div className="cell">
-            <p className="t14-bold avatar-section">Walk</p>
-            <p className="score-section t18-bold">
-              {resultDataSearch?.greenspace_score || 0}
-            </p>
-          </div>
-          <div className="cell">
-            <p className="t14-bold avatar-section">Transit</p>
-            <p className="score-section t18-bold">
-              {resultDataSearch?.public_transit_score || 0}
-            </p>
-          </div>
-          <div className="cell">
-            <p className="t14-bold avatar-section">Total</p>
-            <p className="score-section t18-bold">
-              {resultDataSearch?.total_score || 0}
-            </p>
-          </div>
-        </div>
-      </WalkScoreWrapper>
-      <hr />
 
-      <p className="t14-semibold">Score </p>
+      <p className="t18-semibold">Score </p>
       <WalkScoreWrapper>
         <br />
         <div className="location-wrapper">
@@ -315,14 +291,15 @@ const Summary = ({
             borderTop: "1px dotted black",
           }}
         />
-        <span> {!switching ? "Radar Chart" : "Nightingale Chart"} </span>
-        <Switch {...label} onChange={handleSwitchChange} defaultChecked />
+
         <ReactEcharts
           option={switching ? options : optionsRadar}
-          style={{ height: "400px", width: "100%" }}
+          style={{ height: "250px", width: "100%" }}
           opts={{ renderer: "svg" }}
           notMerge={true}
         />
+        <Switch {...label} onChange={handleSwitchChange} defaultChecked />
+        <span> {!switching ? "Radar Chart" : "Nightingale Chart"} </span>
       </WalkScoreWrapper>
     </Wrapper>
   );
