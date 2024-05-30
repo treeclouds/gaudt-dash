@@ -227,12 +227,24 @@ const Summary = ({ poiData, setTime }) => {
     );
     setTempData(filtered);
   }, [category]);
-  const handleUncheckAll = () => {
+  const handleCheckAll = () => {
     setResetCounter((prev) => prev + 1);
   };
+
   useEffect(() => {
-    setCategory([]);
+    let selectAll = [
+      "Primary healthcare",
+      "Retail",
+      "Greenspace",
+      "Childcare facility",
+      "Community center",
+      "Food Access",
+      "Public transit",
+      "Sports and Recreation",
+    ];
+    setCategory(selectAll);
   }, [resetCounter]);
+
   return (
     <Wrapper>
       <p className="t18-semibold">Selected Area </p>
@@ -305,14 +317,14 @@ const Summary = ({ poiData, setTime }) => {
           >
             <MenuItem
               className="t14-semibold reset-btn"
-              onClick={handleUncheckAll}
+              onClick={handleCheckAll}
             >
-              Reset
+              Check all
             </MenuItem>
 
             {names.map((name) => (
               <MenuItem
-                key={name}
+                key={name.title}
                 value={name.title}
                 style={{ display: "flex", justifyContent: "space-between" }}
               >
@@ -353,22 +365,23 @@ const Summary = ({ poiData, setTime }) => {
         </div>
       </div>
       <ContentWrapper>
-        {tempData &&
-          tempData?.map((val, index) => {
-            return (
-              <React.Fragment key={index}>
-                <SummaryList
-                  miniReload={miniReload}
-                  setMiniReload={setMiniReload}
-                  tempData={tempData}
-                  data={val}
-                  index={index}
-                  type="info"
-                  {...propsObjectReset}
-                />
-              </React.Fragment>
-            );
-          })}
+        {tempData && tempData?.length > 0 ? (
+          tempData.map((val, index) => (
+            <React.Fragment key={index}>
+              <SummaryList
+                miniReload={miniReload}
+                setMiniReload={setMiniReload}
+                tempData={tempData}
+                data={val}
+                index={index}
+                type="info"
+                {...propsObjectReset}
+              />
+            </React.Fragment>
+          ))
+        ) : (
+          <div className="t14-semibold ">Empty list</div>
+        )}
       </ContentWrapper>
     </Wrapper>
   );
