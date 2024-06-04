@@ -6,7 +6,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Slider from "@mui/material/Slider";
 import "mapbox-gl/dist/mapbox-gl.css";
 import Image from "next/image";
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import Map, {
   Layer,
   Marker,
@@ -14,6 +14,7 @@ import Map, {
   FullscreenControl,
   NavigationControl,
 } from "react-map-gl";
+import { circle as turfCircle } from "@turf/turf";
 import {
   getIsochroneJsonFunction,
   getNearByPointIconBuildingFunction,
@@ -99,6 +100,14 @@ const AccessibilityMenu = () => {
     latitude: 40.7829,
     zoom: 14,
   });
+  const markerCoordinates = [viewport.longitude, viewport.latitude];
+  const circleRadius = 0.8; // in kilometers
+  const circleFeature = useMemo(() => {
+    return turfCircle(markerCoordinates, circleRadius, {
+      steps: 64,
+      units: "kilometers",
+    });
+  }, [markerCoordinates]);
 
   const handleMapClick = (event) => {
     const clickedLatitude = event.lngLat.lat;
@@ -413,15 +422,6 @@ const AccessibilityMenu = () => {
       <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
         <CustomMarker>
           <div className="marker-container">
-            <div
-              className="dashed-circle"
-              style={{
-                width: `${radiusInPixels * 2}px`, // Diameter
-                height: `${radiusInPixels * 2}px`, // Diameter
-                marginTop: `-${radiusInPixels}px`, // Center vertically
-                marginLeft: `-${radiusInPixels}px`, // Center horizontally
-              }}
-            ></div>
             <div style={{ color: "blue", fontSize: "24px" }}>
               <Image
                 src="/icons/anchor.svg"
@@ -433,6 +433,17 @@ const AccessibilityMenu = () => {
           </div>
         </CustomMarker>
       </Marker>
+      <Source id="circle" type="geojson" data={circleFeature}>
+        <Layer
+          id="circle-outline"
+          type="line"
+          paint={{
+            "line-color": "#ff0000", // Red color for the border
+            "line-width": 2,
+            "line-dasharray": [2, 2], // Dashed pattern: 2px dash, 2px gap
+          }}
+        />
+      </Source>
       {/* comment this first just in case */}
       {/* {filteredIconBuildings &&
         filteredIconBuildings?.features?.map((val, index) => (
