@@ -11,6 +11,7 @@ import Map, {
 import {
   getChoroplethDataFunction,
   getChoroplethPointDataFunction,
+  getPOIDetailPointNewGoodCityFunction,
   getSearchResultFunction,
 } from "../../api/saga";
 import Legend from "./Legend";
@@ -105,6 +106,19 @@ const AccessibilityMenu = () => {
     ChoroplethData();
   }, []);
 
+  // useEffect(() => {
+  //   const POI = async function () {
+  //     let payload = `${viewport.latitude},${viewport.longitude}`;
+
+  //     const result = await getPOIDetailPointNewGoodCityFunction(payload);
+
+  //     console.log(result);
+  //     return result;
+  //   };
+
+  //   POI();
+  // }, [viewport]);
+
   useSearchResults(searching, setResultDataSearch);
   useSearchResults(searchingAreaB, setResultDataSearchB);
 
@@ -147,7 +161,7 @@ const AccessibilityMenu = () => {
   const [globalAreaB, setGlobalAreaB] = useState("");
 
   const handleMarkerClick = (data) => {
-    console.log(data.properties.ntaname);
+    // console.log(data.properties.ntaname);
     if (clickMode === "start") {
       setArea1(data.properties);
       setGlobalAreaA(data.properties.ntaname); //just for the sake of label search
@@ -166,7 +180,20 @@ const AccessibilityMenu = () => {
         });
         const hoveredFeature = features.length > 0 ? features[0] : null;
         if (hoveredFeature) {
-          const polygonCoordinates = hoveredFeature.geometry.coordinates[0];
+          // const polygonCoordinates = hoveredFeature.geometry.coordinates[0];
+          // console.log("when hover", hoveredFeature.geometry.coordinates);
+          const polygonCoordinates2 =
+            hoveredFeature.geometry.coordinates.reduce(
+              (prev, curr) => {
+                const currentLength = curr[0].length;
+                const prevLength = prev[0].length;
+                return currentLength > prevLength ? curr : prev;
+              },
+              [[]]
+            );
+          const polygonCoordinates = polygonCoordinates2;
+          console.log("when hover", polygonCoordinates);
+
           setPolygonCoordinates({
             type: "FeatureCollection",
             features: [
@@ -199,8 +226,10 @@ const AccessibilityMenu = () => {
         if (features.length > 0) {
           const clickedFeature = features[0];
           const polygonCoordinates = clickedFeature.geometry.coordinates[0];
+          console.log("when click polygonCoordinates", polygonCoordinates);
 
           if (clickMode === "start") {
+            setGlobalAreaA(clickedFeature.properties.ntaname);
             setClickMode("end");
             setPolygonStart({
               type: "FeatureCollection",
@@ -219,6 +248,7 @@ const AccessibilityMenu = () => {
               ],
             });
           } else if (clickMode === "end") {
+            setGlobalAreaB(clickedFeature.properties.ntaname);
             setClickMode("start");
             setPolygonEnd({
               type: "FeatureCollection",
@@ -268,6 +298,11 @@ const AccessibilityMenu = () => {
       }}
       interactiveLayerIds={["circle-layer"]}
     >
+      <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
+        <div style={{ color: "blue", fontSize: "24px" }}>
+          <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
+        </div>
+      </Marker>
       {geojsonData && (
         <Source id="geojson-data" type="geojson" data={geojsonData}>
           <Layer

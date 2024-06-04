@@ -14,7 +14,8 @@ export const Wrapper = styled.div`
   padding: 2% 2%;
   .reset-btn {
     cursor: pointer;
-    margin-left: 3rem;
+    margin-left: 2rem;
+    padding-right: 0.4rem;
   }
   .reset-section {
     display: flex;
