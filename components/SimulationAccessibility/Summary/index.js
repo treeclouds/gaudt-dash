@@ -202,9 +202,12 @@ const Summary = ({ poiData, setTime }) => {
   };
 
   const [category, setCategory] = useState([]);
+  const [newCategory, setNewCategory] = useState([]);
+
   const [resetCounter, setResetCounter] = useState(0);
 
   const [names, setNamesCategory] = useState([]);
+  const [additionalPOI, setAdditionalPOI] = useState([]);
   useEffect(() => {
     const POICategory = async function () {
       const result = await getPOICategorySimulationFunction();
@@ -226,6 +229,7 @@ const Summary = ({ poiData, setTime }) => {
 
         setNamesCategory(newData);
         const initialCategories = dummyObject.map((item) => item.category);
+
         setCategory(initialCategories);
       }
       return result;
@@ -238,15 +242,37 @@ const Summary = ({ poiData, setTime }) => {
   }, []); // eslint-disable-line
 
   const handleChange = (event) => {
-    setCategory(event.target.value);
+    setNewCategory(event.target.value);
   };
 
   useEffect(() => {
-    const filtered = dummyObject.filter((item) =>
-      category.includes(item.category)
-    );
-    setTempData(filtered);
-  }, [category]);
+    const makiMapping = {
+      "Childcare facility": "playground",
+      "Community center": "place-of-worship",
+      "Food Access": "grocery",
+      Greenspace: "park",
+      "Primary healthcare": "hospital",
+      "Public transit": "bus",
+      Retail: "shop",
+      "Sports and Recreation": "pitch",
+    };
+
+    const newObjects = newCategory.map((category) => ({
+      category: category,
+      count_in_category: 0,
+      distance: 0,
+      maki: makiMapping[category],
+      nearest: "Superindo Kebayoran Lama",
+      traveltime: "< 12 mins",
+      score: 0,
+      new_score: 0,
+    }));
+
+    console.log(newObjects);
+
+    setAdditionalPOI(newObjects);
+  }, [newCategory]);
+
   const handleCheckAll = () => {
     setResetCounter((prev) => prev + 1);
   };
@@ -311,7 +337,7 @@ const Summary = ({ poiData, setTime }) => {
             inputProps={{ "aria-label": "Without label" }}
             multiple
             fullWidth
-            value={category}
+            value={newCategory}
             style={{
               fontWeight: 500,
               fontFamily: "Inter",
@@ -327,7 +353,7 @@ const Summary = ({ poiData, setTime }) => {
                   <label className="label-dropdown">
                     Category
                     <span className="category-count">
-                      {selectedValue.length}
+                      {selectedValue.length + category.length}
                     </span>
                   </label>
                 );
@@ -342,42 +368,85 @@ const Summary = ({ poiData, setTime }) => {
               Check all
             </MenuItem>
 
-            {names.map((name) => (
-              <MenuItem
-                key={name.title}
-                value={name.title}
-                style={{ display: "flex", justifyContent: "space-between" }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "row",
-                    alignItems: "center",
-                  }}
+            {names
+              .filter((name) => category.indexOf(name.title) > -1)
+              .map((name) => (
+                <MenuItem
+                  key={name.title}
+                  disabled
+                  value={name.title}
+                  style={{ display: "flex", justifyContent: "space-between" }}
                 >
-                  <Image
-                    src={`/icons_maki/${name.maki}.svg`}
-                    alt="Icon"
-                    width={15}
-                    height={15}
-                  />
-                  <ListItemText
-                    primaryTypographyProps={{
-                      fontSize: "14px",
-                      fontFamily: "Inter",
-                      fontWeight: 500,
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "row",
+                      alignItems: "center",
                     }}
-                    primary={name.title}
+                  >
+                    <Image
+                      src={`/icons_maki/${name.maki}.svg`}
+                      alt="Icon"
+                      width={15}
+                      height={15}
+                    />
+                    <ListItemText
+                      primaryTypographyProps={{
+                        fontSize: "14px",
+                        fontFamily: "Inter",
+                        fontWeight: 500,
+                      }}
+                      primary={name.title}
+                    />
+                  </div>
+                  <Checkbox
+                    style={{
+                      color: "#625ADF",
+                    }}
+                    checked={true}
+                    disabled={true}
                   />
-                </div>
-                <Checkbox
-                  style={{
-                    color: "#625ADF",
-                  }}
-                  checked={category.indexOf(name.title) > -1}
-                />
-              </MenuItem>
-            ))}
+                </MenuItem>
+              ))}
+
+            {names
+              .filter((name) => category.indexOf(name.title) === -1)
+              .map((name) => (
+                <MenuItem
+                  key={name.title}
+                  value={name.title}
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "row",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Image
+                      src={`/icons_maki/${name.maki}.svg`}
+                      alt="Icon"
+                      width={15}
+                      height={15}
+                    />
+                    <ListItemText
+                      primaryTypographyProps={{
+                        fontSize: "14px",
+                        fontFamily: "Inter",
+                        fontWeight: 500,
+                      }}
+                      primary={name.title}
+                    />
+                  </div>
+                  <Checkbox
+                    style={{
+                      color: "#625ADF",
+                    }}
+                    checked={newCategory.indexOf(name.title) > -1}
+                  />
+                </MenuItem>
+              ))}
           </StyledSelect>
         </FormControl>
         <div className="t14-semibold reset-btn" onClick={handleReset}>
@@ -392,6 +461,24 @@ const Summary = ({ poiData, setTime }) => {
                 miniReload={miniReload}
                 setMiniReload={setMiniReload}
                 tempData={tempData}
+                data={val}
+                index={index}
+                type="info"
+                {...propsObjectReset}
+              />
+            </React.Fragment>
+          ))
+        ) : (
+          <div className="t14-semibold ">Empty list</div>
+        )}
+
+        {additionalPOI && additionalPOI?.length > 0 ? (
+          additionalPOI.map((val, index) => (
+            <React.Fragment key={index}>
+              <SummaryList
+                miniReload={miniReload}
+                setMiniReload={setMiniReload}
+                tempData={additionalPOI}
                 data={val}
                 index={index}
                 type="info"
