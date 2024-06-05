@@ -241,16 +241,20 @@ const Summary = ({
         <SummaryWrapper>
           <div className="red-dot"></div>
           <div className="content">
-            <p className="t14-semibold">{globalAreaA || "-"}</p>
-            <p>width: 800m </p>
+            <p className="t14-semibold">{globalAreaA.ntaname || "-"}</p>
+            <p>
+              width: {globalAreaA.nta_km2 || "0"} km<sup>2</sup>
+            </p>
           </div>
         </SummaryWrapper>
         <div className="grey-line"></div>
         <SummaryWrapper>
           <div className="blue-dot"></div>
           <div className="content">
-            <p className="t14-semibold">{globalAreaB || "-"}</p>
-            <p>width: 800m </p>
+            <p className="t14-semibold">{globalAreaB.ntaname || "-"}</p>
+            <p>
+              width: {globalAreaB.nta_km2 || "0"} km<sup>2</sup>
+            </p>
           </div>
         </SummaryWrapper>
       </div>
@@ -269,7 +273,7 @@ const Summary = ({
         <div className="location-wrapper">
           <div className="location-section">
             <div className="red-dot"></div>
-            <p className="t14-semibold">{globalAreaA || "-"}</p>
+            <p className="t14-semibold">{globalAreaA.ntaname || "-"}</p>
           </div>
           <div>
             <p className="t16-semibold">{area1?.score || 0}</p>
@@ -278,7 +282,7 @@ const Summary = ({
         <div className="location-wrapper">
           <div className="location-section">
             <div className="blue-dot"></div>
-            <p className="t14-semibold">{globalAreaB || "-"}</p>
+            <p className="t14-semibold">{globalAreaB.ntaname || "-"}</p>
           </div>
           <div>
             <p className="t16-semibold">{area2?.score || 0}</p>

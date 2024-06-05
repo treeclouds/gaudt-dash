@@ -17,6 +17,7 @@ import {
 import Legend from "./Legend";
 import Summary from "./Summary";
 import { Wrapper, WrapperPoint } from "./element";
+import moment from "moment";
 
 import Search from "./dropDownSearch";
 const useSearchResults = (searchTerm, setResultData) => {
@@ -75,11 +76,13 @@ const AccessibilityMenu = () => {
     const ChoroplethData = async function () {
       try {
         const result = await getChoroplethDataFunction();
-        const response = await fetch(result.data.url);
+        const url = result.data.url + `?request_time=${moment().format()}`;
+        const response = await fetch(url);
         if (!response.ok) {
           throw new Error("Network response was not ok");
         }
         const data = await response.json();
+
         setGeojsonData(data);
         const extractedFeatures = data.features || [];
         setFeatures(extractedFeatures);
@@ -92,9 +95,11 @@ const AccessibilityMenu = () => {
       try {
         const result = await getChoroplethPointDataFunction();
         const response = await fetch(result.data.url);
+
         if (!response.ok) {
           throw new Error("Network response was not ok");
         }
+
         const data = await response.json();
         setPoints(data);
       } catch (error) {
@@ -161,13 +166,12 @@ const AccessibilityMenu = () => {
   const [globalAreaB, setGlobalAreaB] = useState("");
 
   const handleMarkerClick = (data) => {
-    // console.log(data.properties.ntaname);
     if (clickMode === "start") {
       setArea1(data.properties);
-      setGlobalAreaA(data.properties.ntaname); //just for the sake of label search
+      setGlobalAreaA(data.properties); //just for the sake of label search
     } else if (clickMode === "end") {
       setArea2(data.properties);
-      setGlobalAreaB(data.properties.ntaname);
+      setGlobalAreaB(data.properties);
     }
   };
 
@@ -181,7 +185,7 @@ const AccessibilityMenu = () => {
         const hoveredFeature = features.length > 0 ? features[0] : null;
         if (hoveredFeature) {
           // const polygonCoordinates = hoveredFeature.geometry.coordinates[0];
-          // console.log("when hover", hoveredFeature.geometry.coordinates);
+
           const polygonCoordinates2 =
             hoveredFeature.geometry.coordinates.reduce(
               (prev, curr) => {
@@ -192,7 +196,6 @@ const AccessibilityMenu = () => {
               [[]]
             );
           const polygonCoordinates = polygonCoordinates2;
-          console.log("when hover", polygonCoordinates);
 
           setPolygonCoordinates({
             type: "FeatureCollection",
@@ -226,10 +229,9 @@ const AccessibilityMenu = () => {
         if (features.length > 0) {
           const clickedFeature = features[0];
           const polygonCoordinates = clickedFeature.geometry.coordinates[0];
-          console.log("when click polygonCoordinates", polygonCoordinates);
 
           if (clickMode === "start") {
-            setGlobalAreaA(clickedFeature.properties.ntaname);
+            setGlobalAreaA(clickedFeature.properties);
             setClickMode("end");
             setPolygonStart({
               type: "FeatureCollection",
@@ -248,7 +250,7 @@ const AccessibilityMenu = () => {
               ],
             });
           } else if (clickMode === "end") {
-            setGlobalAreaB(clickedFeature.properties.ntaname);
+            setGlobalAreaB(clickedFeature.properties);
             setClickMode("start");
             setPolygonEnd({
               type: "FeatureCollection",
