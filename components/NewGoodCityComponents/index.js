@@ -94,7 +94,9 @@ const AccessibilityMenu = () => {
     const ChoroplethDataPoint = async function () {
       try {
         const result = await getChoroplethPointDataFunction();
-        const response = await fetch(result.data.url);
+        const url = result.data.url + `?request_time=${moment().format()}`;
+
+        const response = await fetch(url);
 
         if (!response.ok) {
           throw new Error("Network response was not ok");
