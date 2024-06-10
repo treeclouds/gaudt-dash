@@ -19,6 +19,7 @@ import {
   getIsochroneJsonFunction,
   getNearByPointIconBuildingFunction,
   getPOIFunction,
+  getSimulationAccesibilityScoreFunction,
 } from "../../api/saga";
 import Filter from "../filter/components/layer";
 import {
@@ -78,7 +79,6 @@ const AccessibilityMenu = () => {
     // "Fire Station",
   ];
 
-  const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
   const [isoData, setIsoData] = useState(null);
   const [iconBuildings, setIconBuildings] = useState(null);
   const [poiData, setPoiData] = useState(null);
@@ -87,14 +87,8 @@ const AccessibilityMenu = () => {
   const token =
     "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 
-  const [time, setTime] = useState(["30 Minutes"]);
-  const [value, setValue] = useState(5);
   const [zoom, setZoom] = useState(14);
 
-  const [customTimeChecked, setCustomTimeChecked] = useState(false);
-  const [filter, setFilter] = useState([
-    { label: "Driving", value: "driving" },
-  ]);
   const [viewport, setViewport] = useState({
     longitude: -73.9654,
     latitude: 40.7829,
@@ -119,56 +113,9 @@ const AccessibilityMenu = () => {
       latitude: clickedLatitude,
     });
   };
-  const handleChangeSlider = (event, newValue) => {
-    setValue(newValue);
-  };
-  const handleChange = (event) => {
-    setTime(event.target.value);
-  };
 
-  const handleCustomTimeCheck = (event) => {
-    setCustomTimeChecked(event.target.checked);
-  };
   useEffect(() => {
-    const IsoChrone = async function () {
-      const newTime = customTimeChecked ? [...time, value] : time;
-      const resultTime = newTime
-        .map((item) => {
-          if (typeof item === "string") {
-            const valueWithoutMinutes = item.replace(/ minutes/gi, "");
-            return parseInt(valueWithoutMinutes);
-          } else {
-            return item;
-          }
-        })
-        .filter((item) => !isNaN(item));
-
-      const uniqueResultTime = [...new Set(resultTime)]; //remove duplicate minutes
-      let payload = {
-        time: uniqueResultTime.join(),
-        mode: filter[0].value,
-        location: `${viewport.longitude},${viewport.latitude}`,
-      };
-      const result = await getIsochroneJsonFunction(payload, token);
-      if (result.status === 200) {
-        setIsoData(result.data);
-      }
-      return result;
-    };
-
     const POI = async function () {
-      const newTime = customTimeChecked ? [...time, value] : time;
-      const resultTime = newTime
-        .map((item) => {
-          if (typeof item === "string") {
-            const valueWithoutMinutes = item.replace(/ minutes/gi, "");
-            return parseInt(valueWithoutMinutes);
-          } else {
-            return item;
-          }
-        })
-        .filter((item) => !isNaN(item));
-
       let payload2 = {
         limit: 50,
         radius: 800,
@@ -264,14 +211,19 @@ const AccessibilityMenu = () => {
       return result;
     };
 
-    POI();
-    IsoChrone();
-    return () => {
-      setIsoData(null);
-      setPoiData(null);
-      setIconBuildings(null);
+    const POISummaryList = async function () {
+      let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
+      const result = await getSimulationAccesibilityScoreFunction(
+        coordinatePoint
+      );
+      console.log("POISummaryList", result);
     };
-  }, [time, value, filter, viewport]); // eslint-disable-line
+    POISummaryList();
+    POI();
+    return () => {
+      setPoiData(null);
+    };
+  }, [viewport]); // eslint-disable-line
 
   const [originalIcon, setOriginalIconBuildings] = useState(null);
   const handleZoom = (newZoom) => {
@@ -365,23 +317,6 @@ const AccessibilityMenu = () => {
           ),
   };
 
-  const radiusInMeters = 800; // 800 meters radius
-
-  // Convert meters to pixels based on current zoom and latitude
-  const metersToPixelsAtLatitude = (meters, latitude, zoom) => {
-    const earthCircumference = 40075017; // Earth's circumference in meters
-    const latitudeRadians = latitude * (Math.PI / 180); // Convert latitude to radians
-    const metersPerPixel =
-      (earthCircumference * Math.cos(latitudeRadians)) / Math.pow(2, zoom + 8);
-    return meters / metersPerPixel;
-  };
-
-  const radiusInPixels = metersToPixelsAtLatitude(
-    radiusInMeters,
-    viewport.latitude,
-    viewport.zoom
-  );
-
   const commonMapView = (
     <Map
       initialViewState={{
@@ -444,32 +379,6 @@ const AccessibilityMenu = () => {
           }}
         />
       </Source>
-      {/* comment this first just in case */}
-      {/* {filteredIconBuildings &&
-        filteredIconBuildings?.features?.map((val, index) => (
-          <div key={index}>
-            <Marker
-              latitude={val.geometry.coordinates[1]}
-              longitude={val.geometry.coordinates[0]}
-            >
-              <div
-                style={{
-                  color: "black",
-                  fontSize: "12px",
-                  fontFamily: "Inter",
-                }}
-              >
-                <Image
-                  src={`/icons_maki/${val.properties.maki}.svg`}
-                  alt="Icon"
-                  width={15}
-                  height={15}
-                />
-                <label> {val?.properties?.name || ""}</label>
-              </div>
-            </Marker>
-          </div>
-        ))} */}
     </Map>
   );
 
@@ -494,19 +403,11 @@ const AccessibilityMenu = () => {
         )}
       </div>
 
-      {time?.length === 0 ? (
-        <EmptyComponent />
-      ) : (
-        <Summary
-          poiData={poiData}
-          // time={time}
-          // value={value}
-          // customTimeChecked={customTimeChecked}
-          viewport={viewport}
-          setTime={setTime}
-          buildingCategoryAccepted={buildingCategoryAccepted}
-        />
-      )}
+      <Summary
+        poiData={poiData}
+        viewport={viewport}
+        buildingCategoryAccepted={buildingCategoryAccepted}
+      />
     </>
   );
 };

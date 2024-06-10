@@ -448,7 +448,7 @@ export async function getPOICategorySimulationFunction() {
   });
 }
 
-export async function getPOIDetailPointNewGoodCityFunction(coordinate) {
+export async function getSimulationAccesibilityScoreFunction(coordinate) {
   return new Promise(async (resolve) => {
     axios
       .get(
@@ -462,6 +462,7 @@ export async function getPOIDetailPointNewGoodCityFunction(coordinate) {
       });
   });
 }
+
 const apiKey = "YOUR_API_KEY";
 const location = "latitude,longitude"; // Example: '40.7128,-74.0060' for New York City
 const radius = 5000; // Search radius in meters

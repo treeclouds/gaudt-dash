@@ -296,7 +296,9 @@ const Summary = ({ poiData, setTime }) => {
       <p className="t18-semibold">Selected Area </p>
       <div style={{ display: "flex", flexDirection: "row", gap: "0.51rem" }}>
         <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
-        <p className="t14-bold">{poiData?.metadata?.placename?.text}</p>
+        <p className="t14-bold">
+          {poiData?.metadata?.placename?.text || "..."}
+        </p>
       </div>
 
       <p className="t16-semibold">Accessibility Score</p>
