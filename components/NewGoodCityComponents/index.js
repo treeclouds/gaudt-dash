@@ -103,6 +103,7 @@ const AccessibilityMenu = () => {
         }
 
         const data = await response.json();
+        console.log(data);
         setPoints(data);
       } catch (error) {
         console.error("Error fetching GeoJSON data:", error);
@@ -384,24 +385,24 @@ const AccessibilityMenu = () => {
             "circle-color": [
               "interpolate",
               ["linear"],
-              ["get", "score"],
+              ["get", "average_score"],
               0,
               "#f04438", // Red for score 0-1
-              1,
+              10,
               "#f97066", // Light Red for score 1-2
-              2,
+              20,
               "#f2a46a", // Orange for score 2-3
-              3,
+              30,
               "#f79009", // Yellow-Orange for score 3-4
-              4,
+              40,
               "#fae451", // Light Yellow for score 4-5
-              5,
+              50,
               "#f6d809", // Yellow for score 5-6
-              6,
+              60,
               "#6ce9a6", // Light Green for score 6-7
-              7,
+              70,
               "#12b76a", // Green for score 7-8
-              8,
+              80,
               "#12b76a", // Green for score > 8
             ],
           }}
@@ -418,7 +419,7 @@ const AccessibilityMenu = () => {
             className="marker"
             onClick={() => handleMarkerClick(feature)}
           >
-            <span>{feature.properties.score}</span>
+            <span>{feature.properties.average_score}</span>
           </WrapperPoint>
         </Marker>
       ))}

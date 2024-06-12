@@ -449,6 +449,9 @@ export async function getPOICategorySimulationFunction() {
 }
 
 export async function getSimulationAccesibilityScoreFunction(coordinate) {
+  console.log(
+    `${BASE_URL_DEV}/goodcity/score?city=New%20York&coordinates=${coordinate}&type=accessibility&f=json`
+  );
   return new Promise(async (resolve) => {
     axios
       .get(

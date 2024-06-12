@@ -278,17 +278,19 @@ const Summary = ({ poiData, setTime }) => {
   };
 
   useEffect(() => {
-    let selectAll = [
-      "Primary healthcare",
-      "Retail",
-      "Greenspace",
-      "Childcare facility",
-      "Community center",
-      "Food Access",
-      "Public transit",
-      "Sports and Recreation",
-    ];
-    setCategory(selectAll);
+    if (resetCounter > 0) {
+      let selectAll = [
+        "Primary healthcare",
+        "Retail",
+        "Greenspace",
+        "Childcare facility",
+        "Community center",
+        "Food Access",
+        "Public transit",
+        "Sports and Recreation",
+      ];
+      setNewCategory(selectAll);
+    }
   }, [resetCounter]);
 
   return (
