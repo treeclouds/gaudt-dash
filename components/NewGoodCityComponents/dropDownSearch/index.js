@@ -8,7 +8,7 @@ import {
 } from "../../../api/saga";
 import { Wrapper } from "./element";
 const DropDownSearch = ({
-  setViewport,
+  globalArea,
   isOpen,
   setIsopen,
   locationClicked,
@@ -17,6 +17,7 @@ const DropDownSearch = ({
 }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
+
   useEffect(() => {
     if (search !== "") {
       const ListLocation = async function () {
@@ -73,9 +74,10 @@ const DropDownSearch = ({
               handleChange(e.target.value);
             }}
             value={search.name}
-            placeholder={locationClicked}
+            placeholder={globalArea?.ntaname || ""}
             onClick={(e) => e.target.select()}
           />
+          {locationClicked || "0"}
           <div className={styles.image}>
             <Image
               alt={"/icons/magni.svg"}

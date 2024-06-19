@@ -455,6 +455,7 @@ const AccessibilityMenu = () => {
         </div>
         <Search
           locationClicked={poiData?.metadata?.placename?.text}
+          globalArea={globalAreaA}
           setSearching={setSearching}
           isOpen={isOpen}
           setIsopen={setIsopen}
@@ -470,6 +471,7 @@ const AccessibilityMenu = () => {
           Area 2
         </div>
         <Search
+          globalArea={globalAreaB}
           locationClicked={poiData?.metadata?.placename?.text}
           setSearching={setSearchingAreaB}
           isOpen={isOpen}

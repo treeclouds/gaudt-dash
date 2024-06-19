@@ -181,7 +181,7 @@ const Summary = ({ poiData, setTime }) => {
   const [totalNewScore, setTotalNewScore] = useState(0);
   const [totalNewPoi, setTotalNewPoi] = useState(0);
   const [reset, setReset] = useState(false);
-
+  const [isChecked, setIsChecked] = useState(false);
   const propsObjectReset = {
     reset: reset,
     setReset: setReset,
@@ -274,11 +274,11 @@ const Summary = ({ poiData, setTime }) => {
   }, [newCategory]);
 
   const handleCheckAll = () => {
-    setResetCounter((prev) => prev + 1);
+    setIsChecked(!isChecked);
   };
 
   useEffect(() => {
-    if (resetCounter > 0) {
+    if (isChecked) {
       let selectAll = [
         "Primary healthcare",
         "Retail",
@@ -290,8 +290,18 @@ const Summary = ({ poiData, setTime }) => {
         "Sports and Recreation",
       ];
       setNewCategory(selectAll);
+    } else {
+      let selectAll = [
+        "Primary healthcare",
+        "Retail",
+        "Greenspace",
+        "Food Access",
+        "Public transit",
+      ];
+
+      setNewCategory(selectAll);
     }
-  }, [resetCounter]);
+  }, [isChecked]);
 
   return (
     <Wrapper>
@@ -366,10 +376,33 @@ const Summary = ({ poiData, setTime }) => {
             onChange={handleChange}
           >
             <MenuItem
-              className="t14-semibold reset-btn"
-              onClick={handleCheckAll}
+              key={"name.title"}
+              value={" Check all"}
+              style={{ display: "flex", justifyContent: "space-between" }}
             >
-              Check all
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "row",
+                  alignItems: "center",
+                }}
+              >
+                <ListItemText
+                  primaryTypographyProps={{
+                    fontSize: "14px",
+                    fontFamily: "Inter",
+                    fontWeight: 500,
+                  }}
+                  primary={"Check all"}
+                />
+              </div>
+              <Checkbox
+                style={{
+                  color: "#625ADF",
+                }}
+                checked={isChecked}
+                onClick={handleCheckAll}
+              />
             </MenuItem>
 
             {names
@@ -476,7 +509,8 @@ const Summary = ({ poiData, setTime }) => {
           <div className="t14-semibold ">Empty list</div>
         )}
 
-        {additionalPOI && additionalPOI?.length > 0 ? (
+        {additionalPOI &&
+          additionalPOI?.length > 0 &&
           additionalPOI.map((val, index) => (
             <React.Fragment key={index}>
               <SummaryList
@@ -489,10 +523,7 @@ const Summary = ({ poiData, setTime }) => {
                 {...propsObjectReset}
               />
             </React.Fragment>
-          ))
-        ) : (
-          <div className="t14-semibold ">Empty list</div>
-        )}
+          ))}
       </ContentWrapper>
     </Wrapper>
   );
