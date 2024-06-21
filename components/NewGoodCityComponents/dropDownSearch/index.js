@@ -77,7 +77,6 @@ const DropDownSearch = ({
             placeholder={globalArea?.ntaname || ""}
             onClick={(e) => e.target.select()}
           />
-          {locationClicked || "0"}
           <div className={styles.image}>
             <Image
               alt={"/icons/magni.svg"}
