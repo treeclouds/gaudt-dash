@@ -1,6 +1,9 @@
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
-import { getWalkScoreFunction } from "../../../api/saga";
+import {
+  getSummaryDetailNewGoodCityFunction,
+  getWalkScoreFunction,
+} from "../../../api/saga";
 import {
   ContentWrapper,
   FinalWrapper,
@@ -152,33 +155,32 @@ const Summary = ({
   ];
 
   const data = [
-    { value: 100, name: "Public Space", icon: "/icons/circleblue.svg" },
-    { value: 50, name: "Shopping", icon: "/icons/co2.svg" },
-    { value: 70, name: "School", icon: "/icons/co2.svg" },
-    { value: 69, name: "Transit", icon: "/icons/co2.svg" },
-    { value: 80, name: "Gas Station", icon: "/icons/co2.svg" },
-    { value: 50, name: "Entertainment", icon: "/icons/co2.svg" },
-    { value: 70, name: "Housing", icon: "/icons/co2.svg" },
-    { value: 49, name: "Hospital", icon: "/icons/co2.svg" },
+    { name: "Primary Healthcare", max: 100, value: 50 },
+    { name: "Sports Recreation", max: 100, value: 50 },
+    { name: "Greenspace", max: 100, value: 50 },
+    { name: "Community Center", max: 100, value: 50 },
+    { name: "Public Transit", max: 100, value: 50 },
+    { name: "Childcare Facility", max: 100, value: 50 },
   ];
 
-  const indicatorNames = data.map((item) => item.name);
-  const indicatorValues = data.map((item) => item.value);
-  const maxValue = Math.max(...indicatorValues);
+  const [dataA, setDataA] = useState(null);
+  const indicatorNames = data?.map((item) => item.name);
+  const indicatorValues = data?.map((item) => item.value);
+
   const optionsRadar = {
     tooltip: {},
     radar: {
       radius: "55%",
       shape: "polygon", // Shape of the radar
-      indicator: indicatorNames.map((name) => ({ name, max: maxValue })), // Radar indicators
+      indicator: indicatorNames?.map((name) => ({ name, max: 160 })), // Radar indicators
     },
     series: [
       {
         type: "radar",
         data: [
           {
-            value: indicatorValues, // Radar chart values
-            name: "Value", // Series name
+            value: indicatorValues && indicatorValues, // Radar chart values
+            name: "Area 1", // Series name
             areaStyle: {
               color: "rgba(0, 128, 255, 0.3)", // Area fill color
             },
@@ -186,85 +188,230 @@ const Summary = ({
               width: 1, // Line width
             },
           },
+          {
+            value: [40, 40, 40, 40, 40, 40], // Radar chart values
+            name: "Area 2", // Series name
+            areaStyle: {
+              color: "rgba(255, 0, 0, 0.3)", // Updated area fill color (red with transparency)
+            },
+            lineStyle: {
+              color: "rgba(255, 0, 0, 1)", // Updated line color (red without transparency)
+              width: 1, // Line width
+            },
+          },
         ],
       },
     ],
   };
-  // Calculate angles for each category
-  const total = data.reduce((acc, cur) => acc + cur.value, 0);
-  const angles = data.map((item) => (item.value / total) * 360);
-  const getColorByValue = (value) => {
-    if (value > 60) {
-      return "#625ADF";
-    } else if (value <= 60 && value > 30) {
-      return "#D0CDF5";
+
+  const [radarDataA, setRadarDataA] = useState(optionsRadar);
+
+  const [dataB, setDataB] = useState(null);
+
+  const [loading, setLoading] = useState(false);
+  const [loadingB, setLoadingB] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    let nameA = globalAreaA.ntaname || "";
+
+    const SummaryDetail = async function () {
+      try {
+        const result = await getSummaryDetailNewGoodCityFunction(nameA);
+        if (result.status === 200) {
+          const keys = [
+            "primary_healthcare_score",
+            "sports_recreation_score",
+            "greenspace_score",
+            "community_center_score",
+            "public_transit_score",
+            "childcare_facility_score",
+          ];
+
+          let res = keys.map((key) => ({
+            value: result.data[key],
+            name: key,
+          }));
+          const indicatorValues = res?.map((item) => item.value);
+          const indicatorNames = res?.map((item) => item.name);
+          console.log("indicatorNames", indicatorNames);
+          const updatedOptionsRadar = {
+            ...radarDataA,
+
+            series: [
+              {
+                ...radarDataA.series[0],
+                data: [
+                  {
+                    ...radarDataA.series[0].data[0],
+                    value: indicatorValues && indicatorValues, // New value for the second data object
+                  },
+                  {
+                    ...radarDataA.series[0].data[1],
+                  },
+                ],
+              },
+            ],
+          };
+          setRadarDataA(updatedOptionsRadar);
+          setDataA(result.data);
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error("Error fetching GeoJSON data:", error);
+      }
+    };
+
+    SummaryDetail();
+  }, [globalAreaA]);
+
+  useEffect(() => {
+    setLoadingB(true);
+
+    let nameB = globalAreaB.ntaname || "";
+
+    const SummaryDetail = async function () {
+      try {
+        const result = await getSummaryDetailNewGoodCityFunction(nameB);
+        console.log(result.data);
+        if (result.status === 200) {
+          const keys = [
+            "primary_healthcare_score",
+            "sports_recreation_score",
+            "greenspace_score",
+            "community_center_score",
+            "public_transit_score",
+            "childcare_facility_score",
+          ];
+
+          let res = keys.map((key) => ({
+            value: result.data[key],
+            name: key,
+          }));
+
+          const indicatorValues = res?.map((item) => item.value);
+          const indicatorNames = res?.map((item) => item.name);
+
+          const updatedOptionsRadar = {
+            ...radarDataA,
+
+            series: [
+              {
+                ...radarDataA.series[0],
+                data: [
+                  {
+                    ...radarDataA.series[0].data[0],
+                  },
+                  {
+                    ...radarDataA.series[0].data[1],
+                    value: indicatorValues && indicatorValues, // New value for the second data object
+                  },
+                ],
+              },
+            ],
+          };
+
+          setRadarDataA(updatedOptionsRadar);
+          setDataB(result.data);
+          setLoadingB(false);
+        }
+      } catch (error) {
+        console.error("Error fetching GeoJSON data:", error);
+      }
+    };
+
+    SummaryDetail();
+  }, [globalAreaB]);
+
+  const renderJsx = () => {
+    let healthScoreA = dataA?.primary_healthcare_score || "none";
+    let healthScoreB = dataB?.primary_healthcare_score || "none";
+
+    let transitScoreA = dataA?.public_transit_score || "none";
+    let transitScoreB = dataB?.public_transit_score || "none";
+
+    let areaNameA = dataA?.name;
+    let areaNameB = dataB?.name;
+
+    if (healthScoreA === "none" && healthScoreB === "none") {
+      return <p>...</p>;
+    } else if (healthScoreA !== "none" && healthScoreB === "none") {
+      return (
+        <p>
+          The primary healthcare score is <strong>({healthScoreA})</strong>.
+          Meanwhile, the public transit score is{" "}
+          <strong>({transitScoreA})</strong>, at <strong>{areaNameA}</strong>.
+        </p>
+      );
+    } else if (healthScoreB !== "none" && healthScoreA === "none") {
+      return (
+        <p>
+          The primary healthcare score is <strong>({healthScoreB})</strong>.
+          Meanwhile, the public transit score is{" "}
+          <strong>({transitScoreB})</strong>, at <strong>{areaNameB}</strong>.
+        </p>
+      );
     } else {
-      return "#EFEEFC";
+      let healthComparison = healthScoreA > healthScoreB ? "higher" : "lower";
+      let transitComparison =
+        transitScoreA > transitScoreB ? "higher" : "lower";
+
+      return (
+        <p>
+          The primary healthcare score for <strong>{areaNameA}</strong>{" "}
+          <strong>({healthScoreA})</strong> is{" "}
+          <strong>{healthComparison}</strong> than <strong>{areaNameB}</strong>{" "}
+          <strong>({healthScoreB})</strong>. The public transit score for{" "}
+          <strong>{areaNameA}</strong> <strong>({transitScoreA})</strong> is{" "}
+          <strong>{transitComparison}</strong> than <strong>{areaNameB}</strong>{" "}
+          <strong>({transitScoreB})</strong>.
+        </p>
+      );
     }
   };
 
-  const options = {
-    series: [
-      {
-        type: "pie",
-        radius: ["15%", "60%"],
-        roseType: "area",
-        label: {
-          show: true,
-          position: "outside",
-        },
-        data: data.map((item) => ({
-          value: item.value,
-          name: item.name,
-          itemStyle: {
-            color: getColorByValue(item.value),
-          },
-        })),
-      },
-    ],
-    tooltip: {
-      trigger: "item", // Show tooltip on hover over chart elements
-      formatter: "{b}: {c}", // Format tooltip content (b: category name, c: value)
-    },
-  };
-
-  const label = { inputProps: { "aria-label": "Size switch demo" } };
-  const [switching, setSwitching] = useState(true);
-
-  const handleSwitchChange = (event) => {
-    setSwitching(event.target.checked);
-  };
   return (
     <Wrapper>
       <p className="t18-semibold">Selected Area </p>
       <div className="destionation-section">
         <SummaryWrapper>
           <div className="red-dot"></div>
-          <div className="content">
-            <p className="t14-semibold">{globalAreaA.ntaname || "-"}</p>
-            <p>
-              width: {globalAreaA.nta_km2 || "0"} km<sup>2</sup>
-            </p>
-          </div>
+          {loading || dataA === null ? (
+            <div className="content">
+              <p className="t14-semibold">...</p>
+            </div>
+          ) : (
+            <div className="content">
+              <p className="t14-semibold">NTA: {dataA?.name || "-"}</p>
+              <p>District name: {dataA?.district || "0"}</p>
+              <p>population: {dataA?.population || "0"}</p>
+              <p>
+                Area size: {dataA?.area_km2 || "0"} km<sup>2</sup>
+              </p>
+            </div>
+          )}
         </SummaryWrapper>
         <div className="grey-line"></div>
         <SummaryWrapper>
           <div className="blue-dot"></div>
-          <div className="content">
-            <p className="t14-semibold">{globalAreaB.ntaname || "-"}</p>
-            <p>
-              width: {globalAreaB.nta_km2 || "0"} km<sup>2</sup>
-            </p>
-          </div>
+          {loadingB || dataB === null ? (
+            <div className="content">
+              <p className="t14-semibold">...</p>
+            </div>
+          ) : (
+            <div className="content">
+              <p className="t14-semibold">NTA: {dataB?.name || "-"}</p>
+              <p>District name: {dataB?.district || "0"}</p>
+              <p>population: {dataB?.population || "0"}</p>
+              <p>
+                Area size: {dataB?.area_km2 || "0"} km<sup>2</sup>
+              </p>
+            </div>
+          )}
         </SummaryWrapper>
       </div>
       <br />
-      <div className="t14-regular">
-        Transportation costs are considered affordable if they are 15% or less
-        of household income, or $9,258/yr for the Regional Typical Household. In
-        this location, estimated driving costs for this household are
-        $15,419/yr.
-      </div>
+      <div className="t14-regular">{renderJsx()}</div>
       <br />
 
       <p className="t18-semibold">Score </p>
@@ -273,19 +420,19 @@ const Summary = ({
         <div className="location-wrapper">
           <div className="location-section">
             <div className="red-dot"></div>
-            <p className="t14-semibold">{globalAreaA.ntaname || "-"}</p>
+            <p className="t14-semibold">{dataA?.name || "-"}</p>
           </div>
           <div>
-            <p className="t16-semibold">{area1?.score || 0}</p>
+            <p className="t16-semibold">{dataA?.total_score || 0}</p>
           </div>
         </div>
         <div className="location-wrapper">
           <div className="location-section">
             <div className="blue-dot"></div>
-            <p className="t14-semibold">{globalAreaB.ntaname || "-"}</p>
+            <p className="t14-semibold">{dataB?.name || "-"}</p>
           </div>
           <div>
-            <p className="t16-semibold">{area2?.score || 0}</p>
+            <p className="t16-semibold">{dataB?.total_score || 0}</p>
           </div>
         </div>
 
@@ -297,13 +444,11 @@ const Summary = ({
         />
 
         <ReactEcharts
-          option={switching ? options : optionsRadar}
+          option={radarDataA}
           style={{ height: "250px", width: "100%" }}
           opts={{ renderer: "svg" }}
           notMerge={true}
         />
-        <Switch {...label} onChange={handleSwitchChange} defaultChecked />
-        <span> {!switching ? "Radar Chart" : "Nightingale Chart"} </span>
       </WalkScoreWrapper>
     </Wrapper>
   );

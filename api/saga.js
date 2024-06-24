@@ -471,4 +471,18 @@ const location = "latitude,longitude"; // Example: '40.7128,-74.0060' for New Yo
 const radius = 5000; // Search radius in meters
 const type = "restaurant"; // Type of places to search for
 
-// Construct URL for Nearby Search request
+export async function getSummaryDetailNewGoodCityFunction(location) {
+  const encodedLocation = encodeURIComponent(location);
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=New%20York&location=${encodedLocation}&f=json`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

@@ -97,7 +97,7 @@ export const WalkScoreWrapper = styled.div`
 
   .location-wrapper {
     display: grid;
-    grid-template-columns: auto 10%;
+    grid-template-columns: auto 20%;
   }
   .red-dot {
     width: 10px;

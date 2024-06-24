@@ -496,7 +496,7 @@ const AccessibilityMenu = () => {
         globalAreaB={globalAreaB}
       />
 
-      <Legend />
+      {/* <Legend /> */}
     </>
   );
 };
