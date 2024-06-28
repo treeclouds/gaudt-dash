@@ -162,11 +162,23 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
   const indicatorValues = data?.map((item) => item.value);
 
   const optionsRadar = {
-    tooltip: {},
+    tooltip: {
+      trigger: "item", // Trigger the tooltip for individual items
+      position: function (point, params, dom, rect, size) {
+        const { viewSize, contentSize } = size;
+
+        // Calculate the tooltip position to be at the center top
+        const tooltipX = (viewSize[0] - contentSize[0]) / 2; // Center horizontally
+        const tooltipY = 10 - contentSize[1] * 0.8; // Position 10px from the top of the chart
+
+        return [tooltipX, tooltipY];
+      },
+      extraCssText: "z-index: 10001;", // Ensure the z-index is high
+    },
     radar: {
       radius: "55%",
       shape: "polygon", // Shape of the radar
-      indicator: indicatorNames?.map((name) => ({ name, max: 160 })), // Radar indicators
+      indicator: indicatorNames?.map((name) => ({ name, max: 80 })), // Radar indicators
     },
     series: [
       {
