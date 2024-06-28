@@ -48,7 +48,7 @@ const DropDownSearch = ({
   const handleClick = (value) => {
     setSearching(value.name);
     setSearch(value);
-    setArea(value.name);
+    setArea(value);
     handleClose();
   };
 

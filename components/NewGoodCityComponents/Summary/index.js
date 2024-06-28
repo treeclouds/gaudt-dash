@@ -38,13 +38,7 @@ const LastCategoryList = ({ data, key }) => {
   );
 };
 
-const Summary = ({
-  resultDataSearch,
-  area1,
-  area2,
-  globalAreaA,
-  globalAreaB,
-}) => {
+const Summary = ({ globalAreaA, globalAreaB }) => {
   const dummyObject = [
     {
       category: "Health Care",
@@ -213,7 +207,7 @@ const Summary = ({
 
   useEffect(() => {
     setLoading(true);
-    let nameA = globalAreaA.ntaname || "";
+    let nameA = globalAreaA.ntaname || globalAreaA.name || "";
 
     const SummaryDetail = async function () {
       try {
@@ -268,12 +262,11 @@ const Summary = ({
   useEffect(() => {
     setLoadingB(true);
 
-    let nameB = globalAreaB.ntaname || "";
+    let nameB = globalAreaB.ntaname || globalAreaB.name || "";
 
     const SummaryDetail = async function () {
       try {
         const result = await getSummaryDetailNewGoodCityFunction(nameB);
-        console.log(result.data);
         if (result.status === 200) {
           const keys = [
             "primary_healthcare_score",
