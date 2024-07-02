@@ -98,6 +98,8 @@ const AccessibilityMenu = () => {
 
         const response = await fetch(url);
 
+        console.log(url);
+
         if (!response.ok) {
           throw new Error("Network response was not ok");
         }

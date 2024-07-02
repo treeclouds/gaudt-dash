@@ -188,20 +188,25 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             value: indicatorValues && indicatorValues, // Radar chart values
             name: "Area 1", // Series name
             areaStyle: {
-              color: "rgba(0, 128, 255, 0.3)", // Area fill color
+              color: "rgba(255, 0, 0, 0.3)", // Updated area fill color (red with transparency)
             },
             lineStyle: {
               width: 1, // Line width
             },
+            itemStyle: {
+              color: "rgba(255, 0, 0, 1)", // Color of the symbol (dot)
+            },
           },
           {
+            itemStyle: {
+              color: "rgb(0, 0, 255)", // Color of the symbol (dot)
+            },
             value: [40, 40, 40, 40, 40, 40], // Radar chart values
             name: "Area 2", // Series name
             areaStyle: {
-              color: "rgba(255, 0, 0, 0.3)", // Updated area fill color (red with transparency)
+              color: "rgba(0, 128, 255, 0.3)", // Area fill color
             },
             lineStyle: {
-              color: "rgba(255, 0, 0, 1)", // Updated line color (red without transparency)
               width: 1, // Line width
             },
           },
@@ -387,9 +392,9 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             </div>
           ) : (
             <div className="content">
-              <p className="t14-semibold">NTA: {dataA?.name || "-"}</p>
+              <p className="t14-semibold">{dataA?.name || "-"}</p>
               <p>District name: {dataA?.district || "0"}</p>
-              <p>population: {dataA?.population || "0"}</p>
+              <p>Population: {dataA?.population || "0"}</p>
               <p>
                 Area size: {dataA?.area_km2 || "0"} km<sup>2</sup>
               </p>
@@ -405,9 +410,9 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             </div>
           ) : (
             <div className="content">
-              <p className="t14-semibold">NTA: {dataB?.name || "-"}</p>
+              <p className="t14-semibold"> {dataB?.name || "-"}</p>
               <p>District name: {dataB?.district || "0"}</p>
-              <p>population: {dataB?.population || "0"}</p>
+              <p>Population: {dataB?.population || "0"}</p>
               <p>
                 Area size: {dataB?.area_km2 || "0"} km<sup>2</sup>
               </p>
