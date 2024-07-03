@@ -73,9 +73,15 @@ const AccessibilityMenu = () => {
   const [features, setFeatures] = useState([]);
 
   useEffect(() => {
+    let levelType = "";
+    if (zoom < 12) {
+      levelType = "borough";
+    } else {
+      levelType = "nta";
+    }
     const ChoroplethData = async function () {
       try {
-        const result = await getChoroplethDataFunction();
+        const result = await getChoroplethDataFunction(levelType);
         const url = result.data.url + `?request_time=${moment().format()}`;
         const response = await fetch(url);
         if (!response.ok) {
@@ -93,19 +99,16 @@ const AccessibilityMenu = () => {
 
     const ChoroplethDataPoint = async function () {
       try {
-        const result = await getChoroplethPointDataFunction();
+        const result = await getChoroplethPointDataFunction(levelType);
         const url = result.data.url + `?request_time=${moment().format()}`;
 
         const response = await fetch(url);
-
-        console.log(url);
 
         if (!response.ok) {
           throw new Error("Network response was not ok");
         }
 
         const data = await response.json();
-        console.log(data);
         setPoints(data);
       } catch (error) {
         console.error("Error fetching GeoJSON data:", error);
@@ -114,7 +117,7 @@ const AccessibilityMenu = () => {
 
     ChoroplethDataPoint();
     ChoroplethData();
-  }, []);
+  }, [zoom]);
 
   // useEffect(() => {
   //   const POI = async function () {
@@ -305,11 +308,6 @@ const AccessibilityMenu = () => {
       }}
       interactiveLayerIds={["circle-layer"]}
     >
-      <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
-        <div style={{ color: "blue", fontSize: "24px" }}>
-          <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
-        </div>
-      </Marker>
       {geojsonData && (
         <Source id="geojson-data" type="geojson" data={geojsonData}>
           <Layer
@@ -470,7 +468,7 @@ const AccessibilityMenu = () => {
           <span>
             <div class="blue-dot"></div>
           </span>
-          Area 2
+          Area 2 <div>Zoom: {zoom}</div>
         </div>
         <Search
           globalArea={globalAreaB}

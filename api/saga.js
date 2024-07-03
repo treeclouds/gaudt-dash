@@ -331,10 +331,13 @@ export async function getGlossaryList(mode = "reports") {
   });
 }
 
-export async function getChoroplethDataFunction() {
+export async function getChoroplethDataFunction(levelType) {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/score?city=New%20York&f=geojson`, {})
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=New%20York&f=geojson&level=${levelType}`,
+        {}
+      )
       .then((res) => {
         resolve(res);
       })
@@ -344,11 +347,11 @@ export async function getChoroplethDataFunction() {
   });
 }
 
-export async function getChoroplethPointDataFunction() {
+export async function getChoroplethPointDataFunction(levelType) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=New%20York&type=point&f=geojson`,
+        `${BASE_URL_DEV}/goodcity/score?city=New%20York&type=point&f=geojson&level=${levelType}`,
         {}
       )
       .then((res) => {
