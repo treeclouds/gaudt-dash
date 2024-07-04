@@ -106,10 +106,10 @@ const AccessibilityMenu = () => {
     };
 
     const fetchDataBasedOnZoom = async () => {
-      if (zoom === 10) {
+      if (zoom <= 10) {
         await fetchChoroplethData("borough");
         await fetchChoroplethPointData("borough");
-      } else if (zoom === 14 || zoom === 11) {
+      } else if (zoom >= 11) {
         await fetchChoroplethData("nta");
         await fetchChoroplethPointData("nta");
       }
@@ -145,11 +145,11 @@ const AccessibilityMenu = () => {
           type: "Polygon",
           coordinates: [
             [
-              [-73.95, 40.75], // Top-left corner
-              [-73.95, 40.74], // Bottom-left corner
-              [-73.94, 40.74], // Bottom-right corner
-              [-73.94, 40.75], // Top-right corner
-              [-73.95, 40.75], // Closing the polygon by repeating the first point
+              [-73.95, 40.7501], // Top-left corner
+              [-73.95, 40.75], // Bottom-left corner
+              [-73.9499, 40.75], // Bottom-right corner
+              [-73.9499, 40.7501], // Top-right corner
+              [-73.95, 40.7501], // Closing the polygon by repeating the first point
             ],
           ],
         },
