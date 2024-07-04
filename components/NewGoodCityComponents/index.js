@@ -73,13 +73,7 @@ const AccessibilityMenu = () => {
   const [features, setFeatures] = useState([]);
 
   useEffect(() => {
-    let levelType = "";
-    if (zoom < 12) {
-      levelType = "borough";
-    } else {
-      levelType = "nta";
-    }
-    const ChoroplethData = async function () {
+    const fetchChoroplethData = async (levelType) => {
       try {
         const result = await getChoroplethDataFunction(levelType);
         const url = result.data.url + `?request_time=${moment().format()}`;
@@ -88,7 +82,6 @@ const AccessibilityMenu = () => {
           throw new Error("Network response was not ok");
         }
         const data = await response.json();
-
         setGeojsonData(data);
         const extractedFeatures = data.features || [];
         setFeatures(extractedFeatures);
@@ -97,17 +90,14 @@ const AccessibilityMenu = () => {
       }
     };
 
-    const ChoroplethDataPoint = async function () {
+    const fetchChoroplethPointData = async (levelType) => {
       try {
         const result = await getChoroplethPointDataFunction(levelType);
         const url = result.data.url + `?request_time=${moment().format()}`;
-
         const response = await fetch(url);
-
         if (!response.ok) {
           throw new Error("Network response was not ok");
         }
-
         const data = await response.json();
         setPoints(data);
       } catch (error) {
@@ -115,8 +105,17 @@ const AccessibilityMenu = () => {
       }
     };
 
-    ChoroplethDataPoint();
-    ChoroplethData();
+    const fetchDataBasedOnZoom = async () => {
+      if (zoom === 10) {
+        await fetchChoroplethData("borough");
+        await fetchChoroplethPointData("borough");
+      } else if (zoom === 14 || zoom === 11) {
+        await fetchChoroplethData("nta");
+        await fetchChoroplethPointData("nta");
+      }
+    };
+
+    fetchDataBasedOnZoom();
   }, [zoom]);
 
   // useEffect(() => {
@@ -468,7 +467,7 @@ const AccessibilityMenu = () => {
           <span>
             <div class="blue-dot"></div>
           </span>
-          Area 2 <div>Zoom: {zoom}</div>
+          Area 2
         </div>
         <Search
           globalArea={globalAreaB}
