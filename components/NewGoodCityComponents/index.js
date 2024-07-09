@@ -18,7 +18,7 @@ import Legend from "./Legend";
 import Summary from "./Summary";
 import { Wrapper, WrapperPoint } from "./element";
 import moment from "moment";
-
+import { debounce } from "lodash";
 import Search from "./dropDownSearch";
 const useSearchResults = (searchTerm, setResultData) => {
   useEffect(() => {
@@ -105,17 +105,24 @@ const AccessibilityMenu = () => {
       }
     };
 
-    const fetchDataBasedOnZoom = async () => {
+    const fetchDataBasedOnZoom = debounce(async () => {
+      console.log(zoom);
       if (zoom <= 10) {
+        console.log("hit 11");
         await fetchChoroplethData("borough");
         await fetchChoroplethPointData("borough");
       } else if (zoom >= 11) {
+        console.log("hit 22");
         await fetchChoroplethData("nta");
         await fetchChoroplethPointData("nta");
       }
-    };
+    }, 300); // Adjust the debounce delay as needed
 
     fetchDataBasedOnZoom();
+
+    return () => {
+      fetchDataBasedOnZoom.cancel();
+    };
   }, [zoom]);
 
   // useEffect(() => {

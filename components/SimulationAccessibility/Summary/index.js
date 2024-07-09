@@ -19,7 +19,7 @@ const SummaryList = ({
   type,
   data,
   key,
-
+  generalData,
   setMiniReload,
   reset,
   setReset,
@@ -27,16 +27,18 @@ const SummaryList = ({
   const [modifyPOI, setModifyPOI] = useState(false);
   const [value, setValue] = useState(0);
 
-  const incrementNumber = () => {
+  const incrementNumber = (category) => {
     setMiniReload(!miniReload);
     setValue((prevNumber) => {
       const newValue = prevNumber + 1;
       updateNewScore(newValue);
       return newValue;
     });
+
+    console.log(category);
   };
 
-  const decreaseNumber = () => {
+  const decreaseNumber = (category) => {
     setMiniReload(!miniReload);
 
     setValue((prevNumber) => {
@@ -70,9 +72,9 @@ const SummaryList = ({
   return (
     <SummaryWrapper id={key} style={type === "title" ? { border: "none" } : {}}>
       <div>
-        {data?.category || data?.maki ? (
+        {data?.category || data?.icon ? (
           <Image
-            src={`/icons_maki/${data?.maki}.svg`}
+            src={`/icons_maki/${data?.icon}.svg`}
             alt="Icon"
             width={20}
             height={20}
@@ -84,7 +86,7 @@ const SummaryList = ({
       <div className="content">
         <div>
           <div className="title-score">
-            <p className="t14-regular grey">{`${data?.count_in_category} ${data?.category}`}</p>
+            <p className="t14-regular grey">{`${data?.poi_count} ${data?.category}`}</p>
             <div className="current-box t12-bold">{data.score}</div>
           </div>
         </div>
@@ -107,9 +109,9 @@ const SummaryList = ({
           </div>
           {modifyPOI && value > 0 ? (
             <div className="modify-section">
-              <span onClick={decreaseNumber}> - </span>
+              <span onClick={() => decreaseNumber(data.category)}> - </span>
               <label> {value} </label>
-              <span onClick={incrementNumber}> + </span>
+              <span onClick={() => incrementNumber(data.category)}> + </span>
             </div>
           ) : (
             <div>
@@ -123,7 +125,7 @@ const SummaryList = ({
     </SummaryWrapper>
   );
 };
-const Summary = ({ poiData, setTime }) => {
+const Summary = ({ poiData, setTime, summaryPOI }) => {
   const dummyObject = [
     {
       category: "Primary healthcare",
@@ -312,16 +314,20 @@ const Summary = ({ poiData, setTime }) => {
           {poiData?.metadata?.placename?.text || "..."}
         </p>
       </div>
-
+      {console.log(" summaryPOI", summaryPOI)}
       <p className="t16-semibold">Accessibility Score</p>
       <WrapperCalculation>
         <div className="current-total">
           <div>
             <label className="t14-regular">Current</label>
             <br />
-            <label className="grey t12-medium ">7 exisiting POI</label>
+            <label className="grey t12-medium ">
+              {summaryPOI?.poi?.length || 0} exisiting POI
+            </label>
           </div>
-          <div className="t14-bold current-box">45</div>
+          <div className="t14-bold current-box">
+            {summaryPOI?.average_score || 0}{" "}
+          </div>
         </div>
         <div className="new-total">
           <div>
@@ -491,15 +497,15 @@ const Summary = ({ poiData, setTime }) => {
         </div>
       </div>
       <ContentWrapper>
-        {tempData && tempData?.length > 0 ? (
-          tempData.map((val, index) => (
+        {summaryPOI && summaryPOI?.poi?.length > 0 ? (
+          summaryPOI?.poi?.map((val, index) => (
             <React.Fragment key={index}>
               <SummaryList
                 miniReload={miniReload}
                 setMiniReload={setMiniReload}
-                tempData={tempData}
                 data={val}
                 index={index}
+                generalData={summaryPOI}
                 type="info"
                 {...propsObjectReset}
               />
@@ -509,7 +515,7 @@ const Summary = ({ poiData, setTime }) => {
           <div className="t14-semibold ">Empty list</div>
         )}
 
-        {additionalPOI &&
+        {/* {additionalPOI &&
           additionalPOI?.length > 0 &&
           additionalPOI.map((val, index) => (
             <React.Fragment key={index}>
@@ -523,7 +529,7 @@ const Summary = ({ poiData, setTime }) => {
                 {...propsObjectReset}
               />
             </React.Fragment>
-          ))}
+          ))} */}
       </ContentWrapper>
     </Wrapper>
   );

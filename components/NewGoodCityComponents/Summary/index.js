@@ -433,7 +433,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             <p className="t14-semibold">{dataA?.name || "-"}</p>
           </div>
           <div>
-            <p className="t16-semibold">{dataA?.total_score || 0}</p>
+            <p className="t16-semibold">{dataA?.average_score || 0}</p>
           </div>
         </div>
         <div className="location-wrapper">
@@ -442,7 +442,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             <p className="t14-semibold">{dataB?.name || "-"}</p>
           </div>
           <div>
-            <p className="t16-semibold">{dataB?.total_score || 0}</p>
+            <p className="t16-semibold">{dataB?.average_score || 0}</p>
           </div>
         </div>
 
