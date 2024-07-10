@@ -13,11 +13,11 @@ export const Wrapper = styled.div`
   border-left: 1px solid #d0d5dd;
   padding: 2% 2%;
 
-  .destionation-section {
+  .destination-section {
     display: grid;
     align-items: start;
 
-    grid-template-columns: 1fr 1px 1fr;
+    grid-template-columns: 1fr 1fr;
     column-gap: 1rem;
   }
   .grey-line {
@@ -31,7 +31,29 @@ export const SummaryWrapper = styled.div`
   display: grid;
   align-items: start;
   grid-template-columns: 7% 1fr;
+  background-color: #f9fafb;
+  padding: 5% 5%;
 
+  overflow-y: auto;
+
+  border-radius: 6px;
+  font-family: Inter;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: left;
+
+  .title-content {
+    margin-bottom: 0.5rem;
+    margin-left: 10px;
+  }
+  .sub-content {
+    display: flex;
+    flex-direction: row;
+    gap: 1%;
+    margin-bottom: 2%;
+    margin-left: 10px;
+  }
   .red-dot {
     width: 10px;
     height: 10px;
@@ -97,27 +119,33 @@ export const WalkScoreWrapper = styled.div`
 
   .location-wrapper {
     display: grid;
-    grid-template-columns: auto 20%;
+    grid-template-columns: auto auto 1fr auto;
+    column-gap: 2%;
+    align-items: center;
+  }
+  .score-wrapper {
+    padding: 5%;
+    background-color: #f9fafb;
+    border-radius: 6px;
+    margin: 1rem 0;
   }
   .red-dot {
     width: 10px;
     height: 10px;
     background-color: red;
     border-radius: 50%;
-    display: inline-block;
-    margin-top: 0.4rem;
   }
   .blue-dot {
     width: 10px;
     height: 10px;
     background-color: blue;
     border-radius: 50%;
-    display: inline-block;
-    margin-top: 0.4rem;
   }
-  .location-section {
-    display: grid;
-    grid-template-columns: 6% auto;
+
+  .separator {
+    flex-grow: 1;
+    border-bottom: 1px dashed #000; /* Adjust the style as needed */
+    margin: 0 8px; /* Adjust the spacing as needed */
   }
 
   .item-container {
@@ -168,4 +196,28 @@ export const FinalWrapper = styled.div`
   margin-bottom: 1rem;
   overflow-y: auto;
   padding: 2% 5%;
+`;
+
+export const ComparisonWrapper = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1rem;
+  .content-section {
+    padding: 5%;
+    background-color: #f9fafb;
+    border-radius: 6px;
+  }
+
+  span {
+    margin-right: 5px;
+  }
+  .color1 {
+    color: #f04438;
+    font-weight: bold;
+  }
+  .color2 {
+    color: #625adf;
+
+    font-weight: bold;
+  }
 `;

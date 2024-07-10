@@ -5,6 +5,7 @@ import {
   getWalkScoreFunction,
 } from "../../../api/saga";
 import {
+  ComparisonWrapper,
   ContentWrapper,
   FinalWrapper,
   SummaryWrapper,
@@ -12,7 +13,6 @@ import {
   Wrapper,
 } from "./element";
 import ReactEcharts from "echarts-for-react";
-import Switch from "@mui/material/Switch";
 
 const SummaryList = ({ type, key, searching }) => {
   return (
@@ -333,57 +333,10 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     SummaryDetail();
   }, [globalAreaB]);
 
-  const renderJsx = () => {
-    let healthScoreA = dataA?.primary_healthcare_score || "none";
-    let healthScoreB = dataB?.primary_healthcare_score || "none";
-
-    let transitScoreA = dataA?.public_transit_score || "none";
-    let transitScoreB = dataB?.public_transit_score || "none";
-
-    let areaNameA = dataA?.name;
-    let areaNameB = dataB?.name;
-
-    if (healthScoreA === "none" && healthScoreB === "none") {
-      return <p>...</p>;
-    } else if (healthScoreA !== "none" && healthScoreB === "none") {
-      return (
-        <p>
-          The primary healthcare score is <strong>({healthScoreA})</strong>.
-          Meanwhile, the public transit score is{" "}
-          <strong>({transitScoreA})</strong>, at <strong>{areaNameA}</strong>.
-        </p>
-      );
-    } else if (healthScoreB !== "none" && healthScoreA === "none") {
-      return (
-        <p>
-          The primary healthcare score is <strong>({healthScoreB})</strong>.
-          Meanwhile, the public transit score is{" "}
-          <strong>({transitScoreB})</strong>, at <strong>{areaNameB}</strong>.
-        </p>
-      );
-    } else {
-      let healthComparison = healthScoreA > healthScoreB ? "higher" : "lower";
-      let transitComparison =
-        transitScoreA > transitScoreB ? "higher" : "lower";
-
-      return (
-        <p>
-          The primary healthcare score for <strong>{areaNameA}</strong>{" "}
-          <strong>({healthScoreA})</strong> is{" "}
-          <strong>{healthComparison}</strong> than <strong>{areaNameB}</strong>{" "}
-          <strong>({healthScoreB})</strong>. The public transit score for{" "}
-          <strong>{areaNameA}</strong> <strong>({transitScoreA})</strong> is{" "}
-          <strong>{transitComparison}</strong> than <strong>{areaNameB}</strong>{" "}
-          <strong>({transitScoreB})</strong>.
-        </p>
-      );
-    }
-  };
-
   return (
     <Wrapper>
       <p className="t18-semibold">Selected Area </p>
-      <div className="destionation-section">
+      <div className="destination-section">
         <SummaryWrapper>
           <div className="red-dot"></div>
           {loading || dataA === null ? (
@@ -392,16 +345,38 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             </div>
           ) : (
             <div className="content">
-              <p className="t14-semibold">{dataA?.name || "-"}</p>
-              <p>District name: {dataA?.district || "0"}</p>
-              <p>Population: {dataA?.population || "0"}</p>
-              <p>
-                Area size: {dataA?.area_km2 || "0"} km<sup>2</sup>
-              </p>
+              <div className="t14-semibold title-content">
+                {dataA?.name || "-"}
+              </div>
+              <div className="sub-content">
+                <img
+                  src={"/icons/newgoodcity/location-icon.svg"}
+                  alt="accessibility-icon"
+                />
+                <p>{dataA?.district || "0"}</p>
+              </div>
+              <div className="sub-content">
+                <img
+                  src={"/icons/newgoodcity/population-icon.svg"}
+                  alt="accessibility-icon"
+                />
+                <p style={{ whiteSpace: "nowrap" }}>
+                  {dataA?.population || "0"} people
+                </p>
+              </div>
+              <div className="sub-content">
+                <img
+                  src={"/icons/newgoodcity/area-icon.svg"}
+                  alt="accessibility-icon"
+                />{" "}
+                <p>
+                  {" "}
+                  {dataA?.area_km2 || "0"} km<sup>2</sup>
+                </p>
+              </div>
             </div>
           )}
         </SummaryWrapper>
-        <div className="grey-line"></div>
         <SummaryWrapper>
           <div className="blue-dot"></div>
           {loadingB || dataB === null ? (
@@ -410,48 +385,89 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             </div>
           ) : (
             <div className="content">
-              <p className="t14-semibold"> {dataB?.name || "-"}</p>
-              <p>District name: {dataB?.district || "0"}</p>
-              <p>Population: {dataB?.population || "0"}</p>
-              <p>
-                Area size: {dataB?.area_km2 || "0"} km<sup>2</sup>
-              </p>
+              <div className="t14-semibold title-content">
+                {dataB?.name || "-"}
+              </div>
+              <div className="sub-content">
+                <img
+                  src={"/icons/newgoodcity/location-icon.svg"}
+                  alt="accessibility-icon"
+                />
+                <p>{dataB?.district || "0"}</p>
+              </div>
+              <div className="sub-content">
+                <img
+                  src={"/icons/newgoodcity/population-icon.svg"}
+                  alt="accessibility-icon"
+                />{" "}
+                <p style={{ whiteSpace: "nowrap" }}>
+                  {" "}
+                  {dataB?.population || "0"} people
+                </p>
+              </div>
+              <div className="sub-content">
+                <img
+                  src={"/icons/newgoodcity/area-icon.svg"}
+                  alt="accessibility-icon"
+                />{" "}
+                <p>
+                  {" "}
+                  {dataB?.area_km2 || "0"} km<sup>2</sup>
+                </p>
+              </div>
             </div>
           )}
         </SummaryWrapper>
       </div>
       <br />
-      <div className="t14-regular">{renderJsx()}</div>
+      <p className="t18-semibold">Comparison </p>
+
+      <ComparisonWrapper>
+        <div className="content-section">
+          <p className="t14-semibold">Public Healthcare</p>
+          <p className="t14-regular">
+            <span className="color1">{dataA?.primary_healthcare_score}</span>
+            {dataA?.name}
+          </p>
+          <p className="t14-regular">
+            <span className="color2">{dataB?.primary_healthcare_score}</span>
+            {dataB?.name}
+          </p>
+        </div>
+        <div className="content-section">
+          <p className="t14-semibold">Public Transit</p>
+          <p className="t14-regular">
+            <span className="color1"> {dataA?.public_transit_score} </span>
+            {dataA?.name}
+          </p>
+          <p className="t14-regular">
+            <span className="color2">{dataB?.public_transit_score}</span>{" "}
+            {dataB?.name}
+          </p>
+        </div>
+      </ComparisonWrapper>
       <br />
 
       <p className="t18-semibold">Score </p>
       <WalkScoreWrapper>
-        <br />
-        <div className="location-wrapper">
-          <div className="location-section">
+        <div className="score-wrapper">
+          <div className="location-wrapper">
             <div className="red-dot"></div>
-            <p className="t14-semibold">{dataA?.name || "-"}</p>
+            <div className="location-section t14-semibold">
+              {dataA?.name || "-"}
+            </div>
+            <div className="separator"></div>
+            <div className="t16-semibold">{dataA?.average_score || 0}</div>
           </div>
-          <div>
-            <p className="t16-semibold">{dataA?.average_score || 0}</p>
-          </div>
-        </div>
-        <div className="location-wrapper">
-          <div className="location-section">
+          <div className="location-wrapper">
             <div className="blue-dot"></div>
-            <p className="t14-semibold">{dataB?.name || "-"}</p>
-          </div>
-          <div>
-            <p className="t16-semibold">{dataB?.average_score || 0}</p>
+            <div className="location-section t14-semibold">
+              {dataB?.name || "-"}
+            </div>
+            <div className="separator"></div>
+            <div className="t16-semibold">{dataB?.average_score || 0}</div>
           </div>
         </div>
-
-        <hr
-          style={{
-            border: "none",
-            borderTop: "1px dotted black",
-          }}
-        />
 
         <ReactEcharts
           option={radarDataA}
