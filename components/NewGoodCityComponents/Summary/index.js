@@ -14,147 +14,14 @@ import {
 } from "./element";
 import ReactEcharts from "echarts-for-react";
 
-const SummaryList = ({ type, key, searching }) => {
-  return (
-    <SummaryWrapper id={key} style={type === "title" ? { border: "none" } : {}}>
-      <div>
-        <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
-      </div>
-      <div className="content">
-        <p>{searching || "-"}</p>
-      </div>
-    </SummaryWrapper>
-  );
-};
-
-const LastCategoryList = ({ data, key }) => {
-  return (
-    <FinalWrapper id={key}>
-      <label className="t14-bold"> {data?.name} </label>
-      <label className="t12-medium">
-        Distance: <b>{data?.distance} m</b>{" "}
-      </label>
-    </FinalWrapper>
-  );
-};
-
 const Summary = ({ globalAreaA, globalAreaB }) => {
-  const dummyObject = [
-    {
-      category: "Health Care",
-      count_in_category: 14,
-      distance: 12.1,
-      maki: "hospital", // Corrected from "hospital" to "health"
-      name: "Superindo Kebayoran Lama",
-      traveltime: "< 12 mins",
-      sub_category: [
-        {
-          name: "Public Hospital",
-          category: "Health Care",
-          distance: 10.1,
-          maki: "hospital", // Corrected from "hospital" to "health"
-          traveltime: "< 12 mins",
-          count_in_category: 2,
-          last_category: [
-            {
-              name: "Hospital A",
-              distance: 10.1,
-            },
-            {
-              name: "Hospital B",
-              distance: 10.1,
-            },
-          ],
-        },
-        {
-          name: "Private Hospital",
-          category: "Health Care",
-          distance: 20.1,
-          maki: "hospital", // Corrected from "hospital" to "health"
-          traveltime: "< 12 mins",
-          count_in_category: 3,
-          last_category: [
-            {
-              name: "Private Hospital C",
-              distance: 10.1,
-            },
-            {
-              name: "Private Hospital D",
-              distance: 10.1,
-            },
-            {
-              name: "Private Hospital E",
-              distance: 10.1,
-            },
-          ],
-        },
-      ],
-    },
-    {
-      category: "Park",
-      count_in_category: 5,
-      distance: 8.2,
-      maki: "park",
-      name: "Random Park",
-      traveltime: "< 10 mins",
-      sub_category: [
-        {
-          category: "Park",
-          name: "Central Park",
-          distance: 6.5,
-          maki: "park",
-          traveltime: "< 8 mins",
-          count_in_category: 2,
-          last_category: [
-            {
-              name: "Central Park A",
-              distance: 6.5,
-            },
-            {
-              name: "Central Park B",
-              distance: 7.3,
-            },
-          ],
-        },
-      ],
-    },
-    {
-      category: "Shopping Mall",
-      count_in_category: 20,
-      distance: 15.4,
-      maki: "shop", // Corrected from "shop" to "shopping"
-      name: "Random Shopping Mall",
-      traveltime: "< 20 mins",
-      sub_category: [
-        {
-          category: "Shopping Mall",
-          name: "Mall XYZ",
-          distance: 12.6,
-          maki: "shop", // Corrected from "shop" to "shopping"
-          traveltime: "< 15 mins",
-          count_in_category: 2,
-          last_category: [
-            {
-              name: "Mall XYZ",
-              distance: 12.6,
-            },
-            {
-              name: "Mall ABC",
-              distance: 14.3,
-            },
-          ],
-        },
-      ],
-    },
-  ];
-
   const data = [
-    { name: "Primary Healthcare", max: 100, value: 50 },
-    { name: "Sports Recreation", max: 100, value: 50 },
+    { name: "Healthcare", max: 100, value: 50 },
+    { name: "Sports", max: 100, value: 50 },
     { name: "Greenspace", max: 100, value: 50 },
-    { name: "Community Center", max: 100, value: 50 },
-    { name: "Public Transit", max: 100, value: 50 },
-    { name: "Childcare Facility", max: 100, value: 50 },
+    { name: "Community ", max: 100, value: 50 },
+    { name: "Transit", max: 100, value: 50 },
+    { name: "Childcare", max: 100, value: 50 },
   ];
 
   const [dataA, setDataA] = useState(null);
@@ -176,9 +43,9 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
       extraCssText: "z-index: 10001;", // Ensure the z-index is high
     },
     radar: {
-      radius: "55%",
+      radius: "50%",
       shape: "polygon", // Shape of the radar
-      indicator: indicatorNames?.map((name) => ({ name, max: 80 })), // Radar indicators
+      indicator: indicatorNames?.map((name) => ({ name, max: 100 })), // Radar indicators
     },
     series: [
       {
@@ -246,6 +113,8 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           const indicatorValues = res?.map((item) => item.value);
           const indicatorNames = res?.map((item) => item.name);
           console.log("indicatorNames", indicatorNames);
+          console.log("indicatorValues", indicatorValues);
+
           const updatedOptionsRadar = {
             ...radarDataA,
 
@@ -332,6 +201,63 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
     SummaryDetail();
   }, [globalAreaB]);
+
+  const comparismRender = () => {
+    let primaryHealthcare_scoreA = dataA?.primary_healthcare_score;
+    let primaryHealthcare_scoreB = dataB?.primary_healthcare_score;
+    let publicScoreA = dataA?.public_transit_score;
+    let publicScoreB = dataB?.public_transit_score;
+
+    let nameA = dataA?.name;
+    let nameB = dataB?.name;
+
+    const compareScores = (scoreA, scoreB, category) => {
+      if (scoreA > scoreB) {
+        return (
+          <p className="t14-regular">
+            The current {category} in {nameA} (<b>{scoreA}</b>) is <b>higher</b>{" "}
+            than in {nameB} (<b>{scoreB}</b>).
+          </p>
+        );
+      } else if (scoreA < scoreB) {
+        return (
+          <p className="t14-regular">
+            The current {category} in {nameA} (<b>{scoreA}</b>) is <b>lower</b>{" "}
+            than in {nameB} (<b>{scoreB}</b>).
+          </p>
+        );
+      } else {
+        return (
+          <p className="t14-regular">
+            The current {category} in {nameA} (<b>{scoreA}</b>) is equal to{" "}
+            {nameB} (<b>{scoreB}</b>).
+          </p>
+        );
+      }
+    };
+
+    return (
+      <div>
+        {/* <p className="t14-regular">
+          This report provides a comparative analysis of key metrics between the
+          cities of <b>{nameA}</b> and <b>{nameB}.</b> The analysis focuses on
+          two primary categories: primary healthcare and public transit.
+        </p> */}
+        {compareScores(
+          primaryHealthcare_scoreA,
+          primaryHealthcare_scoreB,
+          "primary health care"
+        )}
+        {compareScores(publicScoreA, publicScoreB, "public transit")}
+        {/* <p className="t14-regular">
+          These metrics provide valuable insights into the relative strengths
+          and areas for improvement for each city. Further detailed analysis is
+          recommended to understand the underlying factors contributing to these
+          scores.
+        </p> */}
+      </div>
+    );
+  };
 
   return (
     <Wrapper>
@@ -421,7 +347,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
       </div>
       <br />
       <p className="t18-semibold">Comparison </p>
-
+      {/* 
       <ComparisonWrapper>
         <div className="content-section">
           <p className="t14-semibold">Public Healthcare</p>
@@ -445,7 +371,9 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             {dataB?.name}
           </p>
         </div>
-      </ComparisonWrapper>
+      </ComparisonWrapper> */}
+      {comparismRender()}
+
       <br />
 
       <p className="t18-semibold">Score </p>
@@ -459,6 +387,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             <div className="separator"></div>
             <div className="t16-semibold">{dataA?.average_score || 0}</div>
           </div>
+          <br />
           <div className="location-wrapper">
             <div className="blue-dot"></div>
             <div className="location-section t14-semibold">
