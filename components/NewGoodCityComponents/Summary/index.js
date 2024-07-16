@@ -124,12 +124,11 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
                 data: [
                   {
                     ...radarDataA.series[0].data[0],
-                    name: dataA?.name,
+                    name: nameA,
                     value: indicatorValues && indicatorValues, // New value for the second data object
                   },
                   {
                     ...radarDataA.series[0].data[1],
-                    name: dataB?.name,
                   },
                 ],
               },
@@ -185,6 +184,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
                   },
                   {
                     ...radarDataA.series[0].data[1],
+                    name: nameB,
                     value: indicatorValues && indicatorValues, // New value for the second data object
                   },
                 ],
