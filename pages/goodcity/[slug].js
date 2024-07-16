@@ -13,9 +13,9 @@ const Accessibility = () => {
   const router = useRouter();
 
   const MenuList = [
-    { name: "New Good City", icon: "/icons/monitorActive.svg", slug: "new" },
+    { name: "Amenities Access", icon: "/icons/monitorActive.svg", slug: "new" },
     {
-      name: "Accessibility Score Simulator",
+      name: "Amenities Access Simulator",
       icon: "/icons/monitorActive.svg",
       slug: "simulation",
     },

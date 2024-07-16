@@ -407,7 +407,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
       <br />
 
-      <p className="t18-semibold">Score </p>
+      <p className="t18-semibold">Amenities Access Score </p>
       <WalkScoreWrapper>
         <div className="score-wrapper">
           <div className="location-wrapper">

@@ -262,7 +262,7 @@ export async function getDataAccessibilityFunction(payload, city = "jakarta") {
 export async function getGoodCitySuggestionFunction(payload, city = "jakarta") {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/locations?city=New%20York`, {})
+      .get(`${BASE_URL_DEV}/goodcity/locations?city=New%20York&level=nta`, {})
       .then((res) => {
         resolve(res);
       })
