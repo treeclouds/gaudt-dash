@@ -124,10 +124,12 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
                 data: [
                   {
                     ...radarDataA.series[0].data[0],
+                    name: dataA?.name,
                     value: indicatorValues && indicatorValues, // New value for the second data object
                   },
                   {
                     ...radarDataA.series[0].data[1],
+                    name: dataB?.name,
                   },
                 ],
               },
@@ -202,6 +204,20 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     SummaryDetail();
   }, [globalAreaB]);
 
+  const truncateName = (name, maxLength = 27) => {
+    if (name && name.length > maxLength) {
+      return name.slice(0, maxLength) + "...";
+    }
+    return name;
+  };
+
+  const formatNumber = (number) => {
+    if (number !== undefined && number !== null) {
+      return number.toLocaleString();
+    }
+    return number;
+  };
+
   const comparismRender = () => {
     let primaryHealthcare_scoreA = dataA?.primary_healthcare_score;
     let primaryHealthcare_scoreB = dataB?.primary_healthcare_score;
@@ -212,27 +228,43 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     let nameB = dataB?.name;
 
     const compareScores = (scoreA, scoreB, category) => {
-      if (scoreA > scoreB) {
+      if (nameA && nameB) {
+        if (scoreA > scoreB) {
+          return (
+            <label className="t14-regular">
+              The current {category} in {nameA} (<b>{scoreA}</b>) is{" "}
+              <b>higher</b> than in {nameB} (<b>{scoreB}</b>).
+            </label>
+          );
+        } else if (scoreA < scoreB) {
+          return (
+            <label className="t14-regular">
+              The current {category} in {nameA} (<b>{scoreA}</b>) is{" "}
+              <b>lower</b> than in {nameB} (<b>{scoreB}</b>).
+            </label>
+          );
+        } else {
+          return (
+            <label className="t14-regular">
+              The current {category} in {nameA} (<b>{scoreA}</b>) is equal to{" "}
+              {nameB} (<b>{scoreB}</b>).
+            </label>
+          );
+        }
+      } else if (nameA) {
         return (
-          <p className="t14-regular">
-            The current {category} in {nameA} (<b>{scoreA}</b>) is <b>higher</b>{" "}
-            than in {nameB} (<b>{scoreB}</b>).
-          </p>
+          <label className="t14-regular">
+            The current {category} score in {nameA} is <b>{scoreA}</b>.
+          </label>
         );
-      } else if (scoreA < scoreB) {
+      } else if (nameB) {
         return (
-          <p className="t14-regular">
-            The current {category} in {nameA} (<b>{scoreA}</b>) is <b>lower</b>{" "}
-            than in {nameB} (<b>{scoreB}</b>).
-          </p>
+          <label className="t14-regular">
+            The current {category} score in {nameB} is <b>{scoreB}</b>.
+          </label>
         );
       } else {
-        return (
-          <p className="t14-regular">
-            The current {category} in {nameA} (<b>{scoreA}</b>) is equal to{" "}
-            {nameB} (<b>{scoreB}</b>).
-          </p>
-        );
+        return <p className="t14-regular">No data available for {category}.</p>;
       }
     };
 
@@ -272,7 +304,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           ) : (
             <div className="content">
               <div className="t14-semibold title-content">
-                {dataA?.name || "-"}
+                {truncateName(dataA?.name) || "-"}
               </div>
               <div className="sub-content">
                 <img
@@ -287,7 +319,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
                   alt="accessibility-icon"
                 />
                 <p style={{ whiteSpace: "nowrap" }}>
-                  {dataA?.population || "0"} people
+                  {formatNumber(dataA?.population) || "0"} people
                 </p>
               </div>
               <div className="sub-content">
@@ -312,7 +344,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           ) : (
             <div className="content">
               <div className="t14-semibold title-content">
-                {dataB?.name || "-"}
+                {truncateName(dataB?.name) || "-"}
               </div>
               <div className="sub-content">
                 <img
@@ -328,7 +360,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
                 />{" "}
                 <p style={{ whiteSpace: "nowrap" }}>
                   {" "}
-                  {dataB?.population || "0"} people
+                  {formatNumber(dataB?.population) || "0"} people
                 </p>
               </div>
               <div className="sub-content">
@@ -345,8 +377,6 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           )}
         </SummaryWrapper>
       </div>
-      <br />
-      <p className="t18-semibold">Comparison </p>
       {/* 
       <ComparisonWrapper>
         <div className="content-section">
@@ -372,6 +402,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           </p>
         </div>
       </ComparisonWrapper> */}
+      <br />
       {comparismRender()}
 
       <br />
@@ -382,7 +413,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           <div className="location-wrapper">
             <div className="red-dot"></div>
             <div className="location-section t14-semibold">
-              {dataA?.name || "-"}
+              {truncateName(dataA?.name, 15) || "-"}
             </div>
             <div className="separator"></div>
             <div className="t16-semibold">{dataA?.average_score || 0}</div>
@@ -391,7 +422,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           <div className="location-wrapper">
             <div className="blue-dot"></div>
             <div className="location-section t14-semibold">
-              {dataB?.name || "-"}
+              {truncateName(dataB?.name, 15) || "-"}
             </div>
             <div className="separator"></div>
             <div className="t16-semibold">{dataB?.average_score || 0}</div>
