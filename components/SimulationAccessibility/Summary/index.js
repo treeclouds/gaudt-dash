@@ -17,6 +17,7 @@ import {
   getPOICategorySimulationFunction,
   postSimulationFunction,
 } from "../../../api/saga";
+import { LoadingScreen } from "../..";
 const SummaryList = ({
   miniReload,
   type,
@@ -159,7 +160,7 @@ const SummaryList = ({
     </SummaryWrapper>
   );
 };
-const Summary = ({ poiData, setTime, summaryPOI }) => {
+const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
   const dummyObject = [
     {
       category: "Primary healthcare",
@@ -222,13 +223,6 @@ const Summary = ({ poiData, setTime, summaryPOI }) => {
     reset: reset,
     setReset: setReset,
   };
-
-  useEffect(() => {
-    const count = tempData.reduce((total, item) => total + item.new_score, 0);
-    const newPoi = count / 15;
-    setTotalNewScore(count);
-    setTotalNewPoi(newPoi);
-  }, [miniReload]);
 
   const handleReset = () => {
     setTempData(dummyObject);
@@ -530,7 +524,7 @@ const Summary = ({ poiData, setTime, summaryPOI }) => {
         </div>
       </div>
       <ContentWrapper>
-        {summaryPOI && summaryPOI?.poi?.length > 0 ? (
+        {!loadingsummaryPOI && summaryPOI && summaryPOI?.poi?.length > 0 ? (
           summaryPOI?.poi?.map((val, index) => (
             <React.Fragment key={index}>
               <SummaryList
@@ -546,7 +540,9 @@ const Summary = ({ poiData, setTime, summaryPOI }) => {
             </React.Fragment>
           ))
         ) : (
-          <div className="t14-semibold ">Empty list</div>
+          <div>
+            <LoadingScreen />
+          </div>
         )}
 
         {/* {additionalPOI &&

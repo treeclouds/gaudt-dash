@@ -85,6 +85,7 @@ const AccessibilityMenu = () => {
   const [miniReload, setMiniReload] = useState(false);
   const [isOpen, setIsopen] = useState(false);
   const [summaryPOI, setSummaryPOI] = useState([]);
+  const [loadingsummaryPOI, setLoadingsummaryPOI] = useState(true);
 
   const token =
     "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
@@ -215,11 +216,13 @@ const AccessibilityMenu = () => {
 
     const POISummaryList = async function () {
       let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
+      setLoadingsummaryPOI(true);
       const result = await getSimulationAccesibilityScoreFunction(
         coordinatePoint
       );
       if (result.status === 200) {
         setSummaryPOI(result.data);
+        setLoadingsummaryPOI(false);
       }
       return result;
     };
@@ -412,6 +415,7 @@ const AccessibilityMenu = () => {
         summaryPOI={summaryPOI}
         poiData={poiData}
         viewport={viewport}
+        loadingsummaryPOI={loadingsummaryPOI}
         buildingCategoryAccepted={buildingCategoryAccepted}
       />
     </>
