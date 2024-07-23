@@ -37,7 +37,6 @@ const SummaryList = ({
     setCategoryToSubmit(category);
     setValue((prevNumber) => {
       const newValue = prevNumber + 1;
-      updateNewScore(newValue);
       return newValue;
     });
   };
@@ -47,7 +46,6 @@ const SummaryList = ({
     setCategoryToSubmit(category);
     setValue((prevNumber) => {
       const newValue = prevNumber - 1;
-      updateNewScore(newValue);
       return newValue;
     });
   };
@@ -58,12 +56,6 @@ const SummaryList = ({
     setMiniReload(!miniReload);
     setModifyPOI(true);
     setValue(1); // Start from 1 when editing
-    updateNewScore(1); // Ensure new_score is updated immediately
-  };
-  const updateNewScore = (newValue) => {
-    if (data) {
-      data.new_score = 15 * newValue;
-    }
   };
 
   useEffect(() => {
@@ -123,18 +115,21 @@ const SummaryList = ({
         <div>
           <div className="title-score">
             <p className="t14-regular grey">{`${data?.poi_count} ${data?.title}`}</p>
-            <div className="current-box t12-bold">{data.score}</div>
+            <div className="current-box t12-bold">{data?.score}</div>
           </div>
         </div>
         <hr />
         <div className="title-score">
           <div>
-            {value > 0 ? (
+            {value > 0 &&
+            newSummaryPOI?.new_score?.[data?.category] !== data?.score ? (
               <>
                 <p className="t14-regular grey">
                   New: {value} {data?.title}
                 </p>
-                <p className="new-box t12-bold">{data.new_score}</p>
+                <p className="new-box t12-bold">
+                  {newSummaryPOI?.new_score?.[data?.category]}
+                </p>
               </>
             ) : (
               <>
