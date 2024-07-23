@@ -271,7 +271,22 @@ export async function getGoodCitySuggestionFunction(payload, city = "jakarta") {
       });
   });
 }
-
+export async function getNewGoodCitySuggestionFunction(payload) {
+  const encodedPayload = encodeURIComponent(payload);
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/locations?city=New%20York&level=nta&location=${encodedPayload}`,
+        {}
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
 export async function getCoordinateAccessibilityFunction(payload) {
   return new Promise(async (resolve) => {
     axios
@@ -481,6 +496,19 @@ export async function getSummaryDetailNewGoodCityFunction(location) {
       .get(
         `${BASE_URL_DEV}/goodcity/score?city=New%20York&location=${encodedLocation}&f=json`
       )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postSimulationFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/goodcity/score`, param)
       .then((res) => {
         resolve(res);
       })

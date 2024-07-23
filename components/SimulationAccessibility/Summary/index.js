@@ -13,34 +13,38 @@ import Checkbox from "@mui/material/Checkbox";
 import FormControl from "@mui/material/FormControl";
 import ListItemText from "@mui/material/ListItemText";
 import MenuItem from "@mui/material/MenuItem";
-import { getPOICategorySimulationFunction } from "../../../api/saga";
+import {
+  getPOICategorySimulationFunction,
+  postSimulationFunction,
+} from "../../../api/saga";
 const SummaryList = ({
   miniReload,
   type,
   data,
   key,
-  generalData,
+  summaryPOI,
   setMiniReload,
-  reset,
+  setTotalNewScore,
   setReset,
 }) => {
   const [modifyPOI, setModifyPOI] = useState(false);
   const [value, setValue] = useState(0);
+  const [categoryToSubmit, setCategoryToSubmit] = useState("");
+  const [newSummaryPOI, setNewSummaryPOI] = useState([]);
 
   const incrementNumber = (category) => {
     setMiniReload(!miniReload);
+    setCategoryToSubmit(category);
     setValue((prevNumber) => {
       const newValue = prevNumber + 1;
       updateNewScore(newValue);
       return newValue;
     });
-
-    console.log(category);
   };
 
   const decreaseNumber = (category) => {
     setMiniReload(!miniReload);
-
+    setCategoryToSubmit(category);
     setValue((prevNumber) => {
       const newValue = prevNumber - 1;
       updateNewScore(newValue);
@@ -48,7 +52,8 @@ const SummaryList = ({
     });
   };
 
-  const editPoi = () => {
+  const editPoi = (category) => {
+    setCategoryToSubmit(category);
     setReset(false);
     setMiniReload(!miniReload);
     setModifyPOI(true);
@@ -62,13 +67,44 @@ const SummaryList = ({
   };
 
   useEffect(() => {
-    if (data) {
-      data.new_score = 15 * value;
+    const submitData = async () => {
+      let present_score = summaryPOI?.poi?.reduce((acc, val) => {
+        acc[val.category] = val.score;
+        return acc;
+      }, {});
+
+      let present_poi = summaryPOI?.poi?.reduce((acc, val) => {
+        acc[val.category] = val.poi_count;
+        return acc;
+      }, {});
+
+      let payload = {
+        present_score: present_score,
+        present_poi: present_poi,
+        total_score: summaryPOI.total_score,
+        average_score: summaryPOI.average_score,
+        new_poi: {
+          [categoryToSubmit]: value,
+        },
+        coordinates: summaryPOI.coordinates,
+        type: summaryPOI.type,
+      };
+
+      try {
+        const result = await postSimulationFunction(payload);
+        console.log("submit result:", result);
+        setNewSummaryPOI(result.data);
+        setTotalNewScore(result.data.new_average_score);
+      } catch (error) {
+        console.error("Error in submitData:", error);
+      }
+    };
+
+    if (value !== 0) {
+      submitData();
     }
-    if (reset) {
-      setValue(0);
-    }
-  }, [value, data, reset]);
+  }, [value]);
+
   return (
     <SummaryWrapper id={key} style={type === "title" ? { border: "none" } : {}}>
       <div>
@@ -86,7 +122,7 @@ const SummaryList = ({
       <div className="content">
         <div>
           <div className="title-score">
-            <p className="t14-regular grey">{`${data?.poi_count} ${data?.category}`}</p>
+            <p className="t14-regular grey">{`${data?.poi_count} ${data?.title}`}</p>
             <div className="current-box t12-bold">{data.score}</div>
           </div>
         </div>
@@ -96,7 +132,7 @@ const SummaryList = ({
             {value > 0 ? (
               <>
                 <p className="t14-regular grey">
-                  New: {value} {data?.category}
+                  New: {value} {data?.title}
                 </p>
                 <p className="new-box t12-bold">{data.new_score}</p>
               </>
@@ -115,7 +151,10 @@ const SummaryList = ({
             </div>
           ) : (
             <div>
-              <button className="styled-button primary" onClick={editPoi}>
+              <button
+                className="styled-button primary"
+                onClick={() => editPoi(data.category)}
+              >
                 +
               </button>
             </div>
@@ -314,7 +353,6 @@ const Summary = ({ poiData, setTime, summaryPOI }) => {
           {poiData?.metadata?.placename?.text || "..."}
         </p>
       </div>
-      {console.log(" summaryPOI", summaryPOI)}
       <p className="t16-semibold">Accessibility Score</p>
       <WrapperCalculation>
         <div className="current-total">
@@ -333,7 +371,7 @@ const Summary = ({ poiData, setTime, summaryPOI }) => {
           <div>
             <label className="primary t14-regular">New</label>
             <br />
-            <label className="grey t12-medium ">{totalNewPoi} added POI</label>
+            <label className="grey t12-medium ">added POI</label>
           </div>
           <div className="t14-bold new-box">{totalNewScore}</div>
         </div>
@@ -505,8 +543,9 @@ const Summary = ({ poiData, setTime, summaryPOI }) => {
                 setMiniReload={setMiniReload}
                 data={val}
                 index={index}
-                generalData={summaryPOI}
+                summaryPOI={summaryPOI}
                 type="info"
+                setTotalNewScore={setTotalNewScore}
                 {...propsObjectReset}
               />
             </React.Fragment>

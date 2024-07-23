@@ -1,11 +1,7 @@
 import Image from "next/image";
 import styles from "./dropDownSearch.module.css";
 import { useEffect, useState } from "react";
-import {
-  getCoordinateAccessibilityFunction,
-  getDataAccessibilityFunction,
-  getGoodCitySuggestionFunction,
-} from "../../../api/saga";
+import { getNewGoodCitySuggestionFunction } from "../../../api/saga";
 import { Wrapper } from "./element";
 const DropDownSearch = ({
   globalArea,
@@ -21,7 +17,7 @@ const DropDownSearch = ({
   useEffect(() => {
     if (search !== "") {
       const ListLocation = async function () {
-        const results = await getGoodCitySuggestionFunction();
+        const results = await getNewGoodCitySuggestionFunction(search);
         if (results.status === 200) {
           setDataSuggestion(results.data.locations);
         }
@@ -92,32 +88,40 @@ const DropDownSearch = ({
               {dataSuggestion?.length > 0 ? (
                 <div className={styles.containerList}>
                   {dataSuggestion &&
-                    dataSuggestion?.map((val, index) => {
-                      return (
-                        <div
-                          className={`${styles.itemList}`}
-                          key={index}
-                          onClick={() => {
-                            handleClick(val);
-                          }}
-                        >
-                          <div>
-                            <Image
-                              alt="/icons/affordability/location.svg"
-                              src={"/icons/affordability/location.svg"}
-                              width={12}
-                              height={12}
-                              style={{ marginRight: "14px" }}
-                            />
+                    dataSuggestion
+                      ?.filter(
+                        (val) =>
+                          val.name
+                            .toLowerCase()
+                            .includes(search.toLowerCase()) ||
+                          val.code.toLowerCase().includes(search.toLowerCase())
+                      )
+                      ?.map((val, index) => {
+                        return (
+                          <div
+                            className={`${styles.itemList}`}
+                            key={index}
+                            onClick={() => {
+                              handleClick(val);
+                            }}
+                          >
+                            <div>
+                              <Image
+                                alt="/icons/affordability/location.svg"
+                                src={"/icons/affordability/location.svg"}
+                                width={12}
+                                height={12}
+                                style={{ marginRight: "14px" }}
+                              />
+                            </div>
+                            <div>
+                              <label className={`t14-bold`}>{val.code}</label>
+                              <br />
+                              <label className="t12-medium">{val.name}</label>
+                            </div>
                           </div>
-                          <div>
-                            <label className={`t14-bold`}>{val.code}</label>
-                            <br />
-                            <label className="t12-medium">{val.name}</label>
-                          </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
                 </div>
               ) : (
                 <div className={`${styles.notFound}`}>
