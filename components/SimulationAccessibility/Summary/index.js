@@ -36,10 +36,12 @@ const SummaryList = ({
   const incrementNumber = (category) => {
     setMiniReload(!miniReload);
     setCategoryToSubmit(category);
-    setValue((prevNumber) => {
-      const newValue = prevNumber + 1;
-      return newValue;
-    });
+    if (value < 10) {
+      setValue((prevNumber) => {
+        const newValue = prevNumber + 1;
+        return newValue;
+      });
+    }
   };
 
   const decreaseNumber = (category) => {
