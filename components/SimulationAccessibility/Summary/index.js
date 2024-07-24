@@ -163,59 +163,6 @@ const SummaryList = ({
   );
 };
 const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
-  const dummyObject = [
-    {
-      category: "Primary healthcare",
-      count_in_category: 14,
-      distance: 200,
-      maki: "hospital",
-      nearest: "Superindo Kebayoran Lama",
-      traveltime: "< 12 mins",
-      score: 45,
-      new_score: 0,
-    },
-    {
-      category: "Retail",
-      count_in_category: 10,
-      distance: 150,
-      maki: "shop",
-      nearest: "Gandaria City Mall",
-      traveltime: "< 10 mins",
-      score: 30,
-      new_score: 0,
-    },
-    {
-      category: "Public transit",
-      count_in_category: 8,
-      distance: 250,
-      maki: "bus",
-      nearest: "TransJakarta Bus Stop",
-      traveltime: "< 15 mins",
-      score: 35,
-      new_score: 0,
-    },
-    {
-      category: "Food Access",
-      count_in_category: 20,
-      distance: 100,
-      maki: "restaurant",
-      nearest: "Local Eatery",
-      traveltime: "< 5 mins",
-      score: 50,
-      new_score: 0,
-    },
-    {
-      category: "Greenspace",
-      count_in_category: 5,
-      distance: 300,
-      maki: "park",
-      nearest: "Al-Azhar park",
-      traveltime: "< 20 mins",
-      score: 30,
-      new_score: 0,
-    },
-  ];
-  const [tempData, setTempData] = useState(dummyObject);
   const [miniReload, setMiniReload] = useState(true);
   const [totalNewScore, setTotalNewScore] = useState(0);
   const [totalNewPoi, setTotalNewPoi] = useState(0);
@@ -227,7 +174,6 @@ const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
   };
 
   const handleReset = () => {
-    setTempData(dummyObject);
     setReset(true);
     setTotalNewScore(0);
     setTotalNewPoi(0);
@@ -260,7 +206,8 @@ const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
         }));
 
         setNamesCategory(newData);
-        const initialCategories = dummyObject.map((item) => item.category);
+        const initialCategories =
+          summaryPOI && summaryPOI?.poi?.map((item) => item.category);
 
         setCategory(initialCategories);
       }
@@ -271,39 +218,11 @@ const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
     return () => {
       setNamesCategory([]);
     };
-  }, []); // eslint-disable-line
+  }, [loadingsummaryPOI]); // eslint-disable-line
 
   const handleChange = (event) => {
     setNewCategory(event.target.value);
   };
-
-  useEffect(() => {
-    const makiMapping = {
-      "Childcare facility": "playground",
-      "Community center": "place-of-worship",
-      "Food Access": "grocery",
-      Greenspace: "park",
-      "Primary healthcare": "hospital",
-      "Public transit": "bus",
-      Retail: "shop",
-      "Sports and Recreation": "pitch",
-    };
-
-    const newObjects = newCategory.map((category) => ({
-      category: category,
-      count_in_category: 0,
-      distance: 0,
-      maki: makiMapping[category],
-      nearest: "Superindo Kebayoran Lama",
-      traveltime: "< 12 mins",
-      score: 0,
-      new_score: 0,
-    }));
-
-    console.log(newObjects);
-
-    setAdditionalPOI(newObjects);
-  }, [newCategory]);
 
   const handleCheckAll = () => {
     setIsChecked(!isChecked);
@@ -402,7 +321,7 @@ const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
                   <label className="label-dropdown">
                     Category
                     <span className="category-count">
-                      {selectedValue.length + category.length}
+                      {summaryPOI?.poi?.length}
                     </span>
                   </label>
                 );
@@ -439,86 +358,86 @@ const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
                 onClick={handleCheckAll}
               />
             </MenuItem>
-
-            {names
-              .filter((name) => category.indexOf(name.title) > -1)
-              .map((name) => (
-                <MenuItem
-                  key={name.title}
-                  disabled
-                  value={name.title}
-                  style={{ display: "flex", justifyContent: "space-between" }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "row",
-                      alignItems: "center",
-                    }}
+            {!loadingsummaryPOI &&
+              names
+                .filter((name) => category?.includes(name.category))
+                .map((name) => (
+                  <MenuItem
+                    disabled
+                    key={name.title}
+                    value={name.title}
+                    style={{ display: "flex", justifyContent: "space-between" }}
                   >
-                    <Image
-                      src={`/icons_maki/${name.maki}.svg`}
-                      alt="Icon"
-                      width={15}
-                      height={15}
-                    />
-                    <ListItemText
-                      primaryTypographyProps={{
-                        fontSize: "14px",
-                        fontFamily: "Inter",
-                        fontWeight: 500,
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "row",
+                        alignItems: "center",
                       }}
-                      primary={name.title}
+                    >
+                      <Image
+                        src={`/icons_maki/${name.maki}.svg`}
+                        alt="Icon"
+                        width={15}
+                        height={15}
+                      />
+                      <ListItemText
+                        primaryTypographyProps={{
+                          fontSize: "14px",
+                          fontFamily: "Inter",
+                          fontWeight: 500,
+                        }}
+                        primary={name.title}
+                      />
+                    </div>
+                    <Checkbox
+                      style={{
+                        color: "#625ADF",
+                      }}
+                      checked={true}
+                      disabled={true}
                     />
-                  </div>
-                  <Checkbox
-                    style={{
-                      color: "#625ADF",
-                    }}
-                    checked={true}
-                    disabled={true}
-                  />
-                </MenuItem>
-              ))}
-
-            {names
-              .filter((name) => category.indexOf(name.title) === -1)
-              .map((name) => (
-                <MenuItem
-                  key={name.title}
-                  value={name.title}
-                  style={{ display: "flex", justifyContent: "space-between" }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "row",
-                      alignItems: "center",
-                    }}
+                  </MenuItem>
+                ))}
+            {/* the rest that didn't apply at the first place */}
+            {!loadingsummaryPOI &&
+              names
+                .filter((name) => !category?.includes(name.category))
+                .map((name) => (
+                  <MenuItem
+                    key={name.title}
+                    value={name.title}
+                    style={{ display: "flex", justifyContent: "space-between" }}
                   >
-                    <Image
-                      src={`/icons_maki/${name.maki}.svg`}
-                      alt="Icon"
-                      width={15}
-                      height={15}
-                    />
-                    <ListItemText
-                      primaryTypographyProps={{
-                        fontSize: "14px",
-                        fontFamily: "Inter",
-                        fontWeight: 500,
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "row",
+                        alignItems: "center",
                       }}
-                      primary={name.title}
+                    >
+                      <Image
+                        src={`/icons_maki/${name.maki}.svg`}
+                        alt="Icon"
+                        width={15}
+                        height={15}
+                      />
+                      <ListItemText
+                        primaryTypographyProps={{
+                          fontSize: "14px",
+                          fontFamily: "Inter",
+                          fontWeight: 500,
+                        }}
+                        primary={name.title + "2"}
+                      />
+                    </div>
+                    <Checkbox
+                      style={{
+                        color: "#625ADF",
+                      }}
                     />
-                  </div>
-                  <Checkbox
-                    style={{
-                      color: "#625ADF",
-                    }}
-                    checked={newCategory.indexOf(name.title) > -1}
-                  />
-                </MenuItem>
-              ))}
+                  </MenuItem>
+                ))}
           </StyledSelect>
         </FormControl>
         <div className="t14-semibold reset-btn" onClick={handleReset}>
