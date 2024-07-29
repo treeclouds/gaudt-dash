@@ -1,5 +1,5 @@
 import Image from "next/image";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   ContentWrapper,
   SummaryWrapper,
@@ -26,42 +26,70 @@ const SummaryList = ({
   summaryPOI,
   setMiniReload,
   setTotalNewScore,
-  setReset,
+  generateValueProps,
+  setNewPOI,
+  newPOI,
+  applyFilter,
+  reset,
 }) => {
   const [modifyPOI, setModifyPOI] = useState(false);
   const [value, setValue] = useState(0);
-  const [categoryToSubmit, setCategoryToSubmit] = useState("");
   const [newSummaryPOI, setNewSummaryPOI] = useState([]);
+  const { generateValue, setGenerateValue } = generateValueProps;
 
   const incrementNumber = (category) => {
     setMiniReload(!miniReload);
-    setCategoryToSubmit(category);
     if (value < 10) {
       setValue((prevNumber) => {
         const newValue = prevNumber + 1;
         return newValue;
+      });
+
+      setNewPOI((prevPOI) => {
+        const currentValue = prevPOI[category] || 0;
+        const newValue = currentValue + 1;
+        return {
+          ...prevPOI,
+          [category]: newValue,
+        };
       });
     }
   };
 
   const decreaseNumber = (category) => {
     setMiniReload(!miniReload);
-    setCategoryToSubmit(category);
     setValue((prevNumber) => {
       const newValue = prevNumber - 1;
       return newValue;
     });
+    setNewPOI((prevPOI) => {
+      const currentValue = prevPOI[category] || 0;
+      const newValue = currentValue - 1;
+      return {
+        ...prevPOI,
+        [category]: newValue,
+      };
+    });
   };
 
   const editPoi = (category) => {
-    setCategoryToSubmit(category);
-    setReset(false);
     setMiniReload(!miniReload);
     setModifyPOI(true);
     setValue(1); // Start from 1 when editing
+    setNewPOI((prevPOI) => {
+      return {
+        ...prevPOI,
+        [category]: 1,
+      };
+    });
   };
-
+  const initialRender = useRef(true);
   useEffect(() => {
+    if (initialRender.current) {
+      initialRender.current = false;
+      return;
+    }
+    setGenerateValue(true);
     const submitData = async () => {
       let present_score = summaryPOI?.poi?.reduce((acc, val) => {
         acc[val.category] = val.score;
@@ -73,32 +101,43 @@ const SummaryList = ({
         return acc;
       }, {});
 
+      const initialCategory = {
+        childcare_facility: 0,
+        community_center: 0,
+        food_access: 0,
+        greenspace: 0,
+        primary_healthcare: 0,
+        public_transit: 0,
+        retail: 0,
+        sports_recreation: 0,
+      };
+
       let payload = {
         present_score: present_score,
         present_poi: present_poi,
         total_score: summaryPOI.total_score,
         average_score: summaryPOI.average_score,
-        new_poi: {
-          [categoryToSubmit]: value,
-        },
+        new_poi: reset ? initialCategory : newPOI,
         coordinates: summaryPOI.coordinates,
         type: summaryPOI.type,
       };
 
       try {
         const result = await postSimulationFunction(payload);
-        console.log("submit result:", result);
+        console.log("submit result:", payload.new_poi);
         setNewSummaryPOI(result.data);
         setTotalNewScore(result.data.new_average_score);
+        setGenerateValue(false);
       } catch (error) {
         console.error("Error in submitData:", error);
       }
     };
 
-    if (value !== 0) {
-      submitData();
+    if (reset) {
+      setValue(0);
     }
-  }, [value]);
+    submitData();
+  }, [applyFilter, reset]);
 
   return (
     <SummaryWrapper id={key} style={type === "title" ? { border: "none" } : {}}>
@@ -124,20 +163,15 @@ const SummaryList = ({
         <hr />
         <div className="title-score">
           <div>
-            {value > 0 &&
-            newSummaryPOI?.new_score?.[data?.category] !== data?.score ? (
+            {!reset && newSummaryPOI?.new_score?.[data?.category] ? (
               <>
                 <p className="t14-regular grey">
-                  New: {value} {data?.title}
-                </p>
-                <p className="new-box t12-bold">
-                  {newSummaryPOI?.new_score?.[data?.category]}
+                  New: {data?.poi_count + value} {data?.title}
                 </p>
               </>
             ) : (
               <>
                 <p className="t14-regular grey">New:</p>
-                <p className="box-empty t12-bold"> - </p>
               </>
             )}
           </div>
@@ -165,94 +199,26 @@ const SummaryList = ({
 const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
   const [miniReload, setMiniReload] = useState(true);
   const [totalNewScore, setTotalNewScore] = useState(0);
-  const [totalNewPoi, setTotalNewPoi] = useState(0);
   const [reset, setReset] = useState(false);
-  const [isChecked, setIsChecked] = useState(false);
-  const propsObjectReset = {
-    reset: reset,
-    setReset: setReset,
+  const [generateValue, setGenerateValue] = useState(false);
+  const [newPOI, setNewPOI] = useState({});
+  const [applyFilter, setApplyFilter] = useState(false); //for useEffect Trigger
+  const generateValueProps = {
+    generateValue,
+    setGenerateValue,
   };
+
+  useEffect(() => {
+    setNewPOI({});
+  }, [poiData]);
 
   const handleReset = () => {
     setReset(true);
-    setTotalNewScore(0);
-    setTotalNewPoi(0);
   };
-
-  const [category, setCategory] = useState([]);
-  const [newCategory, setNewCategory] = useState([]);
-
-  const [resetCounter, setResetCounter] = useState(0);
-
-  const [names, setNamesCategory] = useState([]);
-  const [additionalPOI, setAdditionalPOI] = useState([]);
-  useEffect(() => {
-    const POICategory = async function () {
-      const result = await getPOICategorySimulationFunction();
-      if (result.status === 200) {
-        const makiMapping = {
-          "Childcare facility": "playground",
-          "Community center": "place-of-worship",
-          "Food Access": "grocery",
-          Greenspace: "park",
-          "Primary healthcare": "hospital",
-          "Public transit": "bus",
-          Retail: "shop",
-          "Sports and Recreation": "pitch",
-        };
-        const newData = result.data.map((item) => ({
-          ...item,
-          maki: makiMapping[item.title],
-        }));
-
-        setNamesCategory(newData);
-        const initialCategories =
-          summaryPOI && summaryPOI?.poi?.map((item) => item.category);
-
-        setCategory(initialCategories);
-      }
-      return result;
-    };
-
-    POICategory();
-    return () => {
-      setNamesCategory([]);
-    };
-  }, [loadingsummaryPOI]); // eslint-disable-line
-
-  const handleChange = (event) => {
-    setNewCategory(event.target.value);
+  const handleApply = () => {
+    setReset(false);
+    setApplyFilter(!applyFilter);
   };
-
-  const handleCheckAll = () => {
-    setIsChecked(!isChecked);
-  };
-
-  useEffect(() => {
-    if (isChecked) {
-      let selectAll = [
-        "Primary healthcare",
-        "Retail",
-        "Greenspace",
-        "Childcare facility",
-        "Community center",
-        "Food Access",
-        "Public transit",
-        "Sports and Recreation",
-      ];
-      setNewCategory(selectAll);
-    } else {
-      let selectAll = [
-        "Primary healthcare",
-        "Retail",
-        "Greenspace",
-        "Food Access",
-        "Public transit",
-      ];
-
-      setNewCategory(selectAll);
-    }
-  }, [isChecked]);
 
   return (
     <Wrapper>
@@ -264,7 +230,7 @@ const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
         </p>
       </div>
       <p className="t16-semibold">Accessibility Score</p>
-      <WrapperCalculation>
+      <WrapperCalculation totalNewScore={totalNewScore}>
         <div className="current-total">
           <div>
             <label className="t14-regular">Current</label>
@@ -274,7 +240,7 @@ const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
             </label>
           </div>
           <div className="t14-bold current-box">
-            {summaryPOI?.average_score || 0}{" "}
+            {summaryPOI?.average_score?.toFixed(2) || 0}{" "}
           </div>
         </div>
         <div className="new-total">
@@ -283,7 +249,9 @@ const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
             <br />
             <label className="grey t12-medium ">added POI</label>
           </div>
-          <div className="t14-bold new-box">{totalNewScore}</div>
+          <div className="t14-bold new-box">
+            {generateValue ? "..." : totalNewScore?.toFixed(2)}
+          </div>
         </div>
       </WrapperCalculation>
       <br />
@@ -295,8 +263,8 @@ const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
       </p>
       <hr />
       <p className="t14-bold">POIs within 800 m radius</p>
-      <p className="t12-regular">Click “Reset” to cancel simulation</p>
-      <div className="reset-section">
+      {/* <p className="t12-regular">Click “Reset” to cancel simulation</p> */}
+      {/* <div className="reset-section">
         <FormControl fullWidth>
           <StyledSelect
             IconComponent={ExpandMoreIcon}
@@ -399,7 +367,7 @@ const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
                     />
                   </MenuItem>
                 ))}
-            {/* the rest that didn't apply at the first place */}
+
             {!loadingsummaryPOI &&
               names
                 .filter((name) => !category?.includes(name.category))
@@ -443,20 +411,45 @@ const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
         <div className="t14-semibold reset-btn" onClick={handleReset}>
           Reset
         </div>
-      </div>
+      </div> */}
+      {loadingsummaryPOI ? null : (
+        <div style={{ textAlign: "right" }}>
+          <Button
+            variant="outlined"
+            className="t14-semibold btnApply"
+            onClick={handleApply}
+          >
+            Apply
+          </Button>
+
+          <Button
+            variant="contained"
+            color="primary"
+            className="t14-semibold btnApply"
+            onClick={handleReset}
+            style={{ marginLeft: "10px" }}
+          >
+            Reset
+          </Button>
+        </div>
+      )}
       <ContentWrapper>
         {!loadingsummaryPOI && summaryPOI && summaryPOI?.poi?.length > 0 ? (
           summaryPOI?.poi?.map((val, index) => (
             <React.Fragment key={index}>
               <SummaryList
+                newPOI={newPOI}
+                setNewPOI={setNewPOI}
+                applyFilter={applyFilter}
                 miniReload={miniReload}
                 setMiniReload={setMiniReload}
                 data={val}
                 index={index}
                 summaryPOI={summaryPOI}
+                generateValueProps={generateValueProps}
                 type="info"
                 setTotalNewScore={setTotalNewScore}
-                {...propsObjectReset}
+                reset={reset}
               />
             </React.Fragment>
           ))
@@ -465,22 +458,6 @@ const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
             <LoadingScreen />
           </div>
         )}
-
-        {/* {additionalPOI &&
-          additionalPOI?.length > 0 &&
-          additionalPOI.map((val, index) => (
-            <React.Fragment key={index}>
-              <SummaryList
-                miniReload={miniReload}
-                setMiniReload={setMiniReload}
-                tempData={additionalPOI}
-                data={val}
-                index={index}
-                type="info"
-                {...propsObjectReset}
-              />
-            </React.Fragment>
-          ))} */}
       </ContentWrapper>
     </Wrapper>
   );

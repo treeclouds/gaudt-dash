@@ -235,6 +235,12 @@ export const WrapperCalculation = styled.div`
     width: max-content;
     padding: 2%;
     border-radius: 4px;
-    background-color: #f6d809;
+    background-color: ${({ totalNewScore }) => {
+      if (totalNewScore >= 90) return "#12b76a";
+      if (totalNewScore >= 75) return "#6ce9a6";
+      if (totalNewScore >= 50) return "#f6d809";
+      if (totalNewScore >= 0) return "#f97066";
+      return "#f6d809"; // Default color if below 25
+    }};
   }
 `;
