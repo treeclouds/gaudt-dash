@@ -250,7 +250,7 @@ const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
             <label className="grey t12-medium ">added POI</label>
           </div>
           <div className="t14-bold new-box">
-            {generateValue ? "..." : totalNewScore?.toFixed(2)}
+            {generateValue ? "..." : totalNewScore?.toFixed(2) || 0}
           </div>
         </div>
       </WrapperCalculation>
