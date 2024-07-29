@@ -135,6 +135,7 @@ const SummaryList = ({
 
     if (reset) {
       setValue(0);
+      setTotalNewScore(0);
     }
     submitData();
   }, [applyFilter, reset]);
@@ -196,9 +197,14 @@ const SummaryList = ({
     </SummaryWrapper>
   );
 };
-const Summary = ({ poiData, loadingsummaryPOI, summaryPOI }) => {
+const Summary = ({
+  poiData,
+  loadingsummaryPOI,
+  summaryPOI,
+  generateTotalScoreProps,
+}) => {
   const [miniReload, setMiniReload] = useState(true);
-  const [totalNewScore, setTotalNewScore] = useState(0);
+  const { totalNewScore, setTotalNewScore } = generateTotalScoreProps;
   const [reset, setReset] = useState(false);
   const [generateValue, setGenerateValue] = useState(false);
   const [newPOI, setNewPOI] = useState({});

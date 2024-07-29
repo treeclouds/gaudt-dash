@@ -78,7 +78,11 @@ const AccessibilityMenu = () => {
     // "Gas Station",
     // "Fire Station",
   ];
-
+  const [totalNewScore, setTotalNewScore] = useState(0);
+  const generateTotalScoreProps = {
+    totalNewScore,
+    setTotalNewScore,
+  };
   const [isoData, setIsoData] = useState(null);
   const [iconBuildings, setIconBuildings] = useState(null);
   const [poiData, setPoiData] = useState(null);
@@ -110,6 +114,7 @@ const AccessibilityMenu = () => {
     const clickedLatitude = event.lngLat.lat;
     const clickedLongitude = event.lngLat.lng;
     setIsopen(false);
+    setTotalNewScore(0);
     setViewport({
       ...viewport,
       longitude: clickedLongitude,
@@ -412,6 +417,7 @@ const AccessibilityMenu = () => {
       </div>
 
       <Summary
+        generateTotalScoreProps={generateTotalScoreProps}
         summaryPOI={summaryPOI}
         poiData={poiData}
         viewport={viewport}
