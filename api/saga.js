@@ -271,14 +271,10 @@ export async function getGoodCitySuggestionFunction(payload, city = "jakarta") {
       });
   });
 }
-export async function getNewGoodCitySuggestionFunction(payload) {
-  const encodedPayload = encodeURIComponent(payload);
+export async function getNewGoodCitySuggestionFunction() {
   return new Promise(async (resolve) => {
     axios
-      .get(
-        `${BASE_URL_DEV}/goodcity/locations?city=New%20York&level=nta&location=${encodedPayload}`,
-        {}
-      )
+      .get(`${BASE_URL_DEV}/goodcity/locations?city=New%20York&level=nta`, {})
       .then((res) => {
         resolve(res);
       })
