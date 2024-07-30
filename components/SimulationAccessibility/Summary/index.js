@@ -13,6 +13,9 @@ import Checkbox from "@mui/material/Checkbox";
 import FormControl from "@mui/material/FormControl";
 import ListItemText from "@mui/material/ListItemText";
 import MenuItem from "@mui/material/MenuItem";
+import Skeleton from "@mui/material/Skeleton";
+import Box from "@mui/material/Box";
+
 import {
   getPOICategorySimulationFunction,
   postSimulationFunction,
@@ -31,6 +34,7 @@ const SummaryList = ({
   newPOI,
   applyFilter,
   reset,
+  setTotalUpdatePOI,
 }) => {
   const [modifyPOI, setModifyPOI] = useState(false);
   const [value, setValue] = useState(0);
@@ -122,12 +126,18 @@ const SummaryList = ({
         type: summaryPOI.type,
       };
 
+      const totalCalculationPOI = Object.values(newPOI).reduce(
+        (sum, value) => sum + value,
+        0
+      );
+
       try {
         const result = await postSimulationFunction(payload);
         console.log("submit result:", payload.new_poi);
         setNewSummaryPOI(result.data);
         setTotalNewScore(result.data.new_average_score);
         setGenerateValue(false);
+        setTotalUpdatePOI(reset ? 0 : totalCalculationPOI);
       } catch (error) {
         console.error("Error in submitData:", error);
       }
@@ -213,6 +223,65 @@ const Summary = ({
     generateValue,
     setGenerateValue,
   };
+  const [totalUpdatePOI, setTotalUpdatePOI] = useState(0);
+  const initialData = [
+    {
+      category: "childcare_facility",
+      icon: "school",
+      poi_count: 0,
+      score: 0,
+      title: "Childcare",
+    },
+    {
+      category: "community_center",
+      icon: "residential-community",
+      poi_count: 0,
+      score: 0,
+      title: "Community",
+    },
+    {
+      category: "food_access",
+      icon: "restaurant",
+      poi_count: 0,
+      score: 0,
+      title: "Food",
+    },
+    {
+      category: "greenspace",
+      icon: "park",
+      poi_count: 0,
+      score: 0,
+      title: "Greenspace",
+    },
+    {
+      category: "primary_healthcare",
+      icon: "hospital",
+      poi_count: 0,
+      score: 0,
+      title: "Healthcare",
+    },
+    {
+      category: "public_transit",
+      icon: "bus",
+      poi_count: 0,
+      score: 0,
+      title: "Transport",
+    },
+    {
+      category: "retail",
+      icon: "shop",
+      poi_count: 0,
+      score: 0,
+      title: "Retail",
+    },
+    {
+      category: "sports_recreation",
+      icon: "tennis",
+      poi_count: 0,
+      score: 0,
+      title: "Sports",
+    },
+  ];
 
   useEffect(() => {
     setNewPOI({});
@@ -253,7 +322,9 @@ const Summary = ({
           <div>
             <label className="primary t14-regular">New</label>
             <br />
-            <label className="grey t12-medium ">added POI</label>
+            <label className="grey t12-medium ">
+              {totalUpdatePOI} added POI
+            </label>
           </div>
           <div className="t14-bold new-box">
             {generateValue ? "..." : totalNewScore?.toFixed(2) || 0}
@@ -268,6 +339,7 @@ const Summary = ({
         $15,419/yr.
       </p>
       <hr />
+
       <p className="t14-bold">POIs within 800 m radius</p>
       {/* <p className="t12-regular">Click “Reset” to cancel simulation</p> */}
       {/* <div className="reset-section">
@@ -418,7 +490,22 @@ const Summary = ({
           Reset
         </div>
       </div> */}
-      {loadingsummaryPOI ? null : (
+      {loadingsummaryPOI ? (
+        <div style={{ textAlign: "right" }}>
+          <Button variant="outlined" className="t14-semibold btnApply">
+            <Skeleton variant="text" width={30} />
+          </Button>
+
+          <Button
+            variant="contained"
+            color="primary"
+            className="t14-semibold btnApply"
+            style={{ marginLeft: "10px" }}
+          >
+            <Skeleton variant="text" width={30} />
+          </Button>
+        </div>
+      ) : (
         <div style={{ textAlign: "right" }}>
           <Button
             variant="outlined"
@@ -440,30 +527,57 @@ const Summary = ({
         </div>
       )}
       <ContentWrapper>
-        {!loadingsummaryPOI && summaryPOI && summaryPOI?.poi?.length > 0 ? (
-          summaryPOI?.poi?.map((val, index) => (
-            <React.Fragment key={index}>
-              <SummaryList
-                newPOI={newPOI}
-                setNewPOI={setNewPOI}
-                applyFilter={applyFilter}
-                miniReload={miniReload}
-                setMiniReload={setMiniReload}
-                data={val}
-                index={index}
-                summaryPOI={summaryPOI}
-                generateValueProps={generateValueProps}
-                type="info"
-                setTotalNewScore={setTotalNewScore}
-                reset={reset}
-              />
-            </React.Fragment>
-          ))
-        ) : (
-          <div>
-            <LoadingScreen />
-          </div>
-        )}
+        {!loadingsummaryPOI && summaryPOI && summaryPOI?.poi?.length > 0
+          ? summaryPOI?.poi?.map((val, index) => (
+              <React.Fragment key={index}>
+                <SummaryList
+                  newPOI={newPOI}
+                  setNewPOI={setNewPOI}
+                  applyFilter={applyFilter}
+                  miniReload={miniReload}
+                  setMiniReload={setMiniReload}
+                  data={val}
+                  index={index}
+                  summaryPOI={summaryPOI}
+                  generateValueProps={generateValueProps}
+                  type="info"
+                  setTotalNewScore={setTotalNewScore}
+                  reset={reset}
+                  setTotalUpdatePOI={setTotalUpdatePOI}
+                />
+              </React.Fragment>
+            ))
+          : initialData.map((data, key) => {
+              return (
+                <SummaryWrapper id={key}>
+                  <div>
+                    <Image
+                      src={`/icons_maki/${data?.icon}.svg`}
+                      alt="Icon"
+                      width={20}
+                      height={20}
+                    />
+                  </div>
+                  <div className="content">
+                    <div>
+                      <Skeleton animation="wave" width={"100%"} />
+                    </div>
+                    <div className="title-score">
+                      <div>
+                        <Skeleton
+                          variant="rectangular"
+                          width={250}
+                          height={60}
+                        />
+                      </div>
+                      <div>
+                        <Skeleton variant="circular" width={40} height={40} />
+                      </div>
+                    </div>
+                  </div>
+                </SummaryWrapper>
+              );
+            })}
       </ContentWrapper>
     </Wrapper>
   );
