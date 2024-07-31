@@ -16,9 +16,15 @@ import {
 } from "../../api/saga";
 import Legend from "./Legend";
 import Summary from "./Summary";
-import { Wrapper, WrapperPoint } from "./element";
+import {
+  Wrapper,
+  WrapperPoint,
+  SearchpointAWrapper,
+  SearchpointBWrapper,
+} from "./element";
 import moment from "moment";
 import { debounce } from "lodash";
+import PersonPinCircleIcon from "@mui/icons-material/PersonPinCircle";
 import Search from "./dropDownSearch";
 const useSearchResults = (searchTerm, setResultData) => {
   useEffect(() => {
@@ -30,6 +36,16 @@ const useSearchResults = (searchTerm, setResultData) => {
     };
     fetchSearchResults();
   }, [searchTerm]);
+};
+
+const extractPolygonCoordinates = (coordinates) => {
+  const flatArrayCoordinate = coordinates.flat(Infinity);
+  return flatArrayCoordinate.reduce((acc, value, index, array) => {
+    if (index % 2 === 0) {
+      acc.push([array[index], array[index + 1]]);
+    }
+    return acc;
+  }, []);
 };
 
 const AccessibilityMenu = () => {
@@ -72,10 +88,14 @@ const AccessibilityMenu = () => {
   const [points, setPoints] = useState(null);
   const [features, setFeatures] = useState([]);
 
+  const [searchPointA, setSearchPoint] = useState([]);
+  const [searchPointB, setSearchPointB] = useState([]);
+
   useEffect(() => {
     const fetchChoroplethData = async (levelType) => {
       try {
         const result = await getChoroplethDataFunction(levelType);
+        console.log(result.data.url);
         const url = result.data.url + `?request_time=${moment().format()}`;
         const response = await fetch(url);
         if (!response.ok) {
@@ -124,19 +144,6 @@ const AccessibilityMenu = () => {
       fetchDataBasedOnZoom.cancel();
     };
   }, [zoom]);
-
-  // useEffect(() => {
-  //   const POI = async function () {
-  //     let payload = `${viewport.latitude},${viewport.longitude}`;
-
-  //     const result = await getPOIDetailPointNewGoodCityFunction(payload);
-
-  //     console.log(result);
-  //     return result;
-  //   };
-
-  //   POI();
-  // }, [viewport]);
 
   useSearchResults(searching, setResultDataSearch);
   useSearchResults(searchingAreaB, setResultDataSearchB);
@@ -198,18 +205,9 @@ const AccessibilityMenu = () => {
         });
         const hoveredFeature = features.length > 0 ? features[0] : null;
         if (hoveredFeature) {
-          // const polygonCoordinates = hoveredFeature.geometry.coordinates[0];
-
-          const polygonCoordinates2 =
-            hoveredFeature.geometry.coordinates.reduce(
-              (prev, curr) => {
-                const currentLength = curr[0].length;
-                const prevLength = prev[0].length;
-                return currentLength > prevLength ? curr : prev;
-              },
-              [[]]
-            );
-          const polygonCoordinates = polygonCoordinates2;
+          const polygonCoordinates = extractPolygonCoordinates(
+            hoveredFeature.geometry.coordinates
+          );
 
           setPolygonCoordinates({
             type: "FeatureCollection",
@@ -242,7 +240,9 @@ const AccessibilityMenu = () => {
 
         if (features.length > 0) {
           const clickedFeature = features[0];
-          const polygonCoordinates = clickedFeature.geometry.coordinates[0];
+          const polygonCoordinates = extractPolygonCoordinates(
+            clickedFeature.geometry.coordinates
+          );
 
           if (clickMode === "start") {
             setGlobalAreaA(clickedFeature.properties);
@@ -430,6 +430,28 @@ const AccessibilityMenu = () => {
         </Marker>
       ))}
 
+      {searchPointA?.length > 0 && (
+        <Marker
+          key={"search_A"}
+          latitude={searchPointA?.[1]}
+          longitude={searchPointA?.[0]}
+        >
+          {/* <PersonPinCircleIcon style={{ color: "red", fontSize: "40px" }} /> */}
+          <SearchpointAWrapper />
+        </Marker>
+      )}
+
+      {searchPointB?.length > 0 && (
+        <Marker
+          key={"search_B"}
+          latitude={searchPointB?.[1]}
+          longitude={searchPointB?.[0]}
+        >
+          {/* <PersonPinCircleIcon style={{ color: "blue", fontSize: "40px" }} /> */}
+          <SearchpointBWrapper />
+        </Marker>
+      )}
+
       {/* {hoveredFeature && hoveredFeature?.feature?.properties && (
         <div
           style={{
@@ -468,6 +490,8 @@ const AccessibilityMenu = () => {
           setViewport={setViewport}
           viewport={viewport}
           setArea={setGlobalAreaA}
+          setSearchPoint={setSearchPoint}
+          setClickMode={setClickMode}
         />
 
         <div>
@@ -477,6 +501,8 @@ const AccessibilityMenu = () => {
           Area 2
         </div>
         <Search
+          setSearchPoint={setSearchPointB}
+          setClickMode={setClickMode}
           globalArea={globalAreaB}
           locationClicked={poiData?.metadata?.placename?.text}
           setSearching={setSearchingAreaB}

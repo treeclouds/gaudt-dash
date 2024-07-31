@@ -52,3 +52,36 @@ export const WrapperPoint = styled.div`
 
   font-weight: 500;
 `;
+
+export const SearchpointAWrapper = styled(WrapperPoint)`
+  width: 55px;
+  height: 55px;
+  border: 5px solid #fff; /* White border */
+  background: linear-gradient(
+    135deg,
+    #f04438,
+    #e0302a
+  ); /* Gradient background */
+  border-radius: 50%; /* Make it a circle */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); /* Add shadow for depth */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold; /* Bold text if any */
+  color: #fff; /* Text color */
+`;
+
+export const SearchpointBWrapper = styled(WrapperPoint)`
+  width: 55px;
+  height: 55px;
+  background: linear-gradient(135deg, #007bff, #007bff);
+  border: 5px solid #fff; /* White border */
+
+  border-radius: 50%; /* Make it a circle */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); /* Add shadow for depth */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold; /* Bold text if any */
+  color: #007bff; /* Text color to match border */
+`;

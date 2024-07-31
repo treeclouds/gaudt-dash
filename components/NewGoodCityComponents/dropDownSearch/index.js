@@ -10,6 +10,7 @@ const DropDownSearch = ({
   locationClicked,
   setSearching,
   setArea,
+  setSearchPoint,
 }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
@@ -17,7 +18,7 @@ const DropDownSearch = ({
   useEffect(() => {
     if (search !== "") {
       const ListLocation = async function () {
-        const results = await getNewGoodCitySuggestionFunction(search);
+        const results = await getNewGoodCitySuggestionFunction();
         if (results.status === 200) {
           setDataSuggestion(results.data.locations);
         }
@@ -46,6 +47,7 @@ const DropDownSearch = ({
     setSearch(value);
     setArea(value);
     handleClose();
+    setSearchPoint(value.coordinates);
   };
 
   return (
