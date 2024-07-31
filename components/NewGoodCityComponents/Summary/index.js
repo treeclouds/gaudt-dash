@@ -112,8 +112,6 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           }));
           const indicatorValues = res?.map((item) => item.value);
           const indicatorNames = res?.map((item) => item.name);
-          console.log("indicatorNames", indicatorNames);
-          console.log("indicatorValues", indicatorValues);
 
           const updatedOptionsRadar = {
             ...radarDataA,

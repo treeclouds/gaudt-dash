@@ -95,7 +95,6 @@ const AccessibilityMenu = () => {
     const fetchChoroplethData = async (levelType) => {
       try {
         const result = await getChoroplethDataFunction(levelType);
-        console.log(result.data.url);
         const url = result.data.url + `?request_time=${moment().format()}`;
         const response = await fetch(url);
         if (!response.ok) {
@@ -126,13 +125,10 @@ const AccessibilityMenu = () => {
     };
 
     const fetchDataBasedOnZoom = debounce(async () => {
-      console.log(zoom);
       if (zoom <= 10) {
-        console.log("hit 11");
         await fetchChoroplethData("borough");
         await fetchChoroplethPointData("borough");
       } else if (zoom >= 11) {
-        console.log("hit 22");
         await fetchChoroplethData("nta");
         await fetchChoroplethPointData("nta");
       }

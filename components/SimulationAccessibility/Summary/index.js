@@ -133,7 +133,6 @@ const SummaryList = ({
 
       try {
         const result = await postSimulationFunction(payload);
-        console.log("submit result:", payload.new_poi);
         setNewSummaryPOI(result.data);
         setTotalNewScore(result.data.new_average_score);
         setGenerateValue(false);
@@ -529,7 +528,7 @@ const Summary = ({
       <ContentWrapper>
         {!loadingsummaryPOI && summaryPOI && summaryPOI?.poi?.length > 0
           ? summaryPOI?.poi?.map((val, index) => (
-              <React.Fragment key={index}>
+              <div key={index + "_summary"}>
                 <SummaryList
                   newPOI={newPOI}
                   setNewPOI={setNewPOI}
@@ -537,7 +536,6 @@ const Summary = ({
                   miniReload={miniReload}
                   setMiniReload={setMiniReload}
                   data={val}
-                  index={index}
                   summaryPOI={summaryPOI}
                   generateValueProps={generateValueProps}
                   type="info"
@@ -545,11 +543,11 @@ const Summary = ({
                   reset={reset}
                   setTotalUpdatePOI={setTotalUpdatePOI}
                 />
-              </React.Fragment>
+              </div>
             ))
           : initialData.map((data, key) => {
               return (
-                <SummaryWrapper id={key}>
+                <SummaryWrapper key={key} id={key}>
                   <div>
                     <Image
                       src={`/icons_maki/${data?.icon}.svg`}
