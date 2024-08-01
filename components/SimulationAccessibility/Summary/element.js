@@ -50,10 +50,21 @@ export const SummaryWrapper = styled.div`
     align-items: center;
   }
   .current-box {
+    color: ${({ currentScore }) => {
+      if (currentScore >= 75) return "#004d1a"; // Dark green
+      if (currentScore >= 50) return "#5c4b00"; // Dark brown
+      if (currentScore >= 5) return "#8b0000"; // Dark red
+      return "#5c4b00"; // Dark brown as default
+    }};
     width: max-content;
     padding: 1% 2%;
     border-radius: 4px;
-    background-color: #f79009;
+    background-color: ${({ currentScore }) => {
+      if (currentScore >= 75) return "#12b76a";
+      if (currentScore >= 50) return "#f6d809";
+      if (currentScore >= 5) return "#f97066";
+      return "#f6d809"; // Default color if below 25
+    }};
   }
   .new-box {
     width: max-content;
@@ -240,6 +251,12 @@ export const WrapperCalculation = styled.div`
       if (totalNewScore >= 50) return "#f6d809";
       if (totalNewScore >= 5) return "#f97066";
       return "#f6d809"; // Default color if below 25
+    }};
+    color: ${({ totalNewScore }) => {
+      if (totalNewScore >= 75) return "#004d1a"; // Dark green
+      if (totalNewScore >= 50) return "#5c4b00"; // Dark brown
+      if (totalNewScore >= 5) return "#8b0000"; // Dark red
+      return "#5c4b00"; // Dark brown as default
     }};
   }
 `;

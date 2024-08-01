@@ -150,7 +150,11 @@ const SummaryList = ({
   }, [applyFilter, reset]);
 
   return (
-    <SummaryWrapper id={key} style={type === "title" ? { border: "none" } : {}}>
+    <SummaryWrapper
+      currentScore={data?.score}
+      id={key}
+      style={type === "title" ? { border: "none" } : {}}
+    >
       <div>
         {data?.category || data?.icon ? (
           <Image
