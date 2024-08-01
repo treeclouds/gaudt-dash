@@ -204,7 +204,10 @@ const AccessibilityMenu = () => {
           const polygonCoordinates = extractPolygonCoordinates(
             hoveredFeature.geometry.coordinates
           );
-
+          // console.log(
+          //   "MULTIPLE LAYER AREA ",
+          //   hoveredFeature.geometry.coordinates
+          // );
           setPolygonCoordinates({
             type: "FeatureCollection",
             features: [
