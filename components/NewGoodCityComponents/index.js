@@ -39,6 +39,15 @@ const useSearchResults = (searchTerm, setResultData) => {
 };
 
 const extractPolygonCoordinates = (coordinates) => {
+  // second alternative
+  // const flattenedArrays = randomArray.map(innerArray => innerArray.flat());
+
+  // const longestArray = flattenedArrays.reduce((longest, current) => {
+  //   return current.length > longest.length ? current : longest;
+  // }, []);
+
+  // console.log("longestArray", longestArray);
+
   const flatArrayCoordinate = coordinates.flat(Infinity);
   return flatArrayCoordinate.reduce((acc, value, index, array) => {
     if (index % 2 === 0) {
