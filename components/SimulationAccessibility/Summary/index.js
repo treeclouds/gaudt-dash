@@ -298,6 +298,11 @@ const Summary = ({
     setApplyFilter(!applyFilter);
   };
 
+  const currentTotal = summaryPOI?.poi?.reduce(
+    (total, item) => total + item.poi_count,
+    0
+  );
+
   return (
     <Wrapper>
       <p className="t18-semibold">Selected Area </p>
@@ -308,13 +313,16 @@ const Summary = ({
         </p>
       </div>
       <p className="t16-semibold">Accessibility Score</p>
-      <WrapperCalculation totalNewScore={totalNewScore}>
+      <WrapperCalculation
+        currentTotal={summaryPOI?.average_score}
+        totalNewScore={totalNewScore}
+      >
         <div className="current-total">
           <div>
             <label className="t14-regular">Current</label>
             <br />
             <label className="grey t12-medium ">
-              {summaryPOI?.poi?.length || 0} exisiting POI
+              {currentTotal || 0} exisiting POI
             </label>
           </div>
           <div className="t14-bold current-box">

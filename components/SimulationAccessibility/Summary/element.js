@@ -50,20 +50,21 @@ export const SummaryWrapper = styled.div`
     align-items: center;
   }
   .current-box {
+    width: max-content;
+    padding: 1% 2%;
+    border-radius: 4px;
+
+    background-color: ${({ currentScore }) => {
+      if (currentScore >= 75) return "#12b76a"; // Green
+      if (currentScore >= 50) return "#f79009"; // Yellow
+      if (currentScore >= 5) return "#f97066"; // Red
+      return "#d3d3d3"; // Light grey as default
+    }};
     color: ${({ currentScore }) => {
       if (currentScore >= 75) return "#004d1a"; // Dark green
       if (currentScore >= 50) return "#5c4b00"; // Dark brown
       if (currentScore >= 5) return "#8b0000"; // Dark red
-      return "#5c4b00"; // Dark brown as default
-    }};
-    width: max-content;
-    padding: 1% 2%;
-    border-radius: 4px;
-    background-color: ${({ currentScore }) => {
-      if (currentScore >= 75) return "#12b76a";
-      if (currentScore >= 50) return "#f6d809";
-      if (currentScore >= 5) return "#f97066";
-      return "#f6d809"; // Default color if below 25
+      return "#696969"; // Dark grey as default
     }};
   }
   .new-box {
@@ -240,23 +241,34 @@ export const WrapperCalculation = styled.div`
     width: max-content;
     padding: 2%;
     border-radius: 4px;
-    background-color: #f79009;
+    background-color: ${({ totalNewScore }) => {
+      if (totalNewScore >= 75) return "#12b76a"; // Green
+      if (totalNewScore >= 50) return "#f79009"; // Yellow
+      if (totalNewScore >= 5) return "#f97066"; // Red
+      return "#d3d3d3"; // Light grey as default
+    }};
+    color: ${({ totalNewScore }) => {
+      if (totalNewScore >= 75) return "#004d1a"; // Dark green
+      if (totalNewScore >= 50) return "#5c4b00"; // Dark brown
+      if (totalNewScore >= 5) return "#8b0000"; // Dark red
+      return "#696969"; // Dark grey as default
+    }};
   }
   .new-box {
     width: max-content;
     padding: 2%;
     border-radius: 4px;
     background-color: ${({ totalNewScore }) => {
-      if (totalNewScore >= 75) return "#12b76a";
-      if (totalNewScore >= 50) return "#f6d809";
-      if (totalNewScore >= 5) return "#f97066";
-      return "#f6d809"; // Default color if below 25
+      if (totalNewScore >= 75) return "#12b76a"; // Green
+      if (totalNewScore >= 50) return "#f79009"; // Yellow
+      if (totalNewScore >= 5) return "#f97066"; // Red
+      return "#d3d3d3"; // Light grey as default
     }};
     color: ${({ totalNewScore }) => {
       if (totalNewScore >= 75) return "#004d1a"; // Dark green
       if (totalNewScore >= 50) return "#5c4b00"; // Dark brown
       if (totalNewScore >= 5) return "#8b0000"; // Dark red
-      return "#5c4b00"; // Dark brown as default
+      return "#696969"; // Dark grey as default
     }};
   }
 `;

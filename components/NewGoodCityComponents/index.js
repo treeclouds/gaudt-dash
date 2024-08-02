@@ -49,12 +49,17 @@ const extractPolygonCoordinates = (coordinates) => {
   // console.log("longestArray", longestArray);
 
   const flatArrayCoordinate = coordinates.flat(Infinity);
-  return flatArrayCoordinate.reduce((acc, value, index, array) => {
-    if (index % 2 === 0) {
-      acc.push([array[index], array[index + 1]]);
-    }
-    return acc;
-  }, []);
+  let finalCoordinate = flatArrayCoordinate.reduce(
+    (acc, value, index, array) => {
+      if (index % 2 === 0) {
+        acc.push([array[index], array[index + 1]]);
+      }
+      return acc;
+    },
+    []
+  );
+
+  return finalCoordinate;
 };
 
 const AccessibilityMenu = () => {
@@ -251,6 +256,8 @@ const AccessibilityMenu = () => {
           const polygonCoordinates = extractPolygonCoordinates(
             clickedFeature.geometry.coordinates
           );
+          console.log("original", clickedFeature.geometry.coordinates);
+          console.log("my modification", polygonCoordinates);
 
           if (clickMode === "start") {
             setGlobalAreaA(clickedFeature.properties);
