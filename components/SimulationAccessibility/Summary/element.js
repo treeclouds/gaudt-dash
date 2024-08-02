@@ -241,16 +241,16 @@ export const WrapperCalculation = styled.div`
     width: max-content;
     padding: 2%;
     border-radius: 4px;
-    background-color: ${({ totalNewScore }) => {
-      if (totalNewScore >= 75) return "#12b76a"; // Green
-      if (totalNewScore >= 50) return "#f79009"; // Yellow
-      if (totalNewScore >= 5) return "#f97066"; // Red
+    background-color: ${({ currentTotal }) => {
+      if (currentTotal >= 75) return "#12b76a"; // Green
+      if (currentTotal >= 50) return "#f79009"; // Yellow
+      if (currentTotal >= 5) return "#f97066"; // Red
       return "#d3d3d3"; // Light grey as default
     }};
-    color: ${({ totalNewScore }) => {
-      if (totalNewScore >= 75) return "#004d1a"; // Dark green
-      if (totalNewScore >= 50) return "#5c4b00"; // Dark brown
-      if (totalNewScore >= 5) return "#8b0000"; // Dark red
+    color: ${({ currentTotal }) => {
+      if (currentTotal >= 75) return "#004d1a"; // Dark green
+      if (currentTotal >= 50) return "#5c4b00"; // Dark brown
+      if (currentTotal >= 5) return "#8b0000"; // Dark red
       return "#696969"; // Dark grey as default
     }};
   }
