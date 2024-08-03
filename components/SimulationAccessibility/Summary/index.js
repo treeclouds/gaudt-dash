@@ -180,7 +180,8 @@ const SummaryList = ({
             {!reset && newSummaryPOI?.new_score?.[data?.category] ? (
               <>
                 <p className="t14-regular grey">
-                  New: {data?.poi_count + value} {data?.title}
+                  New: {value > 0 ? data?.poi_count + value : value}{" "}
+                  {data?.title}
                 </p>
               </>
             ) : (
