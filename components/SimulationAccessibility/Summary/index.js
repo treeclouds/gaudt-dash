@@ -293,6 +293,7 @@ const Summary = ({
 
   const handleReset = () => {
     setReset(true);
+    setTotalUpdatePOI(0);
   };
   const handleApply = () => {
     setReset(false);
@@ -522,19 +523,19 @@ const Summary = ({
           <Button
             variant="outlined"
             className="t14-semibold btnApply"
-            onClick={handleApply}
+            onClick={handleReset}
           >
-            Apply
+            Reset
           </Button>
 
           <Button
             variant="contained"
             color="primary"
             className="t14-semibold btnApply"
-            onClick={handleReset}
+            onClick={handleApply}
             style={{ marginLeft: "10px" }}
           >
-            Reset
+            Apply
           </Button>
         </div>
       )}
