@@ -335,7 +335,7 @@ const Summary = ({
             <label className="primary t14-regular">New</label>
             <br />
             <label className="grey t12-medium ">
-              {totalUpdatePOI} added POI
+              {totalNewScore === 0 ? 0 : totalUpdatePOI} added POI
             </label>
           </div>
           <div className="t14-bold new-box">
