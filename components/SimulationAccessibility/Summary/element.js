@@ -5,7 +5,7 @@ export const Wrapper = styled.div`
   top: 115px; /* Adjust this value based on your requirement */
   bottom: 0; /* Set bottom to 0 to ensure it stretches to the bottom of the viewport */
   right: 0;
-  width: 30vw;
+  width: 35vw;
   background-color: white;
   z-index: 101;
   overflow-y: auto; /* Add overflow-y auto to allow scrolling if content exceeds viewport height */
@@ -38,11 +38,17 @@ export const Wrapper = styled.div`
 
 export const SummaryWrapper = styled.div`
   display: grid;
-  grid-template-columns: 7% 1fr;
+  grid-template-columns: 9% 1fr;
   border: 1px solid #d0d5dd;
   border-radius: 6px;
   margin-bottom: 1rem;
-  padding: 2% 2%;
+  padding: 2% 4% 5% 2%;
+
+  .primary {
+    color: #625adf;
+    font-weight: 600;
+  }
+
   .title-score {
     display: flex;
     flex-direction: row;
@@ -67,11 +73,23 @@ export const SummaryWrapper = styled.div`
       return "#696969"; // Dark grey as default
     }};
   }
+
   .new-box {
     width: max-content;
-    padding: 5%;
+    padding: 1% 2%;
     border-radius: 4px;
-    background-color: #f6d809;
+    background-color: ${({ newScore }) => {
+      if (newScore >= 75) return "#12b76a"; // Green
+      if (newScore >= 50) return "#f79009"; // Yellow
+      if (newScore >= 5) return "#f97066"; // Red
+      return "#d3d3d3"; // Light grey as default
+    }};
+    color: ${({ newScore }) => {
+      if (newScore >= 75) return "#004d1a"; // Dark green
+      if (newScore >= 50) return "#5c4b00"; // Dark brown
+      if (newScore >= 5) return "#8b0000"; // Dark red
+      return "#696969"; // Dark grey as default
+    }};
   }
   .box-empty {
     width: max-content;
@@ -128,20 +146,26 @@ export const SummaryWrapper = styled.div`
     display: flex;
     flex-direction: row;
     align-items: center;
-
     border: 1px solid #625adf;
-    border-radius: 30px;
-    gap: 1rem;
-    padding: 0 2%;
-    font-size: 1.5rem;
+    border-radius: 20px; /* Reduced from 30px */
+    padding: 0 1%; /* Reduced from 2% */
+    font-weight: bold;
+
+    font-size: 1rem; /* Reduced from 1.5rem */
     label {
-      font-size: 1rem;
+      font-size: 0.75rem; /* Reduced from 1rem */
+    }
+    span {
+      cursor: pointer; /* Added to indicate clickability */
+      padding: 0 0.5rem; /* Optional: Add padding for better click targets */
     }
   }
 `;
 
 export const ContentWrapper = styled.div`
   display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 2%;
   overflow-y: auto;
   height: max-content;
   margin-top: 1rem;
@@ -235,6 +259,7 @@ export const WrapperCalculation = styled.div`
   }
   .primary {
     color: #625adf;
+    font-weight: 600;
   }
 
   .current-box {

@@ -152,6 +152,7 @@ const SummaryList = ({
   return (
     <SummaryWrapper
       currentScore={data?.score}
+      newScore={newSummaryPOI?.new_score?.[data?.category]}
       id={key}
       style={type === "title" ? { border: "none" } : {}}
     >
@@ -173,23 +174,28 @@ const SummaryList = ({
             <p className="t14-regular grey">{`${data?.poi_count} ${data?.title}`}</p>
             <div className="current-box t12-bold">{data?.score}</div>
           </div>
-        </div>
-        <hr />
-        <div className="title-score">
           <div>
             {!reset && newSummaryPOI?.new_score?.[data?.category] ? (
-              <>
+              <div className="title-score">
                 <p className="t14-regular grey">
-                  New: {value > 0 ? data?.poi_count + value : value}{" "}
-                  {data?.title}
+                  <span className="primary">New</span>{" "}
+                  {value > 0 ? data?.poi_count + value : value} {data?.title}
                 </p>
-              </>
+                {value > 0 ? (
+                  <div className="new-box t12-bold">
+                    {newSummaryPOI?.new_score?.[data?.category]}
+                  </div>
+                ) : null}
+              </div>
             ) : (
               <>
-                <p className="t14-regular grey">New:</p>
+                <p className="t14-regular grey primary">New</p>
               </>
             )}
           </div>
+        </div>
+        <hr />
+        <div className="title-score" style={{ float: "right" }}>
           {modifyPOI && value > 0 ? (
             <div className="modify-section">
               <span onClick={() => decreaseNumber(data.category)}> - </span>
@@ -324,11 +330,13 @@ const Summary = ({
             <label className="t14-regular">Current</label>
             <br />
             <label className="grey t12-medium ">
-              {currentTotal || 0} exisiting POI
+              {loadingsummaryPOI ? "0" : currentTotal || 0} exisiting POI
             </label>
           </div>
           <div className="t14-bold current-box">
-            {summaryPOI?.average_score?.toFixed(2) || 0}{" "}
+            {loadingsummaryPOI
+              ? "..."
+              : summaryPOI?.average_score?.toFixed(2) || 0.0}{" "}
           </div>
         </div>
         <div className="new-total">
@@ -340,7 +348,9 @@ const Summary = ({
             </label>
           </div>
           <div className="t14-bold new-box">
-            {generateValue ? "..." : totalNewScore?.toFixed(2) || 0}
+            {generateValue || loadingsummaryPOI
+              ? "..."
+              : totalNewScore?.toFixed(2) || 0.0}
           </div>
         </div>
       </WrapperCalculation>
@@ -354,155 +364,7 @@ const Summary = ({
       <hr />
 
       <p className="t14-bold">POIs within 800 m radius</p>
-      {/* <p className="t12-regular">Click “Reset” to cancel simulation</p> */}
-      {/* <div className="reset-section">
-        <FormControl fullWidth>
-          <StyledSelect
-            IconComponent={ExpandMoreIcon}
-            native={false}
-            displayEmpty={true}
-            inputProps={{ "aria-label": "Without label" }}
-            multiple
-            fullWidth
-            value={newCategory}
-            style={{
-              fontWeight: 500,
-              fontFamily: "Inter",
-              fontSize: "14px",
-              lineHeight: "20px",
-            }}
-            renderValue={(selected) => {
-              let selectedValue = selected.filter((el) => el !== undefined);
-              if (selectedValue.length === 0) {
-                return <label className="label-dropdown">Category</label>;
-              } else {
-                return (
-                  <label className="label-dropdown">
-                    Category
-                    <span className="category-count">
-                      {summaryPOI?.poi?.length}
-                    </span>
-                  </label>
-                );
-              }
-            }}
-            onChange={handleChange}
-          >
-            <MenuItem
-              key={"name.title"}
-              value={" Check all"}
-              style={{ display: "flex", justifyContent: "space-between" }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
-              >
-                <ListItemText
-                  primaryTypographyProps={{
-                    fontSize: "14px",
-                    fontFamily: "Inter",
-                    fontWeight: 500,
-                  }}
-                  primary={"Check all"}
-                />
-              </div>
-              <Checkbox
-                style={{
-                  color: "#625ADF",
-                }}
-                checked={isChecked}
-                onClick={handleCheckAll}
-              />
-            </MenuItem>
-            {!loadingsummaryPOI &&
-              names
-                .filter((name) => category?.includes(name.category))
-                .map((name) => (
-                  <MenuItem
-                    disabled
-                    key={name.title}
-                    value={name.title}
-                    style={{ display: "flex", justifyContent: "space-between" }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "row",
-                        alignItems: "center",
-                      }}
-                    >
-                      <Image
-                        src={`/icons_maki/${name.maki}.svg`}
-                        alt="Icon"
-                        width={15}
-                        height={15}
-                      />
-                      <ListItemText
-                        primaryTypographyProps={{
-                          fontSize: "14px",
-                          fontFamily: "Inter",
-                          fontWeight: 500,
-                        }}
-                        primary={name.title}
-                      />
-                    </div>
-                    <Checkbox
-                      style={{
-                        color: "#625ADF",
-                      }}
-                      checked={true}
-                      disabled={true}
-                    />
-                  </MenuItem>
-                ))}
 
-            {!loadingsummaryPOI &&
-              names
-                .filter((name) => !category?.includes(name.category))
-                .map((name) => (
-                  <MenuItem
-                    key={name.title}
-                    value={name.title}
-                    style={{ display: "flex", justifyContent: "space-between" }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "row",
-                        alignItems: "center",
-                      }}
-                    >
-                      <Image
-                        src={`/icons_maki/${name.maki}.svg`}
-                        alt="Icon"
-                        width={15}
-                        height={15}
-                      />
-                      <ListItemText
-                        primaryTypographyProps={{
-                          fontSize: "14px",
-                          fontFamily: "Inter",
-                          fontWeight: 500,
-                        }}
-                        primary={name.title + "2"}
-                      />
-                    </div>
-                    <Checkbox
-                      style={{
-                        color: "#625ADF",
-                      }}
-                    />
-                  </MenuItem>
-                ))}
-          </StyledSelect>
-        </FormControl>
-        <div className="t14-semibold reset-btn" onClick={handleReset}>
-          Reset
-        </div>
-      </div> */}
       {loadingsummaryPOI ? (
         <div style={{ textAlign: "right" }}>
           <Button variant="outlined" className="t14-semibold btnApply">
@@ -578,7 +440,7 @@ const Summary = ({
                       <div>
                         <Skeleton
                           variant="rectangular"
-                          width={250}
+                          width={120}
                           height={60}
                         />
                       </div>
