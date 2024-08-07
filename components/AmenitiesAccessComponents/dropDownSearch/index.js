@@ -71,15 +71,10 @@ const DropDownSearch = ({
             onChange={(e) => {
               handleChange(e.target.value);
             }}
-            value={
-              search.name && search.code
-                ? ` ${search.code} | ${search.name}`
-                : ""
-            }
+            value={search.name}
             placeholder={globalArea?.ntaname || ""}
             onClick={(e) => e.target.select()}
           />
-
           <div className={styles.image}>
             <Image
               alt={"/icons/magni.svg"}
