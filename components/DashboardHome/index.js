@@ -62,7 +62,7 @@ const DashboardHome = ({ token }) => {
       disable: false,
       logo: "/icons/multi-icon.svg",
       description: "Gain Walk score point for bike travel and transit",
-      location: "/goodcity/new",
+      location: "/goodcity/amenities-access",
     },
 
     {

@@ -12,12 +12,13 @@ import AccessibilityComponents from "./AccessibilityComponents";
 import RoadPlanner from "./RoadPlannerComponents";
 import GoodCityComponent from "./GoodCityComponents";
 import MenuNavGoodCity from "./MenuNavGoodCity";
-import NewGoodCityComponent from "./NewGoodCityComponents";
+import AmenitiesAccessComponents from "./AmenitiesAccessComponents";
+
 import SimulationAccessibility from "./SimulationAccessibility";
 
 export {
   SimulationAccessibility,
-  NewGoodCityComponent,
+  AmenitiesAccessComponents,
   WelcomeHeader,
   GlossaryComponent,
   DashboardHome,

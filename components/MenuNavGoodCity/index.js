@@ -10,7 +10,7 @@ const Menu = ({ MenuList, setOpen, open }) => {
   const router = useRouter();
   const handleClick = (index) => {
     if (index === 0) {
-      router.push("/goodcity/new");
+      router.push("/goodcity/amenities-access");
     } else if (index === 1) {
       router.push("/goodcity/simulation");
     } else {

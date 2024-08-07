@@ -3,7 +3,7 @@ import {
   SimulationAccessibility,
   GoodCityComponent,
   MenuNavGoodCity,
-  NewGoodCityComponent,
+  AmenitiesAccessComponents,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -13,7 +13,11 @@ const Accessibility = () => {
   const router = useRouter();
 
   const MenuList = [
-    { name: "Amenities Access", icon: "/icons/monitorActive.svg", slug: "new" },
+    {
+      name: "Amenities Access",
+      icon: "/icons/monitorActive.svg",
+      slug: "amenities-access",
+    },
     {
       name: "Amenities Access Simulator",
       icon: "/icons/monitorActive.svg",
@@ -51,8 +55,8 @@ const Accessibility = () => {
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
       <Navbar title="Good City" handleDrawerOpen={handleDrawerOpen} />
       <MenuNavGoodCity {...menuNavProps} />
-      {router.query.slug === "new" ? (
-        <NewGoodCityComponent />
+      {router.query.slug === "amenities-access" ? (
+        <AmenitiesAccessComponents />
       ) : router.query.slug === "simulation" ? (
         <SimulationAccessibility />
       ) : (
