@@ -189,7 +189,7 @@ const SummaryList = ({
               </div>
             ) : (
               <>
-                <p className="t14-regular grey primary">New</p>
+                <p className="t14-regular primary">New</p>
               </>
             )}
           </div>
