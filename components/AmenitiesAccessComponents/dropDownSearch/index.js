@@ -7,10 +7,11 @@ const DropDownSearch = ({
   globalArea,
   isOpen,
   setIsopen,
-  locationClicked,
   setSearching,
   setArea,
   setSearchPoint,
+  userClickMap,
+  setUserClickMap,
 }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
@@ -48,6 +49,7 @@ const DropDownSearch = ({
     setArea(value);
     handleClose();
     setSearchPoint(value.coordinates);
+    setUserClickMap(false);
   };
 
   return (
@@ -71,10 +73,10 @@ const DropDownSearch = ({
             onChange={(e) => {
               handleChange(e.target.value);
             }}
-            value={search.name}
-            placeholder={globalArea?.ntaname || ""}
+            value={userClickMap ? globalArea?.ntaname || "" : search.name || ""}
             onClick={(e) => e.target.select()}
           />
+
           <div className={styles.image}>
             <Image
               alt={"/icons/magni.svg"}

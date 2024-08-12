@@ -9,6 +9,7 @@ import Map, {
   Source,
 } from "react-map-gl";
 import {
+  BASE_URL_DEV,
   getChoroplethDataFunction,
   getChoroplethPointDataFunction,
   getPOIDetailPointNewGoodCityFunction,
@@ -190,6 +191,9 @@ const AccessibilityMenu = () => {
 
   const mapRef = useRef(null);
 
+  const isFirstRenderA = useRef(true);
+  const isFirstRenderB = useRef(true);
+
   const [area1, setArea1] = useState(null);
   const [area2, setArea2] = useState(null);
 
@@ -250,14 +254,15 @@ const AccessibilityMenu = () => {
         const features = map.queryRenderedFeatures(e.point, {
           layers: ["polygon-layer"],
         });
+        setUserClickMap(true); //user Click the map for search purpose
 
         if (features.length > 0) {
           const clickedFeature = features[0];
           const polygonCoordinates = extractPolygonCoordinates(
             clickedFeature.geometry.coordinates
           );
-          console.log("original", clickedFeature.geometry.coordinates);
-          console.log("my modification", polygonCoordinates);
+          // console.log("original", clickedFeature.geometry.coordinates);
+          // console.log("my modification", polygonCoordinates);
 
           if (clickMode === "start") {
             setGlobalAreaA(clickedFeature.properties);
@@ -318,6 +323,8 @@ const AccessibilityMenu = () => {
         longitude: viewport.longitude,
         latitude: viewport.latitude,
         zoom: viewport.zoom,
+        maxZoom: 14,
+        minZoom: 10,
       }}
       onLoad={() => console.log("Map loaded successfully")}
       style={{ height: "calc(100vh - 196px)", width: "100%" }}
@@ -445,13 +452,12 @@ const AccessibilityMenu = () => {
         </Marker>
       ))}
 
-      {searchPointA?.length > 0 && (
+      {/* {searchPointA?.length > 0 && (
         <Marker
           key={"search_A"}
           latitude={searchPointA?.[1]}
           longitude={searchPointA?.[0]}
         >
-          {/* <PersonPinCircleIcon style={{ color: "red", fontSize: "40px" }} /> */}
           <SearchpointAWrapper />
         </Marker>
       )}
@@ -462,10 +468,9 @@ const AccessibilityMenu = () => {
           latitude={searchPointB?.[1]}
           longitude={searchPointB?.[0]}
         >
-          {/* <PersonPinCircleIcon style={{ color: "blue", fontSize: "40px" }} /> */}
           <SearchpointBWrapper />
         </Marker>
-      )}
+      )} */}
 
       {/* {hoveredFeature && hoveredFeature?.feature?.properties && (
         <div
@@ -487,6 +492,64 @@ const AccessibilityMenu = () => {
     </Map>
   );
 
+  const fetchDataAndSetPolygon = async (url, setPolygon) => {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+      const data = await response.json();
+      const polygonCoordinates = extractPolygonCoordinates(
+        data.geometry.coordinates
+      );
+      setPolygon({
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            geometry: {
+              type: "Polygon",
+              coordinates: [polygonCoordinates],
+            },
+            properties: {
+              id: 1,
+              name: "Square",
+            },
+          },
+        ],
+      });
+    } catch (error) {
+      console.error("There was a problem with the fetch operation:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (isFirstRenderA.current) {
+      isFirstRenderA.current = false;
+    } else {
+      const encodedName = encodeURIComponent(globalAreaA.name);
+      fetchDataAndSetPolygon(
+        `http://3.254.129.148:5001/goodcity/score?city=New%20York&location=${encodedName}&level=nta&f=geojson`,
+        setPolygonStart
+      );
+    }
+  }, [globalAreaA]);
+
+  useEffect(() => {
+    //http://3.254.129.148:5001
+    //${BASE_URL_DEV}
+    if (isFirstRenderB.current) {
+      isFirstRenderB.current = false;
+    } else {
+      const encodedName = encodeURIComponent(globalAreaB.name);
+      fetchDataAndSetPolygon(
+        `http://3.254.129.148:5001/goodcity/score?city=New%20York&location=${encodedName}&level=nta&f=geojson`,
+        setPolygonEnd
+      );
+    }
+  }, [globalAreaB]);
+
+  const [userClickMap, setUserClickMap] = useState(false);
   return (
     <>
       <Wrapper>
@@ -497,16 +560,14 @@ const AccessibilityMenu = () => {
           Area 1
         </div>
         <Search
-          locationClicked={poiData?.metadata?.placename?.text}
           globalArea={globalAreaA}
-          setSearching={setSearching}
           isOpen={isOpen}
           setIsopen={setIsopen}
-          setViewport={setViewport}
-          viewport={viewport}
+          setSearching={setSearching}
           setArea={setGlobalAreaA}
           setSearchPoint={setSearchPoint}
-          setClickMode={setClickMode}
+          userClickMap={userClickMap}
+          setUserClickMap={setUserClickMap}
         />
 
         <div>
@@ -516,32 +577,21 @@ const AccessibilityMenu = () => {
           Area 2
         </div>
         <Search
-          setSearchPoint={setSearchPointB}
-          setClickMode={setClickMode}
           globalArea={globalAreaB}
-          locationClicked={poiData?.metadata?.placename?.text}
-          setSearching={setSearchingAreaB}
           isOpen={isOpen}
           setIsopen={setIsopen}
-          setViewport={setViewport}
-          viewport={viewport}
+          setSearching={setSearchingAreaB}
           setArea={setGlobalAreaB}
+          setSearchPoint={setSearchPointB}
+          userClickMap={userClickMap}
+          setUserClickMap={setUserClickMap}
         />
       </Wrapper>
       <div>
         <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
       </div>
 
-      <Summary
-        // searching={searching}
-        // resultDataSearchB={resultDataSearchB}
-        // viewport={viewport}
-        resultDataSearch={resultDataSearch}
-        area1={area1}
-        area2={area2}
-        globalAreaA={globalAreaA}
-        globalAreaB={globalAreaB}
-      />
+      <Summary globalAreaA={globalAreaA} globalAreaB={globalAreaB} />
 
       {/* <Legend /> */}
     </>

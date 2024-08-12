@@ -45,7 +45,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     radar: {
       radius: "50%",
       shape: "polygon", // Shape of the radar
-      indicator: indicatorNames?.map((name) => ({ name, max: 100 })), // Radar indicators
+      indicator: indicatorNames?.map((name) => ({ name, max: 95 })), // Radar indicators
     },
     series: [
       {
