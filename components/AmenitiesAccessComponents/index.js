@@ -529,25 +529,25 @@ const AccessibilityMenu = () => {
     } else {
       const encodedName = encodeURIComponent(globalAreaA.name);
       fetchDataAndSetPolygon(
-        `http://3.254.129.148:5001/goodcity/score?city=New%20York&location=${encodedName}&level=nta&f=geojson`,
+        `${BASE_URL_DEV}/goodcity/score?city=New%20York&location=${encodedName}&level=nta&f=geojson`,
         setPolygonStart
       );
     }
   }, [globalAreaA]);
 
   useEffect(() => {
-    //http://3.254.129.148:5001
     //${BASE_URL_DEV}
     if (isFirstRenderB.current) {
       isFirstRenderB.current = false;
     } else {
       const encodedName = encodeURIComponent(globalAreaB.name);
       fetchDataAndSetPolygon(
-        `http://3.254.129.148:5001/goodcity/score?city=New%20York&location=${encodedName}&level=nta&f=geojson`,
+        `${BASE_URL_DEV}/goodcity/score?city=New%20York&location=${encodedName}&level=nta&f=geojson`,
         setPolygonEnd
       );
     }
   }, [globalAreaB]);
+  //http://3.254.129.148:5001
 
   const [userClickMap, setUserClickMap] = useState(false);
   return (
