@@ -127,7 +127,7 @@ export const WalkScoreWrapper = styled.div`
     padding: 5%;
     background-color: #f9fafb;
     border-radius: 6px;
-    margin: 1rem 0;
+    margin: 1rem 0 -1rem 0;
   }
   .red-dot {
     width: 10px;

@@ -15,7 +15,7 @@ const DropDownSearch = ({
 }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
-
+  const [inputValue, setInputValue] = useState("");
   useEffect(() => {
     if (search !== "") {
       const ListLocation = async function () {
@@ -28,7 +28,12 @@ const DropDownSearch = ({
     }
   }, [search]);
 
+  useEffect(() => {
+    setInputValue(userClickMap ? globalArea?.ntaname || "" : search.name || "");
+  }, [userClickMap, globalArea, search]);
+
   function handleChange(event) {
+    setInputValue(event);
     setIsopen(true);
     if (event.length > 0) {
       setSearch(event);
@@ -50,6 +55,7 @@ const DropDownSearch = ({
     handleClose();
     setSearchPoint(value.coordinates);
     setUserClickMap(false);
+    setInputValue("");
   };
 
   return (
@@ -73,8 +79,11 @@ const DropDownSearch = ({
             onChange={(e) => {
               handleChange(e.target.value);
             }}
-            value={userClickMap ? globalArea?.ntaname || "" : search.name || ""}
-            onClick={(e) => e.target.select()}
+            value={inputValue ? inputValue : search.name}
+            onClick={(e) => {
+              e.target.select();
+              setUserClickMap(false);
+            }}
           />
 
           <div className={styles.image}>

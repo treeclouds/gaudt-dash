@@ -536,7 +536,6 @@ const AccessibilityMenu = () => {
   }, [globalAreaA]);
 
   useEffect(() => {
-    //${BASE_URL_DEV}
     if (isFirstRenderB.current) {
       isFirstRenderB.current = false;
     } else {
@@ -548,6 +547,7 @@ const AccessibilityMenu = () => {
     }
   }, [globalAreaB]);
   //http://3.254.129.148:5001
+  //${BASE_URL_DEV}
 
   const [userClickMap, setUserClickMap] = useState(false);
   return (
