@@ -1,9 +1,3 @@
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import Checkbox from "@mui/material/Checkbox";
-import FormControl from "@mui/material/FormControl";
-import ListItemText from "@mui/material/ListItemText";
-import MenuItem from "@mui/material/MenuItem";
-import Slider from "@mui/material/Slider";
 import "mapbox-gl/dist/mapbox-gl.css";
 import Image from "next/image";
 import React, { useEffect, useState, useCallback, useMemo } from "react";
@@ -16,29 +10,12 @@ import Map, {
 } from "react-map-gl";
 import { circle as turfCircle } from "@turf/turf";
 import {
-  getIsochroneJsonFunction,
-  getNearByPointIconBuildingFunction,
-  getPOIFunction,
+  getPOIIconBuildingSimulation,
   getSimulationAccesibilityScoreFunction,
 } from "../../api/saga";
-import Filter from "../filter/components/layer";
-import {
-  CustomMarker,
-  CustomTimeWrapper,
-  StyledSelect,
-  Wrapper,
-} from "./element";
-import Legend from "./Legend";
+import { CustomMarker, Wrapper } from "./element";
 import Summary from "./Summary";
-
-import EmptyComponent from "./EmptyContent";
 import Search from "./dropDownSearch";
-import {
-  GoogleMap,
-  LoadScript,
-  Marker as MarkerGoogle,
-  Polygon,
-} from "@react-google-maps/api";
 
 const AccessibilityMenu = () => {
   const intialData = [
@@ -83,14 +60,25 @@ const AccessibilityMenu = () => {
     totalNewScore,
     setTotalNewScore,
   };
-  const [isoData, setIsoData] = useState(null);
+  const initialCategories = [
+    "childcare_facility",
+    "community_center",
+    "food_access",
+    "greenspace",
+    "primary_healthcare",
+    "public_transit",
+    "retail",
+    "sports_recreation",
+  ];
+  const [displayCategory, setDisplayCategory] = useState(initialCategories);
+  const [deletedCategory, setDeletedCategory] = useState(initialCategories);
+
   const [iconBuildings, setIconBuildings] = useState(null);
   const [poiData, setPoiData] = useState(null);
   const [miniReload, setMiniReload] = useState(false);
   const [isOpen, setIsopen] = useState(false);
   const [summaryPOI, setSummaryPOI] = useState([]);
   const [loadingsummaryPOI, setLoadingsummaryPOI] = useState(true);
-
   const token =
     "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 
@@ -123,102 +111,6 @@ const AccessibilityMenu = () => {
   };
 
   useEffect(() => {
-    const POI = async function () {
-      let payload2 = {
-        limit: 50,
-        radius: 800,
-        location: `${viewport.longitude},${viewport.latitude}`,
-      };
-
-      const result = await getPOIFunction(payload2, token);
-      if (result?.status === 200) {
-        const minDistances = {};
-
-        const filteredArray = result?.data?.dataset.source.reduce(
-          (result, item) => {
-            const category = item.category;
-            const distance = item.distance;
-
-            if (!minDistances[category] || distance < minDistances[category]) {
-              minDistances[category] = distance;
-              result[category] = [item];
-            } else if (distance === minDistances[category]) {
-              result[category].push(item);
-            }
-
-            return result;
-          },
-          {}
-        );
-
-        const finalResult = Object.values(filteredArray).flatMap(
-          (items) => items
-        );
-
-        result.data.dataset.source = finalResult;
-
-        setPoiData(result?.data);
-
-        let poiDataID = result?.data?.metadata?.json_id;
-        if (poiDataID) {
-          const encodedUrl = poiDataID.replace("+", "%2B");
-          const resultIcon = await getNearByPointIconBuildingFunction(
-            encodedUrl
-          );
-          if (resultIcon?.status === 200) {
-            let modifiedFeatures;
-
-            modifiedFeatures = resultIcon?.data?.features?.filter((val) => {
-              const zoomToAcceptedCategories = {
-                13: ["Mall", "Airport", "Hospital", "University", "College"],
-                14: [
-                  "Museum",
-                  "Park",
-                  "Supermarket",
-                  "Marketplace",
-                  "Convenience Store",
-                ],
-                15: [
-                  "Car Parking",
-                  "Gas Station",
-                  "Clinic",
-                  "Stadium",
-                  "Commercial Area",
-                  "Fire Station",
-                ],
-                16: [
-                  "Playground",
-                  "Church",
-                  "Pitch",
-                  "Place of Worship",
-                  "Kindergarten",
-                  "Dentist",
-                  "Pharmacy",
-                  "Buddhist Temple",
-                ],
-                17: ["Hotel", "Bakery", "Restaurant", "Cafe", "Mosque"],
-              };
-              if (zoom >= 18) {
-                return true;
-              }
-              const acceptedCategories = zoomToAcceptedCategories[zoom];
-              if (acceptedCategories) {
-                return acceptedCategories.includes(val.properties.category_en);
-              }
-            });
-            const modifiedResultIcon = {
-              ...resultIcon.data,
-              features: modifiedFeatures,
-            };
-            const originalIcon = { ...resultIcon.data };
-            setIconBuildings(modifiedResultIcon); //display initially first
-            setOriginalIconBuildings(originalIcon); //for generate whole iconPOI for filter without API
-          }
-        }
-      }
-      return result;
-    };
-
     const POISummaryList = async function () {
       let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
       setLoadingsummaryPOI(true);
@@ -231,103 +123,45 @@ const AccessibilityMenu = () => {
       }
       return result;
     };
+
+    const POIIconsOnMap = async function () {
+      let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
+      const result = await getPOIIconBuildingSimulation(coordinatePoint);
+
+      if (result.status === 200) {
+        setIconBuildings(result.data.poi);
+        setDeletedCategory(initialCategories);
+      }
+    };
     POISummaryList();
-    POI();
+    POIIconsOnMap();
     return () => {
       setPoiData(null);
+      setIconBuildings(null);
+      setDeletedCategory(initialCategories);
     };
   }, [viewport]); // eslint-disable-line
+  const filteredDisplayCategory = initialCategories.filter(
+    (category) => !deletedCategory.includes(category)
+  );
+  useEffect(() => {
+    const initialCategories = [
+      "childcare_facility",
+      "community_center",
+      "food_access",
+      "greenspace",
+      "primary_healthcare",
+      "public_transit",
+      "retail",
+      "sports_recreation",
+    ];
+    setDisplayCategory(initialCategories);
+    setDisplayCategory(filteredDisplayCategory);
+  }, [deletedCategory]);
 
   const [originalIcon, setOriginalIconBuildings] = useState(null);
   const handleZoom = (newZoom) => {
     setZoom(Math.round(newZoom));
-    handleIconBuildingsModification(); // useCallback for performance
-  };
-
-  const handleIconBuildingsModification = useCallback(() => {
-    let modifiedFeatures = originalIcon?.features?.filter((val) => {
-      const zoomToAcceptedCategories = {
-        13: ["Mall", "Airport", "Hospital", "University", "College"],
-        14: [
-          "Mall",
-          "Airport",
-          "Hospital",
-          "University",
-          "College",
-          "Museum",
-          "Park",
-          "Supermarket",
-          "Marketplace",
-          "Convenience Store",
-        ],
-        15: [
-          "Car Parking",
-          "Gas Station",
-          "Clinic",
-          "Stadium",
-          "Commercial Area",
-          "Fire Station",
-          "Museum",
-          "Park",
-          "Supermarket",
-          "Marketplace",
-          "Convenience Store",
-        ],
-        16: [
-          "Car Parking",
-          "Gas Station",
-          "Clinic",
-          "Stadium",
-          "Commercial Area",
-          "Fire Station",
-          "Playground",
-          "Church",
-          "Pitch",
-          "Place of Worship",
-          "Kindergarten",
-          "Dentist",
-          "Pharmacy",
-          "Buddhist Temple",
-        ],
-        17: [
-          "Hotel",
-          "Bakery",
-          "Restaurant",
-          "Cafe",
-          "Mosque",
-          "Playground",
-          "Church",
-          "Pitch",
-          "Place of Worship",
-          "Kindergarten",
-          "Dentist",
-          "Pharmacy",
-          "Buddhist Temple",
-        ],
-      };
-      if (zoom >= 18) {
-        return true;
-      }
-      const acceptedCategories = zoomToAcceptedCategories[zoom];
-      if (acceptedCategories) {
-        return acceptedCategories.includes(val.properties.category_en);
-      }
-    });
-    const modifiedResultIcon = {
-      ...originalIcon,
-      features: modifiedFeatures,
-    };
-    setIconBuildings(modifiedResultIcon);
-  }, [originalIcon, zoom]);
-
-  const filteredIconBuildings = {
-    ...iconBuildings,
-    features:
-      buildingCategoryAccepted.length === 0
-        ? iconBuildings?.features
-        : iconBuildings?.features?.filter((feature) =>
-            buildingCategoryAccepted.includes(feature?.properties?.category_en)
-          ),
   };
 
   const commonMapView = (
@@ -381,6 +215,30 @@ const AccessibilityMenu = () => {
           </div>
         </CustomMarker>
       </Marker>
+      {iconBuildings
+        ?.filter((val) => displayCategory.includes(val.category))
+        ?.map((item, dataIndex) =>
+          item.coordinates.map((coordinates, coordIndex) => (
+            <Marker
+              key={`${dataIndex}-${coordIndex}`}
+              latitude={coordinates.lat}
+              longitude={coordinates.lng}
+            >
+              <CustomMarker>
+                <div className="marker-container">
+                  <div style={{ color: "blue", fontSize: "24px" }}>
+                    <Image
+                      src={`/icons_maki/${item.icon}.svg`}
+                      alt="Icon"
+                      width={15}
+                      height={15}
+                    />
+                  </div>
+                </div>
+              </CustomMarker>
+            </Marker>
+          ))
+        )}
       <Source id="circle" type="geojson" data={circleFeature}>
         <Layer
           id="circle-outline"
@@ -423,6 +281,8 @@ const AccessibilityMenu = () => {
         viewport={viewport}
         loadingsummaryPOI={loadingsummaryPOI}
         buildingCategoryAccepted={buildingCategoryAccepted}
+        setDeletedCategory={setDeletedCategory}
+        deletedCategory={deletedCategory}
       />
     </>
   );

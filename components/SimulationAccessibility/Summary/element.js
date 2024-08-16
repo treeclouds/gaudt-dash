@@ -39,11 +39,10 @@ export const Wrapper = styled.div`
 export const SummaryWrapper = styled.div`
   display: grid;
   grid-template-columns: 9% 1fr;
-  border: 1px solid #d0d5dd;
   border-radius: 6px;
   margin-bottom: 1rem;
   padding: 2% 4% 5% 2%;
-
+  border: 1px solid #d0d5dd;
   .primary {
     color: #625adf;
     font-weight: 600;
@@ -135,6 +134,7 @@ export const SummaryWrapper = styled.div`
     font-size: 1rem;
     cursor: pointer;
     transition: background 0.3s, border-color 0.3s;
+    text-align: center;
   }
 
   .styled-button:hover {

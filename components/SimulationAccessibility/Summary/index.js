@@ -1,26 +1,18 @@
+import AddIcon from "@mui/icons-material/Add";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import Button from "@mui/material/Button";
+import Skeleton from "@mui/material/Skeleton";
 import Image from "next/image";
-import React, { useEffect, useState, useRef } from "react";
+import Switch from "@mui/material/Switch";
+import React, { useEffect, useRef, useState } from "react";
+import { postSimulationFunction } from "../../../api/saga";
 import {
   ContentWrapper,
   SummaryWrapper,
   Wrapper,
   WrapperCalculation,
 } from "./element";
-import Button from "@mui/material/Button";
-import { StyledSelect } from "../element";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import Checkbox from "@mui/material/Checkbox";
-import FormControl from "@mui/material/FormControl";
-import ListItemText from "@mui/material/ListItemText";
-import MenuItem from "@mui/material/MenuItem";
-import Skeleton from "@mui/material/Skeleton";
-import Box from "@mui/material/Box";
-
-import {
-  getPOICategorySimulationFunction,
-  postSimulationFunction,
-} from "../../../api/saga";
-import { LoadingScreen } from "../..";
 const SummaryList = ({
   miniReload,
   type,
@@ -35,10 +27,13 @@ const SummaryList = ({
   applyFilter,
   reset,
   setTotalUpdatePOI,
+  setDeletedCategory,
+  deletedCategory,
 }) => {
   const [modifyPOI, setModifyPOI] = useState(false);
   const [value, setValue] = useState(0);
   const [newSummaryPOI, setNewSummaryPOI] = useState([]);
+  const [deleteCategory, setDeleteCategory] = useState(false);
   const { generateValue, setGenerateValue } = generateValueProps;
 
   const incrementNumber = (category) => {
@@ -116,6 +111,13 @@ const SummaryList = ({
         sports_recreation: 0,
       };
 
+      //change value object to 0 if user click on hide icon
+      deletedCategory.forEach((key) => {
+        if (newPOI.hasOwnProperty(key)) {
+          newPOI[key] = 0;
+        }
+      });
+
       let payload = {
         present_score: present_score,
         present_poi: present_poi,
@@ -148,6 +150,17 @@ const SummaryList = ({
     }
     submitData();
   }, [applyFilter, reset]);
+
+  const handleIcon = (type, category) => {
+    if (type === "delete") {
+      setDeleteCategory(false);
+      setDeletedCategory((prev) => [...prev, category]);
+      setValue(0); //turn value to 0 when user click
+    } else {
+      setDeleteCategory(true);
+      setDeletedCategory((prev) => prev.filter((item) => item !== category));
+    }
+  };
 
   return (
     <SummaryWrapper
@@ -195,6 +208,15 @@ const SummaryList = ({
           </div>
         </div>
         <hr />
+        <div style={{ float: "left" }}>
+          <Switch
+            size="small"
+            checked={deleteCategory}
+            onChange={() =>
+              handleIcon(deleteCategory ? "delete" : "add", data.category)
+            }
+          />
+        </div>
         <div className="title-score" style={{ float: "right" }}>
           {modifyPOI && value > 0 ? (
             <div className="modify-section">
@@ -208,7 +230,7 @@ const SummaryList = ({
                 className="styled-button primary"
                 onClick={() => editPoi(data.category)}
               >
-                +
+                <AddIcon fontSize="small" />
               </button>
             </div>
           )}
@@ -222,6 +244,8 @@ const Summary = ({
   loadingsummaryPOI,
   summaryPOI,
   generateTotalScoreProps,
+  setDeletedCategory,
+  deletedCategory,
 }) => {
   const [miniReload, setMiniReload] = useState(true);
   const { totalNewScore, setTotalNewScore } = generateTotalScoreProps;
@@ -418,6 +442,8 @@ const Summary = ({
                   setTotalNewScore={setTotalNewScore}
                   reset={reset}
                   setTotalUpdatePOI={setTotalUpdatePOI}
+                  setDeletedCategory={setDeletedCategory}
+                  deletedCategory={deletedCategory}
                 />
               </div>
             ))

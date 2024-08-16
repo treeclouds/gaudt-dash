@@ -27,7 +27,6 @@ export async function getDataAffordability() {
         axios.spread((data1, data2, data3, data4, data5) => {
           // const result = data1.data.features
           // output of req.
-          console.log("data1", data1, "data2", data2);
           // const result = data1 + data2 + data3 + data4 + data5
           // console.log("RESULT", result)
 
@@ -467,6 +466,21 @@ export async function getSimulationAccesibilityScoreFunction(coordinate) {
     axios
       .get(
         `${BASE_URL_DEV}/goodcity/score?city=New%20York&coordinates=${coordinate}&type=accessibility&f=json`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getPOIIconBuildingSimulation(coordinate) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?coordinates=${coordinate}&radius=800&type=accessibility&f=json`
       )
       .then((res) => {
         resolve(res);
