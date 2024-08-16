@@ -155,7 +155,6 @@ const SummaryList = ({
     if (type === "delete") {
       setDeleteCategory(false);
       setDeletedCategory((prev) => [...prev, category]);
-      setValue(0); //turn value to 0 when user click
     } else {
       setDeleteCategory(true);
       setDeletedCategory((prev) => prev.filter((item) => item !== category));
