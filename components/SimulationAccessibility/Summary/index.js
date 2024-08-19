@@ -28,7 +28,6 @@ const SummaryList = ({
   reset,
   setTotalUpdatePOI,
   setDeletedCategory,
-  deletedCategory,
 }) => {
   const [modifyPOI, setModifyPOI] = useState(false);
   const [value, setValue] = useState(0);
@@ -112,11 +111,11 @@ const SummaryList = ({
       };
 
       //change value object to 0 if user click on hide icon
-      deletedCategory.forEach((key) => {
-        if (newPOI.hasOwnProperty(key)) {
-          newPOI[key] = 0;
-        }
-      });
+      // deletedCategory.forEach((key) => {
+      //   if (newPOI.hasOwnProperty(key)) {
+      //     newPOI[key] = 0;
+      //   }
+      // });
 
       let payload = {
         present_score: present_score,
@@ -218,7 +217,7 @@ const SummaryList = ({
         </div>
         <div className="title-score" style={{ float: "right" }}>
           {modifyPOI && value > 0 ? (
-            <div className="modify-section">
+            <div className="modify-section no-select">
               <span onClick={() => decreaseNumber(data.category)}> - </span>
               <label> {value} </label>
               <span onClick={() => incrementNumber(data.category)}> + </span>
@@ -442,7 +441,6 @@ const Summary = ({
                   reset={reset}
                   setTotalUpdatePOI={setTotalUpdatePOI}
                   setDeletedCategory={setDeletedCategory}
-                  deletedCategory={deletedCategory}
                 />
               </div>
             ))

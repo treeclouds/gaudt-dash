@@ -160,6 +160,12 @@ export const SummaryWrapper = styled.div`
       padding: 0 0.5rem; /* Optional: Add padding for better click targets */
     }
   }
+  .no-select {
+    user-select: none; /* Standard syntax */
+    -webkit-user-select: none; /* For Safari */
+    -moz-user-select: none; /* For Firefox */
+    -ms-user-select: none; /* For Internet Explorer/Edge */
+  }
 `;
 
 export const ContentWrapper = styled.div`
