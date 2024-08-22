@@ -172,7 +172,7 @@ const AccessibilityMenu = () => {
         zoom: viewport.zoom,
       }}
       style={{ height: "calc(100vh - 196px)", width: "100%" }}
-      mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
+      mapStyle="mapbox://styles/kyotokal/cljp4z80500re01p51k963rcl"
       mapboxAccessToken={token}
       onClick={handleMapClick}
       onZoom={(e) => {

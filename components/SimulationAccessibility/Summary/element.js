@@ -5,7 +5,7 @@ export const Wrapper = styled.div`
   top: 115px; /* Adjust this value based on your requirement */
   bottom: 0; /* Set bottom to 0 to ensure it stretches to the bottom of the viewport */
   right: 0;
-  width: 35vw;
+  width: 36vw;
   background-color: white;
   z-index: 101;
   overflow-y: auto; /* Add overflow-y auto to allow scrolling if content exceeds viewport height */
@@ -39,6 +39,7 @@ export const Wrapper = styled.div`
 export const SummaryWrapper = styled.div`
   display: grid;
   grid-template-columns: 9% 1fr;
+
   border-radius: 6px;
   margin-bottom: 1rem;
   padding: 2% 4% 5% 2%;
