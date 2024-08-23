@@ -7,6 +7,7 @@ import Image from "next/image";
 import Switch from "@mui/material/Switch";
 import React, { useEffect, useRef, useState } from "react";
 import { postSimulationFunction } from "../../../api/saga";
+import AddBoxIcon from "@mui/icons-material/AddBox";
 import {
   ContentWrapper,
   SummaryWrapper,
@@ -190,7 +191,7 @@ const SummaryList = ({
               <div className="title-score">
                 {value > 0 && (
                   <p className="t14-regular grey">
-                    <span className="primary">Added</span>{" "}
+                    <span className="primary">Add</span>{" "}
                     {data?.poi_count + value} {data?.title}
                   </p>
                 )}
