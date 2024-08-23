@@ -191,7 +191,7 @@ const SummaryList = ({
               <div className="title-score">
                 {value > 0 && (
                   <p className="t14-regular grey">
-                    <span className="primary">Add</span>{" "}
+                    <span className="primary">New</span>{" "}
                     {data?.poi_count + value} {data?.title}
                   </p>
                 )}
