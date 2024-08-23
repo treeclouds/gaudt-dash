@@ -188,21 +188,19 @@ const SummaryList = ({
           <div>
             {!reset && newSummaryPOI?.new_score?.[data?.category] ? (
               <div className="title-score">
-                <p className="t14-regular grey">
-                  <span className="primary">New</span>{" "}
-                  {value > 0 ? data?.poi_count + value : value} {data?.title}
-                </p>
-                {value > 0 ? (
+                {value > 0 && (
+                  <p className="t14-regular grey">
+                    <span className="primary">Added</span>{" "}
+                    {data?.poi_count + value} {data?.title}
+                  </p>
+                )}
+                {value > 0 && (
                   <div className="new-box t12-bold">
                     {newSummaryPOI?.new_score?.[data?.category]}
                   </div>
-                ) : null}
+                )}
               </div>
-            ) : (
-              <>
-                <p className="t14-regular primary">New</p>
-              </>
-            )}
+            ) : null}
           </div>
         </div>
         <hr />
@@ -377,13 +375,13 @@ const Summary = ({
         </div>
       </WrapperCalculation>
       <br />
-      <p className="t14-regular">
+      {/* <p className="t14-regular">
         Transportation costs are considered affordable if they are 15% or less
         of household income, or $9,258/yr for the Regional Typical Household. In
         this location, estimated driving costs for this household are
         $15,419/yr.
-      </p>
-      <hr />
+      </p> */}
+      {/* <hr /> */}
 
       <p className="t14-bold">POIs within 800 m radius</p>
 
