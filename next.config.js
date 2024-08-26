@@ -60,6 +60,17 @@ module.exports = {
     // Adjust exportsFields if needed
     config.resolve.exportsFields = [];
 
+    // Add babel-loader configuration for 'rbush'
+    config.module.rules.push({
+      test: /rbush/,
+      use: {
+        loader: "babel-loader",
+        options: {
+          presets: ["@babel/preset-env"],
+        },
+      },
+    });
+
     return config;
   },
 };
