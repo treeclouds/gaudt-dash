@@ -10,6 +10,7 @@ import Map, {
 } from "react-map-gl";
 import { circle as turfCircle } from "@turf/turf";
 import {
+  getPOIFunction,
   getPOIIconBuildingSimulation,
   getSimulationAccesibilityScoreFunction,
 } from "../../api/saga";
@@ -133,8 +134,24 @@ const AccessibilityMenu = () => {
         setDeletedCategory(initialCategories);
       }
     };
+
+    const POIGeneralInfo = async function () {
+      let payload2 = {
+        limit: 50,
+        radius: 800,
+        location: `${viewport.longitude},${viewport.latitude}`,
+      };
+
+      const result = await getPOIFunction(payload2, token);
+
+      if (result.status === 200) {
+        setPoiData(result.data);
+      }
+    };
+
     POISummaryList();
     POIIconsOnMap();
+    POIGeneralInfo(); //for displaying location name when clicked
     return () => {
       setPoiData(null);
       setIconBuildings(null);
