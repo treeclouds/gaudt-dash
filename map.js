@@ -20,7 +20,7 @@ export default () => {
       });
 
       viewer.camera.flyTo({
-        destination: Cartesian3.fromDegrees(-122.4175, 37.655, 400),
+        destination: Cartesian3.fromDegrees(-74.006, 40.7128, 400),
         orientation: {
           heading: CesiumMath.toRadians(0.0),
           pitch: CesiumMath.toRadians(-15.0),
