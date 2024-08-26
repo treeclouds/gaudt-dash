@@ -4,6 +4,10 @@ const Map = dynamic(() => import("../../map"), {
   ssr: false,
 });
 
-export default () => {
+// Assign the arrow function to a variable
+const CesiumMapPage = () => {
   return <Map />;
 };
+
+// Export the component with a display name
+export default CesiumMapPage;

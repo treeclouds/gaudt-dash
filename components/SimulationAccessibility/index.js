@@ -117,6 +117,7 @@ const AccessibilityMenu = () => {
       const result = await getSimulationAccesibilityScoreFunction(
         coordinatePoint
       );
+      console.log(result.data);
       if (result.status === 200) {
         setSummaryPOI(result.data);
         setLoadingsummaryPOI(false);
