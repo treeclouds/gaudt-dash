@@ -34,10 +34,12 @@ const SummaryList = ({
   const [value, setValue] = useState(0);
   const [newSummaryPOI, setNewSummaryPOI] = useState([]);
   const [deleteCategory, setDeleteCategory] = useState(false);
+  const [modifyNumberPoi, setModifyNumberPoi] = useState(false);
   const { generateValue, setGenerateValue } = generateValueProps;
 
   const incrementNumber = (category) => {
     setMiniReload(!miniReload);
+    setModifyNumberPoi(true);
     if (value < 10) {
       setValue((prevNumber) => {
         const newValue = prevNumber + 1;
@@ -57,6 +59,8 @@ const SummaryList = ({
 
   const decreaseNumber = (category) => {
     setMiniReload(!miniReload);
+    setModifyNumberPoi(true);
+
     setValue((prevNumber) => {
       const newValue = prevNumber - 1;
       return newValue;
@@ -75,6 +79,7 @@ const SummaryList = ({
     setMiniReload(!miniReload);
     setModifyPOI(true);
     setValue(1); // Start from 1 when editing
+    setModifyNumberPoi(true);
     setNewPOI((prevPOI) => {
       return {
         ...prevPOI,
@@ -89,6 +94,7 @@ const SummaryList = ({
       return;
     }
     setGenerateValue(true);
+    setModifyNumberPoi(false);
     const submitData = async () => {
       let present_score = summaryPOI?.poi?.reduce((acc, val) => {
         acc[val.category] = val.score;
@@ -186,23 +192,32 @@ const SummaryList = ({
             <p className="t14-regular grey">{`${data?.poi_count} ${data?.title}`}</p>
             <div className="current-box t12-bold">{data?.score}</div>
           </div>
-          <div>
-            {!reset && newSummaryPOI?.new_score?.[data?.category] ? (
-              <div className="title-score">
-                {value > 0 && (
+        </div>
+
+        <div>
+          {!reset && newSummaryPOI?.new_score?.[data?.category] ? (
+            <div className="title-score">
+              {value > 0 && (
+                <>
                   <p className="t14-regular grey">
-                    <span className="primary">New</span>{" "}
                     {data?.poi_count + value} {data?.title}
                   </p>
-                )}
-                {value > 0 && (
+                </>
+              )}
+              {modifyNumberPoi ? (
+                <div className="box-empty t12-bold">...</div>
+              ) : value > 0 ? (
+                <>
+                  <span className="primary" style={{ float: "right" }}>
+                    New
+                  </span>
                   <div className="new-box t12-bold">
                     {newSummaryPOI?.new_score?.[data?.category]}
                   </div>
-                )}
-              </div>
-            ) : null}
-          </div>
+                </>
+              ) : null}
+            </div>
+          ) : null}
         </div>
         <hr />
         <div style={{ float: "left" }}>
@@ -376,13 +391,6 @@ const Summary = ({
         </div>
       </WrapperCalculation>
       <br />
-      {/* <p className="t14-regular">
-        Transportation costs are considered affordable if they are 15% or less
-        of household income, or $9,258/yr for the Regional Typical Household. In
-        this location, estimated driving costs for this household are
-        $15,419/yr.
-      </p> */}
-      {/* <hr /> */}
 
       <p className="t14-bold">POIs within 800 m radius</p>
 
