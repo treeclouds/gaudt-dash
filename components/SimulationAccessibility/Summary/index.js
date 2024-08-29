@@ -193,7 +193,7 @@ const Summary = ({
   summaryPOI,
   generateTotalScoreProps,
   setDeletedCategory,
-  deletedCategory,
+  viewport,
 }) => {
   const [miniReload, setMiniReload] = useState(true);
   const { totalNewScore, setTotalNewScore } = generateTotalScoreProps;
@@ -266,6 +266,11 @@ const Summary = ({
     setNewPOI({});
   }, [poiData]);
 
+  useEffect(() => {
+    setReset(true);
+    setNewPOI({});
+    setTotalUpdatePOI(0);
+  }, [viewport]);
   let present_score = summaryPOI?.poi?.reduce((acc, val) => {
     acc[val.category] = val.score;
     return acc;

@@ -157,6 +157,8 @@ const AccessibilityMenu = () => {
       setPoiData(null);
       setIconBuildings(null);
       setDeletedCategory(initialCategories);
+    setTotalNewScore(0);
+
     };
   }, [viewport]); // eslint-disable-line
   const filteredDisplayCategory = initialCategories.filter(
