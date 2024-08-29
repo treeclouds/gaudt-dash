@@ -64,17 +64,26 @@ const DashboardHome = ({ token }) => {
       description: "Gain Walk score point for bike travel and transit",
       location: "/goodcity/amenities-access",
     },
-
     {
       id: 3,
-      title: "Transport Demand & Capacity",
-      date: "Coming soon",
-      disable: true,
+      title: "Proptech Analytics",
+      date: `${today.diff("2 July 2023", "days")} days ago`,
+      disable: false,
       logo: "/icons/transport-icon.svg",
-      description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/environment",
+      description: "Proptech Analytics",
+      location: "/proptech-analytics",
     },
+
+    // {
+    //   id: 3,
+    //   title: "Transport Demand & Capacity",
+    //   date: "Coming soon",
+    //   disable: true,
+    //   logo: "/icons/transport-icon.svg",
+    //   description:
+    //     "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+    //   location: "/environment",
+    // },
   ];
 
   const PeopleDummy = [
@@ -88,7 +97,16 @@ const DashboardHome = ({ token }) => {
         "Access critical insights into people movement with our dashboard, enabling you to analyze commuting patterns, peak travel times, activity distribution, and more. Leverage this data to design user-centered services and make informed planning decisions",
       location: "/peoplemovement",
     },
-
+    {
+      id: 2,
+      title: "SDK Analytics & Nudge",
+      date: `${today.diff("4 July 2023", "days")} days ago`,
+      disable: false,
+      logo: "/icons/policy-icon.svg",
+      description:
+        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+      location: "/sdk-analytics-nudge",
+    },
     {
       id: 3,
       title: "H+T Classic",
@@ -97,16 +115,6 @@ const DashboardHome = ({ token }) => {
       logo: "/icons/multi-icon.svg",
       description: "Leafmap example",
       location: "/leafmap",
-    },
-    {
-      id: 2,
-      title: "Policy Analysis",
-      date: `Coming soon`,
-      disable: true,
-      logo: "/icons/policy-icon.svg",
-      description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/",
     },
   ];
 

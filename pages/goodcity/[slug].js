@@ -23,11 +23,11 @@ const Accessibility = () => {
       icon: "/icons/monitorActive.svg",
       slug: "simulation",
     },
-    {
-      name: "Good City ",
-      icon: "/icons/monitorActive.svg",
-      slug: "default",
-    },
+    // {
+    //   name: "Good City ",
+    //   icon: "/icons/monitorActive.svg",
+    //   slug: "default",
+    // },
   ];
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
   const [section, setSection] = useState(1);
