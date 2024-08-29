@@ -89,6 +89,7 @@ const SummaryList = ({
       setModifyPOI(false);
       setValue(0);
       setTotalNewScore(0);
+      setNewPOI({});
     }
   }, [newSummaryPOI, reset]);
 
@@ -274,12 +275,11 @@ const Summary = ({
     acc[val.category] = val.poi_count;
     return acc;
   }, {});
-  const totalCalculationPOI = Object.values(newPOI).reduce(
-    (sum, value) => sum + value,
-    0
-  );
+
   const handleReset = async () => {
     setReset(true);
+    setNewPOI({});
+    setTotalUpdatePOI(0);
     const initialCategory = {
       childcare_facility: 0,
       community_center: 0,
@@ -306,12 +306,10 @@ const Summary = ({
       setNewSummaryPOI(result.data);
       setTotalNewScore(result.data.new_average_score);
       setGenerateValue(false);
-      setTotalUpdatePOI(0);
     }
   };
   const handleApply = async () => {
     setReset(false);
-
     let payload = {
       present_score: present_score,
       present_poi: present_poi,
@@ -321,6 +319,10 @@ const Summary = ({
       coordinates: summaryPOI.coordinates,
       type: summaryPOI.type,
     };
+    const totalCalculationPOI = Object.values(newPOI).reduce(
+      (sum, value) => sum + value,
+      0
+    );
 
     const result = await postSimulationFunction(payload);
     if (result.status === 200) {
@@ -369,7 +371,7 @@ const Summary = ({
             <label className="primary t14-regular">New</label>
             <br />
             <label className="grey t12-medium ">
-              {totalNewScore === 0 ? 0 : totalUpdatePOI} added POI
+              {totalUpdatePOI} added POI
             </label>
           </div>
           <div className="t14-bold new-box">
