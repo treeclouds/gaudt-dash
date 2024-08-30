@@ -15,7 +15,7 @@ const Accessibility = () => {
 
   const MenuList = [
     {
-      name: "Prospect Analytics",
+      name: "Proptech  Analytics",
       icon: "/icons/monitorActive.svg",
       slug: "main",
     },
