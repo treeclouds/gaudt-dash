@@ -145,7 +145,7 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
           </div>
         </div>
         <div className={styles.sidebarItemWrapper}>
-          <h2>People</h2>
+          <h2>PEOPLE</h2>
           <div className={styles.sidebarLinkWrapper}>
             <div>
               <img

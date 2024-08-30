@@ -393,3 +393,10 @@ a {
 .MuiOutlinedInput-notchedOutline {
   border: none;
 }
+
+.stickyMenu {
+  position: sticky;
+  top: 0; /* Adjust as needed */
+  z-index: 1000; /* Ensure it appears above other content */
+  background-color: white; /* Optional */
+}

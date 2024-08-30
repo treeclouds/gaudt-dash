@@ -17,7 +17,7 @@ const Accessibility = () => {
 
   const MenuList = [
     {
-      name: "SDK Data Analytic",
+      name: "SDK Data Analytics",
       icon: "/icons/monitorActive.svg",
       slug: "main",
     },
