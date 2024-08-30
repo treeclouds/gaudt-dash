@@ -71,7 +71,7 @@ const DashboardHome = ({ token }) => {
       disable: false,
       logo: "/icons/transport-icon.svg",
       description: "Proptech Analytics",
-      location: "/proptech-analytics",
+      location: "/proptech-analytics/main",
     },
 
     // {
@@ -105,7 +105,7 @@ const DashboardHome = ({ token }) => {
       logo: "/icons/policy-icon.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/sdk-analytics-nudge",
+      location: "/sdk-analytics-nudge/main",
     },
     {
       id: 3,
