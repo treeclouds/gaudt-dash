@@ -3,7 +3,7 @@ import {
   ProptechAnalyticSimulation,
   GoodCityComponent,
   AmenitiesAccessComponents,
-  MenuNavPropTech,
+  MenuNavSDK,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -52,7 +52,7 @@ const Accessibility = () => {
         title="SDK Analytic & Nudges"
         handleDrawerOpen={handleDrawerOpen}
       />
-      <MenuNavPropTech {...menuNavProps} />
+      <MenuNavSDK {...menuNavProps} />
 
       {router.query.slug === "main" ? (
         <AmenitiesAccessComponents />

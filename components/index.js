@@ -19,8 +19,10 @@ import ProptechAnalyticSimulation from "./ProptechAnalyticSimulation";
 import ProptechAnalytic from "./ProptechAnalytic";
 import MenuNavPropTech from "./MenuNavPropTech";
 import SDKNudge from "./SDKNudge";
+import MenuNavSDK from "./MenuNavSDK";
 
 export {
+  MenuNavSDK,
   SDKNudge,
   ProptechAnalytic,
   MenuNavPropTech,

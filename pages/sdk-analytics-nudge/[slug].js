@@ -6,6 +6,7 @@ import {
   AmenitiesAccessComponents,
   ProptechAnalytic,
   SDKNudge,
+  MenuNavSDK,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -54,7 +55,7 @@ const Accessibility = () => {
         title="SDK Analytics & Nudges"
         handleDrawerOpen={handleDrawerOpen}
       />
-      <MenuNavPropTech {...menuNavProps} />
+      <MenuNavSDK {...menuNavProps} />
       {router.query.slug === "main" ? <SDKNudge /> : <></>}
     </>
   );
