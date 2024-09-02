@@ -426,10 +426,9 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             <div className="t16-semibold">{dataB?.average_score || 0}</div>
           </div>
         </div>
-
         <ReactEcharts
           option={radarDataA}
-          style={{ height: "250px", width: "100%" }}
+          style={{ height: "550px", width: "100%", margin: " -120px 0" }}
           opts={{ renderer: "svg" }}
           notMerge={true}
         />
