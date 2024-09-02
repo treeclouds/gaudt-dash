@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getProptechListDropdownFunction } from "../../../api/saga";
 
 import { Wrapper } from "./element";
+import { formatSubstring } from "../../../utils/formatter";
 const DropDownSearch = ({ setZoomData }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
@@ -93,7 +94,7 @@ const DropDownSearch = ({ setZoomData }) => {
                               className={`t14-bold`}
                               style={{ cursor: "pointer" }}
                             >
-                              {val.title}
+                              {formatSubstring(val.title, 30)}
                             </label>
                           </div>
 

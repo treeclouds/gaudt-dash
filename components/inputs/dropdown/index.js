@@ -50,7 +50,7 @@ export const DropDown = ({
           <div className={styles.placeholder}>{placeholder}</div>
         ) : (
           <div className={`${styles.label} t14-medium`}>
-            {menu === "CP" ? name.slice(0, 19) + "..." : name}
+            {formatSubstring(name, 25)}
           </div>
         )}
 
@@ -75,16 +75,16 @@ export const DropDown = ({
                 <a
                   className={`dropdown-item ${styles.dropDownContentActive}`}
                   onClick={() => {
-                    setValue(data)
+                    setValue(data);
                     if (typeof falseTrue === "boolean") {
-                      setFalseTrue(!falseTrue)
+                      setFalseTrue(!falseTrue);
                     }
                   }}
                 >
                   <div>
                     {menu !== "CP"
-                      ? formatSubstring(data, 16)
-                      : data.slice(0, 100)}
+                      ? formatSubstring(data, 20)
+                      : formatSubstring(data, 20)}
                   </div>
                   <div className={`${styles.imageCheck}`}>
                     <Image
@@ -99,18 +99,18 @@ export const DropDown = ({
                 <a
                   className={`dropdown-item ${styles.dropDownContent}`}
                   onClick={() => {
-                    setValue(data)
+                    setValue(data);
                     if (handleApply) {
-                      handleApply()
+                      handleApply();
                     }
                     if (typeof falseTrue === "boolean") {
-                      setFalseTrue(!falseTrue)
+                      setFalseTrue(!falseTrue);
                     }
                   }}
                 >
                   {menu !== "CP"
-                    ? formatSubstring(data, 16)
-                    : data.slice(0, 100)}
+                    ? formatSubstring(data, 20)
+                    : formatSubstring(data, 20)}
                 </a>
               )}
             </li>
@@ -135,5 +135,5 @@ export const DropDown = ({
         </li> */}
       </div>
     </div>
-  )
+  );
 }

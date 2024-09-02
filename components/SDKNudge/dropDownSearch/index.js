@@ -3,6 +3,7 @@ import styles from "./dropDownSearch.module.css";
 import { useEffect, useState } from "react";
 import { getSDKNudgeListFunction } from "../../../api/saga";
 import { Wrapper } from "./element";
+import { formatSubstring } from "../../../utils/formatter";
 const DropDownSearch = ({ setZoomData }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
@@ -89,7 +90,9 @@ const DropDownSearch = ({ setZoomData }) => {
                           }}
                         >
                           <div>
-                            <label className={`t14-bold`}>{val.title}</label>
+                            <label className={`t14-bold`}>
+                              {formatSubstring(val.title, 25)}
+                            </label>
                           </div>
                           <div>
                             {search === val.title ? (
