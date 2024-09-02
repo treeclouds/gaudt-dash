@@ -56,6 +56,16 @@ const DashboardHome = ({ token }) => {
       location: "/environment",
     },
     {
+      id: 3,
+      title: "Proptech Analytics",
+      date: `${today.diff("2 July 2023", "days")} days ago`,
+      disable: false,
+      logo: "/icons/transport-icon.svg",
+      description:
+        "Geospatial analytics to provide insights from comparing property developers among peers, visitor levels, surrounding point-of-interests, inbound and outbound trip patterns, CO2e emissions and more.",
+      location: "/proptech-analytics/main",
+    },
+    {
       id: 1,
       title: "Good City Score",
       date: `${today.diff("2 July 2023", "days")} days ago`,
@@ -63,15 +73,6 @@ const DashboardHome = ({ token }) => {
       logo: "/icons/multi-icon.svg",
       description: "Gain Walk score point for bike travel and transit",
       location: "/goodcity/amenities-access",
-    },
-    {
-      id: 3,
-      title: "Proptech Analytics",
-      date: `${today.diff("2 July 2023", "days")} days ago`,
-      disable: false,
-      logo: "/icons/transport-icon.svg",
-      description: "Proptech Analytics",
-      location: "/proptech-analytics/main",
     },
 
     // {
@@ -104,7 +105,7 @@ const DashboardHome = ({ token }) => {
       disable: false,
       logo: "/icons/policy-icon.svg",
       description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+        "People Movement analytics from SDK data such as transport modes, home, work, significant locations, origin-destinations patterns, users lifestyle segment analysis, driving insights and more.",
       location: "/sdk-analytics-nudge/main",
     },
     {
@@ -213,7 +214,12 @@ const DashboardHome = ({ token }) => {
                   />
                 </div>
                 {val.disable ? null : (
-                  <Tooltip content={val.description || "oke"} rounded>
+                  <Tooltip
+                    content={val.description || "oke"}
+                    placement="top"
+                    arrow
+                    rounded
+                  >
                     <Image
                       src="/icons/info_1.svg"
                       alt="Info Icon"

@@ -59,15 +59,43 @@
   display: grid;
   width: 100%;
   grid-template-columns:  1fr 10%;
+  align-items: center;
 
   align-items: center;
   color: var(--gray-700, #344054);
-
+  padding: 2% 0%;
 }
 
 .itemList:hover {
   color: #625adf !important;
 }
+
+.itemActive{
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 2% 0%;
+
+    flex-direction: row;
+    align-items: center;
+
+    border-radius: 6px;
+    background: var(--primary-25, #efeefc);
+    cursor: pointer;
+    color: var(--primary-300, #625adf);
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.labelActive {
+  color: var(--primary-300, #625adf);
+  font-family: Inter;
+ 
+  /* 142.857% */
+}
+
 
 .textList {
 

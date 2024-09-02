@@ -270,7 +270,7 @@ const ProptectComponent = () => {
   return (
     <>
       <Wrapper>
-        <div>Filters</div>
+        <div>Search</div>
         <Search
           locationClicked={poiData?.metadata?.placename?.text}
           isOpen={isOpen}

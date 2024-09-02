@@ -78,7 +78,11 @@ const DropDownSearch = ({ setZoomData }) => {
                     dataSuggestion?.map((val, index) => {
                       return (
                         <div
-                          className={`${styles.itemList}`}
+                          className={
+                            search === val.title
+                              ? `${styles.itemActive}`
+                              : `${styles.itemList}`
+                          }
                           key={index}
                           onClick={() => {
                             handleClick(val);
