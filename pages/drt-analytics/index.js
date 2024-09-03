@@ -1,10 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  ProptechAnalyticSimulation,
-  GoodCityComponent,
-  AmenitiesAccessComponents,
-  MenuNavSDK,
-} from "../../components";
+import { SDKNudge, MenuNavDRT, DRTSitesAnalytics } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
 import { useRouter } from "next/router";
@@ -14,15 +9,15 @@ const Accessibility = () => {
 
   const MenuList = [
     {
-      name: "Prospect Analytics",
+      name: "DRT Sites Analytics",
       icon: "/icons/monitorActive.svg",
       slug: "main",
     },
-    {
-      name: "Amenities Access Simulator",
-      icon: "/icons/monitorActive.svg",
-      slug: "amenities-access-simulation",
-    },
+    // {
+    //   name: "Amenities Access Simulator",
+    //   icon: "/icons/monitorActive.svg",
+    //   slug: "simulation",
+    // },
   ];
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
   const [section, setSection] = useState(1);
@@ -49,8 +44,8 @@ const Accessibility = () => {
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
       <Navbar title="DRT Sites Analytics" handleDrawerOpen={handleDrawerOpen} />
-      <MenuNavSDK {...menuNavProps} />
-      {router.query.slug === "main" ? <SDKNudge /> : <></>}
+      <MenuNavDRT {...menuNavProps} />
+      {router.query.slug === "main" ? <DRTSitesAnalytics /> : <></>}
     </>
   );
 };
