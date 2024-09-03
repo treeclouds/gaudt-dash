@@ -24,17 +24,34 @@ const Login = () => {
   ];
   
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validCredential = validCredentials.find(
-      cred => cred.email === email && cred.password === password
+      (cred) => cred.email === email && cred.password === password
     );
-    console.log(validCredential)
+
     if (validCredential) {
-      cookies.set("getUserInfo", validCredential.cookieKey);
+      cookies.set("getUserInfo", validCredential.cookieKey, {
+        path: "/",
+        expires: new Date(Date.now() + 86400000), // 1 day expiration
+      });
       router.push("/home");
+
+      const response = await fetch("/api/ip");
+      const result = await response.json();
+      let display = {
+        city: result.city,
+        country: result.country,
+        code: result.countryCode,
+        timezone: result.timezone,
+      };
+      cookies.set("getUserCountry", display, {
+        path: "/",
+        expires: new Date(Date.now() + 86400000), // 1 day expiration
+      });
     } else {
       cookies.remove("getUserInfo");
+      cookies.remove("getUserCountry");
       alert("invalid credential");
       setEmail("");
       setPassword("");

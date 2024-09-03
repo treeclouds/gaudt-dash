@@ -1,10 +1,10 @@
 import React from "react";
 import { Wrapper, ContentWrapper, CardItem, DisableWrapper } from "./element";
 import Image from "next/image";
-import { Tooltip } from "@nextui-org/react";
 import moment from "moment";
 import { useRouter } from "next/router";
 import { LoadingScreen } from "..";
+import { CustomTooltip } from "../../utils/formatter";
 
 const DashboardHome = ({ token }) => {
   const [loading, setLoading] = React.useState(false);
@@ -126,6 +126,7 @@ const DashboardHome = ({ token }) => {
   if (loading) {
     return <LoadingScreen />;
   }
+
   return (
     <Wrapper>
       <ContentWrapper>
@@ -158,20 +159,18 @@ const DashboardHome = ({ token }) => {
                     height={58}
                   />
                 </div>
-                {val.disable ? null : (
-                  <Tooltip
-                    content={val.description || "oke"}
-                    placement={val.id === 3 ? "left" : "top"}
-                    rounded
-                  >
-                    <Image
-                      src="/icons/info_1.svg"
-                      alt="Info Icon"
-                      width={24}
-                      height={24}
-                    />
-                  </Tooltip>
-                )}
+                <div>
+                  {val.disable ? null : (
+                    <CustomTooltip title={val.description || "oke"}>
+                      <Image
+                        src="/icons/info_1.svg"
+                        alt="Info Icon"
+                        width={24}
+                        height={24}
+                      />
+                    </CustomTooltip>
+                  )}
+                </div>
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
               {val.date === "Coming soon" ? (
@@ -218,18 +217,14 @@ const DashboardHome = ({ token }) => {
                   />
                 </div>
                 {val.disable ? null : (
-                  <Tooltip
-                    content={val.description || "oke"}
-                    placement={val.id === 3 ? "left" : "top"}
-                    rounded
-                  >
+                  <CustomTooltip title={val.description || "oke"} rounded>
                     <Image
                       src="/icons/info_1.svg"
                       alt="Info Icon"
                       width={24}
                       height={24}
                     />
-                  </Tooltip>
+                  </CustomTooltip>
                 )}
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
@@ -275,14 +270,14 @@ const DashboardHome = ({ token }) => {
                   />
                 </div>
                 {val.disable ? null : (
-                  <Tooltip content={val.description || "oke"} rounded>
+                  <CustomTooltip title={val.description || "oke"} rounded>
                     <Image
                       src="/icons/info_1.svg"
                       alt="Info Icon"
                       width={24}
                       height={24}
                     />
-                  </Tooltip>
+                  </CustomTooltip>
                 )}
               </div>
               <div className="t18-bold title-card ">{val.title}</div>

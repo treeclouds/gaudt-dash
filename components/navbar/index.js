@@ -4,18 +4,22 @@ import { useRouter } from "next/router"
 import useTranslation from "next-translate/useTranslation"
 import styles from "./navbar.module.css"
 import moment from "moment"
-import "moment-timezone"
+import Cookies from "universal-cookie";
+import "moment-timezone";
 export const Navbar = ({ title, handleDrawerOpen }) => {
-  const router = useRouter()
-  let { t } = useTranslation()
-  const currentTime = moment().tz("Asia/Jakarta").format("h:mm A")
-  const jakartaTime = `${currentTime} Jakarta Time (UTC+07:00)`
-
+  const router = useRouter();
+  let { t } = useTranslation();
+  const cookies = new Cookies();
+  const currentTime = moment().format("h:mm A");
+  const storedDisplay = cookies.get("getUserCountry");
+  const jakartaTime = `${currentTime} ${
+    storedDisplay?.timezone || "Asia/Jakarta"
+  } `;
   return (
     <div className={`${styles.navbar}`} style={{ backgroundColor: "#141049" }}>
       <div className={`${styles.container}`}>
         <div className={`${styles.logo}`}>
-          <div onClick={handleDrawerOpen} style={{ cursor: 'pointer' }}>
+          <div onClick={handleDrawerOpen} style={{ cursor: "pointer" }}>
             <Image
               alt="/icons/menu.svg"
               src={"/icons/menu.svg"}
@@ -26,14 +30,14 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
         </div>
         <div className={`${styles.verticalDivider}`} />
         <div className={`${styles.navContent}`}>
-            <Image
-              alt="/icons/goudt.svg"
-              src={"/icons/goudt.svg"}
-              width={107.49}
-              height={24}
-              onClick={()=> router.push('/home')}
-              style={{cursor:"pointer"}}
-            />
+          <Image
+            alt="/icons/goudt.svg"
+            src={"/icons/goudt.svg"}
+            width={107.49}
+            height={24}
+            onClick={() => router.push("/home")}
+            style={{ cursor: "pointer" }}
+          />
           {title ? (
             <div className={`${styles.navText}`}>{title}</div>
           ) : (
@@ -65,5 +69,5 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
