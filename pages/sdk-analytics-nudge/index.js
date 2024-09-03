@@ -49,18 +49,12 @@ const Accessibility = () => {
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
       <Navbar
-        title="SDK Analytic & Nudges"
+        title="SDK Analytic & Nudge"
         handleDrawerOpen={handleDrawerOpen}
       />
       <MenuNavSDK {...menuNavProps} />
 
-      {router.query.slug === "main" ? (
-        <AmenitiesAccessComponents />
-      ) : router.query.slug === "amenities-access-simulation" ? (
-        <ProptechAnalyticSimulation />
-      ) : (
-        <GoodCityComponent />
-      )}
+      {router.query.slug === "main" && <AmenitiesAccessComponents />}
     </>
   );
 };

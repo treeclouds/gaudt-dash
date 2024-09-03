@@ -550,3 +550,17 @@ export async function getSDKNudgeListFunction(location) {
       });
   });
 }
+
+export async function getDRTListFunction(location) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/drt/usecase?city=${location}`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+

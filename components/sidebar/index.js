@@ -98,6 +98,19 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
                 Affordability
               </span>
             </div>
+            <div>
+              <img
+                src={"/icons/accessibility-icon.svg"}
+                alt="accessibility-icon"
+              />
+              <img
+                src={"/icons/accessibility-black-icon.svg"}
+                alt="accessibility-icon"
+              />
+              <span onClick={(e) => handleLink(e, "/drt-analytics/main")}>
+                DRT Sites Analytics
+              </span>
+            </div>
           </div>
         </div>
         <div className={styles.sidebarItemWrapper}>
@@ -170,7 +183,7 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
                 alt="route-planner-icon"
               />
               <span onClick={(e) => handleLink(e, "/sdk-analytics-nudge/main")}>
-                SDK Analytics & Nudges
+                SDK Analytics & Nudge
               </span>
             </div>
           </div>

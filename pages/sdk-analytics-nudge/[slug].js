@@ -52,7 +52,7 @@ const Accessibility = () => {
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
       <Navbar
-        title="SDK Analytics & Nudges"
+        title="SDK Analytics & Nudge"
         handleDrawerOpen={handleDrawerOpen}
       />
       <MenuNavSDK {...menuNavProps} />

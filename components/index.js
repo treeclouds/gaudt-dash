@@ -20,8 +20,12 @@ import ProptechAnalytic from "./ProptechAnalytic";
 import MenuNavPropTech from "./MenuNavPropTech";
 import SDKNudge from "./SDKNudge";
 import MenuNavSDK from "./MenuNavSDK";
+import MenuNavDRT from "./MenuNavDRT";
+import DRTSitesAnalytics from "./DRTSitesAnalytics";
 
 export {
+  DRTSitesAnalytics,
+  MenuNavDRT,
   MenuNavSDK,
   SDKNudge,
   ProptechAnalytic,

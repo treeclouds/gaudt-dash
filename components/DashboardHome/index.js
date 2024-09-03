@@ -35,12 +35,12 @@ const DashboardHome = ({ token }) => {
     {
       id: 3,
       title: "Demand-responsive transport (DRT) Site Analytics",
-      date: "Coming soon",
-      disable: true,
+      date: `${today.diff("6 July 2023", "days")} days ago`,
+      disable: false,
       logo: "/icons/transport-market-icon.svg",
       description:
         "Geospatial analytics to discover the best locations  to operate demand-responsive transport (DRT) services and achieve sustainable, resilient, and human-centric mobility systems.",
-      location: "/affordability",
+      location: "/drt-analytics/main",
     },
   ];
 
