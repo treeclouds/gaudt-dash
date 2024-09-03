@@ -4,7 +4,7 @@ export const WrapperIframe = styled.div`
   position: absolute;
   top: 190px;
   left: 0;
-  width: 100vw; /* Full viewport width */
+  width: 100%; /* Full viewport width */
   height: 100vh; /* Full viewport height */
   display: flex;
   justify-content: center;
