@@ -55,6 +55,16 @@ const DashboardHome = ({ token }) => {
         "Enable transportation sector policy makers to effectively assess CO2 emissions with our environmental dashboard. Use data-driven insights to target and enhance green transportation solutions in areas of greatest need for sustainable urban planning",
       location: "/environment",
     },
+
+    {
+      id: 1,
+      title: "Good City Score",
+      date: `${today.diff("2 July 2023", "days")} days ago`,
+      disable: false,
+      logo: "/icons/multi-icon.svg",
+      description: "Gain Walk score point for bike travel and transit",
+      location: "/goodcity/amenities-access",
+    },
     {
       id: 3,
       title: "Proptech Analytics",
@@ -65,16 +75,6 @@ const DashboardHome = ({ token }) => {
         "Geospatial analytics to provide insights from comparing property developers among peers, visitor levels, surrounding point-of-interests, inbound and outbound trip patterns, CO2e emissions and more.",
       location: "/proptech-analytics/main",
     },
-    {
-      id: 1,
-      title: "Good City Score",
-      date: `${today.diff("2 July 2023", "days")} days ago`,
-      disable: false,
-      logo: "/icons/multi-icon.svg",
-      description: "Gain Walk score point for bike travel and transit",
-      location: "/goodcity/amenities-access",
-    },
-
     // {
     //   id: 3,
     //   title: "Transport Demand & Capacity",
@@ -159,7 +159,10 @@ const DashboardHome = ({ token }) => {
                   />
                 </div>
                 {val.disable ? null : (
-                  <Tooltip content={val.description || "oke"} rounded>
+                  <Tooltip
+                    content={val.description || "oke"}
+                    rounded
+                  >
                     <Image
                       src="/icons/info_1.svg"
                       alt="Info Icon"
@@ -216,8 +219,7 @@ const DashboardHome = ({ token }) => {
                 {val.disable ? null : (
                   <Tooltip
                     content={val.description || "oke"}
-                    placement="top"
-                    arrow
+                    placement={val.id === 3 ? "left" : "top"}
                     rounded
                   >
                     <Image
