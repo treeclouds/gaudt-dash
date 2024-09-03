@@ -34,12 +34,12 @@ const DashboardHome = ({ token }) => {
     },
     {
       id: 3,
-      title: "Transportation Market Segment",
+      title: "Demand-responsive transport (DRT) Site Analytics",
       date: "Coming soon",
       disable: true,
       logo: "/icons/transport-market-icon.svg",
       description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+        "Geospatial analytics to discover the best locations  to operate demand-responsive transport (DRT) services and achieve sustainable, resilient, and human-centric mobility systems.",
       location: "/affordability",
     },
   ];
@@ -161,6 +161,7 @@ const DashboardHome = ({ token }) => {
                 {val.disable ? null : (
                   <Tooltip
                     content={val.description || "oke"}
+                    placement={val.id === 3 ? "left" : "top"}
                     rounded
                   >
                     <Image
