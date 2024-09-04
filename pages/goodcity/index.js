@@ -49,7 +49,7 @@ const Accessibility = () => {
       <Navbar title="Good City" handleDrawerOpen={handleDrawerOpen} />
       <MenuNavGoodCity {...menuNavProps} />
 
-      {section === 0 ? <div>NI HAO</div> : <GoodCityComponent />}
+      {section === 0 ? <div></div> : <GoodCityComponent />}
     </>
   );
 };
