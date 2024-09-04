@@ -8,6 +8,7 @@ import { CustomTooltip } from "../../utils/formatter";
 
 const DashboardHome = ({ token }) => {
   const [loading, setLoading] = React.useState(false);
+  const [currentCountry, setCurrentCountry] = React.useState("displayAll");
   const router = useRouter();
   const today = moment();
   const EconomyDummy = [
@@ -46,7 +47,7 @@ const DashboardHome = ({ token }) => {
 
   const InfraDummy = [
     {
-      id: 2,
+      id: 4,
       title: "Environmental Impact",
       date: `${today.diff("2 July 2023", "days")} days ago`,
       disable: false,
@@ -57,7 +58,7 @@ const DashboardHome = ({ token }) => {
     },
 
     {
-      id: 1,
+      id: 5,
       title: "Good City Score",
       date: `${today.diff("2 July 2023", "days")} days ago`,
       disable: false,
@@ -66,7 +67,7 @@ const DashboardHome = ({ token }) => {
       location: "/goodcity/amenities-access",
     },
     {
-      id: 3,
+      id: 6,
       title: "Proptech Analytics",
       date: `${today.diff("2 July 2023", "days")} days ago`,
       disable: false,
@@ -89,7 +90,7 @@ const DashboardHome = ({ token }) => {
 
   const PeopleDummy = [
     {
-      id: 1,
+      id: 7,
       title: "People Movement",
       date: `${today.diff("4 July 2023", "days")} days ago`,
       disable: false,
@@ -99,7 +100,7 @@ const DashboardHome = ({ token }) => {
       location: "/peoplemovement",
     },
     {
-      id: 2,
+      id: 8,
       title: "SDK Analytics & Nudge",
       date: `${today.diff("4 July 2023", "days")} days ago`,
       disable: false,
@@ -109,7 +110,7 @@ const DashboardHome = ({ token }) => {
       location: "/sdk-analytics-nudge/main",
     },
     {
-      id: 3,
+      id: 9,
       title: "H+T Classic",
       date: `${today.diff("4 July 2023", "days")} days ago`,
       disable: false,
@@ -118,6 +119,24 @@ const DashboardHome = ({ token }) => {
       location: "/leafmap",
     },
   ];
+
+  const itemsToDisplay = (items, country) => {
+    const idsToDisplay = countryItemMapping[country] || [];
+    if (!country || idsToDisplay.length === 0) {
+      return items;
+    }
+    return items.filter((item) => idsToDisplay.includes(item.id));
+  };
+  const countryItemMapping = {
+    displayAll: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    Singapore: [1, 2, 3, 4, 5], // Display "Environmental Impact"
+    Indonesia: [1, 3, 5, 9], // Display "Good City Score" and "Proptech Analytics"
+    // Add more countries and their corresponding IDs here
+  };
+
+  const filteredInfraDummy = itemsToDisplay(InfraDummy, currentCountry);
+  const filteredEconomyDummy = itemsToDisplay(EconomyDummy, currentCountry);
+  const filteredPeopleDummy = itemsToDisplay(PeopleDummy, currentCountry);
 
   const handleClick = (link) => {
     router.push(link);
@@ -138,7 +157,7 @@ const DashboardHome = ({ token }) => {
             Affordability, and Market Segments
           </p>
         </div>
-        {EconomyDummy.map((val, index) => {
+        {filteredEconomyDummy.map((val, index) => {
           return (
             <CardItem
               key={index}
@@ -195,7 +214,7 @@ const DashboardHome = ({ token }) => {
             & Capacity, and Environmental Impacts for holistic urban planning.
           </p>
         </div>
-        {InfraDummy.map((val, index) => {
+        {filteredInfraDummy.map((val, index) => {
           return (
             <CardItem
               key={index}
@@ -248,7 +267,7 @@ const DashboardHome = ({ token }) => {
             People Insights delve into People Movement and Policy Analysis.
           </p>
         </div>
-        {PeopleDummy.map((val, index) => {
+        {filteredPeopleDummy.map((val, index) => {
           return (
             <CardItem
               key={index}
