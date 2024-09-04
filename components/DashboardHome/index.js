@@ -34,7 +34,7 @@ const DashboardHome = ({ token }) => {
     },
     {
       id: 3,
-      title: "Demand-responsive transport (DRT) Site Analytics",
+      title: "Demand-responsive transport (DRT) Sites Analytics",
       date: `${today.diff("6 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/transport-market-icon.svg",

@@ -23,8 +23,8 @@ const Menu = ({ MenuList, setOpen, open }) => {
       <Head>
         <title>
           {router.query.slug === "main"
-            ? "Proptect Analytics"
-            : "Proptech Score Simulation"}
+            ? "Proptech Analytics"
+            : "Amenities Access Simulator"}
         </title>
       </Head>
 
