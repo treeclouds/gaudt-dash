@@ -5,16 +5,34 @@ import Insight from "./Insight";
 import Footer from "./footerLogin";
 import LoadingScreen from "./loading";
 import GlossaryList from "./GlossaryPageDataList";
-import SearchSection from './GlossarySearchSection'
-import MenuNav from './MenuNav'
-import GlossaryComponent from './GlossaryComponent'
-import AccessibilityComponents from './AccessibilityComponents'
-import RoadPlanner from './RoadPlannerComponents'
-import GoodCityComponent from './GoodCityComponents'
-import MenuNavGoodCity from './MenuNavGoodCity'
+import SearchSection from "./GlossarySearchSection";
+import MenuNav from "./MenuNav";
+import GlossaryComponent from "./GlossaryComponent";
+import AccessibilityComponents from "./AccessibilityComponents";
+import RoadPlanner from "./RoadPlannerComponents";
+import GoodCityComponent from "./GoodCityComponents";
+import MenuNavGoodCity from "./MenuNavGoodCity";
+import AmenitiesAccessComponents from "./AmenitiesAccessComponents";
 
+import SimulationAccessibility from "./SimulationAccessibility";
+import ProptechAnalyticSimulation from "./ProptechAnalyticSimulation";
+import ProptechAnalytic from "./ProptechAnalytic";
+import MenuNavPropTech from "./MenuNavPropTech";
+import SDKNudge from "./SDKNudge";
+import MenuNavSDK from "./MenuNavSDK";
+import MenuNavDRT from "./MenuNavDRT";
+import DRTSitesAnalytics from "./DRTSitesAnalytics";
 
 export {
+  DRTSitesAnalytics,
+  MenuNavDRT,
+  MenuNavSDK,
+  SDKNudge,
+  ProptechAnalytic,
+  MenuNavPropTech,
+  ProptechAnalyticSimulation,
+  SimulationAccessibility,
+  AmenitiesAccessComponents,
   WelcomeHeader,
   GlossaryComponent,
   DashboardHome,
@@ -28,5 +46,5 @@ export {
   AccessibilityComponents,
   RoadPlanner,
   GoodCityComponent,
-  MenuNavGoodCity
+  MenuNavGoodCity,
 };

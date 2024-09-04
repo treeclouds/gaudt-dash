@@ -1,31 +1,48 @@
-import React, { useState } from "react"
-import { WrapperMenu } from "./element"
-import Image from "next/image"
-import NavItem from "../navitem"
-import { useRouter } from "next/router"
-import GlossaryComponent from "../GlossaryComponent"
+import React, { useState } from "react";
+import { WrapperMenu } from "./element";
+import Image from "next/image";
+import NavItem from "../navitem";
+import { useRouter } from "next/router";
+import GlossaryComponent from "../GlossaryComponent";
 import Head from "next/head";
 
 const Menu = ({ MenuList, setOpen, open }) => {
-  const router = useRouter()
- 
+  const router = useRouter();
+  const handleClick = (index) => {
+    if (index === 0) {
+      router.push("/goodcity/amenities-access");
+    } else if (index === 1) {
+      router.push("/goodcity/simulation");
+    } else {
+      router.push("/goodcity/default");
+    }
+  };
+
   return (
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
-      <Head><title>Good City</title></Head>
+      <Head>
+        <title>
+          {router.query.slug === "new"
+            ? "Good City New"
+            : "Accessibility Score Simulator"}
+        </title>
+      </Head>
+
       <div className={`navBox`}>
         {MenuList?.map((val, index) => {
           return (
             <div
               className="navItem"
               key={index}
+              onClick={() => handleClick(index)}
             >
               <NavItem
                 item={val.name}
                 icon={val.icon}
-                active={true}
+                active={router.query.slug === val.slug}
               />
             </div>
-          )
+          );
         })}
       </div>
 
@@ -36,13 +53,15 @@ const Menu = ({ MenuList, setOpen, open }) => {
             src={"/icons/icon-glossary.svg"}
             width={34}
             height={34}
-            onClick={()=>setOpen(true)}
+            onClick={() => setOpen(true)}
           />
         </div>
-        <div className={`btn`} onClick={()=> router.push('/home/insight')}>Insight</div>
+        <div className={`btn`} onClick={() => router.push("/home/insight")}>
+          Insight
+        </div>
       </div>
     </WrapperMenu>
-  )
-}
+  );
+};
 
-export default Menu
+export default Menu;

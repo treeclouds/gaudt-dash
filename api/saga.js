@@ -1,7 +1,7 @@
 import axios from "axios";
 
-const BASE_URL = "https://api.mapbox.com/isochrone/v1";
-const BASE_URL_DEV = "https://api.gaudt.com";
+export const BASE_URL = "https://api.mapbox.com/isochrone/v1";
+export const BASE_URL_DEV = "https://api.gaudt.com";
 
 export async function getDataAffordability() {
   return new Promise(async (resolve) => {
@@ -27,7 +27,6 @@ export async function getDataAffordability() {
         axios.spread((data1, data2, data3, data4, data5) => {
           // const result = data1.data.features
           // output of req.
-          console.log("data1", data1, "data2", data2);
           // const result = data1 + data2 + data3 + data4 + data5
           // console.log("RESULT", result)
 
@@ -259,6 +258,30 @@ export async function getDataAccessibilityFunction(payload, city = "jakarta") {
   });
 }
 
+export async function getGoodCitySuggestionFunction(payload, city = "jakarta") {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/goodcity/locations?city=New%20York&level=nta`, {})
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+export async function getNewGoodCitySuggestionFunction() {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/goodcity/locations?city=New%20York&level=nta`, {})
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
 export async function getCoordinateAccessibilityFunction(payload) {
   return new Promise(async (resolve) => {
     axios
@@ -318,6 +341,38 @@ export async function getGlossaryList(mode = "reports") {
   });
 }
 
+export async function getChoroplethDataFunction(levelType) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=New%20York&f=geojson&level=${levelType}`,
+        {}
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getChoroplethPointDataFunction(levelType) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=New%20York&type=point&f=geojson&level=${levelType}`,
+        {}
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
 export async function getInterventionFuntion() {
   return new Promise(async (resolve) => {
     axios
@@ -361,6 +416,23 @@ export async function getWalkScoreFunction(lat, lon, address, apiKey) {
   });
 }
 
+export async function getSearchResultFunction(address) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=New%20York&location=${encodeURIComponent(
+          address
+        )}&f=json`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
 export async function getPOIGoogleMap(payload, apiKey) {
   const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${payload.location}&type=${payload.type}&radius=${payload.radius}&key=${apiKey}`;
 
@@ -376,9 +448,119 @@ export async function getPOIGoogleMap(payload, apiKey) {
   });
 }
 
+export async function getPOICategorySimulationFunction() {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/goodcity/poicategories?city=New%20York`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getSimulationAccesibilityScoreFunction(coordinate) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=New%20York&coordinates=${coordinate}&type=accessibility&f=json`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getPOIIconBuildingSimulation(coordinate) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?coordinates=${coordinate}&radius=800&type=accessibility&f=json`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
 const apiKey = "YOUR_API_KEY";
 const location = "latitude,longitude"; // Example: '40.7128,-74.0060' for New York City
 const radius = 5000; // Search radius in meters
 const type = "restaurant"; // Type of places to search for
 
-// Construct URL for Nearby Search request
+export async function getSummaryDetailNewGoodCityFunction(location) {
+  const encodedLocation = encodeURIComponent(location);
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=New%20York&location=${encodedLocation}&f=json`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postSimulationFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/goodcity/score`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getProptechListDropdownFunction(location) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/proptech/usecase?city=${location}`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getSDKNudgeListFunction(location) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/nudge/usecase?city=${location}`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getDRTListFunction(location) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/drt/usecase?city=${location}`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+

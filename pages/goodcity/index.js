@@ -14,15 +14,21 @@ const Accessibility = () => {
   const router = useRouter();
 
   const MenuList = [
+    {
+      name: "New Version Good City",
+      icon: "/icons/monitorActive.svg",
+      slug: "goodcity",
+    },
     { name: "Good City", icon: "/icons/monitorActive.svg", slug: "goodcity" },
   ];
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
-  const [section, setSection] = useState(1);
+  const [section, setSection] = useState(0);
   const [sidebarState, setSidebarState] = useState(false);
   const menuNavProps = {
     MenuList,
     setOpen,
-    open,
+    section,
+    setSection,
   };
 
   const [stateDrawer, setStateDrawer] = useState({
@@ -42,7 +48,8 @@ const Accessibility = () => {
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
       <Navbar title="Good City" handleDrawerOpen={handleDrawerOpen} />
       <MenuNavGoodCity {...menuNavProps} />
-      <GoodCityComponent />
+
+      {section === 0 ? <div>NI HAO</div> : <GoodCityComponent />}
     </>
   );
 };

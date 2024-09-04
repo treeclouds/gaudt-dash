@@ -1,12 +1,13 @@
-import { Tooltip } from "@nextui-org/react";
+import { CustomTooltip } from "../../utils/formatter";
+
 import Image from "next/image";
 import { Router, useRouter } from "next/router";
 import React from "react";
 import { LoadingScreen } from "..";
 import { CardItem, ContentWrapper, Wrapper } from "./element";
 const DashboardHome = () => {
-  const [loading,setLoading]= React.useState(false)
-  const router = useRouter()
+  const [loading, setLoading] = React.useState(false);
+  const router = useRouter();
   const dummyData = [
     {
       id: 2,
@@ -28,12 +29,12 @@ const DashboardHome = () => {
     },
   ];
 
-  const handleClick =(link)=>{
-    router.push(link)
-    setLoading(true)
-  }
-  if(loading){
-    return (<LoadingScreen/>)
+  const handleClick = (link) => {
+    router.push(link);
+    setLoading(true);
+  };
+  if (loading) {
+    return <LoadingScreen />;
   }
   return (
     <Wrapper>
@@ -62,7 +63,7 @@ const DashboardHome = () => {
                     height={58}
                   />
                 </div>
-                <Tooltip content={val.description || "oke"} rounded>
+                <CustomTooltip title={val.description || "oke"}>
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"
@@ -70,7 +71,7 @@ const DashboardHome = () => {
                     height={24}
                     className="cursor-pointer"
                   />
-                </Tooltip>
+                </CustomTooltip>
               </div>
               <div className=" title-card ">
                 <p className="t20-semibold">{val.title}</p>

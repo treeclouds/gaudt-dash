@@ -94,7 +94,6 @@ const AccessibilityMenu = () => {
     latitude: 40.7829,
     zoom: 14,
   });
-  
 
   const handleMapClick = (event) => {
     const { latLng } = event;
@@ -455,7 +454,7 @@ const AccessibilityMenu = () => {
   };
 
   const googleMapView = (
-    <LoadScript googleMapsApiKey="AIzaSyCzU8L17m3l1GxNtzaC2CRpFwtFirf41Uk">
+    <LoadScript googleMapsApiKey="AIzaSyCAW4N4DWsMVjaLdb4Vy60tACnxtZKRlsI">
       <GoogleMap
         mapContainerStyle={{ height: "calc(100vh - 196px)", width: "100%" }}
         zoom={15}
@@ -473,7 +472,7 @@ const AccessibilityMenu = () => {
               key={index}
               paths={convertDataForGoogle(polygon.geometry.coordinates?.[0])}
               options={polygon.properties}
-              onLoad={polygon => {
+              onLoad={(polygon) => {
                 polygon.addListener("click", (e) => {
                   handleMapClick(e);
                 });
@@ -488,13 +487,13 @@ const AccessibilityMenu = () => {
       <Wrapper>
         <div>Filters</div>
         <Search
-        locationClicked={poiData?.metadata?.placename?.text}
-        isOpen={isOpen}
-        setIsopen={setIsopen}
-        setViewport={setViewport}
-        viewport={viewport}
-        setMiniReload={setMiniReload}
-      />
+          locationClicked={poiData?.metadata?.placename?.text}
+          isOpen={isOpen}
+          setIsopen={setIsopen}
+          setViewport={setViewport}
+          viewport={viewport}
+          setMiniReload={setMiniReload}
+        />
         <div style={{ zIndex: "200" }}>
           <Filter
             options={intialData}
@@ -622,8 +621,6 @@ const AccessibilityMenu = () => {
         />
       )}
       <Legend />
-
-
     </>
   );
 };

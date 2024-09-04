@@ -1,13 +1,13 @@
 import React from "react";
 import { Wrapper, ContentWrapper, CardItem, DisableWrapper } from "./element";
 import Image from "next/image";
-import { Tooltip } from "@nextui-org/react";
 import moment from "moment";
 import { useRouter } from "next/router";
 import { LoadingScreen } from "..";
+import { CustomTooltip } from "../../utils/formatter";
 
 const DashboardHome = ({ token }) => {
-  const [loading,setLoading]= React.useState(false)
+  const [loading, setLoading] = React.useState(false);
   const router = useRouter();
   const today = moment();
   const EconomyDummy = [
@@ -20,9 +20,7 @@ const DashboardHome = ({ token }) => {
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
       location:
-        token === "tokenValueHex64B"
-          ? "/dashboard?user=B"
-          : "/tcnf?user=A",
+        token === "tokenValueHex64B" ? "/dashboard?user=B" : "/tcnf?user=A",
     },
     {
       id: 2,
@@ -30,18 +28,19 @@ const DashboardHome = ({ token }) => {
       date: `${today.diff("6 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/afford-icon.svg",
-      description:"Empower urban planners to identify areas in need of improved public transportation services. Utilize data-driven insights to predict demand and optimize public transportation planning, enhancing accessibility and convenience for urban residents",
+      description:
+        "Empower urban planners to identify areas in need of improved public transportation services. Utilize data-driven insights to predict demand and optimize public transportation planning, enhancing accessibility and convenience for urban residents",
       location: "/affordability",
     },
     {
       id: 3,
-      title: "Transportation Market Segment",
-      date: "Coming soon",
-      disable: true,
+      title: "Demand-responsive transport (DRT) Site Analytics",
+      date: `${today.diff("6 July 2023", "days")} days ago`,
+      disable: false,
       logo: "/icons/transport-market-icon.svg",
       description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/affordability",
+        "Geospatial analytics to discover the best locations  to operate demand-responsive transport (DRT) services and achieve sustainable, resilient, and human-centric mobility systems.",
+      location: "/drt-analytics/main",
     },
   ];
 
@@ -56,27 +55,36 @@ const DashboardHome = ({ token }) => {
         "Enable transportation sector policy makers to effectively assess CO2 emissions with our environmental dashboard. Use data-driven insights to target and enhance green transportation solutions in areas of greatest need for sustainable urban planning",
       location: "/environment",
     },
+
     {
       id: 1,
       title: "Good City Score",
       date: `${today.diff("2 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/multi-icon.svg",
-      description:
-        "Gain Walk score point for bike travel and transit",
-      location: "/goodcity",
+      description: "Gain Walk score point for bike travel and transit",
+      location: "/goodcity/amenities-access",
     },
- 
     {
       id: 3,
-      title: "Transport Demand & Capacity",
-      date: "Coming soon",
-      disable: true,
+      title: "Proptech Analytics",
+      date: `${today.diff("2 July 2023", "days")} days ago`,
+      disable: false,
       logo: "/icons/transport-icon.svg",
       description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/environment",
+        "Geospatial analytics to provide insights from comparing property developers among peers, visitor levels, surrounding point-of-interests, inbound and outbound trip patterns, CO2e emissions and more.",
+      location: "/proptech-analytics/main",
     },
+    // {
+    //   id: 3,
+    //   title: "Transport Demand & Capacity",
+    //   date: "Coming soon",
+    //   disable: true,
+    //   logo: "/icons/transport-icon.svg",
+    //   description:
+    //     "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
+    //   location: "/environment",
+    // },
   ];
 
   const PeopleDummy = [
@@ -90,37 +98,35 @@ const DashboardHome = ({ token }) => {
         "Access critical insights into people movement with our dashboard, enabling you to analyze commuting patterns, peak travel times, activity distribution, and more. Leverage this data to design user-centered services and make informed planning decisions",
       location: "/peoplemovement",
     },
-
- 
+    {
+      id: 2,
+      title: "SDK Analytics & Nudge",
+      date: `${today.diff("4 July 2023", "days")} days ago`,
+      disable: false,
+      logo: "/icons/policy-icon.svg",
+      description:
+        "People Movement analytics from SDK data such as transport modes, home, work, significant locations, origin-destinations patterns, users lifestyle segment analysis, driving insights and more.",
+      location: "/sdk-analytics-nudge/main",
+    },
     {
       id: 3,
       title: "H+T Classic",
       date: `${today.diff("4 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/multi-icon.svg",
-      description:
-        "Leafmap example",
+      description: "Leafmap example",
       location: "/leafmap",
-    },
-    {
-      id: 2,
-      title: "Policy Analysis",
-      date: `Coming soon`,
-      disable: true,
-      logo: "/icons/policy-icon.svg",
-      description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/",
     },
   ];
 
-  const handleClick =(link)=>{
-    router.push(link)
-    setLoading(true)
+  const handleClick = (link) => {
+    router.push(link);
+    setLoading(true);
+  };
+  if (loading) {
+    return <LoadingScreen />;
   }
-  if(loading){
-    return (<LoadingScreen/>)
-  }
+
   return (
     <Wrapper>
       <ContentWrapper>
@@ -153,19 +159,18 @@ const DashboardHome = ({ token }) => {
                     height={58}
                   />
                 </div>
-                {val.disable ? 
-                null
-                :
-                <Tooltip content={val.description || "oke"} rounded>
-                <Image
-                  src="/icons/info_1.svg"
-                  alt="Info Icon"
-                  width={24}
-                  height={24}
-                />
-              </Tooltip>
-                }
-              
+                <div>
+                  {val.disable ? null : (
+                    <CustomTooltip title={val.description || "oke"}>
+                      <Image
+                        src="/icons/info_1.svg"
+                        alt="Info Icon"
+                        width={24}
+                        height={24}
+                      />
+                    </CustomTooltip>
+                  )}
+                </div>
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
               {val.date === "Coming soon" ? (
@@ -211,18 +216,16 @@ const DashboardHome = ({ token }) => {
                     height={58}
                   />
                 </div>
-                {val.disable ? 
-                null
-                :
-                <Tooltip content={val.description || "oke"} rounded>
-                <Image
-                  src="/icons/info_1.svg"
-                  alt="Info Icon"
-                  width={24}
-                  height={24}
-                />
-              </Tooltip>
-                }
+                {val.disable ? null : (
+                  <CustomTooltip title={val.description || "oke"} rounded>
+                    <Image
+                      src="/icons/info_1.svg"
+                      alt="Info Icon"
+                      width={24}
+                      height={24}
+                    />
+                  </CustomTooltip>
+                )}
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
               {val.date === "Coming soon" ? (
@@ -266,18 +269,16 @@ const DashboardHome = ({ token }) => {
                     height={58}
                   />
                 </div>
-                {val.disable ? 
-                null
-                :
-                <Tooltip content={val.description || "oke"} rounded>
-                <Image
-                  src="/icons/info_1.svg"
-                  alt="Info Icon"
-                  width={24}
-                  height={24}
-                />
-              </Tooltip>
-                }
+                {val.disable ? null : (
+                  <CustomTooltip title={val.description || "oke"} rounded>
+                    <Image
+                      src="/icons/info_1.svg"
+                      alt="Info Icon"
+                      width={24}
+                      height={24}
+                    />
+                  </CustomTooltip>
+                )}
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
               {val.date === "Coming soon" ? (
