@@ -2,16 +2,18 @@ import { useEffect } from "react"
 import "../styles/globals.css"
 import "bootstrap/dist/css/bootstrap.min.css"
 import { RecoilRoot } from "recoil"
-
+import { SharedStateProvider } from "../context/SharedStateContext";
 function MyApp({ Component, pageProps }) {
   useEffect(() => {
-    require("bootstrap/dist/js/bootstrap.bundle.min.js")
-  }, [])
+    require("bootstrap/dist/js/bootstrap.bundle.min.js");
+  }, []);
   return (
     <RecoilRoot>
-      <Component {...pageProps} />
+      <SharedStateProvider>
+        <Component {...pageProps} />
+      </SharedStateProvider>
     </RecoilRoot>
-  )
+  );
 }
 
 export default MyApp

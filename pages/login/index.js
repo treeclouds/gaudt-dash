@@ -5,6 +5,7 @@ import Image from "next/image";
 import Cookies from "universal-cookie";
 import { Footer } from "../../components";
 import Link from "next/link";
+import { useSharedState } from "../../context/SharedStateContext";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -14,15 +15,14 @@ const Login = () => {
   };
   const router = useRouter();
   const cookies = new Cookies();
-
+  const { sharedValue, setSharedValue } = useSharedState();
   const handlePasswordChange = (e) => {
     setPassword(e.target.value);
   };
   const validCredentials = [
     { email: "admin", password: "admin", cookieKey: "tokenValueHex64" },
-    { email: "adminb", password: "adminb", cookieKey: "tokenValueHex64B" }
+    { email: "adminb", password: "adminb", cookieKey: "tokenValueHex64B" },
   ];
-  
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -49,12 +49,14 @@ const Login = () => {
         path: "/",
         expires: new Date(Date.now() + 86400000), // 1 day expiration
       });
+      setSharedValue(result?.city || "Jakarta");
     } else {
       cookies.remove("getUserInfo");
       cookies.remove("getUserCountry");
       alert("invalid credential");
       setEmail("");
       setPassword("");
+      setSharedValue("Jakarta");
     }
   };
   return (
