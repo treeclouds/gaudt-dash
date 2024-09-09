@@ -123,11 +123,16 @@ export const menuList = {
   ],
 };
 
+//
 const countryItemMapping = {
-  Jakarta: [1, 2, 11, 10], // Display "Good City Score" and "Proptech Analytics"
-  Malaysia: [1, 2],
-  Singapore: [1, 2],
+  Jakarta: [1, 2, 3,4,5,6,7,9,10,11, 10], // Display based on ID
   Bali: [10, 1, 2, 3, 4, 5],
+  "Kuala Lumpur": [11, 10],
+  Singapore: [11, 10],
+  "New York": [],
+  Manchaster: [],
+  Chiyoda: [],
+  London: [],
 };
 
 export const itemsToDisplay = (items, country) => {

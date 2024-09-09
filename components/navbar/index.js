@@ -16,7 +16,6 @@ import ListItemText from "@mui/material/ListItemText";
 import Select from "@mui/material/Select";
 import Checkbox from "@mui/material/Checkbox";
 import { useSharedState } from "../../context/SharedStateContext";
-
 export const Navbar = ({ title, handleDrawerOpen }) => {
   const router = useRouter();
   let { t } = useTranslation();
@@ -59,7 +58,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
     {
       id: 7,
       image: " /icons/flag/MY.svg",
-      name: "Malaysia",
+      name: "Kuala Lumpur",
     },
     {
       id: 8,
@@ -120,10 +119,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
                     padding: "4px 8px", // Reduce padding to make the component shorter
                   },
                   "& .MuiOutlinedInput-notchedOutline": {
-                    border: "none", // Remove the border
-                  },
-                  "& .MuiSelect-select:focus": {
-                    border: "none", // Ensure no border on focus
+                    borderColor: "grey",
                   },
                   "& .MuiMenu-paper": {
                     backgroundColor: "white",
