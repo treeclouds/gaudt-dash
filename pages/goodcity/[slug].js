@@ -13,7 +13,6 @@ import { useSharedState } from "../../context/SharedStateContext";
 const Accessibility = () => {
   const { sharedValue } = useSharedState();
 
-  console.log(sharedValue);
 
   const MenuList = [
     {
