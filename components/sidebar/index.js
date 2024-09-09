@@ -138,7 +138,9 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
                 src={"/icons/people-movement-black-icon.svg"}
                 alt="people-movement-icon"
               />
-              <span onClick={(e) => handleLink(e, "/goodcity")}>
+              <span
+                onClick={(e) => handleLink(e, "/goodcity/amenities-access")}
+              >
                 Good City Score
               </span>
             </div>

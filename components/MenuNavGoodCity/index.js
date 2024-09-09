@@ -22,9 +22,9 @@ const Menu = ({ MenuList, setOpen, open }) => {
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
       <Head>
         <title>
-          {router.query.slug === "new"
-            ? "Good City New"
-            : "Accessibility Score Simulator"}
+          {router.query.slug === "simulation"
+            ? "Amenities Access Simulator"
+            : "Amenities Access"}
         </title>
       </Head>
 
