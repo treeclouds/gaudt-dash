@@ -119,8 +119,16 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
                     padding: "4px 8px", // Reduce padding to make the component shorter
                   },
                   "& .MuiOutlinedInput-notchedOutline": {
-                    borderColor: "grey",
+                    borderColor: "transparent", // Default border color
                   },
+                  "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
+                    {
+                      borderColor: "transparent", // Border color when focused
+                    },
+                  "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline":
+                    {
+                      borderColor: "transparent", // Border color on hover
+                    },
                   "& .MuiMenu-paper": {
                     backgroundColor: "white",
                   },

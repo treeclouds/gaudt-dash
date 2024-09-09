@@ -6,26 +6,6 @@ const token = cookies.get("getUserInfo");
 const today = moment();
 
 export const menuList = {
-  showcase: [
-    {
-      id: 10,
-      title: "Accessibility",
-      description:
-        "Accessibility is a module in GauDT that provides mobility indicator of the possibilities and limitations for people to move from A to B, and how they can reach places of employment and education, parks, and other destinations, by all means of transport – walking, public transit, private vehicles, or cycling",
-      disable: false,
-      logo: "/icons/accessibility-icon.svg",
-      location: "/accessibility/main",
-    },
-    {
-      id: 11,
-      title: "Route Planner",
-      description:
-        "The process of finding the most efficient path or route for transportation, considering factors such as distance, traffic conditions, and road quality.",
-      disable: false,
-      logo: "/icons/road-planner-icon.svg",
-      location: "/accessibility/route-planner",
-    },
-  ],
   economy: [
     {
       id: 1,
@@ -121,11 +101,31 @@ export const menuList = {
       location: "/leafmap",
     },
   ],
+  showcase: [
+    {
+      id: 10,
+      title: "Accessibility",
+      description:
+        "Accessibility is a module in GauDT that provides mobility indicator of the possibilities and limitations for people to move from A to B, and how they can reach places of employment and education, parks, and other destinations, by all means of transport – walking, public transit, private vehicles, or cycling",
+      disable: false,
+      logo: "/icons/accessibility-icon.svg",
+      location: "/accessibility/main",
+    },
+    {
+      id: 11,
+      title: "Route Planner",
+      description:
+        "The process of finding the most efficient path or route for transportation, considering factors such as distance, traffic conditions, and road quality.",
+      disable: false,
+      logo: "/icons/road-planner-icon.svg",
+      location: "/accessibility/route-planner",
+    },
+  ],
 };
 
 //
 const countryItemMapping = {
-  Jakarta: [1, 2, 3,4,5,6,7,9,10,11, 10], // Display based on ID
+  Jakarta: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 10], // Display based on ID
   Bali: [10, 1, 2, 3, 4, 5],
   "Kuala Lumpur": [11, 10],
   Singapore: [11, 10],

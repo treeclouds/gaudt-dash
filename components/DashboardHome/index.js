@@ -29,14 +29,16 @@ const DashboardHome = ({ token }) => {
   return (
     <Wrapper>
       <ContentWrapper>
-        <div>
-          <h3 className="t18-bold">Economy</h3>
-          <p className="t14-regular">
-            Economic Insights transform complex data into clear metrics on
-            Traffic Congestion and Forecasting, Transportation
-            Affordability, and Market Segments
-          </p>
-        </div>
+        {filteredEconomyDummy?.length > 0 ? (
+          <div>
+            <h3 className="t18-bold">Economy</h3>
+            <p className="t14-regular">
+              Economic Insights transform complex data into clear metrics on
+              Traffic Congestion and Forecasting, Transportation
+              Affordability, and Market Segments
+            </p>
+          </div>
+        ) : null}
         {filteredEconomyDummy.map((val, index) => {
           return (
             <CardItem
@@ -87,13 +89,16 @@ const DashboardHome = ({ token }) => {
       </ContentWrapper>
 
       <ContentWrapper>
-        <div>
-          <h3 className="t18-bold">Infrastructure</h3>
-          <p className="t14-regular">
-            Infrastructure Insights reveal Multimodal Scoring, Transport Demand
-            & Capacity, and Environmental Impacts for holistic urban planning.
-          </p>
-        </div>
+        {filteredInfraDummy?.length > 0 ? (
+          <div>
+            <h3 className="t18-bold">Infrastructure</h3>
+            <p className="t14-regular">
+              Infrastructure Insights reveal Multimodal Scoring, Transport
+              Demand & Capacity, and Environmental Impacts for holistic urban
+              planning.
+            </p>
+          </div>
+        ) : null}
         {filteredInfraDummy.map((val, index) => {
           return (
             <CardItem
@@ -141,12 +146,14 @@ const DashboardHome = ({ token }) => {
         })}
       </ContentWrapper>
       <ContentWrapper>
-        <div>
-          <h3 className="t18-bold">People</h3>
-          <p className="t14-regular">
-            People Insights delve into People Movement and Policy Analysis.
-          </p>
-        </div>
+        {filteredPeopleDummy?.length > 0 ? (
+          <div>
+            <h3 className="t18-bold">People</h3>
+            <p className="t14-regular">
+              People Insights delve into People Movement and Policy Analysis.
+            </p>
+          </div>
+        ) : null}
         {filteredPeopleDummy.map((val, index) => {
           return (
             <CardItem
