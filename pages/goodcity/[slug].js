@@ -40,7 +40,12 @@ const Accessibility = () => {
 
     // Show "Amenities Access Simulator" only if sharedValue is "London" or "New York"
     if (menuItem.name === "Amenities Access Simulator") {
-      return sharedValue === "London" || sharedValue === "New York";
+      return (
+        sharedValue === "London" ||
+        sharedValue === "New York" ||
+        sharedValue === "Jakarta" ||
+        sharedValue === "Kuala Lumpur"
+      );
     }
 
     return true; // Keep other menu items regardless of city/country
@@ -70,10 +75,10 @@ const Accessibility = () => {
   useEffect(() => {
     if (sharedValue) {
       // Check sharedValue and redirect accordingly
-      if (sharedValue === "London") {
-        router.push("/goodcity/simulation");
-      } else {
+      if (sharedValue === "New York") {
         router.push("/goodcity/amenities-access");
+      } else {
+        router.push("/goodcity/simulation");
       }
     }
   }, [sharedValue]);

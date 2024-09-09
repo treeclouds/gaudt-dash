@@ -57,7 +57,7 @@ export const menuList = {
       disable: false,
       logo: "/icons/multi-icon.svg",
       description: "Gain Walk score point for bike travel and transit",
-      location: "/goodcity/amenities-access",
+      location: "/goodcity/simulation",
     },
     {
       id: 6,
