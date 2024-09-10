@@ -52,11 +52,12 @@ export const menuList = {
     },
     {
       id: 5,
-      title: "Good City Score",
+      title: "Access to Amenities",
       date: `${today.diff("2 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/multi-icon.svg",
-      description: "Gain Walk score point for bike travel and transit",
+      description:
+        "Access to Amenities provides a comprehensive scoring system for various essential amenities, including schools, healthcare, childcare, parks etc. Users can also utilize the simulator to modify points of interest and explore their impact on access to amenity score",
       location: "/goodcity/simulation",
     },
     {
