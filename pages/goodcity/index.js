@@ -46,7 +46,7 @@ const Accessibility = () => {
   return (
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
-      <Navbar title="Good City" handleDrawerOpen={handleDrawerOpen} />
+      <Navbar title="Access to Amenities" handleDrawerOpen={handleDrawerOpen} />
       <MenuNavGoodCity {...menuNavProps} />
 
       {section === 0 ? <div></div> : <GoodCityComponent />}

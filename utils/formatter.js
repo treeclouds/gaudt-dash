@@ -47,7 +47,7 @@ const CustomTool = styled(({ className, ...props }) => (
 }));
 export function CustomTooltip({ title, children }) {
   return (
-    <CustomTool title={title} rounded placement="top">
+    <CustomTool title={title} placement="top">
       {children}
     </CustomTool>
   );

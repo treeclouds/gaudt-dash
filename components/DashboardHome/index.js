@@ -59,11 +59,12 @@ const DashboardHome = ({ token }) => {
 
     {
       id: 5,
-      title: "Good City Score",
+      title: "Access to Amenities",
       date: `${today.diff("2 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/multi-icon.svg",
-      description: "Gain Walk score point for bike travel and transit",
+      description:
+        "Access to Amenities provides a comprehensive scoring system for various essential amenities, including schools, healthcare, childcare, parks etc. Users can also utilize the simulator to modify points of interest and explore their impact on access to amenity score",
       location: "/goodcity/amenities-access",
     },
     {
@@ -236,7 +237,7 @@ const DashboardHome = ({ token }) => {
                   />
                 </div>
                 {val.disable ? null : (
-                  <CustomTooltip title={val.description || "oke"} rounded>
+                  <CustomTooltip title={val.description || "oke"} >
                     <Image
                       src="/icons/info_1.svg"
                       alt="Info Icon"
@@ -289,7 +290,7 @@ const DashboardHome = ({ token }) => {
                   />
                 </div>
                 {val.disable ? null : (
-                  <CustomTooltip title={val.description || "oke"} rounded>
+                  <CustomTooltip title={val.description || "oke"} >
                     <Image
                       src="/icons/info_1.svg"
                       alt="Info Icon"

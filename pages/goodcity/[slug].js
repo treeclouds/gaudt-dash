@@ -53,7 +53,7 @@ const Accessibility = () => {
   return (
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
-      <Navbar title="Good City" handleDrawerOpen={handleDrawerOpen} />
+      <Navbar title="Access to Amenities" handleDrawerOpen={handleDrawerOpen} />
       <MenuNavGoodCity {...menuNavProps} />
       {router.query.slug === "amenities-access" ? (
         <AmenitiesAccessComponents />
