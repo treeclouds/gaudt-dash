@@ -3,16 +3,25 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { Drawer } from '@mui/material';
 import styles from "./sidebar.module.css";
 import { useRouter } from "next/router"
+import { itemsToDisplay, menuList } from "../../utils/config";
+import { useSharedState } from "../../context/SharedStateContext";
 
 export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
   const drawerWidth = 320;
-  const router = useRouter()
+  const router = useRouter();
   const handleLink = (e, url) => {
     e.preventDefault();
     router.push(url);
-    handleDrawerClose()
+    handleDrawerClose();
   };
-  
+
+  const { sharedValue } = useSharedState();
+
+  const filteredInfraDummy = itemsToDisplay(menuList.infra, sharedValue);
+  const filteredEconomyDummy = itemsToDisplay(menuList.economy, sharedValue);
+  const filteredPeopleDummy = itemsToDisplay(menuList.people, sharedValue);
+  const filteredShowCaseDummy = itemsToDisplay(menuList.showcase, sharedValue);
+
   return (
     <div className={styles.sidebarWrapper}>
       <Drawer
@@ -42,155 +51,83 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
         >
           <img src={"/icons/gaudt-black.svg"} />
         </div>
-        <div className={styles.sidebarItemWrapper}>
-          <h2>SHOWCASE</h2>
-          <div className={styles.sidebarLinkWrapper}>
-            <div>
-              <img
-                src={"/icons/road-planner-icon.svg"}
-                alt="route-planner-icon"
-              />
-              <img
-                src={"/icons/road-planner-black-icon.svg"}
-                alt="route-planner-icon"
-              />
-              <span
-                onClick={(e) => handleLink(e, "/accessibility/route-planner")}
-              >
-                Route Planner
-              </span>
-            </div>
-            <div>
-              <img
-                src={"/icons/accessibility-icon.svg"}
-                alt="accessibility-icon"
-              />
-              <img
-                src={"/icons/accessibility-black-icon.svg"}
-                alt="accessibility-icon"
-              />
-              <span onClick={(e) => handleLink(e, "/accessibility/main")}>
-                Accessibility
-              </span>
+
+        {filteredShowCaseDummy?.length > 0 ? (
+          <div className={styles.sidebarItemWrapper}>
+            <h2>SHOWCASE</h2>
+            <div className={styles.sidebarLinkWrapper}>
+              {filteredShowCaseDummy?.map((val, index) => {
+                return (
+                  <div key={index}>
+                    <img src={val.logo} alt={val.name} />
+                    <img src={val.logo} alt={val.name} />
+                    <span onClick={(e) => handleLink(e, val.location)}>
+                      {val.title}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </div>
-        <div className={styles.sidebarItemWrapper}>
-          <h2>ECONOMY</h2>
-          <div className={styles.sidebarLinkWrapper}>
-            <div>
-              <img src={"/icons/tcnf-icon.svg"} alt="tcnf-icon" />
-              <img src={"/icons/tcnf-black-icon.svg"} alt="tcnf-icon" />
-              <span onClick={(e) => handleLink(e, "/tcnf?user=A")}>
-                Traffic Congestion & Forecasting
-              </span>
-            </div>
-            <div>
-              <img
-                src={"/icons/affordability-icon.svg"}
-                alt="affordability-icon"
-              />
-              <img
-                src={"/icons/affordability-black-icon.svg"}
-                alt="affordability-icon"
-              />
-              <span onClick={(e) => handleLink(e, "/affordability")}>
-                Affordability
-              </span>
-            </div>
-            <div>
-              <img
-                src={"/icons/accessibility-icon.svg"}
-                alt="accessibility-icon"
-              />
-              <img
-                src={"/icons/accessibility-black-icon.svg"}
-                alt="accessibility-icon"
-              />
-              <span onClick={(e) => handleLink(e, "/drt-analytics/main")}>
-                DRT Sites Analytics
-              </span>
+        ) : null}
+
+        {filteredEconomyDummy?.length > 0 ? (
+          <div className={styles.sidebarItemWrapper}>
+            <h2>ECONOMY</h2>
+            <div className={styles.sidebarLinkWrapper}>
+              {filteredEconomyDummy?.map((val, index) => {
+                return (
+                  <div key={index}>
+                    <img src={val.logo} alt={val.name} />
+                    <img src={val.logo} alt={val.name} />
+                    <span onClick={(e) => handleLink(e, val.location)}>
+                      {val.title}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </div>
-        <div className={styles.sidebarItemWrapper}>
-          <h2>INFRASTUCTURE</h2>
-          <div className={styles.sidebarLinkWrapper}>
-            <div>
-              <img
-                src={"/icons/environmental-icon.svg"}
-                alt="environmental-icon"
-              />
-              <img
-                src={"/icons/environmental-black-icon.svg"}
-                alt="environmental-icon"
-              />
-              <span onClick={(e) => handleLink(e, "/environment")}>
-                Environmental Impact
-              </span>
-            </div>
-            <div>
-              <img
-                src={"/icons/people-movement-icon.svg"}
-                alt="people-movement-icon"
-              />
-              <img
-                src={"/icons/people-movement-black-icon.svg"}
-                alt="people-movement-icon"
-              />
-              <span
-                onClick={(e) => handleLink(e, "/goodcity/amenities-access")}
-              >
-                Good City Score
-              </span>
-            </div>
-            <div>
-              <img
-                src={"/icons/environmental-icon.svg"}
-                alt="environmental-icon"
-              />
-              <img
-                src={"/icons/environmental-black-icon.svg"}
-                alt="environmental-icon"
-              />
-              <span onClick={(e) => handleLink(e, "/proptech-analytics/main")}>
-                Proptech Analytics
-              </span>
+        ) : null}
+
+        {filteredInfraDummy?.length > 0 ? (
+          <div className={styles.sidebarItemWrapper}>
+            <h2>INFRASTUCTURE</h2>
+            <div className={styles.sidebarLinkWrapper}>
+              {filteredInfraDummy?.map((val, index) => {
+                return (
+                  <div key={index}>
+                    <img src={val.logo} alt={val.name} />
+                    <img src={val.logo} alt={val.name} />
+                    <span onClick={(e) => handleLink(e, val.location)}>
+                      {val.title}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </div>
-        <div className={styles.sidebarItemWrapper}>
-          <h2>PEOPLE</h2>
-          <div className={styles.sidebarLinkWrapper}>
-            <div>
-              <img
-                src={"/icons/people-movement-icon.svg"}
-                alt="people-movement-icon"
-              />
-              <img
-                src={"/icons/people-movement-black-icon.svg"}
-                alt="people-movement-icon"
-              />
-              <span onClick={(e) => handleLink(e, "/peoplemovement")}>
-                People Movement
-              </span>
-            </div>
-            <div>
-              <img
-                src={"/icons/road-planner-icon.svg"}
-                alt="route-planner-icon"
-              />
-              <img
-                src={"/icons/road-planner-black-icon.svg"}
-                alt="route-planner-icon"
-              />
-              <span onClick={(e) => handleLink(e, "/sdk-analytics-nudge/main")}>
-                SDK Analytics & Nudge
-              </span>
+        ) : null}
+
+        {filteredPeopleDummy?.length > 0 ? (
+          <div className={styles.sidebarItemWrapper}>
+            <h2>PEOPLE</h2>
+            <div className={styles.sidebarLinkWrapper}>
+              {filteredPeopleDummy?.map((val, index) => {
+                return (
+                  <div key={index}>
+                    <img src={val.logo} alt={val.name} />
+                    <img src={val.logo} alt={val.name} />
+                    <span onClick={(e) => handleLink(e, val.location)}>
+                      {val.title}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </div>
+        ) : null}
       </Drawer>
     </div>
   );
-}
+};

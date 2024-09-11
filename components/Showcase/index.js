@@ -5,29 +5,12 @@ import { Router, useRouter } from "next/router";
 import React from "react";
 import { LoadingScreen } from "..";
 import { CardItem, ContentWrapper, Wrapper } from "./element";
+import { useSharedState } from "../../context/SharedStateContext";
+import { itemsToDisplay, menuList } from "../../utils/config";
 const DashboardHome = () => {
   const [loading, setLoading] = React.useState(false);
   const router = useRouter();
-  const dummyData = [
-    {
-      id: 2,
-      title: "Accessibility",
-      description:
-        "Accessibility is a module in GauDT that provides mobility indicator of the possibilities and limitations for people to move from A to B, and how they can reach places of employment and education, parks, and other destinations, by all means of transport – walking, public transit, private vehicles, or cycling",
-      disable: false,
-      logo: "/icons/accessibility-icon.svg",
-      location: "/accessibility/main",
-    },
-    {
-      id: 1,
-      title: "Route Planner",
-      description:
-        "The process of finding the most efficient path or route for transportation, considering factors such as distance, traffic conditions, and road quality.",
-      disable: false,
-      logo: "/icons/road-planner-icon.svg",
-      location: "/accessibility/route-planner",
-    },
-  ];
+  const { sharedValue } = useSharedState();
 
   const handleClick = (link) => {
     router.push(link);
@@ -36,6 +19,9 @@ const DashboardHome = () => {
   if (loading) {
     return <LoadingScreen />;
   }
+
+  const filtereddDummyData = itemsToDisplay(menuList.showcase, sharedValue);
+
   return (
     <Wrapper>
       <ContentWrapper>
@@ -47,7 +33,7 @@ const DashboardHome = () => {
             chart optimized routes and enhance inclusivity in navigation.
           </p>
         </div>
-        {dummyData.map((val, index) => {
+        {filtereddDummyData.map((val, index) => {
           return (
             <CardItem
               key={index}

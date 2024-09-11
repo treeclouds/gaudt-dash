@@ -8,9 +8,11 @@ import {
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
 import { useRouter } from "next/router";
+import { useSharedState } from "../../context/SharedStateContext";
 
 const Accessibility = () => {
-  const router = useRouter();
+  const { sharedValue } = useSharedState();
+
 
   const MenuList = [
     {
@@ -29,11 +31,30 @@ const Accessibility = () => {
     //   slug: "default",
     // },
   ];
+
+  const filteredMenuList = MenuList.filter((menuItem) => {
+    // Show "Amenities Access" only if the sharedValue is "New York"
+    if (menuItem.name === "Amenities Access") {
+      return sharedValue === "New York";
+    }
+
+    // Show "Amenities Access Simulator" only if sharedValue is "London" or "New York"
+    if (menuItem.name === "Amenities Access Simulator") {
+      return (
+        sharedValue === "London" ||
+        sharedValue === "New York" ||
+        sharedValue === "Jakarta" ||
+        sharedValue === "Kuala Lumpur"
+      );
+    }
+
+    return true; // Keep other menu items regardless of city/country
+  });
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
   const [section, setSection] = useState(1);
   const [sidebarState, setSidebarState] = useState(false);
   const menuNavProps = {
-    MenuList,
+    MenuList: filteredMenuList,
     setOpen,
     open,
   };
@@ -50,6 +71,17 @@ const Accessibility = () => {
   const handleDrawerClose = () =>
     setStateDrawer((prevState) => ({ ...prevState, drawerOpen: false }));
 
+  const router = useRouter();
+  useEffect(() => {
+    if (sharedValue) {
+      // Check sharedValue and redirect accordingly
+      if (sharedValue === "New York") {
+        router.push("/goodcity/amenities-access");
+      } else {
+        router.push("/goodcity/simulation");
+      }
+    }
+  }, [sharedValue]);
   return (
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
