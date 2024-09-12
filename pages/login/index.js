@@ -31,25 +31,30 @@ const Login = () => {
     );
 
     if (validCredential) {
-      cookies.set("getUserInfo", validCredential.cookieKey, {
-        path: "/",
-        expires: new Date(Date.now() + 86400000), // 1 day expiration
-      });
-      router.push("/home");
-
       const response = await fetch("/api/ip");
       const result = await response.json();
-      let display = {
-        city: result.city,
-        country: result.country,
-        code: result.countryCode,
-        timezone: result.timezone,
-      };
-      cookies.set("getUserCountry", display, {
-        path: "/",
-        expires: new Date(Date.now() + 86400000), // 1 day expiration
-      });
-      setSharedValue(result?.city || "Jakarta");
+      if (result.status === "success") {
+        let display = {
+          city: result.city,
+          country: result.country,
+          code: result.countryCode,
+          timezone: result.timezone,
+        };
+        cookies.set("getUserCountry", display, {
+          path: "/",
+          expires: new Date(Date.now() + 86400000), // 1 day expiration
+        });
+        setSharedValue(result?.city || "Jakarta");
+
+        cookies.set("getUserInfo", validCredential.cookieKey, {
+          path: "/",
+          expires: new Date(Date.now() + 86400000), // 1 day expiration
+        });
+        router.push("/home");
+      } else {
+        router.push("/login");
+        alert("can't get your location");
+      }
     } else {
       cookies.remove("getUserInfo");
       cookies.remove("getUserCountry");

@@ -22,8 +22,12 @@ import SDKNudge from "./SDKNudge";
 import MenuNavSDK from "./MenuNavSDK";
 import MenuNavDRT from "./MenuNavDRT";
 import DRTSitesAnalytics from "./DRTSitesAnalytics";
+import MenuNavLab from "./MenuNavLab";
+import HTClassic from "./H+TClassic";
 
 export {
+  HTClassic,
+  MenuNavLab,
   DRTSitesAnalytics,
   MenuNavDRT,
   MenuNavSDK,

@@ -94,12 +94,12 @@ export const menuList = {
     },
     {
       id: 9,
-      title: "H+T Classic",
+      title: "Lab",
       date: `${today.diff("4 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/multi-icon.svg",
-      description: "Leafmap example",
-      location: "/leafmap",
+      description: "Experiment Pages",
+      location: "/lab/twincity",
     },
   ],
   showcase: [
@@ -124,19 +124,52 @@ export const menuList = {
   ],
 };
 
-//
+export const city = {
+  HANOI: "Hanoi",
+  MANILA: "Manila",
+  KUALA_LUMPUR: "Kuala Lumpur",
+  SINGAPORE: "Singapore",
+  NEW_YORK: "New York",
+  MANCHESTER: "Manchester",
+  LONDON: "London",
+  JAKARTA: "Jakarta",
+  BALI: "Bali",
+  CHIYODA: "Chiyoda",
+  TOKYO: "Tokyo",
+};
+
+export const cityCoordinates = {
+  HANOI: { lat: 21.0285, lng: 105.8542 }, // Approximate center of Hanoi
+  MANILA: { lat: 14.5995, lng: 120.9842 }, // Approximate center of Manila
+  KUALA_LUMPUR: { lat: 3.1579, lng: 101.7113 }, // Petronas Twin Towers, Kuala Lumpur
+  SINGAPORE: { lat: 1.283, lng: 103.8607 }, // Marina Bay Sands, Singapore
+  NEW_YORK: { lat: 40.7851, lng: -73.9683 }, // Central Park, New York City
+  MANCHESTER: { lat: 53.483, lng: -2.2446 }, // Approximate center of Manchester
+  LONDON: { lat: 51.5074, lng: -0.1278 }, // Approximate center of London
+  JAKARTA: { lat: -6.1751, lng: 106.8286 }, // Monas (National Monument), Jakarta
+  BALI: { lat: -8.3405, lng: 115.0919 }, // Approximate center of Bali (Denpasar)
+  CHIYODA: { lat: 35.6852, lng: 139.7528 }, // Approximate center of Imperial Palace, Tokyo
+  TOKYO: { lat: 35.6895, lng: 139.6917 }, // Central Tokyo
+};
+
 const countryItemMapping = {
-  Jakarta: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 10], // Display based on ID
-  Bali: [10, 1, 2, 3, 4, 5],
-  "Kuala Lumpur": [11, 10],
-  Singapore: [11, 10],
-  "New York": [],
-  Manchaster: [],
-  Chiyoda: [],
-  London: [],
+  [city.JAKARTA]: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 10], // Display based on ID
+  [city.KUALA_LUMPUR]: [11, 10],
+  [city.SINGAPORE]: [11, 10],
+  [city.BALI]: [],
+  [city.NEW_YORK]: [],
+  [city.MANCHESTER]: [],
+  [city.CHIYODA]: [],
+  [city.LONDON]: [],
+  [city.MANILA]: [],
+  [city.TOKYO]: [],
 };
 
 export const itemsToDisplay = (items, country) => {
-  const idsToDisplay = countryItemMapping[country] || [];
+  const idsToDisplay = countryItemMapping[country] || "not_listed";
+  if (idsToDisplay === "not_listed") {
+    return items;
+  }
+
   return items.filter((item) => idsToDisplay.includes(item.id));
 };
