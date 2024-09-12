@@ -8,7 +8,8 @@ import {
 } from "cesium";
 import { useEffect } from "react";
 
-export default () => {
+// Name the component function to give it a display name
+const CesiumMap = () => {
   useEffect(() => {
     Ion.defaultAccessToken =
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJiYjlmZDQwNi1lZTk4LTRiMWEtYTZmNy1hYWQwMTE0NTA4YjAiLCJpZCI6MjMyMTczLCJpYXQiOjE3MjI1Njk5MTJ9.zYK14yfSExpMZOlnI7z116bF_2FR0iltHCxliN0Pat0";
@@ -40,3 +41,6 @@ export default () => {
 
   return <div id="cesiumContainer" style={{ height: "100%", width: "100%" }} />;
 };
+
+// Export the named component
+export default CesiumMap;
