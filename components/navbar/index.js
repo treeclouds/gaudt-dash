@@ -81,6 +81,11 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
       image: " /icons/flag/VN.svg",
       name: city.HANOI,
     },
+    {
+      id: 12,
+      image: " /icons/flag/global.jpg",
+      name: city.GLOBAL,
+    },
   ];
 
   const sortedNames = names.sort((a, b) => {

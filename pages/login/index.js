@@ -6,6 +6,7 @@ import Cookies from "universal-cookie";
 import { Footer } from "../../components";
 import Link from "next/link";
 import { useSharedState } from "../../context/SharedStateContext";
+import { city as cityListConfig } from "../../utils/config";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -44,7 +45,13 @@ const Login = () => {
           path: "/",
           expires: new Date(Date.now() + 86400000), // 1 day expiration
         });
-        setSharedValue(result?.city || "Jakarta");
+        const cityList = Object.values(cityListConfig);
+
+        if (!cityList.includes(result?.city)) {
+          setSharedValue("Global");
+        } else {
+          setSharedValue(result?.city);
+        }
 
         cookies.set("getUserInfo", validCredential.cookieKey, {
           path: "/",

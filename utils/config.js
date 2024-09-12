@@ -136,6 +136,7 @@ export const city = {
   BALI: "Bali",
   CHIYODA: "Chiyoda",
   TOKYO: "Tokyo",
+  GLOBAL: "Global",
 };
 
 export const cityCoordinates = {
@@ -153,7 +154,8 @@ export const cityCoordinates = {
 };
 
 const countryItemMapping = {
-  [city.JAKARTA]: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 10], // Display based on ID
+  [city.GLOBAL]: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  [city.JAKARTA]: [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 10], // Display based on ID
   [city.KUALA_LUMPUR]: [11, 10, 3],
   [city.SINGAPORE]: [11, 10],
   [city.BALI]: [],
@@ -163,6 +165,7 @@ const countryItemMapping = {
   [city.LONDON]: [],
   [city.MANILA]: [],
   [city.TOKYO]: [],
+  [city.HANOI]: [],
 };
 
 export const itemsToDisplay = (items, country) => {
