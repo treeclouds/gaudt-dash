@@ -76,7 +76,7 @@ const Accessibility = () => {
         router.push("/goodcity/simulation");
       }
     }
-  }, [sharedValue]);
+  }, [sharedValue, router]);
   return (
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
