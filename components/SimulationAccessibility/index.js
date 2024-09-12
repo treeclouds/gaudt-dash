@@ -103,7 +103,6 @@ const AccessibilityMenu = () => {
     const clickedLatitude = event.lngLat.lat;
     const clickedLongitude = event.lngLat.lng;
     setIsopen(false);
-    setTotalNewScore(0);
     setViewport({
       ...viewport,
       longitude: clickedLongitude,
@@ -112,6 +111,8 @@ const AccessibilityMenu = () => {
   };
 
   useEffect(() => {
+    setTotalNewScore(0);
+
     const POISummaryList = async function () {
       let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
       setLoadingsummaryPOI(true);
@@ -156,6 +157,8 @@ const AccessibilityMenu = () => {
       setPoiData(null);
       setIconBuildings(null);
       setDeletedCategory(initialCategories);
+    setTotalNewScore(0);
+
     };
   }, [viewport]); // eslint-disable-line
   const filteredDisplayCategory = initialCategories.filter(

@@ -1,13 +1,10 @@
 import AddIcon from "@mui/icons-material/Add";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import Button from "@mui/material/Button";
 import Skeleton from "@mui/material/Skeleton";
-import Image from "next/image";
 import Switch from "@mui/material/Switch";
+import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import { postSimulationFunction } from "../../../api/saga";
-import AddBoxIcon from "@mui/icons-material/AddBox";
 import {
   ContentWrapper,
   SummaryWrapper,
@@ -19,25 +16,21 @@ const SummaryList = ({
   type,
   data,
   key,
-  summaryPOI,
   setMiniReload,
   setTotalNewScore,
-  generateValueProps,
   setNewPOI,
-  newPOI,
-  applyFilter,
   reset,
-  setTotalUpdatePOI,
   setDeletedCategory,
+  newSummaryPOI,
 }) => {
   const [modifyPOI, setModifyPOI] = useState(false);
   const [value, setValue] = useState(0);
-  const [newSummaryPOI, setNewSummaryPOI] = useState([]);
   const [deleteCategory, setDeleteCategory] = useState(false);
-  const { generateValue, setGenerateValue } = generateValueProps;
+  const [modifyNumberPoi, setModifyNumberPoi] = useState(false);
 
   const incrementNumber = (category) => {
     setMiniReload(!miniReload);
+    setModifyNumberPoi(true);
     if (value < 10) {
       setValue((prevNumber) => {
         const newValue = prevNumber + 1;
@@ -57,6 +50,8 @@ const SummaryList = ({
 
   const decreaseNumber = (category) => {
     setMiniReload(!miniReload);
+    setModifyNumberPoi(true);
+
     setValue((prevNumber) => {
       const newValue = prevNumber - 1;
       return newValue;
@@ -75,6 +70,7 @@ const SummaryList = ({
     setMiniReload(!miniReload);
     setModifyPOI(true);
     setValue(1); // Start from 1 when editing
+    setModifyNumberPoi(true);
     setNewPOI((prevPOI) => {
       return {
         ...prevPOI,
@@ -88,68 +84,14 @@ const SummaryList = ({
       initialRender.current = false;
       return;
     }
-    setGenerateValue(true);
-    const submitData = async () => {
-      let present_score = summaryPOI?.poi?.reduce((acc, val) => {
-        acc[val.category] = val.score;
-        return acc;
-      }, {});
-
-      let present_poi = summaryPOI?.poi?.reduce((acc, val) => {
-        acc[val.category] = val.poi_count;
-        return acc;
-      }, {});
-
-      const initialCategory = {
-        childcare_facility: 0,
-        community_center: 0,
-        food_access: 0,
-        greenspace: 0,
-        primary_healthcare: 0,
-        public_transit: 0,
-        retail: 0,
-        sports_recreation: 0,
-      };
-
-      //change value object to 0 if user click on hide icon
-      // deletedCategory.forEach((key) => {
-      //   if (newPOI.hasOwnProperty(key)) {
-      //     newPOI[key] = 0;
-      //   }
-      // });
-
-      let payload = {
-        present_score: present_score,
-        present_poi: present_poi,
-        total_score: summaryPOI.total_score,
-        average_score: summaryPOI.average_score,
-        new_poi: reset ? initialCategory : newPOI,
-        coordinates: summaryPOI.coordinates,
-        type: summaryPOI.type,
-      };
-
-      const totalCalculationPOI = Object.values(newPOI).reduce(
-        (sum, value) => sum + value,
-        0
-      );
-
-      try {
-        const result = await postSimulationFunction(payload);
-        setNewSummaryPOI(result.data);
-        setTotalNewScore(result.data.new_average_score);
-        setGenerateValue(false);
-        setTotalUpdatePOI(reset ? 0 : totalCalculationPOI);
-      } catch (error) {
-        console.error("Error in submitData:", error);
-      }
-    };
-
+    setModifyNumberPoi(false);
     if (reset) {
+      setModifyPOI(false);
       setValue(0);
       setTotalNewScore(0);
+      setNewPOI({});
     }
-    submitData();
-  }, [applyFilter, reset]);
+  }, [newSummaryPOI, reset]);
 
   const handleIcon = (type, category) => {
     if (type === "delete") {
@@ -186,23 +128,32 @@ const SummaryList = ({
             <p className="t14-regular grey">{`${data?.poi_count} ${data?.title}`}</p>
             <div className="current-box t12-bold">{data?.score}</div>
           </div>
-          <div>
-            {!reset && newSummaryPOI?.new_score?.[data?.category] ? (
-              <div className="title-score">
-                {value > 0 && (
+        </div>
+
+        <div>
+          {!reset && newSummaryPOI?.new_score?.[data?.category] ? (
+            <div className="title-score">
+              {value > 0 && (
+                <>
                   <p className="t14-regular grey">
-                    <span className="primary">New</span>{" "}
                     {data?.poi_count + value} {data?.title}
                   </p>
-                )}
-                {value > 0 && (
+                </>
+              )}
+              {modifyNumberPoi ? (
+                <div className="box-empty t12-bold">...</div>
+              ) : value > 0 ? (
+                <>
+                  <span className="primary" style={{ float: "right" }}>
+                    New
+                  </span>
                   <div className="new-box t12-bold">
                     {newSummaryPOI?.new_score?.[data?.category]}
                   </div>
-                )}
-              </div>
-            ) : null}
-          </div>
+                </>
+              ) : null}
+            </div>
+          ) : null}
         </div>
         <hr />
         <div style={{ float: "left" }}>
@@ -242,18 +193,15 @@ const Summary = ({
   summaryPOI,
   generateTotalScoreProps,
   setDeletedCategory,
-  deletedCategory,
+  viewport,
 }) => {
   const [miniReload, setMiniReload] = useState(true);
   const { totalNewScore, setTotalNewScore } = generateTotalScoreProps;
-  const [reset, setReset] = useState(false);
   const [generateValue, setGenerateValue] = useState(false);
   const [newPOI, setNewPOI] = useState({});
-  const [applyFilter, setApplyFilter] = useState(false); //for useEffect Trigger
-  const generateValueProps = {
-    generateValue,
-    setGenerateValue,
-  };
+  const [reset, setReset] = useState(null);
+  const [newSummaryPOI, setNewSummaryPOI] = useState([]);
+
   const [totalUpdatePOI, setTotalUpdatePOI] = useState(0);
   const initialData = [
     {
@@ -318,13 +266,76 @@ const Summary = ({
     setNewPOI({});
   }, [poiData]);
 
-  const handleReset = () => {
+  useEffect(() => {
     setReset(true);
+    setNewPOI({});
     setTotalUpdatePOI(0);
+  }, [viewport]);
+  let present_score = summaryPOI?.poi?.reduce((acc, val) => {
+    acc[val.category] = val.score;
+    return acc;
+  }, {});
+
+  let present_poi = summaryPOI?.poi?.reduce((acc, val) => {
+    acc[val.category] = val.poi_count;
+    return acc;
+  }, {});
+
+  const handleReset = async () => {
+    setReset(true);
+    setNewPOI({});
+    setTotalUpdatePOI(0);
+    const initialCategory = {
+      childcare_facility: 0,
+      community_center: 0,
+      food_access: 0,
+      greenspace: 0,
+      primary_healthcare: 0,
+      public_transit: 0,
+      retail: 0,
+      sports_recreation: 0,
+    };
+
+    let payload = {
+      present_score: present_score,
+      present_poi: present_poi,
+      total_score: summaryPOI.total_score,
+      average_score: summaryPOI.average_score,
+      new_poi: initialCategory,
+      coordinates: summaryPOI.coordinates,
+      type: summaryPOI.type,
+    };
+
+    const result = await postSimulationFunction(payload);
+    if (result.status === 200) {
+      setNewSummaryPOI(result.data);
+      setTotalNewScore(result.data.new_average_score);
+      setGenerateValue(false);
+    }
   };
-  const handleApply = () => {
+  const handleApply = async () => {
     setReset(false);
-    setApplyFilter(!applyFilter);
+    let payload = {
+      present_score: present_score,
+      present_poi: present_poi,
+      total_score: summaryPOI.total_score,
+      average_score: summaryPOI.average_score,
+      new_poi: newPOI,
+      coordinates: summaryPOI.coordinates,
+      type: summaryPOI.type,
+    };
+    const totalCalculationPOI = Object.values(newPOI).reduce(
+      (sum, value) => sum + value,
+      0
+    );
+
+    const result = await postSimulationFunction(payload);
+    if (result.status === 200) {
+      setNewSummaryPOI(result.data);
+      setTotalNewScore(result.data.new_average_score);
+      setGenerateValue(false);
+      setTotalUpdatePOI(totalCalculationPOI);
+    }
   };
 
   const currentTotal = summaryPOI?.poi?.reduce(
@@ -365,7 +376,7 @@ const Summary = ({
             <label className="primary t14-regular">New</label>
             <br />
             <label className="grey t12-medium ">
-              {totalNewScore === 0 ? 0 : totalUpdatePOI} added POI
+              {totalUpdatePOI} added POI
             </label>
           </div>
           <div className="t14-bold new-box">
@@ -376,13 +387,6 @@ const Summary = ({
         </div>
       </WrapperCalculation>
       <br />
-      {/* <p className="t14-regular">
-        Transportation costs are considered affordable if they are 15% or less
-        of household income, or $9,258/yr for the Regional Typical Household. In
-        this location, estimated driving costs for this household are
-        $15,419/yr.
-      </p> */}
-      {/* <hr /> */}
 
       <p className="t14-bold">POIs within 800 m radius</p>
 
@@ -427,19 +431,14 @@ const Summary = ({
           ? summaryPOI?.poi?.map((val, index) => (
               <div key={index + "_summary"}>
                 <SummaryList
-                  newPOI={newPOI}
                   setNewPOI={setNewPOI}
-                  applyFilter={applyFilter}
-                  miniReload={miniReload}
                   setMiniReload={setMiniReload}
                   data={val}
-                  summaryPOI={summaryPOI}
-                  generateValueProps={generateValueProps}
                   type="info"
                   setTotalNewScore={setTotalNewScore}
                   reset={reset}
-                  setTotalUpdatePOI={setTotalUpdatePOI}
                   setDeletedCategory={setDeletedCategory}
+                  newSummaryPOI={newSummaryPOI}
                 />
               </div>
             ))

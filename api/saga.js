@@ -524,3 +524,43 @@ export async function postSimulationFunction(param) {
       });
   });
 }
+
+export async function getProptechListDropdownFunction(location) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/proptech/usecase?city=${location}`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getSDKNudgeListFunction(location) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/nudge/usecase?city=${location}`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getDRTListFunction(location) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/drt/usecase?city=${location}`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+

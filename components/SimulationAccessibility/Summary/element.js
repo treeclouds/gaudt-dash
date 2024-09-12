@@ -95,8 +95,7 @@ export const SummaryWrapper = styled.div`
   }
   .box-empty {
     width: max-content;
-
-    padding: 5% 20%;
+    padding: 1% 2%;
     border-radius: 4px;
     background-color: #d0d5dd;
     text-align: center;

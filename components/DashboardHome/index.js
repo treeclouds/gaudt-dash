@@ -1,114 +1,22 @@
 import React from "react";
 import { Wrapper, ContentWrapper, CardItem, DisableWrapper } from "./element";
 import Image from "next/image";
-import { Tooltip } from "@nextui-org/react";
 import moment from "moment";
 import { useRouter } from "next/router";
 import { LoadingScreen } from "..";
+import { CustomTooltip } from "../../utils/formatter";
+import { useSharedState } from "../../context/SharedStateContext";
+import { menuList, itemsToDisplay } from "../../utils/config";
 
 const DashboardHome = ({ token }) => {
   const [loading, setLoading] = React.useState(false);
+  const { sharedValue } = useSharedState();
+
   const router = useRouter();
-  const today = moment();
-  const EconomyDummy = [
-    {
-      id: 1,
-      title: "Traffic Congestion & Forecasting",
-      date: `${today.diff("3 July 2023", "days")} days ago`,
-      disable: false,
-      logo: "/icons/traffic-logo.svg",
-      description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location:
-        token === "tokenValueHex64B" ? "/dashboard?user=B" : "/tcnf?user=A",
-    },
-    {
-      id: 2,
-      title: "Affordability",
-      date: `${today.diff("6 July 2023", "days")} days ago`,
-      disable: false,
-      logo: "/icons/afford-icon.svg",
-      description:
-        "Empower urban planners to identify areas in need of improved public transportation services. Utilize data-driven insights to predict demand and optimize public transportation planning, enhancing accessibility and convenience for urban residents",
-      location: "/affordability",
-    },
-    {
-      id: 3,
-      title: "Transportation Market Segment",
-      date: "Coming soon",
-      disable: true,
-      logo: "/icons/transport-market-icon.svg",
-      description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/affordability",
-    },
-  ];
 
-  const InfraDummy = [
-    {
-      id: 2,
-      title: "Environmental Impact",
-      date: `${today.diff("2 July 2023", "days")} days ago`,
-      disable: false,
-      logo: "/icons/environmental-icon.svg",
-      description:
-        "Enable transportation sector policy makers to effectively assess CO2 emissions with our environmental dashboard. Use data-driven insights to target and enhance green transportation solutions in areas of greatest need for sustainable urban planning",
-      location: "/environment",
-    },
-    {
-      id: 1,
-      title: "Good City Score",
-      date: `${today.diff("2 July 2023", "days")} days ago`,
-      disable: false,
-      logo: "/icons/multi-icon.svg",
-      description: "Gain Walk score point for bike travel and transit",
-      location: "/goodcity/amenities-access",
-    },
-
-    {
-      id: 3,
-      title: "Transport Demand & Capacity",
-      date: "Coming soon",
-      disable: true,
-      logo: "/icons/transport-icon.svg",
-      description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/environment",
-    },
-  ];
-
-  const PeopleDummy = [
-    {
-      id: 1,
-      title: "People Movement",
-      date: `${today.diff("4 July 2023", "days")} days ago`,
-      disable: false,
-      logo: "/icons/people-icon.svg",
-      description:
-        "Access critical insights into people movement with our dashboard, enabling you to analyze commuting patterns, peak travel times, activity distribution, and more. Leverage this data to design user-centered services and make informed planning decisions",
-      location: "/peoplemovement",
-    },
-
-    {
-      id: 3,
-      title: "H+T Classic",
-      date: `${today.diff("4 July 2023", "days")} days ago`,
-      disable: false,
-      logo: "/icons/multi-icon.svg",
-      description: "Leafmap example",
-      location: "/leafmap",
-    },
-    {
-      id: 2,
-      title: "Policy Analysis",
-      date: `Coming soon`,
-      disable: true,
-      logo: "/icons/policy-icon.svg",
-      description:
-        "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
-      location: "/",
-    },
-  ];
+  const filteredInfraDummy = itemsToDisplay(menuList.infra, sharedValue);
+  const filteredEconomyDummy = itemsToDisplay(menuList.economy, sharedValue);
+  const filteredPeopleDummy = itemsToDisplay(menuList.people, sharedValue);
 
   const handleClick = (link) => {
     router.push(link);
@@ -117,18 +25,21 @@ const DashboardHome = ({ token }) => {
   if (loading) {
     return <LoadingScreen />;
   }
+
   return (
     <Wrapper>
       <ContentWrapper>
-        <div>
-          <h3 className="t18-bold">Economy</h3>
-          <p className="t14-regular">
-            Economic Insights transform complex data into clear metrics on
-            Traffic Congestion and Forecasting, Transportation
-            Affordability, and Market Segments
-          </p>
-        </div>
-        {EconomyDummy.map((val, index) => {
+        {filteredEconomyDummy?.length > 0 ? (
+          <div>
+            <h3 className="t18-bold">Economy</h3>
+            <p className="t14-regular">
+              Economic Insights transform complex data into clear metrics on
+              Traffic Congestion and Forecasting, Transportation
+              Affordability, and Market Segments
+            </p>
+          </div>
+        ) : null}
+        {filteredEconomyDummy.map((val, index) => {
           return (
             <CardItem
               key={index}
@@ -149,16 +60,18 @@ const DashboardHome = ({ token }) => {
                     height={58}
                   />
                 </div>
-                {val.disable ? null : (
-                  <Tooltip content={val.description || "oke"} rounded>
-                    <Image
-                      src="/icons/info_1.svg"
-                      alt="Info Icon"
-                      width={24}
-                      height={24}
-                    />
-                  </Tooltip>
-                )}
+                <div>
+                  {val.disable ? null : (
+                    <CustomTooltip title={val.description || "oke"}>
+                      <Image
+                        src="/icons/info_1.svg"
+                        alt="Info Icon"
+                        width={24}
+                        height={24}
+                      />
+                    </CustomTooltip>
+                  )}
+                </div>
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
               {val.date === "Coming soon" ? (
@@ -176,14 +89,17 @@ const DashboardHome = ({ token }) => {
       </ContentWrapper>
 
       <ContentWrapper>
-        <div>
-          <h3 className="t18-bold">Infrastructure</h3>
-          <p className="t14-regular">
-            Infrastructure Insights reveal Multimodal Scoring, Transport Demand
-            & Capacity, and Environmental Impacts for holistic urban planning.
-          </p>
-        </div>
-        {InfraDummy.map((val, index) => {
+        {filteredInfraDummy?.length > 0 ? (
+          <div>
+            <h3 className="t18-bold">Infrastructure</h3>
+            <p className="t14-regular">
+              Infrastructure Insights reveal Multimodal Scoring, Transport
+              Demand & Capacity, and Environmental Impacts for holistic urban
+              planning.
+            </p>
+          </div>
+        ) : null}
+        {filteredInfraDummy.map((val, index) => {
           return (
             <CardItem
               key={index}
@@ -205,14 +121,14 @@ const DashboardHome = ({ token }) => {
                   />
                 </div>
                 {val.disable ? null : (
-                  <Tooltip content={val.description || "oke"} rounded>
+                  <CustomTooltip title={val.description || "oke"}>
                     <Image
                       src="/icons/info_1.svg"
                       alt="Info Icon"
                       width={24}
                       height={24}
                     />
-                  </Tooltip>
+                  </CustomTooltip>
                 )}
               </div>
               <div className="t18-bold title-card ">{val.title}</div>
@@ -230,13 +146,15 @@ const DashboardHome = ({ token }) => {
         })}
       </ContentWrapper>
       <ContentWrapper>
-        <div>
-          <h3 className="t18-bold">People</h3>
-          <p className="t14-regular">
-            People Insights delve into People Movement and Policy Analysis.
-          </p>
-        </div>
-        {PeopleDummy.map((val, index) => {
+        {filteredPeopleDummy?.length > 0 ? (
+          <div>
+            <h3 className="t18-bold">People</h3>
+            <p className="t14-regular">
+              People Insights delve into People Movement and Policy Analysis.
+            </p>
+          </div>
+        ) : null}
+        {filteredPeopleDummy.map((val, index) => {
           return (
             <CardItem
               key={index}
@@ -258,14 +176,14 @@ const DashboardHome = ({ token }) => {
                   />
                 </div>
                 {val.disable ? null : (
-                  <Tooltip content={val.description || "oke"} rounded>
+                  <CustomTooltip title={val.description || "oke"}>
                     <Image
                       src="/icons/info_1.svg"
                       alt="Info Icon"
                       width={24}
                       height={24}
                     />
-                  </Tooltip>
+                  </CustomTooltip>
                 )}
               </div>
               <div className="t18-bold title-card ">{val.title}</div>

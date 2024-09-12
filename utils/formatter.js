@@ -1,3 +1,5 @@
+import Tooltip from "@mui/material/Tooltip";
+import { styled } from "@mui/material/styles";
 export function formatCurrency(_price) {
   let val = (_price / 1).toFixed(0).replace(".", ",");
   const result = "Rp" + val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -5,20 +7,19 @@ export function formatCurrency(_price) {
 }
 
 export function formatSubstring(_str, _total) {
-  if (_str.length <= 25) {
-    return `${_str.substring(0,25)}`
+  if (_str.length <= 30) {
+    return `${_str.substring(0, 30)}`;
   } else {
-    return `${_str.substring(0,_total)}..`
+    return `${_str.substring(0, _total)}..`;
   }
- 
 }
 export function formatNumber(num, precision = 2) {
   const map = [
-    { suffix: 'T', threshold: 1e12 },
-    { suffix: 'B', threshold: 1e9 },
-    { suffix: 'M', threshold: 1e6 },
-    { suffix: 'K', threshold: 1e3 },
-    { suffix: '', threshold: 1 },
+    { suffix: "T", threshold: 1e12 },
+    { suffix: "B", threshold: 1e9 },
+    { suffix: "M", threshold: 1e6 },
+    { suffix: "K", threshold: 1e3 },
+    { suffix: "", threshold: 1 },
   ];
 
   const found = map.find((x) => Math.abs(num) >= x.threshold);
@@ -29,3 +30,26 @@ export function formatNumber(num, precision = 2) {
 
   return num;
 }
+
+const CustomTool = styled(({ className, ...props }) => (
+  <Tooltip {...props} classes={{ popper: className }} />
+))(({ theme }) => ({
+  "& .MuiTooltip-tooltip": {
+    backgroundColor: "white", // Background color
+    color: "black", // Font color
+    fontSize: "0.875rem", // Slightly smaller font size
+    fontFamily: "inherit", // Inherit font family
+    borderRadius: "4px", // Rounded corners
+    padding: "8px", // Padding
+    maxWidth: "400px", // Max width
+    boxShadow: `0px 4px 8px rgba(0, 0, 0, 0.2)`, // Smooth box shadow
+  },
+}));
+export function CustomTooltip({ title, children }) {
+  return (
+    <CustomTool title={title} placement="top">
+      {children}
+    </CustomTool>
+  );
+}
+

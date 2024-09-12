@@ -5,7 +5,7 @@ export const Wrapper = styled.div`
   top: 115px; /* Adjust this value based on your requirement */
   bottom: 0; /* Set bottom to 0 to ensure it stretches to the bottom of the viewport */
   right: 0;
-  width: 30vw;
+  width: 35vw;
   background-color: white;
   z-index: 101;
   overflow-y: auto; /* Add overflow-y auto to allow scrolling if content exceeds viewport height */

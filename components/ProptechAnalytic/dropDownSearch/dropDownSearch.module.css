@@ -1,0 +1,118 @@
+.dropDownSearch {
+  width: 100%;
+  cursor: pointer;
+}
+
+.dropBox {
+  display: flex;
+  width: 100%;
+  padding: 14px;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--gray-300, #d0d5dd);
+  background: var(--base-white, #fff);
+}
+
+.dropBoxActive {
+  display: flex;
+  width: 100%;
+  padding: 14px;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--primary-300, #625adf);
+  background: var(--base-white, #fff);
+  box-shadow: 0px 0px 0px 4px #f4ebff, 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+}
+
+.containerList {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 264px;
+  overflow: auto;
+  padding: 20px;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 0px 0px 8px 8px;
+  background: var(--base-white, #fff);
+  /* Shadow/L */
+  box-shadow: 0px 4px 6px -2px rgba(16, 24, 40, 0.05),
+    0px 12px 16px -4px rgba(16, 24, 40, 0.1);
+}
+
+.notFound {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 20px;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 0px 0px 8px 8px;
+  background: var(--base-white, #fff);
+  /* Shadow/L */
+  box-shadow: 0px 4px 6px -2px rgba(16, 24, 40, 0.05),
+    0px 12px 16px -4px rgba(16, 24, 40, 0.1);
+}
+.itemList {
+  display: grid;
+  width: 100%;
+  grid-template-columns:  1fr 10%;
+  align-items: center;
+
+  align-items: center;
+  color: var(--gray-700, #344054);
+  padding: 2% 0%;
+}
+
+.itemList:hover {
+  color: #625adf !important;
+}
+
+.itemActive{
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 2% 0%;
+
+    flex-direction: row;
+    align-items: center;
+
+    border-radius: 6px;
+    background: var(--primary-25, #efeefc);
+    cursor: pointer;
+    color: var(--primary-300, #625adf);
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.labelActive {
+  color: var(--primary-300, #625adf);
+  font-family: Inter;
+ 
+  /* 142.857% */
+}
+
+
+.textList {
+
+  /* T16/Medium */
+  font-size: 14px;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.textCity {
+  margin-left: 5px;
+  /* T14/Regular */
+  font-size: 14px;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+}

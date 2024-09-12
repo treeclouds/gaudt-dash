@@ -1,0 +1,305 @@
+import "mapbox-gl/dist/mapbox-gl.css";
+import Image from "next/image";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
+import Map, {
+  Layer,
+  Marker,
+  Source,
+  FullscreenControl,
+  NavigationControl,
+} from "react-map-gl";
+import { circle as turfCircle } from "@turf/turf";
+import {
+  getPOIFunction,
+  getPOIIconBuildingSimulation,
+  getSimulationAccesibilityScoreFunction,
+} from "../../api/saga";
+import { CustomMarker, Wrapper } from "./element";
+import Summary from "./Summary";
+import Search from "./dropDownSearch";
+
+const ProptectComponent = () => {
+  //if u want to display selected category just uncomment the one that you wanted to display
+  const buildingCategoryAccepted = [
+    // "Airport",
+    // "Mall",
+    // "Hospital",
+    // "University",
+    // "College",
+    // "School",
+    // "Kindergarten",
+    // "Commercial Area",
+    // "Convenience Store",
+    // "Marketplace",
+    // "Park",
+    // "Playground",
+    // "Pitch",
+    // "Car Parking",
+    // "Church",
+    // "Place of Worship",
+    // "Buddhist Temple",
+    // "Mosque",
+    // "Clinic",
+    // "Dentist",
+    // "Pharmacy",
+    // "Hotel",
+    // "Bakery",
+    // "Restaurant",
+    // "Cafe",
+    // "Gas Station",
+    // "Fire Station",
+  ];
+  const [totalNewScore, setTotalNewScore] = useState(0);
+  const generateTotalScoreProps = {
+    totalNewScore,
+    setTotalNewScore,
+  };
+  const initialCategories = [
+    "childcare_facility",
+    "community_center",
+    "food_access",
+    "greenspace",
+    "primary_healthcare",
+    "public_transit",
+    "retail",
+    "sports_recreation",
+  ];
+  const [displayCategory, setDisplayCategory] = useState(initialCategories);
+  const [deletedCategory, setDeletedCategory] = useState(initialCategories);
+
+  const [iconBuildings, setIconBuildings] = useState(null);
+  const [poiData, setPoiData] = useState(null);
+  const [miniReload, setMiniReload] = useState(false);
+  const [isOpen, setIsopen] = useState(false);
+  const [summaryPOI, setSummaryPOI] = useState([]);
+  const [loadingsummaryPOI, setLoadingsummaryPOI] = useState(true);
+  const token =
+    "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+
+  const [zoom, setZoom] = useState(14);
+
+  const [viewport, setViewport] = useState({
+    longitude: 106.82719485129553, // Longitude for Monas
+    latitude: -6.175397718390826, // Latitude for Monas
+    zoom: 14, // You can keep the same zoom level or adjust if needed
+  });
+
+  const markerCoordinates = [viewport.longitude, viewport.latitude];
+  const circleRadius = 0.8; // in kilometers
+  const circleFeature = useMemo(() => {
+    return turfCircle(markerCoordinates, circleRadius, {
+      steps: 64,
+      units: "kilometers",
+    });
+  }, [markerCoordinates]);
+
+  const handleMapClick = (event) => {
+    const clickedLatitude = event.lngLat.lat;
+    const clickedLongitude = event.lngLat.lng;
+    setIsopen(false);
+    setViewport({
+      ...viewport,
+      longitude: clickedLongitude,
+      latitude: clickedLatitude,
+    });
+  };
+
+  useEffect(() => {
+    setTotalNewScore(0);
+
+    const POISummaryList = async function () {
+      let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
+      setLoadingsummaryPOI(true);
+      const result = await getSimulationAccesibilityScoreFunction(
+        coordinatePoint
+      );
+      if (result.status === 200) {
+        setSummaryPOI(result.data);
+        setLoadingsummaryPOI(false);
+      }
+      return result;
+    };
+
+    const POIIconsOnMap = async function () {
+      let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
+      const result = await getPOIIconBuildingSimulation(coordinatePoint);
+
+      if (result.status === 200) {
+        setIconBuildings(result.data.poi);
+        setDeletedCategory(initialCategories);
+      }
+    };
+
+    const POIGeneralInfo = async function () {
+      let payload2 = {
+        limit: 50,
+        radius: 800,
+        location: `${viewport.longitude},${viewport.latitude}`,
+      };
+
+      const result = await getPOIFunction(payload2, token);
+
+      if (result.status === 200) {
+        setPoiData(result.data);
+      }
+    };
+
+    POISummaryList();
+    POIIconsOnMap();
+    POIGeneralInfo(); //for displaying location name when clicked
+    return () => {
+      setPoiData(null);
+      setIconBuildings(null);
+      setDeletedCategory(initialCategories);
+      setTotalNewScore(0);
+    };
+  }, [viewport]); // eslint-disable-line
+  const filteredDisplayCategory = initialCategories.filter(
+    (category) => !deletedCategory.includes(category)
+  );
+  useEffect(() => {
+    const initialCategories = [
+      "childcare_facility",
+      "community_center",
+      "food_access",
+      "greenspace",
+      "primary_healthcare",
+      "public_transit",
+      "retail",
+      "sports_recreation",
+    ];
+    setDisplayCategory(initialCategories);
+    setDisplayCategory(filteredDisplayCategory);
+  }, [deletedCategory]);
+
+  const [originalIcon, setOriginalIconBuildings] = useState(null);
+  const handleZoom = (newZoom) => {
+    setZoom(Math.round(newZoom));
+  };
+
+  const commonMapView = (
+    <Map
+      initialViewState={{
+        longitude: viewport.longitude,
+        latitude: viewport.latitude,
+        zoom: viewport.zoom,
+      }}
+      style={{ height: "calc(100vh - 196px)", width: "100%" }}
+      mapStyle="mapbox://styles/kyotokal/cljp4z80500re01p51k963rcl"
+      mapboxAccessToken={token}
+      onClick={handleMapClick}
+      onZoom={(e) => {
+        handleZoom(e.viewState.zoom);
+      }}
+    >
+      <NavigationControl
+        position="bottom-left"
+        style={{
+          position: "fixed",
+          bottom: 60 - -70,
+          left: "1vw",
+
+          borderRadius: " 0px 0px 5px 5px",
+        }}
+      />
+      <FullscreenControl
+        position="bottom-left"
+        style={{
+          position: "fixed",
+          bottom: 147.4 - -70,
+
+          left: "1vw",
+          borderBottom: 0,
+          borderRadius: "5px 5px 0 0",
+        }}
+      />
+
+      <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
+        <CustomMarker>
+          <div className="marker-container">
+            <div style={{ color: "blue", fontSize: "24px" }}>
+              <Image
+                src="/icons/anchor.svg"
+                alt="Icon"
+                width={30}
+                height={30}
+              />
+            </div>
+          </div>
+        </CustomMarker>
+      </Marker>
+
+      {iconBuildings
+        ?.filter((val) => displayCategory.includes(val.category))
+        ?.map((item, dataIndex) =>
+          item.coordinates.map((coordinates, coordIndex) => (
+            <Marker
+              key={`${dataIndex}-${coordIndex}`}
+              latitude={coordinates.lat}
+              longitude={coordinates.lng}
+            >
+              <CustomMarker>
+                <div className="marker-container">
+                  <div style={{ color: "blue", fontSize: "24px" }}>
+                    <Image
+                      src={`/icons_maki/${item.icon}.svg`}
+                      alt="Icon"
+                      width={15}
+                      height={15}
+                    />
+                  </div>
+                </div>
+              </CustomMarker>
+            </Marker>
+          ))
+        )}
+      <Source id="circle" type="geojson" data={circleFeature}>
+        <Layer
+          id="circle-outline"
+          type="line"
+          paint={{
+            "line-color": "#ff0000", // Red color for the border
+            "line-width": 2,
+            "line-dasharray": [2, 2], // Dashed pattern: 2px dash, 2px gap
+          }}
+        />
+      </Source>
+    </Map>
+  );
+
+  return (
+    <>
+      <Wrapper>
+        <div>Search</div>
+        <Search
+          locationClicked={poiData?.metadata?.placename?.text}
+          isOpen={isOpen}
+          setIsopen={setIsopen}
+          setViewport={setViewport}
+          viewport={viewport}
+          setMiniReload={setMiniReload}
+        />
+      </Wrapper>
+      <div>
+        {miniReload ? (
+          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+        ) : (
+          commonMapView
+        )}
+      </div>
+
+      <Summary
+        generateTotalScoreProps={generateTotalScoreProps}
+        summaryPOI={summaryPOI}
+        poiData={poiData}
+        viewport={viewport}
+        loadingsummaryPOI={loadingsummaryPOI}
+        buildingCategoryAccepted={buildingCategoryAccepted}
+        setDeletedCategory={setDeletedCategory}
+        deletedCategory={deletedCategory}
+      />
+    </>
+  );
+};
+
+export default ProptectComponent;

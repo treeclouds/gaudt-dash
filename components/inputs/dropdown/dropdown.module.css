@@ -80,6 +80,7 @@
   line-height: 20px; /* 142.857% */
   font-weight: 500;
   cursor: pointer;
+  flex-wrap: wrap; /* Allow content to wrap onto multiple lines */
 }
 
 .dropDownContent:hover {

@@ -8,13 +8,11 @@ import Head from "next/head";
 
 const Menu = ({ MenuList, setOpen, open }) => {
   const router = useRouter();
-  const handleClick = (index) => {
-    if (index === 0) {
+  const handleClick = (name) => {
+    if (name === "Amenities Access") {
       router.push("/goodcity/amenities-access");
-    } else if (index === 1) {
-      router.push("/goodcity/simulation");
     } else {
-      router.push("/goodcity/default");
+      router.push("/goodcity/simulation");
     }
   };
 
@@ -22,9 +20,9 @@ const Menu = ({ MenuList, setOpen, open }) => {
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
       <Head>
         <title>
-          {router.query.slug === "new"
-            ? "Good City New"
-            : "Accessibility Score Simulator"}
+          {router.query.slug === "simulation"
+            ? "Amenities Access Simulator"
+            : "Amenities Access"}
         </title>
       </Head>
 
@@ -34,7 +32,7 @@ const Menu = ({ MenuList, setOpen, open }) => {
             <div
               className="navItem"
               key={index}
-              onClick={() => handleClick(index)}
+              onClick={() => handleClick(val.name)}
             >
               <NavItem
                 item={val.name}

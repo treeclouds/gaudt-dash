@@ -18,7 +18,7 @@ export const ContentWrapper = styled.div`
 
 export const CardItem = styled.div`
   display: grid;
-  cursor:  ${(props) => (props.disable ? "no-drop" : "pointer")};;
+  cursor: ${(props) => (props.disable ? "no-drop" : "pointer")};
   padding: 5%;
   background-color: black;
   border: ${(props) =>
@@ -26,7 +26,7 @@ export const CardItem = styled.div`
   background: ${(props) => (props.disable ? "#F2F4F7" : "#FFF")};
   border-radius: 10px;
   color: ${(props) => (props.disable ? "#475467" : "black")};
-  &:hover{
+  &:hover {
     box-shadow: 0 5px 5px -5px rgba(16, 24, 40, 0.5);
   }
   .header-section {
@@ -42,10 +42,13 @@ export const CardItem = styled.div`
   }
   .header-card {
     display: grid;
-    grid-template-columns: auto 10%;
+    grid-template-columns: 90% 10%;
     margin-bottom: 1rem;
+    align-items: center;
   }
   .title-card {
+    display: grid;
+    grid-template-columns: 80% 10%;
     min-height: 50px;
     margin-bottom: 1rem;
   }

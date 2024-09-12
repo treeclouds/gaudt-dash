@@ -192,14 +192,22 @@ const Summary = ({
               </div>
               <div className="wrap-summary-title">
                 <label className="t14-semibold">Carbon Emission</label>
-                <Tooltip content={<TooltipRoutePlan type="co2_emission" co2_public_trans={co2_tooltip} co2_driving={co2_driving} />} rounded>
+                <Tooltip
+                  content={
+                    <TooltipRoutePlan
+                      type="co2_emission"
+                      co2_public_trans={co2_tooltip}
+                      co2_driving={co2_driving}
+                    />
+                  }
+                >
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"
                     width={14}
                     height={14}
                   />
-              </Tooltip>
+                </Tooltip>
               </div>
             </div>
             {CheckWordCarbon(Co2_details?.co2e_saved?.text)}
@@ -216,14 +224,22 @@ const Summary = ({
               </div>
               <div className="wrap-summary-title">
                 <label className="t14-semibold">Cost</label>
-                <Tooltip content={<TooltipRoutePlan type="cost" cost_public_trans={cost_tooltip} cost_driving={cost_driving} />} rounded>
+                <Tooltip
+                  content={
+                    <TooltipRoutePlan
+                      type="cost"
+                      cost_public_trans={cost_tooltip}
+                      cost_driving={cost_driving}
+                    />
+                  }
+                >
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"
                     width={14}
                     height={14}
                   />
-              </Tooltip>
+                </Tooltip>
               </div>
             </div>
             {CheckWordFuel(Co2_details?.cost_savings?.text)}
