@@ -33,10 +33,12 @@ const Lab = () => {
   ];
 
   const filteredMenuList = MenuList.filter((menuItem) => {
+    if (sharedValue === city.GLOBAL) {
+      return true; // Keep all items if the city is GLOBAL
+    }
     if (menuItem.name === "Twin City") {
       return sharedValue === city.NEW_YORK || sharedValue === city.CHIYODA;
     }
-
     if (menuItem.name === "H+T Classic") {
       return sharedValue === city.JAKARTA;
     }

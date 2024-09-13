@@ -1,16 +1,13 @@
-import moment from "moment";
 import Cookies from "universal-cookie";
 
 const cookies = new Cookies();
 const token = cookies.get("getUserInfo");
-const today = moment();
 
 export const menuList = {
   economy: [
     {
       id: 1,
       title: "Traffic Congestion & Forecasting",
-      date: `${today.diff("3 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/traffic-logo.svg",
       description:
@@ -21,7 +18,6 @@ export const menuList = {
     {
       id: 2,
       title: "Affordability",
-      date: `${today.diff("6 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/afford-icon.svg",
       description:
@@ -31,7 +27,6 @@ export const menuList = {
     {
       id: 3,
       title: "Demand-responsive transport (DRT) Sites Analytics",
-      date: `${today.diff("6 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/transport-market-icon.svg",
       description:
@@ -43,7 +38,6 @@ export const menuList = {
     {
       id: 4,
       title: "Environmental Impact",
-      date: `${today.diff("2 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/environmental-icon.svg",
       description:
@@ -53,7 +47,6 @@ export const menuList = {
     {
       id: 5,
       title: "Access to Amenities",
-      date: `${today.diff("2 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/multi-icon.svg",
       description:
@@ -63,7 +56,6 @@ export const menuList = {
     {
       id: 6,
       title: "Proptech Analytics",
-      date: `${today.diff("2 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/transport-icon.svg",
       description:
@@ -75,7 +67,6 @@ export const menuList = {
     {
       id: 7,
       title: "People Movement",
-      date: `${today.diff("4 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/people-icon.svg",
       description:
@@ -85,7 +76,6 @@ export const menuList = {
     {
       id: 8,
       title: "SDK Analytics & Nudge",
-      date: `${today.diff("4 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/policy-icon.svg",
       description:
@@ -95,7 +85,6 @@ export const menuList = {
     {
       id: 9,
       title: "Lab",
-      date: `${today.diff("4 July 2023", "days")} days ago`,
       disable: false,
       logo: "/icons/multi-icon.svg",
       description: "Experiment Pages",

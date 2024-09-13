@@ -28,6 +28,9 @@ const Accessibility = () => {
   ];
 
   const filteredMenuList = MenuList.filter((menuItem) => {
+    if (sharedValue === city.GLOBAL) {
+      return true; // Keep all items if the city is GLOBAL
+    }
     // Show "Amenities Access" only if the sharedValue is "New York"
     if (menuItem.name === "Amenities Access") {
       return sharedValue === city.NEW_YORK;
@@ -68,7 +71,7 @@ const Accessibility = () => {
 
   const router = useRouter();
   useEffect(() => {
-    if (sharedValue) {
+    if (sharedValue && sharedValue !== city.GLOBAL) {
       // Check sharedValue and redirect accordingly
       if (sharedValue === "New York") {
         router.push("/goodcity/amenities-access");
@@ -76,7 +79,7 @@ const Accessibility = () => {
         router.push("/goodcity/simulation");
       }
     }
-  }, [sharedValue, router]);
+  }, [sharedValue]);
   return (
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
