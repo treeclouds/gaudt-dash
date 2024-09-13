@@ -9,10 +9,10 @@ import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
 import { useRouter } from "next/router";
 import { useSharedState } from "../../context/SharedStateContext";
+import { city } from "../../utils/config";
 
 const Accessibility = () => {
   const { sharedValue } = useSharedState();
-
 
   const MenuList = [
     {
@@ -25,26 +25,21 @@ const Accessibility = () => {
       icon: "/icons/monitorActive.svg",
       slug: "simulation",
     },
-    // {
-    //   name: "Good City ",
-    //   icon: "/icons/monitorActive.svg",
-    //   slug: "default",
-    // },
   ];
 
   const filteredMenuList = MenuList.filter((menuItem) => {
     // Show "Amenities Access" only if the sharedValue is "New York"
     if (menuItem.name === "Amenities Access") {
-      return sharedValue === "New York";
+      return sharedValue === city.NEW_YORK;
     }
 
     // Show "Amenities Access Simulator" only if sharedValue is "London" or "New York"
     if (menuItem.name === "Amenities Access Simulator") {
       return (
-        sharedValue === "London" ||
-        sharedValue === "New York" ||
-        sharedValue === "Jakarta" ||
-        sharedValue === "Kuala Lumpur"
+        sharedValue === city.LONDON ||
+        sharedValue === city.NEW_YORK ||
+        sharedValue === city.JAKARTA ||
+        sharedValue === city.KUALA_LUMPUR
       );
     }
 

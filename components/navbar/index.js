@@ -16,6 +16,7 @@ import ListItemText from "@mui/material/ListItemText";
 import Select from "@mui/material/Select";
 import Checkbox from "@mui/material/Checkbox";
 import { useSharedState } from "../../context/SharedStateContext";
+import { city } from "../../utils/config";
 export const Navbar = ({ title, handleDrawerOpen }) => {
   const router = useRouter();
   let { t } = useTranslation();
@@ -28,45 +29,74 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
     {
       id: 1,
       image: " /icons/flag/ID.svg",
-      name: "Jakarta",
+      name: city.JAKARTA,
     },
     {
       id: 2,
       image: " /icons/flag/ID.svg",
-      name: "Bali",
+      name: city.BALI,
     },
     {
       id: 3,
       image: " /icons/flag/GB.svg",
-      name: "Manchester",
+      name: city.MANCHESTER,
     },
     {
       id: 4,
       image: " /icons/flag/GB.svg",
-      name: "London",
+      name: city.LONDON,
     },
     {
       id: 5,
       image: " /icons/flag/US.svg",
-      name: "New York",
+      name: city.NEW_YORK,
     },
     {
       id: 6,
       image: " /icons/flag/JP.svg",
-      name: "Chiyoda",
+      name: city.CHIYODA,
     },
     {
       id: 7,
       image: " /icons/flag/MY.svg",
-      name: "Kuala Lumpur",
+      name: city.KUALA_LUMPUR,
     },
     {
       id: 8,
       image: " /icons/flag/SG.svg",
-      name: "Singapore",
+      name: city.SINGAPORE,
+    },
+    {
+      id: 9,
+      image: " /icons/flag/JP.svg",
+      name: city.TOKYO,
+    },
+    {
+      id: 10,
+      image: " /icons/flag/PH.svg",
+      name: city.MANILA,
+    },
+    {
+      id: 11,
+      image: " /icons/flag/VN.svg",
+      name: city.HANOI,
+    },
+    {
+      id: 12,
+      image: " /icons/flag/global.jpg",
+      name: city.GLOBAL,
     },
   ];
 
+  const sortedNames = names.sort((a, b) => {
+    if (a.image < b.image) {
+      return -1;
+    }
+    if (a.image > b.image) {
+      return 1;
+    }
+    return 0;
+  });
   const [selectedCountry, setSelectedCountry] = useState(storedDisplay?.city);
   const handleChange = (e) => {
     setSharedValue(e.target.value);
@@ -141,7 +171,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
                   },
                 }}
               >
-                {names.map((val) => (
+                {sortedNames.map((val) => (
                   <MenuItem key={val.id} value={val.name}>
                     <img
                       src={val.image}

@@ -4,6 +4,7 @@ import PDFViewer from "./PDFViewer";
 import axios from 'axios'
 import {DownloadWrapper} from './element'
 import Image from 'next/image'
+import { useSharedState } from "../../context/SharedStateContext";
 
 const IndexPage = () => {
   let renderedPdf;
@@ -13,23 +14,25 @@ const IndexPage = () => {
   const [pdfData, setPdfData] = useState("");
   const [downloading, setDownloading] = useState(false);
   const [errorDownload, setErrorDownload] = useState(false);
-
+  const { sharedValue } = useSharedState();
   useEffect(() => {
     const getPDFData = async () => {
       // can be web URL
-      const url = "https://api.gaudt.com/reports/getinsights?city=Jakarta";
+      const url = `https://api.gaudt.com/reports/getinsights?city=${
+        sharedValue ?? "Jakarta"
+      }`;
 
       const response = await axios.get(url);
       if (response.status === 200) {
         setPdfData(response.data.report01);
-        
+
         setTimeout(() => {
           setLoading(false);
         }, 2000);
       }
     };
     getPDFData();
-  }, [loading]);
+  }, [loading, sharedValue]);
 
   const handleDownloadClick = async () => {
     setDownloading(true);
@@ -76,7 +79,7 @@ const IndexPage = () => {
                 height={22}
                 style={{ marginRight: "14px" }}
               />
-              {pdfData.descriptions}
+              {pdfData?.descriptions}
             </div>
             <div className="download-wrapper">
               <div className="download-btn">
@@ -97,7 +100,9 @@ const IndexPage = () => {
           </DownloadWrapper>
         )}
 
-        {loading===false && pdfData ? <PDFViewer pdfUrl={pdfData?.url} /> : null}
+        {loading === false && pdfData ? (
+          <PDFViewer pdfUrl={pdfData?.url} />
+        ) : null}
       </div>
     );
   }
