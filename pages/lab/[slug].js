@@ -1,12 +1,12 @@
 import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
-import { HTClassic, MenuNavLab } from "../../components";
+import { CesiumMap, HTClassic, MenuNavLab } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
 import { useSharedState } from "../../context/SharedStateContext";
 import { city } from "../../utils/config";
 
-const Accessibility = () => {
+const Lab = () => {
   const router = useRouter();
   const { sharedValue } = useSharedState();
   useEffect(() => {
@@ -33,10 +33,12 @@ const Accessibility = () => {
   ];
 
   const filteredMenuList = MenuList.filter((menuItem) => {
+    if (sharedValue === city.GLOBAL) {
+      return true; // Keep all items if the city is GLOBAL
+    }
     if (menuItem.name === "Twin City") {
       return sharedValue === city.NEW_YORK || sharedValue === city.CHIYODA;
     }
-
     if (menuItem.name === "H+T Classic") {
       return sharedValue === city.JAKARTA;
     }
@@ -72,10 +74,10 @@ const Accessibility = () => {
       <MenuNavLab {...menuNavProps} />
 
       <div>
-        {router.query.slug === "twincity" ? "Twin City" : <HTClassic />}
+        {router.query.slug === "twincity" ? <CesiumMap /> : <HTClassic />}
       </div>
     </>
   );
 };
 
-export default Accessibility;
+export default Lab;

@@ -24,8 +24,10 @@ import MenuNavDRT from "./MenuNavDRT";
 import DRTSitesAnalytics from "./DRTSitesAnalytics";
 import MenuNavLab from "./MenuNavLab";
 import HTClassic from "./H+TClassic";
+import CesiumMap from "./CesiumMap";
 
 export {
+  CesiumMap,
   HTClassic,
   MenuNavLab,
   DRTSitesAnalytics,
