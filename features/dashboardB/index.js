@@ -22,30 +22,31 @@ const imageListActive = [
 ]
 
 export const DashboardB = () => {
-  const [pos, setPos] = useState(0)
-  const [startDate, setStartDate] = useState()
-  const [endDate, setEndDate] = useState()
-  const [ComparedstartDate, setComparedStartDate] = useState()
-  const [ComparedendDate, setComparedEndDate] = useState()
-  const [isCompare, setIsCompare] = useState(false)
+  const [pos, setPos] = useState(0);
+  const [startDate, setStartDate] = useState();
+  const [endDate, setEndDate] = useState();
+  const [ComparedstartDate, setComparedStartDate] = useState();
+  const [ComparedendDate, setComparedEndDate] = useState();
+  const [isCompare, setIsCompare] = useState(false);
   // This fillter to filter using Layer Id using Backend API Response
-  const [filter, setFilter] = useState([{label: "", value: ""}])
-  const [allData, setAllData] = useState([])
-  const [CongestionData, setCongestionData] = useState()
-  const [ComparedCongestionData, setComparedCongestionData] = useState()
-  const [CongestionPos, setCongestionPos] = useState(0)
-  const [speedPos, setSpeedPos] = useState(0)
-  const [volumePos, setVolumePos] = useState(0)
-  const [costPos, setCostPos] = useState(0)
-  let { t } = useTranslation()
-  const menuList = [
-    t("common:trafficPolicy"),
-    t("common:congestionTrend"),
-    t("common:forecasting"),
-  ]
+  const [filter, setFilter] = useState([{ label: "", value: "" }]);
+  const [allData, setAllData] = useState([]);
+  const [CongestionData, setCongestionData] = useState();
+  const [ComparedCongestionData, setComparedCongestionData] = useState();
+  const [CongestionPos, setCongestionPos] = useState(0);
+  const [speedPos, setSpeedPos] = useState(0);
+  const [volumePos, setVolumePos] = useState(0);
+  const [costPos, setCostPos] = useState(0);
+  let { t } = useTranslation();
+  // const menuList = [
+  //   t("common:trafficPolicy"),
+  //   t("common:congestionTrend"),
+  //   t("common:forecasting"),
+  // ]
+  const menuList = ["Traffic Policy", "Congestion Trend", "Forecasting"];
 
   function formatDate(timestamp) {
-    const date = new Date(timestamp)
+    const date = new Date(timestamp);
     const options = {
       hour: "numeric",
       minute: "numeric",
@@ -54,24 +55,24 @@ export const DashboardB = () => {
       month: "short",
       year: "numeric",
       timeZone: "Asia/Jakarta",
-    }
+    };
 
-    return new Intl.DateTimeFormat("en-US", options).format(date)
+    return new Intl.DateTimeFormat("en-US", options).format(date);
   }
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const data = await liveTraffic()
-        setAllData(data)
+        const data = await liveTraffic();
+        setAllData(data);
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
-    fetchData()
+    fetchData();
 
-    const interval = setInterval(fetchData, 20000)
-  }, [filter])
+    const interval = setInterval(fetchData, 20000);
+  }, [filter]);
 
   return (
     <Layout>
@@ -140,9 +141,13 @@ export const DashboardB = () => {
             setCostPos={setCostPos}
           />
         ) : (
-          <Forecasting filter={filter} setFilter={setFilter} allRoads={allData}/>
+          <Forecasting
+            filter={filter}
+            setFilter={setFilter}
+            allRoads={allData}
+          />
         )}
       </div>
     </Layout>
-  )
+  );
 }

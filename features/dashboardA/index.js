@@ -30,51 +30,52 @@ const imageListActive = [
 ]
 
 export const DashboardA = () => {
-  const router = useRouter()
-  const [pos, setPos] = useState(0)
-  const [count, setCount] = useState(0)
-  const [isCompare, setIsCompare] = useState(false)
+  const router = useRouter();
+  const [pos, setPos] = useState(0);
+  const [count, setCount] = useState(0);
+  const [isCompare, setIsCompare] = useState(false);
   // This fillter to filter using Layer Id using Backend API Response
-  const [filter, setFilter] = useState([{ label: "", value: "" }])
-  const [allData, setAllData] = useState([])
-  const [CongestionPos, setCongestionPos] = useState(0)
-  const [speedPos, setSpeedPos] = useState(0)
-  const [volumePos, setVolumePos] = useState(0)
-  const [costPos, setCostPos] = useState(0)
-  const [active, setActive] = useState()
-  let { t } = useTranslation()
-  const menuList = [
-    t("common:trafficPolicy"),
-    t("common:congestionTrend"),
-    t("common:forecasting"),
-  ]
+  const [filter, setFilter] = useState([{ label: "", value: "" }]);
+  const [allData, setAllData] = useState([]);
+  const [CongestionPos, setCongestionPos] = useState(0);
+  const [speedPos, setSpeedPos] = useState(0);
+  const [volumePos, setVolumePos] = useState(0);
+  const [costPos, setCostPos] = useState(0);
+  const [active, setActive] = useState();
+  let { t } = useTranslation();
+  // const menuList = [
+  //   t("common:trafficPolicy"),
+  //   t("common:congestionTrend"),
+  //   t("common:forecasting"),
+  // ]
+  const menuList = ["Traffic Policy", "Congestion Trend", "Forecasting"];
 
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const data = await liveTraffic()
-        setAllData(data)
+        const data = await liveTraffic();
+        setAllData(data);
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
-    }
-    fetchData()
-    const interval = setInterval(fetchData, 20000)
-    return () => clearInterval(interval)
-  }, [filter])
+    };
+    fetchData();
+    const interval = setInterval(fetchData, 20000);
+    return () => clearInterval(interval);
+  }, [filter]);
 
   function changePos(index) {
-    setPos(index)
-    window.scrollTo({ top: 0, behavior: "smooth" })
+    setPos(index);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function handleMouseEnter(item) {
-    setActive({ ...active, [item]: true })
+    setActive({ ...active, [item]: true });
   }
   function handleMouseLeave(item) {
-    setActive({ ...active, [item]: false })
+    setActive({ ...active, [item]: false });
   }
   return (
     <Layout title="Traffic Congestion & Forecasting">
@@ -172,5 +173,5 @@ export const DashboardA = () => {
         <Forecasting filter={filter} allData={allData} count={count} />
       )}
     </Layout>
-  )
+  );
 }
