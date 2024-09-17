@@ -352,7 +352,7 @@ const Summary = ({
           {poiData?.metadata?.placename?.text || "..."}
         </p>
       </div>
-      <p className="t16-semibold">Accessibility Score</p>
+      <p className="t16-semibold">Amenities Access Score</p>
       <WrapperCalculation
         currentTotal={summaryPOI?.average_score}
         totalNewScore={totalNewScore}
