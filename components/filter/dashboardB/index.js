@@ -19,11 +19,11 @@ export const FilterDashboardB = ({ filter, setFilter }) => {
   return (
     <div className={`${styles.container}`}>
       <div className={`${styles.content}`}>
-        <div className={`${styles.label}`}>{t("common:layer")}</div>
+        <div className={`${styles.label}`}>Layer</div>
         <MultiSelect
           className={`${styles.box}`}
           options={dataAPI}
-          value={filter !== [] ? filter : {}}
+          value={filter.length !== 0 ? filter : []}
           onChange={setFilter}
           required={true}
         />
