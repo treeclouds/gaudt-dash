@@ -128,7 +128,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
           {title ? (
             <div className={`${styles.navText}`}>{title}</div>
           ) : (
-            <div className={`${styles.navText}`}>{t("common:title")}</div>
+            <div className={`${styles.navText}`}></div>
           )}
         </div>
         <div className={`${styles.rightNav}`}>
