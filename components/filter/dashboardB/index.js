@@ -23,7 +23,7 @@ export const FilterDashboardB = ({ filter, setFilter }) => {
         <MultiSelect
           className={`${styles.box}`}
           options={dataAPI}
-          value={filter.length !== 0 ? filter : []}
+          value={filter?.length !== 0 ? filter : []}
           onChange={setFilter}
           required={true}
         />
