@@ -8,7 +8,6 @@ import {
 } from "cesium";
 import { useEffect } from "react";
 
-// Name the component function to give it a display name
 const CesiumMap = () => {
   useEffect(() => {
     Ion.defaultAccessToken =
@@ -22,15 +21,15 @@ const CesiumMap = () => {
     const imperialPalacePosition = Cartesian3.fromDegrees(
       139.7528, // Longitude of Imperial Palace
       35.6852, // Latitude of Imperial Palace
-      500 // Height in meters above the ground
+      130 // Zoom closer to the buildings
     );
 
     viewer.camera.flyTo({
       destination: imperialPalacePosition,
       orientation: {
-        heading: CesiumMath.toRadians(-90), // Rotate the camera by 45 degrees
-        pitch: CesiumMath.toRadians(-25), // Look down at a 30-degree angle
-        roll: 0.0, // No roll for now
+        heading: CesiumMath.toRadians(-90), // Rotate the camera by 90 degrees
+        pitch: CesiumMath.toRadians(-5), // Slightly looking upwards (around 11 o'clock)
+        roll: 0.0, // No roll
       },
     });
 
@@ -42,5 +41,4 @@ const CesiumMap = () => {
   return <div id="cesiumContainer" style={{ height: "100%", width: "100%" }} />;
 };
 
-// Export the named component
 export default CesiumMap;

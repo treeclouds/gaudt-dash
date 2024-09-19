@@ -140,6 +140,7 @@ export const cityCoordinates = {
   BALI: { lat: -8.3405, lng: 115.0919 }, // Approximate center of Bali (Denpasar)
   CHIYODA: { lat: 35.6852, lng: 139.7528 }, // Approximate center of Imperial Palace, Tokyo
   TOKYO: { lat: 35.6895, lng: 139.6917 }, // Central Tokyo
+  GLOBAL: { lat: -6.1751, lng: 106.8286 }, // Monas (National Monument), Jakarta DEFAULT
 };
 
 const countryItemMapping = {
