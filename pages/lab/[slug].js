@@ -1,6 +1,11 @@
 import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
-import { CesiumMap, HTClassic, MenuNavLab } from "../../components";
+import {
+  CesiumMap,
+  HTClassic,
+  MenuNavLab,
+  NotSupportedPage,
+} from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
 import { useSharedState } from "../../context/SharedStateContext";
@@ -12,13 +17,19 @@ const Lab = () => {
   useEffect(() => {
     if (sharedValue) {
       // Check sharedValue and redirect accordingly
-      if (sharedValue === city.NEW_YORK || sharedValue === city.CHIYODA) {
+      if (
+        sharedValue === city.NEW_YORK ||
+        sharedValue === city.CHIYODA ||
+        sharedValue === city.GLOBAL
+      ) {
         router.push("/lab/twincity");
-      } else if (sharedValue === city.JAKARTA) {
+      } else if (sharedValue === city.JAKARTA || sharedValue === city.GLOBAL) {
         router.push("/lab/ht_classic");
+      } else {
+        router.push("/lab/notsupport");
       }
     }
-  }, [sharedValue]);
+  }, [sharedValue, router]);
   const MenuList = [
     {
       name: "Twin City",
@@ -34,8 +45,9 @@ const Lab = () => {
 
   const filteredMenuList = MenuList.filter((menuItem) => {
     if (sharedValue === city.GLOBAL) {
-      return true; // Keep all items if the city is GLOBAL
+      return true;
     }
+
     if (menuItem.name === "Twin City") {
       return sharedValue === city.NEW_YORK || sharedValue === city.CHIYODA;
     }
@@ -43,8 +55,9 @@ const Lab = () => {
       return sharedValue === city.JAKARTA;
     }
 
-    return true; // Keep other menu items regardless of city/country
+    return true;
   });
+
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
   const [section, setSection] = useState(0);
   const [sidebarState, setSidebarState] = useState(false);
@@ -74,7 +87,13 @@ const Lab = () => {
       <MenuNavLab {...menuNavProps} />
 
       <div>
-        {router.query.slug === "twincity" ? <CesiumMap /> : <HTClassic />}
+        {router.query.slug === "twincity" ? (
+          <CesiumMap />
+        ) : router.query.slug === "ht_classic" ? (
+          <HTClassic />
+        ) : (
+          <NotSupportedPage />
+        )}
       </div>
     </>
   );

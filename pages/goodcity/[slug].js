@@ -4,6 +4,7 @@ import {
   GoodCityComponent,
   MenuNavGoodCity,
   AmenitiesAccessComponents,
+  NotSupportedPage,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -73,10 +74,17 @@ const Accessibility = () => {
   useEffect(() => {
     if (sharedValue && sharedValue !== city.GLOBAL) {
       // Check sharedValue and redirect accordingly
-      if (sharedValue === "New York") {
+      if (sharedValue === city.NEW_YORK) {
         router.push("/goodcity/amenities-access");
-      } else {
+      } else if (
+        sharedValue === city.LONDON ||
+        sharedValue === city.NEW_YORK ||
+        sharedValue === city.JAKARTA ||
+        sharedValue === city.KUALA_LUMPUR
+      ) {
         router.push("/goodcity/simulation");
+      } else {
+        router.push("/goodcity/notsupport");
       }
     }
   }, [sharedValue]);
@@ -90,7 +98,7 @@ const Accessibility = () => {
       ) : router.query.slug === "simulation" ? (
         <SimulationAccessibility />
       ) : (
-        <GoodCityComponent />
+        <NotSupportedPage />
       )}
     </>
   );
