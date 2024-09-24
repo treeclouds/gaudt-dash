@@ -23,7 +23,7 @@ const Lab = () => {
         sharedValue === city.GLOBAL
       ) {
         router.push("/lab/twincity");
-      } else if (sharedValue === city.JAKARTA || sharedValue === city.GLOBAL) {
+      } else if (sharedValue === city.JAKARTA) {
         router.push("/lab/ht_classic");
       } else {
         router.push("/lab/notsupport");

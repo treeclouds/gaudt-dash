@@ -72,9 +72,9 @@ const Accessibility = () => {
 
   const router = useRouter();
   useEffect(() => {
-    if (sharedValue && sharedValue !== city.GLOBAL) {
+    if (sharedValue) {
       // Check sharedValue and redirect accordingly
-      if (sharedValue === city.NEW_YORK) {
+      if (sharedValue === city.NEW_YORK || sharedValue === city.GLOBAL) {
         router.push("/goodcity/amenities-access");
       } else if (
         sharedValue === city.LONDON ||
