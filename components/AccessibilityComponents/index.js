@@ -26,6 +26,8 @@ import Summary from "./Summary";
 
 import EmptyComponent from "./EmptyContent";
 import Search from "./dropDownSearch";
+import { useSharedState } from "../../context/SharedStateContext";
+import { city, cityCoordinates } from "../../utils/config";
 
 const AccessibilityMenu = () => {
   const intialData = [
@@ -345,6 +347,19 @@ const AccessibilityMenu = () => {
             buildingCategoryAccepted.includes(feature?.properties?.category_en)
           ),
   };
+  const { sharedValue } = useSharedState();
+  useEffect(() => {
+    const cityKey = Object.keys(city).find((key) => city[key] === sharedValue);
+    if (cityKey && cityCoordinates[cityKey]) {
+      const { lat, lng } = cityCoordinates[cityKey];
+      setViewport((prevViewport) => ({
+        ...prevViewport,
+        latitude: lat,
+        longitude: lng,
+      }));
+      setMiniReload(!miniReload);
+    }
+  }, [sharedValue]);
 
   const commonMapView = (
     <Map
