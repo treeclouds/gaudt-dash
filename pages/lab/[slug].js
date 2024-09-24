@@ -23,7 +23,7 @@ const Lab = () => {
         sharedValue === city.GLOBAL
       ) {
         router.push("/lab/twincity");
-      } else if (sharedValue === city.JAKARTA) {
+      } else if (sharedValue === city.JAKARTA || sharedValue === city.GLOBAL) {
         router.push("/lab/ht_classic");
       } else {
         router.push("/lab/notsupport");
@@ -32,7 +32,7 @@ const Lab = () => {
   }, [sharedValue, router]);
   const MenuList = [
     {
-      name: "Twin City",
+      name: "City Twin",
       icon: "/icons/multi-icon.svg",
       slug: "twincity",
     },
