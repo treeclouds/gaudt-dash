@@ -14,7 +14,7 @@ const Menu = ({ MenuList, setOpen, open }) => {
     } else if (index === 1) {
       router.push("/proptech-analytics/simulation");
     } else {
-      router.push("/proptech-analytics/default");
+      router.push("/proptech-analytics/heatmap");
     }
   };
 
@@ -24,7 +24,9 @@ const Menu = ({ MenuList, setOpen, open }) => {
         <title>
           {router.query.slug === "main"
             ? "Proptech Analytics"
-            : "Amenities Access Simulator"}
+            : router.query.slug === "simulation"
+            ? "Amenities Access Simulator"
+            : "Testing Heatmap"}
         </title>
       </Head>
 

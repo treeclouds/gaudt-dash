@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   ProptechAnalyticSimulation,
-  GoodCityComponent,
   MenuNavPropTech,
-  AmenitiesAccessComponents,
   ProptechAnalytic,
+  Heatmap,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -24,10 +23,14 @@ const Accessibility = () => {
       icon: "/icons/monitorActive.svg",
       slug: "simulation",
     },
+    {
+      name: "Heatmap Testing",
+      icon: "/icons/monitorActive.svg",
+      slug: "heatmap",
+    },
   ];
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
-  const [section, setSection] = useState(1);
-  const [sidebarState, setSidebarState] = useState(false);
+
   const menuNavProps = {
     MenuList,
     setOpen,
@@ -56,7 +59,7 @@ const Accessibility = () => {
       ) : router.query.slug === "simulation" ? (
         <ProptechAnalyticSimulation />
       ) : (
-        <GoodCityComponent />
+        <Heatmap />
       )}
     </>
   );

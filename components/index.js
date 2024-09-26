@@ -26,8 +26,10 @@ import MenuNavLab from "./MenuNavLab";
 import HTClassic from "./H+TClassic";
 import CesiumMap from "./CesiumMap";
 import NotSupportedPage from "./NotSupportedPage";
+import Heatmap from "./Heatmap";
 
 export {
+  Heatmap,
   NotSupportedPage,
   CesiumMap,
   HTClassic,
