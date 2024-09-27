@@ -22,19 +22,19 @@ const Lab = () => {
         sharedValue === city.CHIYODA ||
         sharedValue === city.GLOBAL
       ) {
-        router.push("/lab/twincity");
-      } else if (sharedValue === city.JAKARTA) {
+        router.push("/lab/citytwin");
+      } else if (sharedValue === city.JAKARTA || sharedValue === city.GLOBAL) {
         router.push("/lab/ht_classic");
       } else {
         router.push("/lab/notsupport");
       }
     }
-  }, [sharedValue, router]);
+  }, [sharedValue]);
   const MenuList = [
     {
-      name: "Twin City",
+      name: "City Twin",
       icon: "/icons/multi-icon.svg",
-      slug: "twincity",
+      slug: "citytwin",
     },
     {
       name: "H+T Classic",
@@ -48,7 +48,7 @@ const Lab = () => {
       return true;
     }
 
-    if (menuItem.name === "Twin City") {
+    if (menuItem.name === "City Twin") {
       return sharedValue === city.NEW_YORK || sharedValue === city.CHIYODA;
     }
     if (menuItem.name === "H+T Classic") {
@@ -87,7 +87,7 @@ const Lab = () => {
       <MenuNavLab {...menuNavProps} />
 
       <div>
-        {router.query.slug === "twincity" ? (
+        {router.query.slug === "citytwin" ? (
           <CesiumMap />
         ) : router.query.slug === "ht_classic" ? (
           <HTClassic />

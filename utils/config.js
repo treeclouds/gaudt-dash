@@ -88,7 +88,7 @@ export const menuList = {
       disable: false,
       logo: "/icons/multi-icon.svg",
       description: "Experiment Pages",
-      location: "/lab/twincity",
+      location: "/lab/citytwin",
     },
   ],
   showcase: [
