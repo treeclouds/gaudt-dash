@@ -1,22 +1,44 @@
 // context/SharedStateContext.js
+import React, { createContext, useState, useContext, useEffect } from "react";
 
-import React, { createContext, useState, useContext } from "react";
-
-// Create a context with a default value
 const SharedStateContext = createContext();
 
 export const SharedStateProvider = ({ children }) => {
-  // Initialize state with a string value
   const [sharedValue, setSharedValue] = useState("Jakarta");
-  // Provide the state and updater function to the context consumers
+  const [cityDetail, setCityDetail] = useState(null);
+
+  useEffect(() => {
+    const ConfigCity = async () => {
+      try {
+        // Fetching directly from the API
+        const formattedCity = sharedValue.toLowerCase().replace(/\s+/g, "_");
+        const response = await fetch(
+          `https://api.gaudt.com/frontend/config?city=${formattedCity}`
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch city details");
+        }
+
+        const result = await response.json();
+        setCityDetail(result); // Store city detail in state
+      } catch (error) {
+        console.error("Error fetching city detail:", error);
+      }
+    };
+
+    ConfigCity();
+  }, [sharedValue]);
+
   return (
-    <SharedStateContext.Provider value={{ sharedValue, setSharedValue }}>
+    <SharedStateContext.Provider
+      value={{ sharedValue, setSharedValue, cityDetail }}
+    >
       {children}
     </SharedStateContext.Provider>
   );
 };
 
-// Custom hook to use the shared state
 export const useSharedState = () => {
   const context = useContext(SharedStateContext);
 

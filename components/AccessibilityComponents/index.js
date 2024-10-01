@@ -347,19 +347,22 @@ const AccessibilityMenu = () => {
             buildingCategoryAccepted.includes(feature?.properties?.category_en)
           ),
   };
-  const { sharedValue } = useSharedState();
+  const { sharedValue, cityDetail } = useSharedState();
   useEffect(() => {
-    const cityKey = Object.keys(city).find((key) => city[key] === sharedValue);
-    if (cityKey && cityCoordinates[cityKey]) {
-      const { lat, lng } = cityCoordinates[cityKey];
+    if (
+      cityDetail &&
+      Array.isArray(cityDetail.coordinates) &&
+      cityDetail.coordinates.length >= 2
+    ) {
       setViewport((prevViewport) => ({
         ...prevViewport,
-        latitude: lat,
-        longitude: lng,
+        latitude: cityDetail.coordinates[0],
+        longitude: cityDetail.coordinates[1],
       }));
-      setMiniReload(!miniReload);
+      setMiniReload((prevReload) => !prevReload); // More common toggle approach
     }
-  }, [sharedValue]);
+  }, [sharedValue, cityDetail]);
+  
 
   const commonMapView = (
     <Map

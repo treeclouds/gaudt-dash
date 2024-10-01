@@ -13,7 +13,7 @@ import { useSharedState } from "../../context/SharedStateContext";
 import { city } from "../../utils/config";
 
 const Accessibility = () => {
-  const { sharedValue } = useSharedState();
+  const { sharedValue, cityDetail } = useSharedState();
 
   const MenuList = [
     {
@@ -29,26 +29,21 @@ const Accessibility = () => {
   ];
 
   const filteredMenuList = MenuList.filter((menuItem) => {
-    if (sharedValue === city.GLOBAL) {
-      return true; // Keep all items if the city is GLOBAL
-    }
-    // Show "Amenities Access" only if the sharedValue is "New York"
-    if (menuItem.name === "Amenities Access") {
-      return sharedValue === city.NEW_YORK;
-    }
+    if (sharedValue === city.GLOBAL) return true;
 
-    // Show "Amenities Access Simulator" only if sharedValue is "London" or "New York"
-    if (menuItem.name === "Amenities Access Simulator") {
-      return (
-        sharedValue === city.LONDON ||
-        sharedValue === city.NEW_YORK ||
-        sharedValue === city.JAKARTA ||
-        sharedValue === city.KUALA_LUMPUR
-      );
-    }
+    const { amenities_access, amenities_access_simulator } =
+      cityDetail?.section_visibility?.explore_infrastructure || {};
 
-    return true; // Keep other menu items regardless of city/country
+    switch (menuItem.name) {
+      case "Amenities Access":
+        return amenities_access;
+      case "Amenities Access Simulator":
+        return amenities_access_simulator;
+      default:
+        return true;
+    }
   });
+
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
   const [section, setSection] = useState(1);
   const [sidebarState, setSidebarState] = useState(false);
@@ -71,23 +66,25 @@ const Accessibility = () => {
     setStateDrawer((prevState) => ({ ...prevState, drawerOpen: false }));
 
   const router = useRouter();
+
   useEffect(() => {
-    if (sharedValue) {
-      // Check sharedValue and redirect accordingly
-      if (sharedValue === city.NEW_YORK || sharedValue === city.GLOBAL) {
+    if (sharedValue === city.GLOBAL) {
+      router.push("/goodcity/amenities-access");
+    } else if (sharedValue && cityDetail && cityDetail.section_visibility) {
+      const { amenities_access, amenities_access_simulator } =
+        cityDetail.section_visibility.explore_infrastructure;
+
+      if (amenities_access && amenities_access_simulator) {
         router.push("/goodcity/amenities-access");
-      } else if (
-        sharedValue === city.LONDON ||
-        sharedValue === city.NEW_YORK ||
-        sharedValue === city.JAKARTA ||
-        sharedValue === city.KUALA_LUMPUR
-      ) {
+      } else if (amenities_access) {
+        router.push("/goodcity/amenities-access");
+      } else if (amenities_access_simulator) {
         router.push("/goodcity/simulation");
       } else {
         router.push("/goodcity/notsupport");
       }
     }
-  }, [sharedValue]);
+  }, [sharedValue, cityDetail]);
   return (
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />

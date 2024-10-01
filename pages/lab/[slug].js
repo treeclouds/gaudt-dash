@@ -13,23 +13,26 @@ import { city } from "../../utils/config";
 
 const Lab = () => {
   const router = useRouter();
-  const { sharedValue } = useSharedState();
+  const { sharedValue, cityDetail } = useSharedState();
   useEffect(() => {
-    if (sharedValue) {
-      // Check sharedValue and redirect accordingly
-      if (
-        sharedValue === city.NEW_YORK ||
-        sharedValue === city.CHIYODA ||
-        sharedValue === city.GLOBAL
-      ) {
+    if (sharedValue === city.GLOBAL) {
+      router.push("/lab/citytwin");
+    } else if (sharedValue && cityDetail && cityDetail.section_visibility) {
+      const { city_twin, h_t_classic } =
+        cityDetail.section_visibility.explore_people;
+
+      if (city_twin && h_t_classic) {
         router.push("/lab/citytwin");
-      } else if (sharedValue === city.JAKARTA || sharedValue === city.GLOBAL) {
+      } else if (city_twin) {
+        router.push("/lab/citytwin");
+      } else if (h_t_classic) {
         router.push("/lab/ht_classic");
       } else {
         router.push("/lab/notsupport");
       }
     }
-  }, [sharedValue]);
+  }, [sharedValue, cityDetail]);
+
   const MenuList = [
     {
       name: "City Twin",
@@ -42,21 +45,22 @@ const Lab = () => {
       slug: "ht_classic",
     },
   ];
-
   const filteredMenuList = MenuList.filter((menuItem) => {
-    if (sharedValue === city.GLOBAL) {
-      return true;
-    }
+    if (sharedValue === city.GLOBAL) return true;
 
-    if (menuItem.name === "City Twin") {
-      return sharedValue === city.NEW_YORK || sharedValue === city.CHIYODA;
-    }
-    if (menuItem.name === "H+T Classic") {
-      return sharedValue === city.JAKARTA;
-    }
+    const { city_twin, h_t_classic } =
+      cityDetail.section_visibility.explore_people || {};
 
-    return true;
+    switch (menuItem.name) {
+      case "City Twin":
+        return city_twin;
+      case "H+T Classic":
+        return h_t_classic;
+      default:
+        return true;
+    }
   });
+  
 
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
   const [section, setSection] = useState(0);

@@ -2,15 +2,16 @@ import { CustomTooltip } from "../../utils/formatter";
 
 import Image from "next/image";
 import { Router, useRouter } from "next/router";
-import React from "react";
+import React, { useEffect } from "react";
 import { LoadingScreen } from "..";
 import { CardItem, ContentWrapper, Wrapper } from "./element";
 import { useSharedState } from "../../context/SharedStateContext";
 import { itemsToDisplay, menuList } from "../../utils/config";
+import { getDetailCityFunction } from "../../api";
 const DashboardHome = () => {
   const [loading, setLoading] = React.useState(false);
   const router = useRouter();
-  const { sharedValue } = useSharedState();
+  const { cityDetail } = useSharedState();
 
   const handleClick = (link) => {
     router.push(link);
@@ -20,8 +21,20 @@ const DashboardHome = () => {
     return <LoadingScreen />;
   }
 
-  const filtereddDummyData = itemsToDisplay(menuList.showcase, sharedValue);
-
+  const filtereddShowcaseData = menuList.showcase.map((item) => {
+    if (item.id === 10) {
+      return {
+        ...item,
+        disable: !cityDetail?.section_visibility?.showcase?.accessibility,
+      };
+    } else if (item.id === 11) {
+      return {
+        ...item,
+        disable: !cityDetail?.section_visibility?.showcase?.route_planner,
+      };
+    }
+    return item;
+  });
   return (
     <Wrapper>
       <ContentWrapper>
@@ -33,17 +46,21 @@ const DashboardHome = () => {
             chart optimized routes and enhance inclusivity in navigation.
           </p>
         </div>
-        {filtereddDummyData.map((val, index) => {
+        {filtereddShowcaseData?.map((val, index) => {
           return (
             <CardItem
               key={index}
               disable={val.disable}
-              onClick={() => handleClick(val.location)}
+              onClick={() => {
+                if (!val.disable) {
+                  handleClick(val.location);
+                }
+              }}
             >
               <div className="header-card">
                 <div>
                   <Image
-                    src={val?.logo}
+                    src={val.disable ? val?.logoDisable : val?.logo}
                     alt={val?.logo}
                     width={58}
                     height={58}
@@ -61,10 +78,13 @@ const DashboardHome = () => {
               </div>
               <div className=" title-card ">
                 <p className="t20-semibold">{val.title}</p>
-                {/* <p className="t14-regular">{val.description}</p> */}
               </div>
               <div className="t12-regular">
-                <button className="btn-trial">Free Trial</button>
+                <button
+                  className={val.disable ? "btn-trial-disabled" : "btn-trial"}
+                >
+                  Free Trial
+                </button>
               </div>
             </CardItem>
           );
