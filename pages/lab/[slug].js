@@ -19,7 +19,7 @@ const Lab = () => {
       router.push("/lab/citytwin");
     } else if (sharedValue && cityDetail && cityDetail?.section_visibility) {
       const { city_twin, h_t_classic } =
-        cityDetail?.section_visibility.explore_people || {};
+        cityDetail?.section_visibility?.explore_people || {};
 
       if (city_twin && h_t_classic) {
         router.push("/lab/citytwin");
@@ -49,7 +49,7 @@ const Lab = () => {
     if (sharedValue === city.GLOBAL) return true;
 
     const { city_twin, h_t_classic } =
-      cityDetail?.section_visibility.explore_people || {};
+      cityDetail?.section_visibility?.explore_people || {};
 
     switch (menuItem.name) {
       case "City Twin":
