@@ -17,9 +17,9 @@ const Lab = () => {
   useEffect(() => {
     if (sharedValue === city.GLOBAL) {
       router.push("/lab/citytwin");
-    } else if (sharedValue && cityDetail && cityDetail.section_visibility) {
+    } else if (sharedValue && cityDetail && cityDetail?.section_visibility) {
       const { city_twin, h_t_classic } =
-        cityDetail.section_visibility.explore_people;
+        cityDetail?.section_visibility.explore_people || {};
 
       if (city_twin && h_t_classic) {
         router.push("/lab/citytwin");
