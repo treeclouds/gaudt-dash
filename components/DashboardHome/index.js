@@ -58,13 +58,14 @@ const DashboardHome = ({ token }) => {
         ...item,
         disable:
           !cityDetail?.section_visibility?.explore_infrastructure
-            ?.amenities_access,
+            ?.access_to_amenities,
       };
     }
 
     return item;
   });
 
+  console.log(cityDetail?.section_visibility?.explore_infrastructure);
   const filteredPeopleDummy = menuList.people.map((item) => {
     if (item.id === 8) {
       return {
