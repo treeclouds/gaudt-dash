@@ -10,13 +10,82 @@ import { menuList, itemsToDisplay } from "../../utils/config";
 
 const DashboardHome = ({ token }) => {
   const [loading, setLoading] = React.useState(false);
-  const { sharedValue } = useSharedState();
+  const { sharedValue, cityDetail } = useSharedState();
 
   const router = useRouter();
 
-  const filteredInfraDummy = itemsToDisplay(menuList.infra, sharedValue);
-  const filteredEconomyDummy = itemsToDisplay(menuList.economy, sharedValue);
-  const filteredPeopleDummy = itemsToDisplay(menuList.people, sharedValue);
+  const filteredEconomyDummy = menuList.economy.map((item) => {
+    if (item.id === 2) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_economic?.affordability,
+      };
+    } else if (item.id === 3) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_economic
+            ?.drt_sites_analytics,
+      };
+    } else if (item.id === 1) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_economic?.traffic_congestion,
+      };
+    }
+    return item;
+  });
+
+  const filteredInfraDummy = menuList.infra.map((item) => {
+    if (item.id === 6) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_infrastructure
+            ?.proptech_analytics,
+      };
+    } else if (item.id === 4) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_infrastructure
+            ?.environmental_impact,
+      };
+    } else if (item.id === 5) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_infrastructure
+            ?.access_to_amenities,
+      };
+    }
+
+    return item;
+  });
+
+  console.log(cityDetail?.section_visibility?.explore_infrastructure);
+  const filteredPeopleDummy = menuList.people.map((item) => {
+    if (item.id === 8) {
+      return {
+        ...item,
+        disable: !cityDetail?.section_visibility?.explore_people?.sdk_analytics,
+      };
+    } else if (item.id === 7) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_people?.people_movement,
+      };
+    } else if (item.id === 9) {
+      return {
+        ...item,
+        disable: !cityDetail?.section_visibility?.explore_people?.lab,
+      };
+    }
+    return item;
+  });
 
   const handleClick = (link) => {
     router.push(link);
@@ -39,7 +108,7 @@ const DashboardHome = ({ token }) => {
             </p>
           </div>
         ) : null}
-        {filteredEconomyDummy.map((val, index) => {
+        {filteredEconomyDummy?.map((val, index) => {
           return (
             <CardItem
               key={index}
@@ -99,7 +168,7 @@ const DashboardHome = ({ token }) => {
             </p>
           </div>
         ) : null}
-        {filteredInfraDummy.map((val, index) => {
+        {filteredInfraDummy?.map((val, index) => {
           return (
             <CardItem
               key={index}
@@ -154,7 +223,7 @@ const DashboardHome = ({ token }) => {
             </p>
           </div>
         ) : null}
-        {filteredPeopleDummy.map((val, index) => {
+        {filteredPeopleDummy?.map((val, index) => {
           return (
             <CardItem
               key={index}

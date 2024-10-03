@@ -10,6 +10,7 @@ export const menuList = {
       title: "Traffic Congestion & Forecasting",
       disable: false,
       logo: "/icons/traffic-logo.svg",
+      logoDisable: "/icons/traffic-logo-disable.svg",
       description:
         "Gain insights into traffic patterns, predict congestion, and optimize transportation planning. Experience the power of data-driven decision-making during",
       location:
@@ -20,6 +21,7 @@ export const menuList = {
       title: "Affordability",
       disable: false,
       logo: "/icons/afford-icon.svg",
+      logoDisable: "/icons/afford-icon-disable.svg",
       description:
         "Empower urban planners to identify areas in need of improved public transportation services. Utilize data-driven insights to predict demand and optimize public transportation planning, enhancing accessibility and convenience for urban residents",
       location: "/affordability",
@@ -29,6 +31,7 @@ export const menuList = {
       title: "Demand-responsive transport (DRT) Sites Analytics",
       disable: false,
       logo: "/icons/transport-market-icon.svg",
+      logoDisable: "/icons/transport-market-icon-disable.svg",
       description:
         "Geospatial analytics to discover the best locations  to operate demand-responsive transport (DRT) services and achieve sustainable, resilient, and human-centric mobility systems.",
       location: "/drt-analytics/main",
@@ -40,6 +43,7 @@ export const menuList = {
       title: "Environmental Impact",
       disable: false,
       logo: "/icons/environmental-icon.svg",
+      logoDisable: "/icons/environmental-icon-disable.svg",
       description:
         "Enable transportation sector policy makers to effectively assess CO2 emissions with our environmental dashboard. Use data-driven insights to target and enhance green transportation solutions in areas of greatest need for sustainable urban planning",
       location: "/environment",
@@ -49,6 +53,7 @@ export const menuList = {
       title: "Access to Amenities",
       disable: false,
       logo: "/icons/multi-icon.svg",
+      logoDisable: "/icons/multi-icon-disable.svg",
       description:
         "Access to Amenities provides a comprehensive scoring system for various essential amenities, including schools, healthcare, childcare, parks etc. Users can also utilize the simulator to modify points of interest and explore their impact on access to amenity score",
       location: "/goodcity/simulation",
@@ -58,6 +63,7 @@ export const menuList = {
       title: "Proptech Analytics",
       disable: false,
       logo: "/icons/transport-icon.svg",
+      logoDisable: "/icons/transport-icon-disable.svg",
       description:
         "Geospatial analytics to provide insights from comparing property developers among peers, visitor levels, surrounding point-of-interests, inbound and outbound trip patterns, CO2e emissions and more.",
       location: "/proptech-analytics/main",
@@ -69,6 +75,7 @@ export const menuList = {
       title: "People Movement",
       disable: false,
       logo: "/icons/people-icon.svg",
+      logoDisable: "/icons/people-icon-disable.svg",
       description:
         "Access critical insights into people movement with our dashboard, enabling you to analyze commuting patterns, peak travel times, activity distribution, and more. Leverage this data to design user-centered services and make informed planning decisions",
       location: "/peoplemovement",
@@ -78,6 +85,7 @@ export const menuList = {
       title: "SDK Analytics & Nudge",
       disable: false,
       logo: "/icons/policy-icon.svg",
+      logoDisable: "/icons/policy-icon-disable.svg",
       description:
         "People Movement analytics from SDK data such as transport modes, home, work, significant locations, origin-destinations patterns, users lifestyle segment analysis, driving insights and more.",
       location: "/sdk-analytics-nudge/main",
@@ -87,8 +95,9 @@ export const menuList = {
       title: "Lab",
       disable: false,
       logo: "/icons/multi-icon.svg",
+      logoDisable: "/icons/multi-icon-disable.svg",
       description: "Experiment Pages",
-      location: "/lab/twincity",
+      location: "/lab/citytwin",
     },
   ],
   showcase: [
@@ -99,6 +108,7 @@ export const menuList = {
         "Accessibility is a module in GauDT that provides mobility indicator of the possibilities and limitations for people to move from A to B, and how they can reach places of employment and education, parks, and other destinations, by all means of transport – walking, public transit, private vehicles, or cycling",
       disable: false,
       logo: "/icons/accessibility-icon.svg",
+      logoDisable: "/icons/accessibility-icon-disable.svg",
       location: "/accessibility/main",
     },
     {
@@ -108,10 +118,12 @@ export const menuList = {
         "The process of finding the most efficient path or route for transportation, considering factors such as distance, traffic conditions, and road quality.",
       disable: false,
       logo: "/icons/road-planner-icon.svg",
+      logoDisable: "/icons/road-planner-icon-disable.svg",
       location: "/accessibility/route-planner",
     },
   ],
 };
+
 
 export const city = {
   HANOI: "Hanoi",

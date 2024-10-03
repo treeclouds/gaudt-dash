@@ -46,8 +46,8 @@ export default function MapEnvironment({ layers, get, openSummary }) {
         if (data3.features) {
           mapRef.current?.flyTo({
             center: [
-              data3.features[0].geometry.coordinates[0][4][0],
-              data3.features[0].geometry.coordinates[0][4][1] -
+              data3?.features[0]?.geometry?.coordinates[0][4][0],
+              data3?.features[0]?.geometry?.coordinates[0][4][1] -
                 (get === "layer1" ? 0.02 : 0),
             ],
             zoom: 13,

@@ -1,98 +1,43 @@
 import "bootstrap/dist/css/bootstrap.min.css"
 import Image from "next/image"
 import { useRouter } from "next/router"
-import useTranslation from "next-translate/useTranslation"
-import styles from "./navbar.module.css"
-import moment from "moment"
+
+import styles from "./navbar.module.css";
 import Cookies from "universal-cookie";
 import "moment-timezone";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-import OutlinedInput from "@mui/material/OutlinedInput";
-import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import ListItemText from "@mui/material/ListItemText";
 import Select from "@mui/material/Select";
-import Checkbox from "@mui/material/Checkbox";
 import { useSharedState } from "../../context/SharedStateContext";
-import { city } from "../../utils/config";
+import { getAllCityListDropDownFunction } from "../../api";
 export const Navbar = ({ title, handleDrawerOpen }) => {
   const router = useRouter();
-  let { t } = useTranslation();
   const cookies = new Cookies();
-  const currentTime = moment().format("h:mm A");
   const storedDisplay = cookies.get("getUserCountry");
-  const jakartaTime = `${currentTime} ${storedDisplay?.country}/${storedDisplay?.city} `;
   const { sharedValue, setSharedValue } = useSharedState();
-  const names = [
-    {
-      id: 1,
-      image: " /icons/flag/ID.svg",
-      name: city.JAKARTA,
-    },
-    {
-      id: 2,
-      image: " /icons/flag/ID.svg",
-      name: city.BALI,
-    },
-    {
-      id: 3,
-      image: " /icons/flag/GB.svg",
-      name: city.MANCHESTER,
-    },
-    {
-      id: 4,
-      image: " /icons/flag/GB.svg",
-      name: city.LONDON,
-    },
-    {
-      id: 5,
-      image: " /icons/flag/US.svg",
-      name: city.NEW_YORK,
-    },
-    {
-      id: 6,
-      image: " /icons/flag/JP.svg",
-      name: city.CHIYODA,
-    },
-    {
-      id: 7,
-      image: " /icons/flag/MY.svg",
-      name: city.KUALA_LUMPUR,
-    },
-    {
-      id: 8,
-      image: " /icons/flag/SG.svg",
-      name: city.SINGAPORE,
-    },
-    {
-      id: 9,
-      image: " /icons/flag/JP.svg",
-      name: city.TOKYO,
-    },
-    {
-      id: 10,
-      image: " /icons/flag/PH.svg",
-      name: city.MANILA,
-    },
-    {
-      id: 11,
-      image: " /icons/flag/VN.svg",
-      name: city.HANOI,
-    },
-    {
-      id: 12,
-      image: " /icons/flag/global.jpg",
-      name: city.GLOBAL,
-    },
-  ];
 
+  const [names, setNames] = useState([]);
+  useEffect(() => {
+    const ListCity = async () => {
+      try {
+        const result = await getAllCityListDropDownFunction();
+        if (result && result?.city) {
+          setNames(result?.city); // Ensure result.city exists
+        }
+      } catch (error) {
+        console.error("Error fetching city list:", error);
+      }
+    };
+    ListCity();
+  }, []);
   const sortedNames = names.sort((a, b) => {
-    if (a.image < b.image) {
+    if (a.thumbnail < b.thumbnail) {
       return -1;
     }
-    if (a.image > b.image) {
+    if (a.thumbnail > b.thumbnail) {
       return 1;
     }
     return 0;
@@ -174,7 +119,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
                 {sortedNames.map((val) => (
                   <MenuItem key={val.id} value={val.name}>
                     <img
-                      src={val.image}
+                      src={val.thumbnail}
                       alt={val.name}
                       style={{ width: 20, height: 20, marginRight: 8 }} // Adjust size and spacing as needed
                     />

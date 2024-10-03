@@ -9,8 +9,8 @@ import Head from "next/head";
 const Menu = ({ MenuList, setOpen, open }) => {
   const router = useRouter();
   const handleClick = (name) => {
-    if (name === "Twin City") {
-      router.push("/lab/twincity");
+    if (name === "City Twin") {
+      router.push("/lab/citytwin");
     } else {
       router.push("/lab/ht_classic");
     }
@@ -20,7 +20,7 @@ const Menu = ({ MenuList, setOpen, open }) => {
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
       <Head>
         <title>
-          {router.query.slug === "twincity" ? "Twin City" : "H+T Classic"}
+          {router.query.slug === "citytwin" ? "City Twin" : "H+T Classic"}
         </title>
       </Head>
 
