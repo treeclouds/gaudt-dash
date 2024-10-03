@@ -63,7 +63,8 @@ export const GetOpenSummary = ({
         )
         const data = await res.json()
         const data2 = data?.features?.filter((b) => b?.properties.Route_Name === location)
-        setLastUpdate(data2[0].properties?.ts_text)
+        setLastUpdate(data2[0]?.properties?.ts_text || "No data available");
+
       } catch (error) {
         console.log(error)
       }
