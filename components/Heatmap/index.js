@@ -13,12 +13,54 @@ const Map = () => {
   const { sharedValue } = useSharedState();
   // Example heatmap data points
   const [heatmapData, setHeatmapData] = useState([]);
+  const [randomMarkers, setRandomMarkers] = useState([]);
+
+  const updateMarkerAndCircle = (lng, lat) => {
+    marker.current.setLngLat([lng, lat]);
+    drawCircle([lng, lat], 800);
+    const newHeatmapPoints = generateHeatmapPoints([lng, lat], 800, 10);
+    setHeatmapData(newHeatmapPoints);
+    addHeatmap(newHeatmapPoints);
+  };
+
+  const addRandomMarkers = (center, radius) => {
+    // Remove existing markers from the map directly
+    randomMarkers.forEach((marker) => marker.remove());
+
+    // Generate new markers within the specified radius around the center
+    const newMarkers = Array.from({ length: 5 }).map(() => {
+      const angle = Math.random() * 2 * Math.PI;
+      const distance = Math.random() * radius;
+      const lng = center[0] + (distance * Math.cos(angle)) / 111320;
+      const lat = center[1] + (distance * Math.sin(angle)) / 110540;
+
+      const type = Math.random() > 0.5 ? "hospital" : "school";
+      const color = type === "hospital" ? "red" : "blue";
+
+      // Create and add the new marker to the map
+      return new maplibregl.Marker({ color })
+        .setLngLat([lng, lat])
+        .setPopup(new maplibregl.Popup().setText(type))
+        .addTo(map.current);
+    });
+
+    // Update the state with the new markers immediately
+    console.log(newMarkers);
+    setRandomMarkers(newMarkers);
+  };
+
+  useEffect(() => {
+    return () => {
+      // Clear markers on component unmount if any remain
+      randomMarkers.forEach((marker) => marker.remove());
+    };
+  }, [randomMarkers]);
 
   useEffect(() => {
     const cityKey = Object.keys(city).find((key) => city[key] === sharedValue);
-    const coordinates = cityCoordinates[cityKey];
+    const coordinates = cityKey ? cityCoordinates[cityKey] : null;
 
-    if (!map.current) {
+    if (!map.current && coordinates) {
       map.current = new maplibregl.Map({
         container: mapContainer.current,
         style: `https://api.maptiler.com/maps/streets/style.json?key=${process.env.NEXT_PUBLIC_MAPTILER_API_KEY}`,
@@ -26,35 +68,38 @@ const Map = () => {
         zoom: 12,
       });
 
-      // Wait for the style to load before adding the marker and circle
       map.current.on("style.load", () => {
-        // Add marker
         marker.current = new maplibregl.Marker()
           .setLngLat([coordinates.lng, coordinates.lat])
           .addTo(map.current);
-
-        // Draw initial circle
         drawCircle([coordinates.lng, coordinates.lat], 800);
-        addHeatmap();
+        addHeatmap([coordinates.lng, coordinates.lat]);
       });
 
       map.current.addControl(new maplibregl.NavigationControl(), "top-right");
-
-      map.current.on("click", (e) => {
-        const { lng, lat } = e.lngLat;
-        marker.current.setLngLat([lng, lat]);
-        setLngLat([lng, lat]);
-        drawCircle([lng, lat], 800); // Draw circle on click
-        const newHeatmapPoints = generateHeatmapPoints([lng, lat], 800, 10);
-        setHeatmapData(newHeatmapPoints);
-        addHeatmap(newHeatmapPoints);
-      });
-    } else {
-      map.current.setCenter([coordinates.lng, coordinates.lat]);
-      marker.current.setLngLat([coordinates.lng, coordinates.lat]);
-      drawCircle([coordinates.lng, coordinates.lat], 800);
+    } else if (coordinates) {
+      updateMarkerAndCircle(coordinates.lng, coordinates.lat);
     }
+
+    return () => {
+      randomMarkers.forEach((marker) => marker.remove());
+      setRandomMarkers([]);
+      if (map.current) {
+        map.current.off("click");
+        map.current.remove();
+        map.current = null;
+      }
+    };
   }, [sharedValue]);
+
+  useEffect(() => {
+    if (map.current) {
+      map.current.on("click", (e) => {
+        updateMarkerAndCircle(e.lngLat.lng, e.lngLat.lat);
+        addRandomMarkers([e.lngLat.lng, e.lngLat.lat], 800);
+      });
+    }
+  }, []);
 
   const drawCircle = (center, radius) => {
     const circle = turf.circle(center, radius / 1000, {
@@ -99,30 +144,30 @@ const Map = () => {
     }
   };
 
-  const addHeatmap = (newPoints) => {
-    // Create a heatmap source
+  const addHeatmap = (newPoints = []) => {
+    // Safely handle cases where newPoints might be empty initially
+    const features = newPoints.map((point) => ({
+      type: "Feature",
+      geometry: {
+        type: "Point",
+        coordinates: [point.lng, point.lat],
+      },
+      properties: {
+        intensity: point.value,
+      },
+    }));
+
     const heatmapSource = {
       type: "geojson",
       data: {
         type: "FeatureCollection",
-        features: newPoints.map((point) => ({
-          type: "Feature",
-          geometry: {
-            type: "Point",
-            coordinates: [point.lng, point.lat],
-          },
-          properties: {
-            intensity: point.value,
-          },
-        })),
+        features,
       },
     };
 
-    // Add heatmap source
     if (!map.current.getSource("heatmap")) {
       map.current.addSource("heatmap", heatmapSource);
 
-      // Add heatmap layer
       map.current.addLayer({
         id: "heatmap",
         type: "heatmap",
@@ -144,22 +189,13 @@ const Map = () => {
         },
       });
     } else {
-      // Update heatmap data if it already exists
       map.current.getSource("heatmap").setData({
         type: "FeatureCollection",
-        features: newPoints.map((point) => ({
-          type: "Feature",
-          geometry: {
-            type: "Point",
-            coordinates: [point.lng, point.lat],
-          },
-          properties: {
-            intensity: point.value,
-          },
-        })),
+        features,
       });
     }
   };
+  
   const generateHeatmapPoints = (center, radius, count) => {
     const points = [];
     for (let i = 0; i < count; i++) {
