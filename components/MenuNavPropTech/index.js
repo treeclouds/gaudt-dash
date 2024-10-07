@@ -26,7 +26,7 @@ const Menu = ({ MenuList, setOpen, open }) => {
             ? "Proptech Analytics"
             : router.query.slug === "simulation"
             ? "Amenities Access Simulator"
-            : "Testing Heatmap"}
+            : "Activity Density"}
         </title>
       </Head>
 

@@ -24,7 +24,7 @@ const Accessibility = () => {
       slug: "simulation",
     },
     {
-      name: "Heatmap Testing",
+      name: "Activity Density",
       icon: "/icons/monitorActive.svg",
       slug: "heatmap",
     },
