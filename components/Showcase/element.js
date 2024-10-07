@@ -26,8 +26,9 @@ export const CardItem = styled.div`
     props.disable ? "1px solid #D0D5DD" : "1px solid #D0D5DD"};
   background: ${(props) => (props.disable ? "#F2F4F7" : "#FFF")};
   color: ${(props) => (props.disable ? "#475467" : "black")};
+  cursor: ${(props) => (props.disable ? "not-allowed" : "pointer")};
 
-  &:hover{
+  &:hover {
     box-shadow: 0 5px 5px -5px rgba(16, 24, 40, 0.5);
   }
 
@@ -56,9 +57,17 @@ export const CardItem = styled.div`
   }
   .btn-trial {
     border-radius: 29px;
-    background: #EFEEFC;
+    background: #efeefc;
     border: none;
     padding: 2% 4%;
-    color: #625ADF;
-  } 
+    color: #625adf;
+  }
+  .btn-trial-disabled {
+    border-radius: 29px;
+    padding: 2% 4%;
+
+    border: none;
+    color: black;
+    background: #e4e7ec;
+  }
 `;

@@ -241,3 +241,28 @@ export const getAllroadsforEnvironment = async (a) => {
     console.log(error)
   }
 }
+
+export const getAllCityListDropDownFunction = async () => {
+  try {
+    const res = await fetch(`${BASE_URL_DEV}/frontend/config?city=all`);
+    const data = await res.json();
+    return data;
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+export const getDetailCityListDropdownFunction = async (city) => {
+  try {
+    const formattedCity = city.toLowerCase().replace(/\s+/g, "_");
+    const res = await fetch(
+      `${BASE_URL_DEV}/frontend/config?city=${formattedCity}`
+    );
+    const data = await res.json();
+    return data;
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+
