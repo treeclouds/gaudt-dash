@@ -129,7 +129,10 @@ const AccessibilityMenu = () => {
   useEffect(() => {
     const fetchChoroplethData = async (levelType) => {
       try {
-        const result = await getChoroplethDataFunction(levelType);
+        const result = await getChoroplethDataFunction(
+          levelType,
+          cityDetail?.value
+        );
         const url = result.data.url + `?request_time=${moment().format()}`;
         const response = await fetch(url);
         if (!response.ok) {
@@ -146,7 +149,10 @@ const AccessibilityMenu = () => {
 
     const fetchChoroplethPointData = async (levelType) => {
       try {
-        const result = await getChoroplethPointDataFunction(levelType);
+        const result = await getChoroplethPointDataFunction(
+          levelType,
+          cityDetail?.value
+        );
         const url = result.data.url + `?request_time=${moment().format()}`;
         const response = await fetch(url);
         if (!response.ok) {
@@ -174,7 +180,7 @@ const AccessibilityMenu = () => {
     return () => {
       fetchDataBasedOnZoom.cancel();
     };
-  }, [zoom]);
+  }, [zoom, sharedValue]);
 
   useSearchResults(searching, setResultDataSearch);
   useSearchResults(searchingAreaB, setResultDataSearchB);
