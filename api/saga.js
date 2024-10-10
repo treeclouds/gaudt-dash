@@ -341,11 +341,14 @@ export async function getGlossaryList(mode = "reports") {
   });
 }
 
-export async function getChoroplethDataFunction(levelType) {
+export async function getChoroplethDataFunction(levelType, city) {
+  console.log("getChoroplethDataFunction", city);
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=New%20York&f=geojson&level=${levelType}`,
+        `${BASE_URL_DEV}/goodcity/score?city=${encodeURIComponent(
+          city
+        )}&f=geojson&level=${levelType}`,
         {}
       )
       .then((res) => {
@@ -357,11 +360,13 @@ export async function getChoroplethDataFunction(levelType) {
   });
 }
 
-export async function getChoroplethPointDataFunction(levelType) {
+export async function getChoroplethPointDataFunction(levelType, city) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=New%20York&type=point&f=geojson&level=${levelType}`,
+        `${BASE_URL_DEV}/goodcity/score?city=${encodeURIComponent(
+          city
+        )}&type=point&f=geojson&level=${levelType}`,
         {}
       )
       .then((res) => {

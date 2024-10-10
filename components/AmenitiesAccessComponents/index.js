@@ -27,6 +27,8 @@ import moment from "moment";
 import { debounce } from "lodash";
 import PersonPinCircleIcon from "@mui/icons-material/PersonPinCircle";
 import Search from "./dropDownSearch";
+import { useSharedState } from "../../context/SharedStateContext";
+
 const useSearchResults = (searchTerm, setResultData) => {
   useEffect(() => {
     const fetchSearchResults = async () => {
@@ -66,6 +68,8 @@ const extractPolygonCoordinates = (coordinates) => {
 const AccessibilityMenu = () => {
   const [searching, setSearching] = useState("");
   const [searchingAreaB, setSearchingAreaB] = useState("");
+  const { sharedValue, cityDetail } = useSharedState();
+  const [miniReload, setMiniReload] = useState(false);
 
   const [resultDataSearch, setResultDataSearch] = useState(null);
   const [resultDataSearchB, setResultDataSearchB] = useState(null);
@@ -82,6 +86,22 @@ const AccessibilityMenu = () => {
     latitude: 40.7829,
     zoom: 14,
   });
+
+  useEffect(() => {
+    if (
+      cityDetail &&
+      Array.isArray(cityDetail.coordinates) &&
+      cityDetail.coordinates.length >= 2
+    ) {
+      setViewport((prevViewport) => ({
+        ...prevViewport,
+        latitude: cityDetail.coordinates[0],
+        longitude: cityDetail.coordinates[1],
+      }));
+      setMiniReload((prevReload) => !prevReload); // More common toggle approach
+    }
+  }, [sharedValue, cityDetail]);
+
   const [clickMode, setClickMode] = useState("start");
 
   const handleMapClick = (event) => {
@@ -109,7 +129,10 @@ const AccessibilityMenu = () => {
   useEffect(() => {
     const fetchChoroplethData = async (levelType) => {
       try {
-        const result = await getChoroplethDataFunction(levelType);
+        const result = await getChoroplethDataFunction(
+          levelType,
+          cityDetail?.value
+        );
         const url = result.data.url + `?request_time=${moment().format()}`;
         const response = await fetch(url);
         if (!response.ok) {
@@ -126,7 +149,10 @@ const AccessibilityMenu = () => {
 
     const fetchChoroplethPointData = async (levelType) => {
       try {
-        const result = await getChoroplethPointDataFunction(levelType);
+        const result = await getChoroplethPointDataFunction(
+          levelType,
+          cityDetail?.value
+        );
         const url = result.data.url + `?request_time=${moment().format()}`;
         const response = await fetch(url);
         if (!response.ok) {
@@ -154,7 +180,7 @@ const AccessibilityMenu = () => {
     return () => {
       fetchDataBasedOnZoom.cancel();
     };
-  }, [zoom]);
+  }, [zoom, sharedValue]);
 
   useSearchResults(searching, setResultDataSearch);
   useSearchResults(searchingAreaB, setResultDataSearchB);
@@ -588,7 +614,11 @@ const AccessibilityMenu = () => {
         />
       </Wrapper>
       <div>
-        <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+        {miniReload ? (
+          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+        ) : (
+          commonMapView
+        )}
       </div>
 
       <Summary globalAreaA={globalAreaA} globalAreaB={globalAreaB} />

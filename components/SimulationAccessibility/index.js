@@ -17,6 +17,7 @@ import {
 import { CustomMarker, Wrapper } from "./element";
 import Summary from "./Summary";
 import Search from "./dropDownSearch";
+import { useSharedState } from "../../context/SharedStateContext";
 
 const AccessibilityMenu = () => {
   const intialData = [
@@ -57,6 +58,8 @@ const AccessibilityMenu = () => {
     // "Fire Station",
   ];
   const [totalNewScore, setTotalNewScore] = useState(0);
+  const { sharedValue, cityDetail } = useSharedState();
+
   const generateTotalScoreProps = {
     totalNewScore,
     setTotalNewScore,
@@ -90,6 +93,20 @@ const AccessibilityMenu = () => {
     latitude: 40.7829,
     zoom: 14,
   });
+  useEffect(() => {
+    if (
+      cityDetail &&
+      Array.isArray(cityDetail.coordinates) &&
+      cityDetail.coordinates.length >= 2
+    ) {
+      setViewport((prevViewport) => ({
+        ...prevViewport,
+        latitude: cityDetail.coordinates[0],
+        longitude: cityDetail.coordinates[1],
+      }));
+      setMiniReload((prevReload) => !prevReload); // More common toggle approach
+    }
+  }, [sharedValue, cityDetail]);
   const markerCoordinates = [viewport.longitude, viewport.latitude];
   const circleRadius = 0.8; // in kilometers
   const circleFeature = useMemo(() => {
@@ -157,8 +174,7 @@ const AccessibilityMenu = () => {
       setPoiData(null);
       setIconBuildings(null);
       setDeletedCategory(initialCategories);
-    setTotalNewScore(0);
-
+      setTotalNewScore(0);
     };
   }, [viewport]); // eslint-disable-line
   const filteredDisplayCategory = initialCategories.filter(
