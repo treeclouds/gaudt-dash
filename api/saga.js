@@ -568,7 +568,7 @@ export async function getDRTListFunction(location) {
 export async function getUserIDCacheFunction() {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DENSITY}/pmvt/get_userid_from_cache`, {})
+      .get(`${BASE_URL_DENSITY}/pmvt/get_userid_from_cache`, {})
       .then((res) => {
         resolve(res);
       })
@@ -595,7 +595,7 @@ export async function getActivityDensityFunction(payload) {
   });
 }
 
-export async function getPoiActivityDensityFunctio(payload) {
+export async function getPoiActivityDensityFunction(payload) {
   return new Promise(async (resolve) => {
     axios
       .post(`${BASE_URL_DENSITY}/pmvt/getpoi`, payload, {

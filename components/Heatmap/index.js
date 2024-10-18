@@ -8,7 +8,7 @@ import { Wrapper } from "./element";
 import Search from "./dropDownSearch";
 import {
   getActivityDensityFunction,
-  getPoiActivityDensityFunctio,
+  getPoiActivityDensityFunction,
   getUserIDCacheFunction,
   postUploadFileCSVFunction,
 } from "../../api/saga";
@@ -26,13 +26,12 @@ const Map = () => {
   const [userClickMap, setUserClickMap] = useState(false);
   const [searchPointA, setSearchPoint] = useState([]);
 
-  const { sharedValue } = useSharedState();
+  const { sharedValue, userID } = useSharedState();
   const [heatmapData, setHeatmapData] = useState([]);
   const [poiData, setPOI] = useState([]);
 
   const [circleData, setCircleData] = useState([]);
   const [markerList, setMarkerList] = useState([]);
-  const [userID, setUserID] = useState(0);
 
   // Inside the component
   const [isFetchingData, setIsFetchingData] = useState(false);
@@ -130,15 +129,14 @@ const Map = () => {
 
     try {
       const result = await getActivityDensityFunction(finalPayload);
-      const poiResult = await getPoiActivityDensityFunctio(finalPayload);
+      const poiResult = await getPoiActivityDensityFunction(finalPayload);
+
+      console.log("getActivityDensityFunction", result);
+      console.log("getPoiActivityDensityFunction", poiResult);
 
       if (poiResult) {
-        let centroid_poi = poiResult.data.centroid_poi
-          ? JSON.parse(poiResult.data.centroid_poi)
-          : null;
-        let poi_point = poiResult.data.poi_point
-          ? JSON.parse(poiResult.data.poi_point)
-          : null;
+        let centroid_poi = poiResult.data.centroid_poi || null;
+        let poi_point = poiResult.data.poi_point || null;
 
         addPOI(
           centroid_poi.features,
@@ -265,22 +263,6 @@ const Map = () => {
   }, [sharedValue]);
 
   useEffect(() => {
-    const getID = async () => {
-      try {
-        const result = await getUserIDCacheFunction();
-        console.log("id", result);
-        if (result?.data?.message) {
-          setUserID(result.data.message);
-        } else {
-          console.error("No message found in result", result);
-        }
-      } catch (error) {
-        console.error("Error fetching user ID:", error);
-      }
-    };
-
-    getID();
-
     if (map.current) {
       map.current.on("click", (e) => {
         updateMarkerAndCircle(e.lngLat.lng, e.lngLat.lat);
@@ -296,7 +278,7 @@ const Map = () => {
 
     const formData = new FormData();
     formData.append("files", file);
-    formData.append("userid", userID);
+    formData.append("userid ", userID);
 
     try {
       const result = await postUploadFileCSVFunction(formData);
@@ -312,7 +294,7 @@ const Map = () => {
   return (
     <div>
       <Wrapper>
-        <div>Location</div>
+        <div>Location {userID}</div>
         <Search
           setSearching={setSearching}
           setSearchPoint={setSearchPoint}
