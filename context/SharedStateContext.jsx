@@ -1,6 +1,5 @@
 // context/SharedStateContext.js
 import React, { createContext, useState, useContext, useEffect } from "react";
-
 const SharedStateContext = createContext();
 
 export const SharedStateProvider = ({ children }) => {
@@ -8,26 +7,28 @@ export const SharedStateProvider = ({ children }) => {
   const [cityDetail, setCityDetail] = useState(null);
 
   useEffect(() => {
-    const ConfigCity = async () => {
+    const fetchData = async () => {
       try {
-        // Fetching directly from the API
+        // First request for city details
         const formattedCity = sharedValue.toLowerCase().replace(/\s+/g, "_");
-        const response = await fetch(
+        const cityResponse = await fetch(
           `https://api.gaudt.com/frontend/config?city=${formattedCity}`
         );
 
-        if (!response.ok) {
+        if (!cityResponse.ok) {
           throw new Error("Failed to fetch city details");
         }
 
-        const result = await response.json();
-        setCityDetail(result); // Store city detail in state
+        const cityResult = await cityResponse.json();
+        setCityDetail(cityResult); // Store city detail in state
+
+        // Second request for user ID
       } catch (error) {
-        console.error("Error fetching city detail:", error);
+        console.error("Error fetching data:", error);
       }
     };
 
-    ConfigCity();
+    fetchData();
   }, [sharedValue]);
 
   return (

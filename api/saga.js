@@ -2,6 +2,7 @@ import axios from "axios";
 
 export const BASE_URL = "https://api.mapbox.com/isochrone/v1";
 export const BASE_URL_DEV = "https://api.gaudt.com";
+export const BASE_URL_DENSITY = "https://api-dev.gaudt.com";
 
 export async function getDataAffordability() {
   return new Promise(async (resolve) => {
@@ -555,6 +556,70 @@ export async function getDRTListFunction(location) {
   return new Promise(async (resolve) => {
     axios
       .get(`${BASE_URL_DEV}/drt/usecase?city=${location}`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getUserIDCacheFunction() {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/pmvt/get_userid_from_cache`, {})
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getActivityDensityFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/pmvt/getactivitydensity`, payload, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getPoiActivityDensityFunctio(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/pmvt/getpoi`, payload, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postUploadFileCSVFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/pmvt/upload_dataset`, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
       .then((res) => {
         resolve(res);
       })
