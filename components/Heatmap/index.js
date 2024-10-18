@@ -37,10 +37,16 @@ const Map = () => {
   const [isFetchingData, setIsFetchingData] = useState(false);
   const [file, setFile] = useState(null);
   const [selections, setSelections] = useState({
-    mode: "all",
-    time_period: "all",
+    mode: "walking",
+    time_period: "morning",
     date_pick: 1,
   });
+
+  const userIDRef = useRef(userID); // Create a ref to store the latest userID
+
+  useEffect(() => {
+    userIDRef.current = userID; // Keep the ref updated with the latest userID
+  }, [userID]);
 
   const handleChange = (event, key) => {
     const value =
@@ -121,7 +127,7 @@ const Map = () => {
     const payload = {
       coordinates: `${lng},${lat}`,
       radius: 800,
-      userid: userID,
+      userid: userIDRef.current,
       limit: 5,
     };
 
@@ -294,7 +300,7 @@ const Map = () => {
   return (
     <div>
       <Wrapper>
-        <div>Location {userID}</div>
+        <div>Location </div>
         <Search
           setSearching={setSearching}
           setSearchPoint={setSearchPoint}
@@ -313,7 +319,6 @@ const Map = () => {
               value={selections.mode}
               onChange={(event) => handleChange(event, "mode")}
             >
-              <MenuItem value="all">All</MenuItem>
               <MenuItem value="driving">Driving</MenuItem>
               <MenuItem value="walking">Walking</MenuItem>
               <MenuItem value="cycling">Cycling</MenuItem>
@@ -328,7 +333,6 @@ const Map = () => {
               value={selections.time_period}
               onChange={(event) => handleChange(event, "time_period")}
             >
-              <MenuItem value="all">All</MenuItem>
               <MenuItem value="morning">Morning</MenuItem>
               <MenuItem value="afternoon">Afternoon</MenuItem>
               <MenuItem value="evening">Evening</MenuItem>
