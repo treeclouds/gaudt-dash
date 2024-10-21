@@ -615,11 +615,7 @@ export async function getPoiActivityDensityFunction(payload) {
 export async function postUploadFileCSVFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DENSITY}/pmvt/upload_dataset`, payload, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      })
+      .post(`${BASE_URL_DENSITY}/pmvt/upload_dataset`, payload)
       .then((res) => {
         resolve(res);
       })

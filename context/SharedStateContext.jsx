@@ -23,16 +23,25 @@ export const SharedStateProvider = ({ children }) => {
         setCityDetail(cityResult); // Store city detail in state
 
         // Second request for user ID
-        const userIDgenerate = await fetch(
-          `https://api-dev.gaudt.com/pmvt/get_userid_from_cache`
-        );
+        try {
+          const userIDgenerate = await fetch(
+            `https://api-dev.gaudt.com/pmvt/get_userid_from_cache`
+          );
 
-        const userID = await userIDgenerate.json();
-        if (userID.message) {
-          setUserID(parseInt(userID.message)); // Parse only if it's a valid number
-        } else {
-          console.error("User ID message is not available or invalid.");
-          setUserID(0); // Or handle it as appropriate
+          if (!userIDgenerate.ok) {
+            throw new Error("Failed to fetch user ID");
+          }
+
+          const userID = await userIDgenerate.json();
+          if (userID.message) {
+            setUserID(parseInt(userID.message)); // Parse only if it's a valid number
+          } else {
+            console.error("User ID message is not available or invalid.");
+            setUserID(0); // Or handle it as appropriate
+          }
+        } catch (userIDError) {
+          console.error("Error fetching user ID:", userIDError);
+          setUserID(0); // Set to default or handle it as appropriate
         }
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -41,6 +50,7 @@ export const SharedStateProvider = ({ children }) => {
 
     fetchData();
   }, [sharedValue]);
+
 
   return (
     <SharedStateContext.Provider

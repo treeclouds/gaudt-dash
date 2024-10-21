@@ -32,6 +32,7 @@ const Map = () => {
 
   const [circleData, setCircleData] = useState([]);
   const [markerList, setMarkerList] = useState([]);
+  const [clickedCoordinates, setClickedCoordinates] = useState([]);
 
   // Inside the component
   const [isFetchingData, setIsFetchingData] = useState(false);
@@ -47,6 +48,21 @@ const Map = () => {
   useEffect(() => {
     userIDRef.current = userID; // Keep the ref updated with the latest userID
   }, [userID]);
+
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false; // Set to false after the first render
+      return;
+    }
+
+    // console.log(clickedCoordinates);
+    // Iterate through each saved coordinate and update the map markers and circles
+    clickedCoordinates.forEach(({ lng, lat }) => {
+      updateMarkerAndCircle(lng, lat);
+    });
+  }, [selections]);
 
   const handleChange = (event, key) => {
     const value =
@@ -65,7 +81,6 @@ const Map = () => {
     // Check if the selected file is a CSV
     if (selectedFile && selectedFile.type === "text/csv") {
       setFile(selectedFile);
-      console.log("CSV file selected:", selectedFile.name);
       // Further processing of the file can be done here
     } else {
       alert("Please select a valid CSV file.");
@@ -121,6 +136,18 @@ const Map = () => {
       .addTo(map.current);
     setMarkerList((prevMarkers) => [...prevMarkers, newMarker]);
 
+    // Store the clicked coordinates without duplicates
+    setClickedCoordinates((prevCoords) => {
+      const newCoord = { lng, lat };
+      // Check if the new coordinate already exists in the previous coordinates
+      const isDuplicate = prevCoords.some(
+        (coord) => coord.lng === newCoord.lng && coord.lat === newCoord.lat
+      );
+
+      // If it's not a duplicate, add it to the previous coordinates
+      return isDuplicate ? prevCoords : [...prevCoords, newCoord];
+    });
+
     const circle = drawCircle([lng, lat], 800, id);
     setCircleData((prevData) => [...prevData, circle]);
 
@@ -136,9 +163,6 @@ const Map = () => {
     try {
       const result = await getActivityDensityFunction(finalPayload);
       const poiResult = await getPoiActivityDensityFunction(finalPayload);
-
-      console.log("getActivityDensityFunction", result);
-      console.log("getPoiActivityDensityFunction", poiResult);
 
       if (poiResult) {
         let centroid_poi = poiResult.data.centroid_poi || null;
@@ -283,13 +307,11 @@ const Map = () => {
     }
 
     const formData = new FormData();
-    formData.append("files", file);
-    formData.append("userid ", userID);
+    formData.append("file", file);
+    formData.append("userid", userID);
 
     try {
       const result = await postUploadFileCSVFunction(formData);
-
-      console.log("Upload successful:", result);
       alert("File uploaded successfully!");
     } catch (error) {
       console.error("Error uploading file:", error);
@@ -366,7 +388,11 @@ const Map = () => {
             style={{ display: "none" }} // Keep the input hidden
           />
           <Button variant="outlined" onClick={triggerFileInput}>
-            {file ? "File Selected: " + file.name : "Choose File"}
+            {file
+              ? file.name.length > 10
+                ? `${file.name.substring(0, 10)}...csv`
+                : file.name
+              : "Choose File"}
           </Button>
 
           <Button variant="contained" onClick={uploadFile} disabled={!file}>
