@@ -279,7 +279,7 @@ const Map = () => {
         // Initialize the map if it doesn't exist
         map.current = new maplibregl.Map({
           container: mapContainer.current,
-          style: `https://api.maptiler.com/maps/streets/style.json?key=${process.env.NEXT_PUBLIC_MAPTILER_API_KEY}`,
+          style: `https://api.maptiler.com/maps/streets/style.json?key=T8ZBOZJf4snl6qVofKeC`,
           center: [coordinates.lng, coordinates.lat],
           zoom: 12,
         });
