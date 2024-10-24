@@ -48,6 +48,7 @@ const DropDownSearch = ({
     setIsopen(false);
   };
   const handleClick = (value) => {
+    console.log("search click", value);
     setSearching(value.name);
     setSearch(value);
     handleClose();

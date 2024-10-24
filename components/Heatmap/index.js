@@ -24,7 +24,7 @@ const Map = () => {
   const [isOpen, setIsopen] = useState(false);
   const [searching, setSearching] = useState("");
   const [userClickMap, setUserClickMap] = useState(false);
-  const [searchPointA, setSearchPoint] = useState([]);
+  const [searchPoint, setSearchPoint] = useState([]);
 
   const { sharedValue, userID } = useSharedState();
   const [heatmapData, setHeatmapData] = useState([]);
@@ -33,14 +33,14 @@ const Map = () => {
   const [circleData, setCircleData] = useState([]);
   const [markerList, setMarkerList] = useState([]);
   const [clickedCoordinates, setClickedCoordinates] = useState([]);
-
+  const latestClick = useRef({ lng: null, lat: null });
   // Inside the component
   const [isFetchingData, setIsFetchingData] = useState(false);
   const [file, setFile] = useState(null);
   const [selections, setSelections] = useState({
-    mode: "walking",
-    time_period: "morning",
-    date_pick: 1,
+    mode: "default",
+    time_period: "default",
+    date_pick: "1",
   });
 
   const userIDRef = useRef(userID); // Create a ref to store the latest userID
@@ -48,21 +48,6 @@ const Map = () => {
   useEffect(() => {
     userIDRef.current = userID; // Keep the ref updated with the latest userID
   }, [userID]);
-
-  const isFirstRender = useRef(true);
-
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false; // Set to false after the first render
-      return;
-    }
-
-    // console.log(clickedCoordinates);
-    // Iterate through each saved coordinate and update the map markers and circles
-    clickedCoordinates.forEach(({ lng, lat }) => {
-      updateMarkerAndCircle(lng, lat);
-    });
-  }, [selections]);
 
   const handleChange = (event, key) => {
     const value =
@@ -125,44 +110,56 @@ const Map = () => {
   };
 
   const updateMarkerAndCircle = async (lng, lat) => {
-    if (isFetchingData) return; // Prevent multiple requests
+    // Check if we are already fetching data
+    if (isFetchingData) return;
 
-    setIsFetchingData(true); // Set the flag to true to indicate data fetch in progress
+    // Avoid unnecessary API calls by comparing with the latest click
+    if (latestClick.current.lng === lng && latestClick.current.lat === lat) {
+      return; // If the same coordinates are clicked, return early
+    }
+
+    // Update the latest click coordinates
+    latestClick.current = { lng, lat };
+
+    setIsFetchingData(true); // Mark that we are fetching data
 
     const id = new Date().getTime().toString();
-
     const newMarker = new maplibregl.Marker()
       .setLngLat([lng, lat])
       .addTo(map.current);
-    setMarkerList((prevMarkers) => [...prevMarkers, newMarker]);
+    const circle = drawCircle([lng, lat], 800, id);
 
     // Store the clicked coordinates without duplicates
     setClickedCoordinates((prevCoords) => {
       const newCoord = { lng, lat };
-      // Check if the new coordinate already exists in the previous coordinates
       const isDuplicate = prevCoords.some(
         (coord) => coord.lng === newCoord.lng && coord.lat === newCoord.lat
       );
-
-      // If it's not a duplicate, add it to the previous coordinates
       return isDuplicate ? prevCoords : [...prevCoords, newCoord];
     });
-
-    const circle = drawCircle([lng, lat], 800, id);
-    setCircleData((prevData) => [...prevData, circle]);
 
     const payload = {
       coordinates: `${lng},${lat}`,
       radius: 800,
-      userid: userIDRef.current,
+      userid: userID,
       limit: 5,
+      ...Object.fromEntries(
+        Object.entries(selections).map(([key, value]) => {
+          if (value === "default") {
+            return [key, key === "date_pick" ? 0 : ""];
+          }
+          return [key, key === "date_pick" ? parseInt(value, 10) : value];
+        })
+      ),
     };
 
-    let finalPayload = { ...payload, ...selections };
-
     try {
-      const result = await getActivityDensityFunction(finalPayload);
-      const poiResult = await getPoiActivityDensityFunction(finalPayload);
+      const [result, poiResult] = await Promise.all([
+        getActivityDensityFunction(payload),
+        getPoiActivityDensityFunction(payload),
+      ]);
+      console.log("result", result);
+      console.log("poiResult", poiResult);
 
       if (poiResult) {
         let centroid_poi = poiResult.data.centroid_poi || null;
@@ -171,17 +168,19 @@ const Map = () => {
         addPOI(
           centroid_poi.features,
           `${id}_centroid-poi-id`,
-          "#FF0000",
+
           "fill"
-        ); // Red for centroid POI
-        addPOI(poi_point.features, `${id}_poi-point-id`, "#0000FF", "circle"); // Blue for regular POI
+        );
+        addPOI(poi_point.features, `${id}_poi-point-id`, "circle");
       }
 
-      addHeatmap(result?.data?.features, `${id}_heatmap`);
+      if (result) {
+        addHeatmap(result?.data?.features, `${id}_heatmap`);
+      }
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
-      setIsFetchingData(false); // Reset the flag after data fetch completes
+      setIsFetchingData(false); // Reset flag after data fetch completes
     }
   };
 
@@ -218,39 +217,59 @@ const Map = () => {
     });
     setHeatmapData((prevData) => [...prevData, features]);
   };
+  const categoryColors = {
+    bakery: "#f37ac5", // Pink color for bakery
+    restaurant: "#52ff00", // Green color for restaurant
+    bar: "#ffb7a1", // Orange color for bar
+    cafe: "#f8c292",
+    default: "#0000FF", // Default color for other categories
+  };
 
-  const addPOI = (poiFeatures, id, color, displayMode) => {
-    // Create a GeoJSON source for the POIs
+  const addPOI = (poiFeatures, id, displayMode) => {
     const poiSource = {
       type: "geojson",
       data: {
         type: "FeatureCollection",
-        features: poiFeatures,
+        features: poiFeatures, // Add all features at once
       },
     };
 
     // Add the source to the map
     if (!map.current.getSource(id)) {
       map.current.addSource(id, poiSource);
+    } else {
+      map.current.getSource(id).setData(poiSource.data); // Update the data if source already exists
     }
 
     // Define paint properties based on display mode
     let paintProperties;
     if (displayMode === "circle") {
+      // Use category-based colors for circles
       paintProperties = {
         "circle-radius": 6,
-        "circle-color": color,
+        "circle-color": [
+          "match",
+          ["get", "category"],
+          "bakery",
+          categoryColors["bakery"],
+          "restaurant",
+          categoryColors["restaurant"],
+          "bar",
+          categoryColors["bar"],
+          categoryColors["default"], // Fallback color
+        ],
         "circle-opacity": 0.8,
       };
     } else if (displayMode === "fill") {
+      // Use a default fill color and style for fill mode
       paintProperties = {
-        "fill-color": color,
+        "fill-color": "#0080ff", // Fixed color for fill layers
         "fill-opacity": 0.5,
         "fill-outline-color": "#000000",
       };
     }
 
-    // Add a layer to display the POIs with the specified color and display mode
+    // Add or update the layer
     if (!map.current.getLayer(id)) {
       map.current.addLayer({
         id,
@@ -259,17 +278,16 @@ const Map = () => {
         paint: paintProperties,
       });
     } else {
-      // Update the existing layer if it already exists
-      map.current.getSource(id).setData(poiSource.data);
       map.current.setPaintProperty(
         id,
         displayMode === "circle" ? "circle-color" : "fill-color",
-        color
+        paintProperties
       );
     }
 
-    setPOI((prevData) => [...prevData, poiFeatures]); // Store in state if needed
+    setPOI((prevData) => [...prevData, ...poiFeatures]); // Store in state if needed
   };
+
   useEffect(() => {
     const cityKey = Object.keys(city).find((key) => city[key] === sharedValue);
     const coordinates = cityKey ? cityCoordinates[cityKey] : null;
@@ -279,7 +297,7 @@ const Map = () => {
         // Initialize the map if it doesn't exist
         map.current = new maplibregl.Map({
           container: mapContainer.current,
-          style: `https://api.maptiler.com/maps/streets/style.json?key=T8ZBOZJf4snl6qVofKeC`,
+          style: `https://api.maptiler.com/maps/streets/style.json?key=${process.env.NEXT_PUBLIC_MAPTILER_API_KEY}`,
           center: [coordinates.lng, coordinates.lat],
           zoom: 12,
         });
@@ -341,6 +359,9 @@ const Map = () => {
               value={selections.mode}
               onChange={(event) => handleChange(event, "mode")}
             >
+              <MenuItem value="default" disabled>
+                Travel Mode
+              </MenuItem>
               <MenuItem value="driving">Driving</MenuItem>
               <MenuItem value="walking">Walking</MenuItem>
               <MenuItem value="cycling">Cycling</MenuItem>
@@ -355,6 +376,10 @@ const Map = () => {
               value={selections.time_period}
               onChange={(event) => handleChange(event, "time_period")}
             >
+              <MenuItem value="default" disabled>
+                Time Period
+              </MenuItem>
+
               <MenuItem value="morning">Morning</MenuItem>
               <MenuItem value="afternoon">Afternoon</MenuItem>
               <MenuItem value="evening">Evening</MenuItem>
@@ -370,6 +395,10 @@ const Map = () => {
               value={selections.date_pick}
               onChange={(event) => handleChange(event, "date_pick")}
             >
+              <MenuItem value="default" disabled>
+                Date Pick
+              </MenuItem>
+
               <MenuItem value="1">Today</MenuItem>
               <MenuItem value="2">Last 7 Days</MenuItem>
               <MenuItem value="3">Last Month</MenuItem>
