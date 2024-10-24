@@ -158,8 +158,8 @@ const Map = () => {
         getActivityDensityFunction(payload),
         getPoiActivityDensityFunction(payload),
       ]);
-      console.log("result", result);
-      console.log("poiResult", poiResult);
+      // console.log("result", result);
+      // console.log("poiResult", poiResult);
 
       if (poiResult) {
         let centroid_poi = poiResult.data.centroid_poi || null;
