@@ -36,4 +36,22 @@ export const Wrapper = styled.div`
     flex-direction: row;
     gap: 2rem;
   }
+  .btn-action-section {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+  }
+`;
+
+export const WrapperAction = styled.div`
+  display: grid;
+  grid-template-columns: 6% auto;
+  column-gap: 1rem;
+  border-bottom: 1px solid #d0d5dd;
+  align-items: center;
+  height: 80px;
+  padding-left: 2%;
+  button {
+    margin-right: 1rem;
+  }
 `;

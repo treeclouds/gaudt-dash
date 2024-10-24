@@ -4,7 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import * as turf from "@turf/turf";
 import { city, cityCoordinates } from "../../utils/config";
 import { useSharedState } from "../../context/SharedStateContext";
-import { Wrapper } from "./element";
+import { Wrapper, WrapperAction } from "./element";
 import Search from "./dropDownSearch";
 import {
   getActivityDensityFunction,
@@ -256,15 +256,17 @@ const Map = () => {
           categoryColors["restaurant"],
           "bar",
           categoryColors["bar"],
+          "cafe",
+          categoryColors["cafe"],
           categoryColors["default"], // Fallback color
         ],
-        "circle-opacity": 0.8,
+        "circle-opacity": 0.2,
       };
     } else if (displayMode === "fill") {
       // Use a default fill color and style for fill mode
       paintProperties = {
         "fill-color": "#0080ff", // Fixed color for fill layers
-        "fill-opacity": 0.5,
+        "fill-opacity": 0.2,
         "fill-outline-color": "#000000",
       };
     }
@@ -429,6 +431,21 @@ const Map = () => {
           </Button>
         </div>
       </Wrapper>
+
+      <WrapperAction>
+        <div>Actions </div>
+        <div className="btn-action-section">
+          <Button variant="outlined" disabled={true}>
+            Show Table
+          </Button>
+          <Button variant="outlined" disabled={true}>
+            Analyze Data
+          </Button>
+          <Button variant="outlined" disabled={true}>
+            Insight
+          </Button>
+        </div>
+      </WrapperAction>
       <div ref={mapContainer} style={{ width: "100%", height: "100vh" }} />
     </div>
   );
