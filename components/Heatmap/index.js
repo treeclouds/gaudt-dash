@@ -12,10 +12,75 @@ import {
   getUserIDCacheFunction,
   postUploadFileCSVFunction,
 } from "../../api/saga";
-import Button from "@mui/material/Button";
+
 import { FormControl, MenuItem, Select, TextField } from "@mui/material";
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Button,
+} from "@mui/material";
+
+function DataModal({ open, onClose, data }) {
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
+      <DialogTitle>Property Details</DialogTitle>
+      <DialogContent>
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Geometry</TableCell>
+                <TableCell>Price</TableCell>
+                <TableCell>Location</TableCell>
+                <TableCell>Land Area (m2)</TableCell>
+                <TableCell>Building Size (m2)</TableCell>
+                <TableCell>Building Type</TableCell>
+                <TableCell>Developer Name</TableCell>
+                <TableCell>Lat</TableCell>
+                <TableCell>Long</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              <TableRow>
+                <TableCell>{data.geometry}</TableCell>
+                <TableCell>{data.price}</TableCell>
+                <TableCell>{data.location}</TableCell>
+                <TableCell>{data.landArea}</TableCell>
+                <TableCell>{data.buildingSize}</TableCell>
+                <TableCell>{data.buildingType}</TableCell>
+                <TableCell>{data.developerName}</TableCell>
+                <TableCell>{data.lat}</TableCell>
+                <TableCell>{data.long}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 const Map = () => {
+  const [open, setOpen] = useState(false);
+  const fakeData = {
+    geometry: "Polygon",
+    price: "$500,000",
+    location: "Downtown",
+    landArea: 250,
+    buildingSize: 120,
+    buildingType: "Residential",
+    developerName: "ABC Developers",
+    lat: "-6.200000",
+    long: "106.816666",
+  };
+
   const mapContainer = useRef(null);
   const map = useRef(null);
   const marker = useRef(null);
@@ -158,8 +223,13 @@ const Map = () => {
         getActivityDensityFunction(payload),
         getPoiActivityDensityFunction(payload),
       ]);
-      // console.log("result", result);
-      // console.log("poiResult", poiResult);
+
+      // const result = await getActivityDensityFunction(payload);
+      // await new Promise((resolve) => setTimeout(resolve, 10000)); // Waits for 10 seconds
+      // const poiResult = await getPoiActivityDensityFunction(payload);
+
+      console.log("result", result);
+      console.log("poiResult", poiResult);
 
       if (poiResult) {
         let centroid_poi = poiResult.data.centroid_poi || null;
@@ -220,8 +290,7 @@ const Map = () => {
   const categoryColors = {
     bakery: "#f37ac5", // Pink color for bakery
     restaurant: "#52ff00", // Green color for restaurant
-    bar: "#ffb7a1", // Orange color for bar
-    cafe: "#f8c292",
+    cafe: "#ffb7a1",
     default: "#0000FF", // Default color for other categories
   };
 
@@ -254,8 +323,6 @@ const Map = () => {
           categoryColors["bakery"],
           "restaurant",
           categoryColors["restaurant"],
-          "bar",
-          categoryColors["bar"],
           "cafe",
           categoryColors["cafe"],
           categoryColors["default"], // Fallback color
@@ -435,7 +502,7 @@ const Map = () => {
       <WrapperAction>
         <div>Actions </div>
         <div className="btn-action-section">
-          <Button variant="outlined" disabled={true}>
+          <Button variant="outlined" onClick={() => setOpen(true)}>
             Show Table
           </Button>
           <Button variant="outlined" disabled={true}>
@@ -447,6 +514,7 @@ const Map = () => {
         </div>
       </WrapperAction>
       <div ref={mapContainer} style={{ width: "100%", height: "100vh" }} />
+      <DataModal open={open} onClose={() => setOpen(false)} data={fakeData} />
     </div>
   );
 };
