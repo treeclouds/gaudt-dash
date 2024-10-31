@@ -48,17 +48,19 @@ function DataModal({ open, onClose, data }) {
               </TableRow>
             </TableHead>
             <TableBody>
-              <TableRow>
-                <TableCell>{data.geometry}</TableCell>
-                <TableCell>{data.price}</TableCell>
-                <TableCell>{data.location}</TableCell>
-                <TableCell>{data.landArea}</TableCell>
-                <TableCell>{data.buildingSize}</TableCell>
-                <TableCell>{data.buildingType}</TableCell>
-                <TableCell>{data.developerName}</TableCell>
-                <TableCell>{data.lat}</TableCell>
-                <TableCell>{data.long}</TableCell>
-              </TableRow>
+              {data.map((property, index) => (
+                <TableRow key={index}>
+                  <TableCell>{property.geometry}</TableCell>
+                  <TableCell>{property.price}</TableCell>
+                  <TableCell>{property.location}</TableCell>
+                  <TableCell>{property.landArea}</TableCell>
+                  <TableCell>{property.buildingSize}</TableCell>
+                  <TableCell>{property.buildingType}</TableCell>
+                  <TableCell>{property.developerName}</TableCell>
+                  <TableCell>{property.lat}</TableCell>
+                  <TableCell>{property.long}</TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         </TableContainer>
@@ -66,20 +68,43 @@ function DataModal({ open, onClose, data }) {
     </Dialog>
   );
 }
-
 const Map = () => {
   const [open, setOpen] = useState(false);
-  const fakeData = {
-    geometry: "Polygon",
-    price: "$500,000",
-    location: "Downtown",
-    landArea: 250,
-    buildingSize: 120,
-    buildingType: "Residential",
-    developerName: "ABC Developers",
-    lat: "-6.200000",
-    long: "106.816666",
-  };
+  const fakeData = [
+    {
+      geometry: "Polygon",
+      price: "$500,000",
+      location: "Downtown",
+      landArea: 250,
+      buildingSize: 120,
+      buildingType: "Residential",
+      developerName: "ABC Developers",
+      lat: "-6.200000",
+      long: "106.816666",
+    },
+    {
+      geometry: "Polygon",
+      price: "$750,000",
+      location: "Uptown",
+      landArea: 300,
+      buildingSize: 150,
+      buildingType: "Commercial",
+      developerName: "XYZ Developers",
+      lat: "-6.210000",
+      long: "106.826666",
+    },
+    {
+      geometry: "Polygon",
+      price: "$1,000,000",
+      location: "Midtown",
+      landArea: 500,
+      buildingSize: 200,
+      buildingType: "Mixed Use",
+      developerName: "DEF Developers",
+      lat: "-6.220000",
+      long: "106.836666",
+    },
+  ];
 
   const mapContainer = useRef(null);
   const map = useRef(null);
@@ -90,6 +115,12 @@ const Map = () => {
   const [searching, setSearching] = useState("");
   const [userClickMap, setUserClickMap] = useState(false);
   const [searchPoint, setSearchPoint] = useState([]);
+
+  const [inputValue, setInputValue] = useState(""); // State to store text input
+
+  const handleInputChange = (event) => {
+    setInputValue(event.target.value); // Update state with input value
+  };
 
   const { sharedValue, userID } = useSharedState();
   const [heatmapData, setHeatmapData] = useState([]);
@@ -327,7 +358,7 @@ const Map = () => {
           categoryColors["cafe"],
           categoryColors["default"], // Fallback color
         ],
-        "circle-opacity": 0.2,
+        "circle-opacity": 0.5,
       };
     } else if (displayMode === "fill") {
       // Use a default fill color and style for fill mode
@@ -505,6 +536,15 @@ const Map = () => {
           <Button variant="outlined" onClick={() => setOpen(true)}>
             Show Table
           </Button>
+          <TextField
+            size="small"
+            variant="outlined"
+            label="Ask anything"
+            type="search"
+            value={inputValue} // Bind input value to state
+            onChange={handleInputChange} // Update state on input change
+            style={{ marginRight: "1rem" }}
+          />
           <Button variant="outlined" disabled={true}>
             Analyze Data
           </Button>
@@ -514,6 +554,12 @@ const Map = () => {
         </div>
       </WrapperAction>
       <div ref={mapContainer} style={{ width: "100%", height: "100vh" }} />
+      {/* <iframe
+        src="http://ec2-13-229-199-247.ap-southeast-1.compute.amazonaws.com/pmvt/activitydensity"
+        width="100%"
+        height="100%"
+      ></iframe> */}
+
       <DataModal open={open} onClose={() => setOpen(false)} data={fakeData} />
     </div>
   );
