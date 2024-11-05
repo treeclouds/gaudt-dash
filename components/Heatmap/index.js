@@ -68,8 +68,33 @@ function DataModal({ open, onClose, data }) {
     </Dialog>
   );
 }
+
+function DataModalAnalyze({ open, onClose, questions }) {
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
+      <DialogTitle>Analyze Data</DialogTitle>
+      <DialogContent>
+        {questions?.length > 0 ? questions : "No Data at the moment"}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DataModalInsight({ open, onClose, questions }) {
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
+      <DialogTitle>Insight Data</DialogTitle>
+      <DialogContent>
+        {questions?.length > 0 ? questions : "No Data at the moment"}
+      </DialogContent>
+    </Dialog>
+  );
+}
 const Map = () => {
   const [open, setOpen] = useState(false);
+  const [openAnalyze, setOpenAnalyze] = useState(false);
+  const [openInsight, setOpenInsight] = useState(false);
+
   const fakeData = [
     {
       geometry: "Polygon",
@@ -305,11 +330,15 @@ const Map = () => {
         "heatmap-weight": [
           "interpolate",
           ["linear"],
-          ["get", "intensity"],
+          ["get", "trip_scaled_ratio"],
           0,
-          0,
-          100,
-          1,
+          0.5, // Default low weight
+          25,
+          0.7, // `trip_scaled_ratio` > 25 -> intensity 0.7
+          50,
+          0.8, // `trip_scaled_ratio` > 50 -> intensity 0.8
+          75,
+          1.0, // `trip_scaled_ratio` > 75 -> intensity 1.0
         ],
         "heatmap-intensity": 1,
         "heatmap-radius": 20,
@@ -397,7 +426,7 @@ const Map = () => {
         // Initialize the map if it doesn't exist
         map.current = new maplibregl.Map({
           container: mapContainer.current,
-          style: `https://api.maptiler.com/maps/streets/style.json?key=${process.env.NEXT_PUBLIC_MAPTILER_API_KEY}`,
+          style: `https://api.maptiler.com/maps/streets/style.json?key=T8ZBOZJf4snl6qVofKeC`,
           center: [coordinates.lng, coordinates.lat],
           zoom: 12,
         });
@@ -545,10 +574,10 @@ const Map = () => {
             onChange={handleInputChange} // Update state on input change
             style={{ marginRight: "1rem" }}
           />
-          <Button variant="outlined" disabled={true}>
+          <Button variant="outlined" onClick={() => setOpenAnalyze(true)}>
             Analyze Data
           </Button>
-          <Button variant="outlined" disabled={true}>
+          <Button variant="outlined" onClick={() => setOpenInsight(true)}>
             Insight
           </Button>
         </div>
@@ -561,6 +590,17 @@ const Map = () => {
       ></iframe> */}
 
       <DataModal open={open} onClose={() => setOpen(false)} data={fakeData} />
+
+      <DataModalAnalyze
+        open={openAnalyze}
+        onClose={() => setOpenAnalyze(false)}
+        questions={inputValue}
+      />
+      <DataModalInsight
+        open={openInsight}
+        onClose={() => setOpenInsight(false)}
+        questions={inputValue}
+      />
     </div>
   );
 };

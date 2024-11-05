@@ -2,7 +2,9 @@ import axios from "axios";
 
 export const BASE_URL = "https://api.mapbox.com/isochrone/v1";
 export const BASE_URL_DEV = "https://api.gaudt.com";
-export const BASE_URL_DENSITY = "https://api-dev.gaudt.com";
+// export const BASE_URL_DENSITY = "https://api-dev.gaudt.com";
+export const BASE_URL_DENSITY = 'http://ec2-13-229-199-247.ap-southeast-1.compute.amazonaws.com'
+
 
 export async function getDataAffordability() {
   return new Promise(async (resolve) => {
