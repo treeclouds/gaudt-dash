@@ -12,7 +12,7 @@ import {
   getUserIDCacheFunction,
   postUploadFileCSVFunction,
 } from "../../api/saga";
-
+import Legend from "./Legend";
 import { FormControl, MenuItem, Select, TextField } from "@mui/material";
 import {
   Dialog,
@@ -26,6 +26,7 @@ import {
   TableRow,
   Button,
 } from "@mui/material";
+import MiniMenu from "./MiniMenu";
 
 function DataModal({ open, onClose, data }) {
   return (
@@ -332,15 +333,23 @@ const Map = () => {
           ["linear"],
           ["get", "trip_scaled_ratio"],
           0,
-          0.5, // Default low weight
-          25,
-          0.7, // `trip_scaled_ratio` > 25 -> intensity 0.7
+          0.1, // Low ratio = low weight
           50,
-          0.8, // `trip_scaled_ratio` > 50 -> intensity 0.8
-          75,
-          1.0, // `trip_scaled_ratio` > 75 -> intensity 1.0
+          0.5,
+          100,
+          1.0,
+          150,
+          2.0, // High ratio = strong weight
         ],
-        "heatmap-intensity": 1,
+        "heatmap-intensity": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          0,
+          1, // Low intensity at low zoom
+          15,
+          3, // High intensity at higher zoom
+        ],
         "heatmap-radius": 20,
         "heatmap-opacity": 0.8,
       },
@@ -466,10 +475,17 @@ const Map = () => {
     }
   };
 
+  // Add markers based on fetched coordinates
+  // useEffect(() => {
+  //   if (map.current && coordinates.length > 0) {
+  //     coordinates.forEach(({ lng, lat }) => {
+  //       new maplibregl.Marker().setLngLat([lng, lat]).addTo(map.current);
+  //     });
+  //   }
+  // }, [coordinates]);
   return (
     <div>
       <Wrapper>
-        <div>Location </div>
         <Search
           setSearching={setSearching}
           setSearchPoint={setSearchPoint}
@@ -479,64 +495,62 @@ const Map = () => {
           setIsopen={setIsopen}
         />
 
-        <div className="dropdown-section">
-          {/* Travel Mode Dropdown */}
-          <FormControl fullWidth>
-            <TextField
-              select
-              variant="outlined"
-              value={selections.mode}
-              onChange={(event) => handleChange(event, "mode")}
-            >
-              <MenuItem value="default" disabled>
-                Travel Mode
-              </MenuItem>
-              <MenuItem value="driving">Driving</MenuItem>
-              <MenuItem value="walking">Walking</MenuItem>
-              <MenuItem value="cycling">Cycling</MenuItem>
-            </TextField>
-          </FormControl>
+        {/* Travel Mode Dropdown */}
+        <FormControl fullWidth>
+          <TextField
+            select
+            variant="outlined"
+            value={selections.mode}
+            onChange={(event) => handleChange(event, "mode")}
+          >
+            <MenuItem value="default" disabled>
+              Travel Mode
+            </MenuItem>
+            <MenuItem value="driving">Driving</MenuItem>
+            <MenuItem value="walking">Walking</MenuItem>
+            <MenuItem value="cycling">Cycling</MenuItem>
+          </TextField>
+        </FormControl>
 
-          {/* Time Period Dropdown */}
-          <FormControl fullWidth>
-            <TextField
-              select
-              variant="outlined"
-              value={selections.time_period}
-              onChange={(event) => handleChange(event, "time_period")}
-            >
-              <MenuItem value="default" disabled>
-                Time Period
-              </MenuItem>
+        {/* Time Period Dropdown */}
+        <FormControl fullWidth>
+          <TextField
+            select
+            variant="outlined"
+            value={selections.time_period}
+            onChange={(event) => handleChange(event, "time_period")}
+          >
+            <MenuItem value="default" disabled>
+              Time Period
+            </MenuItem>
 
-              <MenuItem value="morning">Morning</MenuItem>
-              <MenuItem value="afternoon">Afternoon</MenuItem>
-              <MenuItem value="evening">Evening</MenuItem>
-              <MenuItem value="night">Night</MenuItem>
-            </TextField>
-          </FormControl>
+            <MenuItem value="morning">Morning</MenuItem>
+            <MenuItem value="afternoon">Afternoon</MenuItem>
+            <MenuItem value="evening">Evening</MenuItem>
+            <MenuItem value="night">Night</MenuItem>
+          </TextField>
+        </FormControl>
 
-          {/* Date Pick Dropdown */}
-          <FormControl fullWidth>
-            <TextField
-              select
-              variant="outlined"
-              value={selections.date_pick}
-              onChange={(event) => handleChange(event, "date_pick")}
-            >
-              <MenuItem value="default" disabled>
-                Date Pick
-              </MenuItem>
+        {/* Date Pick Dropdown */}
+        <FormControl fullWidth>
+          <TextField
+            select
+            variant="outlined"
+            value={selections.date_pick}
+            onChange={(event) => handleChange(event, "date_pick")}
+          >
+            <MenuItem value="default" disabled>
+              Date Pick
+            </MenuItem>
 
-              <MenuItem value="1">Today</MenuItem>
-              <MenuItem value="2">Last 7 Days</MenuItem>
-              <MenuItem value="3">Last Month</MenuItem>
-            </TextField>
-          </FormControl>
-        </div>
+            <MenuItem value="1">Today</MenuItem>
+            <MenuItem value="2">Last 7 Days</MenuItem>
+            <MenuItem value="3">Last Month</MenuItem>
+          </TextField>
+        </FormControl>
 
         {/* Add Upload Section */}
-        <div className="upload-section">
+        {/* <div className="upload-section">
           <div>Upload Dataset</div>
           <input
             id="fileInput"
@@ -556,32 +570,9 @@ const Map = () => {
           <Button variant="contained" onClick={uploadFile} disabled={!file}>
             Upload
           </Button>
-        </div>
+        </div> */}
       </Wrapper>
 
-      <WrapperAction>
-        <div>Actions </div>
-        <div className="btn-action-section">
-          <Button variant="outlined" onClick={() => setOpen(true)}>
-            Show Table
-          </Button>
-          <TextField
-            size="small"
-            variant="outlined"
-            label="Ask anything"
-            type="search"
-            value={inputValue} // Bind input value to state
-            onChange={handleInputChange} // Update state on input change
-            style={{ marginRight: "1rem" }}
-          />
-          <Button variant="outlined" onClick={() => setOpenAnalyze(true)}>
-            Analyze Data
-          </Button>
-          <Button variant="outlined" onClick={() => setOpenInsight(true)}>
-            Insight
-          </Button>
-        </div>
-      </WrapperAction>
       <div ref={mapContainer} style={{ width: "100%", height: "100vh" }} />
       {/* <iframe
         src="http://ec2-13-229-199-247.ap-southeast-1.compute.amazonaws.com/pmvt/activitydensity"
@@ -601,6 +592,9 @@ const Map = () => {
         onClose={() => setOpenInsight(false)}
         questions={inputValue}
       />
+      <MiniMenu userID={userID} />
+
+      {/* <Legend /> */}
     </div>
   );
 };

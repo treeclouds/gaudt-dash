@@ -627,3 +627,16 @@ export async function postUploadFileCSVFunction(payload) {
   });
 }
 
+
+export async function getTableCSVDataFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/pmvt/get_csv_data`, payload)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
