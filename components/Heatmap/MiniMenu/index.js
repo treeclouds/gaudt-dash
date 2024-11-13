@@ -34,7 +34,7 @@ const MiniMenu = () => {
   const [dataTable, setDataTable] = useState([]);
   const DataModal = ({ open, onClose, data }) => {
     if (!data || data.length === 0) {
-      return <p>No data available</p>;
+      return;
     }
     const columns = Object?.keys(data[0]);
     return (
@@ -51,13 +51,17 @@ const MiniMenu = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {data.map((row, rowIndex) => (
-                  <TableRow key={rowIndex}>
-                    {columns.map((col) => (
-                      <TableCell key={col}>{row[col]}</TableCell>
-                    ))}
-                  </TableRow>
-                ))}
+                {loadingTable ? (
+                  <>...</>
+                ) : (
+                  data.map((row, rowIndex) => (
+                    <TableRow key={rowIndex}>
+                      {columns.map((col) => (
+                        <TableCell key={col}>{row[col]}</TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </TableContainer>
@@ -116,11 +120,17 @@ const MiniMenu = () => {
   const generateTable = async () => {
     setOpen(true);
     setLoadingTable(true);
-    let payload = { userid: userID };
-    const result = await getTableCSVDataFunction(payload);
-    if (result.status === 200) {
-      setDataTable(result.data);
-      setLoadingTable(false);
+    try {
+      let payload = { userid: userID };
+      const result = await getTableCSVDataFunction(payload);
+
+      if (result.status === 200) {
+        setDataTable(result.data); // Update table data
+      }
+    } catch (error) {
+      console.error("Error fetching table data", error);
+    } finally {
+      setLoadingTable(false); // End loading
     }
   };
 
@@ -129,7 +139,7 @@ const MiniMenu = () => {
     const droppedFile = e.dataTransfer.files[0];
     if (droppedFile) {
       setFile(droppedFile);
-      uploadFile(selectedFile);
+      uploadFile(droppedFile);
     }
   };
 

@@ -456,25 +456,6 @@ const Map = () => {
     }
   }, []);
 
-  const uploadFile = async () => {
-    if (!file) {
-      alert("Please select a file before uploading.");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("userid", userID);
-
-    try {
-      const result = await postUploadFileCSVFunction(formData);
-      alert("File uploaded successfully!");
-    } catch (error) {
-      console.error("Error uploading file:", error);
-      alert("Failed to upload file. Please try again.");
-    }
-  };
-
   // Add markers based on fetched coordinates
   // useEffect(() => {
   //   if (map.current && coordinates.length > 0) {
@@ -548,29 +529,6 @@ const Map = () => {
             <MenuItem value="3">Last Month</MenuItem>
           </TextField>
         </FormControl>
-
-        {/* Add Upload Section */}
-        {/* <div className="upload-section">
-          <div>Upload Dataset</div>
-          <input
-            id="fileInput"
-            type="file"
-            accept=".csv"
-            onChange={handleFileChange}
-            style={{ display: "none" }} // Keep the input hidden
-          />
-          <Button variant="outlined" onClick={triggerFileInput}>
-            {file
-              ? file.name.length > 10
-                ? `${file.name.substring(0, 10)}...csv`
-                : file.name
-              : "Choose File"}
-          </Button>
-
-          <Button variant="contained" onClick={uploadFile} disabled={!file}>
-            Upload
-          </Button>
-        </div> */}
       </Wrapper>
 
       <div ref={mapContainer} style={{ width: "100%", height: "100vh" }} />
