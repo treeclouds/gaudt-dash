@@ -1,74 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  FormControl,
+  MenuItem,
+  TextField,
+} from "@mui/material";
+import * as turf from "@turf/turf";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import * as turf from "@turf/turf";
-import { city, cityCoordinates } from "../../utils/config";
-import { useSharedState } from "../../context/SharedStateContext";
-import { Wrapper, WrapperAction } from "./element";
-import Search from "./dropDownSearch";
+import { useEffect, useRef, useState } from "react";
 import {
   getActivityDensityFunction,
   getPoiActivityDensityFunction,
-  getUserIDCacheFunction,
-  postUploadFileCSVFunction,
 } from "../../api/saga";
-import Legend from "./Legend";
-import { FormControl, MenuItem, Select, TextField } from "@mui/material";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Button,
-} from "@mui/material";
+import { useSharedState } from "../../context/SharedStateContext";
+import { city, cityCoordinates } from "../../utils/config";
+import Search from "./dropDownSearch";
+import { Wrapper } from "./element";
 import MiniMenu from "./MiniMenu";
-
-function DataModal({ open, onClose, data }) {
-  return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
-      <DialogTitle>Property Details</DialogTitle>
-      <DialogContent>
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Geometry</TableCell>
-                <TableCell>Price</TableCell>
-                <TableCell>Location</TableCell>
-                <TableCell>Land Area (m2)</TableCell>
-                <TableCell>Building Size (m2)</TableCell>
-                <TableCell>Building Type</TableCell>
-                <TableCell>Developer Name</TableCell>
-                <TableCell>Lat</TableCell>
-                <TableCell>Long</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {data.map((property, index) => (
-                <TableRow key={index}>
-                  <TableCell>{property.geometry}</TableCell>
-                  <TableCell>{property.price}</TableCell>
-                  <TableCell>{property.location}</TableCell>
-                  <TableCell>{property.landArea}</TableCell>
-                  <TableCell>{property.buildingSize}</TableCell>
-                  <TableCell>{property.buildingType}</TableCell>
-                  <TableCell>{property.developerName}</TableCell>
-                  <TableCell>{property.lat}</TableCell>
-                  <TableCell>{property.long}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 function DataModalAnalyze({ open, onClose, questions }) {
   return (
@@ -95,42 +45,6 @@ const Map = () => {
   const [open, setOpen] = useState(false);
   const [openAnalyze, setOpenAnalyze] = useState(false);
   const [openInsight, setOpenInsight] = useState(false);
-
-  const fakeData = [
-    {
-      geometry: "Polygon",
-      price: "$500,000",
-      location: "Downtown",
-      landArea: 250,
-      buildingSize: 120,
-      buildingType: "Residential",
-      developerName: "ABC Developers",
-      lat: "-6.200000",
-      long: "106.816666",
-    },
-    {
-      geometry: "Polygon",
-      price: "$750,000",
-      location: "Uptown",
-      landArea: 300,
-      buildingSize: 150,
-      buildingType: "Commercial",
-      developerName: "XYZ Developers",
-      lat: "-6.210000",
-      long: "106.826666",
-    },
-    {
-      geometry: "Polygon",
-      price: "$1,000,000",
-      location: "Midtown",
-      landArea: 500,
-      buildingSize: 200,
-      buildingType: "Mixed Use",
-      developerName: "DEF Developers",
-      lat: "-6.220000",
-      long: "106.836666",
-    },
-  ];
 
   const mapContainer = useRef(null);
   const map = useRef(null);
@@ -182,21 +96,6 @@ const Map = () => {
     }));
   };
 
-  const handleFileChange = (event) => {
-    const selectedFile = event.target.files[0];
-
-    // Check if the selected file is a CSV
-    if (selectedFile && selectedFile.type === "text/csv") {
-      setFile(selectedFile);
-      // Further processing of the file can be done here
-    } else {
-      alert("Please select a valid CSV file.");
-    }
-  };
-
-  const triggerFileInput = () => {
-    document.getElementById("fileInput").click(); // Trigger the file input
-  };
   const drawCircle = (center, radius, id) => {
     const circle = turf.circle(center, radius / 1000, {
       steps: 64,
@@ -280,13 +179,6 @@ const Map = () => {
         getActivityDensityFunction(payload),
         getPoiActivityDensityFunction(payload),
       ]);
-
-      // const result = await getActivityDensityFunction(payload);
-      // await new Promise((resolve) => setTimeout(resolve, 10000)); // Waits for 10 seconds
-      // const poiResult = await getPoiActivityDensityFunction(payload);
-
-      console.log("result", result);
-      console.log("poiResult", poiResult);
 
       if (poiResult) {
         let centroid_poi = poiResult.data.centroid_poi || null;
@@ -532,13 +424,6 @@ const Map = () => {
       </Wrapper>
 
       <div ref={mapContainer} style={{ width: "100%", height: "100vh" }} />
-      {/* <iframe
-        src="http://ec2-13-229-199-247.ap-southeast-1.compute.amazonaws.com/pmvt/activitydensity"
-        width="100%"
-        height="100%"
-      ></iframe> */}
-
-      <DataModal open={open} onClose={() => setOpen(false)} data={fakeData} />
 
       <DataModalAnalyze
         open={openAnalyze}
@@ -551,8 +436,6 @@ const Map = () => {
         questions={inputValue}
       />
       <MiniMenu userID={userID} />
-
-      {/* <Legend /> */}
     </div>
   );
 };
