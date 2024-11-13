@@ -169,7 +169,6 @@ const MiniMenu = () => {
           onDrop={handleDrop}
           onClick={() => document.getElementById("fileInput").click()}
         >
-          {console.log(file)}
           {file ? (
             <p className="t12-regular">{file.name}</p>
           ) : (
