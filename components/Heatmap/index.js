@@ -102,24 +102,28 @@ const Map = () => {
       units: "kilometers",
     });
 
-    map.current.addSource(`circle-${id}`, {
+    const sourceId = `circle-${id}`;
+    const fillLayerId = `circle-fill-${id}`;
+    const lineLayerId = `circle-line-${id}`;
+
+    map.current.addSource(sourceId, {
       type: "geojson",
       data: circle,
     });
 
     map.current.addLayer({
-      id: `circle-fill-${id}`,
+      id: fillLayerId,
       type: "fill",
-      source: `circle-${id}`,
+      source: sourceId,
       paint: {
         "fill-opacity": 0,
       },
     });
 
     map.current.addLayer({
-      id: `circle-line-${id}`,
+      id: lineLayerId,
       type: "line",
-      source: `circle-${id}`,
+      source: sourceId,
       paint: {
         "line-color": "rgba(255, 0, 0, 1)",
         "line-width": 2,
@@ -127,30 +131,87 @@ const Map = () => {
       },
     });
 
-    return circle;
+    return id;
   };
 
-  const updateMarkerAndCircle = async (lng, lat) => {
-    // Check if we are already fetching data
-    if (isFetchingData) return;
+  const removeCircle = (id) => {
+    const sourceId = `circle-${id}`;
+    const fillLayerId = `circle-fill-${id}`;
+    const lineLayerId = `circle-line-${id}`;
 
-    // Avoid unnecessary API calls by comparing with the latest click
-    if (latestClick.current.lng === lng && latestClick.current.lat === lat) {
-      return; // If the same coordinates are clicked, return early
+    if (map.current.getLayer(fillLayerId)) {
+      map.current.removeLayer(fillLayerId);
     }
 
-    // Update the latest click coordinates
+    if (map.current.getLayer(lineLayerId)) {
+      map.current.removeLayer(lineLayerId);
+    }
+
+    if (map.current.getSource(sourceId)) {
+      map.current.removeSource(sourceId);
+    }
+  };
+
+  const markersRef = useRef([]);
+  const circlesRef = useRef([]);
+  const heatmapsRef = useRef([]);
+  const poiRef = useRef([]);
+
+  const updateMarkerAndCircle = async (lng, lat) => {
+    if (isFetchingData) return;
+
+    if (latestClick.current.lng === lng && latestClick.current.lat === lat) {
+      return;
+    }
+
     latestClick.current = { lng, lat };
+    setIsFetchingData(true);
 
-    setIsFetchingData(true); // Mark that we are fetching data
-
-    const id = new Date().getTime().toString();
+    // Add a new marker
     const newMarker = new maplibregl.Marker()
       .setLngLat([lng, lat])
       .addTo(map.current);
-    const circle = drawCircle([lng, lat], 800, id);
 
-    // Store the clicked coordinates without duplicates
+    // Store the new marker
+    markersRef.current.push(newMarker);
+
+    // Ensure only 2 markers at any time
+    if (markersRef.current.length > 2) {
+      // Remove the oldest two markers
+      const [oldMarker1, oldMarker2] = markersRef.current.splice(0, 2);
+      oldMarker1.remove();
+      oldMarker2.remove();
+
+      // Remove the oldest two circles
+      const [oldCircle1, oldCircle2] = circlesRef.current.splice(0, 2);
+      removeCircle(oldCircle1);
+      removeCircle(oldCircle2);
+
+      // Remove the oldest two heatmaps, with protection
+      const [oldHeatmap1, oldHeatmap2] = heatmapsRef.current.splice(0, 2);
+      if (oldHeatmap1 && oldHeatmap1.sourceId && oldHeatmap1.layerId) {
+        removeHeatmap(oldHeatmap1.sourceId, oldHeatmap1.layerId);
+      }
+      if (oldHeatmap2 && oldHeatmap2.sourceId && oldHeatmap2.layerId) {
+        removeHeatmap(oldHeatmap2.sourceId, oldHeatmap2.layerId);
+      }
+
+      // Remove the oldest two POIs, with protection
+      const oldPoiArray = poiRef.current.splice(0, 4); // Always take first two POIs
+      console.log("Removing POIs:", oldPoiArray);
+      oldPoiArray.forEach((oldPoi) => {
+        if (oldPoi && oldPoi.sourceId && oldPoi.layerId) {
+          removePOI(oldPoi.sourceId, oldPoi.layerId);
+        }
+      });
+    }
+
+    const id = `${new Date().getTime()}-${Math.random()
+      .toString(36)
+      .substring(2, 15)}`;
+    drawCircle([lng, lat], 800, id);
+    circlesRef.current.push(id);
+
     setClickedCoordinates((prevCoords) => {
       const newCoord = { lng, lat };
       const isDuplicate = prevCoords.some(
@@ -184,12 +245,7 @@ const Map = () => {
         let centroid_poi = poiResult.data.centroid_poi || null;
         let poi_point = poiResult.data.poi_point || null;
 
-        addPOI(
-          centroid_poi.features,
-          `${id}_centroid-poi-id`,
-
-          "fill"
-        );
+        addPOI(centroid_poi.features, `${id}_centroid-poi-id`, "fill");
         addPOI(poi_point.features, `${id}_poi-point-id`, "circle");
       }
 
@@ -199,7 +255,7 @@ const Map = () => {
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
-      setIsFetchingData(false); // Reset flag after data fetch completes
+      setIsFetchingData(false);
     }
   };
 
@@ -212,12 +268,15 @@ const Map = () => {
       },
     };
 
-    map.current.addSource(`heatmap-${id}`, heatmapSource);
+    const heatmapSourceId = `heatmap-${id}`;
+    const heatmapLayerId = `heatmap-${id}`;
+
+    map.current.addSource(heatmapSourceId, heatmapSource);
 
     map.current.addLayer({
-      id: `heatmap-${id}`,
+      id: heatmapLayerId,
       type: "heatmap",
-      source: `heatmap-${id}`,
+      source: heatmapSourceId,
       maxzoom: 15,
       paint: {
         "heatmap-weight": [
@@ -225,29 +284,45 @@ const Map = () => {
           ["linear"],
           ["get", "trip_scaled_ratio"],
           0,
-          0.1, // Low ratio = low weight
+          0.1,
           50,
           0.5,
           100,
           1.0,
           150,
-          2.0, // High ratio = strong weight
+          2.0,
         ],
-        "heatmap-intensity": [
-          "interpolate",
-          ["linear"],
-          ["zoom"],
-          0,
-          1, // Low intensity at low zoom
-          15,
-          3, // High intensity at higher zoom
-        ],
+        "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 0, 1, 15, 3],
         "heatmap-radius": 20,
         "heatmap-opacity": 0.8,
       },
     });
+
+    // Add the current heatmap to the reference array
+    heatmapsRef.current.push({
+      sourceId: heatmapSourceId,
+      layerId: heatmapLayerId,
+    });
+
+    // Ensure only 2 heatmaps are displayed
+    if (heatmapsRef.current.length > 2) {
+      // Remove the oldest heatmap
+      const oldHeatmap = heatmapsRef.current.shift();
+      removeHeatmap(oldHeatmap.sourceId, oldHeatmap.layerId);
+    }
+
     setHeatmapData((prevData) => [...prevData, features]);
   };
+
+  const removeHeatmap = (sourceId, layerId) => {
+    if (map.current.getLayer(layerId)) {
+      map.current.removeLayer(layerId);
+    }
+    if (map.current.getSource(sourceId)) {
+      map.current.removeSource(sourceId);
+    }
+  };
+
   const categoryColors = {
     bakery: "#f37ac5", // Pink color for bakery
     restaurant: "#52ff00", // Green color for restaurant
@@ -315,8 +390,33 @@ const Map = () => {
       );
     }
 
-    setPOI((prevData) => [...prevData, ...poiFeatures]); // Store in state if needed
+    // Store POIs in state if needed
+    setPOI((prevData) => [...prevData, ...poiFeatures]);
+
+    // Store the sourceId and layerId for removal later
+    poiRef.current.push({
+      sourceId: id, // Using the `id` as the sourceId
+      layerId: id, // You can also use the `id` for the layerId
+    });
   };
+
+  const removePOI = (sourceId, layerId) => {
+    if (map.current.getLayer(layerId)) {
+      console.log(`Removing layer: ${layerId}`);
+      map.current.removeLayer(layerId); // Remove the layer
+    } else {
+      console.log(`Layer ${layerId} not found`);
+    }
+
+    if (map.current.getSource(sourceId)) {
+      console.log(`Removing source: ${sourceId}`);
+      map.current.removeSource(sourceId); // Remove the source
+    } else {
+      console.log(`Source ${sourceId} not found`);
+    }
+  };
+  
+  
 
   useEffect(() => {
     const cityKey = Object.keys(city).find((key) => city[key] === sharedValue);
