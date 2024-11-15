@@ -17,38 +17,20 @@ import {
 import { useSharedState } from "../../context/SharedStateContext";
 import { city, cityCoordinates } from "../../utils/config";
 import Search from "./dropDownSearch";
-import { Wrapper } from "./element";
+import { WarningMessage, Wrapper } from "./element";
 import MiniMenu from "./MiniMenu";
 
-function DataModalAnalyze({ open, onClose, questions }) {
-  return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
-      <DialogTitle>Analyze Data</DialogTitle>
-      <DialogContent>
-        {questions?.length > 0 ? questions : "No Data at the moment"}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function DataModalInsight({ open, onClose, questions }) {
-  return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
-      <DialogTitle>Insight Data</DialogTitle>
-      <DialogContent>
-        {questions?.length > 0 ? questions : "No Data at the moment"}
-      </DialogContent>
-    </Dialog>
-  );
-}
 const Map = () => {
-  const [open, setOpen] = useState(false);
-  const [openAnalyze, setOpenAnalyze] = useState(false);
-  const [openInsight, setOpenInsight] = useState(false);
-
   const mapContainer = useRef(null);
   const map = useRef(null);
-  const marker = useRef(null);
+  const markersRef = useRef([]);
+  const circlesRef = useRef([]);
+  const heatmapsRef = useRef([]);
+  const poiRef = useRef([]);
+
+  const [clickCount, setClickCount] = useState(0);
+  const [isClickDisabled, setIsClickDisabled] = useState(false);
+  const popups = useRef([]);
 
   // search section
   const [isOpen, setIsopen] = useState(false);
@@ -57,22 +39,13 @@ const Map = () => {
   const [searchPoint, setSearchPoint] = useState([]);
 
   const [inputValue, setInputValue] = useState(""); // State to store text input
-
-  const handleInputChange = (event) => {
-    setInputValue(event.target.value); // Update state with input value
-  };
-
   const { sharedValue, userID } = useSharedState();
   const [heatmapData, setHeatmapData] = useState([]);
   const [poiData, setPOI] = useState([]);
-
-  const [circleData, setCircleData] = useState([]);
-  const [markerList, setMarkerList] = useState([]);
   const [clickedCoordinates, setClickedCoordinates] = useState([]);
   const latestClick = useRef({ lng: null, lat: null });
-  // Inside the component
+
   const [isFetchingData, setIsFetchingData] = useState(false);
-  const [file, setFile] = useState(null);
   const [selections, setSelections] = useState({
     mode: "default",
     time_period: "default",
@@ -133,29 +106,6 @@ const Map = () => {
 
     return id;
   };
-
-  const removeCircle = (id) => {
-    const sourceId = `circle-${id}`;
-    const fillLayerId = `circle-fill-${id}`;
-    const lineLayerId = `circle-line-${id}`;
-
-    if (map.current.getLayer(fillLayerId)) {
-      map.current.removeLayer(fillLayerId);
-    }
-
-    if (map.current.getLayer(lineLayerId)) {
-      map.current.removeLayer(lineLayerId);
-    }
-
-    if (map.current.getSource(sourceId)) {
-      map.current.removeSource(sourceId);
-    }
-  };
-
-  const markersRef = useRef([]);
-  const circlesRef = useRef([]);
-  const heatmapsRef = useRef([]);
-  const poiRef = useRef([]);
 
   const updateMarkerAndCircle = async (lng, lat) => {
     if (isFetchingData) return;
@@ -314,15 +264,6 @@ const Map = () => {
     setHeatmapData((prevData) => [...prevData, features]);
   };
 
-  const removeHeatmap = (sourceId, layerId) => {
-    if (map.current.getLayer(layerId)) {
-      map.current.removeLayer(layerId);
-    }
-    if (map.current.getSource(sourceId)) {
-      map.current.removeSource(sourceId);
-    }
-  };
-
   const categoryColors = {
     bakery: "#f37ac5", // Pink color for bakery
     restaurant: "#52ff00", // Green color for restaurant
@@ -415,8 +356,31 @@ const Map = () => {
       console.log(`Source ${sourceId} not found`);
     }
   };
-  
-  
+  const removeHeatmap = (sourceId, layerId) => {
+    if (map.current.getLayer(layerId)) {
+      map.current.removeLayer(layerId);
+    }
+    if (map.current.getSource(sourceId)) {
+      map.current.removeSource(sourceId);
+    }
+  };
+  const removeCircle = (id) => {
+    const sourceId = `circle-${id}`;
+    const fillLayerId = `circle-fill-${id}`;
+    const lineLayerId = `circle-line-${id}`;
+
+    if (map.current.getLayer(fillLayerId)) {
+      map.current.removeLayer(fillLayerId);
+    }
+
+    if (map.current.getLayer(lineLayerId)) {
+      map.current.removeLayer(lineLayerId);
+    }
+
+    if (map.current.getSource(sourceId)) {
+      map.current.removeSource(sourceId);
+    }
+  };
 
   useEffect(() => {
     const cityKey = Object.keys(city).find((key) => city[key] === sharedValue);
@@ -439,14 +403,39 @@ const Map = () => {
       }
     }
   }, [sharedValue]);
-
   useEffect(() => {
     if (map.current) {
-      map.current.on("click", (e) => {
-        updateMarkerAndCircle(e.lngLat.lng, e.lngLat.lat);
-      });
+      const handleClick = (e) => {
+        if (isClickDisabled) {
+          return; // Disable click when isClickDisabled is true
+        }
+
+        const { lng, lat } = e.lngLat;
+        updateMarkerAndCircle(lng, lat);
+
+        setClickCount((prevCount) => {
+          const newCount = prevCount + 1;
+
+          if (newCount === 2) {
+            // Disable further clicks after 2 clicks
+            setIsClickDisabled(true);
+            setTimeout(() => {
+              setClickCount(0); // Reset click count
+              setIsClickDisabled(false); // Re-enable clicking
+            }, 60000); // 1 minute
+          }
+
+          return newCount;
+        });
+      };
+
+      map.current.on("click", handleClick);
+
+      return () => {
+        map.current.off("click", handleClick);
+      };
     }
-  }, []);
+  }, [isClickDisabled]);
 
   // Add markers based on fetched coordinates
   // useEffect(() => {
@@ -468,6 +457,11 @@ const Map = () => {
           setIsopen={setIsopen}
         />
 
+        {clickCount === 2 && (
+          <WarningMessage>
+            Clicks disabled. Try again in 1 minute.
+          </WarningMessage>
+        )}
         {/* Travel Mode Dropdown */}
         <FormControl fullWidth>
           <TextField
@@ -484,7 +478,6 @@ const Map = () => {
             <MenuItem value="cycling">Cycling</MenuItem>
           </TextField>
         </FormControl>
-
         {/* Time Period Dropdown */}
         <FormControl fullWidth>
           <TextField
@@ -503,7 +496,6 @@ const Map = () => {
             <MenuItem value="night">Night</MenuItem>
           </TextField>
         </FormControl>
-
         {/* Date Pick Dropdown */}
         <FormControl fullWidth>
           <TextField
@@ -523,18 +515,14 @@ const Map = () => {
         </FormControl>
       </Wrapper>
 
-      <div ref={mapContainer} style={{ width: "100%", height: "100vh" }} />
+      <div
+        ref={mapContainer}
+        style={{
+          width: "100%",
+          height: "100vh",
+        }}
+      />
 
-      <DataModalAnalyze
-        open={openAnalyze}
-        onClose={() => setOpenAnalyze(false)}
-        questions={inputValue}
-      />
-      <DataModalInsight
-        open={openInsight}
-        onClose={() => setOpenInsight(false)}
-        questions={inputValue}
-      />
       <MiniMenu userID={userID} />
     </div>
   );

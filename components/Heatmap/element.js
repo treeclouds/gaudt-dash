@@ -55,3 +55,33 @@ export const WrapperAction = styled.div`
     margin-right: 1rem;
   }
 `;
+
+export const WarningMessage = styled.div`
+  position: absolute;
+  top: 66px;
+  left: 67%;
+  transform: translateX(-50%);
+  background-color: rgba(255, 69, 58, 0.9); /* Elegant warning color */
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 16px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  animation: fadeInOut 3s ease-in-out;
+
+  @keyframes fadeInOut {
+    0% {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-10px);
+    }
+    10%,
+    90% {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-10px);
+    }
+  }
+`;
