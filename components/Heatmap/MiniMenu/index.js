@@ -9,6 +9,7 @@ import {
 import InfoIcon from "@mui/icons-material/Info";
 import { useSharedState } from "../../../context/SharedStateContext";
 import {
+  getAnalyzeButtonFunction,
   getTableCSVDataFunction,
   postUploadFileCSVFunction,
 } from "../../../api/saga";
@@ -25,7 +26,7 @@ import {
   Paper,
 } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-const MiniMenu = () => {
+const MiniMenu = ({ setDisplaySummary }) => {
   const { userID } = useSharedState();
   const [open, setOpen] = useState(false);
   const [loadingTable, setLoadingTable] = useState(true);
@@ -134,6 +135,23 @@ const MiniMenu = () => {
     }
   };
 
+  const handleAnalyze = async () => {
+    try {
+      setDisplaySummary(true); // Show summary or loading state while waiting for the response
+      let payload = {
+        query: text,
+        userid: userID,
+      };
+
+      const result = await getAnalyzeButtonFunction(payload);
+      console.log("MiniMenu - line 147", result);
+    } catch (error) {
+      console.error("Error during analysis:", error);
+      // Set an error message or handle it accordingly
+      setErrorMessage("An unexpected error occurred.");
+    }
+  };
+
   const handleDrop = (e) => {
     e.preventDefault();
     const droppedFile = e.dataTransfer.files[0];
@@ -194,7 +212,7 @@ const MiniMenu = () => {
           <div className={`btn-outline`} onClick={generateTable}>
             Show Table
           </div>
-          <div className={`btn`} onClick={() => router.push("/home/insight")}>
+          <div className={`btn`} onClick={handleAnalyze}>
             Analyze
           </div>
         </ButtonArea>

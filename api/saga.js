@@ -640,3 +640,16 @@ export async function getTableCSVDataFunction(payload) {
       });
   });
 }
+
+export async function getAnalyzeButtonFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/pmvt/get_query_response`, payload)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

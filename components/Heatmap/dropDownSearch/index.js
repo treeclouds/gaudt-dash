@@ -74,6 +74,7 @@ const DropDownSearch = ({
           }}
         >
           <input
+            placeholder="Search for location"
             className="text-search"
             onChange={(e) => {
               handleChange(e.target.value);

@@ -19,6 +19,7 @@ import { city, cityCoordinates } from "../../utils/config";
 import Search from "./dropDownSearch";
 import { WarningMessage, Wrapper } from "./element";
 import MiniMenu from "./MiniMenu";
+import Summary from "./Summary";
 
 const Map = () => {
   const mapContainer = useRef(null);
@@ -37,7 +38,7 @@ const Map = () => {
   const [searching, setSearching] = useState("");
   const [userClickMap, setUserClickMap] = useState(false);
   const [searchPoint, setSearchPoint] = useState([]);
-
+  const [displaySummary, setDisplaySummary] = useState(false);
   const [inputValue, setInputValue] = useState(""); // State to store text input
   const { sharedValue, userID } = useSharedState();
   const [heatmapData, setHeatmapData] = useState([]);
@@ -186,10 +187,59 @@ const Map = () => {
     };
 
     try {
-      const [result, poiResult] = await Promise.all([
-        getActivityDensityFunction(payload),
-        getPoiActivityDensityFunction(payload),
-      ]);
+      // const [result, poiResult] = await Promise.all([
+      //   getActivityDensityFunction(payload),
+      //   getPoiActivityDensityFunction(payload),
+      // ]);
+
+      const poiResult = await getPoiActivityDensityFunction(payload);
+
+      // const dummyTest = [
+      //   {
+      //     type: "Feature",
+      //     properties: {
+      //       category: "bakery",
+      //       radius: 5, // Smaller radius
+      //     },
+      //     geometry: {
+      //       type: "Point",
+      //       coordinates: [106.8283, -6.1745], // Jakarta coordinates
+      //     },
+      //   },
+      //   {
+      //     type: "Feature",
+      //     properties: {
+      //       category: "restaurant",
+      //       radius: 10, // Medium radius
+      //     },
+      //     geometry: {
+      //       type: "Point",
+      //       coordinates: [106.8284, -6.1755],
+      //     },
+      //   },
+      //   {
+      //     type: "Feature",
+      //     properties: {
+      //       category: "cafe",
+      //       radius: 15, // Larger radius
+      //     },
+      //     geometry: {
+      //       type: "Point",
+      //       coordinates: [106.8290, -6.1760],
+      //     },
+      //   },
+      //   {
+      //     type: "Feature",
+      //     properties: {
+      //       category: "other", // Fallback category
+      //       radius: 20, // Largest radius
+      //     },
+      //     geometry: {
+      //       type: "Point",
+      //       coordinates: [106.8300, -6.1770],
+      //     },
+      //   },
+      // ];
 
       if (poiResult) {
         let centroid_poi = poiResult.data.centroid_poi || null;
@@ -199,9 +249,9 @@ const Map = () => {
         addPOI(poi_point.features, `${id}_poi-point-id`, "circle");
       }
 
-      if (result) {
-        addHeatmap(result?.data?.features, `${id}_heatmap`);
-      }
+      // if (result) {
+      //   addHeatmap(result?.data?.features, `${id}_heatmap`);
+      // }
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
@@ -292,7 +342,15 @@ const Map = () => {
     if (displayMode === "circle") {
       // Use category-based colors for circles
       paintProperties = {
-        "circle-radius": 6,
+        // "circle-stroke-width": 2,
+        // "circle-stroke-color": "#000000",
+        // "circle-stroke-opacity": 0.8,
+        "circle-radius": [
+          "coalesce",
+          ["get", "radius"], // First, try to get the 'radius'
+          ["get", "size"], // If 'radius' is not available, try 'size'
+          6, // Default value (6) if neither is present
+        ],
         "circle-color": [
           "match",
           ["get", "category"],
@@ -330,15 +388,13 @@ const Map = () => {
         paintProperties
       );
     }
-
-    // Store POIs in state if needed
-    setPOI((prevData) => [...prevData, ...poiFeatures]);
-
     // Store the sourceId and layerId for removal later
     poiRef.current.push({
       sourceId: id, // Using the `id` as the sourceId
       layerId: id, // You can also use the `id` for the layerId
     });
+    // Store POIs in state if needed
+    setPOI((prevData) => [...prevData, ...poiFeatures]);
   };
 
   const removePOI = (sourceId, layerId) => {
@@ -422,7 +478,7 @@ const Map = () => {
             setTimeout(() => {
               setClickCount(0); // Reset click count
               setIsClickDisabled(false); // Re-enable clicking
-            }, 60000); // 1 minute
+            }, 30000); // 1 minute
           }
 
           return newCount;
@@ -459,7 +515,7 @@ const Map = () => {
 
         {clickCount === 2 && (
           <WarningMessage>
-            Clicks disabled. Try again in 1 minute.
+            Max. 2 clicks allowed.Try again in 30 second
           </WarningMessage>
         )}
         {/* Travel Mode Dropdown */}
@@ -519,11 +575,15 @@ const Map = () => {
         ref={mapContainer}
         style={{
           width: "100%",
-          height: "100vh",
+          height: "88vh",
         }}
       />
 
-      <MiniMenu userID={userID} />
+      <MiniMenu setDisplaySummary={setDisplaySummary} userID={userID} />
+
+      {displaySummary ? (
+        <Summary setDisplaySummary={setDisplaySummary} />
+      ) : null}
     </div>
   );
 };
