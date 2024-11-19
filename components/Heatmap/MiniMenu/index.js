@@ -209,10 +209,16 @@ const MiniMenu = ({ setDisplaySummary }) => {
         ></textarea>
 
         <ButtonArea>
-          <div className={`btn-outline`} onClick={generateTable}>
+          <div
+            className={successUpload ? `btn-outline` : `btn-outline-disabled`}
+            onClick={successUpload ? generateTable : null}
+          >
             Show Table
           </div>
-          <div className={`btn`} onClick={handleAnalyze}>
+          <div
+            className={successUpload ? `btn` : `btn-disabled `}
+            onClick={successUpload ? handleAnalyze : null}
+          >
             Analyze
           </div>
         </ButtonArea>

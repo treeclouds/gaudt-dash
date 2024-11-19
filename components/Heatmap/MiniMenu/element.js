@@ -87,6 +87,21 @@ export const ButtonArea = styled.div`
     color: #ffffff;
     cursor: pointer;
   }
+  .btn-disabled {
+    box-sizing: border-box;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 14px;
+    text-align: center;
+    background: #d3d3d3; /* Grey background */
+    color: #a1a1a1;
+    box-shadow: 0px 1px 2px rgba(16, 24, 40, 0.05);
+    border-radius: 24px;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    cursor: not-allowed;
+  }
   .btn-outline {
     box-sizing: border-box;
 
@@ -104,6 +119,25 @@ export const ButtonArea = styled.div`
     font-size: 14px;
     line-height: 20px;
     cursor: pointer;
+  }
+
+  .btn-outline-disabled {
+    box-sizing: border-box;
+
+    justify-content: center;
+    align-items: center;
+    padding: 8px 14px;
+    text-align: center;
+
+    background: #ffffff;
+    border: 1px solid #a1a1a1;
+    color: #a1a1a1;
+    box-shadow: 0px 1px 2px rgba(16, 24, 40, 0.05);
+    border-radius: 24px;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    cursor: not-allowed;
   }
 `;
 
