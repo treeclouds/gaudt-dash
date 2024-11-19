@@ -600,7 +600,7 @@ export async function getActivityDensityFunction(payload) {
 export async function getPoiActivityDensityFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DENSITY}/pmvt/getpoi`, payload, {
+      .post(`${BASE_URL_DENSITY}/pmvt/get_activitydensity_per_poi`, payload, {
         headers: {
           "Content-Type": "application/json",
         },

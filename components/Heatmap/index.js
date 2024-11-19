@@ -28,10 +28,10 @@ const Map = () => {
   const circlesRef = useRef([]);
   const heatmapsRef = useRef([]);
   const poiRef = useRef([]);
-
+  const labelsRef = useRef([]);
   const [clickCount, setClickCount] = useState(0);
   const [isClickDisabled, setIsClickDisabled] = useState(false);
-  const popups = useRef([]);
+  const locationCountRef = useRef(1);
 
   // search section
   const [isOpen, setIsopen] = useState(false);
@@ -125,6 +125,11 @@ const Map = () => {
 
     // Store the new marker
     markersRef.current.push(newMarker);
+    const id = `${new Date().getTime()}-${Math.random()
+      .toString(36)
+      .substring(2, 15)}`;
+
+    addLabelLayer(lng, lat, id); // Pass updated count to addLabelLayer
 
     // Ensure only 2 markers at any time
     if (markersRef.current.length > 2) {
@@ -149,18 +154,20 @@ const Map = () => {
 
       // Remove the oldest two POIs, with protection
       const oldPoiArray = poiRef.current.splice(0, 4); // Always take first two POIs
-      console.log("Removing POIs:", oldPoiArray);
+
       oldPoiArray.forEach((oldPoi) => {
         if (oldPoi && oldPoi.sourceId && oldPoi.layerId) {
           removePOI(oldPoi.sourceId, oldPoi.layerId);
         }
       });
+
+      const oldLabels = labelsRef.current.splice(0, 2);
+      oldLabels.forEach(({ sourceId, layerId }) =>
+        removeLabelLayer(sourceId, layerId)
+      );
     }
 
-    const id = `${new Date().getTime()}-${Math.random()
-      .toString(36)
-      .substring(2, 15)}`;
-    drawCircle([lng, lat], 800, id);
+    drawCircle([lng, lat], 250, id);
     circlesRef.current.push(id);
 
     setClickedCoordinates((prevCoords) => {
@@ -186,66 +193,27 @@ const Map = () => {
       ),
     };
 
+    const payloadPOI = {
+      coordinates: `${lng},${lat}`,
+      radius: 250,
+      userid: 1,
+      limit: 100,
+      city: sharedValue.toUpperCase(),
+    };
+
     try {
       // const [result, poiResult] = await Promise.all([
       //   getActivityDensityFunction(payload),
       //   getPoiActivityDensityFunction(payload),
       // ]);
 
-      const poiResult = await getPoiActivityDensityFunction(payload);
-
-      // const dummyTest = [
-      //   {
-      //     type: "Feature",
-      //     properties: {
-      //       category: "bakery",
-      //       radius: 5, // Smaller radius
-      //     },
-      //     geometry: {
-      //       type: "Point",
-      //       coordinates: [106.8283, -6.1745], // Jakarta coordinates
-      //     },
-      //   },
-      //   {
-      //     type: "Feature",
-      //     properties: {
-      //       category: "restaurant",
-      //       radius: 10, // Medium radius
-      //     },
-      //     geometry: {
-      //       type: "Point",
-      //       coordinates: [106.8284, -6.1755],
-      //     },
-      //   },
-      //   {
-      //     type: "Feature",
-      //     properties: {
-      //       category: "cafe",
-      //       radius: 15, // Larger radius
-      //     },
-      //     geometry: {
-      //       type: "Point",
-      //       coordinates: [106.8290, -6.1760],
-      //     },
-      //   },
-      //   {
-      //     type: "Feature",
-      //     properties: {
-      //       category: "other", // Fallback category
-      //       radius: 20, // Largest radius
-      //     },
-      //     geometry: {
-      //       type: "Point",
-      //       coordinates: [106.8300, -6.1770],
-      //     },
-      //   },
-      // ];
+      const poiResult = await getPoiActivityDensityFunction(payloadPOI);
 
       if (poiResult) {
-        let centroid_poi = poiResult.data.centroid_poi || null;
-        let poi_point = poiResult.data.poi_point || null;
+        // let centroid_poi = poiResult.data.centroid_poi || null;
+        // addPOI(centroid_poi.features, `${id}_centroid-poi-id`, "fill");
 
-        addPOI(centroid_poi.features, `${id}_centroid-poi-id`, "fill");
+        let poi_point = poiResult.data.poi_density || null;
         addPOI(poi_point.features, `${id}_poi-point-id`, "circle");
       }
 
@@ -340,17 +308,8 @@ const Map = () => {
     // Define paint properties based on display mode
     let paintProperties;
     if (displayMode === "circle") {
-      // Use category-based colors for circles
       paintProperties = {
-        // "circle-stroke-width": 2,
-        // "circle-stroke-color": "#000000",
-        // "circle-stroke-opacity": 0.8,
-        "circle-radius": [
-          "coalesce",
-          ["get", "radius"], // First, try to get the 'radius'
-          ["get", "size"], // If 'radius' is not available, try 'size'
-          6, // Default value (6) if neither is present
-        ],
+        "circle-radius": ["coalesce", ["get", "visual_density_radius"], 6],
         "circle-color": [
           "match",
           ["get", "category"],
@@ -365,9 +324,8 @@ const Map = () => {
         "circle-opacity": 0.5,
       };
     } else if (displayMode === "fill") {
-      // Use a default fill color and style for fill mode
       paintProperties = {
-        "fill-color": "#0080ff", // Fixed color for fill layers
+        "fill-color": "#0080ff",
         "fill-opacity": 0.2,
         "fill-outline-color": "#000000",
       };
@@ -388,13 +346,120 @@ const Map = () => {
         paintProperties
       );
     }
+
+    // Add hover interaction
+    map.current.on("mouseenter", id, (e) => {
+      map.current.getCanvas().style.cursor = "pointer";
+
+      const coordinates = e.features[0].geometry.coordinates.slice();
+      const category = e.features[0].properties.category || "Unknown Category";
+      const lat = coordinates[1].toFixed(6); // Format latitude to 6 decimal places
+      const lng = coordinates[0].toFixed(6); // Format longitude to 6 decimal places
+
+      // Create a popup with detailed information
+      const popupContent = `
+        <ul style="margin: 0; padding: 0; list-style-type: disc; padding-left: 20px;">
+          <li><strong>Category:</strong> ${category}</li>
+          <li><strong>Coordinates:</strong> ${lat}, ${lng}</li>
+          <li><strong>Status:</strong> Open</li>
+        </ul>
+      `;
+
+      const popup = new maplibregl.Popup({ closeOnClick: false })
+        .setLngLat(coordinates)
+        .setHTML(popupContent)
+        .addTo(map.current);
+
+      // Store the popup reference
+      poiRef.current.push({ popup });
+    });
+
+    map.current.on("mouseleave", id, () => {
+      map.current.getCanvas().style.cursor = "";
+      // Remove all popups on leave
+      poiRef.current.forEach((ref) => ref.popup?.remove());
+    });
+
     // Store the sourceId and layerId for removal later
     poiRef.current.push({
-      sourceId: id, // Using the `id` as the sourceId
-      layerId: id, // You can also use the `id` for the layerId
+      sourceId: id,
+      layerId: id,
     });
+
     // Store POIs in state if needed
     setPOI((prevData) => [...prevData, ...poiFeatures]);
+  };
+
+  const addLabelLayer = (lng, lat, id, newCount) => {
+    const mapInstance = map.current;
+
+    const sourceId = `label-source-${id}`;
+    const layerId = `label-layer-${id}`;
+
+    // Add GeoJSON source for label
+    mapInstance.addSource(sourceId, {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            geometry: {
+              type: "Point",
+              coordinates: [lng, lat],
+            },
+            properties: {
+              label: `Location ${locationCountRef.current}`, // Static label for this use case
+            },
+          },
+        ],
+      },
+    });
+
+    // Add layer for the label
+    mapInstance.addLayer({
+      id: layerId,
+      type: "symbol",
+      source: sourceId,
+      layout: {
+        "text-field": ["get", "label"],
+        "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
+        "text-size": 14,
+        "text-offset": [0, 1.5], // Move label slightly above the point
+        "text-anchor": "top",
+      },
+      paint: {
+        "text-color": "#000000", // Black text
+        "text-halo-color": "#ffffff", // White halo for better visibility
+        "text-halo-width": 2,
+      },
+    });
+
+    // Store source and layer IDs
+    labelsRef.current.push({ sourceId, layerId });
+  };
+
+  const removeLabelLayer = (sourceId, layerId) => {
+    const mapInstance = map.current;
+
+    if (mapInstance.getLayer(layerId)) {
+      console.log(`Removing layer: ${layerId}`);
+      mapInstance.removeLayer(layerId);
+    } else {
+      console.log(`Layer ${layerId} not found`);
+    }
+
+    if (mapInstance.getSource(sourceId)) {
+      console.log(`Removing source: ${sourceId}`);
+      mapInstance.removeSource(sourceId);
+    } else {
+      console.log(`Source ${sourceId} not found`);
+    }
+
+    // Remove from labelsRef
+    labelsRef.current = labelsRef.current.filter(
+      (label) => label.layerId !== layerId
+    );
   };
 
   const removePOI = (sourceId, layerId) => {
@@ -471,14 +536,15 @@ const Map = () => {
 
         setClickCount((prevCount) => {
           const newCount = prevCount + 1;
-
+          locationCountRef.current += 1;
           if (newCount === 2) {
             // Disable further clicks after 2 clicks
             setIsClickDisabled(true);
             setTimeout(() => {
               setClickCount(0); // Reset click count
+              locationCountRef.current = 1;
               setIsClickDisabled(false); // Re-enable clicking
-            }, 30000); // 1 minute
+            }, 30000); //30 sec
           }
 
           return newCount;
