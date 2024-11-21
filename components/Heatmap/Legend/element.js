@@ -4,8 +4,8 @@ export const Wrapper = styled.div`
   position: fixed;
   bottom: 20px;
   left: 20px;
-  height: 140px;
-  width: 55vw;
+  height: 110px;
+  width: 53vw;
   border-radius: 6px;
   background-color: white;
   z-index: 101;
