@@ -4,8 +4,8 @@ export const Wrapper = styled.div`
   position: fixed;
   bottom: 20px;
   left: 20px;
-  height: 100px;
-  width: 30vw;
+  height: 140px;
+  width: 55vw;
   border-radius: 6px;
   background-color: white;
   z-index: 101;
@@ -16,24 +16,57 @@ export const Wrapper = styled.div`
 `;
 
 export const ContentWrapper = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  column-gap: 2px;
+  display: flex;
+  justify-content: space-around; /* Center the circles */
+  gap: 20px; /* Adjust spacing between the circles */
+  align-items: flex-end; /* Align text lines properly */
+  text-align: center;
 
-  .label-1 {
-    background-color: #0000ff;
-    height: 10px;
+  .circle-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    border-right: 1px solid #d0d5dd;
+    padding-right: 5%;
   }
-  .label-2 {
-    background-color: #f37ac5;
-    height: 10px;
+  div:last-child {
+    border-right: none;
   }
-  .label-3 {
-    background-color: #52ff00;
-    height: 10px;
+
+  .circle {
+    border-radius: 50%;
+    margin-bottom: 8px; /* Space between the circle and the first label */
   }
-  .label-4 {
-    background-color: #ffb7a1;
-    height: 10px;
+
+  .circle-1 {
+    background-color: #d0d5dd;
+    width: 30px;
+    height: 30px;
+  }
+
+  .circle-2 {
+    background-color: #d0d5dd;
+    width: 20px;
+    height: 20px;
+  }
+
+  .circle-3 {
+    background-color: #d0d5dd;
+    width: 15px;
+    height: 15px;
+  }
+
+  .label {
+    text-align: left;
+  }
+
+  .sub-label {
+    text-align: left;
+
+    color: #666; /* Subtle color for the sub-label */
+  }
+  p {
+    margin: 0px;
   }
 `;

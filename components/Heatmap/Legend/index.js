@@ -5,17 +5,32 @@ const Legend = () => {
   return (
     <Wrapper>
       <div>
-        <label className="t14-bold">POI Information Detail</label>
+        <label className="t14-bold">Density Level</label>
       </div>
       <ContentWrapper>
-        <div className="label-1"></div>
-        <div className="label-2"></div>
-        <div className="label-3"></div>
-        <div className="label-4"></div>
-        <div className="t12-regular">Default</div>
-        <div className="t12-regular">Bakery</div>
-        <div className="t12-regular">Restaurant</div>
-        <div className="t12-regular">Cafe</div>
+        <div className="circle-container">
+          <div className="circle circle-1"></div>
+          <div>
+            <p className="t12-semibold label">High</p>
+            <p className="t12-regular sub-label">
+              Score greater than or equal to 30k
+            </p>
+          </div>
+        </div>
+        <div className="circle-container">
+          <div className="circle circle-2"></div>
+          <div>
+            <p className="t12-semibold label">Medium</p>
+            <p className="t12-regular sub-label">Score from 10k to 30k</p>
+          </div>
+        </div>
+        <div className="circle-container">
+          <div className="circle circle-3"></div>
+          <div>
+            <p className="t12-semibold label">Low</p>
+            <p className="t12-regular sub-label">Score less than 10k</p>
+          </div>
+        </div>
       </ContentWrapper>
     </Wrapper>
   );

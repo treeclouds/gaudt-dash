@@ -4,10 +4,10 @@ export const Wrapper = styled.div`
   position: absolute;
   top: 115px;
   right: 0;
-  height: 100vh;
-  width: 30vw;
+  height: 88vh;
+  width: 28vw;
   background-color: white;
-  z-index: 101;
+  z-index: 2;
   overflow-y: auto;
   &::-webkit-scrollbar {
     width: 6px;
@@ -20,13 +20,27 @@ export const Wrapper = styled.div`
   border-left: 1px solid #d0d5dd;
   border-top: 1px solid #d0d5dd;
 
-  padding: 2% 2%;
   .header-section {
+    padding: 2% 5%;
+
+    display: flex;
+    flex-direction: row; /* Default, but keeping it for clarity */
+    justify-content: space-between;
+    align-items: center; /* Ensures vertical alignment on the same line */
+  }
+  .title-section {
     display: flex;
     flex-direction: row;
-    justify-content: space-between;
+    gap: 5px;
+    margin-top: 5%;
   }
+
+  .t18-semibold {
+    font-weight: bold; /* Makes the text bold */
+    margin: 0; /* Removes any default margins from <p> */
+  }
+
   .close-icon {
-    cursor: pointer;
+    cursor: pointer; /* Adds pointer cursor for the icon */
   }
 `;

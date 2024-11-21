@@ -85,3 +85,63 @@ export const WarningMessage = styled.div`
     }
   }
 `;
+
+export const ButtonOutlined = styled.div`
+  user-select: none;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 14px;
+  text-align: center;
+  background: #625adf;
+  border: 1px solid #625adf;
+  box-shadow: 0px 1px 2px rgba(16, 24, 40, 0.05);
+  border-radius: 24px;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: #ffffff;
+  cursor: pointer;
+  position: relative; /* For dropdown positioning */
+
+  &:hover {
+    opacity: 0.9; /* Optional hover effect */
+  }
+
+  .btn-disabled {
+    background: #d3d3d3;
+    color: #a1a1a1;
+    cursor: not-allowed;
+  }
+`;
+
+export const DropdownMenu = styled.div`
+  position: absolute;
+  top: 174px; /* Position below the button */
+  left: 45px;
+  margin-top: 8px;
+  background: white;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  width: 250px; /* Adjust width as needed */
+  z-index: 1000;
+  display: ${(props) => (props.show ? "block" : "none")};
+  user-select: none;
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    li {
+      padding: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #333;
+
+      &:hover {
+        background: #f5f5f5;
+      }
+    }
+  }
+`;

@@ -1,18 +1,50 @@
 import React from "react";
 import { Wrapper } from "./element";
 import CloseIcon from "@mui/icons-material/Close";
+import { AiSummary, TwoPointSummary } from "./components";
 
-const Summary = ({ setDisplaySummary }) => {
+const Summary = ({
+  setDisplaySummary,
+  dataType,
+  setIsClickDisabled,
+  setClickCount,
+  removeAll,
+  clickedCoordinates,
+}) => {
+  const renderContent = () => {
+    switch (dataType) {
+      case "ai_insight":
+        return <AiSummary />;
+      case "list":
+        return <AiSummary />;
+      default:
+        return <TwoPointSummary clickedCoordinates={clickedCoordinates} />;
+    }
+  };
+
+  const handleCloseSummary = async () => {
+    setIsClickDisabled(false);
+    setClickCount(0);
+    setDisplaySummary(false);
+    removeAll();
+    // window.location.reload();
+  };
   return (
     <Wrapper>
       <div className="header-section">
-        <p>Summary</p>
+        <div className="title-section">
+          <p className="t18-semibold">Selected Area</p>
+          <p>|</p>
+          <p>POI within 200m²</p>
+        </div>
         <CloseIcon
-          onClick={() => setDisplaySummary(false)}
+          onClick={handleCloseSummary}
           className="close-icon"
           fontSize="small"
         />
       </div>
+
+      {renderContent()}
     </Wrapper>
   );
 };

@@ -17,9 +17,16 @@ import {
 import { useSharedState } from "../../context/SharedStateContext";
 import { city, cityCoordinates } from "../../utils/config";
 import Search from "./dropDownSearch";
-import { WarningMessage, Wrapper } from "./element";
+import {
+  ButtonOutlined,
+  DropdownMenu,
+  WarningMessage,
+  Wrapper,
+} from "./element";
 import MiniMenu from "./MiniMenu";
 import Summary from "./Summary";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import Legend from "./Legend";
 
 const Map = () => {
   const mapContainer = useRef(null);
@@ -117,6 +124,7 @@ const Map = () => {
 
     latestClick.current = { lng, lat };
     setIsFetchingData(true);
+    setDisplaySummary(true);
 
     // Add a new marker
     const newMarker = new maplibregl.Marker()
@@ -132,39 +140,9 @@ const Map = () => {
     addLabelLayer(lng, lat, id); // Pass updated count to addLabelLayer
 
     // Ensure only 2 markers at any time
+
     if (markersRef.current.length > 2) {
-      // Remove the oldest two markers
-      const [oldMarker1, oldMarker2] = markersRef.current.splice(0, 2);
-      oldMarker1.remove();
-      oldMarker2.remove();
-
-      // Remove the oldest two circles
-      const [oldCircle1, oldCircle2] = circlesRef.current.splice(0, 2);
-      removeCircle(oldCircle1);
-      removeCircle(oldCircle2);
-
-      // Remove the oldest two heatmaps, with protection
-      const [oldHeatmap1, oldHeatmap2] = heatmapsRef.current.splice(0, 2);
-      if (oldHeatmap1 && oldHeatmap1.sourceId && oldHeatmap1.layerId) {
-        removeHeatmap(oldHeatmap1.sourceId, oldHeatmap1.layerId);
-      }
-      if (oldHeatmap2 && oldHeatmap2.sourceId && oldHeatmap2.layerId) {
-        removeHeatmap(oldHeatmap2.sourceId, oldHeatmap2.layerId);
-      }
-
-      // Remove the oldest two POIs, with protection
-      const oldPoiArray = poiRef.current.splice(0, 4); // Always take first two POIs
-
-      oldPoiArray.forEach((oldPoi) => {
-        if (oldPoi && oldPoi.sourceId && oldPoi.layerId) {
-          removePOI(oldPoi.sourceId, oldPoi.layerId);
-        }
-      });
-
-      const oldLabels = labelsRef.current.splice(0, 2);
-      oldLabels.forEach(({ sourceId, layerId }) =>
-        removeLabelLayer(sourceId, layerId)
-      );
+      removeAll();
     }
 
     drawCircle([lng, lat], 250, id);
@@ -225,6 +203,41 @@ const Map = () => {
     } finally {
       setIsFetchingData(false);
     }
+  };
+
+  const removeAll = () => {
+    // Remove the oldest two markers
+    const [oldMarker1, oldMarker2] = markersRef.current.splice(0, 2);
+    oldMarker1.remove();
+    oldMarker2.remove();
+
+    // Remove the oldest two circles
+    const [oldCircle1, oldCircle2] = circlesRef.current.splice(0, 2);
+    removeCircle(oldCircle1);
+    removeCircle(oldCircle2);
+
+    // Remove the oldest two heatmaps, with protection
+    const [oldHeatmap1, oldHeatmap2] = heatmapsRef.current.splice(0, 2);
+    if (oldHeatmap1 && oldHeatmap1.sourceId && oldHeatmap1.layerId) {
+      removeHeatmap(oldHeatmap1.sourceId, oldHeatmap1.layerId);
+    }
+    if (oldHeatmap2 && oldHeatmap2.sourceId && oldHeatmap2.layerId) {
+      removeHeatmap(oldHeatmap2.sourceId, oldHeatmap2.layerId);
+    }
+
+    // Remove the oldest two POIs, with protection
+    const oldPoiArray = poiRef.current.splice(0, 4); // Always take first two POIs
+
+    oldPoiArray.forEach((oldPoi) => {
+      if (oldPoi && oldPoi.sourceId && oldPoi.layerId) {
+        removePOI(oldPoi.sourceId, oldPoi.layerId);
+      }
+    });
+
+    const oldLabels = labelsRef.current.splice(0, 2);
+    oldLabels.forEach(({ sourceId, layerId }) =>
+      removeLabelLayer(sourceId, layerId)
+    );
   };
 
   const addHeatmap = (features, id) => {
@@ -524,13 +537,43 @@ const Map = () => {
       }
     }
   }, [sharedValue]);
+  // useEffect(() => {
+  //   if (map.current) {
+
+  //     const handleClick = (e) => {
+  //       if (isClickDisabled) {
+  //         return; // Disable click when isClickDisabled is true
+  //       }
+
+  //       const { lng, lat } = e.lngLat;
+  //       updateMarkerAndCircle(lng, lat);
+
+  //       setClickCount((prevCount) => {
+  //         const newCount = prevCount + 1;
+  //         locationCountRef.current += 1;
+  //         if (newCount === 2) {
+  //           // Disable further clicks after 2 clicks
+  //           setIsClickDisabled(true);
+  //           setTimeout(() => {
+  //             clickReset();
+  //           }, 30000); //30 sec
+  //         }
+
+  //         return newCount;
+  //       });
+  //     };
+
+  //     map.current.on("click", handleClick);
+
+  //     return () => {
+  //       map.current.off("click", handleClick);
+  //     };
+  //   }
+  // }, [isClickDisabled]);
+
   useEffect(() => {
     if (map.current) {
       const handleClick = (e) => {
-        if (isClickDisabled) {
-          return; // Disable click when isClickDisabled is true
-        }
-
         const { lng, lat } = e.lngLat;
         updateMarkerAndCircle(lng, lat);
 
@@ -540,11 +583,7 @@ const Map = () => {
           if (newCount === 2) {
             // Disable further clicks after 2 clicks
             setIsClickDisabled(true);
-            setTimeout(() => {
-              setClickCount(0); // Reset click count
-              locationCountRef.current = 1;
-              setIsClickDisabled(false); // Re-enable clicking
-            }, 30000); //30 sec
+            clickReset();
           }
 
           return newCount;
@@ -557,7 +596,31 @@ const Map = () => {
         map.current.off("click", handleClick);
       };
     }
-  }, [isClickDisabled]);
+  }, []);
+
+  const clickReset = () => {
+    setClickCount(0); // Reset click count
+    locationCountRef.current = 1;
+    setIsClickDisabled(false); // Re-enable clicking
+  };
+
+  const resetMap = () => {
+    const cityKey = Object.keys(city).find((key) => city[key] === sharedValue);
+    const coordinates = cityKey ? cityCoordinates[cityKey] : null;
+    if (map.current) {
+      // Destroy the current map instance to remove all layers, sources, etc.
+      map.current.remove();
+
+      // Re-initialize the map with the same configuration (or new configuration)
+      map.current = new maplibregl.Map({
+        container: mapContainer.current, // The DOM container
+        style: `https://api.maptiler.com/maps/streets/style.json?key=T8ZBOZJf4snl6qVofKeC`, // Your map style URL
+        center: [coordinates.lng, coordinates.lat],
+        zoom: 12, // Initial zoom level
+      });
+    }
+    clickReset();
+  };
 
   // Add markers based on fetched coordinates
   // useEffect(() => {
@@ -567,75 +630,91 @@ const Map = () => {
   //     });
   //   }
   // }, [coordinates]);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const toggleMenu = () => setMenuOpen((prev) => !prev);
   return (
     <div>
-      <Wrapper>
-        <Search
-          setSearching={setSearching}
-          setSearchPoint={setSearchPoint}
-          userClickMap={userClickMap}
-          setUserClickMap={setUserClickMap}
-          isOpen={isOpen}
-          setIsopen={setIsopen}
-        />
+      {clickCount === 2 && (
+        <WarningMessage>
+          Max. 2 clicks allowed.Try again in 30 seconds
+        </WarningMessage>
+      )}
+      {!displaySummary && (
+        <Wrapper>
+          <ButtonOutlined onClick={toggleMenu}>
+            Generate AI {clickCount}
+            <KeyboardArrowDownIcon fontSize="small" />
+          </ButtonOutlined>
+          <DropdownMenu show={menuOpen}>
+            <ul>
+              <li>2 selected locations (min.2 locations)</li>
+              <li>Upload CSV </li>
+            </ul>
+          </DropdownMenu>
+          <Search
+            setSearching={setSearching}
+            setSearchPoint={setSearchPoint}
+            userClickMap={userClickMap}
+            setUserClickMap={setUserClickMap}
+            isOpen={isOpen}
+            setIsopen={setIsopen}
+          />
 
-        {clickCount === 2 && (
-          <WarningMessage>
-            Max. 2 clicks allowed.Try again in 30 second
-          </WarningMessage>
-        )}
-        {/* Travel Mode Dropdown */}
-        <FormControl fullWidth>
-          <TextField
-            select
-            variant="outlined"
-            value={selections.mode}
-            onChange={(event) => handleChange(event, "mode")}
-          >
-            <MenuItem value="default" disabled>
-              Travel Mode
-            </MenuItem>
-            <MenuItem value="driving">Driving</MenuItem>
-            <MenuItem value="walking">Walking</MenuItem>
-            <MenuItem value="cycling">Cycling</MenuItem>
-          </TextField>
-        </FormControl>
-        {/* Time Period Dropdown */}
-        <FormControl fullWidth>
-          <TextField
-            select
-            variant="outlined"
-            value={selections.time_period}
-            onChange={(event) => handleChange(event, "time_period")}
-          >
-            <MenuItem value="default" disabled>
-              Time Period
-            </MenuItem>
+          {/* Travel Mode Dropdown */}
+          <FormControl fullWidth>
+            <TextField
+              select
+              variant="outlined"
+              value={selections.mode}
+              onChange={(event) => handleChange(event, "mode")}
+            >
+              <MenuItem value="default" disabled>
+                Travel Mode
+              </MenuItem>
+              <MenuItem value="driving">Driving</MenuItem>
+              <MenuItem value="walking">Walking</MenuItem>
+              <MenuItem value="cycling">Cycling</MenuItem>
+            </TextField>
+          </FormControl>
+          {/* Time Period Dropdown */}
+          <FormControl fullWidth>
+            <TextField
+              select
+              variant="outlined"
+              value={selections.time_period}
+              onChange={(event) => handleChange(event, "time_period")}
+            >
+              <MenuItem value="default" disabled>
+                Time Period
+              </MenuItem>
 
-            <MenuItem value="morning">Morning</MenuItem>
-            <MenuItem value="afternoon">Afternoon</MenuItem>
-            <MenuItem value="evening">Evening</MenuItem>
-            <MenuItem value="night">Night</MenuItem>
-          </TextField>
-        </FormControl>
-        {/* Date Pick Dropdown */}
-        <FormControl fullWidth>
-          <TextField
-            select
-            variant="outlined"
-            value={selections.date_pick}
-            onChange={(event) => handleChange(event, "date_pick")}
-          >
-            <MenuItem value="default" disabled>
-              Date Pick
-            </MenuItem>
+              <MenuItem value="morning">Morning</MenuItem>
+              <MenuItem value="afternoon">Afternoon</MenuItem>
+              <MenuItem value="evening">Evening</MenuItem>
+              <MenuItem value="night">Night</MenuItem>
+            </TextField>
+          </FormControl>
+          {/* Date Pick Dropdown */}
+          <FormControl fullWidth>
+            <TextField
+              select
+              variant="outlined"
+              value={selections.date_pick}
+              onChange={(event) => handleChange(event, "date_pick")}
+            >
+              <MenuItem value="default" disabled>
+                Date Pick
+              </MenuItem>
 
-            <MenuItem value="1">Today</MenuItem>
-            <MenuItem value="2">Last 7 Days</MenuItem>
-            <MenuItem value="3">Last Month</MenuItem>
-          </TextField>
-        </FormControl>
-      </Wrapper>
+              <MenuItem value="1">Today</MenuItem>
+              <MenuItem value="2">Last 7 Days</MenuItem>
+              <MenuItem value="3">Last Month</MenuItem>
+            </TextField>
+          </FormControl>
+        </Wrapper>
+      )}
 
       <div
         ref={mapContainer}
@@ -648,8 +727,16 @@ const Map = () => {
       <MiniMenu setDisplaySummary={setDisplaySummary} userID={userID} />
 
       {displaySummary ? (
-        <Summary setDisplaySummary={setDisplaySummary} />
+        <Summary
+          clickedCoordinates={clickedCoordinates}
+          removeAll={removeAll}
+          setIsClickDisabled={setIsClickDisabled}
+          setClickCount={setClickCount}
+          setDisplaySummary={setDisplaySummary}
+        />
       ) : null}
+
+      <Legend />
     </div>
   );
 };
