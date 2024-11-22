@@ -52,7 +52,7 @@ const Map = () => {
   const [poiData, setPOI] = useState([]);
   const [clickedCoordinates, setClickedCoordinates] = useState([]);
   const latestClick = useRef({ lng: null, lat: null });
-
+  const [dataType, setDataType] = useState("");
   const [isFetchingData, setIsFetchingData] = useState(false);
   const [selections, setSelections] = useState({
     mode: "default",
@@ -622,6 +622,11 @@ const Map = () => {
     clickReset();
   };
 
+  const handleAiInsightBtn = () => {
+    setDisplaySummary(true);
+    setDataType("ai_insight");
+  };
+
   // Add markers based on fetched coordinates
   // useEffect(() => {
   //   if (map.current && coordinates.length > 0) {
@@ -644,12 +649,14 @@ const Map = () => {
       {!displaySummary && (
         <Wrapper>
           <ButtonOutlined onClick={toggleMenu}>
-            Generate AI {clickCount}
+            Generate AI insights
             <KeyboardArrowDownIcon fontSize="small" />
           </ButtonOutlined>
           <DropdownMenu show={menuOpen}>
             <ul>
-              <li>2 selected locations (min.2 locations)</li>
+              <li onClick={handleAiInsightBtn}>
+                {clickCount} selected locations (min.2 locations)
+              </li>
               <li>Upload CSV </li>
             </ul>
           </DropdownMenu>
@@ -728,6 +735,7 @@ const Map = () => {
 
       {displaySummary ? (
         <Summary
+          dataType={dataType}
           clickedCoordinates={clickedCoordinates}
           removeAll={removeAll}
           setIsClickDisabled={setIsClickDisabled}

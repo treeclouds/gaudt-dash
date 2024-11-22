@@ -22,6 +22,44 @@ const Summary = ({
     }
   };
 
+  const renderTitle = () => {
+    switch (dataType) {
+      case "ai_insight":
+        return (
+          <div className="header-section">
+            <div className="title-section-insight">
+              <p className="t18-semibold">Insight result</p>
+              <label className="t14-regular">
+                Insights driven by Artificial Intelligence.
+              </label>
+            </div>
+
+            <CloseIcon
+              onClick={handleCloseSummary}
+              className="close-icon"
+              fontSize="small"
+            />
+          </div>
+        );
+      default:
+        return (
+          <div className="header-section">
+            <div className="title-section">
+              <p className="t18-semibold">Selected Area</p>
+              <p>|</p>
+              <p>POI within 200m²</p>
+            </div>
+
+            <CloseIcon
+              onClick={handleCloseSummary}
+              className="close-icon"
+              fontSize="small"
+            />
+          </div>
+        );
+    }
+  };
+
   const handleCloseSummary = async () => {
     setIsClickDisabled(false);
     setClickCount(0);
@@ -31,19 +69,7 @@ const Summary = ({
   };
   return (
     <Wrapper>
-      <div className="header-section">
-        <div className="title-section">
-          <p className="t18-semibold">Selected Area</p>
-          <p>|</p>
-          <p>POI within 200m²</p>
-        </div>
-        <CloseIcon
-          onClick={handleCloseSummary}
-          className="close-icon"
-          fontSize="small"
-        />
-      </div>
-
+      {renderTitle()}
       {renderContent()}
     </Wrapper>
   );

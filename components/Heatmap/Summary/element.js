@@ -28,6 +28,12 @@ export const Wrapper = styled.div`
     justify-content: space-between;
     align-items: center; /* Ensures vertical alignment on the same line */
   }
+
+  .title-section-insight {
+    display: flex;
+    flex-direction: column;
+    margin-top: 5%;
+  }
   .title-section {
     display: flex;
     flex-direction: row;
