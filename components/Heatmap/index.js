@@ -118,6 +118,7 @@ const Map = () => {
   const updateMarkerAndCircle = async (lng, lat) => {
     if (isFetchingData) return;
 
+    setDataType("default");
     if (latestClick.current.lng === lng && latestClick.current.lat === lat) {
       return;
     }
@@ -208,8 +209,8 @@ const Map = () => {
   const removeAll = () => {
     // Remove the oldest two markers
     const [oldMarker1, oldMarker2] = markersRef.current.splice(0, 2);
-    oldMarker1.remove();
-    oldMarker2.remove();
+    oldMarker1?.remove(); // Safe call using optional chaining
+    oldMarker2?.remove(); // Safe call using optional chaining
 
     // Remove the oldest two circles
     const [oldCircle1, oldCircle2] = circlesRef.current.splice(0, 2);
@@ -604,24 +605,6 @@ const Map = () => {
     setIsClickDisabled(false); // Re-enable clicking
   };
 
-  const resetMap = () => {
-    const cityKey = Object.keys(city).find((key) => city[key] === sharedValue);
-    const coordinates = cityKey ? cityCoordinates[cityKey] : null;
-    if (map.current) {
-      // Destroy the current map instance to remove all layers, sources, etc.
-      map.current.remove();
-
-      // Re-initialize the map with the same configuration (or new configuration)
-      map.current = new maplibregl.Map({
-        container: mapContainer.current, // The DOM container
-        style: `https://api.maptiler.com/maps/streets/style.json?key=T8ZBOZJf4snl6qVofKeC`, // Your map style URL
-        center: [coordinates.lng, coordinates.lat],
-        zoom: 12, // Initial zoom level
-      });
-    }
-    clickReset();
-  };
-
   const handleAiInsightBtn = () => {
     setDisplaySummary(true);
     setDataType("ai_insight");
@@ -646,83 +629,83 @@ const Map = () => {
           Max. 2 clicks allowed.Try again in 30 seconds
         </WarningMessage>
       )}
-      {!displaySummary && (
-        <Wrapper>
-          <ButtonOutlined onClick={toggleMenu}>
-            Generate AI insights
-            <KeyboardArrowDownIcon fontSize="small" />
-          </ButtonOutlined>
-          <DropdownMenu show={menuOpen}>
-            <ul>
-              <li onClick={handleAiInsightBtn}>
-                {clickCount} selected locations (min.2 locations)
-              </li>
-              <li>Upload CSV </li>
-            </ul>
-          </DropdownMenu>
-          <Search
-            setSearching={setSearching}
-            setSearchPoint={setSearchPoint}
-            userClickMap={userClickMap}
-            setUserClickMap={setUserClickMap}
-            isOpen={isOpen}
-            setIsopen={setIsopen}
-          />
+      {/* {!displaySummary && (
+      
+      )} */}
+      <Wrapper>
+        <ButtonOutlined onClick={toggleMenu}>
+          Generate AI insight
+          <KeyboardArrowDownIcon fontSize="small" />
+        </ButtonOutlined>
+        <DropdownMenu show={menuOpen}>
+          <ul>
+            <li onClick={handleAiInsightBtn}>
+              2 selected locations (min.2 locations)
+            </li>
+            <li>Upload CSV </li>
+          </ul>
+        </DropdownMenu>
+        <Search
+          setSearching={setSearching}
+          setSearchPoint={setSearchPoint}
+          userClickMap={userClickMap}
+          setUserClickMap={setUserClickMap}
+          isOpen={isOpen}
+          setIsopen={setIsopen}
+        />
 
-          {/* Travel Mode Dropdown */}
-          <FormControl fullWidth>
-            <TextField
-              select
-              variant="outlined"
-              value={selections.mode}
-              onChange={(event) => handleChange(event, "mode")}
-            >
-              <MenuItem value="default" disabled>
-                Travel Mode
-              </MenuItem>
-              <MenuItem value="driving">Driving</MenuItem>
-              <MenuItem value="walking">Walking</MenuItem>
-              <MenuItem value="cycling">Cycling</MenuItem>
-            </TextField>
-          </FormControl>
-          {/* Time Period Dropdown */}
-          <FormControl fullWidth>
-            <TextField
-              select
-              variant="outlined"
-              value={selections.time_period}
-              onChange={(event) => handleChange(event, "time_period")}
-            >
-              <MenuItem value="default" disabled>
-                Time Period
-              </MenuItem>
+        {/* Travel Mode Dropdown */}
+        <FormControl fullWidth>
+          <TextField
+            select
+            variant="outlined"
+            value={selections.mode}
+            onChange={(event) => handleChange(event, "mode")}
+          >
+            <MenuItem value="default" disabled>
+              Travel Mode
+            </MenuItem>
+            <MenuItem value="driving">Driving</MenuItem>
+            <MenuItem value="walking">Walking</MenuItem>
+            <MenuItem value="cycling">Cycling</MenuItem>
+          </TextField>
+        </FormControl>
+        {/* Time Period Dropdown */}
+        <FormControl fullWidth>
+          <TextField
+            select
+            variant="outlined"
+            value={selections.time_period}
+            onChange={(event) => handleChange(event, "time_period")}
+          >
+            <MenuItem value="default" disabled>
+              Time Period
+            </MenuItem>
 
-              <MenuItem value="morning">Morning</MenuItem>
-              <MenuItem value="afternoon">Afternoon</MenuItem>
-              <MenuItem value="evening">Evening</MenuItem>
-              <MenuItem value="night">Night</MenuItem>
-            </TextField>
-          </FormControl>
-          {/* Date Pick Dropdown */}
-          <FormControl fullWidth>
-            <TextField
-              select
-              variant="outlined"
-              value={selections.date_pick}
-              onChange={(event) => handleChange(event, "date_pick")}
-            >
-              <MenuItem value="default" disabled>
-                Date Pick
-              </MenuItem>
+            <MenuItem value="morning">Morning</MenuItem>
+            <MenuItem value="afternoon">Afternoon</MenuItem>
+            <MenuItem value="evening">Evening</MenuItem>
+            <MenuItem value="night">Night</MenuItem>
+          </TextField>
+        </FormControl>
+        {/* Date Pick Dropdown */}
+        <FormControl fullWidth>
+          <TextField
+            select
+            variant="outlined"
+            value={selections.date_pick}
+            onChange={(event) => handleChange(event, "date_pick")}
+          >
+            <MenuItem value="default" disabled>
+              Date Pick
+            </MenuItem>
 
-              <MenuItem value="1">Today</MenuItem>
-              <MenuItem value="2">Last 7 Days</MenuItem>
-              <MenuItem value="3">Last Month</MenuItem>
-            </TextField>
-          </FormControl>
-        </Wrapper>
-      )}
-
+            <MenuItem value="1">Today</MenuItem>
+            <MenuItem value="2">Last 7 Days</MenuItem>
+            <MenuItem value="3">Last Month</MenuItem>
+          </TextField>
+        </FormControl>
+      </Wrapper>
       <div
         ref={mapContainer}
         style={{
