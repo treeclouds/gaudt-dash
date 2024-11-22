@@ -9,6 +9,41 @@ export const Wrapper = styled.div`
   align-items: center;
   height: 80px;
   padding-left: 2%;
+  .btn {
+    box-sizing: border-box;
+
+    justify-content: center;
+    align-items: center;
+    padding: 8px 14px;
+    text-align: center;
+    background: #625adf;
+    border: 1px solid #625adf;
+    box-shadow: 0px 1px 2px rgba(16, 24, 40, 0.05);
+    border-radius: 24px;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .btn-outline {
+    box-sizing: border-box;
+
+    justify-content: center;
+    align-items: center;
+    padding: 8px 14px;
+    text-align: center;
+
+    background: #ffffff;
+    border: 1px solid #625adf; /* Same as .btn background */
+    color: #625adf; /* Same as .btn background */
+    box-shadow: 0px 1px 2px rgba(16, 24, 40, 0.05);
+    border-radius: 24px;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    cursor: pointer;
+  }
   .red-dot {
     margin-right: 1rem;
     width: 10px;

@@ -52,7 +52,7 @@ const Map = () => {
   const [poiData, setPOI] = useState([]);
   const [clickedCoordinates, setClickedCoordinates] = useState([]);
   const latestClick = useRef({ lng: null, lat: null });
-  const [dataType, setDataType] = useState("");
+  const [dataType, setDataType] = useState("default");
   const [isFetchingData, setIsFetchingData] = useState(false);
   const [selections, setSelections] = useState({
     mode: "default",
@@ -583,8 +583,8 @@ const Map = () => {
           locationCountRef.current += 1;
           if (newCount === 2) {
             // Disable further clicks after 2 clicks
-            setIsClickDisabled(true);
-            clickReset();
+            // setIsClickDisabled(true);
+            resetAll();
           }
 
           return newCount;
@@ -599,15 +599,15 @@ const Map = () => {
     }
   }, []);
 
-  const clickReset = () => {
-    setClickCount(0); // Reset click count
-    locationCountRef.current = 1;
-    setIsClickDisabled(false); // Re-enable clicking
-  };
-
   const handleAiInsightBtn = () => {
     setDisplaySummary(true);
     setDataType("ai_insight");
+  };
+
+  const resetAll = () => {
+    setClickCount(0); // Reset click count
+    locationCountRef.current = 1;
+    setIsClickDisabled(false); // Re-enable clicking
   };
 
   // Add markers based on fetched coordinates
@@ -629,83 +629,82 @@ const Map = () => {
           Max. 2 clicks allowed.Try again in 30 seconds
         </WarningMessage>
       )}
-      {/* {!displaySummary && (
-      
-      )} */}
-      <Wrapper>
-        <ButtonOutlined onClick={toggleMenu}>
-          Generate AI insight
-          <KeyboardArrowDownIcon fontSize="small" />
-        </ButtonOutlined>
-        <DropdownMenu show={menuOpen}>
-          <ul>
-            <li onClick={handleAiInsightBtn}>
-              2 selected locations (min.2 locations)
-            </li>
-            <li>Upload CSV </li>
-          </ul>
-        </DropdownMenu>
-        <Search
-          setSearching={setSearching}
-          setSearchPoint={setSearchPoint}
-          userClickMap={userClickMap}
-          setUserClickMap={setUserClickMap}
-          isOpen={isOpen}
-          setIsopen={setIsopen}
-        />
+      {dataType === "default" && (
+        <Wrapper>
+          <ButtonOutlined onClick={toggleMenu}>
+            Generate AI insight
+            <KeyboardArrowDownIcon fontSize="small" />
+          </ButtonOutlined>
+          <DropdownMenu show={menuOpen}>
+            <ul>
+              <li onClick={handleAiInsightBtn}>
+                2 selected locations (min.2 locations)
+              </li>
+              <li>Upload CSV </li>
+            </ul>
+          </DropdownMenu>
+          <Search
+            setSearching={setSearching}
+            setSearchPoint={setSearchPoint}
+            userClickMap={userClickMap}
+            setUserClickMap={setUserClickMap}
+            isOpen={isOpen}
+            setIsopen={setIsopen}
+          />
 
-        {/* Travel Mode Dropdown */}
-        <FormControl fullWidth>
-          <TextField
-            select
-            variant="outlined"
-            value={selections.mode}
-            onChange={(event) => handleChange(event, "mode")}
-          >
-            <MenuItem value="default" disabled>
-              Travel Mode
-            </MenuItem>
-            <MenuItem value="driving">Driving</MenuItem>
-            <MenuItem value="walking">Walking</MenuItem>
-            <MenuItem value="cycling">Cycling</MenuItem>
-          </TextField>
-        </FormControl>
-        {/* Time Period Dropdown */}
-        <FormControl fullWidth>
-          <TextField
-            select
-            variant="outlined"
-            value={selections.time_period}
-            onChange={(event) => handleChange(event, "time_period")}
-          >
-            <MenuItem value="default" disabled>
-              Time Period
-            </MenuItem>
+          {/* Travel Mode Dropdown */}
+          <FormControl fullWidth>
+            <TextField
+              select
+              variant="outlined"
+              value={selections.mode}
+              onChange={(event) => handleChange(event, "mode")}
+            >
+              <MenuItem value="default" disabled>
+                Travel Mode
+              </MenuItem>
+              <MenuItem value="driving">Driving</MenuItem>
+              <MenuItem value="walking">Walking</MenuItem>
+              <MenuItem value="cycling">Cycling</MenuItem>
+            </TextField>
+          </FormControl>
+          {/* Time Period Dropdown */}
+          <FormControl fullWidth>
+            <TextField
+              select
+              variant="outlined"
+              value={selections.time_period}
+              onChange={(event) => handleChange(event, "time_period")}
+            >
+              <MenuItem value="default" disabled>
+                Time Period
+              </MenuItem>
 
-            <MenuItem value="morning">Morning</MenuItem>
-            <MenuItem value="afternoon">Afternoon</MenuItem>
-            <MenuItem value="evening">Evening</MenuItem>
-            <MenuItem value="night">Night</MenuItem>
-          </TextField>
-        </FormControl>
-        {/* Date Pick Dropdown */}
-        <FormControl fullWidth>
-          <TextField
-            select
-            variant="outlined"
-            value={selections.date_pick}
-            onChange={(event) => handleChange(event, "date_pick")}
-          >
-            <MenuItem value="default" disabled>
-              Date Pick
-            </MenuItem>
+              <MenuItem value="morning">Morning</MenuItem>
+              <MenuItem value="afternoon">Afternoon</MenuItem>
+              <MenuItem value="evening">Evening</MenuItem>
+              <MenuItem value="night">Night</MenuItem>
+            </TextField>
+          </FormControl>
+          {/* Date Pick Dropdown */}
+          <FormControl fullWidth>
+            <TextField
+              select
+              variant="outlined"
+              value={selections.date_pick}
+              onChange={(event) => handleChange(event, "date_pick")}
+            >
+              <MenuItem value="default" disabled>
+                Date Pick
+              </MenuItem>
 
-            <MenuItem value="1">Today</MenuItem>
-            <MenuItem value="2">Last 7 Days</MenuItem>
-            <MenuItem value="3">Last Month</MenuItem>
-          </TextField>
-        </FormControl>
-      </Wrapper>
+              <MenuItem value="1">Today</MenuItem>
+              <MenuItem value="2">Last 7 Days</MenuItem>
+              <MenuItem value="3">Last Month</MenuItem>
+            </TextField>
+          </FormControl>
+        </Wrapper>
+      )}
       <div
         ref={mapContainer}
         style={{
@@ -719,8 +718,10 @@ const Map = () => {
       {displaySummary ? (
         <Summary
           dataType={dataType}
+          setDataType={setDataType}
           clickedCoordinates={clickedCoordinates}
           removeAll={removeAll}
+          resetAll={resetAll}
           setIsClickDisabled={setIsClickDisabled}
           setClickCount={setClickCount}
           setDisplaySummary={setDisplaySummary}

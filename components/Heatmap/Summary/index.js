@@ -1,7 +1,46 @@
-import React from "react";
-import { Wrapper } from "./element";
+import React, { useState } from "react";
+import { ButtonCustomFill, ButtonCustomOutlined, Wrapper } from "./element";
 import CloseIcon from "@mui/icons-material/Close";
 import { AiSummary, TwoPointSummary } from "./components";
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  Button,
+  Typography,
+} from "@mui/material";
+
+const DataModal = ({ open, onClose, onConfirm }) => {
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>Are you sure you want to close?</DialogTitle>
+      <DialogContent>
+        <p>
+          By closing this, all the locations you marked will be cleared, and the
+          map will return to its default state.
+        </p>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            marginTop: "20px",
+          }}
+        >
+          <ButtonCustomOutlined
+            className="btn-outline"
+            onClick={onClose}
+            style={{ marginRight: "10px" }}
+          >
+            Cancel
+          </ButtonCustomOutlined>
+          <ButtonCustomFill className="btn" onClick={onConfirm}>
+            Confirm
+          </ButtonCustomFill>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 const Summary = ({
   setDisplaySummary,
@@ -9,8 +48,16 @@ const Summary = ({
   setIsClickDisabled,
   setClickCount,
   removeAll,
+  resetAll,
   clickedCoordinates,
+  setDataType,
 }) => {
+  const [open, setOpen] = useState(false);
+
+  const handleConfirm = () => {
+    handleCloseSummary();
+    setOpen(false);
+  };
   const renderContent = () => {
     switch (dataType) {
       case "ai_insight":
@@ -35,7 +82,7 @@ const Summary = ({
             </div>
 
             <CloseIcon
-              onClick={handleCloseSummary}
+              onClick={() => setOpen(true)}
               className="close-icon"
               fontSize="small"
             />
@@ -51,7 +98,7 @@ const Summary = ({
             </div>
 
             <CloseIcon
-              onClick={handleCloseSummary}
+              onClick={() => setOpen(true)}
               className="close-icon"
               fontSize="small"
             />
@@ -65,12 +112,19 @@ const Summary = ({
     setClickCount(0);
     setDisplaySummary(false);
     removeAll();
+    resetAll();
+    setDataType("default");
     // window.location.reload();
   };
   return (
-    <Wrapper>
+    <Wrapper dataType={dataType}>
       {renderTitle()}
       {renderContent()}
+      <DataModal
+        open={open}
+        onClose={() => setOpen(false)}
+        onConfirm={handleConfirm}
+      />
     </Wrapper>
   );
 };

@@ -2,9 +2,9 @@ import styled from "styled-components";
 
 export const Wrapper = styled.div`
   position: absolute;
-  top: 115px;
+  top: ${(props) => (props.dataType === "default" ? "195px" : "114px")};
   right: 0;
-  height: 88vh;
+  height: ${(props) => (props.dataType === "default" ? "88vh" : "88vh")};
   width: 28vw;
   background-color: white;
   z-index: 2;
@@ -49,4 +49,40 @@ export const Wrapper = styled.div`
   .close-icon {
     cursor: pointer; /* Adds pointer cursor for the icon */
   }
+`;
+
+export const ButtonCustomFill = styled.div`
+  box-sizing: border-box;
+
+  justify-content: center;
+  align-items: center;
+  padding: 8px 14px;
+  text-align: center;
+  background: #625adf;
+  border: 1px solid #625adf;
+  box-shadow: 0px 1px 2px rgba(16, 24, 40, 0.05);
+  border-radius: 24px;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: #ffffff;
+  cursor: pointer;
+`;
+export const ButtonCustomOutlined = styled.div`
+  box-sizing: border-box;
+
+  justify-content: center;
+  align-items: center;
+  padding: 8px 14px;
+  text-align: center;
+
+  background: #ffffff;
+  border: 1px solid #625adf; /* Same as .btn background */
+  color: #625adf; /* Same as .btn background */
+  box-shadow: 0px 1px 2px rgba(16, 24, 40, 0.05);
+  border-radius: 24px;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
 `;
