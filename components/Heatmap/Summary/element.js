@@ -7,7 +7,7 @@ export const Wrapper = styled.div`
   height: ${(props) => (props.dataType === "default" ? "88vh" : "88vh")};
   width: 28vw;
   background-color: white;
-  z-index: 2;
+  z-index: 555;
   overflow-y: auto;
   &::-webkit-scrollbar {
     width: 6px;
@@ -50,7 +50,14 @@ export const Wrapper = styled.div`
     cursor: pointer; /* Adds pointer cursor for the icon */
   }
 `;
-
+export const Overlay = styled.div`
+  position: absolute; /* Positioned inside the wrapper */
+  top: 18.5%;
+  width: 100vw; /* Cover the full screen width */
+  height: 88vh; /* Full screen height */
+  background-color: rgba(0, 0, 0, 0.2); /* Semi-transparent background */
+  z-index: 555; /* Make sure it sits behind the content */
+`;
 export const ButtonCustomFill = styled.div`
   box-sizing: border-box;
 

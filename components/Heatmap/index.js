@@ -604,6 +604,11 @@ const Map = () => {
     setDataType("ai_insight");
   };
 
+  const handleUploadSummary = () => {
+    setDisplaySummary(true);
+    setDataType("upload_summary");
+  };
+
   const resetAll = () => {
     setClickCount(0); // Reset click count
     locationCountRef.current = 1;
@@ -624,11 +629,11 @@ const Map = () => {
   const toggleMenu = () => setMenuOpen((prev) => !prev);
   return (
     <div>
-      {clickCount === 2 && (
+      {/* {clickCount === 2 && (
         <WarningMessage>
           Max. 2 clicks allowed.Try again in 30 seconds
         </WarningMessage>
-      )}
+      )} */}
       {dataType === "default" && (
         <Wrapper>
           <ButtonOutlined onClick={toggleMenu}>
@@ -638,9 +643,10 @@ const Map = () => {
           <DropdownMenu show={menuOpen}>
             <ul>
               <li onClick={handleAiInsightBtn}>
-                2 selected locations (min.2 locations)
+                {clickCount === 1 ? "1" : "2"} selected locations (min.2
+                locations)
               </li>
-              <li>Upload CSV </li>
+              <li onClick={handleUploadSummary}>Upload CSV </li>
             </ul>
           </DropdownMenu>
           <Search
@@ -712,8 +718,6 @@ const Map = () => {
           height: "88vh",
         }}
       />
-
-      <MiniMenu setDisplaySummary={setDisplaySummary} userID={userID} />
 
       {displaySummary ? (
         <Summary

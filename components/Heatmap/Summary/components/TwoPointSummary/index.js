@@ -11,41 +11,69 @@ const selectedAreaComponent = ({ clickedCoordinates }) => {
   const dummyData = [
     {
       category: "bakery",
-      numberpoi: 99,
-      density_score_highest: 33999,
-      name_density_higest: "Moo Bakery Cilandak",
-      name_density_lowest: "Coco Chips",
-      density_score_lowest: 9332,
-      color: "#f37ac5", // Pink color for bakery
+      density_score_lowest: "9,332",
+      color: "#f37ac5",
+      total_poi_per_category: 3,
+      highest_density_poi_name_per_category: "Kallis Bakery - Senayan",
+      highest_density_score_per_category: "29,770",
+      lowest_density_score_per_category: "27,621",
+      lowest_density_poi_name_per_category: "Sweet Roll Bakery",
     },
     {
       category: "restaurant",
-      numberpoi: 45,
-      density_score_highest: 28999,
-      name_density_higest: "Steak House Central",
-      name_density_lowest: "Burger Shack",
-      density_score_lowest: 1200,
-      color: "#52ff00", // Green color for restaurant
+      density_score_lowest: "1,200",
+      color: "#52ff00",
+      total_poi_per_category: 41,
+      highest_density_poi_name_per_category: "RM.JOTIN",
+      highest_density_score_per_category: "31,637",
+      lowest_density_score_per_category: "18,664",
+      lowest_density_poi_name_per_category: "The Corner Grill",
     },
     {
       category: "cafe",
-      numberpoi: 78,
-      density_score_highest: 22000,
-      name_density_higest: "Cafe Latte Heaven",
-      name_density_lowest: "Mocha Bar",
-      density_score_lowest: 8700,
-      color: "#ffb7a1", // Light orange color for cafe
-    },
-    {
-      category: "unknown",
-      numberpoi: 10,
-      density_score_highest: 15000,
-      name_density_higest: "Mystery Spot",
-      name_density_lowest: "Hidden Gem",
-      density_score_lowest: 3000,
-      color: "#0000FF", // Default blue color for unknown
+      density_score_lowest: "8,700",
+      color: "#ffb7a1",
+      total_poi_per_category: 22,
+      highest_density_poi_name_per_category: "Wardoy",
+      highest_density_score_per_category: "31,845",
+      lowest_density_score_per_category: "18,669",
+      lowest_density_poi_name_per_category: "Morning Brew Cafe",
     },
   ];
+
+  const dummyData2 = [
+    {
+      category: "bakery",
+      density_score_lowest: "45,717",
+      color: "#f37ac5",
+      total_poi_per_category: 1,
+      highest_density_poi_name_per_category: "Roti'O Stasiun J",
+      highest_density_score_per_category: "45,717",
+      lowest_density_score_per_category: "45,717",
+      lowest_density_poi_name_per_category: "Bakery Express",
+    },
+    {
+      category: "restaurant",
+      density_score_lowest: "42,980",
+      color: "#52ff00",
+      total_poi_per_category: 37,
+      highest_density_poi_name_per_category: "Bang Dikin Wonogiri",
+      highest_density_score_per_category: "70,044",
+      lowest_density_score_per_category: "42,980",
+      lowest_density_poi_name_per_category: "Diner's Delight",
+    },
+    {
+      category: "cafe",
+      density_score_lowest: "43,961",
+      color: "#ffb7a1",
+      total_poi_per_category: 15,
+      highest_density_poi_name_per_category: "Warkop joni",
+      highest_density_score_per_category: "66,363",
+      lowest_density_score_per_category: "43,961",
+      lowest_density_poi_name_per_category: "Coffee Corner",
+    },
+  ];
+
   const shortenLocationName = (location) => {
     const match = location.match(/Jl\.\s[\w\s]+/);
     return match ? match[0].replace(/\sNo.*$/, "").trim() : location;
@@ -65,33 +93,43 @@ const selectedAreaComponent = ({ clickedCoordinates }) => {
 
             <p className="t14-regular">{shortenLocationName(locationName1)}</p>
           </div>
+
           <div className="scroll-container">
             {dummyData.map((item, index) => (
               <ContentWrapper key={index}>
                 <div className="title">
                   <ColorDot color={item.color} />
-                  <p className=" t14-regular title-category">{item.category}</p>
+                  <label className=" t14-regular title-category">
+                    {item.category}
+                  </label>
                 </div>
-                <p className="t14-regular">
-                  Number of POIs: <strong>{item.numberpoi}</strong>
-                </p>
+                <label className="t14-regular">
+                  Total POIs: <strong>{item.total_poi_per_category}</strong>
+                </label>
                 <hr />
 
-                <p className="t14-regular blue-title">Highest Density Score</p>
-                <p className="t14-regular ">
-                  {item.name_density_higest} :{" "}
-                  <strong>{item.density_score_highest}</strong>
-                </p>
-
-                <p className="t14-regular blue-title">Lowest Density Score</p>
-                <p className="t14-regular ">
-                  {item.name_density_lowest} :{" "}
-                  <strong>{item.density_score_lowest}</strong>
-                </p>
+                <label className="t14-regular blue-title">
+                  Highest Density Score
+                </label>
+                <br />
+                <label className="t14-regular">
+                  {item.highest_density_poi_name_per_category} :{" "}
+                  <strong>{item.highest_density_score_per_category}</strong>
+                </label>
+                <br />
+                <label className="t14-regular blue-title">
+                  Lowest Density Score
+                </label>
+                <br />
+                <label className="t14-regular">
+                  {item.lowest_density_poi_name_per_category} :{" "}
+                  <strong>{item.lowest_density_score_per_category}</strong>
+                </label>
               </ContentWrapper>
             ))}
           </div>
         </>
+        <hr className="separate-section" />
         {/* this code temporary only */}
         {clickedCoordinates.length > 0 &&
           clickedCoordinates?.length % 2 === 0 && (
@@ -107,34 +145,36 @@ const selectedAreaComponent = ({ clickedCoordinates }) => {
                 </p>
               </div>
               <div className="scroll-container">
-                {dummyData.map((item, index) => (
+                {dummyData2.map((item, index) => (
                   <ContentWrapper key={index}>
                     <div className="title">
                       <ColorDot color={item.color} />
-                      <p className=" t14-regular title-category">
+                      <label className=" t14-regular title-category">
                         {item.category}
-                      </p>
+                      </label>
                     </div>
-                    <p className="t14-regular">
-                      Number of POIs: <strong>{item.numberpoi}</strong>
-                    </p>
+                    <label className="t14-regular">
+                      Total POIs: <strong>{item.total_poi_per_category}</strong>
+                    </label>
                     <hr />
 
-                    <p className="t14-regular blue-title">
+                    <label className="t14-regular blue-title">
                       Highest Density Score
-                    </p>
-                    <p className="t14-regular ">
-                      {item.name_density_higest} :{" "}
-                      <strong>{item.density_score_highest}</strong>
-                    </p>
-
-                    <p className="t14-regular blue-title">
+                    </label>
+                    <br />
+                    <label className="t14-regular">
+                      {item.highest_density_poi_name_per_category} :{" "}
+                      <strong>{item.highest_density_score_per_category}</strong>
+                    </label>
+                    <br />
+                    <label className="t14-regular blue-title">
                       Lowest Density Score
-                    </p>
-                    <p className="t14-regular ">
-                      {item.name_density_lowest} :{" "}
-                      <strong>{item.density_score_lowest}</strong>
-                    </p>
+                    </label>
+                    <br />
+                    <label className="t14-regular">
+                      {item.lowest_density_poi_name_per_category} :{" "}
+                      <strong>{item.lowest_density_score_per_category}</strong>
+                    </label>
                   </ContentWrapper>
                 ))}
               </div>

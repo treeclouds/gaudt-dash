@@ -1,6 +1,13 @@
 import styled from "styled-components";
 
 export const Wrapper = styled.div`
+  .separate-section {
+    background-color: #d0d5dd; /* Set background color */
+    height: 5px; /* Set height to 20px */
+    width: 100%; /* Make it take up the full width of the container */
+    border: none; /* Remove default border */
+    margin: 0; /* Optional: Remove margin if not needed */
+  }
   .scroll-container {
     height: 200px; /* Adjust height as needed */
     overflow-y: auto;
@@ -56,7 +63,6 @@ export const ContentWrapper = styled.div`
   .title-category {
     font-weight: 700;
     text-transform: capitalize;
-    line-height: 20px;
   }
   hr {
     border: none; /* Removes the default border */

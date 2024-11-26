@@ -1,7 +1,12 @@
 import React, { useState } from "react";
-import { ButtonCustomFill, ButtonCustomOutlined, Wrapper } from "./element";
+import {
+  ButtonCustomFill,
+  ButtonCustomOutlined,
+  Overlay,
+  Wrapper,
+} from "./element";
 import CloseIcon from "@mui/icons-material/Close";
-import { AiSummary, TwoPointSummary } from "./components";
+import { AiSummary, TwoPointSummary, UploadSectionSummary } from "./components";
 import {
   Dialog,
   DialogTitle,
@@ -62,8 +67,8 @@ const Summary = ({
     switch (dataType) {
       case "ai_insight":
         return <AiSummary />;
-      case "list":
-        return <AiSummary />;
+      case "upload_summary":
+        return <UploadSectionSummary />;
       default:
         return <TwoPointSummary clickedCoordinates={clickedCoordinates} />;
     }
@@ -79,6 +84,22 @@ const Summary = ({
               <label className="t14-regular">
                 Insights driven by Artificial Intelligence.
               </label>
+            </div>
+
+            <CloseIcon
+              onClick={() => setOpen(true)}
+              className="close-icon"
+              fontSize="small"
+            />
+          </div>
+        );
+
+      case "upload_summary":
+        return (
+          <div className="header-section">
+            <div className="title-section-insight">
+              <p className="t18-semibold">Upload dataset</p>
+              <label className="t14-regular"></label>
             </div>
 
             <CloseIcon
@@ -117,15 +138,19 @@ const Summary = ({
     // window.location.reload();
   };
   return (
-    <Wrapper dataType={dataType}>
-      {renderTitle()}
-      {renderContent()}
-      <DataModal
-        open={open}
-        onClose={() => setOpen(false)}
-        onConfirm={handleConfirm}
-      />
-    </Wrapper>
+    <>
+      {dataType === "upload_summary" && <Overlay />}
+
+      <Wrapper dataType={dataType}>
+        {renderTitle()}
+        {renderContent()}
+        <DataModal
+          open={open}
+          onClose={() => setOpen(false)}
+          onConfirm={handleConfirm}
+        />
+      </Wrapper>
+    </>
   );
 };
 

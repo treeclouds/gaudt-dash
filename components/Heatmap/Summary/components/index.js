@@ -1,3 +1,4 @@
 import AiSummary from "./AISummary";
 import TwoPointSummary from "./TwoPointSummary";
-export { AiSummary, TwoPointSummary };
+import UploadSectionSummary from "./UploadSectionSummary";
+export { AiSummary, TwoPointSummary, UploadSectionSummary };
