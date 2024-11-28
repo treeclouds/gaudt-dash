@@ -47,7 +47,7 @@ const selectedAreaComponent = ({ clickedCoordinates }) => {
       density_score_lowest: "45,717",
       color: "#f37ac5",
       total_poi_per_category: 1,
-      highest_density_poi_name_per_category: "Roti'O Stasiun J",
+      highest_density_poi_name_per_category: "RotiO Stasiun J",
       highest_density_score_per_category: "45,717",
       lowest_density_score_per_category: "45,717",
       lowest_density_poi_name_per_category: "Bakery Express",
@@ -60,7 +60,7 @@ const selectedAreaComponent = ({ clickedCoordinates }) => {
       highest_density_poi_name_per_category: "Bang Dikin Wonogiri",
       highest_density_score_per_category: "70,044",
       lowest_density_score_per_category: "42,980",
-      lowest_density_poi_name_per_category: "Diner's Delight",
+      lowest_density_poi_name_per_category: "Diners Delight",
     },
     {
       category: "cafe",
@@ -80,7 +80,6 @@ const selectedAreaComponent = ({ clickedCoordinates }) => {
   };
   let locationName1 = "Jl. Gatot Subroto No.Kav 40";
   let locationName2 = "Jl. Tanjung Duren No.23, Kediri. Jakarta Selatan";
-  console.log("clickedCoordinates", clickedCoordinates); //later di hapus
   return (
     <Wrapper>
       <div className="content-wrapper">
