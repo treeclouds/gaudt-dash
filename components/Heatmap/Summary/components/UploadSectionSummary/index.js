@@ -179,7 +179,7 @@ const UploadSectionSummary = () => {
           {successUpload && (
             <>
               <label className="t14-semibold" style={{ marginTop: "2rem" }}>
-                Hi, I'm GauDT AI, what can I help you?
+                Hi, I&#39;m GauDT AI, what can I help you?
               </label>
               <textarea
                 value={text}
