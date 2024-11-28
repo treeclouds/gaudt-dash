@@ -1,11 +1,18 @@
 import React, { useState } from "react";
 import {
   ContentWrapper,
+  ContentPlaceWrapper,
   Wrapper,
   UploadArea,
   ButtonArea,
   ContentAiAnswer,
+  EmptyWrapper,
 } from "./element";
+import {
+  Wrapper as TwoPointWrapper,
+  ColorDot,
+  ContentWrapper as TwoPointContentWrapper,
+} from "../TwoPointSummary/element";
 import InfoIcon from "@mui/icons-material/Info";
 
 import {
@@ -15,16 +22,91 @@ import {
 } from "../../../../../api/saga";
 
 import ArrowCircleUpIcon from "@mui/icons-material/ArrowCircleUp";
+import LocationOnIcon from "@mui/icons-material/LocationOn";
 
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { useSharedState } from "../../../../../context/SharedStateContext";
-import { Overlay } from "../../element";
-const UploadSectionSummary = () => {
+
+const UploadSectionSummary = ({
+  insightState,
+  updateMarkerAndCircle,
+  removeAll,
+  locationCountRef,
+}) => {
+  const { generateInsight, setGenerateInsight } = insightState;
   const { userID } = useSharedState();
 
   const [successUpload, setSuccessUpload] = useState(false);
+  const [generateData, setGenerateData] = useState("");
 
   const [text, setText] = useState("");
+
+  const dummyData = [
+    {
+      category: "bakery",
+      density_score_lowest: "9,332",
+      color: "#f37ac5",
+      total_poi_per_category: 3,
+      highest_density_poi_name_per_category: "Kallis Bakery - Senayan",
+      highest_density_score_per_category: "29,770",
+      lowest_density_score_per_category: "27,621",
+      lowest_density_poi_name_per_category: "Sweet Roll Bakery",
+    },
+    {
+      category: "restaurant",
+      density_score_lowest: "1,200",
+      color: "#52ff00",
+      total_poi_per_category: 41,
+      highest_density_poi_name_per_category: "RM.JOTIN",
+      highest_density_score_per_category: "31,637",
+      lowest_density_score_per_category: "18,664",
+      lowest_density_poi_name_per_category: "The Corner Grill",
+    },
+    {
+      category: "cafe",
+      density_score_lowest: "8,700",
+      color: "#ffb7a1",
+      total_poi_per_category: 22,
+      highest_density_poi_name_per_category: "Wardoy",
+      highest_density_score_per_category: "31,845",
+      lowest_density_score_per_category: "18,669",
+      lowest_density_poi_name_per_category: "Morning Brew Cafe",
+    },
+  ];
+
+  const dummyData2 = [
+    {
+      category: "bakery",
+      density_score_lowest: "45,717",
+      color: "#f37ac5",
+      total_poi_per_category: 1,
+      highest_density_poi_name_per_category: "RotiO Stasiun J",
+      highest_density_score_per_category: "45,717",
+      lowest_density_score_per_category: "45,717",
+      lowest_density_poi_name_per_category: "Bakery Express",
+    },
+    {
+      category: "restaurant",
+      density_score_lowest: "42,980",
+      color: "#52ff00",
+      total_poi_per_category: 37,
+      highest_density_poi_name_per_category: "Bang Dikin Wonogiri",
+      highest_density_score_per_category: "70,044",
+      lowest_density_score_per_category: "42,980",
+      lowest_density_poi_name_per_category: "Diners Delight",
+    },
+    {
+      category: "cafe",
+      density_score_lowest: "43,961",
+      color: "#ffb7a1",
+      total_poi_per_category: 15,
+      highest_density_poi_name_per_category: "Warkop joni",
+      highest_density_score_per_category: "66,363",
+      lowest_density_score_per_category: "43,961",
+      lowest_density_poi_name_per_category: "Coffee Corner",
+    },
+  ];
+
   const handleClick = () => {
     setIsRotated((prev) => !prev);
   };
@@ -36,6 +118,8 @@ const UploadSectionSummary = () => {
   const [file, setFile] = useState(null);
 
   const uploadFile = async (fileToUpload) => {
+    setSuccessUpload(true);
+
     if (!fileToUpload) {
       alert("Please select a file before uploading.");
       return;
@@ -53,7 +137,12 @@ const UploadSectionSummary = () => {
       alert("Failed to upload file. Please try again.");
     }
   };
-
+  let locationName1 = "Jl. Gatot Subroto No.Kav 40";
+  let locationName2 = "Jl. Tanjung Duren No.23, Kediri. Jakarta Selatan";
+  const shortenLocationName = (location) => {
+    const match = location.match(/Jl\.\s[\w\s]+/);
+    return match ? match[0].replace(/\sNo.*$/, "").trim() : location;
+  };
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
 
@@ -70,18 +159,42 @@ const UploadSectionSummary = () => {
   };
 
   const handleAnalyze = async () => {
-    try {
-      let payload = {
-        query: text,
-        userid: userID,
-      };
+    if (text.includes("price")) {
+      setGenerateData("price");
+      setGenerateInsight(false);
+    } else if (text.includes("place")) {
+      removeAll();
+      setGenerateData("place");
+      setGenerateInsight(true);
+      // Coordinates for Pasar Baru
+      const lat1 = -6.1645; // Pasar Baru Latitude
+      const lng1 = 106.83; // Pasar Baru Longitude
 
-      const result = await getAnalyzeButtonFunction(payload);
-      console.log("MiniMenu - line 147", result);
-    } catch (error) {
-      console.error("Error during analysis:", error);
-      // Set an error message or handle it accordingly
+      // Coordinates for Kemayoran (nearby)
+      const lat2 = -6.146; // Kemayoran Latitude
+      const lng2 = 106.835; // Kemayoran Longitude
+      updateMarkerAndCircle(lng1, lat1, "upload_summary");
+      setTimeout(() => {
+        locationCountRef.current += 1;
+        updateMarkerAndCircle(lng2, lat2, "upload_summary");
+      }, 500);
+    } else {
+      setGenerateData("");
+      setGenerateInsight(false);
     }
+
+    // try {
+    //   let payload = {
+    //     query: text,
+    //     userid: userID,
+    //   };
+
+    //   const result = await getAnalyzeButtonFunction(payload);
+    //   console.log("MiniMenu - line 147", result);
+    // } catch (error) {
+    //   console.error("Error during analysis:", error);
+    //   // Set an error message or handle it accordingly
+    // }
   };
 
   const handleDrop = (e) => {
@@ -92,49 +205,205 @@ const UploadSectionSummary = () => {
       uploadFile(droppedFile);
     }
   };
+  const renderContent = (condition) => {
+    switch (condition) {
+      case "price":
+        return (
+          <ContentAiAnswer>
+            <label className="t14-semibold">Explanation</label>
+            <p className="t14-regular">
+              The result indicates the two most affordable based on price. In
+              maecenas consectetur turpis risus consequat mauris lorem tellus
+              purus. Leo at lacus facilisis tristique dignissim sed ipsum.
+            </p>
+
+            <label className="t14-semibold">Insight-Benefit from Query</label>
+            <p className="t14-regular">
+              By identifying affordable locations, property developers can
+              tailor their marketing strategies to hightlight the value
+              propositions. Leo at lacus facilisis tristique dignissim sed
+              ipsum.
+            </p>
+
+            <label className="t14-semibold">
+              Insight-Location Preferences-Negative
+            </label>
+            <p className="t14-regular">
+              Utan Panjang, while more expensive may offer better amenities or
+              infrastructure which could justify the higher price for certain
+              buyers.
+            </p>
+
+            <label className="t14-semibold">
+              Insight-Location Preferences-Positive
+            </label>
+            <p className="t14-regular">
+              Apron Kemayoran’s affordability could appeal to first-time
+              homebuyers or investors looking or rentall properties.
+            </p>
+
+            <label className="t14-semibold">Reasoning</label>
+            <p className="t14-regular">
+              The code uses the Panda Library to find the two entities with the
+              smallest price in the dataset. the smallest function is speciality
+              design to retrive the smallest volume in the specific column. By
+              focusing on geometry, price and location, we can focus on relevant
+              columns on the query
+            </p>
+
+            <label className="t14-semibold">Result 0 Location</label>
+            <p className="t14-regular">Apron Kemayoran’s</p>
+
+            <label className="t14-semibold">Result 0 Price</label>
+            <p className="t14-regular">185,000,000</p>
+
+            <label className="t14-semibold">Result 0 geometry</label>
+            <p className="t14-regular">
+              POINT(106.85358621609862,-6.156815215667251)
+            </p>
+
+            <label className="t14-semibold">Result 1 Location</label>
+            <p className="t14-regular">Utang Panjang</p>
+
+            <label className="t14-semibold">Result 1 Price</label>
+            <p className="t14-regular">200,000,000</p>
+
+            <label className="t14-semibold">Result 1 geometry</label>
+            <p className="t14-regular">
+              POINT(106.85345739748567,-6.165099432617525)
+            </p>
+          </ContentAiAnswer>
+        );
+
+      case "place":
+        return (
+          <TwoPointWrapper>
+            <div className="content-wrapper">
+              <>
+                <div className="header-content">
+                  <div>
+                    <LocationOnIcon sx={{ color: "#F04438" }} />
+                    <p className="t14-bold">Location 1</p>
+                  </div>
+
+                  <p className="t14-regular">
+                    {shortenLocationName(locationName1)}
+                  </p>
+                </div>
+
+                <div className="scroll-container">
+                  {dummyData.map((item, index) => (
+                    <TwoPointContentWrapper key={index}>
+                      <div className="title">
+                        <ColorDot color={item.color} />
+                        <label className=" t14-regular title-category">
+                          {item.category}
+                        </label>
+                      </div>
+                      <label className="t14-regular">
+                        Total POIs:{" "}
+                        <strong>{item.total_poi_per_category}</strong>
+                      </label>
+                      <hr />
+
+                      <label className="t14-regular blue-title">
+                        Highest Density Score
+                      </label>
+                      <br />
+                      <label className="t14-regular">
+                        {item.highest_density_poi_name_per_category} :{" "}
+                        <strong>
+                          {item.highest_density_score_per_category}
+                        </strong>
+                      </label>
+                      <br />
+                      <label className="t14-regular blue-title">
+                        Lowest Density Score
+                      </label>
+                      <br />
+                      <label className="t14-regular">
+                        {item.lowest_density_poi_name_per_category} :{" "}
+                        <strong>
+                          {item.lowest_density_score_per_category}
+                        </strong>
+                      </label>
+                    </TwoPointContentWrapper>
+                  ))}
+                </div>
+              </>
+              <hr className="separate-section" />
+              {/* this code temporary only */}
+
+              <>
+                <div className="header-content">
+                  <div>
+                    <LocationOnIcon sx={{ color: "#F04438" }} />
+                    <p className="t14-bold">Location 2</p>
+                  </div>
+
+                  <p className="t14-regular">
+                    {shortenLocationName(locationName2)}
+                  </p>
+                </div>
+                <div className="scroll-container">
+                  {dummyData2.map((item, index) => (
+                    <TwoPointContentWrapper key={index}>
+                      <div className="title">
+                        <ColorDot color={item.color} />
+                        <label className=" t14-regular title-category">
+                          {item.category}
+                        </label>
+                      </div>
+                      <label className="t14-regular">
+                        Total POIs:{" "}
+                        <strong>{item.total_poi_per_category}</strong>
+                      </label>
+                      <hr />
+
+                      <label className="t14-regular blue-title">
+                        Highest Density Score
+                      </label>
+                      <br />
+                      <label className="t14-regular">
+                        {item.highest_density_poi_name_per_category} :{" "}
+                        <strong>
+                          {item.highest_density_score_per_category}
+                        </strong>
+                      </label>
+                      <br />
+                      <label className="t14-regular blue-title">
+                        Lowest Density Score
+                      </label>
+                      <br />
+                      <label className="t14-regular">
+                        {item.lowest_density_poi_name_per_category} :{" "}
+                        <strong>
+                          {item.lowest_density_score_per_category}
+                        </strong>
+                      </label>
+                    </TwoPointContentWrapper>
+                  ))}
+                </div>
+              </>
+            </div>
+          </TwoPointWrapper>
+        );
+
+      default:
+        return (
+          <EmptyWrapper>
+            <div className="t14-regular empty-word ">
+              The insight results will appear here after you input a command.
+            </div>
+          </EmptyWrapper>
+        );
+    }
+  };
 
   return (
     <>
-      <ContentAiAnswer>
-        <p>
-          The early morning sky was painted in hues of pink and orange as the
-          sun began its ascent, casting long shadows over the quiet streets. The
-          world felt still, as if holding its breath in the moments before the
-          day fully unfolded. Birds began to stir, their songs filling the air
-          with a melody that seemed to speak of a new beginning, a fresh start.
-          People who were already awake went about their routines, each with
-          their own rhythm, unknowingly contributing to the pulse of the city.
-        </p>
+      {successUpload && renderContent(generateData)}
 
-        <p>
-          In the heart of the city, the hustle and bustle of the marketplace
-          came alive. Stalls overflowed with vibrant colors—fresh fruits,
-          handmade goods, and spices that filled the air with their intoxicating
-          scents. Customers haggled with vendors, their voices rising and
-          falling in a dance of negotiation. There was an energy here that
-          couldn’t be replicated anywhere else, a sense of community in the air,
-          as people came together to buy, sell, and share.
-        </p>
-
-        <p>
-          Elsewhere, the serenity of nature provided a stark contrast. A gentle
-          breeze rustled through the trees, their leaves whispering ancient
-          secrets to anyone who would listen. The river, slow and deliberate,
-          wound its way through the landscape, reflecting the sky above like a
-          mirror. Time seemed to slow here, as if the rhythm of life was
-          different from the hurried pace of the city. For a brief moment, the
-          only sound was the soft murmur of the water, soothing and endless.
-        </p>
-
-        <p>
-          As the day wore on, the world continued its dance, each moment
-          slipping into the next. The sun climbed higher, casting its warmth
-          over everything it touched. People went about their business, some
-          rushing, others meandering, but all connected by the shared experience
-          of the day. With each step forward, they unknowingly added to the
-          tapestry of life, a story written one moment at a time.
-        </p>
-      </ContentAiAnswer>
       <Wrapper successUpload={successUpload}>
         <ContentWrapper successUpload={successUpload}>
           {!successUpload && (

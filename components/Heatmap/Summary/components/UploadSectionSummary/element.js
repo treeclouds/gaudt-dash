@@ -124,3 +124,44 @@ export const ContentAiAnswer = styled.div`
     background-color: #e4e7ec; /* Replace with your desired thumb color */
   }
 `;
+
+
+export const EmptyWrapper = styled.div`
+  height: 50vh;
+  overflow: auto;
+  .empty-word {
+    display: grid;
+    padding: 5%;
+    border-radius: 6px;
+    color: #98a2b3;
+    border: 1px dashed #98a2b3;
+    margin: 2% 5%;
+  }
+`;
+export const ContentPlaceWrapper = styled.div`
+  padding: 2% 3%;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  margin-bottom: 10px;
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Space between the dot and the text */
+  }
+  .title-category {
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+  hr {
+    border: none; /* Removes the default border */
+    border-top: 1px dashed #000; /* Adds a dashed border */
+    margin: 10px 0; /* Adjust spacing as needed */
+  }
+  .blue-title {
+    color: #625adf;
+    font-weight: 700;
+    text-transform: capitalize;
+    line-height: 20px;
+  }
+`;

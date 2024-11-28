@@ -37,6 +37,7 @@ const Map = () => {
   const poiRef = useRef([]);
   const labelsRef = useRef([]);
   const [clickCount, setClickCount] = useState(0);
+  const [clickLabel, setClickLabel] = useState(0); //only for labeling on the navbar
   const [isClickDisabled, setIsClickDisabled] = useState(false);
   const locationCountRef = useRef(1);
 
@@ -115,10 +116,10 @@ const Map = () => {
     return id;
   };
 
-  const updateMarkerAndCircle = async (lng, lat) => {
+  const updateMarkerAndCircle = async (lng, lat, dataType = "default") => {
     if (isFetchingData) return;
 
-    setDataType("default");
+    setDataType(dataType);
     if (latestClick.current.lng === lng && latestClick.current.lat === lat) {
       return;
     }
@@ -143,7 +144,7 @@ const Map = () => {
     // Ensure only 2 markers at any time
 
     if (markersRef.current.length > 2) {
-      removeAll();
+      removeTwoElement();
     }
 
     drawCircle([lng, lat], 250, id);
@@ -181,11 +182,6 @@ const Map = () => {
     };
 
     try {
-      // const [result, poiResult] = await Promise.all([
-      //   getActivityDensityFunction(payload),
-      //   getPoiActivityDensityFunction(payload),
-      // ]);
-
       const poiResult = await getPoiActivityDensityFunction(payloadPOI);
 
       if (poiResult) {
@@ -206,7 +202,7 @@ const Map = () => {
     }
   };
 
-  const removeAll = () => {
+  const removeTwoElement = () => {
     // Remove the oldest two markers
     const [oldMarker1, oldMarker2] = markersRef.current.splice(0, 2);
     oldMarker1?.remove(); // Safe call using optional chaining
@@ -239,6 +235,37 @@ const Map = () => {
     oldLabels.forEach(({ sourceId, layerId }) =>
       removeLabelLayer(sourceId, layerId)
     );
+  };
+  const removeEntireElementOnMap = () => {
+    // Remove all markers
+    markersRef.current.forEach((marker) => marker?.remove()); // Safe call using optional chaining
+    markersRef.current = []; // Clear the markers array
+
+    // Remove all circles
+    circlesRef.current.forEach((circle) => removeCircle(circle));
+    circlesRef.current = []; // Clear the circles array
+
+    // Remove all heatmaps, with protection
+    heatmapsRef.current.forEach((heatmap) => {
+      if (heatmap && heatmap.sourceId && heatmap.layerId) {
+        removeHeatmap(heatmap.sourceId, heatmap.layerId);
+      }
+    });
+    heatmapsRef.current = []; // Clear the heatmaps array
+
+    // Remove all POIs, with protection
+    poiRef.current.forEach((poi) => {
+      if (poi && poi.sourceId && poi.layerId) {
+        removePOI(poi.sourceId, poi.layerId);
+      }
+    });
+    poiRef.current = []; // Clear the POIs array
+
+    // Remove all labels
+    labelsRef.current.forEach(({ sourceId, layerId }) =>
+      removeLabelLayer(sourceId, layerId)
+    );
+    labelsRef.current = []; // Clear the labels array
   };
 
   const addHeatmap = (features, id) => {
@@ -589,6 +616,15 @@ const Map = () => {
 
           return newCount;
         });
+
+        //this is for only couting on the navbar..
+        setClickLabel((prevCount) => {
+          const newCount = prevCount + 1;
+          if (newCount > 2) {
+            setClickLabel((prev) => prev - prev + 1);
+          }
+          return newCount;
+        });
       };
 
       map.current.on("click", handleClick);
@@ -615,15 +651,6 @@ const Map = () => {
     setIsClickDisabled(false); // Re-enable clicking
   };
 
-  // Add markers based on fetched coordinates
-  // useEffect(() => {
-  //   if (map.current && coordinates.length > 0) {
-  //     coordinates.forEach(({ lng, lat }) => {
-  //       new maplibregl.Marker().setLngLat([lng, lat]).addTo(map.current);
-  //     });
-  //   }
-  // }, [coordinates]);
-
   const [menuOpen, setMenuOpen] = useState(false);
 
   const toggleMenu = () => setMenuOpen((prev) => !prev);
@@ -643,8 +670,7 @@ const Map = () => {
           <DropdownMenu show={menuOpen}>
             <ul>
               <li onClick={handleAiInsightBtn}>
-                {clickCount === 1 ? "1" : "2"} selected locations (min.2
-                locations)
+                {clickLabel} selected locations (min.2 locations)
               </li>
               <li onClick={handleUploadSummary}>Upload CSV </li>
             </ul>
@@ -721,10 +747,12 @@ const Map = () => {
 
       {displaySummary ? (
         <Summary
+          updateMarkerAndCircle={updateMarkerAndCircle}
+          locationCountRef={locationCountRef}
           dataType={dataType}
           setDataType={setDataType}
           clickedCoordinates={clickedCoordinates}
-          removeAll={removeAll}
+          removeAll={removeEntireElementOnMap}
           resetAll={resetAll}
           setIsClickDisabled={setIsClickDisabled}
           setClickCount={setClickCount}

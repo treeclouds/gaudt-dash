@@ -56,9 +56,12 @@ const Summary = ({
   resetAll,
   clickedCoordinates,
   setDataType,
+  updateMarkerAndCircle,
+  locationCountRef,
 }) => {
   const [open, setOpen] = useState(false);
-
+  const [generateInsight, setGenerateInsight] = useState(false);
+  const insightState = { generateInsight, setGenerateInsight };
   const handleConfirm = () => {
     handleCloseSummary();
     setOpen(false);
@@ -68,7 +71,14 @@ const Summary = ({
       case "ai_insight":
         return <AiSummary />;
       case "upload_summary":
-        return <UploadSectionSummary />;
+        return (
+          <UploadSectionSummary
+            insightState={insightState}
+            updateMarkerAndCircle={updateMarkerAndCircle}
+            removeAll={removeAll}
+            locationCountRef={locationCountRef}
+          />
+        );
       default:
         return <TwoPointSummary clickedCoordinates={clickedCoordinates} />;
     }
@@ -139,7 +149,7 @@ const Summary = ({
   };
   return (
     <>
-      {dataType === "upload_summary" && <Overlay />}
+      {dataType === "upload_summary" && !generateInsight && <Overlay />}
 
       <Wrapper dataType={dataType}>
         {renderTitle()}
