@@ -9,7 +9,25 @@ export const Wrapper = styled.div`
     margin: 0; /* Optional: Remove margin if not needed */
   }
   .scroll-container {
-    height: 200px; /* Adjust height as needed */
+    height: 50vh; /* Adjust height as needed */
+    overflow-y: auto;
+    padding: 8px;
+    text-align: justify;
+    p {
+      padding: 2% 0;
+    }
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: #e4e7ec; /* Replace with your desired thumb color */
+    }
+  }
+
+  .scroll-container-uploadsection {
+    height: 120px; /* Adjust height as needed */
     overflow-y: auto;
     padding: 8px;
     text-align: justify;

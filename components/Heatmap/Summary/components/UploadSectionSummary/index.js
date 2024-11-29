@@ -292,7 +292,7 @@ const UploadSectionSummary = ({
                   </p>
                 </div>
 
-                <div className="scroll-container">
+                <div className="scroll-container-uploadsection">
                   {dummyData.map((item, index) => (
                     <TwoPointContentWrapper key={index}>
                       <div className="title">
@@ -346,7 +346,7 @@ const UploadSectionSummary = ({
                     {shortenLocationName(locationName2)}
                   </p>
                 </div>
-                <div className="scroll-container">
+                <div className="scroll-container-uploadsection">
                   {dummyData2.map((item, index) => (
                     <TwoPointContentWrapper key={index}>
                       <div className="title">
