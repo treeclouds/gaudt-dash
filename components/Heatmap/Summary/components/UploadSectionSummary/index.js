@@ -160,6 +160,7 @@ const UploadSectionSummary = ({
 
   const handleAnalyze = async () => {
     if (text.includes("price")) {
+      removeAll();
       setGenerateData("price");
       setGenerateInsight(false);
     } else if (text.includes("place")) {
