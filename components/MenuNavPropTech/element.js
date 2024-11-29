@@ -1,6 +1,9 @@
 import styled from "styled-components";
 
 export const WrapperMenu = styled.div`
+  position: relative;
+  z-index: 556;
+  background-color: white;
   .map {
     width: 75%;
   }

@@ -50,14 +50,23 @@ export const Wrapper = styled.div`
     cursor: pointer; /* Adds pointer cursor for the icon */
   }
 `;
-export const Overlay = styled.div`
-  position: absolute; /* Positioned inside the wrapper */
-  top: 18.5%;
-  width: 100vw; /* Cover the full screen width */
-  height: 88vh; /* Full screen height */
-  background-color: rgba(0, 0, 0, 0.2); /* Semi-transparent background */
-  z-index: 555; /* Make sure it sits behind the content */
+
+export const ParentWrapper = styled.div`
+  position: relative; /* Create a relative positioning context */
+  width: 100%; /* Full width */
+  height: 100vh; /* Full height of the viewport or whatever container size */
 `;
+
+export const Overlay = styled.div`
+  position: absolute; /* Positioned relative to ParentWrapper */
+  top: 0; /* Start 18.5% down from the top of ParentWrapper */
+  left: 0; /* Align to the left side of the ParentWrapper */
+  width: 100%; /* Full width of ParentWrapper */
+  height: 106%; /* Fill the remaining height of ParentWrapper */
+  background-color: rgba(0, 0, 0, 0.2); /* Semi-transparent background */
+  z-index: 555; /* Ensure it sits above other content */
+`;
+
 export const ButtonCustomFill = styled.div`
   box-sizing: border-box;
 
