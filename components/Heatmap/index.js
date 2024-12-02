@@ -669,7 +669,13 @@ const Map = () => {
           </ButtonOutlined>
           <DropdownMenu show={menuOpen}>
             <ul>
-              <li onClick={handleAiInsightBtn}>
+              <li
+                onClick={clickLabel === 2 ? handleAiInsightBtn : null}
+                style={{
+                  cursor: clickLabel === 2 ? "pointer" : "not-allowed",
+                  opacity: clickLabel === 2 ? 1 : 0.5,
+                }}
+              >
                 {clickLabel} selected locations (min.2 locations)
               </li>
               <li onClick={handleUploadSummary}>Upload CSV </li>
