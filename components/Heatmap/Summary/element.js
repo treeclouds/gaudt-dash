@@ -27,6 +27,11 @@ export const Wrapper = styled.div`
     flex-direction: row; /* Default, but keeping it for clarity */
     justify-content: space-between;
     align-items: center; /* Ensures vertical alignment on the same line */
+
+    position: sticky; /* Make this sticky */
+    top: 0; /* Position it at the top of the container when it sticks */
+    z-index: 10; /* Ensure it appears above other content */
+    background-color: white; /* Optional: Ensure background is solid to cover content underneath */
   }
 
   .title-section-insight {
