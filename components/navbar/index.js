@@ -119,7 +119,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
                 {sortedNames.map((val) => (
                   <MenuItem key={val.id} value={val.value}>
                     <img
-                      src={val.thumbnail}
+                      src={` https://api.gaudt.com/${val.thumbnail}`}
                       alt={val.name}
                       style={{ width: 20, height: 20, marginRight: 8 }} // Adjust size and spacing as needed
                     />
