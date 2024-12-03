@@ -4,7 +4,11 @@ export const Wrapper = styled.div`
   position: absolute;
   top: ${(props) => (props.dataType === "default" ? "195px" : "114px")};
   right: 0;
-  height: ${(props) => (props.dataType === "default" ? "88vh" : "88vh")};
+  height: ${(props) =>
+    props.dataType === "upload_summary" || props.dataType === "ai_insight"
+      ? "calc(100vh - 116px)"
+      : "calc(100vh - 196px)"};
+
   width: 28vw;
   background-color: white;
   z-index: 555;
@@ -67,7 +71,7 @@ export const Overlay = styled.div`
   top: 0; /* Start 18.5% down from the top of ParentWrapper */
   left: 0; /* Align to the left side of the ParentWrapper */
   width: 100%; /* Full width of ParentWrapper */
-  height: 106%; /* Fill the remaining height of ParentWrapper */
+  height: 100%; /* Fill the remaining height of ParentWrapper */
   background-color: rgba(0, 0, 0, 0.2); /* Semi-transparent background */
   z-index: 555; /* Ensure it sits above other content */
 `;

@@ -9,7 +9,7 @@ export const Wrapper = styled.div`
     margin: 0; /* Optional: Remove margin if not needed */
   }
   .scroll-container {
-    height: 50vh; /* Adjust height as needed */
+    height: calc(100vh - 196px - 330px);
     overflow-y: auto;
     padding: 8px;
     text-align: justify;
@@ -27,7 +27,7 @@ export const Wrapper = styled.div`
   }
 
   .scroll-container-uploadsection {
-    height: 120px; /* Adjust height as needed */
+    height: 17vh;
     overflow-y: auto;
     padding: 8px;
     text-align: justify;

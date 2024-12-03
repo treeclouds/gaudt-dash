@@ -747,7 +747,10 @@ const Map = () => {
         ref={mapContainer}
         style={{
           width: "100%",
-          height: "88vh",
+          height:
+            dataType === "upload_summary" || dataType === "ai_insight"
+              ? "calc(100vh - 116px)"
+              : "calc(100vh - 196px)",
         }}
       />
 
