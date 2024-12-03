@@ -244,7 +244,7 @@ export const getAllroadsforEnvironment = async (a) => {
 
 export const getAllCityListDropDownFunction = async () => {
   try {
-    const res = await fetch(`${BASE_URL_DEV}/frontend/config?city=all`);
+    const res = await fetch(`${BASE_URL_DEV}/frontend/config?value=all`);
     const data = await res.json();
     return data;
   } catch (error) {

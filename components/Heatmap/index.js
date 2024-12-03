@@ -48,7 +48,8 @@ const Map = () => {
   const [searchPoint, setSearchPoint] = useState([]);
   const [displaySummary, setDisplaySummary] = useState(false);
   const [inputValue, setInputValue] = useState(""); // State to store text input
-  const { sharedValue, userID } = useSharedState();
+  const { sharedValue, userID, cityDetail } = useSharedState();
+  console.log("cityDetail", cityDetail);
   const [heatmapData, setHeatmapData] = useState([]);
   const [poiData, setPOI] = useState([]);
   const [clickedCoordinates, setClickedCoordinates] = useState([]);
@@ -545,8 +546,7 @@ const Map = () => {
   };
 
   useEffect(() => {
-    const cityKey = Object.keys(city).find((key) => city[key] === sharedValue);
-    const coordinates = cityKey ? cityCoordinates[cityKey] : null;
+    const coordinates = cityDetail?.coordinates;
 
     if (coordinates) {
       if (!map.current) {
@@ -554,17 +554,17 @@ const Map = () => {
         map.current = new maplibregl.Map({
           container: mapContainer.current,
           style: `https://api.maptiler.com/maps/streets/style.json?key=T8ZBOZJf4snl6qVofKeC`,
-          center: [coordinates.lng, coordinates.lat],
+          center: [coordinates?.[1], coordinates?.[0]],
           zoom: 12,
         });
 
         map.current.addControl(new maplibregl.NavigationControl(), "top-right");
       } else {
         // If the map already exists, change the center to the new coordinates
-        map.current.setCenter([coordinates.lng, coordinates.lat]);
+        map.current.setCenter([coordinates?.[1], coordinates?.[0]]);
       }
     }
-  }, [sharedValue]);
+  }, [sharedValue, cityDetail]);
   // useEffect(() => {
   //   if (map.current) {
 

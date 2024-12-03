@@ -117,7 +117,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
                 }}
               >
                 {sortedNames.map((val) => (
-                  <MenuItem key={val.id} value={val.name}>
+                  <MenuItem key={val.id} value={val.value}>
                     <img
                       src={val.thumbnail}
                       alt={val.name}

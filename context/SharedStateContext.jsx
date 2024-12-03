@@ -3,7 +3,7 @@ import React, { createContext, useState, useContext, useEffect } from "react";
 const SharedStateContext = createContext();
 
 export const SharedStateProvider = ({ children }) => {
-  const [sharedValue, setSharedValue] = useState("Jakarta");
+  const [sharedValue, setSharedValue] = useState("jakarta");
   const [cityDetail, setCityDetail] = useState(null);
   const [userID, setUserID] = useState(0);
   useEffect(() => {
@@ -12,7 +12,7 @@ export const SharedStateProvider = ({ children }) => {
         // First request for city details
         const formattedCity = sharedValue.toLowerCase().replace(/\s+/g, "_");
         const cityResponse = await fetch(
-          `https://api.gaudt.com/frontend/config?city=${formattedCity}`
+          `https://api.gaudt.com/frontend/config?value=${formattedCity}`
         );
 
         if (!cityResponse.ok) {
