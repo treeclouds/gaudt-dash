@@ -1,4 +1,5 @@
 import React from "react";
+import Loading from "react-loading";
 import styled from "styled-components";
 
 const data = [
@@ -57,27 +58,29 @@ const BoldText = styled.span`
   font-weight: bold;
 `;
 
-const App = () => {
+const App = ({ loadingInsight }) => {
   return (
     <Container>
-      {data.map((location, index) => (
-        <LocationContainer key={index}>
-          <Title className="t14-bold">{location.title}</Title>
-          <div>
-            {location.description.map((desc, i) => (
-              <Description key={i} className="t14-regular">
-                {desc.split(" ").map((word, idx) => {
-                  // Check if the word is "Cafe", "Bakery", or "Restaurant" and make it bold
-                  if (["Bakeries", "Cafes", "Restaurants"].includes(word)) {
-                    return <BoldText key={idx}>{word} </BoldText>;
-                  }
-                  return <span key={idx}>{word} </span>;
-                })}
-              </Description>
-            ))}
-          </div>
-        </LocationContainer>
-      ))}
+      {loadingInsight && <Loading type={"bars"} color={"#625ADF"} />}
+      {!loadingInsight &&
+        data.map((location, index) => (
+          <LocationContainer key={index}>
+            <Title className="t14-bold">{location.title}</Title>
+            <div>
+              {location.description.map((desc, i) => (
+                <Description key={i} className="t14-regular">
+                  {desc.split(" ").map((word, idx) => {
+                    // Check if the word is "Cafe", "Bakery", or "Restaurant" and make it bold
+                    if (["Bakeries", "Cafes", "Restaurants"].includes(word)) {
+                      return <BoldText key={idx}>{word} </BoldText>;
+                    }
+                    return <span key={idx}>{word} </span>;
+                  })}
+                </Description>
+              ))}
+            </div>
+          </LocationContainer>
+        ))}
     </Container>
   );
 };

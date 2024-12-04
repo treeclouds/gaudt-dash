@@ -76,6 +76,20 @@ export const Overlay = styled.div`
   z-index: 555; /* Ensure it sits above other content */
 `;
 
+export const OverlayLoading = styled.div`
+  position: absolute; /* Positioned relative to ParentWrapper */
+  top: 196px; /* Start 18.5% down from the top of ParentWrapper */
+  left: 0; /* Align to the left side of the ParentWrapper */
+  width: 100%; /* Full width of ParentWrapper */
+  height: calc(100vh - 196px); /* Fill the remaining height of ParentWrapper */
+  background-color: rgba(0, 0, 0, 0.2); /* Semi-transparent background */
+  z-index: 555; /* Ensure it sits above other content */
+
+  display: flex; /* Enable flexbox */
+  justify-content: center; /* Center horizontally */
+  align-items: center; /* Center vertically */
+`;
+
 export const ButtonCustomFill = styled.div`
   box-sizing: border-box;
 

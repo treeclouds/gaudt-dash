@@ -49,8 +49,17 @@ export const WrapperMenu = styled.div`
     margin-top: 12px;
     margin-bottom: 12px;
     margin-right: 20px;
+    float: right;
   }
 
+  .rightContent-solo {
+    display: grid;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+
+    float: right;
+  }
   .btnIcon {
     display: flex;
     flex-direction: row;
@@ -60,6 +69,7 @@ export const WrapperMenu = styled.div`
     width: 36px;
     height: 36px;
     cursor: pointer;
+    float: right;
   }
 
   .btn {

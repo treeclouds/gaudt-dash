@@ -102,3 +102,9 @@ export const ColorDot = styled.div`
   background-color: ${({ color }) =>
     color || "#000"}; /* Default color if none provided */
 `;
+
+export const LoadingWrapper = styled.div`
+  display: grid;
+  justify-content: center;
+  align-items: center;
+`;

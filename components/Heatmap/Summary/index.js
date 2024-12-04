@@ -3,6 +3,7 @@ import {
   ButtonCustomFill,
   ButtonCustomOutlined,
   Overlay,
+  OverlayLoading,
   Wrapper,
 } from "./element";
 import CloseIcon from "@mui/icons-material/Close";
@@ -14,6 +15,7 @@ import {
   Button,
   Typography,
 } from "@mui/material";
+import Loading from "react-loading";
 
 const DataModal = ({ open, onClose, onConfirm }) => {
   return (
@@ -58,6 +60,9 @@ const Summary = ({
   setDataType,
   updateMarkerAndCircle,
   locationCountRef,
+  loadingData,
+  loadingInsight,
+  setClickLabel,
 }) => {
   const [open, setOpen] = useState(false);
   const [generateInsight, setGenerateInsight] = useState(false);
@@ -65,11 +70,12 @@ const Summary = ({
   const handleConfirm = () => {
     handleCloseSummary();
     setOpen(false);
+    setClickLabel(0);
   };
   const renderContent = () => {
     switch (dataType) {
       case "ai_insight":
-        return <AiSummary />;
+        return <AiSummary loadingInsight={loadingInsight} />;
       case "upload_summary":
         return (
           <UploadSectionSummary
@@ -80,7 +86,12 @@ const Summary = ({
           />
         );
       default:
-        return <TwoPointSummary clickedCoordinates={clickedCoordinates} />;
+        return (
+          <TwoPointSummary
+            loadingData={loadingData}
+            clickedCoordinates={clickedCoordinates}
+          />
+        );
     }
   };
 
@@ -125,7 +136,7 @@ const Summary = ({
             <div className="title-section">
               <p className="t18-semibold">Selected Area</p>
               <p>|</p>
-              <p>POI within 200m²</p>
+              <p>POIs within 200m radius</p>
             </div>
 
             <CloseIcon
@@ -150,6 +161,7 @@ const Summary = ({
   return (
     <>
       {dataType === "upload_summary" && !generateInsight && <Overlay />}
+      {loadingData && <OverlayLoading />}
 
       <Wrapper dataType={dataType}>
         {renderTitle()}

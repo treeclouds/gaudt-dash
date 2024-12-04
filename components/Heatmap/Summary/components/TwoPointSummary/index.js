@@ -2,12 +2,14 @@ import React from "react";
 import {
   ColorDot,
   ContentWrapper,
+  LoadingWrapper,
   Wrapper,
   WrapperTwoPointSummary,
 } from "./element";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
+import Loading from "react-loading";
 
-const selectedAreaComponent = ({ clickedCoordinates }) => {
+const selectedAreaComponent = ({ clickedCoordinates, loadingData }) => {
   const dummyData = [
     {
       category: "bakery",
@@ -82,104 +84,116 @@ const selectedAreaComponent = ({ clickedCoordinates }) => {
   let locationName2 = "Jl. Tanjung Duren No.23, Kediri. Jakarta Selatan";
   return (
     <Wrapper>
-      <div className="content-wrapper">
-        <>
-          <div className="header-content">
-            <div>
-              <LocationOnIcon sx={{ color: "#F04438" }} />
-              <p className="t14-bold">Location 1</p>
+      {loadingData ? (
+        <LoadingWrapper>
+          <Loading type={"bars"} color={"#625ADF"} />
+        </LoadingWrapper>
+      ) : (
+        <div className="content-wrapper">
+          <>
+            <div className="header-content">
+              <div>
+                <LocationOnIcon sx={{ color: "#F04438" }} />
+                <p className="t14-bold">Location 1</p>
+              </div>
+
+              <p className="t14-regular">
+                {shortenLocationName(locationName1)}
+              </p>
             </div>
-
-            <p className="t14-regular">{shortenLocationName(locationName1)}</p>
-          </div>
-
-          <div className="scroll-container">
-            {dummyData.map((item, index) => (
-              <ContentWrapper key={index}>
-                <div className="title">
-                  <ColorDot color={item.color} />
-                  <label className=" t14-regular title-category">
-                    {item.category}
+            <div className="scroll-container">
+              {dummyData.map((item, index) => (
+                <ContentWrapper key={index}>
+                  <div className="title">
+                    <ColorDot color={item.color} />
+                    <label className=" t14-regular title-category">
+                      {item.category}
+                    </label>
+                  </div>
+                  <label className="t14-regular">
+                    Total POIs: <strong>{item.total_poi_per_category}</strong>
                   </label>
-                </div>
-                <label className="t14-regular">
-                  Total POIs: <strong>{item.total_poi_per_category}</strong>
-                </label>
-                <hr />
+                  <hr />
 
-                <label className="t14-regular blue-title">
-                  Highest Density Score
-                </label>
-                <br />
-                <label className="t14-regular">
-                  {item.highest_density_poi_name_per_category} :{" "}
-                  <strong>{item.highest_density_score_per_category}</strong>
-                </label>
-                <br />
-                <label className="t14-regular blue-title">
-                  Lowest Density Score
-                </label>
-                <br />
-                <label className="t14-regular">
-                  {item.lowest_density_poi_name_per_category} :{" "}
-                  <strong>{item.lowest_density_score_per_category}</strong>
-                </label>
-              </ContentWrapper>
-            ))}
-          </div>
-        </>
-        <hr className="separate-section" />
-        {/* this code temporary only */}
-        {clickedCoordinates.length > 0 &&
-          clickedCoordinates?.length % 2 === 0 && (
-            <>
-              <div className="header-content">
-                <div>
-                  <LocationOnIcon sx={{ color: "#F04438" }} />
-                  <p className="t14-bold">Location 2</p>
-                </div>
+                  <label className="t14-regular blue-title">
+                    Highest Density | trips per day 400m radius
+                  </label>
+                  <br />
+                  <label className="t14-regular">
+                    {item.highest_density_poi_name_per_category} :{" "}
+                    <strong>{item.highest_density_score_per_category}</strong>
+                  </label>
+                  <br />
+                  <label className="t14-regular blue-title">
+                    Lowest Density | trips per day 400m radius
+                  </label>
+                  <br />
+                  <label className="t14-regular">
+                    {item.lowest_density_poi_name_per_category} :{" "}
+                    <strong>{item.lowest_density_score_per_category}</strong>
+                  </label>
+                </ContentWrapper>
+              ))}
+            </div>
+          </>
+          <hr className="separate-section" />
+          {/* this code temporary only */}
+          {clickedCoordinates.length > 0 &&
+            clickedCoordinates?.length % 2 === 0 && (
+              <>
+                <div className="header-content">
+                  <div>
+                    <LocationOnIcon sx={{ color: "#F04438" }} />
+                    <p className="t14-bold">Location 2</p>
+                  </div>
 
-                <p className="t14-regular">
-                  {shortenLocationName(locationName2)}
-                </p>
-              </div>
-              <div className="scroll-container">
-                {dummyData2.map((item, index) => (
-                  <ContentWrapper key={index}>
-                    <div className="title">
-                      <ColorDot color={item.color} />
-                      <label className=" t14-regular title-category">
-                        {item.category}
+                  <p className="t14-regular">
+                    {shortenLocationName(locationName2)}
+                  </p>
+                </div>
+                <div className="scroll-container">
+                  {dummyData2.map((item, index) => (
+                    <ContentWrapper key={index}>
+                      <div className="title">
+                        <ColorDot color={item.color} />
+                        <label className=" t14-regular title-category">
+                          {item.category}
+                        </label>
+                      </div>
+                      <label className="t14-regular">
+                        Total POIs:{" "}
+                        <strong>{item.total_poi_per_category}</strong>
                       </label>
-                    </div>
-                    <label className="t14-regular">
-                      Total POIs: <strong>{item.total_poi_per_category}</strong>
-                    </label>
-                    <hr />
+                      <hr />
 
-                    <label className="t14-regular blue-title">
-                      Highest Density Score
-                    </label>
-                    <br />
-                    <label className="t14-regular">
-                      {item.highest_density_poi_name_per_category} :{" "}
-                      <strong>{item.highest_density_score_per_category}</strong>
-                    </label>
-                    <br />
-                    <label className="t14-regular blue-title">
-                      Lowest Density Score
-                    </label>
-                    <br />
-                    <label className="t14-regular">
-                      {item.lowest_density_poi_name_per_category} :{" "}
-                      <strong>{item.lowest_density_score_per_category}</strong>
-                    </label>
-                  </ContentWrapper>
-                ))}
-              </div>
-            </>
-          )}
-      </div>
+                      <label className="t14-regular blue-title">
+                        Highest Density | trips per day 400m radius
+                      </label>
+                      <br />
+                      <label className="t14-regular">
+                        {item.highest_density_poi_name_per_category} :{" "}
+                        <strong>
+                          {item.highest_density_score_per_category}
+                        </strong>
+                      </label>
+                      <br />
+                      <label className="t14-regular blue-title">
+                        Lowest Density | trips per day 400m radius
+                      </label>
+                      <br />
+                      <label className="t14-regular">
+                        {item.lowest_density_poi_name_per_category} :{" "}
+                        <strong>
+                          {item.lowest_density_score_per_category}
+                        </strong>
+                      </label>
+                    </ContentWrapper>
+                  ))}
+                </div>
+              </>
+            )}
+        </div>
+      )}
     </Wrapper>
   );
 };

@@ -61,7 +61,7 @@ const Map = () => {
     time_period: "default",
     date_pick: "1",
   });
-
+  const [loadingData, setLoadingData] = useState(false);
   const userIDRef = useRef(userID); // Create a ref to store the latest userID
 
   useEffect(() => {
@@ -124,6 +124,12 @@ const Map = () => {
     if (latestClick.current.lng === lng && latestClick.current.lat === lat) {
       return;
     }
+
+    setLoadingData(true);
+
+    setTimeout(() => {
+      setLoadingData(false); // After 3 seconds, set loading state to false
+    }, 3000);
 
     latestClick.current = { lng, lat };
     setIsFetchingData(true);
@@ -636,11 +642,17 @@ const Map = () => {
   }, []);
 
   const handleAiInsightBtn = () => {
+    toggleMenu();
     setDisplaySummary(true);
     setDataType("ai_insight");
+    setLoadingInsight(true);
+    setTimeout(() => {
+      setLoadingInsight(false); // After 3 seconds, set loading state to false
+    }, 3000);
   };
 
   const handleUploadSummary = () => {
+    toggleMenu();
     setDisplaySummary(true);
     setDataType("upload_summary");
   };
@@ -652,6 +664,7 @@ const Map = () => {
   };
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [loadingInsight, setLoadingInsight] = useState(false);
 
   const toggleMenu = () => setMenuOpen((prev) => !prev);
   return (
@@ -762,10 +775,13 @@ const Map = () => {
           setDataType={setDataType}
           clickedCoordinates={clickedCoordinates}
           removeAll={removeEntireElementOnMap}
+          setClickLabel={setClickLabel}
           resetAll={resetAll}
           setIsClickDisabled={setIsClickDisabled}
           setClickCount={setClickCount}
           setDisplaySummary={setDisplaySummary}
+          loadingData={loadingData}
+          loadingInsight={loadingInsight}
         />
       ) : null}
 

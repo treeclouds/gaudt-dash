@@ -308,7 +308,7 @@ const UploadSectionSummary = ({
                       <hr />
 
                       <label className="t14-regular blue-title">
-                        Highest Density Score
+                        Highest Density | trips per day 400m radius
                       </label>
                       <br />
                       <label className="t14-regular">
@@ -319,7 +319,7 @@ const UploadSectionSummary = ({
                       </label>
                       <br />
                       <label className="t14-regular blue-title">
-                        Lowest Density Score
+                        Lowest Density | trips per day 400m radius
                       </label>
                       <br />
                       <label className="t14-regular">
@@ -362,7 +362,7 @@ const UploadSectionSummary = ({
                       <hr />
 
                       <label className="t14-regular blue-title">
-                        Highest Density Score
+                        Highest Density | trips per day 400m radius
                       </label>
                       <br />
                       <label className="t14-regular">
@@ -373,7 +373,7 @@ const UploadSectionSummary = ({
                       </label>
                       <br />
                       <label className="t14-regular blue-title">
-                        Lowest Density Score
+                        Lowest Density | trips per day 400m radius
                       </label>
                       <br />
                       <label className="t14-regular">
