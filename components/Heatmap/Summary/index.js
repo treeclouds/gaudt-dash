@@ -103,7 +103,7 @@ const Summary = ({
             <div className="title-section-insight">
               <p className="t18-semibold">Insight result</p>
               <label className="t14-regular">
-                Insights driven by Artificial Intelligence.
+                Insights driven powered by GPT4
               </label>
             </div>
 
