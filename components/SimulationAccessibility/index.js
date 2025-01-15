@@ -17,6 +17,7 @@ import {
 import { CustomMarker, Wrapper } from "./element";
 import Summary from "./Summary";
 import Search from "./dropDownSearch";
+import { useSharedState } from "../../context/SharedStateContext";
 
 const AccessibilityMenu = () => {
   const intialData = [
@@ -157,8 +158,7 @@ const AccessibilityMenu = () => {
       setPoiData(null);
       setIconBuildings(null);
       setDeletedCategory(initialCategories);
-    setTotalNewScore(0);
-
+      setTotalNewScore(0);
     };
   }, [viewport]); // eslint-disable-line
   const filteredDisplayCategory = initialCategories.filter(
@@ -183,6 +183,21 @@ const AccessibilityMenu = () => {
   const handleZoom = (newZoom) => {
     setZoom(Math.round(newZoom));
   };
+  const { sharedValue, cityDetail } = useSharedState();
+  useEffect(() => {
+    if (
+      cityDetail &&
+      Array.isArray(cityDetail.coordinates) &&
+      cityDetail.coordinates.length >= 2
+    ) {
+      setViewport((prevViewport) => ({
+        ...prevViewport,
+        latitude: cityDetail.coordinates[0],
+        longitude: cityDetail.coordinates[1],
+      }));
+      setMiniReload((prevReload) => !prevReload); // More common toggle approach
+    }
+  }, [sharedValue, cityDetail]);
 
   const commonMapView = (
     <Map

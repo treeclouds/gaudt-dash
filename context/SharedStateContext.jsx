@@ -3,7 +3,7 @@ import React, { createContext, useState, useContext, useEffect } from "react";
 const SharedStateContext = createContext();
 
 export const SharedStateProvider = ({ children }) => {
-  const [sharedValue, setSharedValue] = useState("jakarta");
+  const [sharedValue, setSharedValue] = useState("global");
   const [cityDetail, setCityDetail] = useState(null);
   const [userID, setUserID] = useState(0);
   useEffect(() => {

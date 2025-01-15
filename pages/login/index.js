@@ -63,7 +63,7 @@ const Login = () => {
       lowerArea.includes(city.toLowerCase())
     );
 
-    setSharedValue(foundCity || cityListConfig.GLOBAL);
+    setSharedValue(foundCity || "global");
   }
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
