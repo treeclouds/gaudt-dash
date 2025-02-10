@@ -27,8 +27,10 @@ import HTClassic from "./H+TClassic";
 import CesiumMap from "./CesiumMap";
 import NotSupportedPage from "./NotSupportedPage";
 import Heatmap from "./Heatmap";
+import MultiModalAccess from "./MultiModalAccessComponent";
 
 export {
+  MultiModalAccess,
   Heatmap,
   NotSupportedPage,
   CesiumMap,

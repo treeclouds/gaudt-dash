@@ -5,6 +5,7 @@ import {
   MenuNavGoodCity,
   AmenitiesAccessComponents,
   NotSupportedPage,
+  MultiModalAccess,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -25,6 +26,21 @@ const Accessibility = () => {
       name: "Amenities Access Simulator",
       icon: "/icons/monitorActive.svg",
       slug: "simulation",
+    },
+    {
+      name: "Multimodal Access",
+      icon: "/icons/monitorActive.svg",
+      slug: "multimodal-access",
+    },
+    {
+      name: "Amenity Demand",
+      icon: "/icons/monitorActive.svg",
+      slug: "amenity-demand",
+    },
+    {
+      name: "Amenity Gap",
+      icon: "/icons/monitorActive.svg",
+      slug: "amenity-gap",
     },
   ];
 
@@ -67,36 +83,48 @@ const Accessibility = () => {
 
   const router = useRouter();
 
-  useEffect(() => {
-    if (sharedValue === city.GLOBAL) {
-      router.push("/goodcity/amenities-access");
-    } else if (sharedValue && cityDetail && cityDetail.section_visibility) {
-      const { amenities_access, amenities_access_simulator } =
-        cityDetail.section_visibility.explore_infrastructure;
+  // useEffect(() => {
+  //   if (sharedValue === city.GLOBAL) {
+  //     router.push("/goodcity/amenities-access");
+  //   } else if (sharedValue && cityDetail && cityDetail.section_visibility) {
+  //     const { amenities_access, amenities_access_simulator } =
+  //       cityDetail.section_visibility.explore_infrastructure;
 
-      if (amenities_access && amenities_access_simulator) {
-        router.push("/goodcity/amenities-access");
-      } else if (amenities_access) {
-        router.push("/goodcity/amenities-access");
-      } else if (amenities_access_simulator) {
-        router.push("/goodcity/simulation");
-      } else {
-        router.push("/goodcity/notsupport");
-      }
+  //     if (amenities_access && amenities_access_simulator) {
+  //       router.push("/goodcity/amenities-access");
+  //     } else if (amenities_access) {
+  //       router.push("/goodcity/amenities-access");
+  //     } else if (amenities_access_simulator) {
+  //       router.push("/goodcity/simulation");
+  //     } else {
+  //       router.push("/goodcity/notsupport");
+  //     }
+  //   }
+  // }, [sharedValue, cityDetail]);
+
+  const renderComponent = (slug) => {
+    if (slug === "amenities-access") {
+      return <AmenitiesAccessComponents />;
+    } else if (slug === "simulation") {
+      return <SimulationAccessibility />;
+    } else if (slug === "multimodal-access") {
+      return <MultiModalAccess />;
+    } else if (slug === "amenity-demand") {
+      return <NotSupportedPage />;
+    } else if (slug === "amenity-gap") {
+      return <NotSupportedPage />;
+    } else {
+      return <NotSupportedPage />;
     }
-  }, [sharedValue, cityDetail]);
+  };
+
   return (
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
       <Navbar title="Access to Amenities" handleDrawerOpen={handleDrawerOpen} />
       <MenuNavGoodCity {...menuNavProps} />
-      {router.query.slug === "amenities-access" ? (
-        <AmenitiesAccessComponents />
-      ) : router.query.slug === "simulation" ? (
-        <SimulationAccessibility />
-      ) : (
-        <NotSupportedPage />
-      )}
+
+      {renderComponent(router.query.slug)}
     </>
   );
 };

@@ -48,6 +48,7 @@ export const menuList = {
         "Enable transportation sector policy makers to effectively assess CO2 emissions with our environmental dashboard. Use data-driven insights to target and enhance green transportation solutions in areas of greatest need for sustainable urban planning",
       location: "/environment",
     },
+
     {
       id: 5,
       title: "Access to Amenities",
@@ -120,6 +121,17 @@ export const menuList = {
       logo: "/icons/road-planner-icon.svg",
       logoDisable: "/icons/road-planner-icon-disable.svg",
       location: "/accessibility/route-planner",
+    },
+  ],
+  infra2: [
+    {
+      id: 12,
+      title: "Urban Heat Island",
+      disable: true,
+      logo: "/icons/environmental-icon.svg",
+      logoDisable: "/icons/environmental-icon-disable.svg",
+      description: "Urban Heat Island",
+      location: "/",
     },
   ],
 };

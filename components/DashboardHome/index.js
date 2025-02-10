@@ -1,5 +1,11 @@
 import React from "react";
-import { Wrapper, ContentWrapper, CardItem, DisableWrapper } from "./element";
+import {
+  Wrapper,
+  ContentWrapper,
+  CardItem,
+  DisableWrapper,
+  ContentWrapperAdditional,
+} from "./element";
 import Image from "next/image";
 import moment from "moment";
 import { useRouter } from "next/router";
@@ -62,6 +68,9 @@ const DashboardHome = ({ token }) => {
       };
     }
 
+    return item;
+  });
+  const filteredInfra2Dummy = menuList.infra2.map((item) => {
     return item;
   });
 
@@ -214,6 +223,58 @@ const DashboardHome = ({ token }) => {
           );
         })}
       </ContentWrapper>
+
+      <ContentWrapperAdditional>
+        <div></div>
+        <div>
+          {filteredInfra2Dummy?.map((val, index) => {
+            return (
+              <CardItem
+                key={index}
+                disable={val.disable}
+                onClick={() => {
+                  if (!val.disable) {
+                    handleClick(val.location);
+                  }
+                }}
+              >
+                <div className="header-card">
+                  <div>
+                    <Image
+                      className="image-logo"
+                      src={val?.logo}
+                      alt={val?.logo}
+                      width={58}
+                      height={58}
+                    />
+                  </div>
+                  {val.disable ? null : (
+                    <CustomTooltip title={val.description || "oke"}>
+                      <Image
+                        src="/icons/info_1.svg"
+                        alt="Info Icon"
+                        width={24}
+                        height={24}
+                      />
+                    </CustomTooltip>
+                  )}
+                </div>
+                <div className="t18-bold title-card ">{val.title}</div>
+                {val.date === "Coming soon" ? (
+                  <button className="btn-comingsoon t12-regular">
+                    Coming soon
+                  </button>
+                ) : (
+                  <div className="t12-regular footer-card">
+                    {/* Viewed: {val.date} */}
+                  </div>
+                )}
+              </CardItem>
+            );
+          })}
+        </div>
+      </ContentWrapperAdditional>
+
       <ContentWrapper>
         {filteredPeopleDummy?.length > 0 ? (
           <div>

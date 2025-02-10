@@ -16,14 +16,14 @@ export const WrapperMenu = styled.div`
 
   .navBox {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     padding: 0px;
-    gap: 30px;
+    gap: 1rem;
 
     margin-right: auto;
     margin-top: 20px;
     margin-left: 20px;
-    width: 50%;
+    width: 70%;
     height: 40px;
     /* background-color: blue; */
   }

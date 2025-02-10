@@ -2,7 +2,7 @@ import styled from "styled-components";
 
 export const Wrapper = styled.div`
   display: grid;
-  row-gap: 2rem;
+  row-gap: 1rem;
   padding: 5% 2%;
 `;
 
@@ -14,6 +14,10 @@ export const ContentWrapper = styled.div`
   padding: 2% 2%;
   border-radius: 25px;
   background-color: ${(props) => props.color};
+`;
+
+export const ContentWrapperAdditional = styled(ContentWrapper)`
+  padding: 0 2%;
 `;
 
 export const CardItem = styled.div`
