@@ -50,7 +50,12 @@ const extractPolygonCoordinates = (coordinates) => {
 
   // console.log("longestArray", longestArray);
 
-  const flatArrayCoordinate = coordinates.flat(Infinity);
+  const longestArray = coordinates.reduce((longest, current) => {
+    return current;
+  }, []);
+
+  console.log("longestArray", longestArray);
+  const flatArrayCoordinate = longestArray.flat(Infinity);
   let finalCoordinate = flatArrayCoordinate.reduce(
     (acc, value, index, array) => {
       if (index % 2 === 0) {
