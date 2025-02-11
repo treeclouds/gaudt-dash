@@ -529,7 +529,7 @@ const AccessibilityMenu = () => {
     } else {
       const encodedName = encodeURIComponent(globalAreaA.name);
       fetchDataAndSetPolygon(
-        `${BASE_URL_DEV}/goodcity/score?city=New%20York&location=${encodedName}&level=nta&f=geojson`,
+        `${BASE_URL_DEV}/goodcity/score?city=new_york&location=${encodedName}&level=nta&f=geojson`,
         setPolygonStart
       );
     }
@@ -541,7 +541,7 @@ const AccessibilityMenu = () => {
     } else {
       const encodedName = encodeURIComponent(globalAreaB.name);
       fetchDataAndSetPolygon(
-        `${BASE_URL_DEV}/goodcity/score?city=New%20York&location=${encodedName}&level=nta&f=geojson`,
+        `${BASE_URL_DEV}/goodcity/score?city=new_york&location=${encodedName}&level=nta&f=geojson`,
         setPolygonEnd
       );
     }

@@ -264,7 +264,7 @@ export async function getDataAccessibilityFunction(payload, city = "jakarta") {
 export async function getGoodCitySuggestionFunction(payload, city = "jakarta") {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/locations?city=New%20York&level=nta`, {})
+      .get(`${BASE_URL_DEV}/goodcity/locations?city=new_york&level=nta`, {})
       .then((res) => {
         resolve(res);
       })
@@ -276,7 +276,7 @@ export async function getGoodCitySuggestionFunction(payload, city = "jakarta") {
 export async function getNewGoodCitySuggestionFunction() {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/locations?city=New%20York&level=nta`, {})
+      .get(`${BASE_URL_DEV}/goodcity/locations?city=new_york&level=nta`, {})
       .then((res) => {
         resolve(res);
       })
@@ -348,7 +348,7 @@ export async function getChoroplethDataFunction(levelType) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=New%20York&f=geojson&level=${levelType}`,
+        `${BASE_URL_DEV}/goodcity/score?city=new_york&f=geojson&level=${levelType}`,
         {}
       )
       .then((res) => {
@@ -364,7 +364,7 @@ export async function getChoroplethPointDataFunction(levelType) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=New%20York&type=point&f=geojson&level=${levelType}`,
+        `${BASE_URL_DEV}/goodcity/score?city=new_york&type=point&f=geojson&level=${levelType}`,
         {}
       )
       .then((res) => {
@@ -423,7 +423,7 @@ export async function getSearchResultFunction(address) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=New%20York&location=${encodeURIComponent(
+        `${BASE_URL_DEV}/goodcity/score?city=new_york&location=${encodeURIComponent(
           address
         )}&f=json`
       )
@@ -454,7 +454,7 @@ export async function getPOIGoogleMap(payload, apiKey) {
 export async function getPOICategorySimulationFunction() {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/poicategories?city=New%20York`)
+      .get(`${BASE_URL_DEV}/goodcity/poicategories?city=new_york`)
       .then((res) => {
         resolve(res);
       })
@@ -468,7 +468,7 @@ export async function getSimulationAccesibilityScoreFunction(coordinate) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=New%20York&coordinates=${coordinate}&type=accessibility&f=json`
+        `${BASE_URL_DEV}/goodcity/score?city=new_york&coordinates=${coordinate}&type=accessibility&f=json`
       )
       .then((res) => {
         resolve(res);
@@ -504,7 +504,7 @@ export async function getSummaryDetailNewGoodCityFunction(location) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=New%20York&location=${encodedLocation}&f=json`
+        `${BASE_URL_DEV}/goodcity/score?city=new_york&location=${encodedLocation}&f=json`
       )
       .then((res) => {
         resolve(res);

@@ -18,6 +18,11 @@ const Accessibility = () => {
 
   const MenuList = [
     {
+      name: "Multimodal Access",
+      icon: "/icons/monitorActive.svg",
+      slug: "multimodal-access",
+    },
+    {
       name: "Amenities Access",
       icon: "/icons/monitorActive.svg",
       slug: "amenities-access",
@@ -27,11 +32,7 @@ const Accessibility = () => {
       icon: "/icons/monitorActive.svg",
       slug: "simulation",
     },
-    {
-      name: "Multimodal Access",
-      icon: "/icons/monitorActive.svg",
-      slug: "multimodal-access",
-    },
+
     {
       name: "Amenity Demand",
       icon: "/icons/monitorActive.svg",
