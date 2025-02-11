@@ -344,11 +344,11 @@ export async function getGlossaryList(mode = "reports") {
   });
 }
 
-export async function getChoroplethDataFunction(levelType) {
+export async function getChoroplethDataFunction(levelType, city = "new_york") {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=new_york&f=geojson&level=${levelType}`,
+        `${BASE_URL_DEV}/goodcity/score?city=${city}&f=geojson&level=${levelType}`,
         {}
       )
       .then((res) => {
@@ -360,11 +360,14 @@ export async function getChoroplethDataFunction(levelType) {
   });
 }
 
-export async function getChoroplethPointDataFunction(levelType) {
+export async function getChoroplethPointDataFunction(
+  levelType,
+  city = "new_york"
+) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=new_york&type=point&f=geojson&level=${levelType}`,
+        `${BASE_URL_DEV}/goodcity/score?city=${city}&type=point&f=geojson&level=${levelType}`,
         {}
       )
       .then((res) => {
@@ -419,11 +422,11 @@ export async function getWalkScoreFunction(lat, lon, address, apiKey) {
   });
 }
 
-export async function getSearchResultFunction(address) {
+export async function getSearchResultFunction(address, city = "new_york") {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=new_york&location=${encodeURIComponent(
+        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${encodeURIComponent(
           address
         )}&f=json`
       )

@@ -27,10 +27,11 @@ import moment from "moment";
 import { debounce } from "lodash";
 import PersonPinCircleIcon from "@mui/icons-material/PersonPinCircle";
 import Search from "./dropDownSearch";
-const useSearchResults = (searchTerm, setResultData) => {
+import { useSharedState } from "../../context/SharedStateContext";
+const useSearchResults = (searchTerm, setResultData, sharedValue) => {
   useEffect(() => {
     const fetchSearchResults = async () => {
-      const result = await getSearchResultFunction(searchTerm);
+      const result = await getSearchResultFunction(searchTerm, sharedValue);
       if (result.status === 200) {
         setResultData(result.data);
       }
@@ -109,7 +110,7 @@ const AccessibilityMenu = () => {
   useEffect(() => {
     const fetchChoroplethData = async (levelType) => {
       try {
-        const result = await getChoroplethDataFunction(levelType);
+        const result = await getChoroplethDataFunction(levelType, sharedValue);
         const url = result.data.url + `?request_time=${moment().format()}`;
         const response = await fetch(url);
         if (!response.ok) {
@@ -126,7 +127,7 @@ const AccessibilityMenu = () => {
 
     const fetchChoroplethPointData = async (levelType) => {
       try {
-        const result = await getChoroplethPointDataFunction(levelType);
+        const result = await getChoroplethPointDataFunction(levelType, city);
         const url = result.data.url + `?request_time=${moment().format()}`;
         const response = await fetch(url);
         if (!response.ok) {
@@ -140,12 +141,17 @@ const AccessibilityMenu = () => {
     };
 
     const fetchDataBasedOnZoom = debounce(async () => {
-      if (zoom <= 10) {
-        await fetchChoroplethData("borough");
-        await fetchChoroplethPointData("borough");
-      } else if (zoom >= 11) {
-        await fetchChoroplethData("nta");
-        await fetchChoroplethPointData("nta");
+      if (sharedValue === "singapore") {
+        await fetchChoroplethData("subzone");
+        await fetchChoroplethPointData("subzone");
+      } else {
+        if (zoom <= 10) {
+          await fetchChoroplethData("borough");
+          await fetchChoroplethPointData("borough");
+        } else if (zoom >= 11) {
+          await fetchChoroplethData("nta");
+          await fetchChoroplethPointData("nta");
+        }
       }
     }, 300); // Adjust the debounce delay as needed
 
@@ -156,8 +162,8 @@ const AccessibilityMenu = () => {
     };
   }, [zoom]);
 
-  useSearchResults(searching, setResultDataSearch);
-  useSearchResults(searchingAreaB, setResultDataSearchB);
+  useSearchResults(searching, setResultDataSearch, sharedValue);
+  useSearchResults(searchingAreaB, setResultDataSearchB, sharedValue);
 
   const [hoveredFeature, setHoveredFeature] = useState(null);
 
@@ -199,6 +205,7 @@ const AccessibilityMenu = () => {
 
   const [globalAreaA, setGlobalAreaA] = useState("");
   const [globalAreaB, setGlobalAreaB] = useState("");
+  const [miniReload, setMiniReload] = useState(false);
 
   const handleMarkerClick = (data) => {
     if (clickMode === "start") {
@@ -316,6 +323,24 @@ const AccessibilityMenu = () => {
       };
     }
   }, [mapRef.current, clickMode]);
+
+  const { sharedValue, cityDetail } = useSharedState();
+
+  useEffect(() => {
+    if (
+      cityDetail &&
+      Array.isArray(cityDetail.coordinates) &&
+      cityDetail.coordinates.length >= 2
+    ) {
+      setViewport((prevViewport) => ({
+        ...prevViewport,
+        latitude: cityDetail.coordinates[0],
+        longitude: cityDetail.coordinates[1],
+      }));
+      setMiniReload((prevReload) => !prevReload); // More common toggle approach
+    }
+  }, [sharedValue, cityDetail]);
+
   const commonMapView = (
     <Map
       ref={mapRef}
@@ -529,7 +554,11 @@ const AccessibilityMenu = () => {
     } else {
       const encodedName = encodeURIComponent(globalAreaA.name);
       fetchDataAndSetPolygon(
-        `${BASE_URL_DEV}/goodcity/score?city=new_york&location=${encodedName}&level=nta&f=geojson`,
+        `${BASE_URL_DEV}/goodcity/score?city=${
+          sharedValue || "new_york"
+        }&location=${encodedName}&level=${
+          sharedValue === "singapore" ? "subzone" : "nta"
+        }&f=geojson`,
         setPolygonStart
       );
     }
@@ -541,7 +570,11 @@ const AccessibilityMenu = () => {
     } else {
       const encodedName = encodeURIComponent(globalAreaB.name);
       fetchDataAndSetPolygon(
-        `${BASE_URL_DEV}/goodcity/score?city=new_york&location=${encodedName}&level=nta&f=geojson`,
+        `${BASE_URL_DEV}/goodcity/score?city=${
+          sharedValue || "new_york"
+        }&location=${encodedName}&level=${
+          sharedValue === "singapore" ? "subzone" : "nta"
+        }&f=geojson`,
         setPolygonEnd
       );
     }
@@ -588,7 +621,11 @@ const AccessibilityMenu = () => {
         />
       </Wrapper>
       <div>
-        <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+        {miniReload ? (
+          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+        ) : (
+          commonMapView
+        )}
       </div>
 
       <Summary globalAreaA={globalAreaA} globalAreaB={globalAreaB} />
