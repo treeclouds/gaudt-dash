@@ -67,6 +67,7 @@ const extractPolygonCoordinates = (coordinates) => {
 const AccessibilityMenu = () => {
   const [searching, setSearching] = useState("");
   const [searchingAreaB, setSearchingAreaB] = useState("");
+  const [miniReload, setMiniReload] = useState(false);
 
   const [resultDataSearch, setResultDataSearch] = useState(null);
   const [resultDataSearchB, setResultDataSearchB] = useState(null);
@@ -160,7 +161,7 @@ const AccessibilityMenu = () => {
     return () => {
       fetchDataBasedOnZoom.cancel();
     };
-  }, [zoom]);
+  }, [miniReload, zoom]);
 
   useSearchResults(searching, setResultDataSearch, sharedValue);
   useSearchResults(searchingAreaB, setResultDataSearchB, sharedValue);
@@ -205,7 +206,6 @@ const AccessibilityMenu = () => {
 
   const [globalAreaA, setGlobalAreaA] = useState("");
   const [globalAreaB, setGlobalAreaB] = useState("");
-  const [miniReload, setMiniReload] = useState(false);
 
   const handleMarkerClick = (data) => {
     if (clickMode === "start") {
