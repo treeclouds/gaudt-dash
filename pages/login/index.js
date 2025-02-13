@@ -22,6 +22,7 @@ const Login = () => {
             // Call reverse geocoding API to get the city
             getCityFromCoordinates(latitude, longitude);
             // getCityFromCoordinates(1.2834, 103.8607);//singapore
+            // getCityFromCoordinates(3.1579, 101.7113); //kuala lumpur
           },
           (error) => {
             console.error("Error retrieving location:", error);
@@ -111,7 +112,8 @@ const Login = () => {
     );
 
     if (validCredential) {
-      setSharedValue(detectedCity || "global");
+      let newFormatDetectCity = detectedCity.replace(/\s+/g, "_");
+      setSharedValue(newFormatDetectCity || "global");
       cookies.set("getUserInfo", validCredential.cookieKey, {
         path: "/",
         expires: new Date(Date.now() + 86400000), // 1 day expiration
