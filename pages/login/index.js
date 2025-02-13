@@ -21,6 +21,7 @@ const Login = () => {
 
             // Call reverse geocoding API to get the city
             getCityFromCoordinates(latitude, longitude);
+            // getCityFromCoordinates(1.2834, 103.8607);//singapore
           },
           (error) => {
             console.error("Error retrieving location:", error);
@@ -34,37 +35,59 @@ const Login = () => {
 
   const getCityFromCoordinates = async (latitude, longitude) => {
     try {
-      const apiKey = "AIzaSyCAW4N4DWsMVjaLdb4Vy60tACnxtZKRlsI"; // Replace with your API key
+      const API_KEY = "AIzaSyCAW4N4DWsMVjaLdb4Vy60tACnxtZKRlsI"; // Replace with your API key
       const response = await axios.get(
-        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${API_KEY}`
       );
 
-      const addressComponents = response.data.results[0].address_components;
+      const addressComponents = response?.data?.results[0].address_components;
+      const city =
+        getCityFromAddressComponents(addressComponents).toLowerCase();
 
-      // Find the city from the address components
-      const cityComponent = addressComponents.find((component) =>
-        component.types.includes("administrative_area_level_1")
-      );
-
-      if (cityComponent) {
-        if (cityComponent.long_name.includes("Jakarta")) {
-          setCity(cityComponent.long_name);
-        }
+      if (addressComponents) {
+        setCity(city);
       }
     } catch (error) {
       console.error("Error fetching city:", error);
     }
   };
 
-  function getCityFromArea(area) {
-    const lowerArea = area.toLowerCase();
+  const getCityFromAddressComponents = (addressComponents) => {
+    let city = null;
 
-    const foundCity = Object.values(cityListConfig).find((city) =>
-      lowerArea.includes(city.toLowerCase())
+    // 1. First, try `locality` (best for most countries)
+    let cityComponent = addressComponents.find((comp) =>
+      comp.types.includes("locality")
     );
 
-    setSharedValue(foundCity || "global");
-  }
+    // 2. If no `locality`, use `administrative_area_level_2`
+    if (!cityComponent) {
+      cityComponent = addressComponents.find((comp) =>
+        comp.types.includes("administrative_area_level_2")
+      );
+    }
+
+    // 3. Extract the city name
+    if (cityComponent) {
+      city = cityComponent.long_name;
+
+      // Special case for Jakarta (remove "Kota Jakarta Timur")
+      if (city.startsWith("Kota Jakarta")) {
+        city = "Jakarta";
+      }
+    }
+
+    // 4. If no city found AND country is Indonesia, fallback to Jakarta
+    const countryComponent = addressComponents.find((comp) =>
+      comp.types.includes("country")
+    );
+    if (!city && countryComponent?.short_name === "ID") {
+      city = "Jakarta";
+    }
+
+    return city || "City not found"; // Fallback
+  };
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const handleEmailChange = (e) => {
@@ -88,7 +111,7 @@ const Login = () => {
     );
 
     if (validCredential) {
-      getCityFromArea(detectedCity);
+      setSharedValue(detectedCity || "global");
       cookies.set("getUserInfo", validCredential.cookieKey, {
         path: "/",
         expires: new Date(Date.now() + 86400000), // 1 day expiration
