@@ -50,11 +50,16 @@ const extractPolygonCoordinates = (coordinates) => {
 
   // console.log("longestArray", longestArray);
 
-  const longestArray = coordinates.reduce((longest, current) => {
-    return current;
-  }, []);
+  let longestArray = [];
 
-  console.log("longestArray", longestArray);
+  if (coordinates.length === 1) {
+    longestArray = coordinates;
+  } else {
+    longestArray = coordinates.filter((polygon) => polygon[0].length > 20);
+  }
+
+  // console.log("longestArray", longestArray);
+  // console.log("coordinates", coordinates);
   const flatArrayCoordinate = longestArray.flat(Infinity);
   let finalCoordinate = flatArrayCoordinate.reduce(
     (acc, value, index, array) => {
@@ -87,7 +92,7 @@ const AccessibilityMenu = () => {
   const [viewport, setViewport] = useState({
     longitude: -73.9654,
     latitude: 40.7829,
-    zoom: 14,
+    zoom: 10,
   });
   const [clickMode, setClickMode] = useState("start");
 
@@ -231,21 +236,14 @@ const AccessibilityMenu = () => {
         });
         const hoveredFeature = features.length > 0 ? features[0] : null;
         if (hoveredFeature) {
-          const polygonCoordinates = extractPolygonCoordinates(
-            hoveredFeature.geometry.coordinates
-          );
-          // console.log(
-          //   "MULTIPLE LAYER AREA ",
-          //   hoveredFeature.geometry.coordinates
-          // );
           setPolygonCoordinates({
             type: "FeatureCollection",
             features: [
               {
                 type: "Feature",
                 geometry: {
-                  type: "Polygon",
-                  coordinates: [polygonCoordinates],
+                  type: hoveredFeature.geometry.type,
+                  coordinates: hoveredFeature.geometry.coordinates,
                 },
                 properties: {
                   id: 1,
@@ -270,12 +268,6 @@ const AccessibilityMenu = () => {
 
         if (features.length > 0) {
           const clickedFeature = features[0];
-          const polygonCoordinates = extractPolygonCoordinates(
-            clickedFeature.geometry.coordinates
-          );
-          // console.log("original", clickedFeature.geometry.coordinates);
-          // console.log("my modification", polygonCoordinates);
-
           if (clickMode === "start") {
             setGlobalAreaA(clickedFeature.properties);
             setClickMode("end");
@@ -285,8 +277,8 @@ const AccessibilityMenu = () => {
                 {
                   type: "Feature",
                   geometry: {
-                    type: "Polygon",
-                    coordinates: [polygonCoordinates],
+                    type: clickedFeature.geometry.type,
+                    coordinates: clickedFeature.geometry.coordinates,
                   },
                   properties: {
                     id: 1,
@@ -304,8 +296,8 @@ const AccessibilityMenu = () => {
                 {
                   type: "Feature",
                   geometry: {
-                    type: "Polygon",
-                    coordinates: [polygonCoordinates],
+                    type: clickedFeature.geometry.type,
+                    coordinates: clickedFeature.geometry.coordinates,
                   },
                   properties: {
                     id: 1,
@@ -364,7 +356,7 @@ const AccessibilityMenu = () => {
       onZoom={(e) => {
         handleZoom(e.viewState.zoom);
       }}
-      interactiveLayerIds={["circle-layer"]}
+      interactiveLayerIds={["polygon-layer"]}
     >
       {geojsonData && (
         <Source id="geojson-data" type="geojson" data={geojsonData}>
@@ -376,6 +368,7 @@ const AccessibilityMenu = () => {
               "line-width": 1,
               "line-dasharray": [2, 2],
             }}
+            interactive={true}
           />
           <Layer
             id="polygon-layer"
@@ -532,14 +525,15 @@ const AccessibilityMenu = () => {
       const polygonCoordinates = extractPolygonCoordinates(
         data.geometry.coordinates
       );
+
       setPolygon({
         type: "FeatureCollection",
         features: [
           {
             type: "Feature",
             geometry: {
-              type: "Polygon",
-              coordinates: [polygonCoordinates],
+              type: data.geometry.type,
+              coordinates: data.geometry.coordinates,
             },
             properties: {
               id: 1,
@@ -584,8 +578,6 @@ const AccessibilityMenu = () => {
       );
     }
   }, [globalAreaB]);
-  //http://3.254.129.148:5001
-  //${BASE_URL_DEV}
 
   const [userClickMap, setUserClickMap] = useState(false);
   return (

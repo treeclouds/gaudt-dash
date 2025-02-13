@@ -88,7 +88,7 @@ const AccessibilityMenu = () => {
   const [viewport, setViewport] = useState({
     longitude: 103.8607,
     latitude: 1.283,
-    zoom: 14,
+    zoom: 10,
   });
 
   const handleMapClick = (event) => {

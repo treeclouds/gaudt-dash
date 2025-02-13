@@ -89,7 +89,7 @@ const AccessibilityMenu = () => {
   const [viewport, setViewport] = useState({
     longitude: -73.9654,
     latitude: 40.7829,
-    zoom: 14,
+    zoom: 10,
   });
   const markerCoordinates = [viewport.longitude, viewport.latitude];
   const circleRadius = 0.8; // in kilometers
