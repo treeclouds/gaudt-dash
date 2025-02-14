@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   SimulationAccessibility,
-  GoodCityComponent,
+  AmenityGap,
   MenuNavGoodCity,
   AmenitiesAccessComponents,
   NotSupportedPage,
@@ -114,7 +114,7 @@ const Accessibility = () => {
     } else if (slug === "amenity-demand") {
       return <AmenityDemandComponents />;
     } else if (slug === "amenity-gap") {
-      return <NotSupportedPage />;
+      return <AmenityGap />;
     } else {
       return <NotSupportedPage />;
     }
