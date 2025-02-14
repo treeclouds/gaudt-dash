@@ -6,6 +6,7 @@ import {
   AmenitiesAccessComponents,
   NotSupportedPage,
   MultiModalAccess,
+  AmenityDemandComponents,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -111,7 +112,7 @@ const Accessibility = () => {
     } else if (slug === "multimodal-access") {
       return <MultiModalAccess />;
     } else if (slug === "amenity-demand") {
-      return <NotSupportedPage />;
+      return <AmenityDemandComponents />;
     } else if (slug === "amenity-gap") {
       return <NotSupportedPage />;
     } else {

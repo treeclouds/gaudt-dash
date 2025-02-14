@@ -114,6 +114,7 @@ const Login = () => {
     if (validCredential) {
       let newFormatDetectCity = detectedCity.replace(/\s+/g, "_");
       setSharedValue(newFormatDetectCity || "global");
+      cookies.set("cityUser", newFormatDetectCity);
       cookies.set("getUserInfo", validCredential.cookieKey, {
         path: "/",
         expires: new Date(Date.now() + 86400000), // 1 day expiration

@@ -13,6 +13,7 @@ import RoadPlanner from "./RoadPlannerComponents";
 import GoodCityComponent from "./GoodCityComponents";
 import MenuNavGoodCity from "./MenuNavGoodCity";
 import AmenitiesAccessComponents from "./AmenitiesAccessComponents";
+import AmenityDemandComponents from "./AmenityDemandComponents";
 
 import SimulationAccessibility from "./SimulationAccessibility";
 import ProptechAnalyticSimulation from "./ProptechAnalyticSimulation";
@@ -30,6 +31,7 @@ import Heatmap from "./Heatmap";
 import MultiModalAccess from "./MultiModalAccessComponent";
 
 export {
+  AmenityDemandComponents,
   MultiModalAccess,
   Heatmap,
   NotSupportedPage,

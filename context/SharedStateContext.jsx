@@ -1,9 +1,14 @@
 // context/SharedStateContext.js
 import React, { createContext, useState, useContext, useEffect } from "react";
+import Cookies from "universal-cookie";
+
 const SharedStateContext = createContext();
 
 export const SharedStateProvider = ({ children }) => {
-  const [sharedValue, setSharedValue] = useState("global");
+  const cookies = new Cookies();
+  const [sharedValue, setSharedValue] = useState(() => {
+    return cookies.get("cityUser") || "global"; // Get from cookies, fallback to "global"
+  });
   const [cityDetail, setCityDetail] = useState(null);
   const [userID, setUserID] = useState(0);
   useEffect(() => {
@@ -50,7 +55,6 @@ export const SharedStateProvider = ({ children }) => {
 
     fetchData();
   }, [sharedValue]);
-
 
   return (
     <SharedStateContext.Provider
