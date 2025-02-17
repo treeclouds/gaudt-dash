@@ -10,6 +10,7 @@ import Map, {
 } from "react-map-gl";
 import {
   BASE_URL_DEV,
+  getAmenitiesdemand,
   getChoroplethDataFunction,
   getChoroplethPointDataFunction,
   getPOIDetailPointNewGoodCityFunction,
@@ -151,6 +152,15 @@ const AccessibilityMenu = () => {
       }
     };
 
+    const fetchDemandData = async () => {
+      try {
+        const result = await getAmenitiesdemand();
+        console.log("result demand", result);
+      } catch (error) {
+        console.error("Error fetching GeoJSON data:", error);
+      }
+    };
+
     const fetchDataBasedOnZoom = debounce(async () => {
       if (sharedValue === "singapore") {
         await fetchChoroplethData("subzone");
@@ -167,6 +177,7 @@ const AccessibilityMenu = () => {
     }, 300); // Adjust the debounce delay as needed
 
     fetchDataBasedOnZoom();
+    fetchDemandData();
 
     return () => {
       fetchDataBasedOnZoom.cancel();
@@ -361,22 +372,22 @@ const AccessibilityMenu = () => {
       {geojsonData && (
         <Source id="geojson-data" type="geojson" data={geojsonData}>
           <Layer
-  id="line-layer"
-  type="line"
-  paint={{
-    "line-color": "#868992", // Updated line color
-    "line-width": 1,
-  }}
-  interactive={true}
-/>
-<Layer
-  id="polygon-layer"
-  type="fill"
-  paint={{
-    "fill-color": "transparent", // Transparent fill
-    "fill-opacity": 0, // Ensures full transparency
-  }}
-/>
+            id="line-layer"
+            type="line"
+            paint={{
+              "line-color": "#868992", // Updated line color
+              "line-width": 1,
+            }}
+            interactive={true}
+          />
+          <Layer
+            id="polygon-layer"
+            type="fill"
+            paint={{
+              "fill-color": "transparent", // Transparent fill
+              "fill-opacity": 0, // Ensures full transparency
+            }}
+          />
         </Source>
       )}
 
@@ -473,8 +484,6 @@ const AccessibilityMenu = () => {
           </WrapperPoint>
         </Marker>
       ))}
-
-  
     </Map>
   );
 

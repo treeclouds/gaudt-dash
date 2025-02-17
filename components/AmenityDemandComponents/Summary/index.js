@@ -89,118 +89,118 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
   const [loading, setLoading] = useState(false);
   const [loadingB, setLoadingB] = useState(false);
 
-  useEffect(() => {
-    setLoading(true);
-    let nameA = globalAreaA.ntaname || globalAreaA.name || "";
+  // useEffect(() => {
+  //   setLoading(true);
+  //   let nameA = globalAreaA.ntaname || globalAreaA.name || "";
 
-    const SummaryDetail = async function () {
-      try {
-        const result = await getSummaryDetailNewGoodCityFunction(nameA);
-        if (result.status === 200) {
-          const keys = [
-            "primary_healthcare_score",
-            "sports_recreation_score",
-            "greenspace_score",
-            "community_center_score",
-            "public_transit_score",
-            "childcare_facility_score",
-          ];
+  //   const SummaryDetail = async function () {
+  //     try {
+  //       const result = await getSummaryDetailNewGoodCityFunction(nameA);
+  //       if (result.status === 200) {
+  //         const keys = [
+  //           "primary_healthcare_score",
+  //           "sports_recreation_score",
+  //           "greenspace_score",
+  //           "community_center_score",
+  //           "public_transit_score",
+  //           "childcare_facility_score",
+  //         ];
 
-          let res = keys.map((key) => ({
-            value: result.data[key],
-            name: key,
-          }));
-          const indicatorValues = res?.map((item) => item.value);
-          const indicatorNames = res?.map((item) => item.name);
+  //         let res = keys.map((key) => ({
+  //           value: result.data[key],
+  //           name: key,
+  //         }));
+  //         const indicatorValues = res?.map((item) => item.value);
+  //         const indicatorNames = res?.map((item) => item.name);
 
-          const updatedOptionsRadar = {
-            ...radarDataA,
+  //         const updatedOptionsRadar = {
+  //           ...radarDataA,
 
-            series: [
-              {
-                ...radarDataA.series[0],
-                data: [
-                  {
-                    ...radarDataA.series[0].data[0],
-                    name: nameA,
-                    value: indicatorValues && indicatorValues, // New value for the second data object
-                  },
-                  {
-                    ...radarDataA.series[0].data[1],
-                  },
-                ],
-              },
-            ],
-          };
-          setRadarDataA(updatedOptionsRadar);
-          setDataA(result.data);
-          setLoading(false);
-        }
-      } catch (error) {
-        console.error("Error fetching GeoJSON data:", error);
-      }
-    };
+  //           series: [
+  //             {
+  //               ...radarDataA.series[0],
+  //               data: [
+  //                 {
+  //                   ...radarDataA.series[0].data[0],
+  //                   name: nameA,
+  //                   value: indicatorValues && indicatorValues, // New value for the second data object
+  //                 },
+  //                 {
+  //                   ...radarDataA.series[0].data[1],
+  //                 },
+  //               ],
+  //             },
+  //           ],
+  //         };
+  //         setRadarDataA(updatedOptionsRadar);
+  //         setDataA(result.data);
+  //         setLoading(false);
+  //       }
+  //     } catch (error) {
+  //       console.error("Error fetching GeoJSON data:", error);
+  //     }
+  //   };
 
-    SummaryDetail();
-  }, [globalAreaA]);
+  //   SummaryDetail();
+  // }, [globalAreaA]);
 
-  useEffect(() => {
-    setLoadingB(true);
+  // useEffect(() => {
+  //   setLoadingB(true);
 
-    let nameB = globalAreaB.ntaname || globalAreaB.name || "";
+  //   let nameB = globalAreaB.ntaname || globalAreaB.name || "";
 
-    const SummaryDetail = async function () {
-      try {
-        const result = await getSummaryDetailNewGoodCityFunction(nameB);
-        if (result.status === 200) {
-          const keys = [
-            "primary_healthcare_score",
-            "sports_recreation_score",
-            "greenspace_score",
-            "community_center_score",
-            "public_transit_score",
-            "childcare_facility_score",
-          ];
+  //   const SummaryDetail = async function () {
+  //     try {
+  //       const result = await getSummaryDetailNewGoodCityFunction(nameB);
+  //       if (result.status === 200) {
+  //         const keys = [
+  //           "primary_healthcare_score",
+  //           "sports_recreation_score",
+  //           "greenspace_score",
+  //           "community_center_score",
+  //           "public_transit_score",
+  //           "childcare_facility_score",
+  //         ];
 
-          let res = keys.map((key) => ({
-            value: result.data[key],
-            name: key,
-          }));
+  //         let res = keys.map((key) => ({
+  //           value: result.data[key],
+  //           name: key,
+  //         }));
 
-          const indicatorValues = res?.map((item) => item.value);
-          const indicatorNames = res?.map((item) => item.name);
+  //         const indicatorValues = res?.map((item) => item.value);
+  //         const indicatorNames = res?.map((item) => item.name);
 
-          const updatedOptionsRadar = {
-            ...radarDataA,
+  //         const updatedOptionsRadar = {
+  //           ...radarDataA,
 
-            series: [
-              {
-                ...radarDataA.series[0],
-                data: [
-                  {
-                    ...radarDataA.series[0].data[0],
-                  },
-                  {
-                    ...radarDataA.series[0].data[1],
-                    name: nameB,
-                    value: indicatorValues && indicatorValues, // New value for the second data object
-                  },
-                ],
-              },
-            ],
-          };
+  //           series: [
+  //             {
+  //               ...radarDataA.series[0],
+  //               data: [
+  //                 {
+  //                   ...radarDataA.series[0].data[0],
+  //                 },
+  //                 {
+  //                   ...radarDataA.series[0].data[1],
+  //                   name: nameB,
+  //                   value: indicatorValues && indicatorValues, // New value for the second data object
+  //                 },
+  //               ],
+  //             },
+  //           ],
+  //         };
 
-          setRadarDataA(updatedOptionsRadar);
-          setDataB(result.data);
-          setLoadingB(false);
-        }
-      } catch (error) {
-        console.error("Error fetching GeoJSON data:", error);
-      }
-    };
+  //         setRadarDataA(updatedOptionsRadar);
+  //         setDataB(result.data);
+  //         setLoadingB(false);
+  //       }
+  //     } catch (error) {
+  //       console.error("Error fetching GeoJSON data:", error);
+  //     }
+  //   };
 
-    SummaryDetail();
-  }, [globalAreaB]);
+  //   SummaryDetail();
+  // }, [globalAreaB]);
 
   const truncateName = (name, maxLength = 27) => {
     if (name && name.length > maxLength) {

@@ -656,3 +656,17 @@ export async function getAnalyzeButtonFunction(payload) {
       });
   });
 }
+
+export async function getAmenitiesdemand() {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/goodcity/getamenitiesdemand`, {})
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+

@@ -138,7 +138,10 @@ const AccessibilityMenu = () => {
 
     const fetchChoroplethPointData = async (levelType) => {
       try {
-        const result = await getChoroplethPointDataFunction(levelType, city);
+        const result = await getChoroplethPointDataFunction(
+          levelType,
+          sharedValue
+        );
         const url = result.data.url + `?request_time=${moment().format()}`;
         const response = await fetch(url);
         if (!response.ok) {

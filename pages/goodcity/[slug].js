@@ -35,12 +35,12 @@ const Accessibility = () => {
     },
 
     {
-      name: "Amenity Demand",
+      name: "Amenities Demand",
       icon: "/icons/monitorActive.svg",
       slug: "amenity-demand",
     },
     {
-      name: "Amenity Gap",
+      name: "Amenities Gap",
       icon: "/icons/monitorActive.svg",
       slug: "amenity-gap",
     },
