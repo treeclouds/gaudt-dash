@@ -85,3 +85,19 @@ export const SearchpointBWrapper = styled(WrapperPoint)`
   font-weight: bold; /* Bold text if any */
   color: #007bff; /* Text color to match border */
 `;
+
+
+
+// Create a styled div for the transparent black overlay
+export const LoadingOverlay = styled.div`
+  position: fixed; /* Covers the entire viewport */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5); /* Transparent black */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000; /* Ensure it's on top of other content */
+`;

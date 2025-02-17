@@ -657,10 +657,14 @@ export async function getAnalyzeButtonFunction(payload) {
   });
 }
 
-export async function getAmenitiesdemand() {
+export async function getAmenitiesdemandFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DENSITY}/goodcity/getamenitiesdemand`, {})
+      .post(`${BASE_URL_DENSITY}/goodcity/getamenitiesdemand`, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data", // Let Axios set the boundary
+        },
+      })
       .then((res) => {
         resolve(res);
       })

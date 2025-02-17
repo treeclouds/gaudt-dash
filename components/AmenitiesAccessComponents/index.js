@@ -271,6 +271,7 @@ const AccessibilityMenu = () => {
 
         if (features.length > 0) {
           const clickedFeature = features[0];
+          console.log("clickedFeature: ", clickedFeature);
           if (clickMode === "start") {
             setGlobalAreaA(clickedFeature.properties);
             setClickMode("end");
@@ -554,7 +555,13 @@ const AccessibilityMenu = () => {
     if (isFirstRenderA.current) {
       isFirstRenderA.current = false;
     } else {
-      const encodedName = encodeURIComponent(globalAreaA.name);
+      const encodedName = encodeURIComponent(
+        sharedValue === "singapore"
+          ? globalAreaA?.SUBZONE_N
+          : globalAreaA?.ntaname
+      );
+      console.log(globalAreaA);
+
       fetchDataAndSetPolygon(
         `${BASE_URL_DEV}/goodcity/score?city=${
           sharedValue || "new_york"
@@ -570,7 +577,12 @@ const AccessibilityMenu = () => {
     if (isFirstRenderB.current) {
       isFirstRenderB.current = false;
     } else {
-      const encodedName = encodeURIComponent(globalAreaB.name);
+      const encodedName = encodeURIComponent(
+        sharedValue === "singapore"
+          ? globalAreaB?.SUBZONE_N
+          : globalAreaB?.ntaname
+      );
+      console.log(globalAreaB);
       fetchDataAndSetPolygon(
         `${BASE_URL_DEV}/goodcity/score?city=${
           sharedValue || "new_york"
