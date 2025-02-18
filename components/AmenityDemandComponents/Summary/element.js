@@ -11,6 +11,11 @@ export const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: flex-end; /* Ensures the content aligns to the bottom */
+  .dropdown-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2%;
+  }
 `;
 
 export const ContainerInfo = styled.div`
@@ -18,7 +23,7 @@ export const ContainerInfo = styled.div`
   grid-template-columns: auto 1fr;
   column-gap: 1rem;
   background-color: white;
-  padding: 2% 2%;
+  padding: 5%;
   border-radius: 15px;
   align-items: center;
   margin-top: auto; /* Pushes ContainerInfo to the bottom of the wrapper */

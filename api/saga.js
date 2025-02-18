@@ -454,10 +454,10 @@ export async function getPOIGoogleMap(payload, apiKey) {
   });
 }
 
-export async function getPOICategorySimulationFunction() {
+export async function getPOICategorySimulationFunction(city = "new_york") {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/poicategories?city=new_york`)
+      .get(`${BASE_URL_DEV}/goodcity/poicategories?city=${city}`)
       .then((res) => {
         resolve(res);
       })
@@ -630,7 +630,6 @@ export async function postUploadFileCSVFunction(payload) {
   });
 }
 
-
 export async function getTableCSVDataFunction(payload) {
   return new Promise(async (resolve) => {
     axios
@@ -674,3 +673,19 @@ export async function getAmenitiesdemandFunction(payload) {
   });
 }
 
+export async function getAmenitiesSubCategoryFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/goodcity/getamenities_subcategory`, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data", // Let Axios set the boundary
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

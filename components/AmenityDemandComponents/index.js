@@ -11,8 +11,10 @@ import Map, {
 import {
   BASE_URL_DEV,
   getAmenitiesdemandFunction,
+  getAmenitiesSubCategoryFunction,
   getChoroplethDataFunction,
   getChoroplethPointDataFunction,
+  getPOICategorySimulationFunction,
   getPOIDetailPointNewGoodCityFunction,
   getSearchResultFunction,
 } from "../../api/saga";
@@ -33,15 +35,7 @@ import { useSharedState } from "../../context/SharedStateContext";
 import Loading from "react-loading";
 
 const AccessibilityMenu = () => {
-  const [searching, setSearching] = useState("");
-  const [searchingAreaB, setSearchingAreaB] = useState("");
   const [miniReload, setMiniReload] = useState(false);
-
-  const [resultDataSearch, setResultDataSearch] = useState(null);
-  const [resultDataSearchB, setResultDataSearchB] = useState(null);
-
-  const [poiData, setPoiData] = useState(null);
-  const [isOpen, setIsopen] = useState(false);
   const token =
     "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 
@@ -52,18 +46,10 @@ const AccessibilityMenu = () => {
     latitude: 40.7829,
     zoom: 10,
   });
-  const [clickMode, setClickMode] = useState("start");
 
-  const handleMapClick = (event) => {
-    const clickedLatitude = event.lngLat.lat;
-    const clickedLongitude = event.lngLat.lng;
-    setIsopen(false);
-    setViewport({
-      ...viewport,
-      longitude: clickedLongitude,
-      latitude: clickedLatitude,
-    });
-  };
+  const [finalDemandParameter, setFinalDemandParameter] = useState(
+    new FormData()
+  ); //API accept formdata
 
   const handleZoom = (newZoom) => {
     setZoom(Math.round(newZoom));
@@ -73,8 +59,6 @@ const AccessibilityMenu = () => {
   const [points, setPoints] = useState(null);
   const [features, setFeatures] = useState([]);
   const [loading, setLoading] = useState(false);
-
-  const [dropdown, setDropdown] = useState("health_clinic");
 
   useEffect(() => {
     const fetchChoroplethData = async (levelType) => {
@@ -113,55 +97,46 @@ const AccessibilityMenu = () => {
   }, [miniReload, zoom, sharedValue]);
 
   useEffect(() => {
+    if (!finalDemandParameter) return;
     setLoading(true);
     const getDemandData = async () => {
       try {
-        const formData = new FormData();
-        formData.append("category", "health_social_service");
-        const result = await getAmenitiesdemandFunction(formData);
-        if (result) {
-          let healthOtherServicesGeoJSON;
-          if (dropdown === "health_clinic") {
-            setLoading(false);
-            healthOtherServicesGeoJSON = result.data["health_clinic.geojson"];
-          } else {
-            setLoading(false);
-            healthOtherServicesGeoJSON =
-              result.data["health_otherservices.geojson"];
-          }
+        const result = await getAmenitiesdemandFunction(finalDemandParameter);
+        if (result.name === "AxiosError") {
+          console.log(result);
+          setLoading(false);
+          alert(result.message);
+          // let healthOtherServicesGeoJSON =
+          //   result?.data[finalDemandParameter.get("subcategory")];
 
           // Now set the processed points with numeric bin_range_num
-          const processedPoints = {
-            ...healthOtherServicesGeoJSON,
-            features: healthOtherServicesGeoJSON.features.map((feature) => {
-              const binRange = feature.properties.bin_range;
-              // Extract the numeric value from bin_range (e.g., < 4869 => 4869)
-              const bin_range_num =
-                parseInt(binRange.replace(/[^\d]/g, ""), 10) || 0;
-
-              return {
-                ...feature,
-                properties: {
-                  ...feature.properties,
-                  bin_range_num: bin_range_num, // Store the numeric bin_range_num
-                },
-              };
-            }),
-          };
-          setPoints(processedPoints);
+          // const processedPoints = {
+          //   ...healthOtherServicesGeoJSON,
+          //   features: healthOtherServicesGeoJSON.features.map((feature) => {
+          //     const binRange = feature.properties.bin_range;
+          //     // Extract the numeric value from bin_range (e.g., < 4869 => 4869)
+          //     const bin_range_num =
+          //       parseInt(binRange.replace(/[^\d]/g, ""), 10) || 0;
+          //     return {
+          //       ...feature,
+          //       properties: {
+          //         ...feature.properties,
+          //         bin_range_num: bin_range_num, // Store the numeric bin_range_num
+          //       },
+          //     };
+          //   }),
+          // };
+        } else {
+          setLoading(false);
+          setPoints(result?.data[finalDemandParameter.get("subcategory")]);
         }
-
-        const data = await response.json();
-        setGeojsonData(data);
-        const extractedFeatures = data.features || [];
-        setFeatures(extractedFeatures);
       } catch (error) {
         console.error("Error fetching GeoJSON data:", error);
       }
     };
 
     getDemandData();
-  }, [dropdown]);
+  }, [finalDemandParameter]);
 
   const mapRef = useRef(null);
 
@@ -196,7 +171,6 @@ const AccessibilityMenu = () => {
       style={{ height: "calc(100vh - 120px)", width: "100%" }}
       mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
       mapboxAccessToken={token}
-      onClick={handleMapClick}
       onZoom={(e) => {
         handleZoom(e.viewState.zoom);
       }}
@@ -234,33 +208,50 @@ const AccessibilityMenu = () => {
               ["linear"],
               ["get", "size"], // Use the "size" property
               1,
+              1, // size 1 → radius 1
+              3,
+              3, // size 3 → radius 3
               5,
+              5, // size 5 → radius 5
+              10,
               10,
               15,
+              15, // size 10 → radius 10
               20,
+              20, // size 20 → radius 20
+              25,
               25,
               30,
-              35,
+              30, // size 30 → radius 30
               40,
-              45,
+              40, // size 40 → radius 40
               50,
-              50,
+              50, // size 50 → radius 50
             ],
             "circle-color": [
-              "case",
-              ["<", ["get", "bin_range_num"], 1000],
+              "match",
+              ["get", "label"],
+              1,
               "#FFD700", // Yellow
-              ["<", ["get", "bin_range_num"], 3000],
+              2,
               "#FFA500", // Orange
-              ["<", ["get", "bin_range_num"], 5000],
+              3,
               "#FF4500", // Orangered
-              ["<", ["get", "bin_range_num"], 7000],
+              4,
               "#D8BFD8", // Light Purple
-              ["<", ["get", "bin_range_num"], 10000],
+              5,
               "#800080", // Dark Purple
-              [">=", ["get", "bin_range_num"], 10000],
+              6,
               "#00008B", // Dark Blue
-              "#fff", // Default color if bin_range_num is missing
+              7,
+              "#008000", // Green
+              8,
+              "#00CED1", // Dark Turquoise
+              9,
+              "#DC143C", // Crimson
+              10,
+              "#4682B4", // Steel Blue
+              "#fff", // Default color if label is missing
             ],
           }}
         />
@@ -283,7 +274,7 @@ const AccessibilityMenu = () => {
         )}
       </div>
 
-      <Summary dropdown={dropdown} setDropdown={setDropdown} />
+      <Summary setFinalDemandParameter={setFinalDemandParameter} />
     </>
   );
 };
