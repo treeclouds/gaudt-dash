@@ -128,7 +128,7 @@ const AccessibilityMenu = () => {
           // };
         } else {
           setLoading(false);
-          setPoints(result?.data[finalDemandParameter.get("subcategory")]);
+          setPoints(result?.data.value);
         }
       } catch (error) {
         console.error("Error fetching GeoJSON data:", error);
