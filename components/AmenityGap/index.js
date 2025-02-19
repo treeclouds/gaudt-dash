@@ -10,8 +10,12 @@ import Map, {
 } from "react-map-gl";
 import {
   BASE_URL_DEV,
+  getAmenitiesdemandFunction,
+  getAmenitiesGapFunction,
+  getAmenitiesSubCategoryFunction,
   getChoroplethDataFunction,
   getChoroplethPointDataFunction,
+  getPOICategorySimulationFunction,
   getPOIDetailPointNewGoodCityFunction,
   getSearchResultFunction,
 } from "../../api/saga";
@@ -22,68 +26,17 @@ import {
   WrapperPoint,
   SearchpointAWrapper,
   SearchpointBWrapper,
+  LoadingOverlay,
 } from "./element";
 import moment from "moment";
 import { debounce } from "lodash";
 import PersonPinCircleIcon from "@mui/icons-material/PersonPinCircle";
 import Search from "./dropDownSearch";
 import { useSharedState } from "../../context/SharedStateContext";
-const useSearchResults = (searchTerm, setResultData, sharedValue) => {
-  useEffect(() => {
-    const fetchSearchResults = async () => {
-      const result = await getSearchResultFunction(searchTerm, sharedValue);
-      if (result.status === 200) {
-        setResultData(result.data);
-      }
-    };
-    fetchSearchResults();
-  }, [searchTerm]);
-};
-
-const extractPolygonCoordinates = (coordinates) => {
-  // second alternative
-  // const flattenedArrays = randomArray.map(innerArray => innerArray.flat());
-
-  // const longestArray = flattenedArrays.reduce((longest, current) => {
-  //   return current.length > longest.length ? current : longest;
-  // }, []);
-
-  // console.log("longestArray", longestArray);
-
-  let longestArray = [];
-
-  if (coordinates.length === 1) {
-    longestArray = coordinates;
-  } else {
-    longestArray = coordinates.filter((polygon) => polygon[0].length > 20);
-  }
-
-  // console.log("longestArray", longestArray);
-  // console.log("coordinates", coordinates);
-  const flatArrayCoordinate = longestArray.flat(Infinity);
-  let finalCoordinate = flatArrayCoordinate.reduce(
-    (acc, value, index, array) => {
-      if (index % 2 === 0) {
-        acc.push([array[index], array[index + 1]]);
-      }
-      return acc;
-    },
-    []
-  );
-
-  return finalCoordinate;
-};
+import Loading from "react-loading";
 
 const AccessibilityMenu = () => {
-  const [searching, setSearching] = useState("");
-  const [searchingAreaB, setSearchingAreaB] = useState("");
   const [miniReload, setMiniReload] = useState(false);
-
-  const [resultDataSearch, setResultDataSearch] = useState(null);
-  const [resultDataSearchB, setResultDataSearchB] = useState(null);
-
-  const [poiData, setPoiData] = useState(null);
-  const [isOpen, setIsopen] = useState(false);
   const token =
     "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 
@@ -94,18 +47,10 @@ const AccessibilityMenu = () => {
     latitude: 40.7829,
     zoom: 10,
   });
-  const [clickMode, setClickMode] = useState("start");
 
-  const handleMapClick = (event) => {
-    const clickedLatitude = event.lngLat.lat;
-    const clickedLongitude = event.lngLat.lng;
-    setIsopen(false);
-    setViewport({
-      ...viewport,
-      longitude: clickedLongitude,
-      latitude: clickedLatitude,
-    });
-  };
+  const [finalDemandParameter, setFinalDemandParameter] = useState(
+    new FormData()
+  ); //API accept formdata
 
   const handleZoom = (newZoom) => {
     setZoom(Math.round(newZoom));
@@ -114,9 +59,7 @@ const AccessibilityMenu = () => {
   const [geojsonData, setGeojsonData] = useState(null);
   const [points, setPoints] = useState(null);
   const [features, setFeatures] = useState([]);
-
-  const [searchPointA, setSearchPoint] = useState([]);
-  const [searchPointB, setSearchPointB] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchChoroplethData = async (levelType) => {
@@ -136,190 +79,51 @@ const AccessibilityMenu = () => {
       }
     };
 
-    const fetchChoroplethPointData = async (levelType) => {
-      try {
-        const result = await getChoroplethPointDataFunction(levelType, city);
-        const url = result.data.url + `?request_time=${moment().format()}`;
-        const response = await fetch(url);
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        const data = await response.json();
-        setPoints(data);
-      } catch (error) {
-        console.error("Error fetching GeoJSON data:", error);
-      }
-    };
-
     const fetchDataBasedOnZoom = debounce(async () => {
       if (sharedValue === "singapore") {
         await fetchChoroplethData("subzone");
-        await fetchChoroplethPointData("subzone");
       } else {
         if (zoom <= 10) {
           await fetchChoroplethData("borough");
-          await fetchChoroplethPointData("borough");
         } else if (zoom >= 11) {
           await fetchChoroplethData("nta");
-          await fetchChoroplethPointData("nta");
         }
       }
     }, 300); // Adjust the debounce delay as needed
 
     fetchDataBasedOnZoom();
-
     return () => {
       fetchDataBasedOnZoom.cancel();
     };
-  }, [miniReload, zoom]);
-
-  useSearchResults(searching, setResultDataSearch, sharedValue);
-  useSearchResults(searchingAreaB, setResultDataSearchB, sharedValue);
-
-  const [hoveredFeature, setHoveredFeature] = useState(null);
-
-  const squareGeoJson = {
-    type: "FeatureCollection",
-    features: [
-      {
-        type: "Feature",
-        geometry: {
-          type: "Polygon",
-          coordinates: [
-            [
-              [-73.95, 40.7501], // Top-left corner
-              [-73.95, 40.75], // Bottom-left corner
-              [-73.9499, 40.75], // Bottom-right corner
-              [-73.9499, 40.7501], // Top-right corner
-              [-73.95, 40.7501], // Closing the polygon by repeating the first point
-            ],
-          ],
-        },
-        properties: {
-          id: 1,
-          name: "Square",
-        },
-      },
-    ],
-  };
-  const [polygonCoordinates, setPolygonCoordinates] = useState(squareGeoJson);
-  const [polygonStart, setPolygonStart] = useState(squareGeoJson);
-  const [polygonEnd, setPolygonEnd] = useState(squareGeoJson);
-
-  const mapRef = useRef(null);
-
-  const isFirstRenderA = useRef(true);
-  const isFirstRenderB = useRef(true);
-
-  const [area1, setArea1] = useState(null);
-  const [area2, setArea2] = useState(null);
-
-  const [globalAreaA, setGlobalAreaA] = useState("");
-  const [globalAreaB, setGlobalAreaB] = useState("");
-
-  const handleMarkerClick = (data) => {
-    if (clickMode === "start") {
-      setArea1(data.properties);
-      setGlobalAreaA(data.properties); //just for the sake of label search
-    } else if (clickMode === "end") {
-      setArea2(data.properties);
-      setGlobalAreaB(data.properties);
-    }
-  };
+  }, [miniReload, zoom, sharedValue]);
 
   useEffect(() => {
-    const map = mapRef.current?.getMap();
-    if (map) {
-      const handleMouseMove = (e) => {
-        const features = map.queryRenderedFeatures(e.point, {
-          layers: ["polygon-layer"],
-        });
-        const hoveredFeature = features.length > 0 ? features[0] : null;
-        if (hoveredFeature) {
-          setPolygonCoordinates({
-            type: "FeatureCollection",
-            features: [
-              {
-                type: "Feature",
-                geometry: {
-                  type: hoveredFeature.geometry.type,
-                  coordinates: hoveredFeature.geometry.coordinates,
-                },
-                properties: {
-                  id: 1,
-                  name: "Square",
-                },
-              },
-            ],
-          });
-          setHoveredFeature({
-            feature: hoveredFeature,
-          });
+    if (!finalDemandParameter) return;
+    if (sharedValue !== "singapore") return;
+
+    setLoading(true);
+
+    const getDemandGap = async () => {
+      try {
+        const result = await getAmenitiesGapFunction(finalDemandParameter);
+
+        if (result.name === "AxiosError") {
+          console.log(result);
+          alert(result.message);
         } else {
-          setHoveredFeature(null);
+          setPoints(result?.data?.value);
         }
-      };
+      } catch (error) {
+        console.error("Error fetching GeoJSON data:", error);
+      } finally {
+        setLoading(false); // Ensures loading state resets on success or failure
+      }
+    };
 
-      const handleClick = (e) => {
-        const features = map.queryRenderedFeatures(e.point, {
-          layers: ["polygon-layer"],
-        });
-        setUserClickMap(true); //user Click the map for search purpose
+    getDemandGap();
+  }, [finalDemandParameter, sharedValue]);
 
-        if (features.length > 0) {
-          const clickedFeature = features[0];
-          if (clickMode === "start") {
-            setGlobalAreaA(clickedFeature.properties);
-            setClickMode("end");
-            setPolygonStart({
-              type: "FeatureCollection",
-              features: [
-                {
-                  type: "Feature",
-                  geometry: {
-                    type: clickedFeature.geometry.type,
-                    coordinates: clickedFeature.geometry.coordinates,
-                  },
-                  properties: {
-                    id: 1,
-                    name: "Square",
-                  },
-                },
-              ],
-            });
-          } else if (clickMode === "end") {
-            setGlobalAreaB(clickedFeature.properties);
-            setClickMode("start");
-            setPolygonEnd({
-              type: "FeatureCollection",
-              features: [
-                {
-                  type: "Feature",
-                  geometry: {
-                    type: clickedFeature.geometry.type,
-                    coordinates: clickedFeature.geometry.coordinates,
-                  },
-                  properties: {
-                    id: 1,
-                    name: "Square",
-                  },
-                },
-              ],
-            });
-          }
-        }
-      };
-
-      map.on("mousemove", "polygon-layer", handleMouseMove);
-      map.on("click", "polygon-layer", handleClick);
-
-      return () => {
-        map.off("mousemove", "polygon-layer", handleMouseMove);
-        map.off("click", "polygon-layer", handleClick);
-        setHoveredFeature(null);
-      };
-    }
-  }, [mapRef.current, clickMode]);
+  const mapRef = useRef(null);
 
   const { sharedValue, cityDetail } = useSharedState();
 
@@ -352,7 +156,6 @@ const AccessibilityMenu = () => {
       style={{ height: "calc(100vh - 120px)", width: "100%" }}
       mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
       mapboxAccessToken={token}
-      onClick={handleMapClick}
       onZoom={(e) => {
         handleZoom(e.viewState.zoom);
       }}
@@ -361,225 +164,93 @@ const AccessibilityMenu = () => {
       {geojsonData && (
         <Source id="geojson-data" type="geojson" data={geojsonData}>
           <Layer
-          id="line-layer"
-          type="line"
-          paint={{
-          "line-color": "black", // Updated line color
-          "line-width": 1,
-          }}
-          interactive={true}
+            id="line-layer"
+            type="line"
+            paint={{
+              "line-color": "#868992", // Updated line color
+              "line-width": 1,
+            }}
+            interactive={true}
           />
-        <Layer
-        id="polygon-layer"
-        type="fill"
-        paint={{
-        "fill-color": "#c1c1c1", 
-        "fill-opacity": 0.5, // Ensures full transparency
-        }}
-        />
-        </Source>
-      )}
-
-      {/* hover */}
-      {geojsonData && (
-        <Source id="geojson-data2" type="geojson" data={polygonCoordinates}>
           <Layer
-            id="polygon2-layer"
+            id="polygon-layer"
             type="fill"
             paint={{
-              "fill-color": "#f00",
-              "fill-opacity": 0.3,
+              "fill-color": "#c1c1c1", // Transparent fill
+              "fill-opacity": 0.2, // Ensures full transparency
             }}
           />
         </Source>
       )}
-
-      {/* click start */}
-      {/* {polygonStart && (
-        <Source
-          id="geojson-data-click-start"
-          type="geojson"
-          data={polygonStart}
-        >
-          <Layer
-            id="clicked-polygon-layer-start"
-            type="fill"
-            paint={{
-              "fill-color": "#F04438",
-              "fill-opacity": 0.4,
-            }}
-          />
-        </Source>
-      )} */}
-
-      {/* click end */}
-      {/* {polygonEnd && (
-        <Source id="geojson-data-click-end" type="geojson" data={polygonEnd}>
-          <Layer
-            id="clicked-polygon-layer-end"
-            type="fill"
-            paint={{
-              "fill-color": "#625ADF",
-              "fill-opacity": 0.4,
-            }}
-          />
-        </Source>
-      )} */}
 
       <Source id="points" type="geojson" data={points}>
         <Layer
           id="points-layer"
           type="circle"
           paint={{
-            "circle-radius": 25,
-            "circle-color": [
+            "circle-radius": [
               "interpolate",
               ["linear"],
-              ["get", "average_score"],
-              0,
-              "#f04438", // Red for score 0-1
+              ["get", "size"], // Use the "size" property
+              1,
+              1, // size 1 → radius 1
+              3,
+              3, // size 3 → radius 3
+              5,
+              5, // size 5 → radius 5
               10,
-              "#f97066", // Light Red for score 1-2
+              10,
+              15,
+              15, // size 10 → radius 10
               20,
-              "#f2a46a", // Orange for score 2-3
+              20, // size 20 → radius 20
+              25,
+              25,
               30,
-              "#f79009", // Yellow-Orange for score 3-4
+              30, // size 30 → radius 30
               40,
-              "#fae451", // Light Yellow for score 4-5
+              40, // size 40 → radius 40
               50,
-              "#f6d809", // Yellow for score 5-6
-              60,
-              "#6ce9a6", // Light Green for score 6-7
-              70,
-              "#12b76a", // Green for score 7-8
-              80,
-              "#12b76a", // Green for score > 8
+              50, // size 50 → radius 50
+            ],
+            "circle-color": [
+              "match",
+              ["get", "label"],
+              1,
+              "#FFD700", // Yellow
+              2,
+              "#FFA500", // Orange
+              3,
+              "#FF4500", // Orangered
+              4,
+              "#D8BFD8", // Light Purple
+              5,
+              "#800080", // Dark Purple
+              6,
+              "#00008B", // Dark Blue
+              7,
+              "#008000", // Green
+              8,
+              "#00CED1", // Dark Turquoise
+              9,
+              "#DC143C", // Crimson
+              10,
+              "#4682B4", // Steel Blue
+              "#fff", // Default color if label is missing
             ],
           }}
         />
       </Source>
-
-      {points?.features.map((feature, index) => (
-        <Marker
-          key={index}
-          latitude={feature.geometry.coordinates[1]}
-          longitude={feature.geometry.coordinates[0]}
-        >
-          <WrapperPoint
-            className="marker"
-            onClick={() => handleMarkerClick(feature)}
-          >
-            <span>{feature.properties.average_score}</span>
-          </WrapperPoint>
-        </Marker>
-      ))}
-
-  
     </Map>
   );
 
-  const fetchDataAndSetPolygon = async (url, setPolygon) => {
-    try {
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      const data = await response.json();
-      const polygonCoordinates = extractPolygonCoordinates(
-        data.geometry.coordinates
-      );
-
-      setPolygon({
-        type: "FeatureCollection",
-        features: [
-          {
-            type: "Feature",
-            geometry: {
-              type: data.geometry.type,
-              coordinates: data.geometry.coordinates,
-            },
-            properties: {
-              id: 1,
-              name: "Square",
-            },
-          },
-        ],
-      });
-    } catch (error) {
-      console.error("There was a problem with the fetch operation:", error);
-    }
-  };
-
-  useEffect(() => {
-    if (isFirstRenderA.current) {
-      isFirstRenderA.current = false;
-    } else {
-      const encodedName = encodeURIComponent(globalAreaA.name);
-      fetchDataAndSetPolygon(
-        `${BASE_URL_DEV}/goodcity/score?city=${
-          sharedValue || "new_york"
-        }&location=${encodedName}&level=${
-          sharedValue === "singapore" ? "subzone" : "nta"
-        }&f=geojson`,
-        setPolygonStart
-      );
-    }
-  }, [globalAreaA]);
-
-  useEffect(() => {
-    if (isFirstRenderB.current) {
-      isFirstRenderB.current = false;
-    } else {
-      const encodedName = encodeURIComponent(globalAreaB.name);
-      fetchDataAndSetPolygon(
-        `${BASE_URL_DEV}/goodcity/score?city=${
-          sharedValue || "new_york"
-        }&location=${encodedName}&level=${
-          sharedValue === "singapore" ? "subzone" : "nta"
-        }&f=geojson`,
-        setPolygonEnd
-      );
-    }
-  }, [globalAreaB]);
-
-  const [userClickMap, setUserClickMap] = useState(false);
   return (
     <>
-      {/* <Wrapper>
-        <div>
-          <span>
-            <div class="red-dot"></div>
-          </span>
-          Area 1
-        </div>
-        <Search
-          globalArea={globalAreaA}
-          isOpen={isOpen}
-          setIsopen={setIsopen}
-          setSearching={setSearching}
-          setArea={setGlobalAreaA}
-          setSearchPoint={setSearchPoint}
-          userClickMap={userClickMap}
-          setUserClickMap={setUserClickMap}
-        />
-
-        <div>
-          <span>
-            <div class="blue-dot"></div>
-          </span>
-          Area 2
-        </div>
-        <Search
-          globalArea={globalAreaB}
-          isOpen={isOpen}
-          setIsopen={setIsopen}
-          setSearching={setSearchingAreaB}
-          setArea={setGlobalAreaB}
-          setSearchPoint={setSearchPointB}
-          userClickMap={userClickMap}
-          setUserClickMap={setUserClickMap}
-        />
-      </Wrapper> */}
+      {loading ? (
+        <LoadingOverlay>
+          <Loading type={"bars"} color={"#625ADF"} />
+        </LoadingOverlay>
+      ) : null}
       <div>
         {miniReload ? (
           <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
@@ -588,9 +259,7 @@ const AccessibilityMenu = () => {
         )}
       </div>
 
-      {/* <Summary globalAreaA={globalAreaA} globalAreaB={globalAreaB} /> */}
-
-      {/* <Legend /> */}
+      <Summary setFinalDemandParameter={setFinalDemandParameter} />
     </>
   );
 };

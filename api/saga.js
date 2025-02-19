@@ -467,11 +467,14 @@ export async function getPOICategorySimulationFunction(city = "new_york") {
   });
 }
 
-export async function getSimulationAccesibilityScoreFunction(coordinate) {
+export async function getSimulationAccesibilityScoreFunction(
+  coordinate,
+  city = "new_york"
+) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=new_york&coordinates=${coordinate}&type=accessibility&f=json`
+        `${BASE_URL_DEV}/goodcity/score?city=${city}&coordinates=${coordinate}&type=accessibility&f=json`
       )
       .then((res) => {
         resolve(res);
@@ -482,11 +485,14 @@ export async function getSimulationAccesibilityScoreFunction(coordinate) {
   });
 }
 
-export async function getPOIIconBuildingSimulation(coordinate) {
+export async function getPOIIconBuildingSimulation(
+  coordinate,
+  city = "new_york"
+) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?coordinates=${coordinate}&radius=800&type=accessibility&f=json`
+        `${BASE_URL_DEV}/goodcity/score?coordinates=${coordinate}&radius=800&type=accessibility&f=json&city=${city}`
       )
       .then((res) => {
         resolve(res);
@@ -677,6 +683,23 @@ export async function getAmenitiesSubCategoryFunction(payload) {
   return new Promise(async (resolve) => {
     axios
       .post(`${BASE_URL_DENSITY}/goodcity/getamenities_subcategory`, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data", // Let Axios set the boundary
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getAmenitiesGapFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/goodcity/getdemandgap`, payload, {
         headers: {
           "Content-Type": "multipart/form-data", // Let Axios set the boundary
         },

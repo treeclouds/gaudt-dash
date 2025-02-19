@@ -85,6 +85,7 @@ const AccessibilityMenu = () => {
     "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 
   const [zoom, setZoom] = useState(14);
+  const { sharedValue, cityDetail } = useSharedState();
 
   const [viewport, setViewport] = useState({
     longitude: -73.9654,
@@ -118,7 +119,8 @@ const AccessibilityMenu = () => {
       let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
       setLoadingsummaryPOI(true);
       const result = await getSimulationAccesibilityScoreFunction(
-        coordinatePoint
+        coordinatePoint,
+        sharedValue
       );
       if (result.status === 200) {
         setSummaryPOI(result.data);
@@ -129,7 +131,10 @@ const AccessibilityMenu = () => {
 
     const POIIconsOnMap = async function () {
       let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
-      const result = await getPOIIconBuildingSimulation(coordinatePoint);
+      const result = await getPOIIconBuildingSimulation(
+        coordinatePoint,
+        sharedValue
+      );
 
       if (result.status === 200) {
         setIconBuildings(result.data.poi);
@@ -160,7 +165,7 @@ const AccessibilityMenu = () => {
       setDeletedCategory(initialCategories);
       setTotalNewScore(0);
     };
-  }, [viewport]); // eslint-disable-line
+  }, [viewport, sharedValue]); // eslint-disable-line
   const filteredDisplayCategory = initialCategories.filter(
     (category) => !deletedCategory.includes(category)
   );
@@ -183,7 +188,6 @@ const AccessibilityMenu = () => {
   const handleZoom = (newZoom) => {
     setZoom(Math.round(newZoom));
   };
-  const { sharedValue, cityDetail } = useSharedState();
   useEffect(() => {
     if (
       cityDetail &&
