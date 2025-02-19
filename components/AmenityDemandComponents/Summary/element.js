@@ -8,6 +8,7 @@ export const Wrapper = styled.div`
   z-index: 101;
   overflow-y: auto; /* Allows scrolling if content exceeds viewport height */
   padding: 2% 2%;
+  width: 30vw;
   display: flex;
   flex-direction: column;
   justify-content: flex-end; /* Ensures the content aligns to the bottom */

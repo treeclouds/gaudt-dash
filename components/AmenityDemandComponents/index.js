@@ -98,45 +98,30 @@ const AccessibilityMenu = () => {
 
   useEffect(() => {
     if (!finalDemandParameter) return;
+    if (sharedValue !== "singapore") return;
+
     setLoading(true);
+
     const getDemandData = async () => {
       try {
         const result = await getAmenitiesdemandFunction(finalDemandParameter);
+
         if (result.name === "AxiosError") {
           console.log(result);
-          setLoading(false);
           alert(result.message);
-          // let healthOtherServicesGeoJSON =
-          //   result?.data[finalDemandParameter.get("subcategory")];
-
-          // Now set the processed points with numeric bin_range_num
-          // const processedPoints = {
-          //   ...healthOtherServicesGeoJSON,
-          //   features: healthOtherServicesGeoJSON.features.map((feature) => {
-          //     const binRange = feature.properties.bin_range;
-          //     // Extract the numeric value from bin_range (e.g., < 4869 => 4869)
-          //     const bin_range_num =
-          //       parseInt(binRange.replace(/[^\d]/g, ""), 10) || 0;
-          //     return {
-          //       ...feature,
-          //       properties: {
-          //         ...feature.properties,
-          //         bin_range_num: bin_range_num, // Store the numeric bin_range_num
-          //       },
-          //     };
-          //   }),
-          // };
         } else {
-          setLoading(false);
-          setPoints(result?.data.value);
+          setPoints(result?.data?.value);
         }
       } catch (error) {
         console.error("Error fetching GeoJSON data:", error);
+      } finally {
+        setLoading(false); // Ensures loading state resets on success or failure
       }
     };
 
     getDemandData();
-  }, [finalDemandParameter]);
+  }, [finalDemandParameter, sharedValue]);
+  
 
   const mapRef = useRef(null);
 
