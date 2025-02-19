@@ -108,7 +108,6 @@ const AccessibilityMenu = () => {
 
         if (result.name === "AxiosError") {
           console.log(result);
-          alert(result.message);
         } else {
           setPoints(result?.data?.value);
         }

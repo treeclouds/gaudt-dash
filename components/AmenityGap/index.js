@@ -1,39 +1,12 @@
-import "mapbox-gl/dist/mapbox-gl.css";
-import Image from "next/image";
-import React, { useEffect, useRef, useState } from "react";
-import Map, {
-  FullscreenControl,
-  Layer,
-  Marker,
-  NavigationControl,
-  Source,
-} from "react-map-gl";
-import {
-  BASE_URL_DEV,
-  getAmenitiesdemandFunction,
-  getAmenitiesGapFunction,
-  getAmenitiesSubCategoryFunction,
-  getChoroplethDataFunction,
-  getChoroplethPointDataFunction,
-  getPOICategorySimulationFunction,
-  getPOIDetailPointNewGoodCityFunction,
-  getSearchResultFunction,
-} from "../../api/saga";
-import Legend from "./Legend";
-import Summary from "./Summary";
-import {
-  Wrapper,
-  WrapperPoint,
-  SearchpointAWrapper,
-  SearchpointBWrapper,
-  LoadingOverlay,
-} from "./element";
-import moment from "moment";
 import { debounce } from "lodash";
-import PersonPinCircleIcon from "@mui/icons-material/PersonPinCircle";
-import Search from "./dropDownSearch";
-import { useSharedState } from "../../context/SharedStateContext";
+import "mapbox-gl/dist/mapbox-gl.css";
+import React, { useEffect, useRef, useState } from "react";
 import Loading from "react-loading";
+import Map, { Layer, Source } from "react-map-gl";
+import { getAmenitiesGapFunction } from "../../api/saga";
+import { useSharedState } from "../../context/SharedStateContext";
+import Summary from "./Summary";
+import { LoadingOverlay } from "./element";
 
 const AccessibilityMenu = () => {
   const [miniReload, setMiniReload] = useState(false);
@@ -62,18 +35,33 @@ const AccessibilityMenu = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    // const fetchChoroplethData = async (levelType) => {
+    //   try {
+    //     const result = await getChoroplethDataFunction(levelType, sharedValue);
+    //     const url = result.data.url + `?request_time=${moment().format()}`;
+    //     const response = await fetch(url);
+    //     if (!response.ok) {
+    //       throw new Error("Network response was not ok");
+    //     }
+    //     const data = await response.json();
+    //     setGeojsonData(data);
+    //     const extractedFeatures = data.features || [];
+    //     setFeatures(extractedFeatures);
+    //   } catch (error) {
+    //     console.error("Error fetching GeoJSON data:", error);
+    //   }
+    // };
+
     const fetchChoroplethData = async (levelType) => {
       try {
-        const result = await getChoroplethDataFunction(levelType, sharedValue);
-        const url = result.data.url + `?request_time=${moment().format()}`;
-        const response = await fetch(url);
+        const response = await fetch("/planning_area_population.geojson");
         if (!response.ok) {
-          throw new Error("Network response was not ok");
+          throw new Error("Failed to load GeoJSON file");
         }
         const data = await response.json();
+
+        console.log(data);
         setGeojsonData(data);
-        const extractedFeatures = data.features || [];
-        setFeatures(extractedFeatures);
       } catch (error) {
         console.error("Error fetching GeoJSON data:", error);
       }
@@ -109,8 +97,8 @@ const AccessibilityMenu = () => {
 
         if (result.name === "AxiosError") {
           console.log(result);
-          alert(result.message);
         } else {
+          console.log("gap ", result.data);
           setPoints(result?.data?.value);
         }
       } catch (error) {
@@ -176,8 +164,20 @@ const AccessibilityMenu = () => {
             id="polygon-layer"
             type="fill"
             paint={{
-              "fill-color": "#c1c1c1", // Transparent fill
-              "fill-opacity": 0.2, // Ensures full transparency
+              "fill-color": [
+                "step",
+                ["get", "65_plus_percent"], // Get the `65_plus_percent` property
+                "#fee5d9", // Default color (light pink)
+                10,
+                "#fcae91", // If >= 10, use light red
+                20,
+                "#fb6a4a", // If >= 20, use red
+                30,
+                "#de2d26", // If >= 30, use darker red
+                40,
+                "#a50f15", // If >= 40, use dark maroon
+              ],
+              "fill-opacity": 0.6, // Adjust transparency
             }}
           />
         </Source>
