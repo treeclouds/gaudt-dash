@@ -126,7 +126,7 @@ const Summary = ({ setFinalDemandParameter }) => {
       </div>
 
       <ContainerInfo>
-        {/* {colorRanges.map((val, index) => {
+        {colorRanges.map((val, index) => {
           return (
             <>
               <div
@@ -142,7 +142,7 @@ const Summary = ({ setFinalDemandParameter }) => {
               </div>
             </>
           );
-        })} */}
+        })}
       </ContainerInfo>
     </Wrapper>
   );

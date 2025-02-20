@@ -34,56 +34,6 @@ const AccessibilityMenu = () => {
   const [features, setFeatures] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    // const fetchChoroplethData = async (levelType) => {
-    //   try {
-    //     const result = await getChoroplethDataFunction(levelType, sharedValue);
-    //     const url = result.data.url + `?request_time=${moment().format()}`;
-    //     const response = await fetch(url);
-    //     if (!response.ok) {
-    //       throw new Error("Network response was not ok");
-    //     }
-    //     const data = await response.json();
-    //     setGeojsonData(data);
-    //     const extractedFeatures = data.features || [];
-    //     setFeatures(extractedFeatures);
-    //   } catch (error) {
-    //     console.error("Error fetching GeoJSON data:", error);
-    //   }
-    // };
-
-    const fetchChoroplethData = async (levelType) => {
-      try {
-        const response = await fetch("/planning_area_population.geojson");
-        if (!response.ok) {
-          throw new Error("Failed to load GeoJSON file");
-        }
-        const data = await response.json();
-
-        console.log(data);
-        setGeojsonData(data);
-      } catch (error) {
-        console.error("Error fetching GeoJSON data:", error);
-      }
-    };
-
-    const fetchDataBasedOnZoom = debounce(async () => {
-      if (sharedValue === "singapore") {
-        await fetchChoroplethData("subzone");
-      } else {
-        if (zoom <= 10) {
-          await fetchChoroplethData("borough");
-        } else if (zoom >= 11) {
-          await fetchChoroplethData("nta");
-        }
-      }
-    }, 300); // Adjust the debounce delay as needed
-
-    fetchDataBasedOnZoom();
-    return () => {
-      fetchDataBasedOnZoom.cancel();
-    };
-  }, [miniReload, zoom, sharedValue]);
 
   useEffect(() => {
     if (!finalDemandParameter) return;
@@ -99,7 +49,7 @@ const AccessibilityMenu = () => {
           console.log(result);
         } else {
           console.log("gap ", result.data);
-          setPoints(result?.data?.value);
+          setGeojsonData(result?.data?.value);
         }
       } catch (error) {
         console.error("Error fetching GeoJSON data:", error);
@@ -166,81 +116,32 @@ const AccessibilityMenu = () => {
             paint={{
               "fill-color": [
                 "step",
-                ["get", "65_plus_percent"], // Get the `65_plus_percent` property
-                "#fee5d9", // Default color (light pink)
+                ["get", "label"], // Get the `label` property
+                "#FFD700", // 1 - Low intensity (Yellow)
+                2,
+                "#FFA500", // 2 - Slightly higher intensity (Orange)
+                3,
+                "#FF4500", // 3 - Moderate intensity (Orangered)
+                4,
+                "#D8BFD8", // 4 - Increasing intensity (Light Purple)
+                5,
+                "#800080", // 5 - High intensity (Dark Purple)
+                6,
+                "#00008B", // 6 - Very high intensity (Dark Blue)
+                7,
+                "#008000", // 7 - Heavy activity (Green)
+                8,
+                "#00CED1", // 8 - Crowded area (Dark Turquoise)
+                9,
+                "#DC143C", // 9 - Very crowded (Crimson)
                 10,
-                "#fcae91", // If >= 10, use light red
-                20,
-                "#fb6a4a", // If >= 20, use red
-                30,
-                "#de2d26", // If >= 30, use darker red
-                40,
-                "#a50f15", // If >= 40, use dark maroon
+                "#4682B4", // 10 - Extreme density (Steel Blue)
               ],
               "fill-opacity": 0.6, // Adjust transparency
             }}
           />
         </Source>
       )}
-
-      <Source id="points" type="geojson" data={points}>
-        <Layer
-          id="points-layer"
-          type="circle"
-          paint={{
-            "circle-radius": [
-              "interpolate",
-              ["linear"],
-              ["get", "size"], // Use the "size" property
-              1,
-              1, // size 1 → radius 1
-              3,
-              3, // size 3 → radius 3
-              5,
-              5, // size 5 → radius 5
-              10,
-              10,
-              15,
-              15, // size 10 → radius 10
-              20,
-              20, // size 20 → radius 20
-              25,
-              25,
-              30,
-              30, // size 30 → radius 30
-              40,
-              40, // size 40 → radius 40
-              50,
-              50, // size 50 → radius 50
-            ],
-            "circle-color": [
-              "match",
-              ["get", "label"],
-              1,
-              "#FFD700", // Yellow
-              2,
-              "#FFA500", // Orange
-              3,
-              "#FF4500", // Orangered
-              4,
-              "#D8BFD8", // Light Purple
-              5,
-              "#800080", // Dark Purple
-              6,
-              "#00008B", // Dark Blue
-              7,
-              "#008000", // Green
-              8,
-              "#00CED1", // Dark Turquoise
-              9,
-              "#DC143C", // Crimson
-              10,
-              "#4682B4", // Steel Blue
-              "#fff", // Default color if label is missing
-            ],
-          }}
-        />
-      </Source>
     </Map>
   );
 
