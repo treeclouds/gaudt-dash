@@ -273,10 +273,10 @@ export async function getGoodCitySuggestionFunction(payload, city = "jakarta") {
       });
   });
 }
-export async function getNewGoodCitySuggestionFunction() {
+export async function getNewGoodCitySuggestionFunction(city = "new_york") {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/locations?city=new_york&level=nta`, {})
+      .get(`${BASE_URL_DEV}/goodcity/locations?city=${city}&level=nta`, {})
       .then((res) => {
         resolve(res);
       })
@@ -508,12 +508,15 @@ const location = "latitude,longitude"; // Example: '40.7128,-74.0060' for New Yo
 const radius = 5000; // Search radius in meters
 const type = "restaurant"; // Type of places to search for
 
-export async function getSummaryDetailNewGoodCityFunction(location) {
+export async function getSummaryDetailNewGoodCityFunction(
+  location,
+  city = "new_york"
+) {
   const encodedLocation = encodeURIComponent(location);
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=new_york&location=${encodedLocation}&f=json`
+        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${encodedLocation}&f=json`
       )
       .then((res) => {
         resolve(res);
@@ -704,6 +707,36 @@ export async function getAmenitiesGapFunction(payload) {
           "Content-Type": "multipart/form-data", // Let Axios set the boundary
         },
       })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getMultiModalAccessFunctions(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/hnt/getisochrone?mode=${payload.mode}&coordinates=${payload.location}&contours_minutes=${payload.time}&polygons=true&denoise=1`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getStoredPOIFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/getstoredpois?city=${payload.city}&radius=${payload.radius}&coordinates=${payload.location}`
+      )
       .then((res) => {
         resolve(res);
       })

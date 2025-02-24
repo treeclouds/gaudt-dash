@@ -17,6 +17,7 @@ import {
 } from "../../api/saga";
 import Legend from "./Legend";
 import Summary from "./Summary";
+import SummarySingapore from "./SummarySingapore";
 import {
   Wrapper,
   WrapperPoint,
@@ -271,7 +272,6 @@ const AccessibilityMenu = () => {
 
         if (features.length > 0) {
           const clickedFeature = features[0];
-          console.log("clickedFeature: ", clickedFeature);
           if (clickMode === "start") {
             setGlobalAreaA(clickedFeature.properties);
             setClickMode("end");
@@ -374,14 +374,47 @@ const AccessibilityMenu = () => {
             }}
             interactive={true}
           />
-          <Layer
-            id="polygon-layer"
-            type="fill"
-            paint={{
-              "fill-color": "#f00",
-              "fill-opacity": 0.1,
-            }}
-          />
+          {sharedValue === "singapore" ? (
+            <Layer
+              id="polygon-layer"
+              type="fill"
+              paint={{
+                "fill-color": [
+                  "interpolate",
+                  ["linear"],
+                  ["get", "average_score"],
+                  0,
+                  "#f04438", // Red for score 0-1
+                  10,
+                  "#f97066", // Light Red for score 1-2
+                  20,
+                  "#f2a46a", // Orange for score 2-3
+                  30,
+                  "#f79009", // Yellow-Orange for score 3-4
+                  40,
+                  "#fae451", // Light Yellow for score 4-5
+                  50,
+                  "#f6d809", // Yellow for score 5-6
+                  60,
+                  "#6ce9a6", // Light Green for score 6-7
+                  70,
+                  "#12b76a", // Green for score 7-8
+                  80,
+                  "#12b76a", // Green for score > 8
+                ],
+                "fill-opacity": 0.5, // Adjust opacity as needed
+              }}
+            />
+          ) : (
+            <Layer
+              id="polygon-layer"
+              type="fill"
+              paint={{
+                "fill-color": "#f00",
+                "fill-opacity": 0.1,
+              }}
+            />
+          )}
         </Source>
       )}
 
@@ -411,7 +444,7 @@ const AccessibilityMenu = () => {
             type="fill"
             paint={{
               "fill-color": "#F04438",
-              "fill-opacity": 0.4,
+              "fill-opacity": 1,
             }}
           />
         </Source>
@@ -425,97 +458,63 @@ const AccessibilityMenu = () => {
             type="fill"
             paint={{
               "fill-color": "#625ADF",
-              "fill-opacity": 0.4,
+              "fill-opacity": 1,
             }}
           />
         </Source>
       )}
 
-      <Source id="points" type="geojson" data={points}>
-        <Layer
-          id="points-layer"
-          type="circle"
-          paint={{
-            "circle-radius": 25,
-            "circle-color": [
-              "interpolate",
-              ["linear"],
-              ["get", "average_score"],
-              0,
-              "#f04438", // Red for score 0-1
-              10,
-              "#f97066", // Light Red for score 1-2
-              20,
-              "#f2a46a", // Orange for score 2-3
-              30,
-              "#f79009", // Yellow-Orange for score 3-4
-              40,
-              "#fae451", // Light Yellow for score 4-5
-              50,
-              "#f6d809", // Yellow for score 5-6
-              60,
-              "#6ce9a6", // Light Green for score 6-7
-              70,
-              "#12b76a", // Green for score 7-8
-              80,
-              "#12b76a", // Green for score > 8
-            ],
-          }}
-        />
-      </Source>
+      {sharedValue !== "singapore" && (
+        <>
+          <Source id="points" type="geojson" data={points}>
+            <Layer
+              id="points-layer"
+              type="circle"
+              paint={{
+                "circle-radius": 25,
+                "circle-color": [
+                  "interpolate",
+                  ["linear"],
+                  ["get", "average_score"],
+                  0,
+                  "#f04438", // Red for score 0-1
+                  10,
+                  "#f97066", // Light Red for score 1-2
+                  20,
+                  "#f2a46a", // Orange for score 2-3
+                  30,
+                  "#f79009", // Yellow-Orange for score 3-4
+                  40,
+                  "#fae451", // Light Yellow for score 4-5
+                  50,
+                  "#f6d809", // Yellow for score 5-6
+                  60,
+                  "#6ce9a6", // Light Green for score 6-7
+                  70,
+                  "#12b76a", // Green for score 7-8
+                  80,
+                  "#12b76a", // Green for score > 8
+                ],
+              }}
+            />
+          </Source>
 
-      {points?.features.map((feature, index) => (
-        <Marker
-          key={index}
-          latitude={feature.geometry.coordinates[1]}
-          longitude={feature.geometry.coordinates[0]}
-        >
-          <WrapperPoint
-            className="marker"
-            onClick={() => handleMarkerClick(feature)}
-          >
-            <span>{feature.properties.average_score}</span>
-          </WrapperPoint>
-        </Marker>
-      ))}
-
-      {/* {searchPointA?.length > 0 && (
-        <Marker
-          key={"search_A"}
-          latitude={searchPointA?.[1]}
-          longitude={searchPointA?.[0]}
-        >
-          <SearchpointAWrapper />
-        </Marker>
+          {points?.features.map((feature, index) => (
+            <Marker
+              key={index}
+              latitude={feature.geometry.coordinates[1]}
+              longitude={feature.geometry.coordinates[0]}
+            >
+              <WrapperPoint
+                className="marker"
+                onClick={() => handleMarkerClick(feature)}
+              >
+                <span>{feature.properties.average_score}</span>
+              </WrapperPoint>
+            </Marker>
+          ))}
+        </>
       )}
-
-      {searchPointB?.length > 0 && (
-        <Marker
-          key={"search_B"}
-          latitude={searchPointB?.[1]}
-          longitude={searchPointB?.[0]}
-        >
-          <SearchpointBWrapper />
-        </Marker>
-      )} */}
-
-      {/* {hoveredFeature && hoveredFeature?.feature?.properties && (
-        <div
-          style={{
-            position: "absolute",
-            top: 10,
-            left: 10,
-            background: "rgba(255, 255, 255, 0.8)",
-            padding: "10px",
-            borderRadius: "4px",
-          }}
-        >
-          <h4>Hovered Feature Properties</h4>
-          <pre>
-            {JSON.stringify(hoveredFeature?.feature?.properties, null, 2)}
-          </pre>
-        </div>
-      )} */}
     </Map>
   );
 
@@ -560,7 +559,6 @@ const AccessibilityMenu = () => {
           ? globalAreaA?.SUBZONE_N
           : globalAreaA?.ntaname
       );
-      console.log(globalAreaA);
 
       fetchDataAndSetPolygon(
         `${BASE_URL_DEV}/goodcity/score?city=${
@@ -582,7 +580,6 @@ const AccessibilityMenu = () => {
           ? globalAreaB?.SUBZONE_N
           : globalAreaB?.ntaname
       );
-      console.log(globalAreaB);
       fetchDataAndSetPolygon(
         `${BASE_URL_DEV}/goodcity/score?city=${
           sharedValue || "new_york"
@@ -640,7 +637,11 @@ const AccessibilityMenu = () => {
         )}
       </div>
 
-      <Summary globalAreaA={globalAreaA} globalAreaB={globalAreaB} />
+      {sharedValue === "singapore" ? (
+        <SummarySingapore globalAreaA={globalAreaA} globalAreaB={globalAreaB} />
+      ) : (
+        <Summary globalAreaA={globalAreaA} globalAreaB={globalAreaB} />
+      )}
 
       {/* <Legend /> */}
     </>
