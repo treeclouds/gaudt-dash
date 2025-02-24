@@ -67,31 +67,14 @@ const Summary = ({ setFinalDemandParameter }) => {
   }
 
   const colorRanges = [
-    { color: "#FFD700", description: " Low intensity (Yellow)" },
-    {
-      color: "#FFA500",
-      description: " Slightly higher intensity (Orange)",
-    },
-    {
-      color: "#FF4500",
-      description: " Moderate intensity (Orangered)",
-    },
-    {
-      color: "#D8BFD8",
-      description: " Increasing intensity (Light Purple)",
-    },
-    { color: "#800080", description: "High intensity (Dark Purple)" },
-    {
-      color: "#00008B",
-      description: " Very high intensity (Dark Blue)",
-    },
-    { color: "#008000", description: " Heavy activity (Green)" },
-    { color: "#00CED1", description: " Crowded area (Dark Turquoise)" },
-    { color: "#DC143C", description: " Very crowded (Crimson)" },
-    { color: "#4682B4", description: " Extreme density (Steel Blue)" },
+    { color: "#989898", description: "No Amenities Gap < 2 (Gray)" },
+    { color: "#f6b108", description: "2-5 = Low Amenities Gap (Yellow)" },
+    { color: "#ee3d14", description: "5-9 = Med. Amenities Gap (Orange)" },
+    { color: "#960017", description: ">9 = High Amenities Gap (Dark Red)" },
     { color: "#fff", description: "Default: No data available (White)" },
   ];
-
+  
+  
   return (
     <Wrapper>
       <div className="dropdown-section">

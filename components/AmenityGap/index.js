@@ -117,27 +117,15 @@ const AccessibilityMenu = () => {
               "fill-color": [
                 "step",
                 ["get", "label"], // Get the `label` property
-                "#FFD700", // 1 - Low intensity (Yellow)
+                "#989898", // 1 - Low intensity (Yellow)
                 2,
-                "#FFA500", // 2 - Slightly higher intensity (Orange)
+                "#f6b108", // 2 - Slightly higher intensity (Orange)
                 3,
-                "#FF4500", // 3 - Moderate intensity (Orangered)
+                "#ee3d14", // 3 - Moderate intensity (Orangered)
                 4,
-                "#D8BFD8", // 4 - Increasing intensity (Light Purple)
-                5,
-                "#800080", // 5 - High intensity (Dark Purple)
-                6,
-                "#00008B", // 6 - Very high intensity (Dark Blue)
-                7,
-                "#008000", // 7 - Heavy activity (Green)
-                8,
-                "#00CED1", // 8 - Crowded area (Dark Turquoise)
-                9,
-                "#DC143C", // 9 - Very crowded (Crimson)
-                10,
-                "#4682B4", // 10 - Extreme density (Steel Blue)
+                "#960017", // 4 - Increasing intensity (Light Purple)
               ],
-              "fill-opacity": 0.6, // Adjust transparency
+              "fill-opacity": 0.8, // Adjust transparency
             }}
           />
         </Source>
