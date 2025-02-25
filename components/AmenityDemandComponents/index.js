@@ -62,16 +62,16 @@ const AccessibilityMenu = () => {
 
 
   const initialColor = [
-    { color: "#FFFF99", description: "No data", label: 1 }, // Very Light Yellow
-    { color: "#FFD700", description: "No data", label: 2 }, // Gold
-    { color: "#FFA500", description: "No data", label: 3 }, // Orange
-    { color: "#FF4500", description: "No data", label: 4 }, // Dark Orange-Red
-    { color: "#D8BFD8", description: "No data", label: 5 }, // Light Purple
-    { color: "#800080", description: "No data", label: 6 }, // Dark Purple
-    { color: "#0000CD", description: "No data", label: 7 }, // Medium Blue
-    { color: "#00008B", description: "No data", label: 8 }, // Dark Blue
-    { color: "#8B0000", description: "No data", label: 9 }, // Dark Red
-    { color: "#4B0082", description: "No data", label: 10 }, // Darkest Indigo
+    { color: "#FAE300", description: "", label: 1 }, // Kuning (Yellow)
+    { color: "#F5C600", description: "", label: 2 }, // Darker Yellow
+    { color: "#FF9219", description: "", label: 3 }, // Oranye (Orange)
+    { color: "#FF6A50", description: "", label: 4 }, // Darker Orange-Red
+    { color: "#EA4242", description: "", label: 5 }, // Merah Jambu (Pink-Red)
+    { color: "#D22055", description: "", label: 6 }, // Darker Pink-Red
+    { color: "#C00B68", description: "", label: 7 }, // Merah Ungu (Red-Purple)
+    { color: "#A51F7E", description: "", label: 8 }, // Transition Purple
+    { color: "#892B8D", description: "", label: 9 }, // Ungu (Purple)
+    { color: "#223F9A", description: "", label: 10 }, // Biru (Blue)
     {
       color: "#fff",
       description: "Default: No data available (White)",
@@ -139,8 +139,6 @@ const AccessibilityMenu = () => {
               properties.bin_range,
             ])
           );
-
-          console.log("binRangeLookup", binRangeLookup);
 
           // Step 2: Update colorRanges to replace description with bin_range
           const updatedColorRanges = colorRanges.map(({ color, label }) => ({
@@ -232,49 +230,49 @@ const AccessibilityMenu = () => {
               ["linear"],
               ["get", "size"], // Use the "size" property
               1,
-              1, // size 1 → radius 1
               3,
-              3, // size 3 → radius 3
+              3,
               5,
-              5, // size 5 → radius 5
-              10,
-              10,
+              5,
+              9,
+              7,
+              13,
+              11,
               15,
-              15, // size 10 → radius 10
-              20,
-              20, // size 20 → radius 20
+              13,
+              17,
+              17,
+              19,
+              19,
+              23,
+              23,
               25,
-              25,
-              30,
-              30, // size 30 → radius 30
-              40,
-              40, // size 40 → radius 40
-              50,
-              50, // size 50 → radius 50
+              29,
+              29,
             ],
             "circle-color": [
               "match",
               ["get", "label"],
               1,
-              "#FFFF99", // Very Light Yellow
+              "#FAE300", // Kuning (Yellow)
               2,
-              "#FFD700", // Gold
+              "#F5C600", // Darker Yellow
               3,
-              "#FFA500", // Orange
+              "#FF9219", // Oranye (Orange)
               4,
-              "#FF4500", // Dark Orange-Red
+              "#FF6A50", // Darker Orange-Red
               5,
-              "#D8BFD8", // Light Purple
+              "#EA4242", // Merah Jambu (Pink-Red)
               6,
-              "#800080", // Dark Purple
+              "#D22055", // Darker Pink-Red
               7,
-              "#0000CD", // Medium Blue
+              "#C00B68", // Merah Ungu (Red-Purple)
               8,
-              "#00008B", // Dark Blue
+              "#A51F7E", // Transition Purple
               9,
-              "#8B0000", // Dark Red
+              "#892B8D", // Ungu (Purple)
               10,
-              "#4B0082", // Darkest Indigo
+              "#223F9A", // Biru (Blue)
               "#fff", // Default color if label is missing
             ],
           }}
