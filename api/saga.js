@@ -273,10 +273,13 @@ export async function getGoodCitySuggestionFunction(payload, city = "jakarta") {
       });
   });
 }
-export async function getNewGoodCitySuggestionFunction(city = "new_york") {
+export async function getNewGoodCitySuggestionFunction(
+  city = "new_york",
+  level = "nta"
+) {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/locations?city=${city}&level=nta`, {})
+      .get(`${BASE_URL_DEV}/goodcity/locations?city=${city}&level=${level}`, {})
       .then((res) => {
         resolve(res);
       })

@@ -3,6 +3,7 @@ import styles from "./dropDownSearch.module.css";
 import { useEffect, useState } from "react";
 import { getNewGoodCitySuggestionFunction } from "../../../api/saga";
 import { Wrapper } from "./element";
+import { useSharedState } from "../../../context/SharedStateContext";
 const DropDownSearch = ({
   globalArea,
   isOpen,
@@ -16,10 +17,16 @@ const DropDownSearch = ({
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
   const [inputValue, setInputValue] = useState("");
+  const { sharedValue, cityDetail } = useSharedState();
+  const level = sharedValue === "singapore" ? "subzone" : "nta";
+
   useEffect(() => {
     if (search !== "") {
       const ListLocation = async function () {
-        const results = await getNewGoodCitySuggestionFunction();
+        const results = await getNewGoodCitySuggestionFunction(
+          sharedValue,
+          level
+        );
         if (results.status === 200) {
           setDataSuggestion(results.data.locations);
         }
@@ -29,7 +36,11 @@ const DropDownSearch = ({
   }, [search]);
 
   useEffect(() => {
-    setInputValue(userClickMap ? globalArea?.ntaname || "" : search.name || "");
+    setInputValue(
+      userClickMap
+        ? globalArea?.ntaname || globalArea?.SUBZONE_N || ""
+        : search.name || ""
+    );
   }, [userClickMap, globalArea, search]);
 
   function handleChange(event) {
@@ -104,10 +115,12 @@ const DropDownSearch = ({
                     dataSuggestion
                       ?.filter(
                         (val) =>
-                          val.name
-                            .toLowerCase()
-                            .includes(search.toLowerCase()) ||
-                          val.code.toLowerCase().includes(search.toLowerCase())
+                          val?.name
+                            ?.toLowerCase()
+                            ?.includes(search.toLowerCase()) ||
+                          val?.code
+                            ?.toLowerCase()
+                            ?.includes(search.toLowerCase())
                       )
                       ?.map((val, index) => {
                         return (
@@ -127,11 +140,23 @@ const DropDownSearch = ({
                                 style={{ marginRight: "14px" }}
                               />
                             </div>
-                            <div>
-                              <label className={`t14-bold`}>{val.code}</label>
-                              <br />
-                              <label className="t12-medium">{val.name}</label>
-                            </div>
+                            {sharedValue === "singapore" ? (
+                              <div>
+                                <label className="t12-medium">
+                                  {val?.name}
+                                </label>
+                              </div>
+                            ) : (
+                              <div>
+                                <label className={`t14-bold`}>
+                                  {val?.code}
+                                </label>
+                                <br />
+                                <label className="t12-medium">
+                                  {val?.name}
+                                </label>
+                              </div>
+                            )}
                           </div>
                         );
                       })}
