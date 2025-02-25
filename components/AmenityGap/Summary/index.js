@@ -67,11 +67,11 @@ const Summary = ({ setFinalDemandParameter }) => {
   }
 
   const colorRanges = [
-    { color: "#989898", description: "No Amenities Gap < 2 (Gray)" },
-    { color: "#f6b108", description: "2-5 = Low Amenities Gap (Yellow)" },
-    { color: "#ee3d14", description: "5-9 = Med. Amenities Gap (Orange)" },
-    { color: "#960017", description: ">9 = High Amenities Gap (Dark Red)" },
-    { color: "#fff", description: "Default: No data available (White)" },
+    { color: "#989898", description: "No Amenities Gap" },
+    { color: "#f6b108", description: " Low Amenities Gap" },
+    { color: "#ee3d14", description: " Med. Amenities Gap " },
+    { color: "#960017", description: "High Amenities Gap " },
+    { color: "#fff", description: "Default: No data available " },
   ];
   
   

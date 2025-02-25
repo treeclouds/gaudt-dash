@@ -60,6 +60,27 @@ const AccessibilityMenu = () => {
   const [features, setFeatures] = useState([]);
   const [loading, setLoading] = useState(false);
 
+
+  const initialColor = [
+    { color: "#FFFF99", description: "No data", label: 1 }, // Very Light Yellow
+    { color: "#FFD700", description: "No data", label: 2 }, // Gold
+    { color: "#FFA500", description: "No data", label: 3 }, // Orange
+    { color: "#FF4500", description: "No data", label: 4 }, // Dark Orange-Red
+    { color: "#D8BFD8", description: "No data", label: 5 }, // Light Purple
+    { color: "#800080", description: "No data", label: 6 }, // Dark Purple
+    { color: "#0000CD", description: "No data", label: 7 }, // Medium Blue
+    { color: "#00008B", description: "No data", label: 8 }, // Dark Blue
+    { color: "#8B0000", description: "No data", label: 9 }, // Dark Red
+    { color: "#4B0082", description: "No data", label: 10 }, // Darkest Indigo
+    {
+      color: "#fff",
+      description: "Default: No data available (White)",
+      label: 11,
+    }, // White remains the same
+  ];
+
+  const [colorRanges, setColorRange] = useState(initialColor);
+
   useEffect(() => {
     const fetchChoroplethData = async (levelType) => {
       try {
@@ -109,6 +130,26 @@ const AccessibilityMenu = () => {
         if (result.name === "AxiosError") {
           console.log(result);
         } else {
+          let properties = result?.data?.value?.features;
+
+          // Step 1: Create a lookup table from properties using label as the key
+          const binRangeLookup = Object.fromEntries(
+            properties.map(({ properties }) => [
+              properties.label,
+              properties.bin_range,
+            ])
+          );
+
+          console.log("binRangeLookup", binRangeLookup);
+
+          // Step 2: Update colorRanges to replace description with bin_range
+          const updatedColorRanges = colorRanges.map(({ color, label }) => ({
+            color,
+            label,
+            description: binRangeLookup[label] || "No data available", // Replace description
+          }));
+
+          setColorRange(updatedColorRanges);
           setPoints(result?.data?.value);
         }
       } catch (error) {
@@ -120,7 +161,6 @@ const AccessibilityMenu = () => {
 
     getDemandData();
   }, [finalDemandParameter, sharedValue]);
-  
 
   const mapRef = useRef(null);
 
@@ -216,25 +256,25 @@ const AccessibilityMenu = () => {
               "match",
               ["get", "label"],
               1,
-              "#FFD700", // Yellow
+              "#FFFF99", // Very Light Yellow
               2,
-              "#FFA500", // Orange
+              "#FFD700", // Gold
               3,
-              "#FF4500", // Orangered
+              "#FFA500", // Orange
               4,
-              "#D8BFD8", // Light Purple
+              "#FF4500", // Dark Orange-Red
               5,
-              "#800080", // Dark Purple
+              "#D8BFD8", // Light Purple
               6,
-              "#00008B", // Dark Blue
+              "#800080", // Dark Purple
               7,
-              "#008000", // Green
+              "#0000CD", // Medium Blue
               8,
-              "#00CED1", // Dark Turquoise
+              "#00008B", // Dark Blue
               9,
-              "#DC143C", // Crimson
+              "#8B0000", // Dark Red
               10,
-              "#4682B4", // Steel Blue
+              "#4B0082", // Darkest Indigo
               "#fff", // Default color if label is missing
             ],
           }}
@@ -258,7 +298,10 @@ const AccessibilityMenu = () => {
         )}
       </div>
 
-      <Summary setFinalDemandParameter={setFinalDemandParameter} />
+      <Summary
+        colorRanges={colorRanges}
+        setFinalDemandParameter={setFinalDemandParameter}
+      />
     </>
   );
 };
