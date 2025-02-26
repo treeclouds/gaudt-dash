@@ -10,12 +10,11 @@ import {
 } from "./element";
 import ReactEcharts from "echarts-for-react";
 import { useSharedState } from "../../../context/SharedStateContext";
-
+import ElderlyIcon from "@mui/icons-material/Elderly";
 const Summary = ({ globalAreaA, globalAreaB }) => {
   const { sharedValue, cityDetail } = useSharedState();
 
-  const data =
-  [
+  const data = [
     { name: "Healthcare", max: 100, value: 50 },
     { name: "Community", max: 100, value: 50 },
     { name: "HealthyFood", max: 100, value: 50 },
@@ -23,7 +22,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     { name: "Safety", max: 100, value: 50 },
     { name: "Transport", max: 100, value: 50 },
     { name: "Education", max: 100, value: 50 },
-  ]
+  ];
 
   const [dataA, setDataA] = useState(null);
   const indicatorNames = data?.map((item) => item.name);
@@ -104,8 +103,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           sharedValue
         );
         if (result.status === 200) {
-          const keys =
-          [
+          const keys = [
             "health_social_service_score",
             "community_support_score",
             "healthy_food_score",
@@ -113,7 +111,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             "community_safety_score",
             "public_transit_score",
             "education_health_literature_score",
-          ]
+          ];
           let res = keys.map((key) => ({
             value: result.data[key],
             name: key,
@@ -165,8 +163,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           sharedValue
         );
         if (result.status === 200) {
-          const keys =
-          [
+          const keys = [
             "health_social_service_score",
             "community_support_score",
             "healthy_food_score",
@@ -174,7 +171,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             "community_safety_score",
             "public_transit_score",
             "education_health_literature_score",
-          ]
+          ];
 
           let res = keys.map((key) => ({
             value: result.data[key],
@@ -236,6 +233,15 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     let publicScoreA = dataA?.public_transit_score;
     let publicScoreB = dataB?.public_transit_score;
 
+    let populationA = dataA?.population;
+    let populationB = dataB?.population;
+
+    let elderlyA = dataA?.population_65_plus;
+    let elderlyB = dataB?.population_65_plus;
+
+    let totalScoreA = dataA?.total_score;
+    let totalScoreB = dataB?.total_score;
+
     let nameA = dataA?.name;
     let nameB = dataB?.name;
 
@@ -282,14 +288,15 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
     return (
       <div>
-
+        {compareScores(populationA, populationB, "Total population")}
+        <span>and</span>
         {compareScores(
-          primaryHealthcare_scoreA,
-          primaryHealthcare_scoreB,
-          "primary health care"
+          elderlyA,
+          elderlyB,
+          "Population elderly above 65 years old"
         )}
-        {compareScores(publicScoreA, publicScoreB, "public transit")}
-
+        <span>therefore,</span>
+        {compareScores(totalScoreA, totalScoreB, "Total score")}
       </div>
     );
   };
@@ -323,6 +330,12 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
                 />
                 <p style={{ whiteSpace: "nowrap" }}>
                   {formatNumber(dataA?.population) || "0"} people
+                </p>
+              </div>
+              <div className="sub-content">
+                <ElderlyIcon fontSize="small" />
+                <p style={{ whiteSpace: "nowrap" }}>
+                  {formatNumber(dataA?.population_65_plus) || "0"} people
                 </p>
               </div>
               <div className="sub-content">
@@ -367,6 +380,12 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
                 </p>
               </div>
               <div className="sub-content">
+                <ElderlyIcon fontSize="small" />
+                <p style={{ whiteSpace: "nowrap" }}>
+                  {formatNumber(dataB?.population_65_plus) || "0"} people
+                </p>
+              </div>
+              <div className="sub-content">
                 <img
                   src={"/icons/newgoodcity/area-icon.svg"}
                   alt="accessibility-icon"
@@ -380,31 +399,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           )}
         </SummaryWrapper>
       </div>
-      {/* 
-      <ComparisonWrapper>
-        <div className="content-section">
-          <p className="t14-semibold">Public Healthcare</p>
-          <p className="t14-regular">
-            <span className="color1">{dataA?.primary_healthcare_score}</span>
-            {dataA?.name}
-          </p>
-          <p className="t14-regular">
-            <span className="color2">{dataB?.primary_healthcare_score}</span>
-            {dataB?.name}
-          </p>
-        </div>
-        <div className="content-section">
-          <p className="t14-semibold">Public Transit</p>
-          <p className="t14-regular">
-            <span className="color1"> {dataA?.public_transit_score} </span>
-            {dataA?.name}
-          </p>
-          <p className="t14-regular">
-            <span className="color2">{dataB?.public_transit_score}</span>{" "}
-            {dataB?.name}
-          </p>
-        </div>
-      </ComparisonWrapper> */}
+
       <br />
       {comparismRender()}
 
