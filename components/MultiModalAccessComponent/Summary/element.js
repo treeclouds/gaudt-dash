@@ -12,6 +12,7 @@ export const Wrapper = styled.div`
 
   border-left: 1px solid #d0d5dd;
   padding: 2% 2%;
+  height: calc(100vh - 100px);
 `;
 
 export const SummaryWrapper = styled.div`

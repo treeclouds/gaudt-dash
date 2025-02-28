@@ -295,10 +295,10 @@ const Summary = ({
       </WalkScoreWrapper>
       <hr />
 
-      <p className="t14-bold">POIs within 800 m radius</p>
+      <p className="t14-bold">POIs within 400 m radius</p>
 
       {/* --- real ---- */}
-      
+
       <ContentWrapper>
         {poiData?.dataset?.source?.length === 0 ? (
           <div>No data to show</div>
@@ -337,41 +337,6 @@ const Summary = ({
             })
         )}
       </ContentWrapper>
-
-      {/* --- dummy ---- */}
-      {/* {level === "sub" || level==="last" ? (
-        <>
-          <Image
-            onClick={level==="last" ? handleReturnSub:handleReturn}
-            src={`/icons/arrow-right.svg`}
-            alt="Icon"
-            width={20}
-            height={20}
-          />{" "}
-          Back
-        </>
-      ):null}
-      <ContentWrapper>
-        {tempData.map((val, index) => {
-          return (
-            <React.Fragment key={index}>
-              <SummaryList
-                data={val}
-                type="info"
-                onClick={() => {
-                  if (level === "sub") {
-                    HandleDisplayDeepestCategory(val.name);
-                  } else if (level === "last") {
-                    // Do nothing for the "last" level
-                  } else {
-                    HandleDisplaySubCategory(val.name);
-                  }
-                }}
-              />
-            </React.Fragment>
-          );
-        })}
-      </ContentWrapper> */}
     </Wrapper>
   );
 };

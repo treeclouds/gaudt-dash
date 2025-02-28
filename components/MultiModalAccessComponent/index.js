@@ -16,8 +16,11 @@ import Map, {
 } from "react-map-gl";
 import {
   getIsochroneJsonFunction,
+  getMultiModalAccessFunctions,
   getNearByPointIconBuildingFunction,
+  getPOICategorySimulationFunction,
   getPOIFunction,
+  getStoredPOIFunction,
 } from "../../api/saga";
 import Filter from "../filter/components/layer";
 import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
@@ -28,6 +31,8 @@ import EmptyComponent from "./EmptyContent";
 import Search from "./dropDownSearch";
 import { useSharedState } from "../../context/SharedStateContext";
 import { city, cityCoordinates } from "../../utils/config";
+import { LoadingOverlay } from "../AmenityGap/element";
+import Loading from "react-loading";
 
 const AccessibilityMenu = () => {
   const intialData = [
@@ -70,6 +75,7 @@ const AccessibilityMenu = () => {
 
   const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
   const [isoData, setIsoData] = useState(null);
+  const [loading, setLoading] = useState(false);
   const [iconBuildings, setIconBuildings] = useState(null);
   const [poiData, setPoiData] = useState(null);
   const [miniReload, setMiniReload] = useState(false);
@@ -77,10 +83,10 @@ const AccessibilityMenu = () => {
   const token =
     "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
 
-  const [time, setTime] = useState(["30 Minutes"]);
+  const [time, setTime] = useState(["15 Minutes"]);
   const [value, setValue] = useState(5);
   const [zoom, setZoom] = useState(14);
-
+  const [newPOI, setNewPoi] = useState(null);
   const [customTimeChecked, setCustomTimeChecked] = useState(false);
   const [filter, setFilter] = useState([
     { label: "Driving", value: "driving" },
@@ -90,6 +96,16 @@ const AccessibilityMenu = () => {
     latitude: 1.283,
     zoom: 10,
   });
+
+  const categoryIcons = {
+    health_social_service: "/icons_maki/hospital.svg",
+    community_support: "/icons_maki/police.svg",
+    healthy_food: "/icons_maki/cafe.svg",
+    greenspace: "/icons_maki/park.svg",
+    community_safety: "/icons_maki/safety.svg",
+    public_transit: "/icons_maki/bus.svg",
+    education_health_literature: "/icons_maki/playground.svg",
+  };
 
   const handleMapClick = (event) => {
     const clickedLatitude = event.lngLat.lat;
@@ -132,7 +148,9 @@ const AccessibilityMenu = () => {
         mode: filter[0].value,
         location: `${viewport.longitude},${viewport.latitude}`,
       };
-      const result = await getIsochroneJsonFunction(payload, token);
+      setLoading(true);
+
+      const result = await getMultiModalAccessFunctions(payload);
       if (result.status === 200) {
         setIsoData(result.data);
       }
@@ -154,11 +172,22 @@ const AccessibilityMenu = () => {
 
       let payload2 = {
         limit: 50,
-        radius: 800,
+        radius: 400,
         location: `${viewport.longitude},${viewport.latitude}`,
       };
 
+      let payload3 = {
+        radius: 400,
+        location: `${viewport.latitude},${viewport.longitude}`,
+        city: sharedValue,
+      };
+
       const result = await getPOIFunction(payload2, token);
+      const newResult = await getStoredPOIFunction(payload3, token);
+      if (newResult?.status === 200) {
+        setLoading(false);
+        setNewPoi(newResult?.data);
+      }
       if (result?.status === 200) {
         const minDistances = {};
 
@@ -348,20 +377,21 @@ const AccessibilityMenu = () => {
           ),
   };
   const { sharedValue, cityDetail } = useSharedState();
-  // useEffect(() => {
-  //   if (
-  //     cityDetail &&
-  //     Array.isArray(cityDetail.coordinates) &&
-  //     cityDetail.coordinates.length >= 2
-  //   ) {
-  //     setViewport((prevViewport) => ({
-  //       ...prevViewport,
-  //       latitude: cityDetail.coordinates[0],
-  //       longitude: cityDetail.coordinates[1],
-  //     }));
-  //     setMiniReload((prevReload) => !prevReload); // More common toggle approach
-  //   }
-  // }, [sharedValue, cityDetail]);
+
+  useEffect(() => {
+    if (
+      cityDetail &&
+      Array.isArray(cityDetail.coordinates) &&
+      cityDetail.coordinates.length >= 2
+    ) {
+      setViewport((prevViewport) => ({
+        ...prevViewport,
+        latitude: cityDetail.coordinates[0],
+        longitude: cityDetail.coordinates[1],
+      }));
+      setMiniReload((prevReload) => !prevReload); // More common toggle approach
+    }
+  }, [sharedValue, cityDetail]);
 
   const commonMapView = (
     <Map
@@ -407,6 +437,23 @@ const AccessibilityMenu = () => {
           <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
         </div>
       </Marker>
+      {newPOI?.map((item, index) =>
+        item.geometry.map((coord, idx) => (
+          <Marker
+            key={`${index}-${idx}`}
+            latitude={coord.lat}
+            longitude={coord.lon}
+          >
+            <Image
+              src={categoryIcons[item.category] || "/icons/info_1.svg"}
+              alt={item.category}
+              width={15}
+              height={15}
+            />
+          </Marker>
+        ))
+      )}
+
       {/* comment this first just in case */}
       {/* {filteredIconBuildings &&
         filteredIconBuildings?.features?.map((val, index) => (
@@ -584,11 +631,18 @@ const AccessibilityMenu = () => {
         </div>
       </Wrapper>
       <div>
-        {miniReload ? (
-          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
-        ) : (
-          commonMapView
-        )}
+        {loading ? (
+          <LoadingOverlay>
+            <Loading type={"bars"} color={"#625ADF"} />
+          </LoadingOverlay>
+        ) : null}
+        <div>
+          {miniReload ? (
+            <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+          ) : (
+            commonMapView
+          )}
+        </div>
       </div>
 
       {time?.length === 0 ? (
@@ -605,15 +659,6 @@ const AccessibilityMenu = () => {
         />
       )}
       <Legend />
-
-      <Search
-        locationClicked={poiData?.metadata?.placename?.text}
-        isOpen={isOpen}
-        setIsopen={setIsopen}
-        setViewport={setViewport}
-        viewport={viewport}
-        setMiniReload={setMiniReload}
-      />
     </>
   );
 };
