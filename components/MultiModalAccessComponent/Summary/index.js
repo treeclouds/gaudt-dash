@@ -2,8 +2,12 @@ import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { getWalkScoreFunction } from "../../../api/saga";
 import {
+  Card,
   ContentWrapper,
+  GridContainer,
   SummaryWrapper,
+  Title,
+  Text,
   WalkScoreWrapper,
   Wrapper,
 } from "./element";
@@ -58,6 +62,7 @@ const SummaryList = ({
 };
 
 const Summary = ({
+  newPOI, //API for singapore
   poiData,
   time,
   value,
@@ -95,133 +100,137 @@ const Summary = ({
     "Gas Station",
     "Fire Station",
   ];
-
+  console.log("newPOI", newPOI);
   const [walkScore, setWalkScore] = useState(null);
 
   const dummyObject = [
     {
-      "category": "health care",
-      "count_in_category": 14,
-      "distance": 12.1,
-      "maki": "hospital",
-      "name": "Superindo Kebayoran Lama",
-      "traveltime": "< 12 mins",
-      "sub_category": [
+      category: "health care",
+      count_in_category: 14,
+      distance: 12.1,
+      maki: "hospital",
+      name: "Superindo Kebayoran Lama",
+      traveltime: "< 12 mins",
+      sub_category: [
         {
-          "name": "public hospital",
-          "distance": 10.1,
-          "maki": "hospital",
-          "traveltime": "< 12 mins",
-          "count_in_category": 14,
-          "last_category": [
+          name: "public hospital",
+          distance: 10.1,
+          maki: "hospital",
+          traveltime: "< 12 mins",
+          count_in_category: 14,
+          last_category: [
             {
-              "name": "HOSPITAL A",
-              "maki": "hospital",
-              "distance": 10.1
+              name: "HOSPITAL A",
+              maki: "hospital",
+              distance: 10.1,
             },
             {
-              "name": "HOSPITAL B",
-              "maki": "hospital",
-              "distance": 10.1
-            }
-          ]
+              name: "HOSPITAL B",
+              maki: "hospital",
+              distance: 10.1,
+            },
+          ],
         },
         {
-          "name": "private hospital",
-          "distance": 20.1,
-          "maki": "hospital",
-          "traveltime": "< 12 mins",
-          "count_in_category": 14,
-          "last_category": [
+          name: "private hospital",
+          distance: 20.1,
+          maki: "hospital",
+          traveltime: "< 12 mins",
+          count_in_category: 14,
+          last_category: [
             {
-              "name": "Private HOSPITAL C",
-              "maki": "hospital",
-              "distance": 10.1
+              name: "Private HOSPITAL C",
+              maki: "hospital",
+              distance: 10.1,
             },
             {
-              "name": "Private HOSPITAL D",
-              "maki": "hospital",
-              "distance": 10.1
+              name: "Private HOSPITAL D",
+              maki: "hospital",
+              distance: 10.1,
             },
             {
-              "name": "Private HOSPITAL E",
-              "maki": "hospital",
-              "distance": 10.1
-            }
-          ]
-        }
-      ]
+              name: "Private HOSPITAL E",
+              maki: "hospital",
+              distance: 10.1,
+            },
+          ],
+        },
+      ],
     },
     {
-      "category": "park",
-      "count_in_category": 5,
-      "distance": 8.2,
-      "maki": "park",
-      "name": "Random Park",
-      "traveltime": "< 10 mins",
-      "sub_category": [
+      category: "park",
+      count_in_category: 5,
+      distance: 8.2,
+      maki: "park",
+      name: "Random Park",
+      traveltime: "< 10 mins",
+      sub_category: [
         {
-          "name": "Central Park",
-          "distance": 6.5,
-          "maki": "park",
-          "traveltime": "< 8 mins",
-          "count_in_category": 3,
-          "last_category": [
+          name: "Central Park",
+          distance: 6.5,
+          maki: "park",
+          traveltime: "< 8 mins",
+          count_in_category: 3,
+          last_category: [
             {
-              "name": "Central Park A",
-              "maki": "park",
-              "distance": 6.5
+              name: "Central Park A",
+              maki: "park",
+              distance: 6.5,
             },
             {
-              "name": "Central Park B",
-              "maki": "park",
-              "distance": 7.3
-            }
-          ]
-        }
-      ]
+              name: "Central Park B",
+              maki: "park",
+              distance: 7.3,
+            },
+          ],
+        },
+      ],
     },
     {
-      "category": "shopping mall",
-      "count_in_category": 20,
-      "distance": 15.4,
-      "maki": "shop",
-      "name": "Random Shopping Mall",
-      "traveltime": "< 20 mins",
-      "sub_category": [
+      category: "shopping mall",
+      count_in_category: 20,
+      distance: 15.4,
+      maki: "shop",
+      name: "Random Shopping Mall",
+      traveltime: "< 20 mins",
+      sub_category: [
         {
-          "name": "Mall XYZ",
-          "distance": 12.6,
-          "maki": "shop",
-          "traveltime": "< 15 mins",
-          "count_in_category": 12,
-          "last_category": [
+          name: "Mall XYZ",
+          distance: 12.6,
+          maki: "shop",
+          traveltime: "< 15 mins",
+          count_in_category: 12,
+          last_category: [
             {
-              "name": "Mall XYZ",
-              "maki": "shop",
-              "distance": 12.6
+              name: "Mall XYZ",
+              maki: "shop",
+              distance: 12.6,
             },
             {
-              "name": "Mall ABC",
-              "maki": "shop",
-              "distance": 14.3
-            }
-          ]
-        }
-      ]
-    }
-  ]
-  
+              name: "Mall ABC",
+              maki: "shop",
+              distance: 14.3,
+            },
+          ],
+        },
+      ],
+    },
+  ];
 
   const [tempData, setTempData] = useState(dummyObject);
   const [level, setLevel] = useState("main");
-  const [tempName, setTempName]=useState("")
+  const [tempName, setTempName] = useState("");
 
   const HandleDisplaySubCategory = (targetName) => {
-    setTempName(targetName)
+    setTempName(targetName);
     let obj = dummyObject.find((obj) => obj.name === targetName);
     setTempData(obj.sub_category);
     setLevel("sub");
+  };
+  const formatCategory = (category) => {
+    return category
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (char) => char.toUpperCase());
   };
 
   const handleReturn = () => {
@@ -229,12 +238,11 @@ const Summary = ({
     setLevel("main");
   };
 
-  const handleReturnSub=()=>{
+  const handleReturnSub = () => {
     setLevel("sub");
     let obj = dummyObject.find((obj) => obj.name === tempName);
     setTempData(obj.sub_category);
-
-  }
+  };
 
   const HandleDisplayDeepestCategory = (targetName) => {
     let obj = tempData.find((obj) => obj.name === targetName);
@@ -294,6 +302,17 @@ const Summary = ({
         </div>
       </WalkScoreWrapper>
       <hr />
+      <p className="t14-bold">Summary Count</p>
+
+      <GridContainer>
+        {newPOI &&
+          newPOI?.map((item, index) => (
+            <Card key={index}>
+              <Title>{formatCategory(item.category)}</Title>
+              <Text>{item.count} items</Text>
+            </Card>
+          ))}
+      </GridContainer>
 
       <p className="t14-bold">POIs within 400 m radius</p>
 

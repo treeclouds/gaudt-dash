@@ -108,3 +108,33 @@ export const WalkScoreWrapper = styled.div`
   }
 `;
 
+export const GridContainer = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px;
+`;
+
+export const Card = styled.div`
+  border: 1px solid #ddd;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: white;
+  text-align: center;
+  display: flex;
+  flex-direction: column; /* Arrange children vertically */
+  min-height: 100px; /* Ensures the card has enough height */
+
+  cursor: pointer;
+`;
+
+export const Title = styled.h2`
+  font-size: 1.125rem;
+  font-weight: 600;
+`;
+
+export const Text = styled.p`
+  color: gray;
+  margin-top: auto; /* Pushes the text to the bottom */
+`;

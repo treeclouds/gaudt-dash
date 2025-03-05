@@ -86,7 +86,7 @@ const AccessibilityMenu = () => {
   const [time, setTime] = useState(["15 Minutes"]);
   const [value, setValue] = useState(5);
   const [zoom, setZoom] = useState(14);
-  const [newPOI, setNewPoi] = useState(null);
+  const [newPOI, setNewPoi] = useState([]);
   const [customTimeChecked, setCustomTimeChecked] = useState(false);
   const [filter, setFilter] = useState([
     { label: "Driving", value: "driving" },
@@ -187,6 +187,8 @@ const AccessibilityMenu = () => {
       if (newResult?.status === 200) {
         setLoading(false);
         setNewPoi(newResult?.data);
+      } else {
+        setLoading(false);
       }
       if (result?.status === 200) {
         const minDistances = {};
@@ -437,22 +439,23 @@ const AccessibilityMenu = () => {
           <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
         </div>
       </Marker>
-      {newPOI?.map((item, index) =>
-        item.geometry.map((coord, idx) => (
-          <Marker
-            key={`${index}-${idx}`}
-            latitude={coord.lat}
-            longitude={coord.lon}
-          >
-            <Image
-              src={categoryIcons[item.category] || "/icons/info_1.svg"}
-              alt={item.category}
-              width={15}
-              height={15}
-            />
-          </Marker>
-        ))
-      )}
+      {/* {newPOI &&
+        newPOI?.map((item, index) =>
+          item.geometry.map((coord, idx) => (
+            <Marker
+              key={`${index}-${idx}`}
+              latitude={coord.lat}
+              longitude={coord.lon}
+            >
+              <Image
+                src={categoryIcons[item.category] || "/icons/info_1.svg"}
+                alt={item.category}
+                width={15}
+                height={15}
+              />
+            </Marker>
+          ))
+        )} */}
 
       {/* comment this first just in case */}
       {/* {filteredIconBuildings &&
@@ -653,6 +656,7 @@ const AccessibilityMenu = () => {
           // time={time}
           // value={value}
           // customTimeChecked={customTimeChecked}
+          newPOI={newPOI}
           viewport={viewport}
           setTime={setTime}
           buildingCategoryAccepted={buildingCategoryAccepted}
