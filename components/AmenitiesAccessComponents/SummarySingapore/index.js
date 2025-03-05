@@ -11,6 +11,7 @@ import {
 import ReactEcharts from "echarts-for-react";
 import { useSharedState } from "../../../context/SharedStateContext";
 import ElderlyIcon from "@mui/icons-material/Elderly";
+import ScoreIcon from "@mui/icons-material/Score";
 const Summary = ({ globalAreaA, globalAreaB }) => {
   const { sharedValue, cityDetail } = useSharedState();
 
@@ -288,116 +289,73 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
     return (
       <div>
-        {compareScores(populationA, populationB, "Total population")}
-        <span>and</span>
-        {compareScores(
-          elderlyA,
-          elderlyB,
-          "Population elderly above 65 years old"
-        )}
-        <span>therefore,</span>
-        {compareScores(totalScoreA, totalScoreB, "Total score")}
+        <p>
+          7 POI types are evaluated based on MOHT’s Healthy Precincts framework
+          in Singapore, each with a fixed radius buffer to determine coverage
+          percentage as a score. The number of POIs represents the count within
+          each subzone
+        </p>
       </div>
     );
   };
+
+  const SummaryCard = ({ data, loading, dotColor }) => (
+    <SummaryWrapper>
+      <div className={`${dotColor}-dot`}></div>
+      {loading || data === null ? (
+        <div className="content">
+          <p className="t14-semibold">...</p>
+        </div>
+      ) : (
+        <div className="content">
+          <div className="t14-semibold title-content">
+            {truncateName(data?.name) || "-"}
+          </div>
+          <div className="sub-content">
+            <img
+              src={"/icons/newgoodcity/location-icon.svg"}
+              alt="location-icon"
+            />
+            <p>{data?.district || "0"}</p>
+          </div>
+          <div className="sub-content">
+            <img
+              src={"/icons/newgoodcity/population-icon.svg"}
+              alt="population-icon"
+            />
+            <p style={{ whiteSpace: "nowrap" }}>
+              {formatNumber(data?.population) || "0"} people
+            </p>
+          </div>
+          <div className="sub-content">
+            <ElderlyIcon fontSize="small" />
+            <p style={{ whiteSpace: "nowrap" }}>
+              {formatNumber(data?.population_65_plus) || "0"} people
+            </p>
+          </div>
+          <div className="sub-content">
+            <img src={"/icons/newgoodcity/area-icon.svg"} alt="area-icon" />
+            <p>
+              {data?.area_km2 || "0"} km<sup>2</sup>
+            </p>
+          </div>
+          <div className="sub-content">
+            <ScoreIcon fontSize="small" />
+            <p style={{ whiteSpace: "nowrap" }}>
+              {formatNumber(data?.total_score) || "0"} Total Score
+            </p>
+          </div>
+        </div>
+      )}
+    </SummaryWrapper>
+  );
 
   return (
     <Wrapper>
       <p className="t18-semibold">Selected Area </p>
       <div className="destination-section">
-        <SummaryWrapper>
-          <div className="red-dot"></div>
-          {loading || dataA === null ? (
-            <div className="content">
-              <p className="t14-semibold">...</p>
-            </div>
-          ) : (
-            <div className="content">
-              <div className="t14-semibold title-content">
-                {truncateName(dataA?.name) || "-"}
-              </div>
-              <div className="sub-content">
-                <img
-                  src={"/icons/newgoodcity/location-icon.svg"}
-                  alt="accessibility-icon"
-                />
-                <p>{dataA?.district || "0"}</p>
-              </div>
-              <div className="sub-content">
-                <img
-                  src={"/icons/newgoodcity/population-icon.svg"}
-                  alt="accessibility-icon"
-                />
-                <p style={{ whiteSpace: "nowrap" }}>
-                  {formatNumber(dataA?.population) || "0"} people
-                </p>
-              </div>
-              <div className="sub-content">
-                <ElderlyIcon fontSize="small" />
-                <p style={{ whiteSpace: "nowrap" }}>
-                  {formatNumber(dataA?.population_65_plus) || "0"} people
-                </p>
-              </div>
-              <div className="sub-content">
-                <img
-                  src={"/icons/newgoodcity/area-icon.svg"}
-                  alt="accessibility-icon"
-                />{" "}
-                <p>
-                  {" "}
-                  {dataA?.area_km2 || "0"} km<sup>2</sup>
-                </p>
-              </div>
-            </div>
-          )}
-        </SummaryWrapper>
-        <SummaryWrapper>
-          <div className="blue-dot"></div>
-          {loadingB || dataB === null ? (
-            <div className="content">
-              <p className="t14-semibold">...</p>
-            </div>
-          ) : (
-            <div className="content">
-              <div className="t14-semibold title-content">
-                {truncateName(dataB?.name) || "-"}
-              </div>
-              <div className="sub-content">
-                <img
-                  src={"/icons/newgoodcity/location-icon.svg"}
-                  alt="accessibility-icon"
-                />
-                <p>{dataB?.district || "0"}</p>
-              </div>
-              <div className="sub-content">
-                <img
-                  src={"/icons/newgoodcity/population-icon.svg"}
-                  alt="accessibility-icon"
-                />{" "}
-                <p style={{ whiteSpace: "nowrap" }}>
-                  {" "}
-                  {formatNumber(dataB?.population) || "0"} people
-                </p>
-              </div>
-              <div className="sub-content">
-                <ElderlyIcon fontSize="small" />
-                <p style={{ whiteSpace: "nowrap" }}>
-                  {formatNumber(dataB?.population_65_plus) || "0"} people
-                </p>
-              </div>
-              <div className="sub-content">
-                <img
-                  src={"/icons/newgoodcity/area-icon.svg"}
-                  alt="accessibility-icon"
-                />{" "}
-                <p>
-                  {" "}
-                  {dataB?.area_km2 || "0"} km<sup>2</sup>
-                </p>
-              </div>
-            </div>
-          )}
-        </SummaryWrapper>
+        <SummaryCard data={dataA} loading={loading} dotColor="red" />
+        <SummaryCard data={dataB} loading={loadingB} dotColor="blue" />
       </div>
 
       <br />
