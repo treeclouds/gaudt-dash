@@ -100,7 +100,6 @@ const Summary = ({
     "Gas Station",
     "Fire Station",
   ];
-  console.log("newPOI", newPOI);
   const [walkScore, setWalkScore] = useState(null);
 
   const dummyObject = [

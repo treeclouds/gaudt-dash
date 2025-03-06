@@ -187,6 +187,7 @@ const AccessibilityMenu = () => {
       if (newResult?.status === 200) {
         setLoading(false);
         setNewPoi(newResult?.data);
+
       } else {
         setLoading(false);
       }

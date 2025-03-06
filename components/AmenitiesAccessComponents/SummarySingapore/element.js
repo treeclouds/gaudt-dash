@@ -129,6 +129,24 @@ export const WalkScoreWrapper = styled.div`
     border-radius: 6px;
     margin: 1rem 0 -1rem 0;
   }
+  .detail-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 10px 1fr 1fr; /* 4 columns */
+    align-items: center;
+  }
+
+  .category-label {
+    font-weight: bold;
+    border-radius: 5px;
+    text-align: left;
+  }
+
+  .category-value {
+    padding: 5px 10px;
+    background-color: #d1e7dd;
+    border-radius: 5px;
+    text-align: center;
+  }
   .red-dot {
     width: 10px;
     height: 10px;
@@ -186,6 +204,55 @@ export const WalkScoreWrapper = styled.div`
     font-weight: bold;
   }
 `;
+
+export const DetailChartWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 100%;
+  border-radius: 15px;
+  padding: 1rem;
+
+  margin-top: 1rem;
+  background-color: #f9fafb;
+
+  .detail-row {
+    display: grid;
+    grid-template-columns: 20% 50% 15% 15%; /* Ensure equal spacing */
+    align-items: center;
+  }
+
+  .category-label {
+    font-weight: bold;
+    padding: 5px 10px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .separator {
+    width: 100%;
+    height: 1px;
+    border-bottom: 1px dashed #000;
+    margin: 0 8px;
+  }
+
+  .category-value {
+    padding: 5px 10px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .dataA {
+    color: red;
+  }
+
+  .dataB {
+    color: blue;
+  }
+`;
+
+
+
 
 export const FinalWrapper = styled.div`
   display: grid;

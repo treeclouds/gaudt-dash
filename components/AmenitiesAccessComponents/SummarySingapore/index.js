@@ -4,6 +4,7 @@ import {
   getSummaryDetailNewGoodCityFunction,
 } from "../../../api/saga";
 import {
+  DetailChartWrapper,
   SummaryWrapper,
   WalkScoreWrapper,
   Wrapper,
@@ -24,6 +25,20 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     { name: "Transport", max: 100, value: 50 },
     { name: "Education", max: 100, value: 50 },
   ];
+
+  const categoryLabels = {
+    health_social_service_score: "Healthcare",
+    community_support_score: "Community",
+    healthy_food_score: "HealthyFood",
+    greenspace_score: "Greenspace",
+    community_safety_score: "Safety",
+    public_transit_score: "Transport",
+    education_health_literature_score: "Education",
+  };
+
+  const mapCategoriesToLabels = (categories) => {
+    return categoryLabels[categories];
+  };
 
   const [dataA, setDataA] = useState(null);
   const indicatorNames = data?.map((item) => item.name);
@@ -90,6 +105,10 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
   const [loading, setLoading] = useState(false);
   const [loadingB, setLoadingB] = useState(false);
 
+  const [detailCategory, setDetailCategory] = useState([]);
+  const [detailA, setDetailA] = useState([]);
+  const [detailB, setDetailB] = useState([]);
+
   useEffect(() => {
     setLoading(true);
     let nameA =
@@ -120,6 +139,8 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           const indicatorValues = res?.map((item) => item.value);
           const indicatorNames = res?.map((item) => item.name);
 
+          setDetailA(indicatorValues);
+          setDetailCategory(indicatorNames);
           const updatedOptionsRadar = {
             ...radarDataA,
 
@@ -181,6 +202,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
           const indicatorValues = res?.map((item) => item.value);
           const indicatorNames = res?.map((item) => item.name);
+          setDetailB(indicatorValues);
 
           const updatedOptionsRadar = {
             ...radarDataA,
@@ -391,6 +413,17 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           notMerge={true}
         />
       </WalkScoreWrapper>
+
+      <DetailChartWrapper className="detail-chart-grid">
+        {detailCategory?.map((val, index) => (
+          <div key={`row-${index}`} className="detail-row">
+            <div className="category-label">{mapCategoriesToLabels([val])}</div>
+            <div className="separator"></div>
+            <div className="category-value dataA">{detailA?.[index]}</div>
+            <div className="category-value dataB">{detailB?.[index]}</div>
+          </div>
+        ))}
+      </DetailChartWrapper>
     </Wrapper>
   );
 };
