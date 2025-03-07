@@ -25,15 +25,15 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     { name: "Transport", max: 100, value: 50 },
     { name: "Education", max: 100, value: 50 },
   ];
-
+  //health_social_service_score << before is score now change to _count
   const categoryLabels = {
-    health_social_service_score: "Healthcare",
-    community_support_score: "Community",
-    healthy_food_score: "HealthyFood",
-    greenspace_score: "Greenspace",
-    community_safety_score: "Safety",
-    public_transit_score: "Transport",
-    education_health_literature_score: "Education",
+    health_social_service_count: "Healthcare",
+    community_support_count: "Community",
+    healthy_food_count: "HealthyFood",
+    greenspace_count: "Greenspace",
+    community_safety_count: "Safety",
+    public_transit_count: "Transport",
+    education_health_literature_count: "Education",
   };
 
   const mapCategoriesToLabels = (categories) => {
@@ -114,7 +114,6 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     let nameA =
       globalAreaA.ntaname || globalAreaA.name || globalAreaA.SUBZONE_N || "";
 
-
     const SummaryDetail = async function () {
       try {
         const result = await getSummaryDetailNewGoodCityFunction(
@@ -123,14 +122,15 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
         );
         if (result.status === 200) {
           const keys = [
-            "health_social_service_score",
-            "community_support_score",
-            "healthy_food_score",
-            "greenspace_score",
-            "community_safety_score",
-            "public_transit_score",
-            "education_health_literature_score",
+            "health_social_service_count",
+            "community_support_count",
+            "healthy_food_count",
+            "greenspace_count",
+            "community_safety_count",
+            "public_transit_count",
+            "education_health_literature_count",
           ];
+
           let res = keys.map((key) => ({
             value: result.data[key],
             name: key,
@@ -185,13 +185,13 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
         );
         if (result.status === 200) {
           const keys = [
-            "health_social_service_score",
-            "community_support_score",
-            "healthy_food_score",
-            "greenspace_score",
-            "community_safety_score",
-            "public_transit_score",
-            "education_health_literature_score",
+            "health_social_service_count",
+            "community_support_count",
+            "healthy_food_count",
+            "greenspace_count",
+            "community_safety_count",
+            "public_transit_count",
+            "education_health_literature_count",
           ];
 
           let res = keys.map((key) => ({
@@ -366,7 +366,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
               alt="location-icon"
             />
             <p style={{ whiteSpace: "nowrap" }}>
-              {formatNumber(data?.total_score) || "0"} Total Score
+              {formatNumber(data?.average_score) || "0"} Avg Score
             </p>
           </div>
         </div>
@@ -415,6 +415,9 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           notMerge={true}
         />
       </WalkScoreWrapper>
+      <br />
+
+      <p className="t18-semibold">Total number of POI </p>
 
       {detailCategory?.length > 0 ? (
         <DetailChartWrapper className="detail-chart-grid">
