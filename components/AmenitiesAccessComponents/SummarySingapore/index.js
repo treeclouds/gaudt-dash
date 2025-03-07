@@ -448,6 +448,10 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
         />
       </WalkScoreWrapper>
 
+      <br />
+
+      <p className="t18-semibold">Total number of POI </p>
+
       {detailCategory?.length > 0 ? (
         <DetailChartWrapper className="detail-chart-grid">
           {detailCategory.map((val, index) => (
