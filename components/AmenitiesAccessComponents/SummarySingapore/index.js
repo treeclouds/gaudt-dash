@@ -114,7 +114,6 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     let nameA =
       globalAreaA.ntaname || globalAreaA.name || globalAreaA.SUBZONE_N || "";
 
-    console.log("nameA", nameA);
 
     const SummaryDetail = async function () {
       try {
@@ -362,7 +361,10 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             </p>
           </div>
           <div className="sub-content">
-            <ScoreIcon fontSize="small" />
+            <img
+              src={"/icons/newgoodcity/total-score.svg"}
+              alt="location-icon"
+            />
             <p style={{ whiteSpace: "nowrap" }}>
               {formatNumber(data?.total_score) || "0"} Total Score
             </p>
@@ -414,16 +416,27 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
         />
       </WalkScoreWrapper>
 
-      <DetailChartWrapper className="detail-chart-grid">
-        {detailCategory?.map((val, index) => (
-          <div key={`row-${index}`} className="detail-row">
-            <div className="category-label">{mapCategoriesToLabels([val])}</div>
-            <div className="separator"></div>
-            <div className="category-value dataA">{detailA?.[index]}</div>
-            <div className="category-value dataB">{detailB?.[index]}</div>
-          </div>
-        ))}
-      </DetailChartWrapper>
+      {detailCategory?.length > 0 ? (
+        <DetailChartWrapper className="detail-chart-grid">
+          {detailCategory.map((val, index) => (
+            <div key={`row-${index}`} className="detail-row">
+              <div className="category-label">
+                {mapCategoriesToLabels([val])}
+              </div>
+              <div className="separator"></div>
+              <div className="category-value dataA">
+                {detailA?.[index] ?? "-"}
+              </div>
+              <div className="dot"></div>
+              <div className="category-value dataB">
+                {detailB?.[index] ?? "-"}
+              </div>
+            </div>
+          ))}
+        </DetailChartWrapper>
+      ) : (
+        <DetailChartWrapper>...</DetailChartWrapper>
+      )}
     </Wrapper>
   );
 };

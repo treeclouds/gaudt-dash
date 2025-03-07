@@ -216,10 +216,18 @@ export const DetailChartWrapper = styled.div`
   margin-top: 1rem;
   background-color: #f9fafb;
 
+  .dot {
+    width: 5px;
+    height: 5px;
+    background-color: grey;
+    border-radius: 50%;
+  }
+
   .detail-row {
     display: grid;
-    grid-template-columns: 20% 50% 15% 15%; /* Ensure equal spacing */
+    grid-template-columns: 25% 35% 15% 1% 15%; /* Ensure equal spacing */
     align-items: center;
+    gap: 2%;
   }
 
   .category-label {

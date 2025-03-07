@@ -452,9 +452,9 @@ const AccessibilityMenu = () => {
   const convertDataForGoogle = (value) => {
     return value.map(([lng, lat]) => ({ lat: lat, lng: lng }));
   };
-
+  //AIzaSyCAW4N4DWsMVjaLdb4Vy60tACnxtZKRlsI <<< old key api code
   const googleMapView = (
-    <LoadScript googleMapsApiKey="AIzaSyCAW4N4DWsMVjaLdb4Vy60tACnxtZKRlsI">
+    <LoadScript googleMapsApiKey="AIzaSyDW5l-M7BZp_XO0Nl-Eo8zSHq6vr4swLLw">
       <GoogleMap
         mapContainerStyle={{ height: "calc(100vh - 196px)", width: "100%" }}
         zoom={15}
