@@ -296,3 +296,28 @@ export const ComparisonWrapper = styled.div`
     font-weight: bold;
   }
 `;
+
+export const ToolTipWrapper = styled.div`
+  display: grid;
+  padding: 5% 5%;
+
+  font-family: Inter;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: left;
+
+  width: 250px;
+
+  img {
+    width: 20px;
+  }
+
+  .sub-content {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    align-items: center;
+    padding: 2%;
+  }
+`;

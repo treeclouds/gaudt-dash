@@ -36,7 +36,8 @@ const Login = () => {
 
   const getCityFromCoordinates = async (latitude, longitude) => {
     try {
-      const API_KEY = "AIzaSyCAW4N4DWsMVjaLdb4Vy60tACnxtZKRlsI"; // Replace with your API key
+      // const API_KEY = "AIzaSyCAW4N4DWsMVjaLdb4Vy60tACnxtZKRlsI"; //old
+      const API_KEY = "AIzaSyDW5l-M7BZp_XO0Nl-Eo8zSHq6vr4swLLw"; // new
       const response = await axios.get(
         `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${API_KEY}`
       );

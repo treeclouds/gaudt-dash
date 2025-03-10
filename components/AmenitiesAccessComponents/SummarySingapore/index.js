@@ -8,11 +8,14 @@ import {
   SummaryWrapper,
   WalkScoreWrapper,
   Wrapper,
+  ToolTipWrapper,
 } from "./element";
 import ReactEcharts from "echarts-for-react";
 import { useSharedState } from "../../../context/SharedStateContext";
 import ElderlyIcon from "@mui/icons-material/Elderly";
-import ScoreIcon from "@mui/icons-material/Score";
+import InfoIcon from "@mui/icons-material/Info";
+import { Box, Tooltip } from "@mui/material";
+import { CustomTooltip } from "../../../utils/formatter";
 const Summary = ({ globalAreaA, globalAreaB }) => {
   const { sharedValue, cityDetail } = useSharedState();
 
@@ -376,9 +379,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
               src={"/icons/newgoodcity/population-icon.svg"}
               alt="population-icon"
             />
-            <p style={{ whiteSpace: "nowrap" }}>
-              {formatNumber(data?.population) || "0"} people
-            </p>
+            <p>{formatNumber(data?.population) || "0"} people</p>
           </div>
           <div className="sub-content">
             <ElderlyIcon fontSize="small" />
@@ -398,7 +399,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
               alt="location-icon"
             />
             <p style={{ whiteSpace: "nowrap" }}>
-              {formatNumber(data?.average_score) || "0"} Avg Score
+              {formatNumber(data?.average_score) || "0"}%
             </p>
           </div>
         </div>
@@ -406,9 +407,71 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     </SummaryWrapper>
   );
 
+  const InfoTooltipContent = () => {
+    return (
+      <ToolTipWrapper>
+        <div className="sub-content">
+          <img
+            src={"/icons/newgoodcity/location-icon.svg"}
+            alt="location-icon"
+          />
+          <span>Location Name</span>
+        </div>
+        <div className="sub-content">
+          <img
+            src={"/icons/newgoodcity/population-icon.svg"}
+            alt="population-icon"
+          />
+          <span>Total Population</span>
+        </div>
+        <div className="sub-content">
+          <ElderlyIcon fontSize="small" />
+          <span style={{ whiteSpace: "nowrap" }}>
+            Total Population (65+ y.o)
+          </span>
+        </div>
+        <div className="sub-content">
+          <img src={"/icons/newgoodcity/area-icon.svg"} alt="area-icon" />
+          <span>Area Width</span>
+        </div>
+        <div className="sub-content">
+          <img src={"/icons/newgoodcity/total-score.svg"} alt="location-icon" />
+          <span>Coverage Score</span>
+        </div>
+      </ToolTipWrapper>
+    );
+  };
+
   return (
     <Wrapper>
-      <p className="t18-semibold">Selected Area </p>
+      <div
+        style={{
+          padding: "0 0 5% 0",
+          display: "flex",
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          width: "100%", // Ensures full width for proper spacing
+        }}
+      >
+        <div className="t18-semibold">Selected Area</div>
+        <CustomTooltip placement="top-start" title={<InfoTooltipContent />}>
+          <Box
+            sx={{
+              display: "flex",
+              gap: "5px",
+              alignItems: "center",
+              cursor: "pointer",
+              color: "black",
+              "&:hover": { color: "#625ADF" }, // ✅ Both icon & text change color on hover
+            }}
+          >
+            <InfoIcon sx={{ fontSize: 20 }} />
+            <p style={{ margin: 0 }}>Info</p>
+          </Box>
+        </CustomTooltip>
+      </div>
+
       <div className="destination-section">
         <SummaryCard data={dataA} loading={loading} dotColor="red" />
         <SummaryCard data={dataB} loading={loadingB} dotColor="blue" />

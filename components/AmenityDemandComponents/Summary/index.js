@@ -99,27 +99,34 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
         </FormControl>
       </div>
 
-      <ContainerInfo>
-        {colorRanges
-          .filter((val) => val.description !== "No data available")
-          .map((val, index) => {
-            return (
-              <>
-                <div
-                  style={{
-                    backgroundColor: val.color,
-                    width: "15px",
-                    height: "15px",
-                    border: "1px solid",
-                  }}
-                ></div>
-                <div>
-                  <span>{val.description}</span>
-                </div>
-              </>
-            );
-          })}
-      </ContainerInfo>
+      {colorRanges && (
+        <ContainerInfo>
+          {colorRanges
+            ?.filter(
+              (val) =>
+                val.description !== "" &&
+                val.description !== "No data available"
+            )
+            ?.map((val, index) => {
+              return (
+                <>
+                  <div
+                    key={index}
+                    style={{
+                      backgroundColor: val.color,
+                      width: "15px",
+                      height: "15px",
+                      border: "1px solid",
+                    }}
+                  ></div>
+                  <div>
+                    <span>{val.description}</span>
+                  </div>
+                </>
+              );
+            })}
+        </ContainerInfo>
+      )}
     </Wrapper>
   );
 };
