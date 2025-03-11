@@ -122,10 +122,8 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
       <ContainerInfo>
         <LegendContainer>
           <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-            <h2 style={{ marginBottom: "0px", fontSize: "20px" }}>Legend</h2>
-            <span style={{ fontSize: "12px", color: "#666" }}>
-              Footfall per month
-            </span>
+            <h2 style={{ marginBottom: "0px", fontSize: "24px" }}>Legend</h2>
+            <span style={{ fontSize: "16px" }}>Footfall per month</span>
           </div>
           {colorRanges &&
             colorRanges

@@ -184,6 +184,9 @@ const AccessibilityMenu = () => {
 
       const result = await getPOIFunction(payload2, token);
       const newResult = await getStoredPOIFunction(payload3, token);
+
+      console.log("new Result", newResult);
+      console.log("result", result);
       if (newResult?.status === 200) {
         setLoading(false);
         setNewPoi(newResult?.data);
