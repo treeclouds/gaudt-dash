@@ -8,7 +8,7 @@ export const Wrapper = styled.div`
   z-index: 101;
   overflow-y: auto; /* Allows scrolling if content exceeds viewport height */
   padding: 2% 2%;
-  width: 30vw;
+  width: 33vw;
   display: flex;
   flex-direction: column;
   justify-content: flex-end; /* Ensures the content aligns to the bottom */
@@ -20,12 +20,37 @@ export const Wrapper = styled.div`
 `;
 
 export const ContainerInfo = styled.div`
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 1rem;
+  display: flex;
+  align-items: stretch; /* Ensures children take full height */
   background-color: white;
-  padding: 5%;
+  padding: 5% 10% 10% 5%;
   border-radius: 15px;
+  margin-top: auto;
+  gap: 2rem;
+  height: auto;
+`;
+
+export const Container = styled.div`
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 50%;
+`;
+
+export const LegendContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 50%;
+`;
+
+export const Circle = styled.div`
+  position: absolute;
+  bottom: 0px;
+  border-radius: 50%;
+  opacity: 0.9;
+  display: flex;
   align-items: center;
-  margin-top: auto; /* Pushes ContainerInfo to the bottom of the wrapper */
+  justify-content: center;
 `;

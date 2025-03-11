@@ -1,12 +1,32 @@
 import React, { useEffect, useState } from "react";
-import { ContainerInfo, Wrapper } from "./element";
+import {
+  ContainerInfo,
+  Wrapper,
+  Container,
+  Circle,
+  LegendContainer,
+} from "./element";
 import { Select, MenuItem, FormControl } from "@mui/material";
 import { useSharedState } from "../../../context/SharedStateContext";
 import {
   getAmenitiesSubCategoryFunction,
   getPOICategorySimulationFunction,
 } from "../../../api/saga";
+
 const Summary = ({ setFinalDemandParameter, colorRanges }) => {
+  const initialColor = [
+    { color: "#FAE300", label: 1 },
+    { color: "#F5C600", label: 2 },
+    { color: "#FF9219", label: 3 },
+    { color: "#FF6A50", label: 4 },
+    { color: "#EA4242", label: 5 },
+    { color: "#D22055", label: 6 },
+    { color: "#C00B68", label: 7 },
+    { color: "#A51F7E", label: 8 },
+    { color: "#892B8D", label: 9 },
+    { color: "#223F9A", label: 10 },
+  ];
+
   const { sharedValue, cityDetail } = useSharedState();
 
   const [categoryList, setCategoryList] = useState([]); //category list
@@ -65,7 +85,7 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1)) // Capitalize first letter of each word
       .join(" "); // Join words back together
   }
-
+  const primeNumbers = [1, 3, 5, 7, 11, 13, 17, 19, 23, 29];
   return (
     <Wrapper>
       <div className="dropdown-section">
@@ -99,19 +119,31 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
         </FormControl>
       </div>
 
-      {colorRanges && (
-        <ContainerInfo>
-          {colorRanges
-            ?.filter(
-              (val) =>
-                val.description !== "" &&
-                val.description !== "No data available"
-            )
-            ?.map((val, index) => {
-              return (
-                <>
+      <ContainerInfo>
+        <LegendContainer>
+          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+            <h2 style={{ marginBottom: "0px", fontSize: "20px" }}>Legend</h2>
+            <span style={{ fontSize: "12px", color: "#666" }}>
+              Footfall per month
+            </span>
+          </div>
+          {colorRanges &&
+            colorRanges
+              .filter(
+                (val) =>
+                  val.description !== "" &&
+                  val.description !== "No data available"
+              )
+              .map((val, index) => (
+                <div
+                  key={index}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                  }}
+                >
                   <div
-                    key={index}
                     style={{
                       backgroundColor: val.color,
                       width: "15px",
@@ -119,14 +151,33 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
                       border: "1px solid",
                     }}
                   ></div>
-                  <div>
-                    <span>{val.description}</span>
-                  </div>
-                </>
+                  <span>{val.description}</span>
+                </div>
+              ))}
+        </LegendContainer>
+
+        {colorRanges.filter(
+          (val) =>
+            val.description !== "" && val.description !== "No data available"
+        ).length > 1 ? (
+          <Container>
+            {initialColor.map((item, index) => {
+              const primeNumbers = [1, 3, 5, 7, 11, 13, 17, 19, 23, 29];
+              return (
+                <Circle
+                  key={item.label}
+                  style={{
+                    width: `${primeNumbers[index] * 6}px`,
+                    height: `${primeNumbers[index] * 6}px`,
+                    backgroundColor: item.color,
+                    zIndex: initialColor.length - index,
+                  }}
+                />
               );
             })}
-        </ContainerInfo>
-      )}
+          </Container>
+        ) : null}
+      </ContainerInfo>
     </Wrapper>
   );
 };
