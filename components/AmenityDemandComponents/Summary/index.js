@@ -15,16 +15,16 @@ import {
 
 const Summary = ({ setFinalDemandParameter, colorRanges }) => {
   const initialColor = [
-    { color: "#FAE300", label: 1 },
-    { color: "#F5C600", label: 2 },
-    { color: "#FF9219", label: 3 },
-    { color: "#FF6A50", label: 4 },
-    { color: "#EA4242", label: 5 },
-    { color: "#D22055", label: 6 },
-    { color: "#C00B68", label: 7 },
-    { color: "#A51F7E", label: 8 },
-    { color: "#892B8D", label: 9 },
-    { color: "#223F9A", label: 10 },
+    { color: "#FAE300", label: 1, size: 6 },
+    { color: "#F5C600", label: 2, size: 9 },
+    { color: "#FF9219", label: 3, size: 12 },
+    { color: "#FF6A50", label: 4, size: 15 },
+    { color: "#EA4242", label: 5, size: 19 },
+    { color: "#D22055", label: 6, size: 23 },
+    { color: "#C00B68", label: 7, size: 27 },
+    { color: "#A51F7E", label: 8, size: 31 },
+    { color: "#892B8D", label: 9, size: 35 },
+    { color: "#223F9A", label: 10, size: 38 },
   ];
 
   const { sharedValue, cityDetail } = useSharedState();
@@ -162,20 +162,19 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
             {initialColor
               .filter((item) =>
                 colorRanges.some(
-                  (obj) => obj.color === item.color
-                  // &&
-                  // obj.description !== "" &&
-                  // obj.description !== "No data available"
+                  (obj) =>
+                    obj.color === item.color &&
+                    obj.description !== "" &&
+                    obj.description !== "No data available"
                 )
               )
               .map((item, index) => {
-                const primeNumbers = [1, 3, 5, 7, 11, 13, 17, 19, 23, 29];
                 return (
                   <Circle
                     key={item.label}
                     style={{
-                      width: `${primeNumbers[index] * 6}px`,
-                      height: `${primeNumbers[index] * 6}px`,
+                      width: `${item.size * 6}px`,
+                      height: `${item.size * 6}px`,
                       backgroundColor: item.color,
                       zIndex: initialColor.length - index,
                     }}

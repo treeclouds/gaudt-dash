@@ -426,6 +426,7 @@ const Summary = ({
           </Button>
         </div>
       )}
+      {console.log("old summaryPOI", summaryPOI)}
       <ContentWrapper>
         {!loadingsummaryPOI && summaryPOI && summaryPOI?.poi?.length > 0
           ? summaryPOI?.poi?.map((val, index) => (

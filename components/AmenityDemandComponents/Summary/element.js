@@ -23,7 +23,7 @@ export const ContainerInfo = styled.div`
   display: flex;
   align-items: stretch; /* Ensures children take full height */
   background-color: white;
-  padding: 5% 10% 10% 5%;
+  padding: 5% 12% 10% 5%;
   border-radius: 15px;
   margin-top: auto;
   gap: 2rem;
@@ -48,7 +48,7 @@ export const LegendContainer = styled.div`
 
 export const Circle = styled.div`
   position: absolute;
-  bottom: 0px;
+  bottom: -10px;
   border-radius: 50%;
   opacity: 0.9;
   display: flex;

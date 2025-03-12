@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ContainerInfo, Wrapper } from "./element";
+import { ContainerInfo, Wrapper, Container } from "./element";
 import { Select, MenuItem, FormControl } from "@mui/material";
 import { useSharedState } from "../../../context/SharedStateContext";
 import {
@@ -73,8 +73,7 @@ const Summary = ({ setFinalDemandParameter }) => {
     { color: "#960017", description: "High Amenities Gap " },
     { color: "#fff", description: "Default: No data available " },
   ];
-  
-  
+
   return (
     <Wrapper>
       <div className="dropdown-section">
@@ -109,23 +108,27 @@ const Summary = ({ setFinalDemandParameter }) => {
       </div>
 
       <ContainerInfo>
-        {colorRanges.map((val, index) => {
-          return (
-            <>
-              <div
-                style={{
-                  backgroundColor: val.color,
-                  width: "15px",
-                  height: "15px",
-                  border: "1px solid",
-                }}
-              ></div>
-              <div>
-                <span>{val.description}</span>
+        <h2 style={{ marginBottom: "0px", fontSize: "24px" }}>Legend</h2>
+
+        <Container>
+          {colorRanges.map((val, index) => {
+            return (
+              <div className="item-color">
+                <div
+                  style={{
+                    backgroundColor: val.color,
+                    width: "15px",
+                    height: "15px",
+                    border: "1px solid",
+                  }}
+                ></div>
+                <div>
+                  <span>{val.description}</span>
+                </div>
               </div>
-            </>
-          );
-        })}
+            );
+          })}
+        </Container>
       </ContainerInfo>
     </Wrapper>
   );

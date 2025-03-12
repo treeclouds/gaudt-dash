@@ -8,7 +8,7 @@ export const Wrapper = styled.div`
   z-index: 101;
   overflow-y: auto; /* Allows scrolling if content exceeds viewport height */
   padding: 2% 2%;
-  width: 30vw;
+  width: 33vw;
   display: flex;
   flex-direction: column;
   justify-content: flex-end; /* Ensures the content aligns to the bottom */
@@ -21,11 +21,21 @@ export const Wrapper = styled.div`
 
 export const ContainerInfo = styled.div`
   display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 1rem;
+  align-items: stretch; /* Ensures children take full height */
   background-color: white;
   padding: 5%;
   border-radius: 15px;
-  align-items: center;
-  margin-top: auto; /* Pushes ContainerInfo to the bottom of the wrapper */
+  margin-top: auto;
+  gap: 2rem;
 `;
+
+export const Container = styled.div`
+  margin-top: -1rem;
+  .item-color {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+  }
+`;
+
