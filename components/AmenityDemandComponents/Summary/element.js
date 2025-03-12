@@ -27,7 +27,7 @@ export const ContainerInfo = styled.div`
   border-radius: 15px;
   margin-top: auto;
   gap: 2rem;
-  height: auto;
+  min-height: 250px;
 `;
 
 export const Container = styled.div`
@@ -42,6 +42,7 @@ export const LegendContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+
   width: 50%;
 `;
 

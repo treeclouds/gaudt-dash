@@ -159,20 +159,29 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
             val.description !== "" && val.description !== "No data available"
         ).length > 1 ? (
           <Container>
-            {initialColor.map((item, index) => {
-              const primeNumbers = [1, 3, 5, 7, 11, 13, 17, 19, 23, 29];
-              return (
-                <Circle
-                  key={item.label}
-                  style={{
-                    width: `${primeNumbers[index] * 6}px`,
-                    height: `${primeNumbers[index] * 6}px`,
-                    backgroundColor: item.color,
-                    zIndex: initialColor.length - index,
-                  }}
-                />
-              );
-            })}
+            {initialColor
+              .filter((item) =>
+                colorRanges.some(
+                  (obj) => obj.color === item.color
+                  // &&
+                  // obj.description !== "" &&
+                  // obj.description !== "No data available"
+                )
+              )
+              .map((item, index) => {
+                const primeNumbers = [1, 3, 5, 7, 11, 13, 17, 19, 23, 29];
+                return (
+                  <Circle
+                    key={item.label}
+                    style={{
+                      width: `${primeNumbers[index] * 6}px`,
+                      height: `${primeNumbers[index] * 6}px`,
+                      backgroundColor: item.color,
+                      zIndex: initialColor.length - index,
+                    }}
+                  />
+                );
+              })}
           </Container>
         ) : null}
       </ContainerInfo>

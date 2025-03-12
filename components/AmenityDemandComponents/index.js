@@ -74,7 +74,7 @@ const AccessibilityMenu = () => {
     { color: "#223F9A", description: "", label: 10 }, // Biru (Blue)
     {
       color: "#fff",
-      description: "Default: No data available (White)",
+      description: "Default (White)",
       label: 11,
     }, // White remains the same
   ];
