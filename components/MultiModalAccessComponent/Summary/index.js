@@ -301,7 +301,7 @@ const Summary = ({
         </div>
       </WalkScoreWrapper>
       <hr />
-      <p className="t14-bold">Summary Count</p>
+      <p className="t14-bold">POIs within 400 m radius</p>
 
       <GridContainer>
         {newPOI &&
@@ -313,11 +313,9 @@ const Summary = ({
           ))}
       </GridContainer>
 
-      <p className="t14-bold">POIs within 400 m radius</p>
-
       {/* --- real ---- */}
 
-      <ContentWrapper>
+      {/* <ContentWrapper>
         {poiData?.dataset?.source?.length === 0 ? (
           <div>No data to show</div>
         ) : (
@@ -354,7 +352,7 @@ const Summary = ({
               );
             })
         )}
-      </ContentWrapper>
+      </ContentWrapper> */}
     </Wrapper>
   );
 };
