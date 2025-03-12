@@ -71,7 +71,6 @@ const Summary = ({ setFinalDemandParameter }) => {
     { color: "#f6b108", description: " Low Amenities Gap" },
     { color: "#ee3d14", description: " Med. Amenities Gap " },
     { color: "#960017", description: "High Amenities Gap " },
-    { color: "#fff", description: "Default: No data available " },
   ];
 
   return (
