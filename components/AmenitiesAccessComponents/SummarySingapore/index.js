@@ -13,9 +13,10 @@ import {
 import ReactEcharts from "echarts-for-react";
 import { useSharedState } from "../../../context/SharedStateContext";
 import ElderlyIcon from "@mui/icons-material/Elderly";
-import InfoIcon from "@mui/icons-material/Info";
 import { Box, Tooltip } from "@mui/material";
 import { CustomTooltip } from "../../../utils/formatter";
+import InfoIcon from "@mui/icons-material/Info";
+
 const Summary = ({ globalAreaA, globalAreaB }) => {
   const { sharedValue, cityDetail } = useSharedState();
 
@@ -442,6 +443,43 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     );
   };
 
+  const InfoTooltipContentPOI = ({ categoryKey }) => {
+    const valuePOI = {
+      health_social_service_score: [
+        "Clinic, Pharmacy, Dentist (400)",
+        "Other Social Services (400)",
+      ],
+      community_support_score: [
+        "Sport Facilities (400)",
+        "Other community support facilities (400)",
+      ],
+      healthy_food_score: [
+        "Supermarket, Market (400)",
+        "Healthy Eatery, Cater (400)",
+      ],
+      greenspace_score: ["Green space (400)"],
+      community_safety_score: ["Police (5000)", "Fire station (5000)"],
+      public_transit_score: ["Train (400)", "Bus (400)"],
+      education_health_literature_score: [
+        "Supermarket, Market (400)",
+        "Healthy Eatery, Cater (400)",
+      ],
+    };
+
+    return (
+      <ToolTipWrapper>
+        {valuePOI[categoryKey] ? (
+          <ul>
+            {valuePOI[categoryKey].map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+        ) : (
+          <div>No data available</div>
+        )}
+      </ToolTipWrapper>
+    );
+  };
   return (
     <Wrapper>
       <div
@@ -517,16 +555,38 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
       {detailCategory?.length > 0 ? (
         <DetailChartWrapper className="detail-chart-grid">
+          <div className="header">
+            <div>POI</div>
+            <div className="header-right">
+              <div className="header-title">
+                <div className="red-dot" />
+                Area 1
+              </div>
+              <div className="header-title">
+                <div className="blue-dot" />
+                Area 2
+              </div>
+            </div>
+          </div>
+          <hr />
+
           {detailCategory.map((val, index) => (
             <div key={`row-${index}`} className="detail-row">
               <div className="category-label">
+                <div>
+                  <img src={`/icons/amenitiesaccess/${val}.svg`} alt={val} />
+                </div>
                 {mapCategoriesToLabels([val])}
+                <CustomTooltip
+                  placement="top-end"
+                  title={<InfoTooltipContentPOI categoryKey={val} />}
+                >
+                  <InfoIcon sx={{ fontSize: 15 }} />
+                </CustomTooltip>
               </div>
-              <div className="separator"></div>
               <div className="category-value dataA">
                 {detailA?.[index] ?? "-"}
               </div>
-              <div className="dot"></div>
               <div className="category-value dataB">
                 {detailB?.[index] ?? "-"}
               </div>

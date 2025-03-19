@@ -212,9 +212,43 @@ export const DetailChartWrapper = styled.div`
   max-width: 100%;
   border-radius: 15px;
   padding: 1rem;
-
+  hr {
+    margin: 0.5rem -1rem; /* Extends beyond the wrapper's padding */
+  }
   margin-top: 1rem;
-  background-color: #f9fafb;
+  background-color: white;
+  border: 1px solid #d0d5dd;
+  .header {
+    display: grid;
+    grid-template-columns: 50% auto; /* First column for POI, second for Areas */
+    align-items: center;
+    font-weight: bold;
+  }
+
+  .header-right {
+    display: flex;
+    justify-content: flex-end; /* Pushes children (Area 1 & Area 2) to the right */
+    gap: 1rem; /* Space between Area 1 and Area 2 */
+  }
+
+  .header-title {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.2rem;
+  }
+  .red-dot {
+    width: 10px;
+    height: 10px;
+    background-color: red;
+    border-radius: 50%;
+  }
+  .blue-dot {
+    width: 10px;
+    height: 10px;
+    background-color: blue;
+    border-radius: 50%;
+  }
 
   .dot {
     width: 5px;
@@ -225,29 +259,38 @@ export const DetailChartWrapper = styled.div`
 
   .detail-row {
     display: grid;
-    grid-template-columns: 25% 35% 15% 1% 15%; /* Ensure equal spacing */
+    grid-template-columns: 52% 20% 20%; /* Ensures consistent spacing */
     align-items: center;
-    gap: 2%;
+    gap: 10px; /* Adjust spacing for better alignment */
+    border-bottom: 1px dashed #d0d5dd;
+    padding: 1% 0;
   }
 
   .category-label {
+    display: grid;
+    grid-template-columns: 10% 60% auto;
+
+    align-items: center;
+    gap: 1rem;
     font-weight: bold;
     padding: 5px 10px;
     text-align: left;
     white-space: nowrap;
-  }
-
-  .separator {
-    width: 100%;
-    height: 1px;
-    border-bottom: 1px dashed #000;
-    margin: 0 8px;
+    cursor: pointer;
   }
 
   .category-value {
     padding: 5px 10px;
     text-align: right;
     white-space: nowrap;
+  }
+
+  .dot {
+    width: 5px;
+    height: 5px;
+    background-color: grey;
+    border-radius: 50%;
+    justify-self: center; /* Ensures the dot is centered */
   }
 
   .dataA {
@@ -258,9 +301,6 @@ export const DetailChartWrapper = styled.div`
     color: blue;
   }
 `;
-
-
-
 
 export const FinalWrapper = styled.div`
   display: grid;
@@ -321,3 +361,4 @@ export const ToolTipWrapper = styled.div`
     padding: 2%;
   }
 `;
+
