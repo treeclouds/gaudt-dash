@@ -303,19 +303,9 @@ const Summary = ({
       <hr />
       <p className="t14-bold">POIs within 400 m radius</p>
 
-      <GridContainer>
-        {newPOI &&
-          newPOI?.map((item, index) => (
-            <Card key={index}>
-              <Title>{formatCategory(item.category)}</Title>
-              <Text>{item.count} items</Text>
-            </Card>
-          ))}
-      </GridContainer>
-
       {/* --- real ---- */}
 
-      {/* <ContentWrapper>
+      <ContentWrapper>
         {poiData?.dataset?.source?.length === 0 ? (
           <div>No data to show</div>
         ) : (
@@ -352,7 +342,7 @@ const Summary = ({
               );
             })
         )}
-      </ContentWrapper> */}
+      </ContentWrapper>
     </Wrapper>
   );
 };

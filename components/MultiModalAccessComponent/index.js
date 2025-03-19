@@ -26,6 +26,7 @@ import Filter from "../filter/components/layer";
 import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
 import Legend from "./Legend";
 import Summary from "./Summary";
+import SummarySingapore from "./SummarySingapore";
 
 import EmptyComponent from "./EmptyContent";
 import Search from "./dropDownSearch";
@@ -185,12 +186,9 @@ const AccessibilityMenu = () => {
       const result = await getPOIFunction(payload2, token);
       const newResult = await getStoredPOIFunction(payload3, token);
 
-      console.log("new Result", newResult);
-      console.log("result", result);
       if (newResult?.status === 200) {
         setLoading(false);
         setNewPoi(newResult?.data);
-
       } else {
         setLoading(false);
       }
@@ -654,18 +652,23 @@ const AccessibilityMenu = () => {
 
       {time?.length === 0 ? (
         <EmptyComponent />
+      ) : sharedValue === "singapore" ? (
+        <SummarySingapore
+          newPOI={newPOI}
+          viewport={viewport}
+          setTime={setTime}
+          buildingCategoryAccepted={buildingCategoryAccepted}
+        />
       ) : (
         <Summary
           poiData={poiData}
-          // time={time}
-          // value={value}
-          // customTimeChecked={customTimeChecked}
           newPOI={newPOI}
           viewport={viewport}
           setTime={setTime}
           buildingCategoryAccepted={buildingCategoryAccepted}
         />
       )}
+
       <Legend />
     </>
   );
