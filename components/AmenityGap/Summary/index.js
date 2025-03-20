@@ -112,7 +112,7 @@ const Summary = ({ setFinalDemandParameter }) => {
         <Container>
           {colorRanges.map((val, index) => {
             return (
-              <div className="item-color">
+              <div className="item-color" key={index}>
                 <div
                   style={{
                     backgroundColor: val.color,

@@ -470,8 +470,8 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
       <ToolTipWrapper>
         {valuePOI[categoryKey] ? (
           <ul>
-            {valuePOI[categoryKey].map((item, index) => (
-              <li key={index}>{item}</li>
+            {valuePOI[categoryKey]?.map((item, index) => (
+              <li key={item}>{item}</li>
             ))}
           </ul>
         ) : (
