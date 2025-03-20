@@ -395,10 +395,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             </p>
           </div>
           <div className="sub-content">
-            <img
-              src={"/icons/newgoodcity/total-score.svg"}
-              alt="location-icon"
-            />
+            <img src={"/icons/newgoodcity/coverage.svg"} alt="location-icon" />
             <p style={{ whiteSpace: "nowrap" }}>
               {formatNumber(data?.average_score) || "0"}%
             </p>
@@ -436,7 +433,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           <span>Area Width</span>
         </div>
         <div className="sub-content">
-          <img src={"/icons/newgoodcity/total-score.svg"} alt="location-icon" />
+          <img src={"/icons/newgoodcity/coverage.svg"} alt="location-icon" />
           <span>Coverage Score</span>
         </div>
       </ToolTipWrapper>
