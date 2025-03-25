@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { ContainerInfo, Wrapper, Container } from "./element";
-import { Select, MenuItem, FormControl } from "@mui/material";
+import { Select, MenuItem, FormControl, Box } from "@mui/material";
 import { useSharedState } from "../../../context/SharedStateContext";
 import {
   getAmenitiesSubCategoryFunction,
   getPOICategorySimulationFunction,
 } from "../../../api/saga";
+import { CustomTooltip } from "../../../utils/formatter";
+import InfoIcon from "@mui/icons-material/Info";
+
 const Summary = ({ setFinalDemandParameter }) => {
   const { sharedValue, cityDetail } = useSharedState();
 
@@ -73,6 +76,23 @@ const Summary = ({ setFinalDemandParameter }) => {
     { color: "#960017", description: "High Amenities Gap " },
   ];
 
+  const InfoTooltipContent = () => {
+    return (
+      <div>
+        <p>
+          The amenities gap is based on the number of people aged 65+ and the
+          expected demand in the area, helping estimate how many amenities are
+          needed. The gap is divided into four levels:
+        </p>
+        <ul>
+          <li>No amenities gap: 1–2 additional amenities needed</li>
+          <li>Low amenities gap: 3–5 additional amenities needed</li>
+          <li>Med. amenities gap: 5–9 additional amenities needed</li>
+          <li>High amenities gap: 10 or more additional amenities needed</li>
+        </ul>
+      </div>
+    );
+  };
   return (
     <Wrapper>
       <div className="dropdown-section">
@@ -107,7 +127,30 @@ const Summary = ({ setFinalDemandParameter }) => {
       </div>
 
       <ContainerInfo>
-        <h2 style={{ marginBottom: "0px", fontSize: "24px" }}>Legend</h2>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "row",
+            justifyContent: "space-between",
+          }}
+        >
+          <h2 style={{ marginBottom: "0px", fontSize: "24px" }}>Legend</h2>
+          <CustomTooltip placement="top-start" title={<InfoTooltipContent />}>
+            <Box
+              sx={{
+                display: "flex",
+                gap: "5px",
+                alignItems: "center",
+                cursor: "pointer",
+                color: "black",
+                "&:hover": { color: "#625ADF" }, // ✅ Both icon & text change color on hover
+              }}
+            >
+              <InfoIcon sx={{ fontSize: 20 }} />
+              <p style={{ margin: 0 }}>Info</p>
+            </Box>
+          </CustomTooltip>
+        </div>
 
         <Container>
           {colorRanges.map((val, index) => {

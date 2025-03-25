@@ -281,19 +281,22 @@ const Summary = ({
     return acc;
   }, {});
 
+  let necessary_pois_count = summaryPOI?.poi?.reduce((acc, val) => {
+    acc[val.category] = val.necessary_pois_count;
+    return acc;
+  }, {});
   const handleReset = async () => {
     setReset(true);
     setNewPOI({});
     setTotalUpdatePOI(0);
     const initialCategory = {
-      childcare_facility: 0,
-      community_center: 0,
-      food_access: 0,
+      health_social_service: 0,
+      community_support: 0,
+      healthy_food: 0,
       greenspace: 0,
-      primary_healthcare: 0,
+      community_safety: 0,
+      education_health_literature: 0,
       public_transit: 0,
-      retail: 0,
-      sports_recreation: 0,
     };
 
     let payload = {
@@ -302,6 +305,7 @@ const Summary = ({
       total_score: summaryPOI.total_score,
       average_score: summaryPOI.average_score,
       new_poi: initialCategory,
+      necessary_pois_count: necessary_pois_count,
       coordinates: summaryPOI.coordinates,
       type: summaryPOI.type,
     };
@@ -316,8 +320,9 @@ const Summary = ({
   const handleApply = async () => {
     setReset(false);
     let payload = {
-      present_score: present_score,
-      present_poi: present_poi,
+      necessary_pois_count: necessary_pois_count,
+      score: present_score,
+      poi_count: present_poi,
       total_score: summaryPOI.total_score,
       average_score: summaryPOI.average_score,
       new_poi: newPOI,
@@ -426,7 +431,6 @@ const Summary = ({
           </Button>
         </div>
       )}
-      {console.log("old summaryPOI", summaryPOI)}
       <ContentWrapper>
         {!loadingsummaryPOI && summaryPOI && summaryPOI?.poi?.length > 0
           ? summaryPOI?.poi?.map((val, index) => (

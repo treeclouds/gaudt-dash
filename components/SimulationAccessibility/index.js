@@ -13,9 +13,11 @@ import {
   getPOIFunction,
   getPOIIconBuildingSimulation,
   getSimulationAccesibilityScoreFunction,
+  getVersion2SimulationAccesibilityScoreFunction,
 } from "../../api/saga";
 import { CustomMarker, Wrapper } from "./element";
 import Summary from "./Summary";
+import SummaryOriginal from "./SummaryOriginal";
 import Search from "./dropDownSearch";
 import { useSharedState } from "../../context/SharedStateContext";
 
@@ -63,6 +65,11 @@ const AccessibilityMenu = () => {
     setTotalNewScore,
   };
   const initialCategories = [
+    "education_health_literature",
+    "health_social_service",
+    "community_support",
+    "healthy_food",
+    "community_safety",
     "childcare_facility",
     "community_center",
     "food_access",
@@ -118,10 +125,10 @@ const AccessibilityMenu = () => {
     const POISummaryList = async function () {
       let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
       setLoadingsummaryPOI(true);
-      const result = await getSimulationAccesibilityScoreFunction(
-        coordinatePoint,
-        sharedValue
-      );
+      const result = await (sharedValue === "singapore"
+        ? getVersion2SimulationAccesibilityScoreFunction
+        : getSimulationAccesibilityScoreFunction)(coordinatePoint, sharedValue);
+
       if (result.status === 200) {
         setSummaryPOI(result.data);
         setLoadingsummaryPOI(false);
@@ -135,7 +142,6 @@ const AccessibilityMenu = () => {
         coordinatePoint,
         sharedValue
       );
-
       if (result.status === 200) {
         setIconBuildings(result.data.poi);
         setDeletedCategory(initialCategories);
@@ -171,6 +177,11 @@ const AccessibilityMenu = () => {
   );
   useEffect(() => {
     const initialCategories = [
+      "education_health_literature",
+      "health_social_service",
+      "community_support",
+      "healthy_food",
+      "community_safety",
       "childcare_facility",
       "community_center",
       "food_access",
@@ -254,14 +265,14 @@ const AccessibilityMenu = () => {
           </div>
         </CustomMarker>
       </Marker>
-      {iconBuildings
+      {summaryPOI?.poi
         ?.filter((val) => displayCategory.includes(val.category))
         ?.map((item, dataIndex) =>
           item.coordinates.map((coordinates, coordIndex) => (
             <Marker
               key={`${dataIndex}-${coordIndex}`}
-              latitude={coordinates.lat}
-              longitude={coordinates.lng}
+              latitude={coordinates.latitude}
+              longitude={coordinates.longitude}
             >
               <CustomMarker>
                 <div className="marker-container">
@@ -312,17 +323,29 @@ const AccessibilityMenu = () => {
           commonMapView
         )}
       </div>
-
-      <Summary
-        generateTotalScoreProps={generateTotalScoreProps}
-        summaryPOI={summaryPOI}
-        poiData={poiData}
-        viewport={viewport}
-        loadingsummaryPOI={loadingsummaryPOI}
-        buildingCategoryAccepted={buildingCategoryAccepted}
-        setDeletedCategory={setDeletedCategory}
-        deletedCategory={deletedCategory}
-      />
+      {sharedValue === "singapore" ? (
+        <Summary
+          generateTotalScoreProps={generateTotalScoreProps}
+          summaryPOI={summaryPOI}
+          poiData={poiData}
+          viewport={viewport}
+          loadingsummaryPOI={loadingsummaryPOI}
+          buildingCategoryAccepted={buildingCategoryAccepted}
+          setDeletedCategory={setDeletedCategory}
+          deletedCategory={deletedCategory}
+        />
+      ) : (
+        <SummaryOriginal
+          generateTotalScoreProps={generateTotalScoreProps}
+          summaryPOI={summaryPOI}
+          poiData={poiData}
+          viewport={viewport}
+          loadingsummaryPOI={loadingsummaryPOI}
+          buildingCategoryAccepted={buildingCategoryAccepted}
+          setDeletedCategory={setDeletedCategory}
+          deletedCategory={deletedCategory}
+        />
+      )}
     </>
   );
 };

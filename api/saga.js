@@ -488,6 +488,25 @@ export async function getSimulationAccesibilityScoreFunction(
   });
 }
 
+export async function getVersion2SimulationAccesibilityScoreFunction(
+  coordinate,
+  city = "singapore"
+) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=${city}&coordinates=${coordinate}&radius=400&type=accessibility_${city}&f=json`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+
 export async function getPOIIconBuildingSimulation(
   coordinate,
   city = "new_york"
@@ -542,6 +561,7 @@ export async function postSimulationFunction(param) {
       });
   });
 }
+
 
 export async function getProptechListDropdownFunction(location) {
   return new Promise(async (resolve) => {
