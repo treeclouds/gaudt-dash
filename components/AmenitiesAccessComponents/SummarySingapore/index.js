@@ -465,6 +465,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
     return (
       <ToolTipWrapper>
+        <h5>Subcategory (meter)</h5>
         {valuePOI[categoryKey] ? (
           <ul>
             {valuePOI[categoryKey]?.map((item, index) => (

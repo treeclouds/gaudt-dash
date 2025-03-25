@@ -212,49 +212,47 @@ export const DetailChartWrapper = styled.div`
   max-width: 100%;
   border-radius: 15px;
   padding: 1rem;
-  hr {
-    margin: 0.5rem -1rem; /* Extends beyond the wrapper's padding */
-  }
   margin-top: 1rem;
   background-color: white;
   border: 1px solid #d0d5dd;
+
+  hr {
+    margin: 0.5rem -1rem; /* Extends beyond the wrapper's padding */
+  }
+
   .header {
     display: grid;
-    grid-template-columns: 50% auto; /* First column for POI, second for Areas */
+    grid-template-columns: 1fr 1fr; /* Ensures equal spacing for POI and Areas */
     align-items: center;
     font-weight: bold;
   }
 
   .header-right {
     display: flex;
-    justify-content: flex-end; /* Pushes children (Area 1 & Area 2) to the right */
-    gap: 1rem; /* Space between Area 1 and Area 2 */
+    justify-content: center; /* Centers Area 1 & Area 2 */
+    gap: 2rem; /* Space between Area 1 and Area 2 */
   }
 
   .header-title {
     display: flex;
-    flex-direction: row;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.5rem;
+    font-weight: normal;
   }
-  .red-dot {
-    width: 10px;
-    height: 10px;
-    background-color: red;
-    border-radius: 50%;
-  }
+
+  .red-dot,
   .blue-dot {
     width: 10px;
     height: 10px;
-    background-color: blue;
     border-radius: 50%;
   }
 
-  .dot {
-    width: 5px;
-    height: 5px;
-    background-color: grey;
-    border-radius: 50%;
+  .red-dot {
+    background-color: red;
+  }
+
+  .blue-dot {
+    background-color: blue;
   }
 
   .detail-row {
@@ -269,7 +267,6 @@ export const DetailChartWrapper = styled.div`
   .category-label {
     display: grid;
     grid-template-columns: 10% 60% auto;
-
     align-items: center;
     gap: 1rem;
     font-weight: bold;
@@ -281,7 +278,7 @@ export const DetailChartWrapper = styled.div`
 
   .category-value {
     padding: 5px 10px;
-    text-align: right;
+    text-align: center;
     white-space: nowrap;
   }
 
@@ -301,6 +298,7 @@ export const DetailChartWrapper = styled.div`
     color: blue;
   }
 `;
+
 
 export const FinalWrapper = styled.div`
   display: grid;

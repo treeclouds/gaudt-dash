@@ -79,7 +79,7 @@ const Summary = ({ setFinalDemandParameter }) => {
   const InfoTooltipContent = () => {
     return (
       <div>
-        <p>
+        <p style={{ fontWeight: "normal", textAlign: "justify" }}>
           The amenities gap is based on the number of people aged 65+ and the
           expected demand in the area, helping estimate how many amenities are
           needed. The gap is divided into four levels:
