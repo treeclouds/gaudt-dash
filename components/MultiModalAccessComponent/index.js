@@ -501,9 +501,9 @@ const AccessibilityMenu = () => {
                 "#64B6E1",
                 60,
                 "#FEC84B",
-                "#F79009",
+                "#22C55E",
               ],
-              "fill-opacity": 0.2,
+              "fill-opacity": 0.4,
             }}
           />
         </Source>

@@ -20,19 +20,19 @@ export const ContentWrapper = styled.div`
   grid-template-columns: repeat(4, 1fr);
   column-gap: 5px;
   .minute-15 {
-    background-color: #625adf;
+    background-color: rgba(98, 90, 223, 0.8); /* Adjust alpha to match */
     height: 10px;
   }
   .minute-30 {
-    background-color: #64B6E1;
+    background-color: rgba(70, 150, 190, 0.6); /* Darker blue, lower opacity */
     height: 10px;
   }
   .minute-60 {
-    background-color: #FEC84B;
+    background-color: rgba(220, 170, 60, 0.6); /* Darker yellow-orange */
     height: 10px;
   }
   .minute-custom {
-    background-color: #F79009;
+    background-color: rgba(34, 197, 94, 0.8); /* A shade of green */
     height: 10px;
   }
 `;
