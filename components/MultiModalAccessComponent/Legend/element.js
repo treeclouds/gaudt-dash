@@ -20,11 +20,11 @@ export const ContentWrapper = styled.div`
   grid-template-columns: repeat(4, 1fr);
   column-gap: 5px;
   .minute-15 {
-    background-color: rgba(98, 90, 223, 0.8); /* Adjust alpha to match */
+    background-color: rgba(70, 150, 190, 0.6); /* Darker blue, lower opacity */
     height: 10px;
   }
   .minute-30 {
-    background-color: rgba(70, 150, 190, 0.6); /* Darker blue, lower opacity */
+    background-color: rgba(98, 90, 223, 0.8); /* Adjust alpha to match */
     height: 10px;
   }
   .minute-60 {
@@ -32,7 +32,7 @@ export const ContentWrapper = styled.div`
     height: 10px;
   }
   .minute-custom {
-    background-color: rgba(34, 197, 94, 0.8); /* A shade of green */
+    background-color: rgba(239, 68, 68, 0.8);
     height: 10px;
   }
 `;

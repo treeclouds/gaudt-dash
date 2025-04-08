@@ -495,15 +495,35 @@ const AccessibilityMenu = () => {
               "fill-color": [
                 "match",
                 ["get", "contour"],
-                15,
-                "#625ADF",
                 30,
+                "#625ADF",
+                15,
                 "#64B6E1",
                 60,
                 "#FEC84B",
-                "#22C55E",
+                "#EF4444",
               ],
               "fill-opacity": 0.4,
+            }}
+          />
+          <Layer
+            id="isoOutline"
+            type="line"
+            paint={{
+              "line-color": [
+                "match",
+                ["get", "contour"],
+                30,
+                "#4B3EB5", // darker than #625ADF
+                15,
+                "#2B7DA8", // darker than #64B6E1
+                60,
+                "#D6A637", // darker than #FEC84B
+                "#B91C1C", // darker than #EF4444
+              ],
+              "line-width": 2,
+              "line-opacity": 1,
+              "line-dasharray": [1, 2], // <-- dashed style
             }}
           />
         </Source>
