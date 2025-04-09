@@ -32,7 +32,7 @@ export const ContentWrapper = styled.div`
     height: 10px;
   }
   .minute-custom {
-    background-color: rgba(239, 68, 68, 0.8);
+    background-color: rgba(255, 112, 67, 0.8);
     height: 10px;
   }
 `;
