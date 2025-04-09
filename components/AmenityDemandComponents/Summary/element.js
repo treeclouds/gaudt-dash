@@ -21,13 +21,16 @@ export const Wrapper = styled.div`
 
 export const ContainerInfo = styled.div`
   display: flex;
-  align-items: stretch; /* Ensures children take full height */
-  background-color: white;
-  padding: 5% 12% 10% 5%;
+  background-color: rgba(255, 255, 255, 0.4);
   border-radius: 15px;
   margin-top: auto;
   gap: 2rem;
-  min-height: 250px;
+  min-height: 280px;
+  padding: clamp(1rem, 4vh, 2.5rem) clamp(1.5rem, 4vw, 6rem)
+    clamp(1rem, 4vh, 2.5rem) clamp(0.5rem, 2vw, 2rem);
+
+  position: relative;
+  overflow: hidden;
 `;
 
 export const Container = styled.div`
@@ -42,16 +45,28 @@ export const LegendContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-
   width: 50%;
 `;
 
 export const Circle = styled.div`
   position: absolute;
-  bottom: -10px;
+
   border-radius: 50%;
   opacity: 0.9;
   display: flex;
   align-items: center;
   justify-content: center;
+
+  animation: scaleFadeIn 0.4s ease-in-out forwards;
+
+  @keyframes scaleFadeIn {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    to {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+  }
 `;

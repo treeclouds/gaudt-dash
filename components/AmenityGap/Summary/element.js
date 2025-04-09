@@ -22,7 +22,8 @@ export const Wrapper = styled.div`
 export const ContainerInfo = styled.div`
   display: grid;
   align-items: stretch; /* Ensures children take full height */
-  background-color: white;
+  background-color: rgba(255, 255, 255, 0.4);
+
   padding: 5%;
   border-radius: 15px;
   margin-top: auto;
