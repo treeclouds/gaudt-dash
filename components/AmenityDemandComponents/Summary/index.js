@@ -73,6 +73,7 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
     const newFormData = new FormData();
     newFormData.append("subcategory", event.target.value); // Append file
     newFormData.append("category", categorySelected); // Append file
+    newFormData.append("city", sharedValue); // Append file
     setFinalDemandParameter(newFormData);
   };
 

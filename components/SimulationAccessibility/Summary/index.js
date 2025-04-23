@@ -393,7 +393,7 @@ const Summary = ({
       </WrapperCalculation>
       <br />
 
-      <p className="t14-bold">POIs within 800 m radius</p>
+      <p className="t14-bold">POIs within 400 m radius</p>
 
       {loadingsummaryPOI ? (
         <div style={{ textAlign: "right" }}>
