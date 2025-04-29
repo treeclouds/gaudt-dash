@@ -100,7 +100,7 @@ const AccessibilityMenu = () => {
     zoom: 10,
   });
   const markerCoordinates = [viewport.longitude, viewport.latitude];
-  const circleRadius = 0.8; // in kilometers
+  const circleRadius = 0.4; // in kilometers
   const circleFeature = useMemo(() => {
     return turfCircle(markerCoordinates, circleRadius, {
       steps: 64,
@@ -138,9 +138,11 @@ const AccessibilityMenu = () => {
 
     const POIIconsOnMap = async function () {
       let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
+      let radius = 400;
       const result = await getPOIIconBuildingSimulation(
         coordinatePoint,
-        sharedValue
+        sharedValue,
+        radius
       );
       if (result.status === 200) {
         setIconBuildings(result.data.poi);
@@ -151,7 +153,7 @@ const AccessibilityMenu = () => {
     const POIGeneralInfo = async function () {
       let payload2 = {
         limit: 50,
-        radius: 800,
+        radius: 400,
         location: `${viewport.longitude},${viewport.latitude}`,
       };
 

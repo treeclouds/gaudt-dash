@@ -509,12 +509,13 @@ export async function getVersion2SimulationAccesibilityScoreFunction(
 
 export async function getPOIIconBuildingSimulation(
   coordinate,
-  city = "new_york"
+  city = "new_york",
+  radius = 800
 ) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?coordinates=${coordinate}&radius=800&type=accessibility&f=json&city=${city}`
+        `${BASE_URL_DEV}/goodcity/score?coordinates=${coordinate}&radius=${radius}&type=accessibility&f=json&city=${city}`
       )
       .then((res) => {
         resolve(res);
