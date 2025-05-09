@@ -18,6 +18,7 @@ import {
   getIsochroneJsonFunction,
   getNearByPointIconBuildingFunction,
   getPOIFunction,
+  getReverseGeocodingFunction,
 } from "../../api/saga";
 import Filter from "../filter/components/layer";
 import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
@@ -82,6 +83,7 @@ const AccessibilityMenu = () => {
   const [zoom, setZoom] = useState(14);
 
   const [customTimeChecked, setCustomTimeChecked] = useState(false);
+  const [streetName, setStreetName] = useState("");
   const [filter, setFilter] = useState([
     { label: "Driving", value: "driving" },
   ]);
@@ -362,7 +364,26 @@ const AccessibilityMenu = () => {
       setMiniReload((prevReload) => !prevReload); // More common toggle approach
     }
   }, [sharedValue, cityDetail]);
-  
+
+  useEffect(() => {
+    const tokenMapBox =
+      "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
+
+    const ReverseGeo = async function () {
+      let payload = {
+        location: `${viewport.longitude},${viewport.latitude}`,
+        token: tokenMapBox,
+      };
+
+      const result = await getReverseGeocodingFunction(payload);
+      if (result.status === 200) {
+        setStreetName(result.data?.features[0]?.place_name);
+      }
+      return result;
+    };
+
+    ReverseGeo();
+  }, [viewport]);
 
   const commonMapView = (
     <Map
@@ -620,6 +641,7 @@ const AccessibilityMenu = () => {
           // time={time}
           // value={value}
           // customTimeChecked={customTimeChecked}
+          streetName={streetName}
           viewport={viewport}
           setTime={setTime}
           buildingCategoryAccepted={buildingCategoryAccepted}
