@@ -12,6 +12,7 @@ import { circle as turfCircle } from "@turf/turf";
 import {
   getPOIFunction,
   getPOIIconBuildingSimulation,
+  getReverseGeocodingFunction,
   getSimulationAccesibilityScoreFunction,
   getVersion2SimulationAccesibilityScoreFunction,
 } from "../../api/saga";
@@ -84,13 +85,15 @@ const AccessibilityMenu = () => {
 
   const [iconBuildings, setIconBuildings] = useState(null);
   const [poiData, setPoiData] = useState(null);
+  const [streetName, setStreetName] = useState("");
   const [miniReload, setMiniReload] = useState(false);
   const [isOpen, setIsopen] = useState(false);
   const [summaryPOI, setSummaryPOI] = useState([]);
   const [loadingsummaryPOI, setLoadingsummaryPOI] = useState(true);
   const token =
     "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
-
+  const tokenMapBox =
+    "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
   const [zoom, setZoom] = useState(14);
   const { sharedValue, cityDetail } = useSharedState();
 
@@ -159,6 +162,14 @@ const AccessibilityMenu = () => {
 
       const result = await getPOIFunction(payload2, token);
 
+      let payload3 = {
+        token: tokenMapBox,
+        location: `${viewport.longitude},${viewport.latitude}`,
+      };
+      const reverseData = await getReverseGeocodingFunction(payload3);
+      if (reverseData.status === 200) {
+        setStreetName(reverseData.data.features[0].place_name);
+      }
       if (result.status === 200) {
         setPoiData(result.data);
       }
@@ -328,6 +339,7 @@ const AccessibilityMenu = () => {
       {sharedValue === "singapore" ? (
         <Summary
           generateTotalScoreProps={generateTotalScoreProps}
+          streetName={streetName}
           summaryPOI={summaryPOI}
           poiData={poiData}
           viewport={viewport}
@@ -338,6 +350,7 @@ const AccessibilityMenu = () => {
         />
       ) : (
         <SummaryOriginal
+          streetName={streetName}
           generateTotalScoreProps={generateTotalScoreProps}
           summaryPOI={summaryPOI}
           poiData={poiData}

@@ -188,6 +188,7 @@ const SummaryList = ({
   );
 };
 const Summary = ({
+  streetName,
   poiData,
   loadingsummaryPOI,
   summaryPOI,
@@ -354,7 +355,7 @@ const Summary = ({
       <div style={{ display: "flex", flexDirection: "row", gap: "0.51rem" }}>
         <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
         <p className="t14-bold">
-          {poiData?.metadata?.placename?.text || "..."}
+          {poiData?.metadata?.placename?.text || streetName || "..."}
         </p>
       </div>
       <p className="t16-semibold">Amenities Access Score</p>
