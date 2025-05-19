@@ -18,7 +18,7 @@ const SummaryList = ({
   data,
   key,
   pinName = "...",
-
+  streetName,
   onClick,
 }) => {
   return (
@@ -41,11 +41,13 @@ const SummaryList = ({
       </div>
       <div className="content">
         {data?.category ? (
-          <p className="t14-regular grey">{`${data?.count} ${
-            data?.title
-          }${data?.count_in_category > 1 ? "s" : ""}`}</p>
+          <p className="t14-regular grey">{`${data?.count} ${data?.title}${
+            data?.count_in_category > 1 ? "s" : ""
+          }`}</p>
         ) : (
-          <p className="t14-bold">{data?.name ? ` ${data?.name}` : pinName}</p>
+          <p className="t14-bold">
+            {data?.name ? ` ${data?.name}` : streetName}
+          </p>
         )}
 
         {type === "info" ? (
@@ -64,6 +66,7 @@ const Summary = ({
   customTimeChecked,
   setTime,
   buildingCategoryAccepted,
+  streetName,
   viewport,
 }) => {
   const customCategoryOrder = [
@@ -215,8 +218,6 @@ const Summary = ({
   const [level, setLevel] = useState("main");
   const [tempName, setTempName] = useState("");
 
- 
-
   useEffect(() => {
     const WalkingScore = async function () {
       const lat = viewport.latitude;
@@ -243,6 +244,7 @@ const Summary = ({
         pinName={poiData?.metadata?.placename?.text}
         setTime={setTime}
         type="title"
+        streetName={streetName}
       />
 
       <p className="t18-semibold">Walk score</p>
@@ -271,14 +273,12 @@ const Summary = ({
       <hr />
       <p className="t14-bold">POIs within 400 m radius</p>
 
-        {newPOI &&
-          newPOI?.map((item, index) => (
-            <React.Fragment key={index}>
+      {newPOI &&
+        newPOI?.map((item, index) => (
+          <React.Fragment key={index}>
             <SummaryList data={item} type="info" />
           </React.Fragment>
-          ))}
-
-
+        ))}
     </Wrapper>
   );
 };

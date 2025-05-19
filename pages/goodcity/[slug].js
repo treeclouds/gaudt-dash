@@ -28,11 +28,6 @@ const Accessibility = () => {
       icon: "/icons/monitorActive.svg",
       slug: "amenities-access",
     },
-    {
-      name: "Amenities Access Simulator",
-      icon: "/icons/monitorActive.svg",
-      slug: "simulation",
-    },
 
     {
       name: "Amenities Demand",
@@ -43,6 +38,11 @@ const Accessibility = () => {
       name: "Amenities Gap",
       icon: "/icons/monitorActive.svg",
       slug: "amenity-gap",
+    },
+    {
+      name: "Amenities Gap Simulator",
+      icon: "/icons/monitorActive.svg",
+      slug: "simulation",
     },
   ];
 

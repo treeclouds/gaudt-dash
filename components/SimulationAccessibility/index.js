@@ -162,6 +162,12 @@ const AccessibilityMenu = () => {
 
       const result = await getPOIFunction(payload2, token);
 
+      if (result.status === 200) {
+        setPoiData(result.data);
+      }
+    };
+
+    const streetNameInfo = async function () {
       let payload3 = {
         token: tokenMapBox,
         location: `${viewport.longitude},${viewport.latitude}`,
@@ -170,11 +176,9 @@ const AccessibilityMenu = () => {
       if (reverseData.status === 200) {
         setStreetName(reverseData.data.features[0].place_name);
       }
-      if (result.status === 200) {
-        setPoiData(result.data);
-      }
     };
 
+    streetNameInfo();
     POISummaryList();
     POIIconsOnMap();
     POIGeneralInfo(); //for displaying location name when clicked

@@ -18,8 +18,8 @@ import {
   getIsochroneJsonFunction,
   getMultiModalAccessFunctions,
   getNearByPointIconBuildingFunction,
-  getPOICategorySimulationFunction,
   getPOIFunction,
+  getReverseGeocodingFunction,
   getStoredPOIFunction,
 } from "../../api/saga";
 import Filter from "../filter/components/layer";
@@ -89,6 +89,7 @@ const AccessibilityMenu = () => {
   const [zoom, setZoom] = useState(14);
   const [newPOI, setNewPoi] = useState([]);
   const [customTimeChecked, setCustomTimeChecked] = useState(false);
+  const [streetName, setStreetName] = useState("");
   const [filter, setFilter] = useState([
     { label: "Driving", value: "driving" },
   ]);
@@ -279,7 +280,21 @@ const AccessibilityMenu = () => {
       }
       return result;
     };
+    const streetNameInfo = async function () {
+      const tokenMapBox =
+        "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
 
+      let payload3 = {
+        token: tokenMapBox,
+        location: `${viewport.longitude},${viewport.latitude}`,
+      };
+      const reverseData = await getReverseGeocodingFunction(payload3);
+      if (reverseData.status === 200) {
+        setStreetName(reverseData.data.features[0].place_name);
+      }
+    };
+
+    streetNameInfo();
     POI();
     IsoChrone();
     return () => {
@@ -674,6 +689,7 @@ const AccessibilityMenu = () => {
         <EmptyComponent />
       ) : sharedValue === "singapore" ? (
         <SummarySingapore
+          streetName={streetName}
           newPOI={newPOI}
           viewport={viewport}
           setTime={setTime}
@@ -681,6 +697,7 @@ const AccessibilityMenu = () => {
         />
       ) : (
         <Summary
+          streetName={streetName}
           poiData={poiData}
           newPOI={newPOI}
           viewport={viewport}

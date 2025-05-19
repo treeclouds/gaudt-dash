@@ -2,7 +2,7 @@ import styled from "styled-components";
 
 export const Wrapper = styled.div`
   position: fixed; /* Changed to fixed to ensure it stays fixed relative to the viewport */
-  top: 115px; /* Adjust this value based on your requirement */
+  top: 117px; /* Adjust this value based on your requirement */
   bottom: 0; /* Set bottom to 0 to ensure it stretches to the bottom of the viewport */
   right: 0;
   width: 36vw;
