@@ -103,7 +103,7 @@ const AccessibilityMenu = () => {
     zoom: 10,
   });
   const markerCoordinates = [viewport.longitude, viewport.latitude];
-  const circleRadius = 0.8; // in kilometers
+  const circleRadius = sharedValue === "singapore" ? 0.4 : 0.8; // in kilometers if singapore is 400m else 800m
   const circleFeature = useMemo(() => {
     return turfCircle(markerCoordinates, circleRadius, {
       steps: 64,
