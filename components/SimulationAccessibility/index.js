@@ -289,8 +289,8 @@ const AccessibilityMenu = () => {
           item.coordinates.map((coordinates, coordIndex) => (
             <Marker
               key={`${dataIndex}-${coordIndex}`}
-              latitude={coordinates.lat}
-              longitude={coordinates.lng}
+              latitude={coordinates.lat || coordinates.latitude}
+              longitude={coordinates.lng || coordinates.longitude}
             >
               <CustomMarker>
                 <div className="marker-container">
