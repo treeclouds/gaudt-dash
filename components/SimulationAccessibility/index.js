@@ -103,7 +103,7 @@ const AccessibilityMenu = () => {
     zoom: 10,
   });
   const markerCoordinates = [viewport.longitude, viewport.latitude];
-  const circleRadius = 0.4; // in kilometers
+  const circleRadius = 0.8; // in kilometers
   const circleFeature = useMemo(() => {
     return turfCircle(markerCoordinates, circleRadius, {
       steps: 64,
@@ -282,10 +282,7 @@ const AccessibilityMenu = () => {
           </div>
         </CustomMarker>
       </Marker>
-      {console.log(
-        "okeh",
-        summaryPOI?.poi?.filter((val) => displayCategory.includes(val.category))
-      )}
+
       {summaryPOI?.poi
         ?.filter((val) => displayCategory.includes(val.category))
         ?.map((item, dataIndex) =>
