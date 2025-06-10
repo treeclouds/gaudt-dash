@@ -282,14 +282,18 @@ const AccessibilityMenu = () => {
           </div>
         </CustomMarker>
       </Marker>
+      {console.log(
+        "okeh",
+        summaryPOI?.poi?.filter((val) => displayCategory.includes(val.category))
+      )}
       {summaryPOI?.poi
         ?.filter((val) => displayCategory.includes(val.category))
         ?.map((item, dataIndex) =>
           item.coordinates.map((coordinates, coordIndex) => (
             <Marker
               key={`${dataIndex}-${coordIndex}`}
-              latitude={coordinates.latitude}
-              longitude={coordinates.longitude}
+              latitude={coordinates.lat}
+              longitude={coordinates.lng}
             >
               <CustomMarker>
                 <div className="marker-container">

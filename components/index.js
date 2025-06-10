@@ -30,8 +30,10 @@ import CesiumMap from "./CesiumMap";
 import NotSupportedPage from "./NotSupportedPage";
 import Heatmap from "./Heatmap";
 import MultiModalAccess from "./MultiModalAccessComponent";
+import ProgressBar from "./ProgressBar";
 
 export {
+  ProgressBar,
   AmenityGap,
   AmenityDemandComponents,
   MultiModalAccess,

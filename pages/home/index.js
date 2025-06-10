@@ -42,6 +42,10 @@ const Home = () => {
       <div className={activeMenu === "insight" ? "" : "d-none"}>
         <Insight />
       </div>
+
+      {/* Uncomment the ProgressBar component below to use it */}
+      {/* <ProgressBar type="percentage" valueRed={11} valueBlue={22} showLabel /> */}
+      {/* <ProgressBar type="value" valueRed={1222} valueBlue={3123} showLabel /> */}
     </Layout>
   );
 };
