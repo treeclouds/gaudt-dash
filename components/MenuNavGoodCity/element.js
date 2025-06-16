@@ -39,7 +39,6 @@ export const WrapperMenu = styled.div`
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    padding: 0px;
     gap: 8px;
     width: 119px;
     height: 36px;
@@ -78,5 +77,7 @@ export const WrapperMenu = styled.div`
     line-height: 20px;
     color: #ffffff;
     cursor: pointer;
+
+    margin-right: 1rem;
   }
 `;

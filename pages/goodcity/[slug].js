@@ -69,6 +69,7 @@ const Accessibility = () => {
     MenuList: filteredMenuList,
     setOpen,
     open,
+    sharedValue: sharedValue,
   };
 
   const [stateDrawer, setStateDrawer] = useState({

@@ -786,3 +786,18 @@ export async function getStoredPOIFunction(payload) {
       });
   });
 }
+
+export async function getUserGuideFunction(city, dashboard, f = "pdf") {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/goodcity/userguide`, {
+        params: { city, dashboard, f },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
