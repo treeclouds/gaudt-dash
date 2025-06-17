@@ -13,8 +13,11 @@ import {
   Wrapper,
 } from "./element";
 import ReactEcharts from "echarts-for-react";
+import { useSharedState } from "../../../context/SharedStateContext";
 
 const Summary = ({ globalAreaA, globalAreaB }) => {
+  const { sharedValue } = useSharedState();
+
   const data = [
     { name: "Healthcare", max: 100, value: 50 },
     { name: "Sports", max: 100, value: 50 },
@@ -95,7 +98,10 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
     const SummaryDetail = async function () {
       try {
-        const result = await getSummaryDetailNewGoodCityFunction(nameA);
+        const result = await getSummaryDetailNewGoodCityFunction(
+          nameA,
+          sharedValue
+        );
         if (result.status === 200) {
           const keys = [
             "healthcare_score", // from "primary_healthcare_score"
@@ -151,7 +157,10 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
     const SummaryDetail = async function () {
       try {
-        const result = await getSummaryDetailNewGoodCityFunction(nameB);
+        const result = await getSummaryDetailNewGoodCityFunction(
+          nameB,
+          sharedValue
+        );
         if (result.status === 200) {
           const keys = [
             "healthcare_score", // from "primary_healthcare_score"

@@ -36,11 +36,7 @@ const DropDownSearch = ({
   }, [search]);
 
   useEffect(() => {
-    setInputValue(
-      userClickMap
-        ? globalArea?.ntaname || globalArea?.SUBZONE_N || ""
-        : search.name || ""
-    );
+    setInputValue(userClickMap ? globalArea?.name || "" : search.name || "");
   }, [userClickMap, globalArea, search]);
 
   function handleChange(event) {

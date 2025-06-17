@@ -155,23 +155,23 @@ const AccessibilityMenu = () => {
       }
     };
 
-const fetchDataBasedOnZoom = debounce(async () => {
-  if (sharedValue === "singapore") {
-    await fetchChoroplethData("subzone");
-    await fetchChoroplethPointData("subzone");
-  } else if (sharedValue === "london") {
-    await fetchChoroplethData("oa");
-  } else {
-    if (zoom <= 10) {
-      await fetchChoroplethData("borough");
-      await fetchChoroplethPointData("borough");
-    } else if (zoom >= 11) {
-      await fetchChoroplethData("nta");
-      await fetchChoroplethPointData("nta");
-    }
-  }
-}, 300);
-
+    const fetchDataBasedOnZoom = debounce(async () => {
+      if (sharedValue === "singapore") {
+        await fetchChoroplethData("subzone");
+        await fetchChoroplethPointData("subzone");
+      } else if (sharedValue === "london") {
+        await fetchChoroplethData("oa");
+        await fetchChoroplethPointData("oa");
+      } else {
+        if (zoom <= 10) {
+          await fetchChoroplethData("borough");
+          await fetchChoroplethPointData("borough");
+        } else if (zoom >= 11) {
+          await fetchChoroplethData("nta");
+          await fetchChoroplethPointData("nta");
+        }
+      }
+    }, 300);
 
     fetchDataBasedOnZoom();
 
@@ -377,47 +377,36 @@ const fetchDataBasedOnZoom = debounce(async () => {
             }}
             interactive={true}
           />
-          {sharedValue === "singapore" ? (
-            <Layer
-              id="polygon-layer"
-              type="fill"
-              paint={{
-                "fill-color": [
-                  "interpolate",
-                  ["linear"],
-                  ["get", "average_score"],
-                  0,
-                  "#f04438", // Red for score 0-1
-                  10,
-                  "#f97066", // Light Red for score 1-2
-                  20,
-                  "#f2a46a", // Orange for score 2-3
-                  30,
-                  "#f79009", // Yellow-Orange for score 3-4
-                  40,
-                  "#fae451", // Light Yellow for score 4-5
-                  50,
-                  "#f6d809", // Yellow for score 5-6
-                  60,
-                  "#6ce9a6", // Light Green for score 6-7
-                  70,
-                  "#12b76a", // Green for score 7-8
-                  80,
-                  "#12b76a", // Green for score > 8
-                ],
-                "fill-opacity": 0.5, // Adjust opacity as needed
-              }}
-            />
-          ) : (
-            <Layer
-              id="polygon-layer"
-              type="fill"
-              paint={{
-                "fill-color": "#f00",
-                "fill-opacity": 0.1,
-              }}
-            />
-          )}
+          <Layer
+            id="polygon-layer"
+            type="fill"
+            paint={{
+              "fill-color": [
+                "interpolate",
+                ["linear"],
+                ["get", "average_score"],
+                0,
+                "#f04438", // Red for score 0-1
+                10,
+                "#f97066", // Light Red for score 1-2
+                20,
+                "#f2a46a", // Orange for score 2-3
+                30,
+                "#f79009", // Yellow-Orange for score 3-4
+                40,
+                "#fae451", // Light Yellow for score 4-5
+                50,
+                "#f6d809", // Yellow for score 5-6
+                60,
+                "#6ce9a6", // Light Green for score 6-7
+                70,
+                "#12b76a", // Green for score 7-8
+                80,
+                "#12b76a", // Green for score > 8
+              ],
+              "fill-opacity": 0.5, // Adjust opacity as needed
+            }}
+          />
         </Source>
       )}
 
@@ -466,8 +455,7 @@ const fetchDataBasedOnZoom = debounce(async () => {
           />
         </Source>
       )}
-
-      {sharedValue !== "singapore" && (
+      {/* {sharedValue !== "singapore" && (
         <>
           <Source id="points" type="geojson" data={points}>
             <Layer
@@ -517,7 +505,7 @@ const fetchDataBasedOnZoom = debounce(async () => {
             </Marker>
           ))}
         </>
-      )}
+      )} */}
     </Map>
   );
 
@@ -557,18 +545,21 @@ const fetchDataBasedOnZoom = debounce(async () => {
     if (isFirstRenderA.current) {
       isFirstRenderA.current = false;
     } else {
-      const encodedName = encodeURIComponent(
-        sharedValue === "singapore"
-          ? globalAreaA?.SUBZONE_N
-          : globalAreaA?.ntaname
-      );
+      const encodedName = encodeURIComponent(globalAreaA?.name);
+
+      let level;
+      if (sharedValue === "singapore") {
+        level = "subzone";
+      } else if (sharedValue === "london") {
+        level = "oa";
+      } else {
+        level = "nta"; // default fallback
+      }
 
       fetchDataAndSetPolygon(
         `${BASE_URL_DEV}/goodcity/score?city=${
           sharedValue || "new_york"
-        }&location=${encodedName}&level=${
-          sharedValue === "singapore" ? "subzone" : "nta"
-        }&f=geojson`,
+        }&location=${encodedName}&level=${level}&f=geojson`,
         setPolygonStart
       );
     }
@@ -578,17 +569,20 @@ const fetchDataBasedOnZoom = debounce(async () => {
     if (isFirstRenderB.current) {
       isFirstRenderB.current = false;
     } else {
-      const encodedName = encodeURIComponent(
-        sharedValue === "singapore"
-          ? globalAreaB?.SUBZONE_N
-          : globalAreaB?.ntaname
-      );
+      const encodedName = encodeURIComponent(globalAreaB?.name);
+
+      let level;
+      if (sharedValue === "singapore") {
+        level = "subzone";
+      } else if (sharedValue === "london") {
+        level = "oa";
+      } else {
+        level = "nta"; // default fallback
+      }
       fetchDataAndSetPolygon(
         `${BASE_URL_DEV}/goodcity/score?city=${
           sharedValue || "new_york"
-        }&location=${encodedName}&level=${
-          sharedValue === "singapore" ? "subzone" : "nta"
-        }&f=geojson`,
+        }&location=${encodedName}&level=${level}&f=geojson`,
         setPolygonEnd
       );
     }
