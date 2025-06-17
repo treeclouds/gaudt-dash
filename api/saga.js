@@ -366,6 +366,10 @@ export async function getGlossaryList(mode = "reports") {
 
 export async function getChoroplethDataFunction(levelType, city = "new_york") {
   return new Promise(async (resolve) => {
+    console.log(
+      "london",
+      `${BASE_URL_DEV}/goodcity/score?city=${city}&f=geojson&level=${levelType}`
+    );
     axios
       .get(
         `${BASE_URL_DEV}/goodcity/score?city=${city}&f=geojson&level=${levelType}`,
@@ -523,7 +527,6 @@ export async function getVersion2SimulationAccesibilityScoreFunction(
   });
 }
 
-
 export async function getPOIIconBuildingSimulation(
   coordinate,
   city = "new_york",
@@ -553,6 +556,11 @@ export async function getSummaryDetailNewGoodCityFunction(
   city = "new_york"
 ) {
   const encodedLocation = encodeURIComponent(location);
+
+  console.log(
+    "url: ",
+    `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${encodedLocation}&f=json`
+  );
   return new Promise(async (resolve) => {
     axios
       .get(

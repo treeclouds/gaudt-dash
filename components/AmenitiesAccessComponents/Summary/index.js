@@ -98,12 +98,12 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
         const result = await getSummaryDetailNewGoodCityFunction(nameA);
         if (result.status === 200) {
           const keys = [
-            "primary_healthcare_score",
-            "sports_recreation_score",
-            "greenspace_score",
-            "community_center_score",
-            "public_transit_score",
-            "childcare_facility_score",
+            "healthcare_score", // from "primary_healthcare_score"
+            "sports_score", // from "sports_recreation_score"
+            "greenspace_score", // same
+            "community_score", // from "community_center_score"
+            "transport_score", // from "public_transit_score"
+            "childcare_score", // from "childcare_facility_score"
           ];
 
           let res = keys.map((key) => ({
@@ -154,12 +154,12 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
         const result = await getSummaryDetailNewGoodCityFunction(nameB);
         if (result.status === 200) {
           const keys = [
-            "primary_healthcare_score",
-            "sports_recreation_score",
-            "greenspace_score",
-            "community_center_score",
-            "public_transit_score",
-            "childcare_facility_score",
+            "healthcare_score", // from "primary_healthcare_score"
+            "sports_score", // from "sports_recreation_score"
+            "greenspace_score", // same
+            "community_score", // from "community_center_score"
+            "transport_score", // from "public_transit_score"
+            "childcare_score", // from "childcare_facility_score"
           ];
 
           let res = keys.map((key) => ({

@@ -155,20 +155,23 @@ const AccessibilityMenu = () => {
       }
     };
 
-    const fetchDataBasedOnZoom = debounce(async () => {
-      if (sharedValue === "singapore") {
-        await fetchChoroplethData("subzone");
-        await fetchChoroplethPointData("subzone");
-      } else {
-        if (zoom <= 10) {
-          await fetchChoroplethData("borough");
-          await fetchChoroplethPointData("borough");
-        } else if (zoom >= 11) {
-          await fetchChoroplethData("nta");
-          await fetchChoroplethPointData("nta");
-        }
-      }
-    }, 300); // Adjust the debounce delay as needed
+const fetchDataBasedOnZoom = debounce(async () => {
+  if (sharedValue === "singapore") {
+    await fetchChoroplethData("subzone");
+    await fetchChoroplethPointData("subzone");
+  } else if (sharedValue === "london") {
+    await fetchChoroplethData("oa");
+  } else {
+    if (zoom <= 10) {
+      await fetchChoroplethData("borough");
+      await fetchChoroplethPointData("borough");
+    } else if (zoom >= 11) {
+      await fetchChoroplethData("nta");
+      await fetchChoroplethPointData("nta");
+    }
+  }
+}, 300);
+
 
     fetchDataBasedOnZoom();
 
