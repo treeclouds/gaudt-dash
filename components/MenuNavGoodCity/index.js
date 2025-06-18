@@ -37,10 +37,11 @@ const Menu = ({ MenuList, setOpen, open, sharedValue }) => {
     try {
       const response = await getUserGuideFunction(city, dashboard);
       const url = response.data;
-      if (url) {
+
+      if (url && url !== "user guide is under preparation") {
         window.open(url, "_blank");
       } else {
-        alert("User guide not available.");
+        alert("User guide is under preparation");
       }
     } catch (err) {
       console.info("Error fetching user guide:", err);
