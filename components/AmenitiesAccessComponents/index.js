@@ -516,9 +516,6 @@ const AccessibilityMenu = () => {
         throw new Error("Network response was not ok");
       }
       const data = await response.json();
-      const polygonCoordinates = extractPolygonCoordinates(
-        data.geometry.coordinates
-      );
 
       setPolygon({
         type: "FeatureCollection",

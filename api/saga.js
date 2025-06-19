@@ -556,11 +556,6 @@ export async function getSummaryDetailNewGoodCityFunction(
   city = "new_york"
 ) {
   const encodedLocation = encodeURIComponent(location);
-
-  console.log(
-    "url: ",
-    `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${encodedLocation}&f=json`
-  );
   return new Promise(async (resolve) => {
     axios
       .get(
