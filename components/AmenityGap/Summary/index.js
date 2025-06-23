@@ -34,7 +34,6 @@ const Summary = ({ setFinalDemandParameter }) => {
           formData.append("country", sharedValue);
           const result = await getAmenitiesSubCategoryFunction(formData);
           if (result) {
-            console.log("sub category", result);
             setSubList(result.data);
           }
         }
@@ -46,7 +45,6 @@ const Summary = ({ setFinalDemandParameter }) => {
     fetchData();
   }, [sharedValue, categorySelected]);
   const handleChange = (event) => {
-    console.log("category", event.target.value);
     setCategoryValueSelected(event.target.value);
     setSubSelected("");
   };
