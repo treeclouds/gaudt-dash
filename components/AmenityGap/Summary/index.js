@@ -16,9 +16,7 @@ const Summary = ({ setFinalDemandParameter }) => {
   const [subList, setSubList] = useState([]); //subcategory list
 
   const [subSelected, setSubSelected] = useState("");
-  const [categorySelected, setCategoryValueSelected] = useState(
-    "health_social_service"
-  );
+  const [categorySelected, setCategoryValueSelected] = useState("healthcare");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -48,6 +46,7 @@ const Summary = ({ setFinalDemandParameter }) => {
     fetchData();
   }, [sharedValue, categorySelected]);
   const handleChange = (event) => {
+    console.log("category", event.target.value);
     setCategoryValueSelected(event.target.value);
     setSubSelected("");
   };

@@ -366,10 +366,6 @@ export async function getGlossaryList(mode = "reports") {
 
 export async function getChoroplethDataFunction(levelType, city = "new_york") {
   return new Promise(async (resolve) => {
-    console.log(
-      "london",
-      `${BASE_URL_DEV}/goodcity/score?city=${city}&f=geojson&level=${levelType}`
-    );
     axios
       .get(
         `${BASE_URL_DEV}/goodcity/score?city=${city}&f=geojson&level=${levelType}`,

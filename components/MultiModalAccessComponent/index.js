@@ -112,7 +112,6 @@ const AccessibilityMenu = () => {
   const handleMapClick = (event) => {
     const clickedLatitude = event.lngLat.lat;
     const clickedLongitude = event.lngLat.lng;
-    console.log("event", event);
     setIsopen(false);
     setViewport({
       ...viewport,
