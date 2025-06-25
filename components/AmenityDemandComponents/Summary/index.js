@@ -34,7 +34,7 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
 
   const [subSelected, setSubSelected] = useState("");
   const [categorySelected, setCategoryValueSelected] = useState(
-    "health_social_service"
+    "healthcare"
   );
 
   useEffect(() => {
