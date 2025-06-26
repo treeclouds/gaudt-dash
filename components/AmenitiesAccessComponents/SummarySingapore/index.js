@@ -1,21 +1,19 @@
-import Image from "next/image";
-import React, { useEffect, useState } from "react";
-import {
-  getSummaryDetailNewGoodCityFunction,
-} from "../../../api/saga";
+import ElderlyIcon from "@mui/icons-material/Elderly";
+import InfoIcon from "@mui/icons-material/Info";
+import { Box } from "@mui/material";
+import ReactEcharts from "echarts-for-react";
+import { useEffect, useState } from "react";
+import { getSummaryDetailNewGoodCityFunction } from "../../../api/saga";
+import { useSharedState } from "../../../context/SharedStateContext";
+import { CustomTooltip } from "../../../utils/formatter";
+import ProgressBar from "../ProgressBar";
 import {
   DetailChartWrapper,
   SummaryWrapper,
+  ToolTipWrapper,
   WalkScoreWrapper,
   Wrapper,
-  ToolTipWrapper,
 } from "./element";
-import ReactEcharts from "echarts-for-react";
-import { useSharedState } from "../../../context/SharedStateContext";
-import ElderlyIcon from "@mui/icons-material/Elderly";
-import { Box, Tooltip } from "@mui/material";
-import { CustomTooltip } from "../../../utils/formatter";
-import InfoIcon from "@mui/icons-material/Info";
 
 const Summary = ({ globalAreaA, globalAreaB }) => {
   const { sharedValue, cityDetail } = useSharedState();
@@ -30,246 +28,246 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     { name: "Education", max: 100, value: 50 },
   ];
 
- const categoryLabels = {
-   healthcare_score: "Healthcare",
-   community_score: "Community",
-   food_score: "HealthyFood",
-   greenspace_score: "Greenspace",
-   safety_score: "Safety",
-   transport_score: "Transport",
-   childcare_score: "Education",
- };
+  const categoryLabels = {
+    healthcare_score: "Healthcare",
+    community_score: "Community",
+    food_score: "HealthyFood",
+    greenspace_score: "Greenspace",
+    safety_score: "Safety",
+    transport_score: "Transport",
+    childcare_score: "Education",
+  };
 
- const mapCategoriesToLabels = (categories) => {
-   return categoryLabels[categories];
- };
+  const mapCategoriesToLabels = (categories) => {
+    return categoryLabels[categories];
+  };
 
- const [dataA, setDataA] = useState(null);
- const indicatorNames = data?.map((item) => item.name);
- const indicatorValues = data?.map((item) => item.value);
+  const [dataA, setDataA] = useState(null);
+  const indicatorNames = data?.map((item) => item.name);
+  const indicatorValues = data?.map((item) => item.value);
 
- const optionsRadar = {
-   tooltip: {
-     trigger: "item", // Trigger the tooltip for individual items
-     position: function (point, params, dom, rect, size) {
-       const { viewSize, contentSize } = size;
+  const optionsRadar = {
+    tooltip: {
+      trigger: "item", // Trigger the tooltip for individual items
+      position: function (point, params, dom, rect, size) {
+        const { viewSize, contentSize } = size;
 
-       // Calculate the tooltip position to be at the center top
-       const tooltipX = (viewSize[0] - contentSize[0]) / 2; // Center horizontally
-       const tooltipY = 10 - contentSize[1] * 0.8; // Position 10px from the top of the chart
+        // Calculate the tooltip position to be at the center top
+        const tooltipX = (viewSize[0] - contentSize[0]) / 2; // Center horizontally
+        const tooltipY = 10 - contentSize[1] * 0.8; // Position 10px from the top of the chart
 
-       return [tooltipX, tooltipY];
-     },
-     extraCssText: "z-index: 10001;", // Ensure the z-index is high
-   },
-   radar: {
-     radius: "50%",
-     shape: "polygon", // Shape of the radar
-     indicator: indicatorNames?.map((name) => ({ name, max: 100 })), // Radar indicators
-   },
-   series: [
-     {
-       type: "radar",
-       data: [
-         {
-           value: indicatorValues && indicatorValues, // Radar chart values
-           name: "Area 1", // Series name
-           areaStyle: {
-             color: "rgba(255, 0, 0, 0.3)", // Updated area fill color (red with transparency)
-           },
-           lineStyle: {
-             width: 1, // Line width
-           },
-           itemStyle: {
-             color: "rgba(255, 0, 0, 1)", // Color of the symbol (dot)
-           },
-         },
-         {
-           itemStyle: {
-             color: "rgb(0, 0, 255)", // Color of the symbol (dot)
-           },
-           value: [40, 40, 40, 40, 40, 40, 40], // Radar chart values
-           name: "Area 2", // Series name
-           areaStyle: {
-             color: "rgba(0, 128, 255, 0.3)", // Area fill color
-           },
-           lineStyle: {
-             width: 1, // Line width
-           },
-         },
-       ],
-     },
-   ],
- };
+        return [tooltipX, tooltipY];
+      },
+      extraCssText: "z-index: 10001;", // Ensure the z-index is high
+    },
+    radar: {
+      radius: "50%",
+      shape: "polygon", // Shape of the radar
+      indicator: indicatorNames?.map((name) => ({ name, max: 100 })), // Radar indicators
+    },
+    series: [
+      {
+        type: "radar",
+        data: [
+          {
+            value: indicatorValues && indicatorValues, // Radar chart values
+            name: "Area 1", // Series name
+            areaStyle: {
+              color: "rgba(255, 0, 0, 0.3)", // Updated area fill color (red with transparency)
+            },
+            lineStyle: {
+              width: 1, // Line width
+            },
+            itemStyle: {
+              color: "rgba(255, 0, 0, 1)", // Color of the symbol (dot)
+            },
+          },
+          {
+            itemStyle: {
+              color: "rgb(0, 0, 255)", // Color of the symbol (dot)
+            },
+            value: [40, 40, 40, 40, 40, 40, 40], // Radar chart values
+            name: "Area 2", // Series name
+            areaStyle: {
+              color: "rgba(0, 128, 255, 0.3)", // Area fill color
+            },
+            lineStyle: {
+              width: 1, // Line width
+            },
+          },
+        ],
+      },
+    ],
+  };
 
- const [radarDataA, setRadarDataA] = useState(optionsRadar);
+  const [radarDataA, setRadarDataA] = useState(optionsRadar);
 
- const [dataB, setDataB] = useState(null);
+  const [dataB, setDataB] = useState(null);
 
- const [loading, setLoading] = useState(false);
- const [loadingB, setLoadingB] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [loadingB, setLoadingB] = useState(false);
 
- const [detailCategory, setDetailCategory] = useState([]);
- const [detailA, setDetailA] = useState([]);
- const [detailB, setDetailB] = useState([]);
+  const [detailCategory, setDetailCategory] = useState([]);
+  const [detailA, setDetailA] = useState([]);
+  const [detailB, setDetailB] = useState([]);
 
- useEffect(() => {
-   setLoading(true);
-   let nameA =
-     globalAreaA.ntaname || globalAreaA.name || globalAreaA.SUBZONE_N || "";
+  useEffect(() => {
+    setLoading(true);
+    let nameA =
+      globalAreaA.ntaname || globalAreaA.name || globalAreaA.SUBZONE_N || "";
 
-   const SummaryDetail = async function () {
-     try {
-       const result = await getSummaryDetailNewGoodCityFunction(
-         nameA,
-         sharedValue
-       );
-       if (result.status === 200) {
-         const keys = [
-           "healthcare_score",
-           "community_score",
-           "food_score",
-           "greenspace_score",
-           "safety_score",
-           "transport_score",
-           "childcare_score",
-         ];
-         let res = keys.map((key) => ({
-           value: result.data[key],
-           name: key,
-         }));
-         const indicatorValues = res?.map((item) => item.value);
-         const indicatorNames = res?.map((item) => item.name);
+    const SummaryDetail = async function () {
+      try {
+        const result = await getSummaryDetailNewGoodCityFunction(
+          nameA,
+          sharedValue
+        );
+        if (result.status === 200) {
+          const keys = [
+            "healthcare_score",
+            "community_score",
+            "food_score",
+            "greenspace_score",
+            "safety_score",
+            "transport_score",
+            "childcare_score",
+          ];
+          let res = keys.map((key) => ({
+            value: result.data[key],
+            name: key,
+          }));
+          const indicatorValues = res?.map((item) => item.value);
+          const indicatorNames = res?.map((item) => item.name);
 
-         const keysCount = [
-           "healthcare_count",
-           "community_count",
-           "food_count",
-           "greenspace_count",
-           "safety_count",
-           "transport_count",
-           "childcare_count",
-         ];
+          const keysCount = [
+            "healthcare_count",
+            "community_count",
+            "food_count",
+            "greenspace_count",
+            "safety_count",
+            "transport_count",
+            "childcare_count",
+          ];
 
-         let resCount = keysCount.map((key) => ({
-           value: result.data[key],
-           name: key,
-         }));
+          let resCount = keysCount.map((key) => ({
+            value: result.data[key],
+            name: key,
+          }));
 
-         const indicatorCount = resCount?.map((item) => item.value);
-         setDetailA(indicatorCount);
-         setDetailCategory(indicatorNames);
-         const updatedOptionsRadar = {
-           ...radarDataA,
+          const indicatorCount = resCount?.map((item) => item.value);
+          setDetailA(indicatorCount);
+          setDetailCategory(indicatorNames);
+          const updatedOptionsRadar = {
+            ...radarDataA,
 
-           series: [
-             {
-               ...radarDataA.series[0],
-               data: [
-                 {
-                   ...radarDataA.series[0].data[0],
-                   name: nameA,
-                   value: indicatorValues && indicatorValues, // New value for the second data object
-                 },
-                 {
-                   ...radarDataA.series[0].data[1],
-                 },
-               ],
-             },
-           ],
-         };
-         setRadarDataA(updatedOptionsRadar);
-         setDataA(result.data);
-         setLoading(false);
-       }
-     } catch (error) {
-       console.error("Error fetching GeoJSON data:", error);
-     }
-   };
+            series: [
+              {
+                ...radarDataA.series[0],
+                data: [
+                  {
+                    ...radarDataA.series[0].data[0],
+                    name: nameA,
+                    value: indicatorValues && indicatorValues, // New value for the second data object
+                  },
+                  {
+                    ...radarDataA.series[0].data[1],
+                  },
+                ],
+              },
+            ],
+          };
+          setRadarDataA(updatedOptionsRadar);
+          setDataA(result.data);
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error("Error fetching GeoJSON data:", error);
+      }
+    };
 
-   SummaryDetail();
- }, [globalAreaA]);
+    SummaryDetail();
+  }, [globalAreaA]);
 
- useEffect(() => {
-   setLoadingB(true);
+  useEffect(() => {
+    setLoadingB(true);
 
-   let nameB =
-     globalAreaB.ntaname || globalAreaB.name || globalAreaB.SUBZONE_N || "";
+    let nameB =
+      globalAreaB.ntaname || globalAreaB.name || globalAreaB.SUBZONE_N || "";
 
-   const SummaryDetail = async function () {
-     try {
-       const result = await getSummaryDetailNewGoodCityFunction(
-         nameB,
-         sharedValue
-       );
-       if (result.status === 200) {
-         const keys = [
-           "healthcare_score",
-           "community_score",
-           "food_score",
-           "greenspace_score",
-           "safety_score",
-           "transport_score",
-           "childcare_score",
-         ];
+    const SummaryDetail = async function () {
+      try {
+        const result = await getSummaryDetailNewGoodCityFunction(
+          nameB,
+          sharedValue
+        );
+        if (result.status === 200) {
+          const keys = [
+            "healthcare_score",
+            "community_score",
+            "food_score",
+            "greenspace_score",
+            "safety_score",
+            "transport_score",
+            "childcare_score",
+          ];
 
-         let res = keys.map((key) => ({
-           value: result.data[key],
-           name: key,
-         }));
+          let res = keys.map((key) => ({
+            value: result.data[key],
+            name: key,
+          }));
 
-         const indicatorValues = res?.map((item) => item.value);
-         const indicatorNames = res?.map((item) => item.name);
+          const indicatorValues = res?.map((item) => item.value);
+          const indicatorNames = res?.map((item) => item.name);
 
-         const keysCount = [
-           "healthcare_count",
-           "community_count",
-           "food_count",
-           "greenspace_count",
-           "safety_count",
-           "transport_count",
-           "childcare_count",
-         ];
+          const keysCount = [
+            "healthcare_count",
+            "community_count",
+            "food_count",
+            "greenspace_count",
+            "safety_count",
+            "transport_count",
+            "childcare_count",
+          ];
 
-         let resCount = keysCount.map((key) => ({
-           value: result.data[key],
-           name: key,
-         }));
+          let resCount = keysCount.map((key) => ({
+            value: result.data[key],
+            name: key,
+          }));
 
-         const indicatorCount = resCount?.map((item) => item.value);
-         setDetailB(indicatorCount);
+          const indicatorCount = resCount?.map((item) => item.value);
+          setDetailB(indicatorCount);
 
-         const updatedOptionsRadar = {
-           ...radarDataA,
+          const updatedOptionsRadar = {
+            ...radarDataA,
 
-           series: [
-             {
-               ...radarDataA.series[0],
-               data: [
-                 {
-                   ...radarDataA.series[0].data[0],
-                 },
-                 {
-                   ...radarDataA.series[0].data[1],
-                   name: nameB,
-                   value: indicatorValues && indicatorValues, // New value for the second data object
-                 },
-               ],
-             },
-           ],
-         };
+            series: [
+              {
+                ...radarDataA.series[0],
+                data: [
+                  {
+                    ...radarDataA.series[0].data[0],
+                  },
+                  {
+                    ...radarDataA.series[0].data[1],
+                    name: nameB,
+                    value: indicatorValues && indicatorValues, // New value for the second data object
+                  },
+                ],
+              },
+            ],
+          };
 
-         setRadarDataA(updatedOptionsRadar);
-         setDataB(result.data);
-         setLoadingB(false);
-       }
-     } catch (error) {
-       console.error("Error fetching GeoJSON data:", error);
-     }
-   };
+          setRadarDataA(updatedOptionsRadar);
+          setDataB(result.data);
+          setLoadingB(false);
+        }
+      } catch (error) {
+        console.error("Error fetching GeoJSON data:", error);
+      }
+    };
 
-   SummaryDetail();
- }, [globalAreaB]);
+    SummaryDetail();
+  }, [globalAreaB]);
 
   const truncateName = (name, maxLength = 27) => {
     if (name && name.length > maxLength) {
@@ -512,7 +510,9 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
         <SummaryCard data={dataA} loading={loading} dotColor="red" />
         <SummaryCard data={dataB} loading={loadingB} dotColor="blue" />
       </div>
+      <br />
 
+      <ProgressBar dataA={dataA} dataB={dataB} />
       <br />
       {comparismRender()}
 
