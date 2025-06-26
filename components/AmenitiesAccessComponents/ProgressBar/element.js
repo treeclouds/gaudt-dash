@@ -16,6 +16,11 @@ export const BoxPanel = styled.div`
   .info-section {
     border-bottom: 1px dashed #d0d5dd;
   }
+  .items-section-2 {
+    display: grid;
+    grid-template-columns: 5% auto;
+    align-items: center;
+  }
   &:last-of-type .info-section {
     border-bottom: none;
   }

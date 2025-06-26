@@ -204,11 +204,11 @@ const ProgressBar = ({ dataA, dataB }) => {
             </>
           ) : (
             <BoxPanel>
-              <div className="items-section">
+              <div className="items-section-2">
                 <div>
                   <DataSaverOffIcon fontSize="small" />
                 </div>
-                <div>Coverage Score (%):</div>
+                <div className="t12-regular">Coverage Score (%):</div>
               </div>
               <div className="chart-content">
                 <DonutChart
