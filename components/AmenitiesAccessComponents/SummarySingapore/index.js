@@ -373,31 +373,6 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             />
             <p>{data?.district || "0"}</p>
           </div>
-          <div className="sub-content">
-            <img
-              src={"/icons/newgoodcity/population-icon.svg"}
-              alt="population-icon"
-            />
-            <p>{formatNumber(data?.population) || "0"} people</p>
-          </div>
-          <div className="sub-content">
-            <ElderlyIcon fontSize="small" />
-            <p style={{ whiteSpace: "nowrap" }}>
-              {formatNumber(data?.population_65_plus) || "0"} people
-            </p>
-          </div>
-          <div className="sub-content">
-            <img src={"/icons/newgoodcity/area-icon.svg"} alt="area-icon" />
-            <p>
-              {data?.area_km2 || "0"} km<sup>2</sup>
-            </p>
-          </div>
-          <div className="sub-content">
-            <img src={"/icons/newgoodcity/coverage.svg"} alt="location-icon" />
-            <p style={{ whiteSpace: "nowrap" }}>
-              {formatNumber(data?.average_score) || "0"}%
-            </p>
-          </div>
         </div>
       )}
     </SummaryWrapper>
