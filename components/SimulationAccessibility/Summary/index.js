@@ -11,6 +11,7 @@ import {
   Wrapper,
   WrapperCalculation,
 } from "./element";
+import { useSharedState } from "../../../context/SharedStateContext";
 const SummaryList = ({
   miniReload,
   type,
@@ -202,6 +203,7 @@ const Summary = ({
   const [newPOI, setNewPOI] = useState({});
   const [reset, setReset] = useState(null);
   const [newSummaryPOI, setNewSummaryPOI] = useState([]);
+  const { sharedValue } = useSharedState();
 
   const [totalUpdatePOI, setTotalUpdatePOI] = useState(0);
   const initialData = [
@@ -272,6 +274,7 @@ const Summary = ({
     setNewPOI({});
     setTotalUpdatePOI(0);
   }, [viewport]);
+
   let present_score = summaryPOI?.poi?.reduce((acc, val) => {
     acc[val.category] = val.score;
     return acc;
@@ -283,7 +286,9 @@ const Summary = ({
   }, {});
 
   let necessary_pois_count = summaryPOI?.poi?.reduce((acc, val) => {
-    acc[val.category] = val.necessary_pois_count;
+    if (val.necessary_pois_count != null) {
+      acc[val.category] = val.necessary_pois_count;
+    }
     return acc;
   }, {});
   const handleReset = async () => {
@@ -291,24 +296,26 @@ const Summary = ({
     setNewPOI({});
     setTotalUpdatePOI(0);
     const initialCategory = {
-      health_social_service: 0,
-      community_support: 0,
-      healthy_food: 0,
+      healthcare: 0,
+      community: 0,
+      food: 0,
       greenspace: 0,
-      community_safety: 0,
-      education_health_literature: 0,
-      public_transit: 0,
+      safety: 0,
+      transport: 0,
+      retail: 0,
+      sports: 0,
+      childcare: 0,
     };
 
     let payload = {
-      present_score: present_score,
-      present_poi: present_poi,
+      coordinates: summaryPOI.coordinates,
+      city: sharedValue,
+      score: present_score,
+      poi_count: present_poi,
+      necessary_pois_count: necessary_pois_count,
+      new_poi: initialCategory,
       total_score: summaryPOI.total_score,
       average_score: summaryPOI.average_score,
-      new_poi: initialCategory,
-      necessary_pois_count: necessary_pois_count,
-      coordinates: summaryPOI.coordinates,
-      type: summaryPOI.type,
     };
 
     const result = await postSimulationFunction(payload);
@@ -320,15 +327,16 @@ const Summary = ({
   };
   const handleApply = async () => {
     setReset(false);
+
     let payload = {
-      necessary_pois_count: necessary_pois_count,
+      coordinates: summaryPOI.coordinates,
+      city: sharedValue,
       score: present_score,
       poi_count: present_poi,
+      necessary_pois_count: necessary_pois_count,
+      new_poi: newPOI,
       total_score: summaryPOI.total_score,
       average_score: summaryPOI.average_score,
-      new_poi: newPOI,
-      coordinates: summaryPOI.coordinates,
-      type: summaryPOI.type,
     };
     const totalCalculationPOI = Object.values(newPOI).reduce(
       (sum, value) => sum + value,
@@ -436,20 +444,22 @@ const Summary = ({
       )}
       <ContentWrapper>
         {!loadingsummaryPOI && summaryPOI && summaryPOI?.poi?.length > 0
-          ? summaryPOI?.poi?.map((val, index) => (
-              <div key={index + "_summary"}>
-                <SummaryList
-                  setNewPOI={setNewPOI}
-                  setMiniReload={setMiniReload}
-                  data={val}
-                  type="info"
-                  setTotalNewScore={setTotalNewScore}
-                  reset={reset}
-                  setDeletedCategory={setDeletedCategory}
-                  newSummaryPOI={newSummaryPOI}
-                />
-              </div>
-            ))
+          ? summaryPOI?.poi
+              ?.filter((val) => val.necessary_pois_count !== null)
+              ?.map((val, index) => (
+                <div key={index + "_summary"}>
+                  <SummaryList
+                    setNewPOI={setNewPOI}
+                    setMiniReload={setMiniReload}
+                    data={val}
+                    type="info"
+                    setTotalNewScore={setTotalNewScore}
+                    reset={reset}
+                    setDeletedCategory={setDeletedCategory}
+                    newSummaryPOI={newSummaryPOI}
+                  />
+                </div>
+              ))
           : initialData.map((data, key) => {
               return (
                 <SummaryWrapper key={key} id={key}>

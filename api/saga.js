@@ -5,7 +5,6 @@ export const BASE_URL_DEV = "https://api.gaudt.com";
 export const BASE_URL_DENSITY = "https://api-dev.gaudt.com";
 // export const BASE_URL_DENSITY = 'http://ec2-13-229-199-247.ap-southeast-1.compute.amazonaws.com'
 
-
 export async function getDataAffordability() {
   return new Promise(async (resolve) => {
     axios
@@ -523,6 +522,24 @@ export async function getVersion2SimulationAccesibilityScoreFunction(
   });
 }
 
+export async function getNewVersion3SimulationAccesibilityScoreFunction(
+  coordinate,
+  city = "singapore"
+) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/getgapscore?city=${city}&coordinates=${coordinate}&f=json`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
 export async function getPOIIconBuildingSimulation(
   coordinate,
   city = "new_york",
@@ -569,7 +586,7 @@ export async function getSummaryDetailNewGoodCityFunction(
 export async function postSimulationFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/goodcity/score`, param)
+      .post(`${BASE_URL_DEV}/goodcity/getgapscore`, param)
       .then((res) => {
         resolve(res);
       })
@@ -578,7 +595,6 @@ export async function postSimulationFunction(param) {
       });
   });
 }
-
 
 export async function getProptechListDropdownFunction(location) {
   return new Promise(async (resolve) => {

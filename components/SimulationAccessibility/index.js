@@ -10,6 +10,7 @@ import Map, {
 } from "react-map-gl";
 import { circle as turfCircle } from "@turf/turf";
 import {
+  getNewVersion3SimulationAccesibilityScoreFunction,
   getPOIFunction,
   getPOIIconBuildingSimulation,
   getReverseGeocodingFunction,
@@ -66,19 +67,15 @@ const AccessibilityMenu = () => {
     setTotalNewScore,
   };
   const initialCategories = [
-    "education_health_literature",
-    "health_social_service",
-    "community_support",
-    "healthy_food",
-    "community_safety",
-    "childcare_facility",
-    "community_center",
-    "food_access",
+    "healthcare",
+    "community",
+    "food",
     "greenspace",
-    "primary_healthcare",
-    "public_transit",
+    "safety",
+    "transport",
     "retail",
-    "sports_recreation",
+    "sports",
+    "childcare",
   ];
   const [displayCategory, setDisplayCategory] = useState(initialCategories);
   const [deletedCategory, setDeletedCategory] = useState(initialCategories);
@@ -128,9 +125,19 @@ const AccessibilityMenu = () => {
     const POISummaryList = async function () {
       let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
       setLoadingsummaryPOI(true);
-      const result = await (sharedValue === "singapore"
-        ? getVersion2SimulationAccesibilityScoreFunction
-        : getSimulationAccesibilityScoreFunction)(coordinatePoint, sharedValue);
+      let result;
+
+      if (sharedValue === "singapore") {
+        result = await getNewVersion3SimulationAccesibilityScoreFunction(
+          coordinatePoint,
+          sharedValue
+        );
+      } else {
+        result = await getSimulationAccesibilityScoreFunction(
+          coordinatePoint,
+          sharedValue
+        );
+      }
 
       if (result.status === 200) {
         setSummaryPOI(result.data);
@@ -140,6 +147,7 @@ const AccessibilityMenu = () => {
     };
 
     const POIIconsOnMap = async function () {
+      //still status 500 in API might be change the new API soon
       let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
       let radius = 400;
       const result = await getPOIIconBuildingSimulation(
@@ -194,19 +202,15 @@ const AccessibilityMenu = () => {
   );
   useEffect(() => {
     const initialCategories = [
-      "education_health_literature",
-      "health_social_service",
-      "community_support",
-      "healthy_food",
-      "community_safety",
-      "childcare_facility",
-      "community_center",
-      "food_access",
+      "healthcare",
+      "community",
+      "food",
       "greenspace",
-      "primary_healthcare",
-      "public_transit",
+      "safety",
+      "transport",
       "retail",
-      "sports_recreation",
+      "sports",
+      "childcare",
     ];
     setDisplayCategory(initialCategories);
     setDisplayCategory(filteredDisplayCategory);
