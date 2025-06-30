@@ -80,7 +80,6 @@ const AccessibilityMenu = () => {
   const [displayCategory, setDisplayCategory] = useState(initialCategories);
   const [deletedCategory, setDeletedCategory] = useState(initialCategories);
 
-  const [iconBuildings, setIconBuildings] = useState(null);
   const [poiData, setPoiData] = useState(null);
   const [streetName, setStreetName] = useState("");
   const [miniReload, setMiniReload] = useState(false);
@@ -125,40 +124,16 @@ const AccessibilityMenu = () => {
     const POISummaryList = async function () {
       let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
       setLoadingsummaryPOI(true);
-      let result;
-
-      if (sharedValue === "singapore") {
-        result = await getNewVersion3SimulationAccesibilityScoreFunction(
-          coordinatePoint,
-          sharedValue
-        );
-      } else {
-        result = await getSimulationAccesibilityScoreFunction(
-          coordinatePoint,
-          sharedValue
-        );
-      }
+      let result = await getNewVersion3SimulationAccesibilityScoreFunction(
+        coordinatePoint,
+        sharedValue
+      );
 
       if (result.status === 200) {
         setSummaryPOI(result.data);
         setLoadingsummaryPOI(false);
       }
       return result;
-    };
-
-    const POIIconsOnMap = async function () {
-      //still status 500 in API might be change the new API soon
-      let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
-      let radius = 400;
-      const result = await getPOIIconBuildingSimulation(
-        coordinatePoint,
-        sharedValue,
-        radius
-      );
-      if (result.status === 200) {
-        setIconBuildings(result.data.poi);
-        setDeletedCategory(initialCategories);
-      }
     };
 
     const POIGeneralInfo = async function () {
@@ -188,11 +163,11 @@ const AccessibilityMenu = () => {
 
     streetNameInfo();
     POISummaryList();
-    POIIconsOnMap();
+
     POIGeneralInfo(); //for displaying location name when clicked
     return () => {
       setPoiData(null);
-      setIconBuildings(null);
+
       setDeletedCategory(initialCategories);
       setTotalNewScore(0);
     };
@@ -216,7 +191,6 @@ const AccessibilityMenu = () => {
     setDisplayCategory(filteredDisplayCategory);
   }, [deletedCategory]);
 
-  const [originalIcon, setOriginalIconBuildings] = useState(null);
   const handleZoom = (newZoom) => {
     setZoom(Math.round(newZoom));
   };
@@ -345,31 +319,18 @@ const AccessibilityMenu = () => {
           commonMapView
         )}
       </div>
-      {sharedValue === "singapore" ? (
-        <Summary
-          generateTotalScoreProps={generateTotalScoreProps}
-          streetName={streetName}
-          summaryPOI={summaryPOI}
-          poiData={poiData}
-          viewport={viewport}
-          loadingsummaryPOI={loadingsummaryPOI}
-          buildingCategoryAccepted={buildingCategoryAccepted}
-          setDeletedCategory={setDeletedCategory}
-          deletedCategory={deletedCategory}
-        />
-      ) : (
-        <SummaryOriginal
-          streetName={streetName}
-          generateTotalScoreProps={generateTotalScoreProps}
-          summaryPOI={summaryPOI}
-          poiData={poiData}
-          viewport={viewport}
-          loadingsummaryPOI={loadingsummaryPOI}
-          buildingCategoryAccepted={buildingCategoryAccepted}
-          setDeletedCategory={setDeletedCategory}
-          deletedCategory={deletedCategory}
-        />
-      )}
+
+      <Summary
+        generateTotalScoreProps={generateTotalScoreProps}
+        streetName={streetName}
+        summaryPOI={summaryPOI}
+        poiData={poiData}
+        viewport={viewport}
+        loadingsummaryPOI={loadingsummaryPOI}
+        buildingCategoryAccepted={buildingCategoryAccepted}
+        setDeletedCategory={setDeletedCategory}
+        deletedCategory={deletedCategory}
+      />
     </>
   );
 };
