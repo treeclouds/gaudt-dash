@@ -226,10 +226,10 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
   };
 
   const comparismRender = () => {
-    let primaryHealthcare_scoreA = dataA?.primary_healthcare_score;
-    let primaryHealthcare_scoreB = dataB?.primary_healthcare_score;
-    let publicScoreA = dataA?.public_transit_score;
-    let publicScoreB = dataB?.public_transit_score;
+    let primaryHealthcare_scoreA = dataA?.healthcare_score;
+    let primaryHealthcare_scoreB = dataB?.healthcare_score;
+    let publicScoreA = dataA?.transport_score;
+    let publicScoreB = dataB?.transport_score;
 
     let nameA = dataA?.name;
     let nameB = dataB?.name;

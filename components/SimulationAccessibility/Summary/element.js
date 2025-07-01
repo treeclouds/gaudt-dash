@@ -44,6 +44,7 @@ export const SummaryWrapper = styled.div`
   margin-bottom: 1rem;
   padding: 2% 4% 5% 2%;
   border: 1px solid #d0d5dd;
+
   .primary {
     color: #625adf;
     font-weight: 600;

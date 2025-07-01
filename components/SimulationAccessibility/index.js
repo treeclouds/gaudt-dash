@@ -31,36 +31,6 @@ const AccessibilityMenu = () => {
     { label: "Cycling", value: "cycling" },
   ];
 
-  //if u want to display selected category just uncomment the one that you wanted to display
-  const buildingCategoryAccepted = [
-    // "Airport",
-    // "Mall",
-    // "Hospital",
-    // "University",
-    // "College",
-    // "School",
-    // "Kindergarten",
-    // "Commercial Area",
-    // "Convenience Store",
-    // "Marketplace",
-    // "Park",
-    // "Playground",
-    // "Pitch",
-    // "Car Parking",
-    // "Church",
-    // "Place of Worship",
-    // "Buddhist Temple",
-    // "Mosque",
-    // "Clinic",
-    // "Dentist",
-    // "Pharmacy",
-    // "Hotel",
-    // "Bakery",
-    // "Restaurant",
-    // "Cafe",
-    // "Gas Station",
-    // "Fire Station",
-  ];
   const [totalNewScore, setTotalNewScore] = useState(0);
   const generateTotalScoreProps = {
     totalNewScore,
@@ -327,7 +297,6 @@ const AccessibilityMenu = () => {
         poiData={poiData}
         viewport={viewport}
         loadingsummaryPOI={loadingsummaryPOI}
-        buildingCategoryAccepted={buildingCategoryAccepted}
         setDeletedCategory={setDeletedCategory}
         deletedCategory={deletedCategory}
       />
