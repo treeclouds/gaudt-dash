@@ -8,8 +8,10 @@ import Head from "next/head";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import Tooltip from "@mui/material/Tooltip";
 import axios from "axios";
+import { Modal, Box } from "@mui/material";
 import { getUserGuideFunction } from "../../api/saga";
 const Menu = ({ MenuList, setOpen, open, sharedValue }) => {
+  const [pdfData, setPdfData] = useState("");
   const router = useRouter();
   const handleClick = (slug) => {
     const routes = {
@@ -37,16 +39,31 @@ const Menu = ({ MenuList, setOpen, open, sharedValue }) => {
     try {
       const response = await getUserGuideFunction(city, dashboard);
       const url = response.data;
-
+      console.log(url);
       if (url && url !== "user guide is under preparation") {
-        window.open(url, "_blank");
+        setPdfData(url);
+        setOpen(true);
       } else {
         alert("User guide is under preparation");
+        setPdfData("");
       }
     } catch (err) {
       console.info("Error fetching user guide:", err);
       alert(err?.response?.data?.message || "Failed to fetch user guide.");
     }
+  };
+
+  const style = {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    width: "90%",
+    height: "90%",
+    bgcolor: "background.paper",
+    boxShadow: 24,
+    p: 0,
+    overflow: "auto", // ✅ Allow scrolling
   };
   return (
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
@@ -81,6 +98,17 @@ const Menu = ({ MenuList, setOpen, open, sharedValue }) => {
             <MenuBookIcon onClick={userGuide} sx={{ color: "#625adf" }} />
           </Tooltip>
         </div>
+        <Modal open={open} onClose={() => setOpen(false)}>
+          <Box sx={style}>
+            <iframe
+              src={pdfData || ""}
+              width="100%"
+              height="100%"
+              style={{ border: "none" }}
+              title="PDF Preview"
+            />
+          </Box>
+        </Modal>
         <div className={`btnIcon`}>
           <Image
             alt={"/icons/icon-glossary.svg"}
