@@ -186,7 +186,8 @@ const AccessibilityMenu = () => {
         latitude: viewport.latitude,
         zoom: viewport.zoom,
       }}
-      style={{ height: "calc(100vh - 196px)", width: "100%" }}
+      style={{ height: "calc(100vh - 116px)", width: "100%" }}
+      // style={{ height: "calc(100vh - 186px)", width: "100%" }} //ini pas filternya di hidupin.. nambah 80px
       mapStyle="mapbox://styles/kyotokal/cljp4z80500re01p51k963rcl"
       mapboxAccessToken={token}
       onClick={handleMapClick}
@@ -271,8 +272,8 @@ const AccessibilityMenu = () => {
 
   return (
     <>
-      <Wrapper>
-        <div>Filters</div>
+      {/* <Wrapper>
+        <div>Filtersssssss</div>
         <Search
           locationClicked={poiData?.metadata?.placename?.text}
           isOpen={isOpen}
@@ -281,7 +282,7 @@ const AccessibilityMenu = () => {
           viewport={viewport}
           setMiniReload={setMiniReload}
         />
-      </Wrapper>
+      </Wrapper> */}
       <div>
         {miniReload ? (
           <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
