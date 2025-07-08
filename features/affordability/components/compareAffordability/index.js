@@ -6,14 +6,19 @@ import { useEffect, useMemo, useState } from "react";
 
 // import MapAffordability from "../MapTransport";
 
-import { Color, ContentWrapper, Summary, Wrapper, WrapperRight } from "./element";
+import {
+  Color,
+  ContentWrapper,
+  Summary,
+  Wrapper,
+  WrapperRight,
+} from "./element";
 import Image from "next/image";
 import { formatCurrency } from "../../../../utils/formatter";
 import MapCompareAffordability from "../mapCompareAffordability";
 import { getSummary } from "../../../../api";
 
-const MAPBOX_TOKEN =
-  "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
 const dummy = {
   xAxis: {
@@ -82,7 +87,7 @@ const CompareAffordability = ({
   const [listGrade2, setListGrade2] = useState([]);
   const [summary, setSummary] = useState("");
   const [summary2, setSummary2] = useState("");
-  
+
   function styleMap() {
     const values = [];
     const filterLayer =
@@ -128,7 +133,7 @@ const CompareAffordability = ({
       return false;
     }
   }
-  
+
   function getColor(d) {
     return d > listGrade[7]
       ? listColor[7]
@@ -156,11 +161,9 @@ const CompareAffordability = ({
       income = "<i>no data</i>";
     } else {
       income = economicData[kab_kota]["income"]["value"];
-    } 
+    }
     return income;
   }
-
-
 
   function gethCost(kab_kota) {
     let hCost = 0;
@@ -189,7 +192,7 @@ const CompareAffordability = ({
       const tempItem = _fromOrigin[item.properties["WADMKD"]];
 
       if (tempItem) {
-        console.log("TEST", economicData[item.properties["WADMKK"]])
+        console.log("TEST", economicData[item.properties["WADMKK"]]);
         let income = getIncomeLevel(item.properties["WADMKK"]);
         let home_loc_hCost = gethCost(item.properties["WADMKK"]);
         let transitCost = 0;
@@ -256,18 +259,25 @@ const CompareAffordability = ({
   useEffect(() => {
     styleMap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [transport, origin, destination, origin2, destination2, filterOrigin, filterDestination]);
+  }, [
+    transport,
+    origin,
+    destination,
+    origin2,
+    destination2,
+    filterOrigin,
+    filterDestination,
+  ]);
 
   async function getSummaryAPI() {
     await getSummary(origin.WADMKD, destination.WADMKD).then((res) => {
       setSummary2(res.data.summary);
-    })
+    });
     await getSummary(origin2.WADMKD, destination2.WADMKD).then((res) => {
       setSummary2(res.data.summary);
-    })
+    });
   }
   useEffect(() => {
-   
     const temp = JSON.parse(localStorage.getItem("originAffordability"));
     if (temp) {
       setOrigin(temp);
@@ -286,7 +296,7 @@ const CompareAffordability = ({
         setDestination(tempDestiantion);
       }
     }
-    getSummaryAPI()
+    getSummaryAPI();
   }, [allData]);
 
   const filterOrigin = useMemo(
@@ -298,7 +308,7 @@ const CompareAffordability = ({
     () => ["in", "WADMKD", selectedDestination],
     [selectedDestination]
   );
-  
+
   function handleClose(temp) {
     if (temp === 1) {
       setOrigin(origin2);
@@ -524,11 +534,8 @@ const CompareAffordability = ({
                 <div className={`col t14-regular`}>Median Income:</div>
                 <div className={`col t16-bold`}>
                   {posLayer === 0
-                    ? formatCurrency(
-                      destination?.["income"]
-                      )
-                    : formatCurrency(
-                      destination2?.["income"])}
+                    ? formatCurrency(destination?.["income"])
+                    : formatCurrency(destination2?.["income"])}
                 </div>
               </div>
             </div>
@@ -566,12 +573,9 @@ const CompareAffordability = ({
               <div className={`row g-0 cardTable`}>
                 <div className={`col t14-regular`}>Median Income:</div>
                 <div className={`col t16-bold`}>
-                {posLayer === 0
-                    ? formatCurrency(
-                      destination?.["income"]
-                      )
-                    : formatCurrency(
-                      destination2?.["income"])}
+                  {posLayer === 0
+                    ? formatCurrency(destination?.["income"])
+                    : formatCurrency(destination2?.["income"])}
                 </div>
               </div>
             </div>

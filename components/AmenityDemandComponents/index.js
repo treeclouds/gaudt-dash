@@ -36,8 +36,7 @@ import Loading from "react-loading";
 
 const AccessibilityMenu = () => {
   const [miniReload, setMiniReload] = useState(false);
-  const token =
-    "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
   const [zoom, setZoom] = useState(14);
 
@@ -59,7 +58,6 @@ const AccessibilityMenu = () => {
   const [points, setPoints] = useState(null);
   const [features, setFeatures] = useState([]);
   const [loading, setLoading] = useState(false);
-
 
   const initialColor = [
     { color: "#FAE300", description: "", label: 1 }, // Kuning (Yellow)

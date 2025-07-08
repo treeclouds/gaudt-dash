@@ -56,8 +56,7 @@ const AccessibilityMenu = () => {
   const [isOpen, setIsopen] = useState(false);
   const [summaryPOI, setSummaryPOI] = useState([]);
   const [loadingsummaryPOI, setLoadingsummaryPOI] = useState(true);
-  const token =
-    "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   const tokenMapBox =
     "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
   const [zoom, setZoom] = useState(14);

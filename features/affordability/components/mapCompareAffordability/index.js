@@ -1,13 +1,19 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Layer, Map, Marker, Popup, Source, NavigationControl } from "react-map-gl";
+import {
+  Layer,
+  Map,
+  Marker,
+  Popup,
+  Source,
+  NavigationControl,
+} from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import { FilterContainer } from "../MapTransportationCost/element";
 import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
 import { getSummary } from "../../../../api";
 
-const MAPBOX_TOKEN =
-  "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
 const filterLayer = {
   id: "outline",
@@ -170,7 +176,7 @@ const MapCompareAffordability = ({
       income = "<i>no data</i>";
     } else {
       income = economicData[kab_kota]["income"]["value"];
-    } 
+    }
     return income;
   }
 

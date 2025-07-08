@@ -9,8 +9,7 @@ import "./StartFlowMap.module.css";
 
 import { Map as ReactMapGl, ViewState as ViewportProps } from "react-map-gl";
 
-const MAPBOX_ACCESS_TOKEN =
-  "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+const MAPBOX_ACCESS_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 const MAPBOX_STYLE_LIGHT = "mapbox://styles/mapbox/streets-v11";
 const MAPBOX_STYLE_DARK = "mapbox://styles/mapbox/dark-v10";
 

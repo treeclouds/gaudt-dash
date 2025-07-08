@@ -1,13 +1,19 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Layer, Map, Marker, Popup, Source, NavigationControl } from "react-map-gl";
+import {
+  Layer,
+  Map,
+  Marker,
+  Popup,
+  Source,
+  NavigationControl,
+} from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import { FilterContainer } from "../MapTransportationCost/element";
 import DropDownCardAfforadbility from "../dropDownCardAfforadbility";
 import { getSummary } from "../../../../api";
 
-const MAPBOX_TOKEN =
-  "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
 const filterLayer = {
   id: "outline",
@@ -105,7 +111,6 @@ const transportData = [
   "Private Car",
   "Private Motorcycle",
 ];
-
 
 const MapTransport = ({
   origin,
@@ -293,11 +298,11 @@ const MapTransport = ({
   function handleLocationOpen() {
     setIsOpenLocation(!isOpenLocation);
   }
-  
+
   async function getSummaryAPI(_origin, _destination) {
     await getSummary(_origin.WADMKD, _destination.WADMKD).then((res) => {
-      setSummary(res.data.summary)
-    })
+      setSummary(res.data.summary);
+    });
   }
 
   function handleApply(tempOrigin, tempDestination) {
@@ -387,7 +392,7 @@ const MapTransport = ({
       setHoverInfo(null);
     }
   }, []);
-  
+
   return (
     <>
       <FilterContainer>
@@ -458,7 +463,7 @@ const MapTransport = ({
         mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
         interactiveLayerIds={["data"]}
       >
-            <NavigationControl
+        <NavigationControl
           position="bottom-left"
           style={{
             position: "absolute",

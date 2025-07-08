@@ -14,8 +14,7 @@ import MapTransport from "../MapTransport";
 import Legend from "../Legend";
 import { getSummary } from "../../../../api";
 
-const MAPBOX_TOKEN =
-  "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
 const dummy = {
   xAxis: {
@@ -88,15 +87,15 @@ const CompareMapTransportation = ({
   async function getSummaryAPI() {
     await getSummary(origin.WADMKD, destination.WADMKD).then((res) => {
       setSummary2(res.data.summary);
-    })
+    });
     await getSummary(origin2.WADMKD, destination2.WADMKD).then((res) => {
       setSummary2(res.data.summary);
-    })
+    });
   }
 
   useEffect(() => {
     if (destination) {
-      getSummaryAPI()
+      getSummaryAPI();
       const dummy = {
         xAxis: {
           type: "category",
@@ -157,7 +156,7 @@ const CompareMapTransportation = ({
           },
         ],
       };
-      
+
       setOption(dummy);
     } else {
       setOption({});
@@ -184,13 +183,12 @@ const CompareMapTransportation = ({
       setTransport2(null);
       setOrigin2(null);
       setDestination2(null);
-      setOption(dummy)
+      setOption(dummy);
     } else {
       setTransport2(null);
       setOrigin2(null);
       setDestination2(null);
-      setOption(dummy)
-
+      setOption(dummy);
     }
     setIsCompare(false);
   }
@@ -297,7 +295,6 @@ const CompareMapTransportation = ({
             height={20}
             style={{ cursor: "pointer" }}
             className="hidden"
-
           />
         </div>
         <div className="switchLayer">
@@ -346,7 +343,7 @@ const CompareMapTransportation = ({
             </div>
           </div>
           <div className={`description t14-regular`}>
-              {posLayer === 0 ? summary : summary2}
+            {posLayer === 0 ? summary : summary2}
           </div>
           <div className={`shortDistance`}>
             <div className={`t14-semibold`}>Shortest Distance</div>

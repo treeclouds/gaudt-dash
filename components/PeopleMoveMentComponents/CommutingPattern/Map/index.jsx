@@ -50,8 +50,7 @@ const DragWarning = styled.div`
   z-index: 999;
 `;
 
-const MAPBOX_ACCESS_TOKEN =
-  "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+const MAPBOX_ACCESS_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 const MAPBOX_STYLE_DARK = "mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76";
 
 const FlowMap = (props) => {
@@ -60,7 +59,6 @@ const FlowMap = (props) => {
   const [hide, setHide] = useState(false);
   useEffect(() => {
     setHide(false);
-
   }, [props.transport]);
   const viewStateInitial = {
     width: 1,
