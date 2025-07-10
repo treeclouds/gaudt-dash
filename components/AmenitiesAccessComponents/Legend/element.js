@@ -17,43 +17,43 @@ export const Wrapper = styled.div`
 
 export const ContentWrapper = styled.div`
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(9, 1fr);
   column-gap: 2px;
 
-  .label-1 {
-    background-color: #f04438;
+  .label-0-9 {
+    background-color: #d0d0d0;
     height: 10px;
   }
-  .label-2 {
+  .label-10-19 {
     background-color: #f97066;
     height: 10px;
   }
-  .label-3 {
+  .label-20-29 {
     background-color: #f2a46a;
     height: 10px;
   }
-  .label-4 {
+  .label-30-39 {
     background-color: #f79009;
     height: 10px;
   }
-  .label-5 {
+  .label-40-49 {
     background-color: #fae451;
     height: 10px;
   }
-  .label-6 {
+  .label-50-59 {
     background-color: #f6d809;
     height: 10px;
   }
-  .label-7 {
+  .label-60-69 {
     background-color: #6ce9a6;
     height: 10px;
   }
-  .label-8 {
+  .label-70-79 {
     background-color: #12b76a;
     height: 10px;
   }
-  .label-gte-8 {
-    background-color: #12b76a;
+  .label-80-plus {
+    background-color: #0f8a56;
     height: 10px;
   }
 `;

@@ -342,6 +342,83 @@ const AccessibilityMenu = () => {
       setMiniReload((prevReload) => !prevReload); // More common toggle approach
     }
   }, [sharedValue, cityDetail]);
+  // Red Polygon Start
+  useEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!map || !polygonStart) return;
+
+    if (map.getLayer("clicked-polygon-layer-start")) {
+      map.removeLayer("clicked-polygon-layer-start");
+      map.removeLayer("clicked-polygon-outline-start");
+    }
+    if (map.getSource("geojson-data-click-start")) {
+      map.removeSource("geojson-data-click-start");
+    }
+
+    map.addSource("geojson-data-click-start", {
+      type: "geojson",
+      data: polygonStart,
+    });
+
+    map.addLayer({
+      id: "clicked-polygon-outline-start",
+      type: "line",
+      source: "geojson-data-click-start",
+      paint: {
+        "line-color": "#000",
+        "line-width": 2,
+      },
+    });
+
+    map.addLayer({
+      id: "clicked-polygon-layer-start",
+      type: "fill",
+      source: "geojson-data-click-start",
+      paint: {
+        "fill-color": "#F04438",
+        "fill-opacity": 1,
+      },
+    });
+  }, [polygonStart]);
+
+  // Blue Polygon End
+  useEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!map || !polygonEnd) return;
+
+    if (map.getLayer("clicked-polygon-layer-end")) {
+      map.removeLayer("clicked-polygon-layer-end");
+      map.removeLayer("clicked-polygon-outline-end");
+    }
+    if (map.getSource("geojson-data-click-end")) {
+      map.removeSource("geojson-data-click-end");
+    }
+
+    map.addSource("geojson-data-click-end", {
+      type: "geojson",
+      data: polygonEnd,
+    });
+
+    map.addLayer({
+      id: "clicked-polygon-outline-end",
+      type: "line",
+      source: "geojson-data-click-end",
+      paint: {
+        "line-color": "#000",
+        "line-width": 2,
+      },
+    });
+
+    map.addLayer({
+      id: "clicked-polygon-layer-end",
+      type: "fill",
+      source: "geojson-data-click-end",
+      paint: {
+        "fill-color": "#625ADF",
+        "fill-opacity": 1,
+      },
+    });
+  }, [polygonEnd]);
 
   const commonMapView = (
     <Map
@@ -350,10 +427,12 @@ const AccessibilityMenu = () => {
         longitude: viewport.longitude,
         latitude: viewport.latitude,
         zoom: viewport.zoom,
-        maxZoom: 15, // ✅ Proper way
-        minZoom: 5, // ✅ Proper way
+        maxZoom: 15,
+        minZoom: 5,
       }}
-      onLoad={() => console.log("Map loaded successfully")}
+      onLoad={() => {
+        console.log("Map loaded successfully");
+      }}
       style={{ height: "calc(100vh - 196px)", width: "100%" }}
       mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
       mapboxAccessToken={token}
@@ -363,6 +442,7 @@ const AccessibilityMenu = () => {
       }}
       interactiveLayerIds={["polygon-layer"]}
     >
+      {/* Main data with average_score fill */}
       {geojsonData && (
         <Source id="geojson-data" type="geojson" data={geojsonData}>
           <Layer
@@ -384,31 +464,31 @@ const AccessibilityMenu = () => {
                 ["linear"],
                 ["get", "average_score"],
                 0,
-                "#f04438", // Red for score 0-1
+                "#d0d0d0",
                 10,
-                "#f97066", // Light Red for score 1-2
+                "#f97066",
                 20,
-                "#f2a46a", // Orange for score 2-3
+                "#f2a46a",
                 30,
-                "#f79009", // Yellow-Orange for score 3-4
+                "#f79009",
                 40,
-                "#fae451", // Light Yellow for score 4-5
+                "#fae451",
                 50,
-                "#f6d809", // Yellow for score 5-6
+                "#f6d809",
                 60,
-                "#6ce9a6", // Light Green for score 6-7
+                "#6ce9a6",
                 70,
-                "#12b76a", // Green for score 7-8
+                "#12b76a",
                 80,
-                "#12b76a", // Green for score > 8
+                "#0f8a56",
               ],
-              "fill-opacity": 0.5, // Adjust opacity as needed
+              "fill-opacity": 0.5,
             }}
           />
         </Source>
       )}
 
-      {/* hover */}
+      {/* hover highlight */}
       {geojsonData && (
         <Source id="geojson-data2" type="geojson" data={polygonCoordinates}>
           <Layer
@@ -421,89 +501,6 @@ const AccessibilityMenu = () => {
           />
         </Source>
       )}
-
-      {/* click start */}
-      {polygonStart && (
-        <Source
-          id="geojson-data-click-start"
-          type="geojson"
-          data={polygonStart}
-        >
-          <Layer
-            id="clicked-polygon-layer-start"
-            type="fill"
-            paint={{
-              "fill-color": "#F04438",
-              "fill-opacity": 1,
-            }}
-          />
-        </Source>
-      )}
-
-      {/* click end */}
-      {polygonEnd && (
-        <Source id="geojson-data-click-end" type="geojson" data={polygonEnd}>
-          <Layer
-            id="clicked-polygon-layer-end"
-            type="fill"
-            paint={{
-              "fill-color": "#625ADF",
-              "fill-opacity": 1,
-            }}
-          />
-        </Source>
-      )}
-      {/* {sharedValue !== "singapore" && (
-        <>
-          <Source id="points" type="geojson" data={points}>
-            <Layer
-              id="points-layer"
-              type="circle"
-              paint={{
-                "circle-radius": 25,
-                "circle-color": [
-                  "interpolate",
-                  ["linear"],
-                  ["get", "average_score"],
-                  0,
-                  "#f04438", // Red for score 0-1
-                  10,
-                  "#f97066", // Light Red for score 1-2
-                  20,
-                  "#f2a46a", // Orange for score 2-3
-                  30,
-                  "#f79009", // Yellow-Orange for score 3-4
-                  40,
-                  "#fae451", // Light Yellow for score 4-5
-                  50,
-                  "#f6d809", // Yellow for score 5-6
-                  60,
-                  "#6ce9a6", // Light Green for score 6-7
-                  70,
-                  "#12b76a", // Green for score 7-8
-                  80,
-                  "#12b76a", // Green for score > 8
-                ],
-              }}
-            />
-          </Source>
-
-          {points?.features.map((feature, index) => (
-            <Marker
-              key={index}
-              latitude={feature.geometry.coordinates[1]}
-              longitude={feature.geometry.coordinates[0]}
-            >
-              <WrapperPoint
-                className="marker"
-                onClick={() => handleMarkerClick(feature)}
-              >
-                <span>{feature.properties.average_score}</span>
-              </WrapperPoint>
-            </Marker>
-          ))}
-        </>
-      )} */}
     </Map>
   );
 
@@ -629,13 +626,9 @@ const AccessibilityMenu = () => {
         )}
       </div>
 
-      {sharedValue === "singapore" ? (
-        <SummarySingapore globalAreaA={globalAreaA} globalAreaB={globalAreaB} />
-      ) : (
-        <Summary globalAreaA={globalAreaA} globalAreaB={globalAreaB} />
-      )}
+      <SummarySingapore globalAreaA={globalAreaA} globalAreaB={globalAreaB} />
 
-      {/* <Legend /> */}
+      <Legend />
     </>
   );
 };

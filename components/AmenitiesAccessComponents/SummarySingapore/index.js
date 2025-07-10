@@ -122,6 +122,8 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           nameA,
           sharedValue
         );
+
+        console.log("poi ", result);
         if (result.status === 200) {
           const keys = [
             "healthcare_score",
