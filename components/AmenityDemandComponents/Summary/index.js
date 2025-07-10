@@ -33,9 +33,7 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
   const [subList, setSubList] = useState([]); //subcategory list
 
   const [subSelected, setSubSelected] = useState("");
-  const [categorySelected, setCategoryValueSelected] = useState(
-    "healthcare"
-  );
+  const [categorySelected, setCategoryValueSelected] = useState("healthcare");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -44,7 +42,19 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
           const result = await getPOICategorySimulationFunction(
             sharedValue || "singapore"
           );
-          if (result) setCategoryList(result.data);
+          console.log(result.data);
+          if (result) {
+            //temp only remove food and retail in new_york
+            const filteredData =
+              sharedValue === "new_york"
+                ? result.data.filter(
+                    (item) =>
+                      item.category !== "food" && item.category !== "retail"
+                  )
+                : result.data;
+
+            setCategoryList(filteredData);
+          }
         }
 
         if (categorySelected) {
