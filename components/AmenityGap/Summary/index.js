@@ -25,7 +25,17 @@ const Summary = ({ setFinalDemandParameter }) => {
           const result = await getPOICategorySimulationFunction(
             sharedValue || "singapore"
           );
-          if (result) setCategoryList(result.data);
+          if (result) {
+            const filteredData =
+              sharedValue === "new_york"
+                ? result.data.filter(
+                    (item) =>
+                      item.category !== "food" && item.category !== "retail"
+                  )
+                : result.data;
+
+            setCategoryList(filteredData);
+          }
         }
 
         if (categorySelected) {

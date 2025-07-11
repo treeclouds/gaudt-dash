@@ -42,7 +42,6 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
           const result = await getPOICategorySimulationFunction(
             sharedValue || "singapore"
           );
-          console.log(result.data);
           if (result) {
             //temp only remove food and retail in new_york
             const filteredData =
