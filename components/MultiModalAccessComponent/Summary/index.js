@@ -69,6 +69,7 @@ const Summary = ({
   customTimeChecked,
   setTime,
   buildingCategoryAccepted,
+  streetName,
   viewport,
 }) => {
   const customCategoryOrder = [
@@ -272,7 +273,7 @@ const Summary = ({
 
       <SummaryList
         display="hidden"
-        pinName={poiData?.metadata?.placename?.text}
+        pinName={poiData?.metadata?.placename?.text || streetName}
         setTime={setTime}
         type="title"
       />

@@ -403,7 +403,14 @@ const Summary = ({
       <br />
 
       <p className="t14-bold">
-        POIs within 400 m radius (Safety POIs within 5000m radius)
+        General POIs within 400 m radius
+        <br />
+        <span
+          className="t12-regular"
+          style={{ fontWeight: "normal", color: "grey" }}
+        >
+          <i>Public Safety POIs within 5Km radius</i>
+        </span>
       </p>
 
       {loadingsummaryPOI ? (
