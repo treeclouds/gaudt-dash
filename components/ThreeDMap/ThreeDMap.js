@@ -17,12 +17,14 @@ const ThreeDMap = () => {
     loader.load().then(() => {
       const map = new google.maps.Map(mapRef.current, {
         center: { lat: -6.2, lng: 106.8 },
-        zoom: 17,
-        tilt: 45,
-        heading: 0,
         mapId: "YOUR_MAP_ID",
         streetViewControl: true, // ✅ shows the human icon
         fullscreenControl: true,
+        zoom: 18, // Higher zoom helps show 3D buildings
+        heading: 0, // For rotation
+        tilt: 45, // Enables the 3D view
+        rotateControl: true, // ✅ Allows rotate control UI (optional)
+        gestureHandling: "greedy", // ✅ Allows full mouse/trackpad gestures
       });
 
       const autocomplete = new google.maps.places.Autocomplete(

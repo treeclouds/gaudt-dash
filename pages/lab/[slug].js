@@ -60,7 +60,6 @@ const Lab = () => {
         return true;
     }
   });
-  
 
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
   const [section, setSection] = useState(0);

@@ -136,35 +136,40 @@ export const menuList = {
   ],
 };
 
-
 export const city = {
-  HANOI: "Hanoi",
-  MANILA: "Manila",
-  KUALA_LUMPUR: "Kuala Lumpur",
-  SINGAPORE: "Singapore",
-  NEW_YORK: "New York",
-  MANCHESTER: "Manchester",
-  LONDON: "London",
-  JAKARTA: "Jakarta",
-  BALI: "Bali",
-  CHIYODA: "Chiyoda",
-  TOKYO: "Tokyo",
-  GLOBAL: "Global",
+  HANOI: "hanoi",
+  MANILA: "manila",
+  KUALA_LUMPUR: "kuala_lumpur",
+  SINGAPORE: "singapore",
+  NEW_YORK: "new_york",
+  MANCHESTER: "manchester",
+  LONDON: "london",
+  JAKARTA: "jakarta",
+  BALI: "bali",
+  CHIYODA: "chiyoda",
+  TOKYO: "tokyo",
+  GLOBAL: "global",
+  TNT_POST: "tnt-pos",
+  INDIA_VARASI: "ind-varanasi",
 };
 
 export const cityCoordinates = {
-  HANOI: { lat: 21.0285, lng: 105.8542 }, // Approximate center of Hanoi
-  MANILA: { lat: 14.5995, lng: 120.9842 }, // Approximate center of Manila
-  KUALA_LUMPUR: { lat: 3.1579, lng: 101.7113 }, // Petronas Twin Towers, Kuala Lumpur
-  SINGAPORE: { lat: 1.283, lng: 103.8607 }, // Marina Bay Sands, Singapore
-  NEW_YORK: { lat: 40.7851, lng: -73.9683 }, // Central Park, New York City
-  MANCHESTER: { lat: 53.483, lng: -2.2446 }, // Approximate center of Manchester
-  LONDON: { lat: 51.5074, lng: -0.1278 }, // Approximate center of London
-  JAKARTA: { lat: -6.1751, lng: 106.8286 }, // Monas (National Monument), Jakarta
-  BALI: { lat: -8.3405, lng: 115.0919 }, // Approximate center of Bali (Denpasar)
-  CHIYODA: { lat: 35.6852, lng: 139.7528 }, // Approximate center of Imperial Palace, Tokyo
-  TOKYO: { lat: 35.6895, lng: 139.6917 }, // Central Tokyo
-  GLOBAL: { lat: -6.1751, lng: 106.8286 }, // Monas (National Monument), Jakarta DEFAULT
+  HANOI: { lat: 21.0285, lng: 105.8542 }, // Hoàn Kiếm Lake, Hanoi
+  MANILA: { lat: 14.5995, lng: 120.9842 }, // Rizal Park, Manila
+  KUALA_LUMPUR: { lat: 3.1579, lng: 101.7113 }, // Petronas Twin Towers
+  SINGAPORE: { lat: 1.283, lng: 103.8607 }, // Marina Bay Sands
+  NEW_YORK: { lat: 40.7851, lng: -73.9683 }, // Central Park
+  MANCHESTER: { lat: 53.483, lng: -2.2446 }, // Manchester Town Hall
+  LONDON: { lat: 51.5074, lng: -0.1278 }, // Trafalgar Square
+  JAKARTA: { lat: -6.1751, lng: 106.8286 }, // Monas (National Monument)
+  BALI: { lat: -8.6705, lng: 115.2126 }, // Renon, Denpasar (central urban area)
+  CHIYODA: { lat: 35.6852, lng: 139.7528 }, // Imperial Palace, Tokyo
+  TOKYO: { lat: 35.6586, lng: 139.7454 }, // Tokyo Tower
+  GLOBAL: { lat: -6.1751, lng: 106.8286 }, // Default to Jakarta
+
+  // Newly requested:
+  TNT_POST: { lat: 10.6549, lng: -61.5102 },
+  INDIA_VARASI: { lat: 25.3176, lng: 82.9739 }, // Dashashwamedh Ghat, Varanasi
 };
 
 const countryItemMapping = {
