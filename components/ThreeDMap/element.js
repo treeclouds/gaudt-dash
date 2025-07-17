@@ -10,20 +10,17 @@ export const MapWrapper = styled.div`
 export const SearchBox = styled.input`
   position: absolute;
   top: 10px;
-  left: 10px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 999;
   width: 80%;
   max-width: 300px;
-  padding: 10px;
+  padding: 7.4px;
   font-size: 16px;
-  border-radius: 6px;
   border: 1px solid #ccc;
   background: white;
 
   @media (max-width: 768px) {
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
     width: 90%;
   }
 `;

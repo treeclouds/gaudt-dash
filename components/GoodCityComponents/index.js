@@ -453,7 +453,7 @@ const AccessibilityMenu = () => {
   };
   //AIzaSyCAW4N4DWsMVjaLdb4Vy60tACnxtZKRlsI <<< old key api code
   const googleMapView = (
-    <LoadScript googleMapsApiKey="AIzaSyDW5l-M7BZp_XO0Nl-Eo8zSHq6vr4swLLw">
+    <LoadScript googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}>
       <GoogleMap
         mapContainerStyle={{ height: "calc(100vh - 196px)", width: "100%" }}
         zoom={15}
