@@ -10,6 +10,7 @@ module.exports = {
   experimental: {
     esmExternals: "loose",
   },
+  swcMinify: false,
   devIndicators: {
     buildActivity: false,
   },
