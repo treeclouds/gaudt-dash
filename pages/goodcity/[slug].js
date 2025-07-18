@@ -120,7 +120,7 @@ const Accessibility = () => {
       return <NotSupportedPage />;
     }
   };
-
+  if (!router.isReady) return null;
   return (
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />

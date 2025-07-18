@@ -17,7 +17,7 @@ const ThreeDMap = () => {
     loader.load().then(() => {
       const map = new google.maps.Map(mapRef.current, {
         center: { lat: -6.2, lng: 106.8 },
-        mapId: "YOUR_MAP_ID",
+        mapId: "40bf51366c47eb0994af1753",
         streetViewControl: true, // ✅ shows the human icon
         fullscreenControl: true,
         zoom: 18, // Higher zoom helps show 3D buildings

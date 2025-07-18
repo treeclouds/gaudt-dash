@@ -184,7 +184,7 @@ const AccessibilityMenu = () => {
         longitude: viewport.longitude,
         latitude: viewport.latitude,
         zoom: viewport.zoom,
-        maxZoom: 14,
+        maxZoom: 20,
         minZoom: 10,
       }}
       onLoad={() => console.log("Map loaded successfully")}
@@ -273,6 +273,35 @@ const AccessibilityMenu = () => {
               "#223F9A", // Biru (Blue)
               "#fff", // Default color if label is missing
             ],
+          }}
+        />
+      </Source>
+      <Source
+        id="composite"
+        type="vector"
+        url="mapbox://mapbox.mapbox-streets-v8"
+      >
+        <Layer
+          id="3d-buildings"
+          source="composite"
+          source-layer="building"
+          type="fill-extrusion"
+          minzoom={15}
+          paint={{
+            "fill-extrusion-color": [
+              "interpolate",
+              ["linear"],
+              ["get", "height"],
+              0,
+              "#d6e9c6", // rendah
+              50,
+              "#faebcc", // sedang
+              100,
+              "#ebccd1", // tinggi
+            ],
+            "fill-extrusion-height": ["get", "height"],
+            "fill-extrusion-base": ["get", "min_height"],
+            "fill-extrusion-opacity": 0.9,
           }}
         />
       </Source>
