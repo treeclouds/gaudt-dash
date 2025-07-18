@@ -1,1 +1,26 @@
-define(["./when-b43ff45e","./Check-d404a0fe","./Math-336da716","./Cartesian2-3c21ddb9","./Transforms-ffcbad88","./RuntimeError-bf10f3d5","./WebGLConstants-56de22c0","./ComponentDatatype-8956ad9a","./GeometryAttribute-c9800e88","./GeometryAttributes-fbf888b4","./IndexDatatype-c5295474","./GeometryOffsetAttribute-9f7392ac","./EllipsoidOutlineGeometry-b23b8daa"],function(r,e,t,n,a,f,i,o,d,u,b,c,s){"use strict";return function(e,t){return r.defined(e.buffer)&&(e=s.EllipsoidOutlineGeometry.unpack(e,t)),s.EllipsoidOutlineGeometry.createGeometry(e)}});
+/**
+ * @license
+ * Cesium - https://github.com/CesiumGS/cesium
+ * Version 1.131.1-ion
+ *
+ * Copyright 2011-2022 Cesium Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Columbus View (Pat. Pend.)
+ *
+ * Portions licensed separately.
+ * See https://github.com/CesiumGS/cesium/blob/main/LICENSE.md for full licensing details.
+ */
+
+import{a as t}from"./chunk-JAXTHRFP.js";import"./chunk-VHKBTS7J.js";import"./chunk-VNUOBLVU.js";import"./chunk-3IBS7FRB.js";import"./chunk-244PHRAC.js";import"./chunk-GSMBAAJH.js";import"./chunk-SHE6ODM4.js";import"./chunk-BYGZ4ZLR.js";import"./chunk-27UTUBOK.js";import"./chunk-LRENMS26.js";import"./chunk-557IB3SW.js";import"./chunk-VR523OSZ.js";import"./chunk-NLCEAV7N.js";import{e as n}from"./chunk-FNIGV5UE.js";function u(r,e){return n(r.buffer,e)&&(r=t.unpack(r,e)),t.createGeometry(r)}var a=u;export{a as default};

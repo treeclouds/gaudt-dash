@@ -1,44 +1,64 @@
+"use client"; // If you're on Next.js 13+
+
+import { useEffect, useRef } from "react";
 import {
-  createWorldTerrain,
-  createOsmBuildings,
-  Cartesian3,
-  Math as CesiumMath,
   Viewer,
   Ion,
+  Cesium3DTileset,
+  Cartesian3,
+  Math as CesiumMath,
 } from "cesium";
-import { useEffect } from "react";
+import "cesium/Build/Cesium/Widgets/widgets.css";
 
-const CesiumMap = () => {
+const CesiumViewer = () => {
+  const containerRef = useRef(null);
+
   useEffect(() => {
-    Ion.defaultAccessToken =
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJiYjlmZDQwNi1lZTk4LTRiMWEtYTZmNy1hYWQwMTE0NTA4YjAiLCJpZCI6MjMyMTczLCJpYXQiOjE3MjI1Njk5MTJ9.zYK14yfSExpMZOlnI7z116bF_2FR0iltHCxliN0Pat0";
+    // Disable Ion access token (or set if needed)
+    Ion.defaultAccessToken = process.env.NEXT_PUBLIC_CESIUM_TOKEN;
 
-    const viewer = new Viewer("cesiumContainer", {
-      terrainProvider: createWorldTerrain(),
+    const viewer = new Viewer(containerRef.current, {
+      imageryProvider: false,
+      baseLayerPicker: false,
     });
-
-    // Fly to the Imperial Palace, Chiyoda, Tokyo
     const imperialPalacePosition = Cartesian3.fromDegrees(
-      139.7528, // Longitude of Imperial Palace
-      35.6852, // Latitude of Imperial Palace
-      130 // Zoom closer to the buildings
+      139.7528, // Longitude
+      35.6852, // Latitude
+      130 // Height
     );
 
-    viewer.camera.flyTo({
+    viewer.scene.camera.flyTo({
       destination: imperialPalacePosition,
       orientation: {
-        heading: CesiumMath.toRadians(-90), // Rotate the camera by 90 degrees
-        pitch: CesiumMath.toRadians(-5), // Slightly looking upwards (around 11 o'clock)
-        roll: 0.0, // No roll
+        heading: CesiumMath.toRadians(0.0),
+        pitch: CesiumMath.toRadians(-30.0),
+        roll: 0.0,
       },
     });
 
-    // Add OSM buildings to the scene
-    const buildingsTileset = createOsmBuildings();
-    viewer.scene.primitives.add(buildingsTileset);
+    Cesium3DTileset.fromUrl(
+      `https://tile.googleapis.com/v1/3dtiles/root.json?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`
+    )
+      .then((tileset) => {
+        viewer.scene.primitives.add(tileset);
+        viewer.zoomTo(tileset);
+      })
+      .catch((err) => {
+        console.error("Failed to load tileset:", err);
+      });
+
+    return () => {
+      viewer.destroy();
+    };
   }, []);
 
-  return <div id="cesiumContainer" style={{ height: "100%", width: "100%" }} />;
+  return (
+    <div
+      id="cesiumContainer"
+      ref={containerRef}
+      style={{ width: "100%", height: "100vh" }}
+    />
+  );
 };
 
-export default CesiumMap;
+export default CesiumViewer;

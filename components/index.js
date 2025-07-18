@@ -32,8 +32,10 @@ import Heatmap from "./Heatmap";
 import MultiModalAccess from "./MultiModalAccessComponent";
 import ProgressBar from "./ProgressBar";
 import ThreeDMap from "./ThreeDMap";
+import MapCesiumNix from "./MapCesiumNix";
 
 export {
+  MapCesiumNix,
   ThreeDMap,
   ProgressBar,
   AmenityGap,
