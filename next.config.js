@@ -16,6 +16,7 @@ module.exports = {
   },
   webpack: (config, { webpack, isServer }) => {
     // Add CopyWebpackPlugin configuration only for client-side builds
+    config.resolve.alias["rbush"] = path.resolve(__dirname, "rbush-default.js");
     if (!isServer) {
       config.plugins.push(
         new CopyWebpackPlugin({
