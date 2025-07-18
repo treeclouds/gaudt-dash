@@ -49,11 +49,13 @@ const Summary = ({
   useEffect(() => {
     const GetRouteJSON = async function () {
       let type = filter?.[0].value;
+      console.log(geo_file);
       let deconded = geo_file?.replace(/\+/g, "%2B");
-      let finalUrl =
+      let urlStandard =
         type === "transit"
           ? deconded + "&f=json"
           : deconded.replace("_transit.geojson", "_driving.geojson&f=json");
+      let finalUrl = urlStandard.replace(".geojson", "");
       const result = await getDirectionDetailsTransitOrDrivingFunction(
         finalUrl
       );
