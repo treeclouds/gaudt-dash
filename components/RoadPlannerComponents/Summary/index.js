@@ -30,12 +30,21 @@ const Summary = ({
   let start_address = direction?.features?.[0].properties?.start_address || "";
   let Co2_details = direction?.features?.[0].properties?.co2_emissions || {};
   let geo_file = direction?.features?.[0].properties?.geojson_filename || "";
-  let arrival_time = direction?.features?.[0].properties?.arrival_time?.text || "";
-  let departure_time = direction?.features?.[0].properties?.departure_time?.text || "";
-  let co2_tooltip = direction?.features?.[0].properties?.co2_emissions?.route_co2e?.text || "";
-  let cost_tooltip = direction?.features?.[0].properties?.journey_summary.fare_standard || "";
-  let co2_driving = (direction?.features?.[0].properties?.co2_emissions?.route_co2e?.value + direction?.features?.[0].properties?.co2_emissions?.co2e_saved?.value)+" g" || "";
-  let cost_driving = direction?.features?.[0].properties?.baseline_driving?.fuel_cost_sedan || "";
+  let arrival_time =
+    direction?.features?.[0].properties?.arrival_time?.text || "";
+  let departure_time =
+    direction?.features?.[0].properties?.departure_time?.text || "";
+  let co2_tooltip =
+    direction?.features?.[0].properties?.co2_emissions?.route_co2e?.text || "";
+  let cost_tooltip =
+    direction?.features?.[0].properties?.journey_summary.fare_standard || "";
+  let co2_driving =
+    direction?.features?.[0].properties?.co2_emissions?.route_co2e?.value +
+      direction?.features?.[0].properties?.co2_emissions?.co2e_saved?.value +
+      " g" || "";
+  let cost_driving =
+    direction?.features?.[0].properties?.baseline_driving?.fuel_cost_sedan ||
+    "";
   const [routeData, setRouteData] = useState([]);
   useEffect(() => {
     const GetRouteJSON = async function () {
@@ -44,7 +53,7 @@ const Summary = ({
       let finalUrl =
         type === "transit"
           ? deconded + "&f=json"
-          : deconded.replace(/_transit/, `_driving&f=json`);
+          : deconded.replace("_transit.geojson", "_driving.geojson&f=json");
       const result = await getDirectionDetailsTransitOrDrivingFunction(
         finalUrl
       );
@@ -94,12 +103,16 @@ const Summary = ({
   const CheckWordDistance = (word) => {
     return word.includes("-") ? (
       <p className="t14-bold">
-        <span className="bad-result">{Math.abs(parseFloat(word, 10).toFixed(1))} km</span>{" "}
+        <span className="bad-result">
+          {Math.abs(parseFloat(word, 10).toFixed(1))} km
+        </span>{" "}
         further
       </p>
     ) : (
       <p className="t14-bold">
-        <span className="good-result">{Math.abs(parseFloat(word, 10).toFixed(1))} km</span>{" "}
+        <span className="good-result">
+          {Math.abs(parseFloat(word, 10).toFixed(1))} km
+        </span>{" "}
         nearer
       </p>
     );
