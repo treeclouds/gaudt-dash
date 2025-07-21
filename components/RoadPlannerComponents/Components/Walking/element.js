@@ -36,9 +36,17 @@ export const DetailSteps = styled.div`
       margin-bottom: 0.2rem;
     }
   }
+  .item-wrapper {
+    position: relative;
+  }
+  .bullet {
+    position: absolute;
+    left: -1.1rem; /* tweak this value to center inside the green line */
+  }
+
   .detail-steps {
     display: grid;
-    grid-template-columns: 1.3% 10% 1fr auto;
+    grid-template-columns: 1.6rem 1fr auto;
     padding: 1% 0;
     align-items: flex-start;
   }
@@ -56,22 +64,6 @@ export const DetailSteps = styled.div`
   .MuiButtonBase-root {
     padding-left: 0 !important;
     margin-top: -1rem !important;
-  }
-
-  @media (max-width: 1280px) {
-    .item-wrapper {
-      margin-bottom: 1rem;
-      margin-left: -7%;
-      img{ border:2px solid}
-    }
-  }
-
-  @media (min-width: 1281px) {
-    .item-wrapper {
-      margin-bottom: 1rem;
-      margin-left: -6%;
-
-    }
   }
 `;
 

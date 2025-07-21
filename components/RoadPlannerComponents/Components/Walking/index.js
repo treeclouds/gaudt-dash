@@ -13,7 +13,9 @@ const Walkings = ({ steps }) => {
         <div className="header">
           <img src={`/icons/walking-circle.svg`} />
         </div>
-        <div className="t14-semibold" style={{margin:"0 2%"}}>Walking</div>
+        <div className="t14-semibold" style={{ margin: "0 2%" }}>
+          Walking
+        </div>
       </Wrapper>
       <DetailSteps>
         <div className="background-custom">
@@ -44,6 +46,7 @@ const Walkings = ({ steps }) => {
                           width={12}
                           height={12}
                           alt="start-icon"
+                          className="bullet"
                         />
                         <div
                           className="t12-medium"
@@ -51,7 +54,7 @@ const Walkings = ({ steps }) => {
                             __html: sanitize(val?.html_instructions),
                           }}
                         />
-                        <div className="t12-medium" >{val?.distance?.text}</div>
+                        <div className="t12-medium">{val?.distance?.text}</div>
                       </div>
                     );
                   } else {
@@ -60,6 +63,7 @@ const Walkings = ({ steps }) => {
                 })}
             </div>
           </Accordion>
+          <br />
         </div>
       </DetailSteps>
       <DotWrapper>
