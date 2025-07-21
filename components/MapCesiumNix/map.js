@@ -20,6 +20,7 @@ const CesiumViewer = () => {
     const viewer = new Viewer(containerRef.current, {
       imageryProvider: false,
       baseLayerPicker: false,
+      sceneModePicker: false,
     });
 
     viewer.scene.camera.flyTo({
