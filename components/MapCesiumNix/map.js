@@ -92,8 +92,8 @@ const CesiumViewer = () => {
         <div
           style={{
             position: "absolute",
-            top: 50,
-            right: 20,
+            top: 10,
+            left: 20,
             backgroundColor: "white",
             padding: "10px",
             borderRadius: "6px",
