@@ -41,13 +41,7 @@ const Walkings = ({ steps }) => {
                     return (
                       <div className="detail-steps" key={index}>
                         <div></div>
-                        <Image
-                          src={`/icons/grey-dot.svg`}
-                          width={12}
-                          height={12}
-                          alt="start-icon"
-                          className="bullet"
-                        />
+                        <div className="bullet" />
                         <div
                           className="t12-medium"
                           dangerouslySetInnerHTML={{

@@ -41,7 +41,26 @@ export const DetailSteps = styled.div`
   }
   .bullet {
     position: absolute;
-    left: -1.1rem; /* tweak this value to center inside the green line */
+    left: -1.1rem; /* aligned on MacBook 16" */
+    width: 0.8rem;
+    height: 0.8rem;
+    background-color: #fff;
+    border-radius: 50%;
+  }
+  @media (max-width: 1280px) {
+    .bullet {
+      position: absolute;
+      left: -0.9rem; /* tweak this value to center inside the green line */
+      border: 1px solid;
+    }
+  }
+
+  @media (min-width: 1281px) {
+    .bullet {
+      position: absolute;
+      left: -1.1rem; /* tweak this value to center inside the green line */
+      border: 1px solid;
+    }
   }
 
   .detail-steps {
