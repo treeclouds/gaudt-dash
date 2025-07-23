@@ -74,8 +74,7 @@ const Accessibility = () => {
   });
 
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
-  const [section, setSection] = useState(1);
-  const [sidebarState, setSidebarState] = useState(false);
+
   const menuNavProps = {
     MenuList: filteredMenuList,
     setOpen,
@@ -96,25 +95,6 @@ const Accessibility = () => {
     setStateDrawer((prevState) => ({ ...prevState, drawerOpen: false }));
 
   const router = useRouter();
-
-  // useEffect(() => {
-  //   if (sharedValue === city.GLOBAL) {
-  //     router.push("/goodcity/amenities-access");
-  //   } else if (sharedValue && cityDetail && cityDetail.section_visibility) {
-  //     const { amenities_access, amenities_access_simulator } =
-  //       cityDetail.section_visibility.explore_infrastructure;
-
-  //     if (amenities_access && amenities_access_simulator) {
-  //       router.push("/goodcity/amenities-access");
-  //     } else if (amenities_access) {
-  //       router.push("/goodcity/amenities-access");
-  //     } else if (amenities_access_simulator) {
-  //       router.push("/goodcity/simulation");
-  //     } else {
-  //       router.push("/goodcity/notsupport");
-  //     }
-  //   }
-  // }, [sharedValue, cityDetail]);
 
   const renderComponent = (slug) => {
     if (slug === "amenities-access") {
