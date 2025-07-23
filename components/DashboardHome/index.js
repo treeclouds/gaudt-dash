@@ -74,7 +74,6 @@ const DashboardHome = ({ token }) => {
     return item;
   });
 
-  console.log(cityDetail?.section_visibility?.explore_infrastructure);
   const filteredPeopleDummy = menuList.people.map((item) => {
     if (item.id === 8) {
       return {

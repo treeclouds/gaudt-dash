@@ -49,14 +49,25 @@ const Accessibility = () => {
   const filteredMenuList = MenuList.filter((menuItem) => {
     if (sharedValue === city.GLOBAL) return true;
 
-    const { amenities_access, amenities_access_simulator } =
-      cityDetail?.section_visibility?.explore_infrastructure || {};
+    const {
+      amenities_access,
+      amenities_access_simulator,
+      multimodal_access,
+      amenity_demand,
+      amenity_gap,
+    } = cityDetail?.section_visibility?.explore_infrastructure || {};
 
     switch (menuItem.name) {
       case "Amenities Access":
-        return amenities_access;
-      case "Amenities Access Simulator":
-        return amenities_access_simulator;
+        return amenities_access ?? true; // if undefined, default to true
+      case "Amenities Gap Simulator":
+        return amenities_access_simulator ?? true;
+      case "Multimodal Access":
+        return multimodal_access ?? true;
+      case "Amenities Demand":
+        return amenity_demand ?? true;
+      case "Amenities Gap":
+        return amenity_gap ?? true;
       default:
         return true;
     }
