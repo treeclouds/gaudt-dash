@@ -72,6 +72,7 @@ const DashboardHome = ({ token }) => {
 
     return item;
   });
+
   const filteredInfra2Dummy = menuList.infra2.map((item) => {
     if (item.id === 12) {
       return {
@@ -79,6 +80,13 @@ const DashboardHome = ({ token }) => {
         disable:
           !cityDetail?.section_visibility?.explore_infrastructure
             ?.urban_heat_island?.enabled,
+      };
+    } else if (item.id === 13) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_infrastructure
+            ?.hazard_analysis?.enabled,
       };
     }
     return item;
@@ -238,53 +246,51 @@ const DashboardHome = ({ token }) => {
 
       <ContentWrapperAdditional>
         <div></div>
-        <div>
-          {filteredInfra2Dummy?.map((val, index) => {
-            return (
-              <CardItem
-                key={index}
-                disable={val.disable}
-                onClick={() => {
-                  if (!val.disable) {
-                    handleClick(val.location);
-                  }
-                }}
-              >
-                <div className="header-card">
-                  <div>
-                    <Image
-                      className="image-logo"
-                      src={val?.logo}
-                      alt={val?.logo}
-                      width={58}
-                      height={58}
-                    />
-                  </div>
-                  {val.disable ? null : (
-                    <CustomTooltip title={val.description || "oke"}>
-                      <Image
-                        src="/icons/info_1.svg"
-                        alt="Info Icon"
-                        width={24}
-                        height={24}
-                      />
-                    </CustomTooltip>
-                  )}
+        {filteredInfra2Dummy?.map((val, index) => {
+          return (
+            <CardItem
+              key={index}
+              disable={val.disable}
+              onClick={() => {
+                if (!val.disable) {
+                  handleClick(val.location);
+                }
+              }}
+            >
+              <div className="header-card">
+                <div>
+                  <Image
+                    className="image-logo"
+                    src={val?.logo}
+                    alt={val?.logo}
+                    width={58}
+                    height={58}
+                  />
                 </div>
-                <div className="t18-bold title-card ">{val.title}</div>
-                {val.date === "Coming soon" ? (
-                  <button className="btn-comingsoon t12-regular">
-                    Coming soon
-                  </button>
-                ) : (
-                  <div className="t12-regular footer-card">
-                    {/* Viewed: {val.date} */}
-                  </div>
+                {val.disable ? null : (
+                  <CustomTooltip title={val.description || "oke"}>
+                    <Image
+                      src="/icons/info_1.svg"
+                      alt="Info Icon"
+                      width={24}
+                      height={24}
+                    />
+                  </CustomTooltip>
                 )}
-              </CardItem>
-            );
-          })}
-        </div>
+              </div>
+              <div className="t18-bold title-card ">{val.title}</div>
+              {val.date === "Coming soon" ? (
+                <button className="btn-comingsoon t12-regular">
+                  Coming soon
+                </button>
+              ) : (
+                <div className="t12-regular footer-card">
+                  {/* Viewed: {val.date} */}
+                </div>
+              )}
+            </CardItem>
+          );
+        })}
       </ContentWrapperAdditional>
 
       <ContentWrapper>

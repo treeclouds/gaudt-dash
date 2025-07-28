@@ -133,6 +133,15 @@ export const menuList = {
       description: "Urban Heat Island",
       location: "/",
     },
+    {
+      id: 13,
+      title: "Hazard Analysis",
+      disable: true,
+      logo: "/icons/environmental-icon.svg",
+      logoDisable: "/icons/environmental-icon-disable.svg",
+      description: "Hazard Analysis",
+      location: "/",
+    },
   ],
 };
 
