@@ -25,20 +25,22 @@ const DashboardHome = ({ token }) => {
       return {
         ...item,
         disable:
-          !cityDetail?.section_visibility?.explore_economic?.affordability,
+          !cityDetail?.section_visibility?.explore_economic?.affordability
+            ?.enabled,
       };
     } else if (item.id === 3) {
       return {
         ...item,
         disable:
-          !cityDetail?.section_visibility?.explore_economic
-            ?.drt_sites_analytics,
+          !cityDetail?.section_visibility?.explore_economic?.drt_sites_analytics
+            ?.enabled,
       };
     } else if (item.id === 1) {
       return {
         ...item,
         disable:
-          !cityDetail?.section_visibility?.explore_economic?.traffic_congestion,
+          !cityDetail?.section_visibility?.explore_economic
+            ?.traffic_congestion_forecasting?.enabled,
       };
     }
     return item;
@@ -50,27 +52,35 @@ const DashboardHome = ({ token }) => {
         ...item,
         disable:
           !cityDetail?.section_visibility?.explore_infrastructure
-            ?.proptech_analytics,
+            ?.proptech_analytics?.enabled,
       };
     } else if (item.id === 4) {
       return {
         ...item,
         disable:
           !cityDetail?.section_visibility?.explore_infrastructure
-            ?.environmental_impact,
+            ?.environment_impact.enabled,
       };
     } else if (item.id === 5) {
       return {
         ...item,
         disable:
           !cityDetail?.section_visibility?.explore_infrastructure
-            ?.access_to_amenities,
+            ?.access_to_amenities.enabled,
       };
     }
 
     return item;
   });
   const filteredInfra2Dummy = menuList.infra2.map((item) => {
+    if (item.id === 12) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_infrastructure
+            ?.urban_heat_island?.enabled,
+      };
+    }
     return item;
   });
 
@@ -78,18 +88,23 @@ const DashboardHome = ({ token }) => {
     if (item.id === 8) {
       return {
         ...item,
-        disable: !cityDetail?.section_visibility?.explore_people?.sdk_analytics,
+        disable:
+          !cityDetail?.section_visibility?.explore_people?.sdk_analytics_nudge
+            ?.enabled,
       };
     } else if (item.id === 7) {
       return {
         ...item,
         disable:
-          !cityDetail?.section_visibility?.explore_people?.people_movement,
+          !cityDetail?.section_visibility?.explore_people?.people_movement
+            ?.enabled,
       };
     } else if (item.id === 9) {
       return {
         ...item,
-        disable: !cityDetail?.section_visibility?.explore_people?.lab,
+        disable:
+          !cityDetail?.section_visibility?.explore_people?.labor_market
+            ?.enabled,
       };
     }
     return item;
