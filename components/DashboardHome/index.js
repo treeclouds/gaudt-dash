@@ -102,9 +102,7 @@ const DashboardHome = ({ token }) => {
     } else if (item.id === 9) {
       return {
         ...item,
-        disable:
-          !cityDetail?.section_visibility?.explore_people?.labor_market
-            ?.enabled,
+        disable: !cityDetail?.section_visibility?.explore_people?.lab?.enabled,
       };
     }
     return item;
