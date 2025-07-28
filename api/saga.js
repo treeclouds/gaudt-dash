@@ -366,12 +366,12 @@ export async function getGlossaryList(mode = "reports") {
 export async function getChoroplethDataFunction(levelType, city = "new_york") {
   return new Promise(async (resolve) => {
     // Build base URL
-    let url = `${BASE_URL_DEV}/goodcity/score?city=${city}&f=geojson&level=${levelType}`;
+    let url = `${BASE_URL_DEV}/goodcity/score?city=${city}&f=geojson`;
 
     // Only append `level` if city is NOT kuala_lumpur
-    // if (city !== "kuala_lumpur") {
-    //   url += `&level=${levelType}`;
-    // }
+    if (city !== "kuala_lumpur") {
+      url += `&level=${levelType}`;
+    }
     axios
       .get(url)
       .then((res) => {
@@ -389,12 +389,12 @@ export async function getChoroplethPointDataFunction(
 ) {
   return new Promise(async (resolve) => {
     // Build base URL
-    let url = `${BASE_URL_DEV}/goodcity/score?city=${city}&type=point&f=geojson&level=${levelType}`;
+    let url = `${BASE_URL_DEV}/goodcity/score?city=${city}&type=point&f=geojson`;
 
     // Only append `level` if city is NOT kuala_lumpur
-    // if (city !== "kuala_lumpur") {
-    //   url += `&level=${levelType}`;
-    // }
+    if (city !== "kuala_lumpur") {
+      url += `&level=${levelType}`;
+    }
     axios
       .get(url)
       .then((res) => {

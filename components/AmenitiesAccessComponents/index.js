@@ -135,38 +135,16 @@ const AccessibilityMenu = () => {
       }
     };
 
-    const fetchChoroplethPointData = async (levelType) => {
-      try {
-        const result = await getChoroplethPointDataFunction(
-          levelType,
-          sharedValue
-        );
-        const url = result.data.url + `?request_time=${moment().format()}`;
-        const response = await fetch(url);
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        const data = await response.json();
-        setPoints(data);
-      } catch (error) {
-        console.error("Error fetching GeoJSON data:", error);
-      }
-    };
-
     const fetchDataBasedOnZoom = debounce(async () => {
       if (sharedValue === "singapore") {
         await fetchChoroplethData("subzone");
-        await fetchChoroplethPointData("subzone");
       } else if (sharedValue === "london") {
         await fetchChoroplethData("oa");
-        await fetchChoroplethPointData("oa");
       } else {
         if (zoom <= 10) {
           await fetchChoroplethData("borough");
-          await fetchChoroplethPointData("borough");
         } else if (zoom >= 11) {
           await fetchChoroplethData("nta");
-          await fetchChoroplethPointData("nta");
         }
       }
     }, 300);
@@ -506,7 +484,10 @@ const AccessibilityMenu = () => {
 
   const fetchDataAndSetPolygon = async (url, setPolygon) => {
     try {
-      const response = await fetch(url);
+      const newUrl = new URL(url);
+      newUrl.searchParams.delete("level");
+
+      const response = await fetch(newUrl.toString());
       if (!response.ok) {
         throw new Error("Network response was not ok");
       }

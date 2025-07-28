@@ -13,7 +13,6 @@ import {
   getAmenitiesdemandFunction,
   getAmenitiesSubCategoryFunction,
   getChoroplethDataFunction,
-  getChoroplethPointDataFunction,
   getPOICategorySimulationFunction,
   getPOIDetailPointNewGoodCityFunction,
   getSearchResultFunction,
