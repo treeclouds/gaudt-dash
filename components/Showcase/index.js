@@ -25,16 +25,19 @@ const DashboardHome = () => {
     if (item.id === 10) {
       return {
         ...item,
-        disable: !cityDetail?.section_visibility?.showcase?.accessibility,
+        disable:
+          !cityDetail?.section_visibility?.showcase?.accessibility?.enabled,
       };
     } else if (item.id === 11) {
       return {
         ...item,
-        disable: !cityDetail?.section_visibility?.showcase?.route_planner,
+        disable:
+          !cityDetail?.section_visibility?.showcase?.route_planner?.enabled,
       };
     }
     return item;
   });
+
   return (
     <Wrapper>
       <ContentWrapper>
