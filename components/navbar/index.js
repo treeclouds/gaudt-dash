@@ -1,6 +1,6 @@
-import "bootstrap/dist/css/bootstrap.min.css"
-import Image from "next/image"
-import { useRouter } from "next/router"
+import "bootstrap/dist/css/bootstrap.min.css";
+import Image from "next/image";
+import { useRouter } from "next/router";
 
 import styles from "./navbar.module.css";
 import Cookies from "universal-cookie";
@@ -116,8 +116,8 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
                   },
                 }}
               >
-                {sortedNames.map((val) => (
-                  <MenuItem key={val.id} value={val.value}>
+                {sortedNames.map((val, index) => (
+                  <MenuItem key={index} value={val.value}>
                     <img
                       src={` https://api.gaudt.com/${val.thumbnail}`}
                       alt={val.name}

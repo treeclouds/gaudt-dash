@@ -24,9 +24,7 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
   };
 
   const { cityDetail } = useSharedState();
-  {
-    console.log("City Detail:", cityDetail?.section_visibility);
-  }
+
   const filteredShowCaseDummy = menuList.showcase.map((item) => {
     if (item.id === 10) {
       return {
