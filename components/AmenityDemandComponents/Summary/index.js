@@ -61,6 +61,7 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
           formData.append("category", categorySelected);
           formData.append("country", sharedValue); // Append file
           const result = await getAmenitiesSubCategoryFunction(formData);
+          console.log("Subcategory result:", result);
           if (result) {
             setSubList(result.data);
           }

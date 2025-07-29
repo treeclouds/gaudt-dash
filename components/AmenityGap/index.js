@@ -35,7 +35,6 @@ const AccessibilityMenu = () => {
 
   useEffect(() => {
     if (!finalDemandParameter) return;
-    if (sharedValue !== "singapore" && sharedValue !== "new_york") return;
 
     setLoading(true);
 
