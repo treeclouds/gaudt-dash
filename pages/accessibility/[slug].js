@@ -7,14 +7,13 @@ import {
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
 import { useRouter } from "next/router";
-import { city } from "../../utils/config";
 import { useSharedState } from "../../context/SharedStateContext";
 
 const Accessibility = () => {
   const router = useRouter();
   const { cityDetail } = useSharedState();
 
-  const MenuListRaw = [
+  const initialMenu = [
     {
       name: "Accessibility",
       icon: "/icons/monitorActive.svg",
@@ -30,7 +29,7 @@ const Accessibility = () => {
   const { route_planner, accessibility } =
     cityDetail?.section_visibility?.showcase?.accessibility?.sub_features || {};
 
-  const MenuList = MenuListRaw.filter((menuItem) => {
+  const MenuList = initialMenu.filter((menuItem) => {
     if (menuItem.slug === "main") {
       return accessibility === true;
     } else if (menuItem.slug === "route-planner") {
@@ -40,8 +39,7 @@ const Accessibility = () => {
   });
 
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
-  const [section, setSection] = useState(1);
-  const [sidebarState, setSidebarState] = useState(false);
+
   const menuNavProps = {
     MenuList,
     setOpen,
