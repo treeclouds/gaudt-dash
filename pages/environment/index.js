@@ -20,8 +20,9 @@ const Environment = () => {
   //   cityDetail?.section_visibility?.explore_infrastructure
   //     ?.co2_emission_by_area ?? false;
   const emissionRoute =
-    cityDetail?.section_visibility?.explore_infrastructure
-      ?.co2_emission_by_route ?? false;
+    cityDetail?.section_visibility?.explore_infrastructure?.environment_impact
+      ?.sub_features?.co2e_emission_by_route ?? false;
+
   const filteredMenuList = emissionRoute
     ? menuList
     : menuList.filter((item) => item !== "Carbon Emission");
