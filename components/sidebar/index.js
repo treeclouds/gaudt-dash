@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { Drawer } from '@mui/material';
+import { Drawer } from "@mui/material";
 import styles from "./sidebar.module.css";
-import { useRouter } from "next/router"
+import { useRouter } from "next/router";
 import { itemsToDisplay, menuList } from "../../utils/config";
 import { useSharedState } from "../../context/SharedStateContext";
 import styled from "styled-components";
@@ -24,17 +24,21 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
   };
 
   const { cityDetail } = useSharedState();
-
+  {
+    console.log("City Detail:", cityDetail?.section_visibility);
+  }
   const filteredShowCaseDummy = menuList.showcase.map((item) => {
     if (item.id === 10) {
       return {
         ...item,
-        disable: !cityDetail?.section_visibility?.showcase?.accessibility,
+        disable:
+          !cityDetail?.section_visibility?.showcase?.accessibility.enabled,
       };
     } else if (item.id === 11) {
       return {
         ...item,
-        disable: !cityDetail?.section_visibility?.showcase?.route_planner,
+        disable:
+          !cityDetail?.section_visibility?.showcase?.route_planner.enabled,
       };
     }
     return item;
@@ -44,20 +48,22 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
       return {
         ...item,
         disable:
-          !cityDetail?.section_visibility?.explore_economic?.affordability,
+          !cityDetail?.section_visibility?.explore_economic?.affordability
+            .enabled,
       };
     } else if (item.id === 3) {
       return {
         ...item,
         disable:
-          !cityDetail?.section_visibility?.explore_economic
-            ?.drt_sites_analytics,
+          !cityDetail?.section_visibility?.explore_economic?.drt_sites_analytics
+            ?.enabled,
       };
     } else if (item.id === 1) {
       return {
         ...item,
         disable:
-          !cityDetail?.section_visibility?.explore_economic?.traffic_congestion,
+          !cityDetail?.section_visibility?.explore_economic
+            ?.traffic_congestion_forecasting?.enabled,
       };
     }
     return item;
@@ -69,21 +75,41 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
         ...item,
         disable:
           !cityDetail?.section_visibility?.explore_infrastructure
-            ?.proptech_analytics,
+            ?.proptech_analytics?.enabled,
       };
     } else if (item.id === 4) {
       return {
         ...item,
         disable:
           !cityDetail?.section_visibility?.explore_infrastructure
-            ?.environmental_impact,
+            ?.environment_impact?.enabled,
       };
     } else if (item.id === 5) {
       return {
         ...item,
         disable:
           !cityDetail?.section_visibility?.explore_infrastructure
-            ?.amenities_access,
+            ?.access_to_amenities?.enabled,
+      };
+    }
+
+    return item;
+  });
+
+  const filteredInfra2Dummy = menuList.infra2.map((item) => {
+    if (item.id === 12) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_infrastructure
+            ?.urban_heat_island?.enabled,
+      };
+    } else if (item.id === 13) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_infrastructure
+            ?.hazard_analysis?.enabled,
       };
     }
 
@@ -94,18 +120,21 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
     if (item.id === 8) {
       return {
         ...item,
-        disable: !cityDetail?.section_visibility?.explore_people?.sdk_analytics,
+        disable:
+          !cityDetail?.section_visibility?.explore_people?.sdk_analytics_nudge
+            ?.enabled,
       };
     } else if (item.id === 7) {
       return {
         ...item,
         disable:
-          !cityDetail?.section_visibility?.explore_people?.people_movement,
+          !cityDetail?.section_visibility?.explore_people?.people_movement
+            ?.enabled,
       };
     } else if (item.id === 9) {
       return {
         ...item,
-        disable: !cityDetail?.section_visibility?.explore_people?.lab,
+        disable: !cityDetail?.section_visibility?.explore_people?.lab?.enabled,
       };
     }
     return item;
@@ -204,6 +233,27 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
             <h2>INFRASTUCTURE</h2>
             <div className={styles.sidebarLinkWrapper}>
               {filteredInfraDummy?.map((val, index) => {
+                return (
+                  <Container disabled={val.disable} key={index}>
+                    <img
+                      src={val.disable ? val.logoDisable : val.logo}
+                      alt={val.name}
+                    />
+                    <img
+                      src={val.disable ? val.logoDisable : val.logo}
+                      alt={val.name}
+                    />
+                    <span
+                      onClick={(e) =>
+                        val.disable ? null : handleLink(e, val.location)
+                      }
+                    >
+                      {val.title}
+                    </span>
+                  </Container>
+                );
+              })}
+              {filteredInfra2Dummy?.map((val, index) => {
                 return (
                   <Container disabled={val.disable} key={index}>
                     <img
