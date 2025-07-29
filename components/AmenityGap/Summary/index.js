@@ -121,10 +121,7 @@ const Summary = ({ setFinalDemandParameter }) => {
 
         <FormControl fullWidth>
           <Select
-            disabled={
-              !categorySelected ||
-              (sharedValue !== "singapore" && sharedValue !== "new_york")
-            }
+            disabled={!categorySelected}
             value={subSelected}
             onChange={handleChangeSub}
             style={{ background: "white", border: "1px solid" }}
