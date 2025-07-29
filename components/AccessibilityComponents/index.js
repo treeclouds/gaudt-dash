@@ -502,7 +502,7 @@ const AccessibilityMenu = () => {
   return (
     <>
       <Wrapper>
-        <div>Filters</div>
+        <div>Filterssss</div>
         <Search
           locationClicked={poiData?.metadata?.placename?.text}
           isOpen={isOpen}
