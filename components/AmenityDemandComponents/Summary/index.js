@@ -59,7 +59,7 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
         if (categorySelected) {
           const formData = new FormData();
           formData.append("category", categorySelected);
-          formData.append("country", sharedValue);
+          formData.append("country", sharedValue); // Append file
           const result = await getAmenitiesSubCategoryFunction(formData);
           if (result) {
             setSubList(result.data);
@@ -115,10 +115,7 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
 
         <FormControl fullWidth>
           <Select
-            disabled={
-              !categorySelected ||
-              (sharedValue !== "singapore" && sharedValue !== "new_york")
-            }
+            disabled={!categorySelected}
             value={subSelected}
             onChange={handleChangeSub}
             style={{ background: "white", border: "1px solid" }}
