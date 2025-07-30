@@ -89,13 +89,7 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
           !cityDetail?.section_visibility?.explore_infrastructure
             ?.access_to_amenities?.enabled,
       };
-    }
-
-    return item;
-  });
-
-  const filteredInfra2Dummy = menuList.infra2.map((item) => {
-    if (item.id === 12) {
+    } else if (item.id === 12) {
       return {
         ...item,
         disable:
@@ -110,7 +104,6 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
             ?.hazard_analysis?.enabled,
       };
     }
-
     return item;
   });
 
@@ -231,27 +224,6 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
             <h2>INFRASTUCTURE</h2>
             <div className={styles.sidebarLinkWrapper}>
               {filteredInfraDummy?.map((val, index) => {
-                return (
-                  <Container disabled={val.disable} key={index}>
-                    <img
-                      src={val.disable ? val.logoDisable : val.logo}
-                      alt={val.name}
-                    />
-                    <img
-                      src={val.disable ? val.logoDisable : val.logo}
-                      alt={val.name}
-                    />
-                    <span
-                      onClick={(e) =>
-                        val.disable ? null : handleLink(e, val.location)
-                      }
-                    >
-                      {val.title}
-                    </span>
-                  </Container>
-                );
-              })}
-              {filteredInfra2Dummy?.map((val, index) => {
                 return (
                   <Container disabled={val.disable} key={index}>
                     <img

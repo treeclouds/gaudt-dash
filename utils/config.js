@@ -69,6 +69,24 @@ export const menuList = {
         "Geospatial analytics to provide insights from comparing property developers among peers, visitor levels, surrounding point-of-interests, inbound and outbound trip patterns, CO2e emissions and more.",
       location: "/proptech-analytics/main",
     },
+    {
+      id: 12,
+      title: "Urban Heat Island",
+      disable: true,
+      logo: "/icons/environmental-icon.svg",
+      logoDisable: "/icons/environmental-icon-disable.svg",
+      description: "Urban Heat Island",
+      location: "/",
+    },
+    {
+      id: 13,
+      title: "Hazard Analysis",
+      disable: true,
+      logo: "/icons/environmental-icon.svg",
+      logoDisable: "/icons/environmental-icon-disable.svg",
+      description: "Hazard Analysis",
+      location: "/",
+    },
   ],
   people: [
     {
@@ -121,26 +139,6 @@ export const menuList = {
       logo: "/icons/road-planner-icon.svg",
       logoDisable: "/icons/road-planner-icon-disable.svg",
       location: "/accessibility/route-planner",
-    },
-  ],
-  infra2: [
-    {
-      id: 12,
-      title: "Urban Heat Island",
-      disable: true,
-      logo: "/icons/environmental-icon.svg",
-      logoDisable: "/icons/environmental-icon-disable.svg",
-      description: "Urban Heat Island",
-      location: "/",
-    },
-    {
-      id: 13,
-      title: "Hazard Analysis",
-      disable: true,
-      logo: "/icons/environmental-icon.svg",
-      logoDisable: "/icons/environmental-icon-disable.svg",
-      description: "Hazard Analysis",
-      location: "/",
     },
   ],
 };

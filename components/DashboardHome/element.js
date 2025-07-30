@@ -8,7 +8,7 @@ export const Wrapper = styled.div`
 
 export const ContentWrapper = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 30% 1fr;
   column-gap: 1rem;
 
   padding: 2% 2%;
@@ -16,6 +16,12 @@ export const ContentWrapper = styled.div`
   background-color: ${(props) => props.color};
 `;
 
+export const CardSectionWrapper = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 1rem;
+  row-gap: 1rem;
+`;
 export const ContentWrapperAdditional = styled(ContentWrapper)`
   padding: 0 2%;
 `;

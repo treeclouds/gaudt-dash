@@ -3,7 +3,7 @@ import {
   Wrapper,
   ContentWrapper,
   CardItem,
-  DisableWrapper,
+  CardSectionWrapper,
   ContentWrapperAdditional,
 } from "./element";
 import Image from "next/image";
@@ -68,13 +68,7 @@ const DashboardHome = ({ token }) => {
           !cityDetail?.section_visibility?.explore_infrastructure
             ?.access_to_amenities.enabled,
       };
-    }
-
-    return item;
-  });
-
-  const filteredInfra2Dummy = menuList.infra2.map((item) => {
-    if (item.id === 12) {
+    } else if (item.id === 12) {
       return {
         ...item,
         disable:
@@ -137,53 +131,55 @@ const DashboardHome = ({ token }) => {
             </p>
           </div>
         ) : null}
-        {filteredEconomyDummy?.map((val, index) => {
-          return (
-            <CardItem
-              key={index}
-              disable={val.disable}
-              onClick={() => {
-                if (!val.disable) {
-                  handleClick(val.location);
-                }
-              }}
-            >
-              <div className="header-card">
-                <div>
-                  <Image
-                    className="image-logo"
-                    src={val?.logo}
-                    alt={val?.logo}
-                    width={58}
-                    height={58}
-                  />
+        <CardSectionWrapper>
+          {filteredEconomyDummy?.map((val, index) => {
+            return (
+              <CardItem
+                key={index}
+                disable={val.disable}
+                onClick={() => {
+                  if (!val.disable) {
+                    handleClick(val.location);
+                  }
+                }}
+              >
+                <div className="header-card">
+                  <div>
+                    <Image
+                      className="image-logo"
+                      src={val?.logo}
+                      alt={val?.logo}
+                      width={58}
+                      height={58}
+                    />
+                  </div>
+                  <div>
+                    {val.disable ? null : (
+                      <CustomTooltip title={val.description || "oke"}>
+                        <Image
+                          src="/icons/info_1.svg"
+                          alt="Info Icon"
+                          width={24}
+                          height={24}
+                        />
+                      </CustomTooltip>
+                    )}
+                  </div>
                 </div>
-                <div>
-                  {val.disable ? null : (
-                    <CustomTooltip title={val.description || "oke"}>
-                      <Image
-                        src="/icons/info_1.svg"
-                        alt="Info Icon"
-                        width={24}
-                        height={24}
-                      />
-                    </CustomTooltip>
-                  )}
-                </div>
-              </div>
-              <div className="t18-bold title-card ">{val.title}</div>
-              {val.date === "Coming soon" ? (
-                <button className="btn-comingsoon t12-regular">
-                  Coming soon
-                </button>
-              ) : (
-                <div className="t12-regular footer-card">
-                  {/* Viewed: {val.date} */}
-                </div>
-              )}
-            </CardItem>
-          );
-        })}
+                <div className="t18-bold title-card ">{val.title}</div>
+                {val.date === "Coming soon" ? (
+                  <button className="btn-comingsoon t12-regular">
+                    Coming soon
+                  </button>
+                ) : (
+                  <div className="t12-regular footer-card">
+                    {/* Viewed: {val.date} */}
+                  </div>
+                )}
+              </CardItem>
+            );
+          })}
+        </CardSectionWrapper>
       </ContentWrapper>
 
       <ContentWrapper>
@@ -197,101 +193,54 @@ const DashboardHome = ({ token }) => {
             </p>
           </div>
         ) : null}
-        {filteredInfraDummy?.map((val, index) => {
-          return (
-            <CardItem
-              key={index}
-              disable={val.disable}
-              onClick={() => {
-                if (!val.disable) {
-                  handleClick(val.location);
-                }
-              }}
-            >
-              <div className="header-card">
-                <div>
-                  <Image
-                    className="image-logo"
-                    src={val?.logo}
-                    alt={val?.logo}
-                    width={58}
-                    height={58}
-                  />
-                </div>
-                {val.disable ? null : (
-                  <CustomTooltip title={val.description || "oke"}>
+        <CardSectionWrapper>
+          {filteredInfraDummy?.map((val, index) => {
+            return (
+              <CardItem
+                key={index}
+                disable={val.disable}
+                onClick={() => {
+                  if (!val.disable) {
+                    handleClick(val.location);
+                  }
+                }}
+              >
+                <div className="header-card">
+                  <div>
                     <Image
-                      src="/icons/info_1.svg"
-                      alt="Info Icon"
-                      width={24}
-                      height={24}
+                      className="image-logo"
+                      src={val?.logo}
+                      alt={val?.logo}
+                      width={58}
+                      height={58}
                     />
-                  </CustomTooltip>
-                )}
-              </div>
-              <div className="t18-bold title-card ">{val.title}</div>
-              {val.date === "Coming soon" ? (
-                <button className="btn-comingsoon t12-regular">
-                  Coming soon
-                </button>
-              ) : (
-                <div className="t12-regular footer-card">
-                  {/* Viewed: {val.date} */}
+                  </div>
+                  {val.disable ? null : (
+                    <CustomTooltip title={val.description || "oke"}>
+                      <Image
+                        src="/icons/info_1.svg"
+                        alt="Info Icon"
+                        width={24}
+                        height={24}
+                      />
+                    </CustomTooltip>
+                  )}
                 </div>
-              )}
-            </CardItem>
-          );
-        })}
+                <div className="t18-bold title-card ">{val.title}</div>
+                {val.date === "Coming soon" ? (
+                  <button className="btn-comingsoon t12-regular">
+                    Coming soon
+                  </button>
+                ) : (
+                  <div className="t12-regular footer-card">
+                    {/* Viewed: {val.date} */}
+                  </div>
+                )}
+              </CardItem>
+            );
+          })}
+        </CardSectionWrapper>
       </ContentWrapper>
-
-      <ContentWrapperAdditional>
-        <div></div>
-        {filteredInfra2Dummy?.map((val, index) => {
-          return (
-            <CardItem
-              key={index}
-              disable={val.disable}
-              onClick={() => {
-                if (!val.disable) {
-                  handleClick(val.location);
-                }
-              }}
-            >
-              <div className="header-card">
-                <div>
-                  <Image
-                    className="image-logo"
-                    src={val?.logo}
-                    alt={val?.logo}
-                    width={58}
-                    height={58}
-                  />
-                </div>
-                {val.disable ? null : (
-                  <CustomTooltip title={val.description || "oke"}>
-                    <Image
-                      src="/icons/info_1.svg"
-                      alt="Info Icon"
-                      width={24}
-                      height={24}
-                    />
-                  </CustomTooltip>
-                )}
-              </div>
-              <div className="t18-bold title-card ">{val.title}</div>
-              {val.date === "Coming soon" ? (
-                <button className="btn-comingsoon t12-regular">
-                  Coming soon
-                </button>
-              ) : (
-                <div className="t12-regular footer-card">
-                  {/* Viewed: {val.date} */}
-                </div>
-              )}
-            </CardItem>
-          );
-        })}
-      </ContentWrapperAdditional>
 
       <ContentWrapper>
         {filteredPeopleDummy?.length > 0 ? (
@@ -302,51 +251,53 @@ const DashboardHome = ({ token }) => {
             </p>
           </div>
         ) : null}
-        {filteredPeopleDummy?.map((val, index) => {
-          return (
-            <CardItem
-              key={index}
-              disable={val.disable}
-              onClick={() => {
-                if (!val.disable) {
-                  handleClick(val.location);
-                }
-              }}
-            >
-              <div className="header-card">
-                <div>
-                  <Image
-                    className="image-logo"
-                    src={val?.logo}
-                    alt={val?.logo}
-                    width={58}
-                    height={58}
-                  />
-                </div>
-                {val.disable ? null : (
-                  <CustomTooltip title={val.description || "oke"}>
+        <CardSectionWrapper>
+          {filteredPeopleDummy?.map((val, index) => {
+            return (
+              <CardItem
+                key={index}
+                disable={val.disable}
+                onClick={() => {
+                  if (!val.disable) {
+                    handleClick(val.location);
+                  }
+                }}
+              >
+                <div className="header-card">
+                  <div>
                     <Image
-                      src="/icons/info_1.svg"
-                      alt="Info Icon"
-                      width={24}
-                      height={24}
+                      className="image-logo"
+                      src={val?.logo}
+                      alt={val?.logo}
+                      width={58}
+                      height={58}
                     />
-                  </CustomTooltip>
-                )}
-              </div>
-              <div className="t18-bold title-card ">{val.title}</div>
-              {val.date === "Coming soon" ? (
-                <button className="btn-comingsoon t12-regular">
-                  Coming soon
-                </button>
-              ) : (
-                <div className="t12-regular footer-card">
-                  {/* Viewed: {val.date} */}
+                  </div>
+                  {val.disable ? null : (
+                    <CustomTooltip title={val.description || "oke"}>
+                      <Image
+                        src="/icons/info_1.svg"
+                        alt="Info Icon"
+                        width={24}
+                        height={24}
+                      />
+                    </CustomTooltip>
+                  )}
                 </div>
-              )}
-            </CardItem>
-          );
-        })}
+                <div className="t18-bold title-card ">{val.title}</div>
+                {val.date === "Coming soon" ? (
+                  <button className="btn-comingsoon t12-regular">
+                    Coming soon
+                  </button>
+                ) : (
+                  <div className="t12-regular footer-card">
+                    {/* Viewed: {val.date} */}
+                  </div>
+                )}
+              </CardItem>
+            );
+          })}
+        </CardSectionWrapper>
       </ContentWrapper>
     </Wrapper>
   );
