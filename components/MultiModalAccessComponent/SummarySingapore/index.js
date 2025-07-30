@@ -247,7 +247,9 @@ const Summary = ({
         streetName={streetName}
       />
 
-      <p className="t18-semibold">Walk score</p>
+      <p className="t18-semibold">
+        Walk score<sup style={{ fontSize: "0.6em" }}>TM</sup>
+      </p>
       <WalkScoreWrapper>
         <div className="row">
           <div className="cell">
