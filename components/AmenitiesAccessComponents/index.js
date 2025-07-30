@@ -16,7 +16,6 @@ import {
   getSearchResultFunction,
 } from "../../api/saga";
 import Legend from "./Legend";
-import Summary from "./Summary";
 import SummarySingapore from "./SummarySingapore";
 import {
   Wrapper,

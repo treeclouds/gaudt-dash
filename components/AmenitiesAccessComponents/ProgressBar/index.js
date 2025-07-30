@@ -12,9 +12,11 @@ import {
   ValueLabel,
   Wrapper,
 } from "./element";
+import { useSharedState } from "../../../context/SharedStateContext";
 
 const ProgressBar = ({ dataA, dataB }) => {
   const [value, setValue] = React.useState(0);
+  const { sharedValue } = useSharedState();
 
   const handleChange = (event, newValue) => {
     setValue(newValue);
@@ -115,50 +117,52 @@ const ProgressBar = ({ dataA, dataB }) => {
                   </div>
                 </div>
               </BoxPanel>
-              <BoxPanel>
-                <div className="items-section">
-                  <div>
-                    <ElderlyIcon fontSize="small" />
-                  </div>
-                  <div className="info-section">
-                    <label className="t12-regular">
-                      Total Population (65+ y.o):
-                    </label>
-                    <p className="t14-semibold">
-                      {formatNumber(
-                        dataA?.population_65_plus + dataB?.population_65_plus
-                      )}{" "}
-                      people
-                    </p>
-                    <ProgressContainer>
-                      {/* Kalkulasi presentase */}
-                      {(() => {
-                        const a = dataA?.population_65_plus || 0;
-                        const b = dataB?.population_65_plus || 0;
-                        const total = a + b || 1;
+              {sharedValue !== "kuala_lumpur" && (
+                <BoxPanel>
+                  <div className="items-section">
+                    <div>
+                      <ElderlyIcon fontSize="small" />
+                    </div>
+                    <div className="info-section">
+                      <label className="t12-regular">
+                        Total Population (65+ y.o):
+                      </label>
+                      <p className="t14-semibold">
+                        {formatNumber(
+                          dataA?.population_65_plus + dataB?.population_65_plus
+                        )}{" "}
+                        people
+                      </p>
+                      <ProgressContainer>
+                        {/* Kalkulasi presentase */}
+                        {(() => {
+                          const a = dataA?.population_65_plus || 0;
+                          const b = dataB?.population_65_plus || 0;
+                          const total = a + b || 1;
 
-                        const percentA =
-                          total === 0 ? 5 : Math.max((a / total) * 100, 5);
-                        const percentB =
-                          total === 0 ? 5 : Math.max((b / total) * 100, 5);
+                          const percentA =
+                            total === 0 ? 5 : Math.max((a / total) * 100, 5);
+                          const percentB =
+                            total === 0 ? 5 : Math.max((b / total) * 100, 5);
 
-                        return (
-                          <>
-                            <BarWrapper>
-                              <Bar color="#F04438" width={percentA} />
-                              <ValueLabel>{formatNumber(a)}</ValueLabel>
-                            </BarWrapper>
-                            <BarWrapper>
-                              <Bar color="#625ADF" width={percentB} />
-                              <ValueLabel>{formatNumber(b)}</ValueLabel>
-                            </BarWrapper>
-                          </>
-                        );
-                      })()}
-                    </ProgressContainer>
+                          return (
+                            <>
+                              <BarWrapper>
+                                <Bar color="#F04438" width={percentA} />
+                                <ValueLabel>{formatNumber(a)}</ValueLabel>
+                              </BarWrapper>
+                              <BarWrapper>
+                                <Bar color="#625ADF" width={percentB} />
+                                <ValueLabel>{formatNumber(b)}</ValueLabel>
+                              </BarWrapper>
+                            </>
+                          );
+                        })()}
+                      </ProgressContainer>
+                    </div>
                   </div>
-                </div>
-              </BoxPanel>
+                </BoxPanel>
+              )}
               <BoxPanel>
                 <div className="items-section">
                   <div>
