@@ -189,6 +189,7 @@ const SummaryList = ({
   );
 };
 const Summary = ({
+  categoryCountryList,
   streetName,
   poiData,
   loadingsummaryPOI,
@@ -452,7 +453,11 @@ const Summary = ({
       <ContentWrapper>
         {!loadingsummaryPOI && summaryPOI && summaryPOI?.poi?.length > 0
           ? summaryPOI?.poi
-              ?.filter((val) => val.necessary_pois_count !== null)
+              ?.filter((item) =>
+                categoryCountryList.some(
+                  (cat) => cat.category === item.category
+                )
+              )
               ?.map((val, index) => (
                 <div key={index + "_summary"}>
                   <SummaryList

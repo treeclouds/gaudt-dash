@@ -16,11 +16,10 @@ import {
   getReverseGeocodingFunction,
   getSimulationAccesibilityScoreFunction,
   getVersion2SimulationAccesibilityScoreFunction,
+  getPOICategorySimulationFunction,
 } from "../../api/saga";
 import { CustomMarker, Wrapper } from "./element";
 import Summary from "./Summary";
-import SummaryOriginal from "./SummaryOriginal";
-import Search from "./dropDownSearch";
 import { useSharedState } from "../../context/SharedStateContext";
 
 const AccessibilityMenu = () => {
@@ -49,7 +48,7 @@ const AccessibilityMenu = () => {
   ];
   const [displayCategory, setDisplayCategory] = useState(initialCategories);
   const [deletedCategory, setDeletedCategory] = useState(initialCategories);
-
+  const [categoryCountryList, setCategoryCountryList] = useState([]);
   const [poiData, setPoiData] = useState(null);
   const [streetName, setStreetName] = useState("");
   const [miniReload, setMiniReload] = useState(false);
@@ -130,13 +129,20 @@ const AccessibilityMenu = () => {
       }
     };
 
+    const getCategoryListCountry = async function () {
+      const result = await getPOICategorySimulationFunction(sharedValue);
+      if (result.status === 200) {
+        setCategoryCountryList(result.data);
+      }
+    };
+
     streetNameInfo();
     POISummaryList();
-
+    getCategoryListCountry();
     POIGeneralInfo(); //for displaying location name when clicked
     return () => {
       setPoiData(null);
-
+      setCategoryCountryList([]);
       setDeletedCategory(initialCategories);
       setTotalNewScore(0);
     };
@@ -291,6 +297,7 @@ const AccessibilityMenu = () => {
       </div>
 
       <Summary
+        categoryCountryList={categoryCountryList}
         generateTotalScoreProps={generateTotalScoreProps}
         streetName={streetName}
         summaryPOI={summaryPOI}
