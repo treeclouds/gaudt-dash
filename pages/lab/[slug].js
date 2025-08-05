@@ -10,26 +10,28 @@ import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
 import { useSharedState } from "../../context/SharedStateContext";
 import { city } from "../../utils/config";
+import { is } from "date-fns/locale";
 
 const Lab = () => {
   const router = useRouter();
   const { sharedValue, cityDetail } = useSharedState();
   useEffect(() => {
+    if (!cityDetail || !cityDetail?.section_visibility) return;
+
     if (sharedValue === city.GLOBAL) {
       router.push("/lab/citytwin");
-    } else if (sharedValue && cityDetail && cityDetail?.section_visibility) {
-      const { city_twin, h_t_classic } =
-        cityDetail?.section_visibility?.explore_people || {};
+      return;
+    }
 
-      if (city_twin && h_t_classic) {
-        router.push("/lab/citytwin");
-      } else if (city_twin) {
-        router.push("/lab/citytwin");
-      } else if (h_t_classic) {
-        router.push("/lab/ht_classic");
-      } else {
-        router.push("/lab/notsupport");
-      }
+    const cityTwin = MenuList.find((item) => item.slug === "citytwin");
+    const htClassic = MenuList.find((item) => item.slug === "ht_classic");
+
+    if (cityTwin?.isEnabled) {
+      router.push("/lab/citytwin");
+    } else if (htClassic?.isEnabled) {
+      router.push("/lab/ht_classic");
+    } else {
+      router.push("/lab/notsupport");
     }
   }, [sharedValue, cityDetail]);
 
@@ -38,28 +40,20 @@ const Lab = () => {
       name: "City Twin",
       icon: "/icons/multi-icon.svg",
       slug: "citytwin",
+      isEnabled:
+        cityDetail?.section_visibility?.explore_people?.lab?.sub_features
+          ?.citytwin,
     },
     {
       name: "H+T Classic",
       icon: "/icons/multi-icon.svg",
       slug: "ht_classic",
+      isEnabled:
+        cityDetail?.section_visibility?.explore_people?.lab?.sub_features
+          ?.h_t_classic,
     },
   ];
-  const filteredMenuList = MenuList.filter((menuItem) => {
-    if (sharedValue === city.GLOBAL) return true;
-
-    const { city_twin, h_t_classic } =
-      cityDetail?.section_visibility?.explore_people || {};
-
-    switch (menuItem.name) {
-      case "City Twin":
-        return city_twin;
-      case "H+T Classic":
-        return h_t_classic;
-      default:
-        return true;
-    }
-  });
+  const filteredMenuList = MenuList.filter((item) => item.isEnabled);
 
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
   const [section, setSection] = useState(0);

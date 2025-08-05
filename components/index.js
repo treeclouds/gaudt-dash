@@ -33,8 +33,10 @@ import MultiModalAccess from "./MultiModalAccessComponent";
 import ProgressBar from "./ProgressBar";
 import ThreeDMap from "./ThreeDMap";
 import MapCesiumNix from "./MapCesiumNix";
+import FeatureGuard from "./FeatureGuard";
 
 export {
+  FeatureGuard,
   MapCesiumNix,
   ThreeDMap,
   ProgressBar,

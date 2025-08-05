@@ -1,33 +1,34 @@
 // This file is Parent of Dashboar A
 // Initialize all required variables, state or components into this file
 
-import React, { useEffect, useState } from "react"
-import styles from "./dashboardA.module.css"
-import NavItem from "../../components/navitem"
-import { FilterDashboard } from "../../components/filter/dashboard"
-import Layout from "../../components/layout"
-import { Traffic } from "./traffic"
-import { Congestion } from "./congestion"
-import { Forecasting } from "./forecasting"
-import { Map } from "../../components/map/"
-import useTranslation from "next-translate/useTranslation"
-import Image from "next/image"
-import { liveTraffic } from "../../api"
-import { GlossaryComponent } from "../../components"
-import { useRouter } from "next/router"
-import MapAlternative from "../../components/mapAlternative"
+import React, { useEffect, useState } from "react";
+import styles from "./dashboardA.module.css";
+import NavItem from "../../components/navitem";
+import { FilterDashboard } from "../../components/filter/dashboard";
+import Layout from "../../components/layout";
+import { Traffic } from "./traffic";
+import { Congestion } from "./congestion";
+import { Forecasting } from "./forecasting";
+import { Map } from "../../components/map/";
+import useTranslation from "next-translate/useTranslation";
+import Image from "next/image";
+import { liveTraffic } from "../../api";
+import { GlossaryComponent } from "../../components";
+import { useRouter } from "next/router";
+import MapAlternative from "../../components/mapAlternative";
+import { useSharedState } from "../../context/SharedStateContext";
 
 // Variable Constant
 const imageList = [
   "/icons/traffic.svg",
   "/icons/congestion-trend.svg",
   "/icons/forecasting.svg",
-]
+];
 const imageListActive = [
   "/icons/trafficActive.svg",
   "/icons/monitorActive.svg",
   "/icons/forecastingActive.svg",
-]
+];
 
 export const DashboardA = () => {
   const router = useRouter();
@@ -49,7 +50,7 @@ export const DashboardA = () => {
   //   t("common:forecasting"),
   // ]
   const menuList = ["Traffic Policy", "Congestion Trend", "Forecasting"];
-
+  const { cityDetail } = useSharedState();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -77,6 +78,16 @@ export const DashboardA = () => {
   function handleMouseLeave(item) {
     setActive({ ...active, [item]: false });
   }
+
+  const subFeatures =
+    cityDetail?.section_visibility?.explore_economic
+      ?.traffic_congestion_forecasting?.sub_features || {};
+
+  const filteredMenuList = menuList.filter((item) => {
+    const key = item.toLowerCase().replace(/\s+/g, "_");
+    return subFeatures[key];
+  });
+
   return (
     <Layout title="Traffic Congestion & Forecasting">
       {open ? (
@@ -89,7 +100,7 @@ export const DashboardA = () => {
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
           <div className={`${styles.navBox}`}>
-            {menuList.map((item, index) => (
+            {filteredMenuList.map((item, index) => (
               <div
                 className={`${styles.navItem}`}
                 key={index}
@@ -174,4 +185,4 @@ export const DashboardA = () => {
       )}
     </Layout>
   );
-}
+};

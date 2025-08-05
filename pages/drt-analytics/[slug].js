@@ -1,17 +1,29 @@
 import React, { useState, useEffect } from "react";
-import { SDKNudge, MenuNavDRT, DRTSitesAnalytics } from "../../components";
+import {
+  SDKNudge,
+  MenuNavDRT,
+  DRTSitesAnalytics,
+  NotSupportedPage,
+  FeatureGuard,
+} from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
 import { useRouter } from "next/router";
+import { useSharedState } from "../../context/SharedStateContext";
 
 const Accessibility = () => {
   const router = useRouter();
+  const { cityDetail } = useSharedState();
+  const subFeatures =
+    cityDetail?.section_visibility?.explore_economic?.drt_sites_analytics
+      ?.sub_features || {};
 
   const MenuList = [
     {
       name: "DRT Sites Analytics",
       icon: "/icons/monitorActive.svg",
       slug: "main",
+      isEnabled: subFeatures?.drt_sites_analytics,
     },
     // {
     //   name: "Amenities Access Simulator",
@@ -19,11 +31,13 @@ const Accessibility = () => {
     //   slug: "simulation",
     // },
   ];
+
+  const filteredMenuList = MenuList.filter((item) => item.isEnabled);
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
   const [section, setSection] = useState(1);
   const [sidebarState, setSidebarState] = useState(false);
   const menuNavProps = {
-    MenuList,
+    MenuList: filteredMenuList,
     setOpen,
     open,
   };
@@ -45,7 +59,13 @@ const Accessibility = () => {
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
       <Navbar title="DRT Sites Analytics" handleDrawerOpen={handleDrawerOpen} />
       <MenuNavDRT {...menuNavProps} />
-      {router.query.slug === "main" ? <DRTSitesAnalytics /> : <></>}
+      {router.query.slug === "main" ? (
+        <FeatureGuard enabled={subFeatures?.drt_sites_analytics}>
+          <DRTSitesAnalytics />
+        </FeatureGuard>
+      ) : (
+        <></>
+      )}
     </>
   );
 };

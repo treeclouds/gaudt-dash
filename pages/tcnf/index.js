@@ -12,7 +12,7 @@ const Dashboard = () => {
     <>
       {router.query.user ? (
         <Head>
-        <title>TCNF</title>
+          <title>TCNF</title>
           {/* <title> {router.query.user}</title> */}
         </Head>
       ) : (
@@ -21,16 +21,16 @@ const Dashboard = () => {
         </Head>
       )}
       {/* <Layout> */}
-        {/* 
+      {/* 
             We need to filter the user on this File
             Because we need read the roles for the users and filter by roles 
         */}
-        {router.query.user == "A" ? (
-           <DashboardA/>
-        ) : router.query.user == "B" ? (
-            <DashboardB/>
-        ) : null}
-        {/* <DashboardFeature user={router.query.user} /> */}
+      {router.query.user == "A" ? (
+        <DashboardA />
+      ) : router.query.user == "B" ? (
+        <DashboardB />
+      ) : null}
+      {/* <DashboardFeature user={router.query.user} /> */}
       {/* </Layout> */}
     </>
   );

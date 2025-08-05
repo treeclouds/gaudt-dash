@@ -10,30 +10,43 @@ import Leafmap from "../../features/leafmap";
 
 import { GlossaryComponent, LoadingScreen } from "../../components";
 import { getDataVizhints, getEconomicData } from "../../api";
-import { useRouter } from 'next/router'
+import { useRouter } from "next/router";
 import { getDataAffordability } from "../../api/saga";
 import Head from "next/head";
 import { Sidebar } from "../../components/sidebar";
-
+import { useSharedState } from "../../context/SharedStateContext";
 
 // TODO: Translation
-const menuList = ["Housing Cost", "Transportation Cost", "Affordability Cost"];
 
 const Affordability = () => {
-  const router = useRouter()
+  const { cityDetail } = useSharedState();
+
+  const menuList = [
+    "Housing Cost",
+    "Transportation Cost",
+    "Affordability Cost",
+  ];
+  const subFeatures =
+    cityDetail?.section_visibility?.explore_economic?.affordability
+      ?.sub_features || {};
+
+  const filteredMenuList = menuList.filter((item) => {
+    // Convert item to snake_case to match the keys in subFeatures
+    const key = item.toLowerCase().replace(/\s+/g, "_");
+    return subFeatures[key];
+  });
+  const router = useRouter();
 
   const imageList = [
     "/icons/affordability/housingCost.svg",
     "/icons/affordability/transportation.svg",
     "/icons/affordability/affordability.svg",
-
   ];
 
   const imageListActive = [
     "/icons/affordability/housingCostActive.svg",
     "/icons/affordability/transportationActive.svg",
     "/icons/affordability/affordabilityActive.svg",
-
   ];
   const [colorLayer, setColorLayer] = useState([null]);
   const [listData, setListData] = useState([]);
@@ -50,9 +63,9 @@ const Affordability = () => {
   const drawerOpen = stateDrawer.drawerOpen;
 
   const handleDrawerOpen = () =>
-    setStateDrawer(prevState => ({ ...prevState, drawerOpen: !drawerOpen }));
+    setStateDrawer((prevState) => ({ ...prevState, drawerOpen: !drawerOpen }));
   const handleDrawerClose = () =>
-    setStateDrawer(prevState => ({ ...prevState, drawerOpen: false }));
+    setStateDrawer((prevState) => ({ ...prevState, drawerOpen: false }));
 
   // const geoJSONURLs = [
   //   "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw_v2.geojson",
@@ -62,26 +75,26 @@ const Affordability = () => {
   //   "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-utara-rw_v2.geojson",
   // ];
 
-
   async function getInitData() {
-
-    await getDataAffordability().then((res) => {
-      const bigJson = {
-        features: res,
-        type: "FeatureCollection",
-      };
-      console.log("RESULT => ", bigJson)
-      const listData = res.filter((obj, index) => {
-        return (
-          index ===
-          res.findIndex((o) => obj.properties.WADMKD === o.properties.WADMKD)
-        );
+    await getDataAffordability()
+      .then((res) => {
+        const bigJson = {
+          features: res,
+          type: "FeatureCollection",
+        };
+        console.log("RESULT => ", bigJson);
+        const listData = res.filter((obj, index) => {
+          return (
+            index ===
+            res.findIndex((o) => obj.properties.WADMKD === o.properties.WADMKD)
+          );
+        });
+        setListData(listData);
+        setAllData(bigJson);
+      })
+      .catch((err) => {
+        console.log("ERROR", err);
       });
-      setListData(listData);
-      setAllData(bigJson);
-    }).catch((err) => {
-      console.log("ERROR", err)
-    })
 
     await getDataVizhints()
       .then((res) => {
@@ -96,7 +109,7 @@ const Affordability = () => {
     localStorage.removeItem("destination");
     setLoading(false);
   }
-  
+
   useEffect(() => {
     getInitData();
   }, []);
@@ -109,26 +122,29 @@ const Affordability = () => {
         </Head>
         <LoadingScreen />
       </>
-    )
+    );
   } else {
     return (
-
-
-      <div style={{overflowY:"hidden" }}>
-
-
+      <div style={{ overflowY: "hidden" }}>
         <Head>
           <title>Affordability (H+T)</title>
         </Head>
-        {open ? 
-        <GlossaryComponent mode="hnt" title="Affordability" setOpen={setOpen}/>
-        :null}
-        <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose}/>
-        <Navbar title="Affordability" handleDrawerOpen={handleDrawerOpen}/>
+        {open ? (
+          <GlossaryComponent
+            mode="hnt"
+            title="Affordability"
+            setOpen={setOpen}
+          />
+        ) : null}
+        <Sidebar
+          drawerOpen={drawerOpen}
+          handleDrawerClose={handleDrawerClose}
+        />
+        <Navbar title="Affordability" handleDrawerOpen={handleDrawerOpen} />
         <div className={`${styles.container}`}>
           <div className="d-flex border-bottom" style={{ height: "60px" }}>
             <div className={`${styles.navBox}`}>
-              {menuList.map((item, index) => (
+              {filteredMenuList.map((item, index) => (
                 <div
                   className={`${styles.navItem}`}
                   key={index}
@@ -151,7 +167,10 @@ const Affordability = () => {
               ))}
             </div>
             <div className={`${styles.rightContent}`}>
-              <div className={`${styles.btnIcon}`} onClick={()=> setOpen(true)}>
+              <div
+                className={`${styles.btnIcon}`}
+                onClick={() => setOpen(true)}
+              >
                 <Image
                   alt={"/icons/affordability/rightNavbar.svg"}
                   src={"/icons/affordability/rightNavbar.svg"}
@@ -159,31 +178,36 @@ const Affordability = () => {
                   height={24}
                 />
               </div>
-              <div className={`${styles.btn}`} onClick={() => router.push("/home/insight")}>Insight</div>
+              <div
+                className={`${styles.btn}`}
+                onClick={() => router.push("/home/insight")}
+              >
+                Insight
+              </div>
             </div>
           </div>
         </div>
-          {pos === 0 ? (
+        {pos === 0 ? (
           <HousingCost
             allData={allData}
             listData={listData}
             colorLayer={colorLayer}
           />
-          ) : pos === 1 ? (
+        ) : pos === 1 ? (
           <TransportationCost
             allData={allData}
             listData={listData}
             setListData={setListData}
             colorLayer={colorLayer}
           />
-          ) :(
+        ) : (
           <AffordabilityCost
             allData={allData}
             listData={listData}
             setListData={setListData}
             colorLayer={colorLayer}
           />
-          ) }
+        )}
       </div>
     );
   }
