@@ -8,7 +8,7 @@ import {
   Main,
   MapTableDisplay,
   MultimodalWrapper,
-  TitleWrapper
+  TitleWrapper,
 } from "./element";
 
 import { DropDown } from "../../inputs/dropdown";
@@ -76,7 +76,7 @@ export const CommutingPattern = () => {
   });
   var today = moment();
 
-  const [searchByDropdown, setSearchByDropdown]=useState(false)
+  const [searchByDropdown, setSearchByDropdown] = useState(false);
 
   function handleLocationOpen() {
     setIsOpenLocation(!isOpenLocation);
@@ -181,18 +181,22 @@ export const CommutingPattern = () => {
         const hour = result?.data?.source?.slice(1).map((a) => a[0]);
         dataJakartaOD = result?.data?.source?.slice(1).map((a) => a[1]) || [];
         setPeakTravelTime({
-          tooltip: {            
+          tooltip: {
             trigger: "axis",
             formatter: (a) => {
-              today.set({hour: a[0].axisValueLabel});
+              today.set({ hour: a[0].axisValueLabel });
               return `
                 <div style='padding:5px 0px; color:#101828; min-width:100px;font-size: 12px; font-weight: 600; font-family: Inter;'>
-                  <p style='font-weight:600; margin-bottom: 12px'>${moment(today).format('h A')}</p>
+                  <p style='font-weight:600; margin-bottom: 12px'>${moment(
+                    today
+                  ).format("h A")}</p>
                   <div>
                     <p style='color:#101828; font-size: 12px; font-weight: 600; margin: 0 0 4px 0'>Selected:</p>
                     <div style='display: flex; align-items: center; column-gap: 6px;'>
                       <Image src='/icons/circlepurple.svg' width={12} height={12}/> 
-                      <span style='font-size: 12px;font-weight: 400;color:#475467;'>Jakarta: <b style='font-weight: 700;color:#475467;'>${a[0].value}</b></span>
+                      <span style='font-size: 12px;font-weight: 400;color:#475467;'>Jakarta: <b style='font-weight: 700;color:#475467;'>${
+                        a[0].value
+                      }</b></span>
                     </div>
                   </div>
                 </div>`;
@@ -212,12 +216,12 @@ export const CommutingPattern = () => {
               fontSize: 12,
               lineHeight: 18,
               formatter: (val, index) => {
-                if(val == 2) return "2 AM";
-                else if(val == 6) return "6 AM";
-                else if(val == 10) return "10 AM";
-                else if(val == 14) return "2 PM";
-                else if(val == 18) return "6 PM";
-                else if(val == 22) return "10 PM";
+                if (val == 2) return "2 AM";
+                else if (val == 6) return "6 AM";
+                else if (val == 10) return "10 AM";
+                else if (val == 14) return "2 PM";
+                else if (val == 18) return "6 PM";
+                else if (val == 22) return "10 PM";
                 else return "";
               },
             },
@@ -545,11 +549,11 @@ export const CommutingPattern = () => {
   }, [selectedWeekly, transport, showTable]);
 
   useEffect(() => {
-    if(summary.origin != "" && summary.destination != "") {
+    if (summary.origin != "" && summary.destination != "") {
       listLocationOrigin?.map((val) => {
-        if(val[1] == summary.origin) setOrigin(val);
-        if(val[1] == summary.destination) setDestination(val);
-      })
+        if (val[1] == summary.origin) setOrigin(val);
+        if (val[1] == summary.destination) setDestination(val);
+      });
     }
   }, [summary.origin, summary.destination]);
 
@@ -750,10 +754,10 @@ export const CommutingPattern = () => {
                 {summary?.origin?.replace(pattern, "").trim()}
               </div>
               <Image
-                src={"icons/arrow.svg"}
+                src={"/icons/arrow.svg"}
                 height={24}
                 width={17}
-                alt={"icons/arrow.svg"}
+                alt={"/icons/arrow.svg"}
                 style={{ rotate: "90deg", marginBottom: 5 }}
               />
               <div style={{ fontWeight: 600, fontSize: 12, marginBottom: 5 }}>
@@ -923,7 +927,6 @@ export const CommutingPattern = () => {
               ""
             )}
 
-            
             <TitleWrapper>
               <p className="t14-regular">Status</p>
               <p className="t14-regular">%</p>
