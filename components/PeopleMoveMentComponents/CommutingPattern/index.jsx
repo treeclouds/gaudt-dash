@@ -567,7 +567,6 @@ export const CommutingPattern = () => {
     (sum, entry) => sum + entry.value,
     0
   );
-  console.log(totalSum);
   const getColorByStation = (name) => {
     switch (name) {
       case "TJ":
