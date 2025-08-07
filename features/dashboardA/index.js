@@ -13,7 +13,7 @@ import { Map } from "../../components/map/";
 import useTranslation from "next-translate/useTranslation";
 import Image from "next/image";
 import { liveTraffic } from "../../api";
-import { GlossaryComponent } from "../../components";
+import { FeatureGuard, GlossaryComponent } from "../../components";
 import { useRouter } from "next/router";
 import MapAlternative from "../../components/mapAlternative";
 import { useSharedState } from "../../context/SharedStateContext";
@@ -156,32 +156,38 @@ export const DashboardA = () => {
         />
       </div>
       {pos == 0 ? (
-        <Traffic
-          filter={filter}
-          menu={menuList[pos]}
-          allData={allData}
-          count={count}
-          setCount={setCount}
-        />
+        <FeatureGuard enabled={subFeatures.traffic_policy}>
+          <Traffic
+            filter={filter}
+            menu={menuList[pos]}
+            allData={allData}
+            count={count}
+            setCount={setCount}
+          />
+        </FeatureGuard>
       ) : pos == 1 ? (
-        <Congestion
-          count={count}
-          setCount={setCount}
-          filter={filter}
-          allData={allData}
-          isCompare={isCompare}
-          setIsCompare={setIsCompare}
-          CongestionPos={CongestionPos}
-          setCongestionPos={setCongestionPos}
-          speedPos={speedPos}
-          setSpeedPos={setSpeedPos}
-          volumePos={volumePos}
-          setVolumePos={setVolumePos}
-          costPos={costPos}
-          setCostPos={setCostPos}
-        />
+        <FeatureGuard enabled={subFeatures.congestion_trend}>
+          <Congestion
+            count={count}
+            setCount={setCount}
+            filter={filter}
+            allData={allData}
+            isCompare={isCompare}
+            setIsCompare={setIsCompare}
+            CongestionPos={CongestionPos}
+            setCongestionPos={setCongestionPos}
+            speedPos={speedPos}
+            setSpeedPos={setSpeedPos}
+            volumePos={volumePos}
+            setVolumePos={setVolumePos}
+            costPos={costPos}
+            setCostPos={setCostPos}
+          />
+        </FeatureGuard>
       ) : (
-        <Forecasting filter={filter} allData={allData} count={count} />
+        <FeatureGuard enabled={subFeatures.forecasting}>
+          <Forecasting filter={filter} allData={allData} count={count} />
+        </FeatureGuard>
       )}
     </Layout>
   );

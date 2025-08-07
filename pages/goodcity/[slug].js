@@ -7,6 +7,7 @@ import {
   NotSupportedPage,
   MultiModalAccess,
   AmenityDemandComponents,
+  FeatureGuard,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -99,16 +100,45 @@ const Accessibility = () => {
   const router = useRouter();
 
   const renderComponent = (slug) => {
+    const {
+      amenities_access,
+      amenities_gap_simulator,
+      multimodal_access,
+      amenities_demand,
+      amenities_gap,
+    } =
+      cityDetail?.section_visibility?.explore_infrastructure
+        ?.access_to_amenities?.sub_features || {};
     if (slug === "amenities-access") {
-      return <AmenitiesAccessComponents />;
+      return (
+        <FeatureGuard enabled={amenities_access}>
+          <AmenitiesAccessComponents />
+        </FeatureGuard>
+      );
     } else if (slug === "simulation") {
-      return <SimulationAccessibility />;
+      return (
+        <FeatureGuard enabled={amenities_gap_simulator}>
+          <SimulationAccessibility />
+        </FeatureGuard>
+      );
     } else if (slug === "multimodal-access") {
-      return <MultiModalAccess />;
+      return (
+        <FeatureGuard enabled={multimodal_access}>
+          <MultiModalAccess />
+        </FeatureGuard>
+      );
     } else if (slug === "amenity-demand") {
-      return <AmenityDemandComponents />;
+      return (
+        <FeatureGuard enabled={amenities_demand}>
+          <AmenityDemandComponents />
+        </FeatureGuard>
+      );
     } else if (slug === "amenity-gap") {
-      return <AmenityGap />;
+      return (
+        <FeatureGuard enabled={amenities_gap}>
+          <AmenityGap />
+        </FeatureGuard>
+      );
     } else {
       return <NotSupportedPage />;
     }

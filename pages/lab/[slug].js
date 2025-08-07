@@ -2,15 +2,14 @@ import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import {
   CesiumMap,
+  FeatureGuard,
   HTClassic,
   MenuNavLab,
-  NotSupportedPage,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
 import { useSharedState } from "../../context/SharedStateContext";
 import { city } from "../../utils/config";
-import { is } from "date-fns/locale";
 
 const Lab = () => {
   const router = useRouter();
@@ -35,22 +34,21 @@ const Lab = () => {
     }
   }, [sharedValue, cityDetail]);
 
+  const { citytwin, h_t_classic } =
+    cityDetail?.section_visibility?.explore_people?.lab?.sub_features || {};
+
   const MenuList = [
     {
       name: "City Twin",
       icon: "/icons/multi-icon.svg",
       slug: "citytwin",
-      isEnabled:
-        cityDetail?.section_visibility?.explore_people?.lab?.sub_features
-          ?.citytwin,
+      isEnabled: citytwin,
     },
     {
       name: "H+T Classic",
       icon: "/icons/multi-icon.svg",
       slug: "ht_classic",
-      isEnabled:
-        cityDetail?.section_visibility?.explore_people?.lab?.sub_features
-          ?.h_t_classic,
+      isEnabled: h_t_classic,
     },
   ];
   const filteredMenuList = MenuList.filter((item) => item.isEnabled);
@@ -85,11 +83,13 @@ const Lab = () => {
 
       <div>
         {router.query.slug === "citytwin" ? (
-          <CesiumMap />
-        ) : router.query.slug === "ht_classic" ? (
-          <HTClassic />
+          <FeatureGuard enabled={citytwin}>
+            <CesiumMap />
+          </FeatureGuard>
         ) : (
-          <NotSupportedPage />
+          <FeatureGuard enabled={h_t_classic}>
+            <HTClassic />
+          </FeatureGuard>
         )}
       </div>
     </>

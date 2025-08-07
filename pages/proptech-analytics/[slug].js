@@ -4,6 +4,7 @@ import {
   MenuNavPropTech,
   ProptechAnalytic,
   Heatmap,
+  FeatureGuard,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -64,11 +65,17 @@ const Accessibility = () => {
       <Navbar title="Proptech Analytics" handleDrawerOpen={handleDrawerOpen} />
       <MenuNavPropTech {...menuNavProps} />
       {router.query.slug === "main" ? (
-        <ProptechAnalytic />
+        <FeatureGuard enabled={subFeatures?.proptech_analytics}>
+          <ProptechAnalytic />
+        </FeatureGuard>
       ) : router.query.slug === "simulation" ? (
-        <ProptechAnalyticSimulation />
+        <FeatureGuard enabled={subFeatures?.amenities_access_simulator}>
+          <ProptechAnalyticSimulation />
+        </FeatureGuard>
       ) : (
-        <Heatmap />
+        <FeatureGuard enabled={subFeatures?.activity_density}>
+          <Heatmap />
+        </FeatureGuard>
       )}
     </>
   );

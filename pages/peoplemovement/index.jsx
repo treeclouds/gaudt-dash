@@ -8,7 +8,7 @@ import ActivityDistribution from "../../components/PeopleMoveMentComponents/Acti
 import InterventionOpportunity from "../../components/PeopleMoveMentComponents/InterventionOpportunity";
 import InfrastructurePlanning from "../../components/PeopleMoveMentComponents/InfrastructurePlanning";
 import { CommutingPattern } from "../../components/PeopleMoveMentComponents/CommutingPattern";
-import { GlossaryComponent } from "../../components";
+import { FeatureGuard, GlossaryComponent } from "../../components";
 import { useRouter } from "next/router";
 import InterventionOpportunity2 from "../../components/PeopleMoveMentComponents/InterventionOpportunity2";
 import InterventionOpportunity3 from "../../components/PeopleMoveMentComponents/InterventionOpportunity3";
@@ -119,22 +119,34 @@ const PoepleMovement = () => {
         </div>
       </div>
       <div style={{ display: indexMenu === 0 ? "initial" : "none" }}>
-        <CommutingPattern />
+        <FeatureGuard enabled={subFeatures.commuting_pattern}>
+          <CommutingPattern />
+        </FeatureGuard>
       </div>
       <div style={{ display: indexMenu === 1 ? "initial" : "none" }}>
-        <ActivityDistribution />
+        <FeatureGuard enabled={subFeatures.activity_distribution}>
+          <ActivityDistribution />
+        </FeatureGuard>
       </div>
       <div style={{ display: indexMenu === 2 ? "initial" : "none" }}>
-        <InfrastructurePlanning />
+        <FeatureGuard enabled={subFeatures.infrastructure_planning}>
+          <InfrastructurePlanning />
+        </FeatureGuard>
       </div>
       <div style={{ display: indexMenu === 3 ? "initial" : "none" }}>
-        <InterventionOpportunity setIndex={setIndex} />
+        <FeatureGuard enabled={subFeatures.intervention_opportunity}>
+          <InterventionOpportunity setIndex={setIndex} />
+        </FeatureGuard>
       </div>
       <div style={{ display: indexMenu === 4 ? "initial" : "none" }}>
-        <InterventionOpportunity2 setIndex={setIndex} />
+        <FeatureGuard enabled={subFeatures.intervention_opportunity}>
+          <InterventionOpportunity2 setIndex={setIndex} />
+        </FeatureGuard>
       </div>
       <div style={{ display: indexMenu === 5 ? "initial" : "none" }}>
-        <InterventionOpportunity3 setIndex={setIndex} />
+        <FeatureGuard enabled={subFeatures.intervention_opportunity}>
+          <InterventionOpportunity3 setIndex={setIndex} />
+        </FeatureGuard>
       </div>
     </Layout>
   );

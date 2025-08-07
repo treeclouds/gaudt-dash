@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   AccessibilityComponents,
+  FeatureGuard,
   MenuNav,
   RoadPlanner,
 } from "../../components";
@@ -64,9 +65,13 @@ const Accessibility = () => {
       <Navbar title="Showcase" handleDrawerOpen={handleDrawerOpen} />
       <MenuNav {...menuNavProps} />
       {router.query.slug === "main" ? (
-        <AccessibilityComponents />
+        <FeatureGuard enabled={accessibility}>
+          <AccessibilityComponents />
+        </FeatureGuard>
       ) : (
-        <RoadPlanner />
+        <FeatureGuard enabled={route_planner}>
+          <RoadPlanner />
+        </FeatureGuard>
       )}
     </>
   );

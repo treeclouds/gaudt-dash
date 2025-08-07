@@ -8,7 +8,11 @@ import HousingCost from "../../features/affordability/housingCost";
 import AffordabilityCost from "../../features/affordability/affordabilityCost";
 import Leafmap from "../../features/leafmap";
 
-import { GlossaryComponent, LoadingScreen } from "../../components";
+import {
+  FeatureGuard,
+  GlossaryComponent,
+  LoadingScreen,
+} from "../../components";
 import { getDataVizhints, getEconomicData } from "../../api";
 import { useRouter } from "next/router";
 import { getDataAffordability } from "../../api/saga";
@@ -35,6 +39,7 @@ const Affordability = () => {
     const key = item.toLowerCase().replace(/\s+/g, "_");
     return subFeatures[key];
   });
+
   const router = useRouter();
 
   const imageList = [
@@ -82,7 +87,6 @@ const Affordability = () => {
           features: res,
           type: "FeatureCollection",
         };
-        console.log("RESULT => ", bigJson);
         const listData = res.filter((obj, index) => {
           return (
             index ===
@@ -188,25 +192,31 @@ const Affordability = () => {
           </div>
         </div>
         {pos === 0 ? (
-          <HousingCost
-            allData={allData}
-            listData={listData}
-            colorLayer={colorLayer}
-          />
+          <FeatureGuard enabled={subFeatures?.housing_cost}>
+            <HousingCost
+              allData={allData}
+              listData={listData}
+              colorLayer={colorLayer}
+            />
+          </FeatureGuard>
         ) : pos === 1 ? (
-          <TransportationCost
-            allData={allData}
-            listData={listData}
-            setListData={setListData}
-            colorLayer={colorLayer}
-          />
+          <FeatureGuard enabled={subFeatures?.transportation_cost}>
+            <TransportationCost
+              allData={allData}
+              listData={listData}
+              setListData={setListData}
+              colorLayer={colorLayer}
+            />
+          </FeatureGuard>
         ) : (
-          <AffordabilityCost
-            allData={allData}
-            listData={listData}
-            setListData={setListData}
-            colorLayer={colorLayer}
-          />
+          <FeatureGuard enabled={subFeatures?.affordability_cost}>
+            <AffordabilityCost
+              allData={allData}
+              listData={listData}
+              setListData={setListData}
+              colorLayer={colorLayer}
+            />
+          </FeatureGuard>
         )}
       </div>
     );
