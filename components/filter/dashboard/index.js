@@ -1,15 +1,16 @@
-import { useEffect, useState } from "react"
-import { MultiSelect } from "react-multi-select-component"
-import styles from "./filterDashboard.module.css"
-import { fetchData2 } from "../../../api"
+import { useEffect, useState } from "react";
+import { MultiSelect } from "react-multi-select-component";
+import styles from "./filterDashboard.module.css";
+import { fetchData2 } from "../../../api";
 // import { MultipleSelect } from "../../inputs/multipleSelect";
-import DropDownSearch from "../../inputs/dropDownSearch"
-import Filter from "../components/layer"
+import DropDownSearch from "../../inputs/dropDownSearch";
+import Filter from "../components/layer";
+import { useSharedState } from "../../../context/SharedStateContext";
 const dataAPI = [
   { label: "All Road", value: "grapes" },
   { label: "Search Road", value: "mango" },
   { label: "Strawberry", value: "strawberry" },
-]
+];
 export const FilterDashboard = ({
   setCount,
   filter,
@@ -19,31 +20,32 @@ export const FilterDashboard = ({
   setAllRoads,
   count,
 }) => {
-  const [getData, setGetData] = useState([])
-  const [isOpenLayer, setIsOpenLayer] = useState(false)
-  const [filteredData, setFilteredData] = useState([])
+  const [getData, setGetData] = useState([]);
+  const [isOpenLayer, setIsOpenLayer] = useState(false);
+  const [filteredData, setFilteredData] = useState([]);
   // Call API for get All Filter values
+  const { sharedValue } = useSharedState();
 
   function handleOpenLayer() {
-    setIsOpenLayer(!isOpenLayer)
+    setIsOpenLayer(!isOpenLayer);
   }
 
   function handleCloseLayer() {
-    setIsOpenLayer(false)
+    setIsOpenLayer(false);
   }
 
   async function getLiveTraffic() {
     try {
-      const data = await fetchData2()
-      setGetData(data)
-      setFilter([data[0]])
+      const data = await fetchData2(sharedValue);
+      setGetData(data);
+      setFilter([data[0]]);
     } catch (error) {}
   }
   useEffect(() => {
     try {
-      getLiveTraffic()
+      getLiveTraffic();
     } catch (error) {}
-  }, [])
+  }, []);
 
   return (
     <div className={`${styles.container}`}>
@@ -68,5 +70,5 @@ export const FilterDashboard = ({
         selected in Jakarta Area
       </div>
     </div>
-  )
-}
+  );
+};

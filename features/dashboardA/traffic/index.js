@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from "react"
-import Image from "next/image"
-import { Table } from "../../../components/table"
-import styles from "./traffic.module.css"
-import { CardFrom } from "./components/cardFrom"
-import { CardTime, formatCurrency } from "./components/cardTime"
-import { DropDown } from "../../../components/inputs/dropdown"
-import MapAlternative from "../../../components/mapAlternative"
-import { MonitorTable, liveTraffic } from "../../../api"
-import { formatDate } from "../formatDate"
+import React, { useState, useEffect } from "react";
+import Image from "next/image";
+import { Table } from "../../../components/table";
+import styles from "./traffic.module.css";
+import { CardFrom } from "./components/cardFrom";
+import { CardTime, formatCurrency } from "./components/cardTime";
+import { DropDown } from "../../../components/inputs/dropdown";
+import MapAlternative from "../../../components/mapAlternative";
+import { MonitorTable, liveTraffic } from "../../../api";
+import { formatDate } from "../formatDate";
+import { useSharedState } from "../../../context/SharedStateContext";
 
 const headers = [
   {
@@ -25,56 +26,56 @@ const headers = [
     width: "30%",
     textAlign: "right",
   },
-]
+];
 
 export const Traffic = ({ filter, menu, allData, count, setCount }) => {
-  const [pageTable, setPageTable] = useState(1)
-  const [allDataTable, setAllDataTable] = useState()
-  const [data, setData] = useState([])
-  const totalPage = 2
-  const rowPage = 5
-  const [speedFilter, setSpeedFilter] = useState("Inbound")
-  const [date, setDate] = useState("")
-  const [dataPerRoad, setDataPerRoad] = useState([])
-
-  async function monitorTable() {
-    const getData = await MonitorTable(pageTable)
-    setData(getData)
+  const [pageTable, setPageTable] = useState(1);
+  const [allDataTable, setAllDataTable] = useState();
+  const [data, setData] = useState([]);
+  const totalPage = 2;
+  const rowPage = 5;
+  const [speedFilter, setSpeedFilter] = useState("Inbound");
+  const [date, setDate] = useState("");
+  const [dataPerRoad, setDataPerRoad] = useState([]);
+  const { sharedValue } = useSharedState();
+  async function monitorTable(value) {
+    const getData = await MonitorTable(pageTable, "", value);
+    setData(getData);
   }
 
   useEffect(() => {
-    monitorTable()
-  }, [])
+    monitorTable(sharedValue);
+  }, [sharedValue]);
 
   useEffect(() => {
     try {
       // setData(MonitorTable(pageTable))
 
       if (allData.features) {
-        const date = formatDate(allData.features[0].properties.ts_unix * 1000)
+        const date = formatDate(allData.features[0].properties.ts_unix * 1000);
         setDate(
           `${date.toString().split(", ")[2]}, ${
             date.toString().split(", ")[0]
           } ${date.toString().split(", ")[1]}`
-        )
+        );
       }
       if (filter.length > 1) {
         const newData = allData.features
           .filter((a) => a.properties.Route_Name === filter[1].value)
-          .map((a) => a.properties)
-        setDataPerRoad(newData)
+          .map((a) => a.properties);
+        setDataPerRoad(newData);
       } else if (filter.length > 0) {
         const newData = allData.features
           .filter((a) => a.properties.Route_Name === filter[0].value)
-          .map((a) => a.properties)
-        setDataPerRoad(newData)
+          .map((a) => a.properties);
+        setDataPerRoad(newData);
       } else {
-        setDataPerRoad({})
+        setDataPerRoad({});
       }
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
-  }, [filter, allData])
+  }, [filter, allData]);
 
   return (
     <div className={`${styles.body}`}>
@@ -446,5 +447,5 @@ export const Traffic = ({ filter, menu, allData, count, setCount }) => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

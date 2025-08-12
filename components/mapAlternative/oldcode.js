@@ -8,7 +8,7 @@ import {
   Source,
 } from "react-map-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { fetchData2, liveTraffic } from "../../api";
+import { liveTraffic } from "../../api";
 
 export default function MapAlternative({ filter, count }) {
   const [zoom, setZoom] = useState(11);

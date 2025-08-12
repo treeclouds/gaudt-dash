@@ -85,9 +85,12 @@ export async function fetchData() {
 }
 
 //MApAlternative, Traffic Policy
-export const fetchData2 = async () => {
+export const fetchData2 = async (city = "jakarta") => {
   try {
-    const res = await fetch(`${BASE_URL_DEV}/tcnf/getlocations?city=Jakarta`);
+    const res = await fetch(
+      `${BASE_URL_DEV}/tcnf/getlocations?city=${encodeURIComponent(city)}`
+    );
+
     if (!res.ok) {
       throw new Error("Failed to fetch data");
     } else {
@@ -95,9 +98,9 @@ export const fetchData2 = async () => {
       const getloc = [];
       data.locations.map((result) =>
         getloc.push({
-          label: result.name,
-          value: result.name,
-          directions: result.directions,
+          label: result.name || "Unknown",
+          value: result.name || "Unknown",
+          directions: (result.directions || "unknown").toLowerCase(),
         })
       );
       return getloc.filter((a) => a.directions !== "unknown");
@@ -198,27 +201,43 @@ export async function getAllArea(_city) {
   }
 }
 
-export const MonitorTable = async (page, dataTable) => {
-  const getData = await fetch(
-    `${BASE_URL_DEV}/tcnf/gettop10?type=speed&sort=asc&options=in`
-  );
-  const res = await getData.json();
-  const data = res.dataset.source.slice(1).map((a) => {
-    const temp = a[1] > 0 ? "up" : a[1] < 0 ? "down" : "neutral";
-    return {
-      rank: a[0],
-      rank_change: a[1],
-      streetName: a[2],
-      perHour: a[3],
-      status: temp,
-    };
-  });
-  return data;
-  // if (page == 1) {
-  //   return data.slice(0, 5)
-  // } else {
-  //   return data.slice(5, 10)
-  // }
+export const MonitorTable = async (page, dataTable, city = "tnt-pos") => {
+  const cityKey = (city || "").toString().toLowerCase();
+
+  // For Jakarta: return empty table (for now)
+  if (cityKey === "jakarta") return [];
+
+  try {
+    const res = await fetch(
+      `${BASE_URL_DEV}/tcnf/getlocations?city=${encodeURIComponent(cityKey)}`
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { locations = [] } = await res.json();
+
+    // Take first 10 roads
+    const roads = locations.slice(0, 10);
+
+    // Hardcoded demo numbers
+    const mockSpeeds = [18, 17, 16, 15, 14, 13, 12, 11, 10, 9];
+    const mockRankChange = [0, +1, -1, 0, 0, +2, -2, +1, -1, 0];
+
+    return roads.map((item, i) => {
+      const rank_change = mockRankChange[i] ?? 0;
+      const perHour = mockSpeeds[i] ?? 8;
+      const status =
+        rank_change > 0 ? "up" : rank_change < 0 ? "down" : "neutral";
+      return {
+        rank: i + 1,
+        rank_change,
+        streetName: item.name,
+        perHour,
+        status,
+      };
+    });
+  } catch (err) {
+    console.error("MonitorTable error:", err);
+    return [];
+  }
 };
 
 export const ForecastTraffic = async (pos, period) => {

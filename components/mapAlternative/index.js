@@ -123,14 +123,17 @@ export default function MapAlternative({ filter, count }) {
         maxZoom: 15,
       }}
       onMove={(evt) => {
-        const newZoom = Number(evt.viewState.zoom.toFixed(2));
-        const newLng = Number(evt.viewState.longitude.toFixed(5));
-        const newLat = Number(evt.viewState.latitude.toFixed(5));
+        const { zoom: z, longitude, latitude } = evt.viewState;
+        const newZoom = Number(z.toFixed(2));
+        const newLng = Number(longitude.toFixed(5));
+        const newLat = Number(latitude.toFixed(5));
 
-        if (zoom !== newZoom) setZoom(newZoom);
-        if (lngLat.lng !== newLng || lngLat.lat !== newLat) {
-          setLngLat({ lng: newLng, lat: newLat });
-        }
+        setZoom((prev) => (prev !== newZoom ? newZoom : prev));
+        setLngLat((prev) =>
+          prev.lng !== newLng || prev.lat !== newLat
+            ? { lng: newLng, lat: newLat }
+            : prev
+        );
       }}
       style={{ width: "100%", height: "100%" }}
       mapStyle="mapbox://styles/kyotokal/cljp4269t00r101o48q17er71"
