@@ -8,7 +8,7 @@ import {
   Source,
 } from "react-map-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { liveTraffic } from "../../api";
+import { liveTraffic, liveTrafficV3 } from "../../api";
 import { useSharedState } from "../../context/SharedStateContext";
 
 export default function MapAlternative({ filter, count }) {
@@ -61,7 +61,10 @@ export default function MapAlternative({ filter, count }) {
   useEffect(() => {
     async function getLiveTraffic() {
       try {
-        const trafficData = await liveTraffic(sharedValue || "jakarta");
+        const trafficData =
+          sharedValue === "jakarta"
+            ? await liveTraffic()
+            : await liveTrafficV3(sharedValue);
 
         const lines = {
           features: trafficData.features.filter(
@@ -120,11 +123,14 @@ export default function MapAlternative({ filter, count }) {
         maxZoom: 15,
       }}
       onMove={(evt) => {
-        setZoom(evt.viewState.zoom.toFixed(2));
-        setLngLat({
-          lng: evt.viewState.longitude,
-          lat: evt.viewState.latitude,
-        });
+        const newZoom = Number(evt.viewState.zoom.toFixed(2));
+        const newLng = Number(evt.viewState.longitude.toFixed(5));
+        const newLat = Number(evt.viewState.latitude.toFixed(5));
+
+        if (zoom !== newZoom) setZoom(newZoom);
+        if (lngLat.lng !== newLng || lngLat.lat !== newLat) {
+          setLngLat({ lng: newLng, lat: newLat });
+        }
       }}
       style={{ width: "100%", height: "100%" }}
       mapStyle="mapbox://styles/kyotokal/cljp4269t00r101o48q17er71"

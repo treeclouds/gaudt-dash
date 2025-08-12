@@ -108,15 +108,31 @@ export const fetchData2 = async () => {
 };
 
 //Traffic Policy, filter, map
-export const liveTraffic = async (sharedValue) => {
+export const liveTraffic = async () => {
   try {
     const res = await fetch(
-      `${BASE_URL_DEV}/tcnf/livetraffic?city=${sharedValue}&location=all`
+      `${BASE_URL_DEV}/tcnf/livetraffic?city=Jakarta&location=all`
     );
     const data = await res.json();
     return data;
   } catch (error) {
     console.log(error);
+  }
+};
+
+export const liveTrafficV3 = async (city = "tnt-pos") => {
+  try {
+    const res = await fetch(
+      `${BASE_URL_DEV}/tcnf/livetrafficv3?city=${encodeURIComponent(
+        city
+      )}&location=all`
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return data;
+  } catch (error) {
+    console.error("liveTraffic error:", error);
+    return { features: [] };
   }
 };
 
