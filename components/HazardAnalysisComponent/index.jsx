@@ -188,7 +188,7 @@ const HazardAnalysis = () => {
         setMapDirectionDriving(null);
       };
     }
-  }, [startPoint, endPoint]);
+  }, [startPoint, endPoint, transitVehicle]);
 
   // Helper functions for creating shapes
   const createCircleCoordinates = (center, radiusInKm) => {
@@ -436,6 +436,27 @@ const HazardAnalysis = () => {
     }
   };
 
+  // Helper function to get original shape color
+  const getShapeColor = (shapeId) => {
+    if (shapeId.includes("circle")) return "#007cbf";
+    if (shapeId.includes("square")) return "#28a745";
+    if (shapeId.includes("polygon")) return "#ff6b35";
+    return "#007cbf";
+  };
+
+  // Function to update shape selection styling
+  const updateShapeSelection = (shapeId, isSelected) => {
+    const map = mapRef.current?.getMap();
+    if (!map || !map.getLayer(shapeId)) return;
+
+    map.setPaintProperty(
+      shapeId,
+      "line-color",
+      isSelected ? "#ff0000" : getShapeColor(shapeId)
+    );
+    map.setPaintProperty(shapeId, "line-width", isSelected ? 4 : 3);
+  };
+
   // Function to handle polygon clicks
   const handlePolygonClick = (e) => {
     if (!isDrawingPolygon) return;
@@ -449,6 +470,54 @@ const HazardAnalysis = () => {
     // Update temp visualization
     if (tempPolygonId) {
       addTempPolygonPoints(newPoints, tempPolygonId);
+    }
+  };
+
+  // Function to handle shape clicking for selection
+  const handleShapeClick = (e) => {
+    if (!selectionMode) return;
+
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+
+    const features = map.queryRenderedFeatures(e.point);
+
+    // Find clicked shape
+    let clickedShapeId = null;
+    for (const feature of features) {
+      const layerId = feature.layer.id;
+      if (
+        layerId.includes("circle-") ||
+        layerId.includes("square-") ||
+        layerId.includes("polygon-")
+      ) {
+        // Remove -fill suffix if present
+        clickedShapeId = layerId.replace("-fill", "");
+        break;
+      }
+    }
+
+    if (clickedShapeId) {
+      // Deselect previous shape
+      if (selectedShapeId && selectedShapeId !== clickedShapeId) {
+        updateShapeSelection(selectedShapeId, false);
+      }
+
+      // Select new shape
+      if (selectedShapeId === clickedShapeId) {
+        // Deselect if clicking the same shape
+        setSelectedShapeId(null);
+        updateShapeSelection(clickedShapeId, false);
+      } else {
+        setSelectedShapeId(clickedShapeId);
+        updateShapeSelection(clickedShapeId, true);
+      }
+    } else {
+      // Clicked empty space, deselect all
+      if (selectedShapeId) {
+        updateShapeSelection(selectedShapeId, false);
+        setSelectedShapeId(null);
+      }
     }
   };
 
@@ -528,75 +597,6 @@ const HazardAnalysis = () => {
     setIsDrawingPolygon(false);
     setPolygonPoints([]);
     setTempPolygonId(null);
-  };
-
-  // Function to update shape selection styling
-  const updateShapeSelection = (shapeId, isSelected) => {
-    const map = mapRef.current?.getMap();
-    if (!map || !map.getLayer(shapeId)) return;
-
-    map.setPaintProperty(
-      shapeId,
-      "line-color",
-      isSelected ? "#ff0000" : getShapeColor(shapeId)
-    );
-    map.setPaintProperty(shapeId, "line-width", isSelected ? 4 : 3);
-  };
-
-  // Helper function to get original shape color
-  const getShapeColor = (shapeId) => {
-    if (shapeId.includes("circle")) return "#007cbf";
-    if (shapeId.includes("square")) return "#28a745";
-    if (shapeId.includes("polygon")) return "#ff6b35";
-    return "#007cbf";
-  };
-
-  // Function to handle shape clicking for selection
-  const handleShapeClick = (e) => {
-    if (!selectionMode) return;
-
-    const map = mapRef.current?.getMap();
-    if (!map) return;
-
-    const features = map.queryRenderedFeatures(e.point);
-
-    // Find clicked shape
-    let clickedShapeId = null;
-    for (const feature of features) {
-      const layerId = feature.layer.id;
-      if (
-        layerId.includes("circle-") ||
-        layerId.includes("square-") ||
-        layerId.includes("polygon-")
-      ) {
-        // Remove -fill suffix if present
-        clickedShapeId = layerId.replace("-fill", "");
-        break;
-      }
-    }
-
-    if (clickedShapeId) {
-      // Deselect previous shape
-      if (selectedShapeId && selectedShapeId !== clickedShapeId) {
-        updateShapeSelection(selectedShapeId, false);
-      }
-
-      // Select new shape
-      if (selectedShapeId === clickedShapeId) {
-        // Deselect if clicking the same shape
-        setSelectedShapeId(null);
-        updateShapeSelection(clickedShapeId, false);
-      } else {
-        setSelectedShapeId(clickedShapeId);
-        updateShapeSelection(clickedShapeId, true);
-      }
-    } else {
-      // Clicked empty space, deselect all
-      if (selectedShapeId) {
-        updateShapeSelection(selectedShapeId, false);
-        setSelectedShapeId(null);
-      }
-    }
   };
 
   // Function to delete selected shape
@@ -1535,7 +1535,7 @@ const HazardAnalysis = () => {
           )}
           {isDrawingPolygon && (
             <>
-              <br />• Click points on map, then "Finish" (min 3 pts)
+              <br />• Click points on map, then &quot;Finish&quot; (min 3 pts)
             </>
           )}
         </div>

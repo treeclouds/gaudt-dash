@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from "react"
-import ReactEcharts from "echarts-for-react"
-import { data2, getData, options } from "../../../../dummy/optionsVolumeWDate"
-import Image from "next/image"
-import { MultipleSelect } from "../../../../components/inputs/multipleSelect"
-import SwitchButton from "../../../../components/inputs/switchButton"
-import styles from "./volume.module.css"
-import { DropDown } from "../../../../components/inputs/dropdown"
-import DailyDatePicker from "../../../../components/daterange/daily"
-import WeeklyDatePicker from "../../../../components/daterange/weekly"
-import YearlyDatePicker from "../../../../components/daterange/yearly"
-import { useRecoilState } from "recoil"
+import React, { useEffect, useState } from "react";
+import ReactEcharts from "echarts-for-react";
+import { data2, getData, options } from "../../../../dummy/optionsVolumeWDate";
+import Image from "next/image";
+import { MultipleSelect } from "../../../../components/inputs/multipleSelect";
+import SwitchButton from "../../../../components/inputs/switchButton";
+import styles from "./volume.module.css";
+import { DropDown } from "../../../../components/inputs/dropdown";
+import DailyDatePicker from "../../../../components/daterange/daily";
+import WeeklyDatePicker from "../../../../components/daterange/weekly";
+import YearlyDatePicker from "../../../../components/daterange/yearly";
+import { useRecoilState } from "recoil";
 import {
   timevolumeHour1,
   timevolumeHour2,
@@ -17,48 +17,48 @@ import {
   timevolumeMonth2,
   timevolumeWeek1,
   timevolumeWeek2,
-} from "../../atom"
-import moment from "moment/moment"
-import DateObject from "react-date-object"
+} from "../../atom";
+import moment from "moment/moment";
+import DateObject from "react-date-object";
 
 export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
-  const [count, setCount] = useState(0)
-  const [comparison, setComparison] = useState([])
-  const filter = ["Hourly", "Daily", "Monthly"]
-  const [traffic, setTraffic] = useState("Inbound")
+  const [count, setCount] = useState(0);
+  const [comparison, setComparison] = useState([]);
+  const filter = ["Hourly", "Daily", "Monthly"];
+  const [traffic, setTraffic] = useState("Inbound");
   const [filterTransport, setFilterTransport] = useState([
     { label: "Bus / Truck", value: "bustruck", check: true },
     { label: "Car", value: "car", check: true },
     { label: "Motorcycle", value: "motorcycle", check: true },
-  ])
-  const [option, setOption] = useState(options())
+  ]);
+  const [option, setOption] = useState(options());
   const volumeOptions = [
     { label: "Bus / Truck", value: "bustruck", check: true },
     { label: "Car", value: "car", check: true },
     { label: "Motorcycle", value: "motorcycle", check: true },
-  ]
-  const [hour1, setHour1] = useRecoilState(timevolumeHour1)
-  const [hour2, setHour2] = useRecoilState(timevolumeHour2)
-  const [week1, setWeek1] = useRecoilState(timevolumeWeek1)
-  const [week2, setWeek2] = useRecoilState(timevolumeWeek2)
-  const [month1, setMonth1] = useRecoilState(timevolumeMonth1)
-  const [month2, setMonth2] = useRecoilState(timevolumeMonth2)
+  ];
+  const [hour1, setHour1] = useRecoilState(timevolumeHour1);
+  const [hour2, setHour2] = useRecoilState(timevolumeHour2);
+  const [week1, setWeek1] = useRecoilState(timevolumeWeek1);
+  const [week2, setWeek2] = useRecoilState(timevolumeWeek2);
+  const [month1, setMonth1] = useRecoilState(timevolumeMonth1);
+  const [month2, setMonth2] = useRecoilState(timevolumeMonth2);
 
   function convertToAMPM(time) {
-    const hour = parseInt(time, 10)
+    const hour = parseInt(time, 10);
 
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString();
 
     if (hour === 0) {
-      return "12 AM"
+      return "12 AM";
     } else if (hour < 12) {
-      return formattedHour + " AM"
+      return formattedHour + " AM";
     } else if (hour === 12) {
-      return "12 PM"
+      return "12 PM";
     } else {
       return hour - 12 < 10
         ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM"
+        : (hour - 12).toString() + " PM";
     }
   }
 
@@ -72,8 +72,8 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           [key]: !option.legend.selected[key],
         },
       },
-    }))
-  }
+    }));
+  };
 
   function handleYear() {
     // console.log("tes")
@@ -82,7 +82,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   function handleDailyPicker() {}
 
   useEffect(() => {
-    setOption(options)
+    setOption(options);
     async function withoutComparison(getTime) {
       try {
         const res = await fetch(
@@ -109,31 +109,31 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
               )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
                 "YYYY"
               )}-12-31%2023:59:59%2B07:00&type=vol&period=month&voltype=mode`
-        )
-        const data = await res.json()
+        );
+        const data = await res.json();
 
-        const name = data.dataset.source[0]
+        const name = data.dataset.source[0];
 
         const repairedData = name.map((a, i) => {
           return {
             name: a,
             data: data.dataset.source.map((b) => b[i]).slice(1),
-          }
-        })
+          };
+        });
 
-        let xAxis = repairedData[1].data.slice(1)
+        let xAxis = repairedData[1].data.slice(1);
 
-        if(filter[pos] === "Daily") {
+        if (filter[pos] === "Daily") {
           xAxis = [];
           let arrDataDate1 = repairedData[0].data.slice(1);
           let arrDataDay1 = repairedData[1].data.slice(1);
 
           for (let i = 0; i < arrDataDate1.length; i++) {
-            xAxis.push(("D" + (i+1)) + ";" + arrDataDate1[i]);
+            xAxis.push("D" + (i + 1) + ";" + arrDataDate1[i]);
           }
         }
-        
-        let yAxis = []
+
+        let yAxis = [];
         if (traffic === "Inbound") {
           yAxis = repairedData
             .filter((a) => a.name.split("_")[0] === "In")
@@ -148,7 +148,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#625ADF",
                   },
-                }
+                };
               } else if (b.name.split("_")[1] === "car") {
                 return {
                   ...b,
@@ -159,7 +159,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#7ACAF4",
                   },
-                }
+                };
               } else if (b.name.split("_")[1] === "motorcycle") {
                 return {
                   ...b,
@@ -170,9 +170,9 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#FDB022",
                   },
-                }
+                };
               }
-            })
+            });
         } else if (traffic === "Outbound") {
           yAxis = repairedData
             .filter((a) => a.name.split("_")[0] === "Out")
@@ -187,7 +187,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#625ADF",
                   },
-                }
+                };
               } else if (b.name.split("_")[1] === "car") {
                 return {
                   ...b,
@@ -198,7 +198,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#7ACAF4",
                   },
-                }
+                };
               } else if (b.name.split("_")[1] === "motorcycle") {
                 return {
                   ...b,
@@ -209,9 +209,9 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#FDB022",
                   },
-                }
+                };
               }
-            })
+            });
         } else if (traffic === "Combine") {
           yAxis = repairedData
             .filter((a) => a.name.split("_")[0] === "T")
@@ -226,7 +226,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#625ADF",
                   },
-                }
+                };
               } else if (b.name.split("_")[1] === "car") {
                 return {
                   ...b,
@@ -237,7 +237,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#7ACAF4",
                   },
-                }
+                };
               } else if (b.name.split("_")[1] === "motorcycle") {
                 return {
                   ...b,
@@ -248,16 +248,16 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#FDB022",
                   },
-                }
+                };
               }
-            })
+            });
         }
         const yAxis2 = filterTransport.map((a) => {
-          return yAxis.filter((b) => b.name === a.value)[0]
-        })
-        addValueWithoutComparison(xAxis, yAxis2)
+          return yAxis.filter((b) => b.name === a.value)[0];
+        });
+        addValueWithoutComparison(xAxis, yAxis2);
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
     async function withComparison(getTime, getTime2) {
@@ -287,18 +287,18 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
               )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
                 "YYYY"
               )}-12-31%2023:59:59%2B07:00&type=vol&period=month&voltype=mode`
-        )
-        const data = await res.json()
-        const name = data.dataset.source[0]
+        );
+        const data = await res.json();
+        const name = data.dataset.source[0];
         const repairedData = name.map((a, i) => {
           return {
             name: a,
             data: data.dataset.source.map((b) => b[i]).slice(1),
-          }
-        })
-        let xAxis = repairedData[1].data.slice(1)
-        const raw = repairedData[0].data.slice(1)
-        let day = 0
+          };
+        });
+        let xAxis = repairedData[1].data.slice(1);
+        const raw = repairedData[0].data.slice(1);
+        let day = 0;
         // const xAxisTry = raw.map((a) => {
         //   day = day + 1
         //   return filter[pos] === "Hourly"
@@ -309,7 +309,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         // })
         // console.log(raw)
         // console.log(xAxisTry)
-        let yAxis = []
+        let yAxis = [];
         if (traffic === "Inbound") {
           yAxis = repairedData
             .filter((a) => a.name.split("_")[0] === "In")
@@ -324,7 +324,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#625ADF",
                   },
-                }
+                };
               } else if (b.name.split("_")[1] === "car") {
                 return {
                   ...b,
@@ -335,7 +335,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#7ACAF4",
                   },
-                }
+                };
               } else if (b.name.split("_")[1] === "motorcycle") {
                 return {
                   ...b,
@@ -346,9 +346,9 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#FDB022",
                   },
-                }
+                };
               }
-            })
+            });
         } else if (traffic === "Outbound") {
           yAxis = repairedData
             .filter((a) => a.name.split("_")[0] === "Out")
@@ -363,7 +363,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#625ADF",
                   },
-                }
+                };
               } else if (b.name.split("_")[1] === "car") {
                 return {
                   ...b,
@@ -374,7 +374,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#7ACAF4",
                   },
-                }
+                };
               } else if (b.name.split("_")[1] === "motorcycle") {
                 return {
                   ...b,
@@ -385,9 +385,9 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#FDB022",
                   },
-                }
+                };
               }
-            })
+            });
         } else if (traffic === "Combine") {
           yAxis = repairedData
             .filter((a) => a.name.split("_")[0] === "T")
@@ -402,7 +402,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#625ADF",
                   },
-                }
+                };
               } else if (b.name.split("_")[1] === "car") {
                 return {
                   ...b,
@@ -413,7 +413,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#7ACAF4",
                   },
-                }
+                };
               } else if (b.name.split("_")[1] === "motorcycle") {
                 return {
                   ...b,
@@ -424,13 +424,13 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   lineStyle: {
                     color: "#FDB022",
                   },
-                }
+                };
               }
-            })
+            });
         }
         const yAxis2 = filterTransport.map((a) => {
-          return yAxis.filter((b) => b.name === a.value)[0]
-        })
+          return yAxis.filter((b) => b.name === a.value)[0];
+        });
         //value2
         const res2 = await fetch(
           filter[pos] === "Hourly"
@@ -456,31 +456,33 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
               )}-01-01%2000:00:00%2B07:00&endtime=${getTime2.format(
                 "YYYY"
               )}-12-31%2023:59:59%2B07:00&type=vol&period=month&voltype=mode`
-        )
-        const data2 = await res2.json()
-        const name2 = data2.dataset.source[0]
+        );
+        const data2 = await res2.json();
+        const name2 = data2.dataset.source[0];
 
         if (name2) {
           const repairedData2 = name2.map((a, i) => {
             return {
               name: a,
               data: data2.dataset.source.map((b) => b[i]).slice(1),
-            }
-          })
+            };
+          });
           // const xAxis2 = repairedData2[1].data.slice(1)
 
-          if(filter[pos] === "Daily") {
+          if (filter[pos] === "Daily") {
             xAxis = [];
             let arrDataDate1 = repairedData[0].data.slice(1);
             let arrDataDay1 = repairedData[1].data.slice(1);
             let arrDataDate2 = repairedData2[0].data.slice(1);
 
             for (let i = 0; i < arrDataDate1.length; i++) {
-              xAxis.push(("D" + (i+1)) + ";" + arrDataDate1[i] + ";" + arrDataDate2[i]);
+              xAxis.push(
+                "D" + (i + 1) + ";" + arrDataDate1[i] + ";" + arrDataDate2[i]
+              );
             }
           }
 
-          let yAxis3 = []
+          let yAxis3 = [];
           if (traffic === "Inbound") {
             yAxis3 = repairedData2
               .filter((a) => a.name.split("_")[0] === "In")
@@ -496,7 +498,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                       color: "#625ADF",
                       type: "dashed",
                     },
-                  }
+                  };
                 } else if (b.name.split("_")[1] === "car") {
                   return {
                     ...b,
@@ -508,7 +510,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                       type: "dashed",
                       color: "#7ACAF4",
                     },
-                  }
+                  };
                 } else if (b.name.split("_")[1] === "motorcycle") {
                   return {
                     ...b,
@@ -520,9 +522,9 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                       type: "dashed",
                       color: "#FDB022",
                     },
-                  }
+                  };
                 }
-              })
+              });
           } else if (traffic === "Outbound") {
             yAxis3 = repairedData2
               .filter((a) => a.name.split("_")[0] === "Out")
@@ -538,7 +540,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                       type: "dashed",
                       color: "#625ADF",
                     },
-                  }
+                  };
                 } else if (b.name.split("_")[1] === "car") {
                   return {
                     ...b,
@@ -550,7 +552,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                       type: "dashed",
                       color: "#7ACAF4",
                     },
-                  }
+                  };
                 } else if (b.name.split("_")[1] === "motorcycle") {
                   return {
                     ...b,
@@ -562,9 +564,9 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                       type: "dashed",
                       color: "#FDB022",
                     },
-                  }
+                  };
                 }
-              })
+              });
           } else if (traffic === "Combine") {
             yAxis3 = repairedData2
               .filter((a) => a.name.split("_")[0] === "T")
@@ -580,7 +582,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                       type: "dashed",
                       color: "#625ADF",
                     },
-                  }
+                  };
                 } else if (b.name.split("_")[1] === "car") {
                   return {
                     ...b,
@@ -592,7 +594,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                       type: "dashed",
                       color: "#7ACAF4",
                     },
-                  }
+                  };
                 } else if (b.name.split("_")[1] === "motorcycle") {
                   return {
                     ...b,
@@ -604,43 +606,43 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                       type: "dashed",
                       color: "#FDB022",
                     },
-                  }
+                  };
                 }
-              })
+              });
           }
           const yAxis4 = filterTransport.map((a) => {
-            return yAxis3.filter((b) => b.name.split("_")[0] === a.value)[0]
-          })
-          addValueWithComparison(xAxis, [...yAxis2, ...yAxis4])
+            return yAxis3.filter((b) => b.name.split("_")[0] === a.value)[0];
+          });
+          addValueWithComparison(xAxis, [...yAxis2, ...yAxis4]);
         } else {
-          addValueWithComparison(xAxis, [...yAxis2])
+          addValueWithComparison(xAxis, [...yAxis2]);
         }
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
     if (filter[pos] === "Hourly") {
       if (hour1 && filters) {
         if (hour2) {
-          withComparison(hour1, hour2)
+          withComparison(hour1, hour2);
         } else {
-          withoutComparison(hour1)
+          withoutComparison(hour1);
         }
       }
     } else if (filter[pos] === "Daily") {
       if (week1 && filters) {
         if (week2) {
-          withComparison(week1, week2)
+          withComparison(week1, week2);
         } else {
-          withoutComparison(week1)
+          withoutComparison(week1);
         }
       }
     } else if (filter[pos] === "Monthly") {
       if (month1 && filters) {
         if (month2) {
-          withComparison(month1, month2)
+          withComparison(month1, month2);
         } else {
-          withoutComparison(month1)
+          withoutComparison(month1);
         }
       }
     }
@@ -656,20 +658,21 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
     month1,
     month2,
     filters,
-  ])
+  ]);
 
   function filterByKey(arr, key) {
     try {
-      return arr.filter((obj) => key in obj)[0][key]
+      return arr.filter((obj) => key in obj)[0][key];
     } catch (error) {
-      return undefined
+      return undefined;
     }
   }
 
   const addValueWithoutComparison = (xAxis, yAxis) => {
     let date1 = "";
 
-    if (filter[pos] === "Hourly") date1 = moment(hour1.toString()).format("DD MMM YYYY");
+    if (filter[pos] === "Hourly")
+      date1 = moment(hour1.toString()).format("DD MMM YYYY");
     else date1 = moment(week1[0].toString()).format("DD MMM YYYY");
 
     const newOption = {
@@ -678,7 +681,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         ...options(date1, null).xAxis,
         data: xAxis,
       },
-    }
+    };
 
     const tryData = {
       ...newOption,
@@ -699,17 +702,16 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         },
       },
       series: yAxis,
-    }
-    setOption(tryData)
-  }
+    };
+    setOption(tryData);
+  };
   const addValueWithComparison = (xAxis, yAxis) => {
     let date1 = "";
     let date2 = "";
-    
+
     if (filter[pos] === "Hourly") {
       date1 = moment(hour1.toString()).format("DD MMM YYYY");
       date2 = moment(hour2.toString()).format("DD MMM YYYY");
-    
     } else {
       date1 = moment(week1[0].toString()).format("DD MMM YYYY");
       date2 = moment(week2[0].toString()).format("DD MMM YYYY");
@@ -721,7 +723,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         ...options(date1, date2).xAxis,
         data: xAxis,
       },
-    }
+    };
 
     const tryData = {
       ...newOption,
@@ -746,9 +748,9 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         show: false,
       },
       series: yAxis,
-    }
-    setOption(tryData)
-  }
+    };
+    setOption(tryData);
+  };
 
   return (
     <div className="mx-4">
@@ -784,7 +786,11 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   marginTop: "8px",
                 }}
               >
-              <WeeklyDatePicker value={week1} setValue={setWeek1} defaultValue={week1}/>
+                <WeeklyDatePicker
+                  value={week1}
+                  setValue={setWeek1}
+                  defaultValue={week1}
+                />
               </div>
             </>
           ) : (
@@ -815,7 +821,10 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                 className={`${styles.compare}`}
                 onClick={() => {
                   setHour2(new DateObject("2023/01/02"));
-                  setWeek2([new DateObject("2023/01/02"), new DateObject("2023/01/02").add(6, "day")]);
+                  setWeek2([
+                    new DateObject("2023/01/02"),
+                    new DateObject("2023/01/02").add(6, "day"),
+                  ]);
                   setComparison((prevComparison) => [
                     ...prevComparison,
                     `Compare_${
@@ -825,9 +834,9 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                           ) + 1
                         : 1
                     }`,
-                  ])
-                  setCount(count + 1)
-                  setIsCompare(true)
+                  ]);
+                  setCount(count + 1);
+                  setIsCompare(true);
                 }}
               >
                 Compare
@@ -869,7 +878,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker value={week2} setValue={setWeek2}/>
+                <WeeklyDatePicker value={week2} setValue={setWeek2} />
               </div>
             </>
           ) : (
@@ -894,10 +903,10 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             <span
               className={`${styles.compare}`}
               onClick={() => {
-                setIsCompare(false)
-                setHour2()
-                setWeek2()
-                setMonth2()
+                setIsCompare(false);
+                setHour2();
+                setWeek2();
+                setMonth2();
               }}
             >
               Remove Comparison
@@ -1060,5 +1069,5 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
