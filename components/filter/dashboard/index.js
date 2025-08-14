@@ -24,8 +24,7 @@ export const FilterDashboard = ({
   const [isOpenLayer, setIsOpenLayer] = useState(false);
   const [filteredData, setFilteredData] = useState([]);
   // Call API for get All Filter values
-  const { sharedValue } = useSharedState();
-
+  const { sharedValue, cityDetail } = useSharedState();
   function handleOpenLayer() {
     setIsOpenLayer(!isOpenLayer);
   }
@@ -45,7 +44,7 @@ export const FilterDashboard = ({
     try {
       getLiveTraffic();
     } catch (error) {}
-  }, []);
+  }, [sharedValue]);
 
   return (
     <div className={`${styles.container}`}>
@@ -67,7 +66,7 @@ export const FilterDashboard = ({
           : filter.length > 0
           ? filter[0].value
           : "no road"}{" "}
-        selected in Jakarta Area
+        selected in {cityDetail?.name || "Unknown"} Area
       </div>
     </div>
   );

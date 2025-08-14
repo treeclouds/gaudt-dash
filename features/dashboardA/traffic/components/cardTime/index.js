@@ -1,16 +1,21 @@
-import { useState } from "react"
-import styles from "./cardTime.module.css"
-import Image from "next/image"
+import { useState } from "react";
+import styles from "./cardTime.module.css";
+import Image from "next/image";
+import { useSharedState } from "../../../../../context/SharedStateContext";
 
-export function formatCurrency(_price) {
-  let val = (_price / 1).toFixed(0).replace(".", ",")
-  const result = "Rp" + val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-  return result
+export function formatCurrency(_price, location = "jakarta") {
+  let val = (_price / 1).toFixed(0).replace(".", ",");
+  const currency =
+    location && location.toLowerCase() === "jakarta" ? "Rp" : "TT$";
+  const result =
+    currency + val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return result;
 }
 
 export const CardTime = ({ data }) => {
-  const [time, setTime] = useState("Day")
-  const status = "down"
+  const [time, setTime] = useState("Day");
+  const { sharedValue } = useSharedState();
+  const status = "down";
   return (
     // Card
     <div className={`${styles.card}`}>
@@ -26,7 +31,8 @@ export const CardTime = ({ data }) => {
             {formatCurrency(
               data[time.toLocaleLowerCase()]
                 ? data[time.toLocaleLowerCase()].value
-                : 0
+                : 0,
+              sharedValue
             )}
           </div>
           {/* <span className={`${styles.param}`}>
@@ -116,5 +122,5 @@ export const CardTime = ({ data }) => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

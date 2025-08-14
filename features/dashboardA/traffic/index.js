@@ -181,9 +181,10 @@ export const Traffic = ({ filter, menu, allData, count, setCount }) => {
                         ? dataPerRoad.filter(
                             (a) => a.Direction === speedFilter
                           )[0]["median income"].value
-                        : 0
+                        : 0,
+                      sharedValue
                     )}`
-                  : `Rp0`
+                  : `0`
               }`,
               // param: "+40",
               footer: "From Feb 20, 2022 - May 20, 2022",

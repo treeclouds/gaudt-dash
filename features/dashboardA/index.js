@@ -147,13 +147,22 @@ export const DashboardA = () => {
             </div>
           </div>
         </div>
-        <FilterDashboard
-          filter={filter}
-          setFilter={setFilter}
-          Dashboard={"A"}
-          setCount={setCount}
-          count={count}
-        />
+        <FeatureGuard
+          enabled={
+            subFeatures.traffic_policy ||
+            subFeatures.congestion_trend ||
+            subFeatures.forecasting ||
+            subFeatures.forecasting
+          }
+        >
+          <FilterDashboard
+            filter={filter}
+            setFilter={setFilter}
+            Dashboard={"A"}
+            setCount={setCount}
+            count={count}
+          />
+        </FeatureGuard>
       </div>
       {pos == 0 ? (
         <FeatureGuard enabled={subFeatures.traffic_policy}>

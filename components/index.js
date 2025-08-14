@@ -34,9 +34,11 @@ import ProgressBar from "./ProgressBar";
 import ThreeDMap from "./ThreeDMap";
 import MapCesiumNix from "./MapCesiumNix";
 import FeatureGuard from "./FeatureGuard";
+import HazardAnalysisComponent from "./HazardAnalysisComponent";
 
 export {
   FeatureGuard,
+  HazardAnalysisComponent,
   MapCesiumNix,
   ThreeDMap,
   ProgressBar,
