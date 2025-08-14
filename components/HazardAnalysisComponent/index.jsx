@@ -19,6 +19,18 @@ import Image from "next/image";
 import { useSharedState } from "../../context/SharedStateContext";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
 
+// Move transitVehicle outside component to prevent recreation on every render
+const transitVehicle = [
+  "BUS",
+  "TRAIN",
+  "MRT",
+  "LRT",
+  "WALKING",
+  "ANGKOT",
+  "MIKROTRANS",
+  "OTHERS",
+];
+
 const HazardAnalysis = () => {
   const mapRef = useRef();
   const [draw, setDraw] = useState(null);
@@ -69,17 +81,6 @@ const HazardAnalysis = () => {
   const [isClick, setIsClick] = useState(false);
   const [origin, setOrigin] = useState(null);
   const [destination, setDestination] = useState(null);
-
-  const transitVehicle = [
-    "BUS",
-    "TRAIN",
-    "MRT",
-    "LRT",
-    "WALKING",
-    "ANGKOT",
-    "MIKROTRANS",
-    "OTHERS",
-  ];
 
   const getModeIconPath = (mode) => {
     switch (mode) {
@@ -188,7 +189,7 @@ const HazardAnalysis = () => {
         setMapDirectionDriving(null);
       };
     }
-  }, [startPoint, endPoint, transitVehicle]);
+  }, [startPoint, endPoint]);
 
   // Helper functions for creating shapes
   const createCircleCoordinates = (center, radiusInKm) => {
