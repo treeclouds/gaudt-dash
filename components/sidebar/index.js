@@ -101,7 +101,7 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
         ...item,
         disable:
           !cityDetail?.section_visibility?.explore_infrastructure
-            ?.hazard_analysis?.enabled,
+            ?.hazard_analytics?.enabled,
       };
     }
     return item;

@@ -643,6 +643,18 @@ export async function getDRTListFunction(location) {
   });
 }
 
+export async function getHAZListFunction(location = "tnt-pos") {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DEV}/haz/usecase?city=${location}`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
 export async function getUserIDCacheFunction() {
   return new Promise(async (resolve) => {
     axios

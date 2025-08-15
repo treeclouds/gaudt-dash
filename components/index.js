@@ -35,11 +35,17 @@ import ThreeDMap from "./ThreeDMap";
 import MapCesiumNix from "./MapCesiumNix";
 import FeatureGuard from "./FeatureGuard";
 import HazardAnalysisComponent from "./HazardAnalysisComponent";
+import CityDataComponent from "./CityDataComponent";
+import MenuNavHazard from "./MenuNavHazard";
+import AmenitiesLossSimulator from "./AmenitiesLossSimulator";
 
 export {
+  AmenitiesLossSimulator,
   FeatureGuard,
   HazardAnalysisComponent,
   MapCesiumNix,
+  CityDataComponent,
+  MenuNavHazard,
   ThreeDMap,
   ProgressBar,
   AmenityGap,

@@ -85,7 +85,7 @@ export const menuList = {
       logo: "/icons/environmental-icon.svg",
       logoDisable: "/icons/environmental-icon-disable.svg",
       description: "Hazard Analysis",
-      location: "/",
+      location: "/hazardanalytic/citydata",
     },
   ],
   people: [
