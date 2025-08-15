@@ -80,11 +80,11 @@ export const menuList = {
     },
     {
       id: 13,
-      title: "Hazard Analysis",
+      title: "Hazard Analytics",
       disable: true,
       logo: "/icons/environmental-icon.svg",
       logoDisable: "/icons/environmental-icon-disable.svg",
-      description: "Hazard Analysis",
+      description: "Hazard Analytics",
       location: "/hazardanalytic/citydata",
     },
   ],

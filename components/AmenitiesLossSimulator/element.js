@@ -3,28 +3,12 @@ import styled from "styled-components";
 
 export const Wrapper = styled.div`
   display: grid;
-  grid-template-columns: 6% 20% 6% 20%;
+  grid-template-columns: 3% 20% 20% 20%;
   column-gap: 1rem;
   border-bottom: 1px solid #d0d5dd;
   align-items: center;
   height: 80px;
   padding-left: 2%;
-  .red-dot {
-    margin-right: 1rem;
-    width: 10px;
-    height: 10px;
-    background-color: red;
-    border-radius: 50%;
-    display: inline-block;
-  }
-  .blue-dot {
-    margin-right: 1rem;
-    width: 10px;
-    height: 10px;
-    background-color: blue;
-    border-radius: 50%;
-    display: inline-block;
-  }
 `;
 
 export const CustomTimeWrapper = styled.div`
@@ -39,65 +23,35 @@ export const StyledSelect = styled(Select)`
     border: 1px solid #d0d5dd;
     background-color: #f9fafb;
   }
+
+  .active {
+    border: 1px solid #d0d5dd;
+    background-color: #f9fafb;
+  }
+
+  .label-dropdown {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px; /* 142.857% */
+  }
 `;
 
-export const WrapperPoint = styled.div`
-  display: grid;
-  color: white;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  text-align: center;
-  align-items: center;
+export const CustomMarker = styled.div`
+  .marker-container {
+    position: relative;
+    display: inline-block;
+  }
 
-  font-weight: 500;
-`;
-
-export const SearchpointAWrapper = styled(WrapperPoint)`
-  width: 55px;
-  height: 55px;
-  border: 5px solid #fff; /* White border */
-  background: linear-gradient(
-    135deg,
-    #f04438,
-    #e0302a
-  ); /* Gradient background */
-  border-radius: 50%; /* Make it a circle */
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); /* Add shadow for depth */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold; /* Bold text if any */
-  color: #fff; /* Text color */
-`;
-
-export const SearchpointBWrapper = styled(WrapperPoint)`
-  width: 55px;
-  height: 55px;
-  background: linear-gradient(135deg, #007bff, #007bff);
-  border: 5px solid #fff; /* White border */
-
-  border-radius: 50%; /* Make it a circle */
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); /* Add shadow for depth */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold; /* Bold text if any */
-  color: #007bff; /* Text color to match border */
-`;
-
-
-
-// Create a styled div for the transparent black overlay
-export const LoadingOverlay = styled.div`
-  position: fixed; /* Covers the entire viewport */
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5); /* Transparent black */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000; /* Ensure it's on top of other content */
+  .dashed-circle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 60px; /* Adjust size as needed */
+    height: 60px; /* Adjust size as needed */
+    margin-top: -30px; /* Half of the height */
+    margin-left: -30px; /* Half of the width */
+    border: 2px dashed red; /* Adjust color and dash style as needed */
+    border-radius: 50%;
+    pointer-events: none; /* Prevent the circle from capturing mouse events */
+  }
 `;

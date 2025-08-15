@@ -1,186 +1,509 @@
-import React, { useEffect, useState } from "react";
-import { ContainerInfo, Wrapper, Container } from "./element";
-import { Select, MenuItem, FormControl, Box } from "@mui/material";
-import { useSharedState } from "../../../context/SharedStateContext";
+import AddIcon from "@mui/icons-material/Add";
+import Button from "@mui/material/Button";
+import Skeleton from "@mui/material/Skeleton";
+import Switch from "@mui/material/Switch";
+import Image from "next/image";
+import React, { useEffect, useRef, useState } from "react";
+import { postSimulationFunction } from "../../../api/saga";
 import {
-  getAmenitiesSubCategoryFunction,
-  getPOICategorySimulationFunction,
-} from "../../../api/saga";
-import { CustomTooltip } from "../../../utils/formatter";
-import InfoIcon from "@mui/icons-material/Info";
+  ContentWrapper,
+  SummaryWrapper,
+  Wrapper,
+  WrapperCalculation,
+} from "./element";
+import { useSharedState } from "../../../context/SharedStateContext";
+const SummaryList = ({
+  miniReload,
+  type,
+  data,
+  key,
+  setMiniReload,
+  setTotalNewScore,
+  setNewPOI,
+  reset,
+  setDeletedCategory,
+  newSummaryPOI,
+}) => {
+  const [modifyPOI, setModifyPOI] = useState(false);
+  const [value, setValue] = useState(0);
+  const [deleteCategory, setDeleteCategory] = useState(false);
+  const [modifyNumberPoi, setModifyNumberPoi] = useState(false);
 
-const Summary = ({ setFinalDemandParameter }) => {
-  const { sharedValue, cityDetail } = useSharedState();
+  const incrementNumber = (category) => {
+    setMiniReload(!miniReload);
+    setModifyNumberPoi(true);
+    if (value < 10) {
+      setValue((prevNumber) => {
+        const newValue = prevNumber + 1;
+        return newValue;
+      });
 
-  const [categoryList, setCategoryList] = useState([]); //category list
-  const [subList, setSubList] = useState([]); //subcategory list
+      setNewPOI((prevPOI) => {
+        const currentValue = prevPOI[category] || 0;
+        const newValue = currentValue + 1;
+        return {
+          ...prevPOI,
+          [category]: newValue,
+        };
+      });
+    }
+  };
 
-  const [subSelected, setSubSelected] = useState("");
-  const [categorySelected, setCategoryValueSelected] = useState("healthcare");
+  const decreaseNumber = (category) => {
+    setMiniReload(!miniReload);
+    setModifyNumberPoi(true);
 
+    setValue((prevNumber) => {
+      const newValue = prevNumber - 1;
+      return newValue;
+    });
+    setNewPOI((prevPOI) => {
+      const currentValue = prevPOI[category] || 0;
+      const newValue = currentValue - 1;
+      return {
+        ...prevPOI,
+        [category]: newValue,
+      };
+    });
+  };
+
+  const editPoi = (category) => {
+    setMiniReload(!miniReload);
+    setModifyPOI(true);
+    setValue(1); // Start from 1 when editing
+    setModifyNumberPoi(true);
+    setNewPOI((prevPOI) => {
+      return {
+        ...prevPOI,
+        [category]: 1,
+      };
+    });
+  };
+  const initialRender = useRef(true);
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        if (sharedValue) {
-          const result = await getPOICategorySimulationFunction(
-            sharedValue || "singapore"
-          );
-          if (result) {
-            const filteredData =
-              sharedValue === "new_york"
-                ? result.data.filter(
-                    (item) =>
-                      item.category !== "food" && item.category !== "retail"
-                  )
-                : result.data;
+    if (initialRender.current) {
+      initialRender.current = false;
+      return;
+    }
+    setModifyNumberPoi(false);
+    if (reset) {
+      setModifyPOI(false);
+      setValue(0);
+      setTotalNewScore(0);
+      setNewPOI({});
+    }
+  }, [newSummaryPOI, reset]);
 
-            setCategoryList(filteredData);
-          }
-        }
-
-        if (categorySelected) {
-          const formData = new FormData();
-          formData.append("category", categorySelected);
-          formData.append("country", sharedValue);
-          const result = await getAmenitiesSubCategoryFunction(formData);
-          if (result) {
-            setSubList(result.data);
-          }
-        }
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    };
-
-    fetchData();
-  }, [sharedValue, categorySelected]);
-  const handleChange = (event) => {
-    setCategoryValueSelected(event.target.value);
-    setSubSelected("");
+  const handleIcon = (type, category) => {
+    if (type === "delete") {
+      setDeleteCategory(false);
+      setDeletedCategory((prev) => [...prev, category]);
+    } else {
+      setDeleteCategory(true);
+      setDeletedCategory((prev) => prev.filter((item) => item !== category));
+    }
   };
 
-  const handleChangeSub = (event) => {
-    setSubSelected(event.target.value);
-    const newFormData = new FormData();
-    newFormData.append("subcategory", event.target.value); // Append file
-    newFormData.append("category", categorySelected); // Append file
-    newFormData.append("country", sharedValue); // Append file
-    setFinalDemandParameter(newFormData);
-  };
-
-  function formatValValue(val) {
-    if (!val || typeof val !== "string") return "";
-
-    return val
-      .replace(/_/g, " ") // Replace underscores with spaces
-      .split(" ") // Split into words
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1)) // Capitalize first letter of each word
-      .join(" "); // Join words back together
-  }
-
-  const colorRanges = [
-    { color: "#989898", description: "No Amenities Gap" },
-    { color: "#f6b108", description: " Low Amenities Gap" },
-    { color: "#ee3d14", description: " Med. Amenities Gap " },
-    { color: "#960017", description: "High Amenities Gap " },
-  ];
-
-  const InfoTooltipContent = () => {
-    return (
-      <div>
-        <p style={{ fontWeight: "normal", textAlign: "justify" }}>
-          The amenities gap is based on the number of people aged 65+ and the
-          expected demand in the area, helping estimate how many amenities are
-          needed. The gap is divided into four levels:
-        </p>
-        <ul>
-          <li>No amenities gap: 1–2 additional amenities needed</li>
-          <li>Low amenities gap: 3–5 additional amenities needed</li>
-          <li>Med. amenities gap: 5–9 additional amenities needed</li>
-          <li>High amenities gap: 10 or more additional amenities needed</li>
-        </ul>
-      </div>
-    );
-  };
   return (
-    <Wrapper>
-      <div className="dropdown-section">
-        <FormControl fullWidth>
-          <Select
-            value={categorySelected}
-            onChange={handleChange}
-            style={{ background: "white", border: "1px solid" }}
-          >
-            {categoryList?.map((val) => (
-              <MenuItem key={val.description} value={val.category}>
-                {val.title}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
-        <FormControl fullWidth>
-          <Select
-            disabled={!categorySelected}
-            value={subSelected}
-            onChange={handleChangeSub}
-            style={{ background: "white", border: "1px solid" }}
-          >
-            {subList?.map((val) => (
-              <MenuItem key={val.description} value={val.value}>
-                {formatValValue(val.value)}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+    <SummaryWrapper
+      currentScore={data?.score}
+      newScore={newSummaryPOI?.new_score?.[data?.category]}
+      id={key}
+      style={type === "title" ? { border: "none" } : {}}
+    >
+      <div>
+        {data?.category || data?.icon ? (
+          <Image
+            src={`/icons_maki/${data?.icon}.svg`}
+            alt="Icon"
+            width={20}
+            height={20}
+          />
+        ) : (
+          <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
+        )}
       </div>
-
-      <ContainerInfo>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "row",
-            justifyContent: "space-between",
-          }}
-        >
-          <h2 style={{ marginBottom: "0px", fontSize: "24px" }}>Legend</h2>
-          <CustomTooltip placement="top-start" title={<InfoTooltipContent />}>
-            <Box
-              sx={{
-                display: "flex",
-                gap: "5px",
-                alignItems: "center",
-                cursor: "pointer",
-                color: "black",
-                "&:hover": { color: "#625ADF" }, // ✅ Both icon & text change color on hover
-              }}
-            >
-              <InfoIcon sx={{ fontSize: 20 }} />
-              <p style={{ margin: 0 }}>Info</p>
-            </Box>
-          </CustomTooltip>
+      <div className="content">
+        <div>
+          <div className="title-score">
+            <p className="t14-regular grey">{`${data?.poi_count} ${data?.title}`}</p>
+            <div className="current-box t12-bold">{data?.score}</div>
+          </div>
         </div>
 
-        <Container>
-          {colorRanges.map((val, index) => {
-            return (
-              <div className="item-color" key={index}>
-                <div
-                  style={{
-                    backgroundColor: val.color,
-                    width: "15px",
-                    height: "15px",
-                    border: "1px solid",
-                  }}
-                ></div>
-                <div>
-                  <span>{val.description}</span>
+        <div>
+          {!reset && newSummaryPOI?.new_score?.[data?.category] ? (
+            <div className="title-score">
+              {value > 0 && (
+                <>
+                  <p className="t14-regular grey">
+                    {data?.poi_count + value} {data?.title}
+                  </p>
+                </>
+              )}
+              {modifyNumberPoi ? (
+                <div className="box-empty t12-bold">...</div>
+              ) : value > 0 ? (
+                <>
+                  <span className="primary" style={{ float: "right" }}>
+                    New
+                  </span>
+                  <div className="new-box t12-bold">
+                    {newSummaryPOI?.new_score?.[data?.category]}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        <hr />
+        <div style={{ float: "left" }}>
+          <Switch
+            size="small"
+            checked={deleteCategory}
+            onChange={() =>
+              handleIcon(deleteCategory ? "delete" : "add", data.category)
+            }
+          />
+        </div>
+        <div className="title-score" style={{ float: "right" }}>
+          {modifyPOI && value > 0 ? (
+            <div className="modify-section no-select">
+              <span onClick={() => decreaseNumber(data.category)}> - </span>
+              <label> {value} </label>
+              <span onClick={() => incrementNumber(data.category)}> + </span>
+            </div>
+          ) : (
+            <div>
+              <button
+                className="styled-button primary"
+                onClick={() => editPoi(data.category)}
+              >
+                <AddIcon fontSize="small" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </SummaryWrapper>
+  );
+};
+const Summary = ({
+  categoryCountryList,
+  streetName,
+  poiData,
+  loadingsummaryPOI,
+  summaryPOI,
+  generateTotalScoreProps,
+  setDeletedCategory,
+  viewport,
+}) => {
+  const [miniReload, setMiniReload] = useState(true);
+  const { totalNewScore, setTotalNewScore } = generateTotalScoreProps;
+  const [generateValue, setGenerateValue] = useState(false);
+  const [newPOI, setNewPOI] = useState({});
+  const [reset, setReset] = useState(null);
+  const [newSummaryPOI, setNewSummaryPOI] = useState([]);
+  const { sharedValue } = useSharedState();
+
+  const [totalUpdatePOI, setTotalUpdatePOI] = useState(0);
+  const initialData = [
+    {
+      category: "childcare_facility",
+      icon: "school",
+      poi_count: 0,
+      score: 0,
+      title: "Childcare",
+    },
+    {
+      category: "community_center",
+      icon: "residential-community",
+      poi_count: 0,
+      score: 0,
+      title: "Community",
+    },
+    {
+      category: "food_access",
+      icon: "restaurant",
+      poi_count: 0,
+      score: 0,
+      title: "Food",
+    },
+    {
+      category: "greenspace",
+      icon: "park",
+      poi_count: 0,
+      score: 0,
+      title: "Greenspace",
+    },
+    {
+      category: "primary_healthcare",
+      icon: "hospital",
+      poi_count: 0,
+      score: 0,
+      title: "Healthcare",
+    },
+    {
+      category: "public_transit",
+      icon: "bus",
+      poi_count: 0,
+      score: 0,
+      title: "Transport",
+    },
+    {
+      category: "retail",
+      icon: "shop",
+      poi_count: 0,
+      score: 0,
+      title: "Retail",
+    },
+    {
+      category: "sports_recreation",
+      icon: "tennis",
+      poi_count: 0,
+      score: 0,
+      title: "Sports",
+    },
+  ];
+
+  useEffect(() => {
+    setNewPOI({});
+  }, [poiData]);
+
+  useEffect(() => {
+    setReset(true);
+    setNewPOI({});
+    setTotalUpdatePOI(0);
+  }, [viewport]);
+
+  let present_score = summaryPOI?.poi?.reduce((acc, val) => {
+    acc[val.category] = val.score;
+    return acc;
+  }, {});
+
+  let present_poi = summaryPOI?.poi?.reduce((acc, val) => {
+    acc[val.category] = val.poi_count;
+    return acc;
+  }, {});
+
+  let necessary_pois_count = summaryPOI?.poi?.reduce((acc, val) => {
+    if (val.necessary_pois_count != null) {
+      acc[val.category] = val.necessary_pois_count;
+    }
+    return acc;
+  }, {});
+  const handleReset = async () => {
+    setReset(true);
+    setNewPOI({});
+    setTotalUpdatePOI(0);
+    const initialCategory = {
+      healthcare: 0,
+      community: 0,
+      food: 0,
+      greenspace: 0,
+      safety: 0,
+      transport: 0,
+      retail: 0,
+      sports: 0,
+      childcare: 0,
+    };
+
+    let payload = {
+      coordinates: summaryPOI.coordinates,
+      city: sharedValue,
+      score: present_score,
+      poi_count: present_poi,
+      necessary_pois_count: necessary_pois_count,
+      new_poi: initialCategory,
+      total_score: summaryPOI.total_score,
+      average_score: summaryPOI.average_score,
+    };
+
+    const result = await postSimulationFunction(payload);
+    if (result.status === 200) {
+      setNewSummaryPOI(result.data);
+      setTotalNewScore(result.data.new_average_score);
+      setGenerateValue(false);
+    }
+  };
+  const handleApply = async () => {
+    setReset(false);
+
+    let payload = {
+      coordinates: summaryPOI.coordinates,
+      city: sharedValue,
+      score: present_score,
+      poi_count: present_poi,
+      necessary_pois_count: necessary_pois_count,
+      new_poi: newPOI,
+      total_score: summaryPOI.total_score,
+      average_score: summaryPOI.average_score,
+    };
+    const totalCalculationPOI = Object.values(newPOI).reduce(
+      (sum, value) => sum + value,
+      0
+    );
+
+    const result = await postSimulationFunction(payload);
+    if (result.status === 200) {
+      setNewSummaryPOI(result.data);
+      setTotalNewScore(result.data.new_average_score);
+      setGenerateValue(false);
+      setTotalUpdatePOI(totalCalculationPOI);
+    }
+  };
+
+  const currentTotal = summaryPOI?.poi?.reduce(
+    (total, item) => total + item.poi_count,
+    0
+  );
+
+  return (
+    <Wrapper>
+      <p className="t18-semibold">Selected Area </p>
+      <div style={{ display: "flex", flexDirection: "row", gap: "0.51rem" }}>
+        <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
+        <p className="t14-bold">
+          {poiData?.metadata?.placename?.text || streetName || "..."}
+        </p>
+      </div>
+      <p className="t16-semibold">Amenities Access Score</p>
+      <WrapperCalculation
+        currentTotal={summaryPOI?.average_score}
+        totalNewScore={totalNewScore}
+      >
+        <div className="current-total">
+          <div>
+            <label className="t14-regular">Current</label>
+            <br />
+            <label className="grey t12-medium ">
+              {loadingsummaryPOI ? "0" : currentTotal || 0} exisiting POI
+            </label>
+          </div>
+          <div className="t14-bold current-box">
+            {loadingsummaryPOI
+              ? "..."
+              : summaryPOI?.average_score?.toFixed(2) || 0.0}{" "}
+          </div>
+        </div>
+        <div className="new-total">
+          <div>
+            <label className="primary t14-regular">New</label>
+            <br />
+            <label className="grey t12-medium ">
+              {totalUpdatePOI} added POI
+            </label>
+          </div>
+          <div className="t14-bold new-box">
+            {generateValue || loadingsummaryPOI
+              ? "..."
+              : totalNewScore?.toFixed(2) || 0.0}
+          </div>
+        </div>
+      </WrapperCalculation>
+      <br />
+
+      <p className="t14-bold">
+        General POIs within 400 m radius
+        <br />
+        <span
+          className="t12-regular"
+          style={{ fontWeight: "normal", color: "grey" }}
+        >
+          <i>Public Safety POIs within 5Km radius</i>
+        </span>
+      </p>
+
+      {loadingsummaryPOI ? (
+        <div style={{ textAlign: "right" }}>
+          <Button variant="outlined" className="t14-semibold btnApply">
+            <Skeleton variant="text" width={30} />
+          </Button>
+
+          <Button
+            variant="contained"
+            color="primary"
+            className="t14-semibold btnApply"
+            style={{ marginLeft: "10px" }}
+          >
+            <Skeleton variant="text" width={30} />
+          </Button>
+        </div>
+      ) : (
+        <div style={{ textAlign: "right" }}>
+          <Button
+            variant="outlined"
+            className="t14-semibold btnApply"
+            onClick={handleReset}
+          >
+            Reset
+          </Button>
+
+          <Button
+            variant="contained"
+            color="primary"
+            className="t14-semibold btnApply"
+            onClick={handleApply}
+            style={{ marginLeft: "10px" }}
+          >
+            Apply
+          </Button>
+        </div>
+      )}
+      <ContentWrapper>
+        {!loadingsummaryPOI && summaryPOI && summaryPOI?.poi?.length > 0
+          ? summaryPOI?.poi
+              ?.filter((item) =>
+                categoryCountryList?.some(
+                  (cat) => cat?.category === item?.category
+                )
+              )
+              ?.map((val, index) => (
+                <div key={index + "_summary"}>
+                  <SummaryList
+                    setNewPOI={setNewPOI}
+                    setMiniReload={setMiniReload}
+                    data={val}
+                    type="info"
+                    setTotalNewScore={setTotalNewScore}
+                    reset={reset}
+                    setDeletedCategory={setDeletedCategory}
+                    newSummaryPOI={newSummaryPOI}
+                  />
                 </div>
-              </div>
-            );
-          })}
-        </Container>
-      </ContainerInfo>
+              ))
+          : initialData.map((data, key) => {
+              return (
+                <SummaryWrapper key={key} id={key}>
+                  <div>
+                    <Image
+                      src={`/icons_maki/${data?.icon}.svg`}
+                      alt="Icon"
+                      width={20}
+                      height={20}
+                    />
+                  </div>
+                  <div className="content">
+                    <div>
+                      <Skeleton animation="wave" width={"100%"} />
+                    </div>
+                    <div className="title-score">
+                      <div>
+                        <Skeleton
+                          variant="rectangular"
+                          width={120}
+                          height={60}
+                        />
+                      </div>
+                      <div>
+                        <Skeleton variant="circular" width={40} height={40} />
+                      </div>
+                    </div>
+                  </div>
+                </SummaryWrapper>
+              );
+            })}
+      </ContentWrapper>
     </Wrapper>
   );
 };
