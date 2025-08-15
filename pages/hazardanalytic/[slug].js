@@ -21,22 +21,22 @@ const Accessibility = () => {
 
   const MenuList = [
     {
-      name: "CityData",
+      name: "NK x CityData",
       icon: "/icons/monitorActive.svg",
       slug: "citydata",
-      isEnabled: subFeatures?.citydata,
+      isEnabled: subFeatures?.nkxcitydata,
     },
     {
-      name: "Reachability",
+      name: "Reachability Analyzer",
       icon: "/icons/monitorActive.svg",
       slug: "reachability",
-      isEnabled: subFeatures?.reachability,
+      isEnabled: subFeatures?.reachabilityanalyzer,
     },
     {
-      name: "Amenities Loss Simulator",
+      name: "Amenities Loss Analyzer",
       icon: "/icons/monitorActive.svg",
       slug: "amenitiesloss",
-      isEnabled: subFeatures?.amenities_loss_simulator,
+      isEnabled: subFeatures?.amenitieslossanalyzer,
     },
   ];
 
@@ -62,24 +62,24 @@ const Accessibility = () => {
   const handleDrawerClose = () =>
     setStateDrawer((prevState) => ({ ...prevState, drawerOpen: false }));
   const renderComponent = (slug) => {
-    const { citydata, amenities_loss_simulator, reachability } =
+    const { nkxcitydata, amenitieslossanalyzer, reachabilityanalyzer } =
       cityDetail?.section_visibility?.explore_infrastructure?.hazard_analytics
         ?.sub_features || {};
     if (slug === "citydata") {
       return (
-        <FeatureGuard enabled={citydata}>
+        <FeatureGuard enabled={nkxcitydata}>
           <CityDataComponent />
         </FeatureGuard>
       );
     } else if (slug === "amenitiesloss") {
       return (
-        <FeatureGuard enabled={amenities_loss_simulator}>
+        <FeatureGuard enabled={amenitieslossanalyzer}>
           <AmenitiesLossSimulator />
         </FeatureGuard>
       );
     } else if (slug === "reachability") {
       return (
-        <FeatureGuard enabled={reachability}>
+        <FeatureGuard enabled={reachabilityanalyzer}>
           <>Work on progress</>
         </FeatureGuard>
       );
