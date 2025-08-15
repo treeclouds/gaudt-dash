@@ -21,7 +21,7 @@ const Accessibility = () => {
 
   const MenuList = [
     {
-      name: "City Data",
+      name: "CityData",
       icon: "/icons/monitorActive.svg",
       slug: "citydata",
       isEnabled: subFeatures?.citydata,
