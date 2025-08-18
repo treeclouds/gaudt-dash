@@ -9,13 +9,11 @@ import Layout from "../../components/layout";
 import { Traffic } from "./traffic";
 import { Congestion } from "./congestion";
 import { Forecasting } from "./forecasting";
-import { Map } from "../../components/map/";
 import useTranslation from "next-translate/useTranslation";
 import Image from "next/image";
 import { liveTraffic } from "../../api";
 import { FeatureGuard, GlossaryComponent } from "../../components";
 import { useRouter } from "next/router";
-import MapAlternative from "../../components/mapAlternative";
 import { useSharedState } from "../../context/SharedStateContext";
 
 // Variable Constant

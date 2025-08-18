@@ -68,7 +68,10 @@ export default function MapAlternative({ filter, count }) {
 
         // Check if trafficData and filter are valid
         if (!trafficData?.features || !filter || !filter[0]) {
-          console.log("Invalid traffic data or filter", { trafficData, filter });
+          console.log("Invalid traffic data or filter", {
+            trafficData,
+            filter,
+          });
           return;
         }
 
@@ -122,7 +125,7 @@ export default function MapAlternative({ filter, count }) {
     <Map
       onLoad={onMapLoad}
       ref={mapRef}
-      viewState={{
+      initialViewState={{
         longitude: lngLat.lng,
         latitude: lngLat.lat,
         zoom: zoom,

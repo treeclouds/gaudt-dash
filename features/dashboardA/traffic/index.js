@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import { Table } from "../../../components/table";
 import styles from "./traffic.module.css";
 import { CardFrom } from "./components/cardFrom";
 import { CardTime, formatCurrency } from "./components/cardTime";
-import { DropDown } from "../../../components/inputs/dropdown";
 import MapAlternative from "../../../components/mapAlternative";
 import { MonitorTable } from "../../../api";
 import { formatDate } from "../formatDate";
