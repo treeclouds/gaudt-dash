@@ -66,9 +66,15 @@ export default function MapAlternative({ filter, count }) {
             ? await liveTraffic()
             : await liveTrafficV3(sharedValue);
 
+        // Check if trafficData and filter are valid
+        if (!trafficData?.features || !filter || !filter[0]) {
+          console.log("Invalid traffic data or filter", { trafficData, filter });
+          return;
+        }
+
         const lines = {
           features: trafficData.features.filter(
-            (f) => f.properties.Route_Name === filter[0].value
+            (f) => f.properties?.Route_Name === filter[0]?.value
           ),
           type: "FeatureCollection",
         };

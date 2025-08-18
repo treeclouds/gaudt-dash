@@ -17,7 +17,7 @@ export const Forecasting = ({ filter, count, setCount, allData }) => {
 
   useEffect(() => {
     //get time
-    if (allData.features) {
+    if (allData?.features) {
       const date = formatDate(allData.features[0].properties.ts_unix * 1000)
       setDate(
         `${date.toString().split(", ")[2]}, ${date.toString().split(", ")[0]} ${

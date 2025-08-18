@@ -29,7 +29,7 @@ export const Congestion = ({
   useEffect(() => {
     //get time of summary
     try {
-      if (allData.features) {
+      if (allData?.features) {
         const date = formatDate(allData.features[0].properties.ts_unix * 1000)
         setDate(
           `${date.toString().split(", ")[2]}, ${
@@ -39,6 +39,7 @@ export const Congestion = ({
       }
     } catch (error) {
       console.log(error)
+      setDate("") // Set safe default on error
     }
   }, [allData, speedPos, volumePos, costPos, filter])
 

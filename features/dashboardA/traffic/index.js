@@ -51,7 +51,7 @@ export const Traffic = ({ filter, menu, allData, count, setCount }) => {
     try {
       // setData(MonitorTable(pageTable))
 
-      if (allData.features) {
+      if (allData?.features) {
         const date = formatDate(allData.features[0].properties.ts_unix * 1000);
         setDate(
           `${date.toString().split(", ")[2]}, ${
@@ -59,21 +59,31 @@ export const Traffic = ({ filter, menu, allData, count, setCount }) => {
           } ${date.toString().split(", ")[1]}`
         );
       }
+      
+      // Check if allData and allData.features exist before filtering
+      if (!allData || !allData.features) {
+        setDataPerRoad([]);
+        return;
+      }
+      
       if (filter.length > 1) {
         const newData = allData.features
-          .filter((a) => a.properties.Route_Name === filter[1].value)
+          .filter((a) => a.properties?.Route_Name === filter[1]?.value)
           .map((a) => a.properties);
         setDataPerRoad(newData);
       } else if (filter.length > 0) {
         const newData = allData.features
-          .filter((a) => a.properties.Route_Name === filter[0].value)
+          .filter((a) => a.properties?.Route_Name === filter[0]?.value)
           .map((a) => a.properties);
         setDataPerRoad(newData);
       } else {
-        setDataPerRoad({});
+        setDataPerRoad([]);
       }
     } catch (error) {
       console.log(error);
+      // Set safe defaults on error
+      setDataPerRoad([]);
+      setDate("");
     }
   }, [filter, allData]);
 
