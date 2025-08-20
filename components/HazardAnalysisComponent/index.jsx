@@ -81,6 +81,8 @@ const HazardAnalysis = () => {
   const [isClick, setIsClick] = useState(false);
   const [origin, setOrigin] = useState(null);
   const [destination, setDestination] = useState(null);
+  // Point placement mode
+  const [isPlacingPoint, setIsPlacingPoint] = useState(false);
 
   const getModeIconPath = (mode) => {
     switch (mode) {
@@ -190,6 +192,30 @@ const HazardAnalysis = () => {
       };
     }
   }, [startPoint, endPoint]);
+  const addFinalPoint = (shapeId, lngLat, color = "#e11d48") => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+
+    map.addSource(shapeId, {
+      type: "geojson",
+      data: {
+        type: "Feature",
+        geometry: { type: "Point", coordinates: lngLat }, // [lng, lat]
+      },
+    });
+
+    map.addLayer({
+      id: shapeId,
+      type: "circle",
+      source: shapeId,
+      paint: {
+        "circle-radius": 6,
+        "circle-color": color,
+        "circle-stroke-width": 2,
+        "circle-stroke-color": "#ffffff",
+      },
+    });
+  };
 
   // Helper functions for creating shapes
   const createCircleCoordinates = (center, radiusInKm) => {
@@ -442,6 +468,7 @@ const HazardAnalysis = () => {
     if (shapeId.includes("circle")) return "#007cbf";
     if (shapeId.includes("square")) return "#28a745";
     if (shapeId.includes("polygon")) return "#ff6b35";
+    if (shapeId.includes("point")) return "#e11d48";
     return "#007cbf";
   };
 
@@ -450,12 +477,24 @@ const HazardAnalysis = () => {
     const map = mapRef.current?.getMap();
     if (!map || !map.getLayer(shapeId)) return;
 
-    map.setPaintProperty(
-      shapeId,
-      "line-color",
-      isSelected ? "#ff0000" : getShapeColor(shapeId)
-    );
-    map.setPaintProperty(shapeId, "line-width", isSelected ? 4 : 3);
+    const layer = map.getLayer(shapeId);
+    if (!layer) return;
+
+    if (layer.type === "line") {
+      map.setPaintProperty(
+        shapeId,
+        "line-color",
+        isSelected ? "#ff0000" : getShapeColor(shapeId)
+      );
+      map.setPaintProperty(shapeId, "line-width", isSelected ? 4 : 3);
+    } else if (layer.type === "circle") {
+      map.setPaintProperty(
+        shapeId,
+        "circle-color",
+        isSelected ? "#ff0000" : getShapeColor(shapeId)
+      );
+      map.setPaintProperty(shapeId, "circle-radius", isSelected ? 8 : 6);
+    }
   };
 
   // Function to handle polygon clicks
@@ -490,7 +529,8 @@ const HazardAnalysis = () => {
       if (
         layerId.includes("circle-") ||
         layerId.includes("square-") ||
-        layerId.includes("polygon-")
+        layerId.includes("polygon-") ||
+        layerId.includes("point-")
       ) {
         // Remove -fill suffix if present
         clickedShapeId = layerId.replace("-fill", "");
@@ -635,6 +675,8 @@ const HazardAnalysis = () => {
         setDrawnPolygons((prev) =>
           prev.filter((polygon) => polygon.id !== selectedShapeId)
         );
+      } else if (selectedShapeId.includes("point")) {
+        setDrawnPoints((prev) => prev.filter((p) => p.id !== selectedShapeId));
       }
 
       setSelectedShapeId(null);
@@ -692,7 +734,18 @@ const HazardAnalysis = () => {
         },
       });
     });
-
+    drawnPoints.forEach((pt) => {
+      features.push({
+        type: "Feature",
+        properties: {
+          shapeType: "point",
+        },
+        geometry: {
+          type: "Point",
+          coordinates: pt.coordinates, // [lng, lat]
+        },
+      });
+    });
     return {
       type: "FeatureCollection",
       features: features,
@@ -864,6 +917,22 @@ const HazardAnalysis = () => {
 
       // Combined click handler for all modes
       const handleMapClick = (e) => {
+        // Priority 0: Point placement
+        if (isPlacingPoint && drawingType === "point") {
+          const lngLat = [e.lngLat.lng, e.lngLat.lat]; // [lng, lat]
+          const pointId = `point-${Date.now()}`;
+
+          addFinalPoint(pointId, lngLat);
+          setDrawnPoints((prev) => [
+            ...prev,
+            { id: pointId, type: "point", coordinates: lngLat },
+          ]);
+
+          // end point mode after one placement (same behavior as circle/square)
+          setIsPlacingPoint(false);
+          setDrawingType(null);
+          return;
+        }
         // Priority 1: Polygon drawing
         if (isDrawingPolygon) {
           handlePolygonClick(e);
@@ -965,7 +1034,7 @@ const HazardAnalysis = () => {
       ref={mapRef}
       initialViewState={{
         longitude: viewport.longitude || startPoint?.longitude,
-        latitude: viewport.latitude || endpoint?.longitude,
+        latitude: viewport.latitude || endPoint?.latitude,
         zoom: viewport.zoom,
         maxZoom: 15,
       }}
@@ -1252,6 +1321,32 @@ const HazardAnalysis = () => {
               >
                 🔺 {isDrawingPolygon ? "Drawing..." : "Polygon"}
               </button>
+              <button
+                onClick={() => {
+                  console.log("Starting point placement");
+                  setIsPlacingPoint(true);
+                  setDrawingType("point");
+                  setDisplayRoadMode(false);
+                  setSelectionMode(false);
+                  setIsInteractiveDrawing(false);
+                  setIsMouseDown(false);
+                  setIsDrawingPolygon(false);
+                  if (tempPolygonId) cancelPolygon();
+                }}
+                style={{
+                  padding: "6px 8px",
+                  backgroundColor: isPlacingPoint ? "#e11d48" : "#ef4444",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "4px",
+                  cursor: "pointer",
+                  fontSize: "11px",
+                  flex: "1",
+                  minWidth: "60px",
+                }}
+              >
+                📍 {isPlacingPoint ? "Placing..." : "Point"}
+              </button>
             </div>
             {isDrawingPolygon && (
               <div style={{ marginTop: "6px", display: "flex", gap: "4px" }}>
@@ -1431,6 +1526,7 @@ const HazardAnalysis = () => {
                       ...drawnCircles,
                       ...drawnSquares,
                       ...drawnPolygons,
+                      ...drawnPoints,
                     ].forEach((shape) => {
                       if (map.getLayer(`${shape.id}-fill`)) {
                         map.removeLayer(`${shape.id}-fill`);
@@ -1446,7 +1542,7 @@ const HazardAnalysis = () => {
                     if (tempShapeId) removeTempShape(tempShapeId);
                     if (tempPolygonId) cancelPolygon();
                   }
-
+                  setDrawnPoints([]);
                   setDrawnCircles([]);
                   setDrawnSquares([]);
                   setDrawnPolygons([]);
@@ -1517,7 +1613,10 @@ const HazardAnalysis = () => {
         >
           <strong>Status:</strong>
           <br />• Shapes:{" "}
-          {drawnCircles.length + drawnSquares.length + drawnPolygons.length}
+          {drawnCircles.length +
+            drawnSquares.length +
+            drawnPolygons.length +
+            drawnPoints.length}
           <br />• Active Mode:{" "}
           {isInteractiveDrawing
             ? `Drawing ${drawingType}`
