@@ -20,13 +20,16 @@ const Menu = ({ MenuList, setOpen, open }) => {
     }
   };
 
+  const titles = {
+    citydata: "Hazard Analytics - NX x CityData",
+    reachability: "Hazard Analytics - Reachability Analyzer",
+  };
   return (
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
       <Head>
         <title>
-          {router.query.slug === "main"
-            ? "DRT Sites Analytics"
-            : "DRT Sites Analytics"}
+          {titles[router.query.slug] ||
+            "Hazard Analytics - Amenities Loss Analyzer"}
         </title>
       </Head>
 
