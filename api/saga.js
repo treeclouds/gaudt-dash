@@ -805,6 +805,19 @@ export async function getAmenitiesGapFunction(payload) {
   });
 }
 
+export async function postRouteDiversionFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/haz/routediversion`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
 export async function getMultiModalAccessFunctions(payload) {
   return new Promise(async (resolve) => {
     axios

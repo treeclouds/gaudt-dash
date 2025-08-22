@@ -604,11 +604,7 @@ const HazardAnalysis = () => {
     drawnCircles.forEach((circle) => {
       features.push({
         type: "Feature",
-        properties: {
-          shapeType: "circle",
-          center: circle.center,
-          radius: circle.radius,
-        },
+        properties: {},
         geometry: {
           type: "Polygon",
           coordinates: [circle.coordinates],
@@ -620,11 +616,7 @@ const HazardAnalysis = () => {
     drawnSquares.forEach((square) => {
       features.push({
         type: "Feature",
-        properties: {
-          shapeType: "square",
-          corner1: square.corner1,
-          corner2: square.corner2,
-        },
+        properties: {},
         geometry: {
           type: "Polygon",
           coordinates: [square.coordinates],
@@ -647,9 +639,7 @@ const HazardAnalysis = () => {
     drawnPoints.forEach((pt) => {
       pointFeatures.push({
         type: "Feature",
-        properties: {
-          shapeType: "point",
-        },
+        properties: {},
         geometry: {
           type: "Point",
           coordinates: pt.coordinates, // [lng, lat]
@@ -664,6 +654,9 @@ const HazardAnalysis = () => {
       result.polygonbarriers = { features: polygonFeatures };
     }
 
+    if (pointFeatures.length > 0) {
+      result.barriers = { features: pointFeatures };
+    }
     return result;
   };
 
@@ -975,7 +968,13 @@ const HazardAnalysis = () => {
   ]);
 
   const handleMapClickCenterPoint = (event) => {
-    if (isInteractiveDrawing || isDrawingPolygon || selectionMode) return;
+    if (
+      isInteractiveDrawing ||
+      isDrawingPolygon ||
+      selectionMode ||
+      isPlacingPoint
+    )
+      return;
 
     const clickedLatitude = event.lngLat.lat;
     const clickedLongitude = event.lngLat.lng;
@@ -1168,6 +1167,7 @@ const HazardAnalysis = () => {
                   : "Square"}
               </button> */}
               <button
+                disabled={isDrawingPolygon}
                 onClick={() => {
                   console.log("Starting freeshape polygon drawing");
                   setIsDrawingPolygon(true);
@@ -1180,7 +1180,7 @@ const HazardAnalysis = () => {
                 }}
                 style={{
                   padding: "6px 8px",
-                  backgroundColor: isDrawingPolygon ? "#c53030" : "#ff6b35",
+                  backgroundColor: isDrawingPolygon ? "#ccc" : "#ff6b35",
                   color: "white",
                   border: "none",
                   borderRadius: "4px",
@@ -1192,7 +1192,8 @@ const HazardAnalysis = () => {
               >
                 🔺 {isDrawingPolygon ? "Drawing..." : "Polygon"}
               </button>
-              {/* <button
+              <button
+                disabled={isPlacingPoint}
                 onClick={() => {
                   console.log("Starting point placement");
                   setIsPlacingPoint(true);
@@ -1206,7 +1207,7 @@ const HazardAnalysis = () => {
                 }}
                 style={{
                   padding: "6px 8px",
-                  backgroundColor: isPlacingPoint ? "#e11d48" : "#ef4444",
+                  backgroundColor: isPlacingPoint ? "#ccc" : "#ef4444",
                   color: "white",
                   border: "none",
                   borderRadius: "4px",
@@ -1217,7 +1218,7 @@ const HazardAnalysis = () => {
                 }}
               >
                 📍 {isPlacingPoint ? "Placing..." : "Point"}
-              </button> */}
+              </button>
             </div>
             {isDrawingPolygon && (
               <div style={{ marginTop: "6px", display: "flex", gap: "4px" }}>

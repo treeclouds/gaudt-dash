@@ -14,6 +14,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import {
   getDirectionAPIFunction,
   getDirectionDetailsTransitOrDrivingFunction,
+  postRouteDiversionFunction,
 } from "../../api/saga";
 import Image from "next/image";
 import { useSharedState } from "../../context/SharedStateContext";
@@ -109,18 +110,13 @@ const HazardAnalysis = () => {
     if (startPoint !== null && endPoint !== null) {
       setLoading(true);
       const getDirection = async function () {
-        let payload = {
-          start: startPoint.join(","),
-          end: endPoint.join(","),
-          mode: "transit",
-        };
+        let payload = generateGeoJSONWithBarriers(
+          sharedValue,
+          `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`
+        );
 
         try {
-          const result = await getDirectionAPIFunction(
-            payload.start,
-            payload.end,
-            payload.mode
-          );
+          const result = await postRouteDiversionFunction(payload);
 
           if (result.status === 200) {
             setDirection(result.data);
@@ -191,7 +187,15 @@ const HazardAnalysis = () => {
         setMapDirectionDriving(null);
       };
     }
-  }, [startPoint, endPoint]);
+  }, [
+    startPoint,
+    endPoint,
+    drawnCircles,
+    drawnSquares,
+    drawnPolygons,
+    drawnPoints,
+  ]);
+
   const addFinalPoint = (shapeId, lngLat, color = "#e11d48") => {
     const map = mapRef.current?.getMap();
     if (!map) return;
@@ -685,18 +689,15 @@ const HazardAnalysis = () => {
   };
 
   // Function to generate GeoJSON FeatureCollection
-  const generateGeoJSONFeatureCollection = () => {
-    const features = [];
+  const generateGeoJSONWithBarriers = (city, coordinate) => {
+    const polygonFeatures = [];
+    const pointFeatures = [];
 
-    // Add circles
+    // Circles
     drawnCircles.forEach((circle) => {
-      features.push({
+      polygonFeatures.push({
         type: "Feature",
-        properties: {
-          shapeType: "circle",
-          center: circle.center,
-          radius: circle.radius,
-        },
+        properties: {},
         geometry: {
           type: "Polygon",
           coordinates: [circle.coordinates],
@@ -704,15 +705,11 @@ const HazardAnalysis = () => {
       });
     });
 
-    // Add squares
+    // Squares
     drawnSquares.forEach((square) => {
-      features.push({
+      polygonFeatures.push({
         type: "Feature",
-        properties: {
-          shapeType: "square",
-          corner1: square.corner1,
-          corner2: square.corner2,
-        },
+        properties: {},
         geometry: {
           type: "Polygon",
           coordinates: [square.coordinates],
@@ -720,36 +717,44 @@ const HazardAnalysis = () => {
       });
     });
 
-    // Add polygons
+    // Polygons
     drawnPolygons.forEach((polygon) => {
-      features.push({
+      polygonFeatures.push({
         type: "Feature",
-        properties: {
-          shapeType: "polygon",
-          pointCount: polygon.points.length,
-        },
+        properties: {},
         geometry: {
           type: "Polygon",
           coordinates: polygon.coordinates,
         },
       });
     });
+
+    // Points
     drawnPoints.forEach((pt) => {
-      features.push({
+      pointFeatures.push({
         type: "Feature",
-        properties: {
-          shapeType: "point",
-        },
+        properties: {},
         geometry: {
           type: "Point",
           coordinates: pt.coordinates, // [lng, lat]
         },
       });
     });
-    return {
-      type: "FeatureCollection",
-      features: features,
+
+    const result = {
+      city,
+      stops: coordinate,
     };
+
+    if (polygonFeatures.length > 0) {
+      result.polygonbarriers = { features: polygonFeatures };
+    }
+
+    if (pointFeatures.length > 0) {
+      result.barriers = { features: pointFeatures };
+    }
+
+    return result;
   };
 
   // Custom drawing functionality
@@ -1567,7 +1572,7 @@ const HazardAnalysis = () => {
               </button>
               <button
                 onClick={() => {
-                  const geoJsonCollection = generateGeoJSONFeatureCollection();
+                  const geoJsonCollection = generateGeoJSONWithBarriers();
                   console.log("=== GEOJSON FEATURECOLLECTION ===");
                   console.log(JSON.stringify(geoJsonCollection, null, 2));
                   console.log(geoJsonCollection);
