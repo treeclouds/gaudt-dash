@@ -1010,7 +1010,7 @@ const HazardAnalysis = () => {
     height: "100vh",
     latitude: -6.17468,
     longitude: 106.82744,
-    zoom: 12,
+    zoom: 14,
   });
 
   const { sharedValue, cityDetail } = useSharedState();
