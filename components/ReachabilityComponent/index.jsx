@@ -945,6 +945,35 @@ const HazardAnalysis = () => {
     }
   }, [sharedValue, cityDetail]);
 
+  useEffect(() => {
+    let isMounted = true;
+    const IsoChrone = async function () {
+      const payload = generateGeoJSONWithBarriers(
+        sharedValue,
+        viewport.longitude + "," + viewport.latitude
+      );
+
+      const result = await postReachabilityFunction(payload);
+      if (isMounted && result.status === 200) {
+        setIsoData(result.data);
+      }
+      return result;
+    };
+
+    IsoChrone();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [
+    viewport,
+    drawnCircles,
+    drawnSquares,
+    drawnPolygons,
+    drawnPoints,
+    sharedValue,
+  ]);
+
   const handleMapClickCenterPoint = (event) => {
     if (isInteractiveDrawing || isDrawingPolygon || selectionMode) return;
 
@@ -957,34 +986,6 @@ const HazardAnalysis = () => {
       latitude: clickedLatitude,
     });
   };
-
-  useEffect(() => {
-    const IsoChrone = async function () {
-      const payload = generateGeoJSONWithBarriers(
-        sharedValue,
-        viewport.longitude + "," + viewport.latitude
-      );
-
-      const result = await postReachabilityFunction(payload);
-      if (result.status === 200) {
-        setIsoData(result.data);
-      }
-      return result;
-    };
-
-    IsoChrone();
-
-    return () => {
-      setIsoData(null);
-    };
-  }, [
-    viewport,
-    drawnCircles,
-    drawnSquares,
-    drawnPolygons,
-    drawnPoints,
-    sharedValue,
-  ]);
 
   const commonMapView = (
     <Map
