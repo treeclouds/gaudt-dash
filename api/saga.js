@@ -604,6 +604,19 @@ export async function postSimulationFunction(param) {
   });
 }
 
+export async function postReachabilityFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/haz/servicearea`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
 export async function getProptechListDropdownFunction(location) {
   return new Promise(async (resolve) => {
     axios

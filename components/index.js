@@ -38,8 +38,10 @@ import HazardAnalysisComponent from "./HazardAnalysisComponent";
 import CityDataComponent from "./CityDataComponent";
 import MenuNavHazard from "./MenuNavHazard";
 import AmenitiesLossSimulator from "./AmenitiesLossSimulator";
+import Reachability from "./ReachabilityComponent";
 
 export {
+  Reachability,
   AmenitiesLossSimulator,
   FeatureGuard,
   HazardAnalysisComponent,

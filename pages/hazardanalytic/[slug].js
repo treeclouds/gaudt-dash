@@ -5,6 +5,7 @@ import {
   MenuNavHazard,
   NotSupportedPage,
   AmenitiesLossSimulator,
+  Reachability,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -80,7 +81,7 @@ const Accessibility = () => {
     } else if (slug === "reachability") {
       return (
         <FeatureGuard enabled={reachabilityanalyzer}>
-          <>Work on progress</>
+          <Reachability />
         </FeatureGuard>
       );
     } else {
