@@ -977,7 +977,14 @@ const HazardAnalysis = () => {
     return () => {
       setIsoData(null);
     };
-  }, [viewport, drawnCircles, drawnSquares, drawnPolygons, drawnPoints]);
+  }, [
+    viewport,
+    drawnCircles,
+    drawnSquares,
+    drawnPolygons,
+    drawnPoints,
+    sharedValue,
+  ]);
 
   const commonMapView = (
     <Map
@@ -987,7 +994,7 @@ const HazardAnalysis = () => {
         longitude: viewport.longitude,
         latitude: viewport.latitude,
         zoom: viewport.zoom,
-        maxZoom: 15,
+        maxZoom: 20,
       }}
       style={{ height: "94vh", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/streets-v12"

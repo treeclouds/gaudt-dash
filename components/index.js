@@ -34,7 +34,7 @@ import ProgressBar from "./ProgressBar";
 import ThreeDMap from "./ThreeDMap";
 import MapCesiumNix from "./MapCesiumNix";
 import FeatureGuard from "./FeatureGuard";
-import HazardAnalysisComponent from "./HazardAnalysisComponent";
+import RoadDiversionComponent from "./RoadDiversionComponent";
 import CityDataComponent from "./CityDataComponent";
 import MenuNavHazard from "./MenuNavHazard";
 import AmenitiesLossSimulator from "./AmenitiesLossSimulator";
@@ -44,7 +44,7 @@ export {
   Reachability,
   AmenitiesLossSimulator,
   FeatureGuard,
-  HazardAnalysisComponent,
+  RoadDiversionComponent,
   MapCesiumNix,
   CityDataComponent,
   MenuNavHazard,

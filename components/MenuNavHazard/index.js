@@ -13,6 +13,7 @@ const Menu = ({ MenuList, setOpen, open }) => {
       citydata: "/hazardanalytic/citydata",
       reachability: "/hazardanalytic/reachability",
       amenitiesloss: "/hazardanalytic/amenitiesloss",
+      routediversion: "/hazardanalytic/routediversion",
     };
 
     if (routes[slug]) {

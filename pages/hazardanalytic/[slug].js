@@ -6,6 +6,7 @@ import {
   NotSupportedPage,
   AmenitiesLossSimulator,
   Reachability,
+  RoadDiversionComponent,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -32,6 +33,12 @@ const Accessibility = () => {
       icon: "/icons/monitorActive.svg",
       slug: "reachability",
       isEnabled: subFeatures?.reachabilityanalyzer,
+    },
+    {
+      name: "Route Diversion Analyzer",
+      icon: "/icons/monitorActive.svg",
+      slug: "routediversion",
+      isEnabled: subFeatures?.routediversion,
     },
     {
       name: "Amenities Loss Analyzer",
@@ -63,7 +70,12 @@ const Accessibility = () => {
   const handleDrawerClose = () =>
     setStateDrawer((prevState) => ({ ...prevState, drawerOpen: false }));
   const renderComponent = (slug) => {
-    const { nkxcitydata, amenitieslossanalyzer, reachabilityanalyzer } =
+    const {
+      nkxcitydata,
+      amenitieslossanalyzer,
+      reachabilityanalyzer,
+      routediversion,
+    } =
       cityDetail?.section_visibility?.explore_infrastructure?.hazard_analytics
         ?.sub_features || {};
     if (slug === "citydata") {
@@ -82,6 +94,12 @@ const Accessibility = () => {
       return (
         <FeatureGuard enabled={reachabilityanalyzer}>
           <Reachability />
+        </FeatureGuard>
+      );
+    } else if (slug === "routediversion") {
+      return (
+        <FeatureGuard enabled={routediversion}>
+          <RoadDiversionComponent />
         </FeatureGuard>
       );
     } else {

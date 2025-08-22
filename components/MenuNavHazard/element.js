@@ -16,7 +16,7 @@ export const WrapperMenu = styled.div`
 
   .navBox {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     padding: 0px;
     gap: 30px;
 
