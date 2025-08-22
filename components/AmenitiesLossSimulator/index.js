@@ -64,7 +64,7 @@ const AccessibilityMenu = () => {
   const [viewport, setViewport] = useState({
     longitude: -73.9654,
     latitude: 40.7829,
-    zoom: 10,
+    zoom: 14,
   });
   const markerCoordinates = [viewport.longitude, viewport.latitude];
   const circleRadius = sharedValue === "singapore" ? 0.4 : 0.8; // in kilometers if singapore is 400m else 800m
@@ -147,8 +147,8 @@ const AccessibilityMenu = () => {
       setTotalNewScore(0);
     };
   }, [viewport, sharedValue]); // eslint-disable-line
-  const filteredDisplayCategory = initialCategories.filter(
-    (category) => !deletedCategory.includes(category)
+  const filteredDisplayCategory = initialCategories.filter((category) =>
+    deletedCategory.includes(category)
   );
   useEffect(() => {
     const initialCategories = [
@@ -277,17 +277,6 @@ const AccessibilityMenu = () => {
 
   return (
     <>
-      {/* <Wrapper>
-        <div>Filtersssssss</div>
-        <Search
-          locationClicked={poiData?.metadata?.placename?.text}
-          isOpen={isOpen}
-          setIsopen={setIsopen}
-          setViewport={setViewport}
-          viewport={viewport}
-          setMiniReload={setMiniReload}
-        />
-      </Wrapper> */}
       <div>
         {miniReload ? (
           <React.Fragment key="map-reload">{commonMapView}</React.Fragment>

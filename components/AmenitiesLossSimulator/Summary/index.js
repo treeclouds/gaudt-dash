@@ -1,4 +1,4 @@
-import AddIcon from "@mui/icons-material/Add";
+import RemoveIcon from "@mui/icons-material/Remove";
 import Button from "@mui/material/Button";
 import Skeleton from "@mui/material/Skeleton";
 import Switch from "@mui/material/Switch";
@@ -25,8 +25,8 @@ const SummaryList = ({
   newSummaryPOI,
 }) => {
   const [modifyPOI, setModifyPOI] = useState(false);
-  const [value, setValue] = useState(0);
-  const [deleteCategory, setDeleteCategory] = useState(false);
+  const [value, setValue] = useState(data?.poi_count ?? 0);
+  const [deleteCategory, setDeleteCategory] = useState(true);
   const [modifyNumberPoi, setModifyNumberPoi] = useState(false);
 
   const incrementNumber = (category) => {
@@ -70,7 +70,7 @@ const SummaryList = ({
   const editPoi = (category) => {
     setMiniReload(!miniReload);
     setModifyPOI(true);
-    setValue(1); // Start from 1 when editing
+    setValue(data?.poi_count);
     setModifyNumberPoi(true);
     setNewPOI((prevPOI) => {
       return {
@@ -88,7 +88,7 @@ const SummaryList = ({
     setModifyNumberPoi(false);
     if (reset) {
       setModifyPOI(false);
-      setValue(0);
+      setValue(data?.poi_count);
       setTotalNewScore(0);
       setNewPOI({});
     }
@@ -96,10 +96,10 @@ const SummaryList = ({
 
   const handleIcon = (type, category) => {
     if (type === "delete") {
-      setDeleteCategory(false);
+      setDeleteCategory(true);
       setDeletedCategory((prev) => [...prev, category]);
     } else {
-      setDeleteCategory(true);
+      setDeleteCategory(false);
       setDeletedCategory((prev) => prev.filter((item) => item !== category));
     }
   };
@@ -162,7 +162,7 @@ const SummaryList = ({
             size="small"
             checked={deleteCategory}
             onChange={() =>
-              handleIcon(deleteCategory ? "delete" : "add", data.category)
+              handleIcon(deleteCategory ? "add" : "delete", data.category)
             }
           />
         </div>
@@ -179,7 +179,7 @@ const SummaryList = ({
                 className="styled-button primary"
                 onClick={() => editPoi(data.category)}
               >
-                <AddIcon fontSize="small" />
+                <RemoveIcon fontSize="small" />
               </button>
             </div>
           )}
@@ -367,14 +367,14 @@ const Summary = ({
           {poiData?.metadata?.placename?.text || streetName || "..."}
         </p>
       </div>
-      <p className="t16-semibold">Amenities Access Score</p>
+      <p className="t16-semibold">Amenities Score</p>
       <WrapperCalculation
         currentTotal={summaryPOI?.average_score}
         totalNewScore={totalNewScore}
       >
         <div className="current-total">
           <div>
-            <label className="t14-regular">Current</label>
+            <label className="t14-regular">Current Score</label>
             <br />
             <label className="grey t12-medium ">
               {loadingsummaryPOI ? "0" : currentTotal || 0} exisiting POI
@@ -388,7 +388,9 @@ const Summary = ({
         </div>
         <div className="new-total">
           <div>
-            <label className="primary t14-regular">New</label>
+            <label className="primary t14-regular">
+              Score after amenities loss
+            </label>
             <br />
             <label className="grey t12-medium ">
               {totalUpdatePOI} added POI
