@@ -24,14 +24,13 @@ const Menu = ({ MenuList, setOpen, open }) => {
   const titles = {
     citydata: "Hazard Analytics - NX x CityData",
     reachability: "Hazard Analytics - Reachability Analyzer",
+    routediversion: " Hazard Analytics - Road Diversion",
+    amenitiesloss: " Hazard Analytics - Amenities Loss Analyzer",
   };
   return (
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
       <Head>
-        <title>
-          {titles[router.query.slug] ||
-            "Hazard Analytics - Amenities Loss Analyzer"}
-        </title>
+        <title>{titles[router.query.slug]}</title>
       </Head>
 
       <div className={`navBox`}>
