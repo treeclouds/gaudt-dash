@@ -11,11 +11,7 @@ import Map, {
 } from "react-map-gl";
 import EmptyContent from "./Components/EmptyContent";
 import "mapbox-gl/dist/mapbox-gl.css";
-import {
-  getDirectionAPIFunction,
-  getDirectionDetailsTransitOrDrivingFunction,
-  postRouteDiversionFunction,
-} from "../../api/saga";
+import { postRouteDiversionFunction } from "../../api/saga";
 import Image from "next/image";
 import { useSharedState } from "../../context/SharedStateContext";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
@@ -68,6 +64,7 @@ const HazardAnalysis = () => {
   // Road display states
   const [displayRoadMode, setDisplayRoadMode] = useState(false);
   const [direction, setDirection] = useState(null);
+  const [direction2, setDirection2] = useState(null);
   const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
   const [pointStartTransit, setTransitStartPoint] = useState([]);
   const [pointEndTransit, setTransitEndPoint] = useState([]);
@@ -110,69 +107,23 @@ const HazardAnalysis = () => {
     if (startPoint !== null && endPoint !== null) {
       setLoading(true);
       const getDirection = async function () {
-        let payload = generateGeoJSONWithBarriers(
+        let payload = {
+          city: sharedValue,
+          stops: `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`,
+        };
+        let payload2 = generateGeoJSONWithBarriers(
           sharedValue,
           `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`
         );
 
         try {
-          const result = await postRouteDiversionFunction(payload);
+          const [result1, result2] = await Promise.all([
+            postRouteDiversionFunction(payload),
+            postRouteDiversionFunction(payload2),
+          ]);
 
-          if (result.status === 200) {
-            setDirection(result.data);
-            let filteredTransitPoints = result?.data?.features.filter(
-              (obj) =>
-                obj?.properties.travel_mode === "TRANSIT" &&
-                transitVehicle?.includes(obj?.properties?.mode)
-            );
-
-            const startPoint = filteredTransitPoints?.map((point) => {
-              const firstCoordinate = point.geometry.coordinates[0];
-              return {
-                geometry: {
-                  coordinates: [firstCoordinate[0], firstCoordinate[1]],
-                },
-                properties: {
-                  travel_mode: point.properties.travel_mode,
-                  mode: point.properties.mode,
-                },
-              };
-            });
-
-            const lastPoint = filteredTransitPoints?.map((point) => {
-              const lastCoordinate =
-                point.geometry.coordinates[
-                  point.geometry.coordinates.length - 1
-                ];
-              return {
-                geometry: {
-                  coordinates: [lastCoordinate[0], lastCoordinate[1]],
-                },
-                properties: {
-                  travel_mode: point.properties.travel_mode,
-                  mode: point.properties.mode,
-                },
-              };
-            });
-
-            setTransitStartPoint(startPoint);
-            setTransitEndPoint(lastPoint);
-
-            let geoJsonFileName =
-              result?.data?.features?.[0]?.properties?.geojson_filename;
-            if (geoJsonFileName) {
-              const replacedString = geoJsonFileName
-                ?.replace(/\+/g, "%2B")
-                ?.replace("_transit", "_driving");
-              const drivingResult =
-                await getDirectionDetailsTransitOrDrivingFunction(
-                  replacedString
-                );
-              if (drivingResult.status === 200) {
-                setMapDirectionDriving(drivingResult.data);
-              }
-            }
-          }
+          if (result1.status === 200) setDirection(result1.data);
+          if (result2.status === 200) setDirection2(result2.data);
         } catch (error) {
           console.error("Error fetching directions:", error);
         } finally {
@@ -1098,106 +1049,27 @@ const HazardAnalysis = () => {
         </Marker>
       )}
 
-      {/* Transit markers */}
-      {startPoint !== null &&
-      endPoint !== null &&
-      pointStartTransit.length > 0 &&
-      filter[0].value === "transit"
-        ? pointStartTransit.map((point, index) => (
-            <div key={index}>
-              <Marker
-                longitude={point.geometry.coordinates[0]}
-                latitude={point.geometry.coordinates[1]}
-                offsetTop={-20}
-                offsetLeft={-10}
-              >
-                <div style={{ color: "red", fontSize: "24px" }}>
-                  <Image
-                    src={getModeIconPath(point.properties.mode)}
-                    alt="Icon"
-                    width={30}
-                    height={30}
-                  />
-                </div>
-              </Marker>
-            </div>
-          ))
-        : null}
-
-      {startPoint !== null &&
-      endPoint !== null &&
-      pointEndTransit.length > 0 &&
-      filter[0].value === "transit"
-        ? pointEndTransit.map((point, index) => (
-            <div key={index}>
-              <Marker
-                longitude={point.geometry.coordinates[0]}
-                latitude={point.geometry.coordinates[1]}
-                offsetTop={-20}
-                offsetLeft={-10}
-              >
-                <div style={{ color: "blue", fontSize: "24px" }}>
-                  <Image
-                    src={getModeIconPath(point.properties.mode)}
-                    alt="Icon"
-                    width={30}
-                    height={30}
-                  />
-                </div>
-              </Marker>
-            </div>
-          ))
-        : null}
-
       {/* Road lines */}
       {startPoint && endPoint && loading === false ? (
         <>
-          <Source id="iso" type="geojson" data={direction}>
+          <Source id="iso1" type="geojson" data={direction}>
             <Layer
-              id="isoLayer"
+              id="isoLayer1"
               type="line"
               paint={{
-                "line-color": [
-                  "match",
-                  ["get", "travel_mode"],
-                  "WALKING",
-                  "green",
-                  "DRIVING",
-                  "#45B2EF",
-                  "TRANSIT",
-                  [
-                    "match",
-                    ["get", "mode"],
-                    "BUS",
-                    "#3064B9",
-                    "TRAIN",
-                    "#F04438",
-                    "MRT",
-                    "#32D583",
-                    "LRT",
-                    "#F79009",
-                    "micro-bus",
-                    "#64B6E1",
-                    "OTHERS",
-                    "#663ABA",
-                    "#AAAAAA",
-                  ],
-                  "#AAAAAA",
-                ],
+                "line-color": "#3eb03e",
                 "line-width": 4,
-                "line-opacity": filter[0].value === "transit" ? 1 : 0.2,
               }}
             />
           </Source>
 
-          <Source id="isoDriving" type="geojson" data={mapDirectionDriving}>
+          <Source id="iso2" type="geojson" data={direction2}>
             <Layer
-              id="isoDrivingLayer"
+              id="isoLayer2"
               type="line"
               paint={{
-                "line-color": "#45B2EF",
+                "line-color": "red", // differentiate visually
                 "line-width": 4,
-                "line-opacity": filter[0].value === "transit" ? 0.2 : 1,
               }}
             />
           </Source>
@@ -1242,6 +1114,7 @@ const HazardAnalysis = () => {
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
               <button
+                disabled={isInteractiveDrawing}
                 onClick={() => {
                   console.log("Starting interactive circle drawing");
                   setIsInteractiveDrawing(true);
@@ -1272,6 +1145,7 @@ const HazardAnalysis = () => {
                   : "Circle"}
               </button>
               <button
+                disabled={isInteractiveDrawing}
                 onClick={() => {
                   console.log("Starting interactive square drawing");
                   setIsInteractiveDrawing(true);
@@ -1302,6 +1176,7 @@ const HazardAnalysis = () => {
                   : "Square"}
               </button>
               <button
+                disabled={isDrawingPolygon}
                 onClick={() => {
                   console.log("Starting freeshape polygon drawing");
                   setIsDrawingPolygon(true);
@@ -1314,7 +1189,7 @@ const HazardAnalysis = () => {
                 }}
                 style={{
                   padding: "6px 8px",
-                  backgroundColor: isDrawingPolygon ? "#c53030" : "#ff6b35",
+                  backgroundColor: isDrawingPolygon ? "#ccc" : "#ff6b35",
                   color: "white",
                   border: "none",
                   borderRadius: "4px",
@@ -1326,7 +1201,7 @@ const HazardAnalysis = () => {
               >
                 🔺 {isDrawingPolygon ? "Drawing..." : "Polygon"}
               </button>
-              <button
+              {/* <button
                 onClick={() => {
                   console.log("Starting point placement");
                   setIsPlacingPoint(true);
@@ -1351,7 +1226,7 @@ const HazardAnalysis = () => {
                 }}
               >
                 📍 {isPlacingPoint ? "Placing..." : "Point"}
-              </button>
+              </button> */}
             </div>
             {isDrawingPolygon && (
               <div style={{ marginTop: "6px", display: "flex", gap: "4px" }}>
@@ -1401,7 +1276,7 @@ const HazardAnalysis = () => {
                 marginBottom: "6px",
               }}
             >
-              Road Display
+              Route
             </div>
             <button
               onClick={() => {
@@ -1429,7 +1304,10 @@ const HazardAnalysis = () => {
                 width: "100%",
               }}
             >
-              🛣️ {displayRoadMode ? "Stop Road Mode" : "Display Road"}
+              🛣️{" "}
+              {displayRoadMode
+                ? "Stop Generate diversion"
+                : "Generate diversion"}
             </button>
             {displayRoadMode && (
               <div
@@ -1570,7 +1448,7 @@ const HazardAnalysis = () => {
               >
                 🗑️ Clear All
               </button>
-              <button
+              {/* <button
                 onClick={() => {
                   const geoJsonCollection = generateGeoJSONWithBarriers();
                   console.log("=== GEOJSON FEATURECOLLECTION ===");
@@ -1601,7 +1479,7 @@ const HazardAnalysis = () => {
                 }}
               >
                 📊 Debug
-              </button>
+              </button> */}
             </div>
           </div>
         </div>

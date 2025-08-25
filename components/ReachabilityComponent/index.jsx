@@ -16,18 +16,6 @@ import Image from "next/image";
 import { useSharedState } from "../../context/SharedStateContext";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
 
-// Move transitVehicle outside component to prevent recreation on every render
-const transitVehicle = [
-  "BUS",
-  "TRAIN",
-  "MRT",
-  "LRT",
-  "WALKING",
-  "ANGKOT",
-  "MIKROTRANS",
-  "OTHERS",
-];
-
 const HazardAnalysis = () => {
   const mapRef = useRef();
   const [isoData, setIsoData] = useState(null);
@@ -920,7 +908,7 @@ const HazardAnalysis = () => {
     longitude: 106.82744,
     zoom: 14,
   });
-
+  const [hasMarker, setHasMarker] = useState(false); // 👈 new state
   const { sharedValue, cityDetail } = useSharedState();
 
   useEffect(() => {
@@ -939,6 +927,7 @@ const HazardAnalysis = () => {
   }, [sharedValue, cityDetail]);
 
   useEffect(() => {
+    if (!hasMarker) return;
     let isMounted = true;
     const IsoChrone = async function () {
       const payload = generateGeoJSONWithBarriers(
@@ -978,7 +967,7 @@ const HazardAnalysis = () => {
 
     const clickedLatitude = event.lngLat.lat;
     const clickedLongitude = event.lngLat.lng;
-
+    setHasMarker(true);
     setViewport({
       ...viewport,
       longitude: clickedLongitude,
@@ -1020,11 +1009,11 @@ const HazardAnalysis = () => {
         }}
       />
 
-      <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
-        <div style={{ color: "blue", fontSize: "24px" }}>
+      {hasMarker && (
+        <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
           <Image src="/icons/anchor.svg" alt="Icon" width={30} height={30} />
-        </div>
-      </Marker>
+        </Marker>
+      )}
 
       {isoData && (
         <Source id="iso" type="geojson" data={isoData}>
@@ -1384,7 +1373,7 @@ const HazardAnalysis = () => {
               >
                 🗑️ Clear All
               </button>
-              <button
+              {/* <button
                 onClick={() => {
                   const geoJsonCollection = generateGeoJSONWithBarriers();
                   console.log("=== GEOJSON FEATURECOLLECTION ===");
@@ -1415,7 +1404,7 @@ const HazardAnalysis = () => {
                 }}
               >
                 📊 Debug
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
