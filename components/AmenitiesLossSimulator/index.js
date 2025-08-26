@@ -1,6 +1,6 @@
 import "mapbox-gl/dist/mapbox-gl.css";
 import Image from "next/image";
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import Map, {
   Layer,
   Marker,
@@ -12,24 +12,14 @@ import { circle as turfCircle } from "@turf/turf";
 import {
   getNewVersion3SimulationAccesibilityScoreFunction,
   getPOIFunction,
-  getPOIIconBuildingSimulation,
   getReverseGeocodingFunction,
-  getSimulationAccesibilityScoreFunction,
-  getVersion2SimulationAccesibilityScoreFunction,
   getPOICategorySimulationFunction,
 } from "../../api/saga";
-import { CustomMarker, Wrapper } from "./element";
+import { CustomMarker } from "./element";
 import Summary from "./Summary";
 import { useSharedState } from "../../context/SharedStateContext";
 
 const AccessibilityMenu = () => {
-  const intialData = [
-    { label: "Driving", value: "driving" },
-    { label: "Driving-Traffic", value: "driving-traffic" },
-    { label: "Walking", value: "walking" },
-    { label: "Cycling", value: "cycling" },
-  ];
-
   const [totalNewScore, setTotalNewScore] = useState(0);
   const generateTotalScoreProps = {
     totalNewScore,

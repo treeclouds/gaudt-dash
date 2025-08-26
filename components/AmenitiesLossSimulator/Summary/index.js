@@ -367,14 +367,14 @@ const Summary = ({
           {poiData?.metadata?.placename?.text || streetName || "..."}
         </p>
       </div>
-      <p className="t16-semibold">Amenities Score</p>
+      <p className="t16-semibold">Amenities Access Score</p>
       <WrapperCalculation
         currentTotal={summaryPOI?.average_score}
         totalNewScore={totalNewScore}
       >
         <div className="current-total">
           <div>
-            <label className="t14-regular">Current Score</label>
+            <label className="t14-regular">Current</label>
             <br />
             <label className="grey t12-medium ">
               {loadingsummaryPOI ? "0" : currentTotal || 0} exisiting POI
@@ -388,9 +388,7 @@ const Summary = ({
         </div>
         <div className="new-total">
           <div>
-            <label className="primary t14-regular">
-              Score after amenities loss
-            </label>
+            <label className="primary t14-regular">New</label>
             <br />
             <label className="grey t12-medium ">
               {totalUpdatePOI} added POI

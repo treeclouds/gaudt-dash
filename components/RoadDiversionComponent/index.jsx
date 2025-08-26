@@ -1101,7 +1101,7 @@ const HazardAnalysis = () => {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          {/* Shape Drawing Buttons */}
+          {/* Draw Shape Buttons */}
           <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
             <div
               style={{
@@ -1110,7 +1110,7 @@ const HazardAnalysis = () => {
                 marginBottom: "6px",
               }}
             >
-              Shape Drawing
+              Draw Shape
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
               <button
@@ -1323,7 +1323,7 @@ const HazardAnalysis = () => {
             )}
           </div>
 
-          {/* Shape Management Buttons */}
+          {/* Edit Shape Buttons */}
           <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
             <div
               style={{
@@ -1332,7 +1332,7 @@ const HazardAnalysis = () => {
                 marginBottom: "6px",
               }}
             >
-              Shape Management
+              Edit Shape
             </div>
             <div style={{ display: "flex", gap: "4px" }}>
               <button
