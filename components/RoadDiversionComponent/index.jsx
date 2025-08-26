@@ -1052,23 +1052,23 @@ const HazardAnalysis = () => {
       {/* Road lines */}
       {startPoint && endPoint && loading === false ? (
         <>
-          <Source id="iso1" type="geojson" data={direction}>
-            <Layer
-              id="isoLayer1"
-              type="line"
-              paint={{
-                "line-color": "#3eb03e",
-                "line-width": 4,
-              }}
-            />
-          </Source>
-
           <Source id="iso2" type="geojson" data={direction2}>
             <Layer
               id="isoLayer2"
               type="line"
               paint={{
                 "line-color": "red", // differentiate visually
+                "line-width": 4,
+              }}
+            />
+          </Source>
+
+          <Source id="iso1" type="geojson" data={direction}>
+            <Layer
+              id="isoLayer1"
+              type="line"
+              paint={{
+                "line-color": "#3eb03e",
                 "line-width": 4,
               }}
             />
@@ -1521,6 +1521,52 @@ const HazardAnalysis = () => {
               <br />• Click points on map, then &quot;Finish&quot; (min 3 pts)
             </>
           )}
+          <div
+            style={{
+              marginTop: "8px",
+              borderTop: "1px solid #dee2e6",
+              paddingTop: "6px",
+            }}
+          >
+            <strong>Legend:</strong>
+            <br />
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                marginTop: "4px",
+              }}
+            >
+              <div
+                style={{
+                  width: "20px",
+                  height: "6px",
+                  backgroundColor: "#3eb03e",
+                  marginRight: "6px",
+                  borderRadius: "2px",
+                }}
+              ></div>
+              <span>Default Road</span>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                marginTop: "4px",
+              }}
+            >
+              <div
+                style={{
+                  width: "20px",
+                  height: "6px",
+                  backgroundColor: "red",
+                  marginRight: "6px",
+                  borderRadius: "2px",
+                }}
+              ></div>
+              <span>Diversion Path</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
