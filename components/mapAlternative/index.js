@@ -128,8 +128,7 @@ export default function MapAlternative({ filter, count }) {
       initialViewState={{
         longitude: lngLat.lng,
         latitude: lngLat.lat,
-        zoom: zoom,
-        maxZoom: 15,
+        zoom: 14,
       }}
       onMove={(evt) => {
         const { zoom: z, longitude, latitude } = evt.viewState;
