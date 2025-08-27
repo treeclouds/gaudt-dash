@@ -187,6 +187,7 @@ const SummaryList = ({
           ) : (
             <div>
               <button
+                disabled={data?.poi_count === 0}
                 className="styled-button primary"
                 onClick={() => editPoi(data.category)}
               >

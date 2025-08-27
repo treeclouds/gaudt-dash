@@ -37,6 +37,27 @@ export const Wrapper = styled.div`
 `;
 
 export const SummaryWrapper = styled.div`
+  .styled-button {
+    border: none;
+    outline: none;
+    border-radius: 50%; /* tetap bulat */
+  }
+
+  .styled-button:disabled {
+    background-color: #e0e0e0;
+    color: #9e9e9e;
+    border: none;
+    outline: none;
+    box-shadow: none;
+  }
+
+  .styled-button:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .styled-button:disabled:hover {
+    background-color: #bdbdbd; /* abu-abu gelap ketika hover disabled */
+  }
   display: grid;
   grid-template-columns: 9% 1fr;
 
