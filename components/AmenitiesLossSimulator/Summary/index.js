@@ -25,44 +25,44 @@ const SummaryList = ({
   newSummaryPOI,
 }) => {
   const [modifyPOI, setModifyPOI] = useState(false);
-  const [value, setValue] = useState(data?.poi_count ?? 0);
+  const [value, setValue] = useState(0);
   const [deleteCategory, setDeleteCategory] = useState(true);
   const [modifyNumberPoi, setModifyNumberPoi] = useState(false);
 
   const incrementNumber = (category) => {
     setMiniReload(!miniReload);
     setModifyNumberPoi(true);
-    if (value < 10) {
-      setValue((prevNumber) => {
-        const newValue = prevNumber + 1;
-        return newValue;
-      });
 
-      setNewPOI((prevPOI) => {
-        const currentValue = prevPOI[category] || 0;
-        const newValue = currentValue + 1;
-        return {
-          ...prevPOI,
-          [category]: newValue,
-        };
-      });
-    }
+    setValue((prevNumber) => {
+      if (prevNumber >= -1) return prevNumber; // stop kalau sudah -1 atau lebih
+      return prevNumber + 1;
+    });
+
+    setNewPOI((prevPOI) => {
+      const currentValue = prevPOI[category] || 0;
+      if (currentValue >= -1) return prevPOI; // stop kalau sudah -1
+      return {
+        ...prevPOI,
+        [category]: currentValue + 1,
+      };
+    });
   };
 
-  const decreaseNumber = (category) => {
+  const decreaseNumber = (category, limit) => {
     setMiniReload(!miniReload);
     setModifyNumberPoi(true);
 
     setValue((prevNumber) => {
-      const newValue = prevNumber - 1;
-      return newValue;
+      if (prevNumber - 1 < -limit) return prevNumber; // stop kalau lebih kecil dari -limit
+      return prevNumber - 1;
     });
+
     setNewPOI((prevPOI) => {
       const currentValue = prevPOI[category] || 0;
-      const newValue = currentValue - 1;
+      if (currentValue - 1 < -limit) return prevPOI; // stop kalau lebih kecil dari -limit
       return {
         ...prevPOI,
-        [category]: newValue,
+        [category]: currentValue - 1,
       };
     });
   };
@@ -70,12 +70,12 @@ const SummaryList = ({
   const editPoi = (category) => {
     setMiniReload(!miniReload);
     setModifyPOI(true);
-    setValue(data?.poi_count);
+    setValue(-1);
     setModifyNumberPoi(true);
     setNewPOI((prevPOI) => {
       return {
         ...prevPOI,
-        [category]: 1,
+        [category]: -1,
       };
     });
   };
@@ -132,18 +132,19 @@ const SummaryList = ({
         </div>
 
         <div>
-          {!reset && newSummaryPOI?.new_score?.[data?.category] ? (
+          {!reset && newSummaryPOI?.new_score?.[data?.category] > -1 ? (
             <div className="title-score">
-              {value > 0 && (
+              {value < 0 && (
                 <>
                   <p className="t14-regular grey">
                     {data?.poi_count + value} {data?.title}
                   </p>
                 </>
               )}
+
               {modifyNumberPoi ? (
                 <div className="box-empty t12-bold">...</div>
-              ) : value > 0 ? (
+              ) : value < 0 ? (
                 <>
                   <span className="primary" style={{ float: "right" }}>
                     New
@@ -167,11 +168,21 @@ const SummaryList = ({
           />
         </div>
         <div className="title-score" style={{ float: "right" }}>
-          {modifyPOI && value > 0 ? (
+          {modifyPOI ? (
             <div className="modify-section no-select">
-              <span onClick={() => decreaseNumber(data.category)}> - </span>
+              <span
+                onClick={() => decreaseNumber(data.category, data?.poi_count)}
+              >
+                {" "}
+                -{" "}
+              </span>
               <label> {value} </label>
-              <span onClick={() => incrementNumber(data.category)}> + </span>
+              <span
+                onClick={() => incrementNumber(data.category, data?.poi_count)}
+              >
+                {" "}
+                +{" "}
+              </span>
             </div>
           ) : (
             <div>
@@ -393,7 +404,7 @@ const Summary = ({
             </label>
             <br />
             <label className="grey t12-medium ">
-              {totalUpdatePOI} added POI
+              {totalUpdatePOI} reduce POI
             </label>
           </div>
           <div className="t14-bold new-box">
