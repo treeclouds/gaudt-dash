@@ -12,10 +12,15 @@ export const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: flex-end; /* Ensures the content aligns to the bottom */
+  pointer-events: none;
   .dropdown-section {
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: 2%;
+  }
+  .dropdown-section,
+  .MuiFormControl-root {
+    pointer-events: auto;
   }
 `;
 
