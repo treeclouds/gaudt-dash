@@ -1,21 +1,21 @@
-import React, { useEffect, useRef, useState } from "react"
-import ReactEcharts from "echarts-for-react"
-import { MultipleSelect } from "../../../../components/inputs/multipleSelect"
-import SwitchButton from "../../../../components/inputs/switchButton"
-import styles from "./volume.module.css"
-import { DropDown } from "../../../../components/inputs/dropdown"
-import moment from "moment/moment"
+import React, { useEffect, useRef, useState } from "react";
+import ReactEcharts from "echarts-for-react";
+import { MultipleSelect } from "../../../../components/inputs/multipleSelect";
+import SwitchButton from "../../../../components/inputs/switchButton";
+import styles from "./volume.module.css";
+import { DropDown } from "../../../../components/inputs/dropdown";
+import moment from "moment/moment";
 
 export const Volume = ({ filterName }) => {
-  const [poss, setPoss] = useState(0)
-  const filter = ["Hourly", "Daily", "Weekly"]
+  const [poss, setPoss] = useState(0);
+  const filter = ["Hourly", "Monthly", "Weekly"];
   const [filterTransport, setFilterTransport] = useState([
     { label: "Bus/Truck", value: "bustruck", check: true },
     { label: "Car", value: "car", check: true },
     { label: "Motorcycle", value: "motorcycle", check: true },
-  ])
-  const [traffic, setTraffic] = useState("Inbound")
-  const [dataLineVolume, setDataLineVolume] = useState()
+  ]);
+  const [traffic, setTraffic] = useState("Inbound");
+  const [dataLineVolume, setDataLineVolume] = useState();
 
   useEffect(() => {
     async function getDataLine() {
@@ -23,31 +23,50 @@ export const Volume = ({ filterName }) => {
         const res =
           filter[poss] === filter[0]
             ? await fetch(
-                `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${filterName[0].value}&direction=all&type=vol&period=hour`
+                `https://api.gaudt.com/tcnf/forecastvolume?location=${encodeURIComponent(
+                  filterName[0].value
+                )}&direction=all&starttime=${getTime.format(
+                  "YYYY-MM-DD"
+                )}T00:00:00-04:00&endtime=${getTime.format(
+                  "YYYY-MM-DD"
+                )}T23:59:59-04:00&type=vol&x_axis=hourly`
               )
             : filter[poss] === filter[1]
             ? await fetch(
-                `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${filterName[0].value}&direction=all&type=vol&period=day`
+                `https://api.gaudt.com/tcnf/forecastvolume?location=${encodeURIComponent(
+                  filterName[0].value
+                )}&direction=all&starttime=${getTime[0].format(
+                  "YYYY-MM-DD"
+                )}&endtime=${getTime[1].format(
+                  "YYYY-MM-DD"
+                )}&type=vol&x_axis=monthly`
               )
             : await fetch(
-                `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${filterName[0].value}&direction=all&type=vol&period=week`
-              )
-        const data = await res.json()
-        const dataOnly = data.dataset.source
-        const name = data.dataset.source[0]
+                `https://api.gaudt.com/tcnf/forecastvolume?location=${encodeURIComponent(
+                  filterName[0].value
+                )}&direction=all&starttime=${getTime[0].format(
+                  "YYYY-MM-DD"
+                )}&endtime=${getTime[1].format(
+                  "YYYY-MM-DD"
+                )}&type=vol&x_axis=weekly`
+              );
+
+        const data = await res.json();
+        const dataOnly = data.dataset.source;
+        const name = data.dataset.source[0];
         const AllData = name.map((a, i) => {
           return {
             [a]: dataOnly
               .slice(1)
               .map((b) => b[i])
               .filter((c) => c !== "-"),
-          }
-        })
-        let time = AllData[1].Short_time
+          };
+        });
+        let time = AllData[1].Short_time;
 
-        if(filter[poss] == "Daily") {
+        if (filter[poss] == "Monthly") {
           time = AllData[0].Time;
-          
+
           for (var i = 0; i < time.length; i++) {
             time[i] = moment(time[i].toString()).format("dddd (DD MMM YYYY)");
           }
@@ -156,7 +175,7 @@ export const Volume = ({ filterName }) => {
               ...AllData[13].In_bustruck_forecast,
             ],
           },
-        ]
+        ];
 
         const outbound = [
           {
@@ -261,7 +280,7 @@ export const Volume = ({ filterName }) => {
               ...AllData[16].Out_bustruck_forecast,
             ],
           },
-        ]
+        ];
         const combine = [
           {
             name: "Car",
@@ -365,25 +384,27 @@ export const Volume = ({ filterName }) => {
               ...AllData[19].T_bustruck_forecast,
             ],
           },
-        ]
+        ];
 
         const getData =
           traffic === "Inbound"
             ? inbound
             : traffic === "Outbound"
             ? outbound
-            : combine
-        const transport = filterTransport.map((a) => a.label)
-        const get = []
-        transport.map((a) => get.push(...getData.filter((b) => a === b.name)))
+            : combine;
+        const transport = filterTransport.map((a) => a.label);
+        const get = [];
+        transport.map((a) => get.push(...getData.filter((b) => a === b.name)));
         const getData2 = {
           color: ["#625ADF", "#FDB022", "#7ACAF4"].reverse(),
           xAxis: {
             type: "category",
             data: time,
             axisLabel: {
-              formatter: function(value) {
-                return (filter[poss] == "Daily" ? value.substring(0,3) : value);
+              formatter: function (value) {
+                return filter[poss] == "Monthyl"
+                  ? value.substring(0, 3)
+                  : value;
               },
               position: "bottom", // Position can be 'top', 'bottom', 'middle'
               offset: 0, // You can adjust this value to move the label closer or farther from the tick
@@ -401,43 +422,163 @@ export const Volume = ({ filterName }) => {
             trigger: "axis",
             formatter: (a) => {
               function makeArrayUnique(arr) {
-                const uniqueArray = []
-                const seen = new Set()
+                const uniqueArray = [];
+                const seen = new Set();
 
                 for (const subArray of arr) {
-                  const subArrayString = JSON.stringify(subArray)
+                  const subArrayString = JSON.stringify(subArray);
 
                   if (!seen.has(subArrayString)) {
-                    uniqueArray.push(subArray)
-                    seen.add(subArrayString)
+                    uniqueArray.push(subArray);
+                    seen.add(subArrayString);
                   }
                 }
 
-                return uniqueArray
+                return uniqueArray;
               }
               const data = a.map((b) => [
                 b.seriesName.replace("", ""),
                 b.value,
                 b.marker,
                 b.axisValue,
-              ])
-              const data2 = makeArrayUnique(data).filter((a) => a[1] !== "")
-              let string = ""
+              ]);
+              const data2 = makeArrayUnique(data).filter((a) => a[1] !== "");
+              let string = "";
               data2.map((a) => {
-                string += `<div>${a[2]} ${a[0]}: <b>${a[1]}</b></div>`
-              })
-              return `<div class="mb-1"><b>${data2[0][3]}</b></div><div class="tooltip-item__wrapper">${string}</div>`
+                string += `<div>${a[2]} ${a[0]}: <b>${a[1]}</b></div>`;
+              });
+              return `<div class="mb-1"><b>${data2[0][3]}</b></div><div class="tooltip-item__wrapper">${string}</div>`;
             },
           },
           series: get,
-        }
-        setDataLineVolume(getData2)
+        };
+        setDataLineVolume(getData2);
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
-    getDataLine()
-  }, [filterName, poss, traffic, filterTransport])
+    getDataLine();
+  }, [filterName, poss, traffic, filterTransport]);
+
+  const initialOptionVolume = {
+    legend: { show: false, data: ["Bus", "Car", "Motorcyclesss"] },
+    tooltip: { trigger: "axis" },
+    xAxis: {
+      type: "category",
+      boundaryGap: false,
+      data: [],
+      axisLabel: { showMinLabel: false, fontWeight: "bolder" },
+      axisTick: { show: false },
+      axisLine: { show: false },
+    },
+    yAxis: { type: "value" },
+    series: [
+      {
+        name: "Bus",
+        type: "line",
+        smooth: true,
+        showSymbol: false,
+        data: [],
+        lineStyle: { color: "#625ADF" },
+      },
+      {
+        name: "Car",
+        type: "line",
+        smooth: true,
+        showSymbol: false,
+        data: [],
+        lineStyle: { color: "#7ACAF4" },
+      },
+      {
+        name: "Motorcycle",
+        type: "line",
+        smooth: true,
+        showSymbol: false,
+        data: [],
+        lineStyle: { color: "#FDB022" },
+      },
+    ],
+  };
+  const [option2, setOptionVolume] = useState(initialOptionVolume);
+  useEffect(() => {
+    function generateMockVolumeData(filterType) {
+      let xAxis = [];
+      let bus = [];
+      let car = [];
+      let motorcycle = [];
+
+      if (filterType === "Hourly") {
+        xAxis = Array.from({ length: 24 }, (_, i) => `${i}:00`);
+        bus = xAxis.map(() => Math.floor(Math.random() * 30) + 10);
+        car = xAxis.map(() => Math.floor(Math.random() * 200) + 100);
+        motorcycle = xAxis.map(() => Math.floor(Math.random() * 150) + 50);
+      } else if (filterType === "Weekly") {
+        xAxis = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        bus = xAxis.map(() => Math.floor(Math.random() * 100) + 50);
+        car = xAxis.map(() => Math.floor(Math.random() * 1000) + 400);
+        motorcycle = xAxis.map(() => Math.floor(Math.random() * 800) + 300);
+      } else {
+        xAxis = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ];
+        bus = xAxis.map(() => Math.floor(Math.random() * 500) + 200);
+        car = xAxis.map(() => Math.floor(Math.random() * 3000) + 1000);
+        motorcycle = xAxis.map(() => Math.floor(Math.random() * 2000) + 800);
+      }
+
+      return { xAxis, bus, car, motorcycle };
+    }
+
+    const mock = generateMockVolumeData(filter[poss]);
+
+    const colorMap = {
+      bustruck: "#5A46F6", // purple
+      car: "#4BC0C0", // blue
+      motorcycle: "#FFB100", // orange
+    };
+
+    const seriesData = [];
+    filterTransport.forEach((item) => {
+      if (item.check) {
+        let dataArr = [];
+        if (item.value === "bustruck") dataArr = mock.bus;
+        if (item.value === "car") dataArr = mock.car;
+        if (item.value === "motorcycle") dataArr = mock.motorcycle;
+
+        seriesData.push({
+          name: item.label,
+          type: "line",
+          smooth: true,
+          data: dataArr,
+          lineStyle: { width: 3, color: colorMap[item.value] },
+          itemStyle: { color: colorMap[item.value] },
+        });
+      }
+    });
+
+    setOptionVolume((prev) => ({
+      ...prev,
+      xAxis: { ...prev.xAxis, data: mock.xAxis },
+      series: seriesData,
+      legend: {
+        ...prev.legend,
+        data: filterTransport
+          .filter((item) => item.check)
+          .map((item) => item.label),
+      },
+    }));
+  }, [filterName, poss, traffic, filterTransport]);
 
   return (
     <div className="mx-4">
@@ -470,7 +611,7 @@ export const Volume = ({ filterName }) => {
       </div>
       <div className={`${styles.chartContainer}`}>
         <div className={`${styles.chart}`}>
-          {dataLineVolume ? (
+          {dataLineVolume || option2 ? (
             <ReactEcharts
               style={{
                 margin: 0,
@@ -481,7 +622,8 @@ export const Volume = ({ filterName }) => {
                 left: "-73%",
                 transform: "translateX(50%)",
               }}
-              option={dataLineVolume}
+              // option={dataLineVolume}
+              option={option2}
               notMerge={true}
             />
           ) : (
@@ -490,5 +632,5 @@ export const Volume = ({ filterName }) => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

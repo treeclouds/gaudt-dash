@@ -24,13 +24,14 @@ import DateObject from "react-date-object";
 export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   const [count, setCount] = useState(0);
   const [comparison, setComparison] = useState([]);
-  const filter = ["Hourly", "Daily", "Monthly"];
+  const filter = ["Hourly", "Weekly", "Monthly"];
   const [traffic, setTraffic] = useState("Inbound");
   const [filterTransport, setFilterTransport] = useState([
     { label: "Bus / Truck", value: "bustruck", check: true },
     { label: "Car", value: "car", check: true },
     { label: "Motorcycle", value: "motorcycle", check: true },
   ]);
+
   const [option, setOption] = useState(options());
   const volumeOptions = [
     { label: "Bus / Truck", value: "bustruck", check: true },
@@ -81,37 +82,168 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
 
   function handleDailyPicker() {}
 
+  const initialOptionVolume = {
+    legend: { show: false, data: ["Bus", "Car", "Motorcyclesss"] },
+    tooltip: { trigger: "axis" },
+    xAxis: {
+      type: "category",
+      boundaryGap: false,
+      data: [],
+      axisLabel: { showMinLabel: false, fontWeight: "bolder" },
+      axisTick: { show: false },
+      axisLine: { show: false },
+    },
+    yAxis: { type: "value" },
+    series: [
+      {
+        name: "Bus",
+        type: "line",
+        smooth: true,
+        showSymbol: false,
+        data: [],
+        lineStyle: { color: "#625ADF" },
+      },
+      {
+        name: "Car",
+        type: "line",
+        smooth: true,
+        showSymbol: false,
+        data: [],
+        lineStyle: { color: "#7ACAF4" },
+      },
+      {
+        name: "Motorcycle",
+        type: "line",
+        smooth: true,
+        showSymbol: false,
+        data: [],
+        lineStyle: { color: "#FDB022" },
+      },
+    ],
+  };
+  const [option2, setOptionVolume] = useState(initialOptionVolume);
+  useEffect(() => {
+    function generateMockVolumeData(filterType) {
+      let xAxis = [];
+      let bus = [];
+      let car = [];
+      let motorcycle = [];
+
+      if (filterType === "Hourly") {
+        xAxis = Array.from({ length: 24 }, (_, i) => `${i}:00`);
+        bus = xAxis.map(() => Math.floor(Math.random() * 30) + 10);
+        car = xAxis.map(() => Math.floor(Math.random() * 200) + 100);
+        motorcycle = xAxis.map(() => Math.floor(Math.random() * 150) + 50);
+      } else if (filterType === "Weekly") {
+        xAxis = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        bus = xAxis.map(() => Math.floor(Math.random() * 100) + 50);
+        car = xAxis.map(() => Math.floor(Math.random() * 1000) + 400);
+        motorcycle = xAxis.map(() => Math.floor(Math.random() * 800) + 300);
+      } else {
+        xAxis = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ];
+        bus = xAxis.map(() => Math.floor(Math.random() * 500) + 200);
+        car = xAxis.map(() => Math.floor(Math.random() * 3000) + 1000);
+        motorcycle = xAxis.map(() => Math.floor(Math.random() * 2000) + 800);
+      }
+
+      return { xAxis, bus, car, motorcycle };
+    }
+
+    const mock = generateMockVolumeData(filter[pos]);
+
+    const colorMap = {
+      bustruck: "#5A46F6", // purple
+      car: "#4BC0C0", // blue
+      motorcycle: "#FFB100", // orange
+    };
+
+    const seriesData = [];
+    filterTransport.forEach((item) => {
+      if (item.check) {
+        let dataArr = [];
+        if (item.value === "bustruck") dataArr = mock.bus;
+        if (item.value === "car") dataArr = mock.car;
+        if (item.value === "motorcycle") dataArr = mock.motorcycle;
+
+        seriesData.push({
+          name: item.label,
+          type: "line",
+          smooth: true,
+          data: dataArr,
+          lineStyle: { width: 3, color: colorMap[item.value] },
+          itemStyle: { color: colorMap[item.value] },
+        });
+      }
+    });
+
+    setOptionVolume((prev) => ({
+      ...prev,
+      xAxis: { ...prev.xAxis, data: mock.xAxis },
+      series: seriesData,
+      legend: {
+        ...prev.legend,
+        data: filterTransport
+          .filter((item) => item.check)
+          .map((item) => item.label),
+      },
+    }));
+  }, [
+    pos,
+    isCompare,
+    filterTransport,
+    traffic,
+    hour1,
+    hour2,
+    week1,
+    week2,
+    month1,
+    month2,
+    filters,
+  ]);
   useEffect(() => {
     setOption(options);
     async function withoutComparison(getTime) {
       try {
         const res = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime.format(
+              )}&direction=all&starttime=${getTime.format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${getTime.format(
+              )}T00:00:00-04:00&endtime=${getTime.format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=vol&period=hour&voltype=mode`
-            : filter[pos] === "Daily"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+              )}T23:59:59-04:00&type=vol&x_axis=hourly`
+            : filter[pos] === "Weekly"
+            ? `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime[0].format(
+              )}&direction=all&starttime=${getTime[0].format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${getTime[1].format(
+              )}&endtime=${getTime[1].format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=vol&period=day&voltype=mode`
-            : `https://api.gaudt.com/tcnf/getdata?location=${
+              )}&type=vol&x_axis=weekly`
+            : `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime.format(
+              )}&direction=all&starttime=${getTime.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+              )}-01-01&endtime=${getTime.format(
                 "YYYY"
-              )}-12-31%2023:59:59%2B07:00&type=vol&period=month&voltype=mode`
+              )}-12-31&type=vol&x_axis=monthly`
         );
-        const data = await res.json();
 
+        const data = await res.json();
         const name = data.dataset.source[0];
 
         const repairedData = name.map((a, i) => {
@@ -123,7 +255,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
 
         let xAxis = repairedData[1].data.slice(1);
 
-        if (filter[pos] === "Daily") {
+        if (filter[pos] === "Weekly") {
           xAxis = [];
           let arrDataDate1 = repairedData[0].data.slice(1);
           let arrDataDay1 = repairedData[1].data.slice(1);
@@ -265,29 +397,30 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //value1
         const res = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime.format(
+              )}&direction=all&starttime=${getTime.format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${getTime.format(
+              )}T00:00:00-04:00&endtime=${getTime.format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=vol&period=hour&voltype=mode`
-            : filter[pos] === "Daily"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+              )}T23:59:59-04:00&type=vol&x_axis=hourly`
+            : filter[pos] === "Weekly"
+            ? `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime[0].format(
+              )}&direction=all&starttime=${getTime[0].format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${getTime[1].format(
+              )}&endtime=${getTime[1].format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=vol&period=day&voltype=mode`
-            : `https://api.gaudt.com/tcnf/getdata?location=${
+              )}&type=vol&x_axis=weekly`
+            : `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime.format(
+              )}&direction=all&starttime=${getTime.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+              )}-01-01&endtime=${getTime.format(
                 "YYYY"
-              )}-12-31%2023:59:59%2B07:00&type=vol&period=month&voltype=mode`
+              )}-12-31&type=vol&x_axis=monthly`
         );
+
         const data = await res.json();
         const name = data.dataset.source[0];
         const repairedData = name.map((a, i) => {
@@ -434,29 +567,30 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //value2
         const res2 = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime2.format(
+              )}&direction=all&starttime=${getTime2.format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${getTime2.format(
+              )}T00:00:00-04:00&endtime=${getTime2.format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=vol&period=hour&voltype=mode`
-            : filter[pos] === "Daily"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+              )}T23:59:59-04:00&type=vol&x_axis=hourly`
+            : filter[pos] === "Weekly"
+            ? `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime2[0].format(
+              )}&direction=all&starttime=${getTime2[0].format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${getTime2[1].format(
+              )}&endtime=${getTime2[1].format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=vol&period=day&voltype=mode`
-            : `https://api.gaudt.com/tcnf/getdata?location=${
+              )}&type=vol&x_axis=weekly`
+            : `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime2.format(
+              )}&direction=all&starttime=${getTime2.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${getTime2.format(
+              )}-01-01&endtime=${getTime2.format(
                 "YYYY"
-              )}-12-31%2023:59:59%2B07:00&type=vol&period=month&voltype=mode`
+              )}-12-31&type=vol&x_axis=monthly`
         );
+
         const data2 = await res2.json();
         const name2 = data2.dataset.source[0];
 
@@ -469,7 +603,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           });
           // const xAxis2 = repairedData2[1].data.slice(1)
 
-          if (filter[pos] === "Daily") {
+          if (filter[pos] === "Weekly") {
             xAxis = [];
             let arrDataDate1 = repairedData[0].data.slice(1);
             let arrDataDay1 = repairedData[1].data.slice(1);
@@ -629,7 +763,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           withoutComparison(hour1);
         }
       }
-    } else if (filter[pos] === "Daily") {
+    } else if (filter[pos] === "Weekly") {
       if (week1 && filters) {
         if (week2) {
           withComparison(week1, week2);
@@ -1053,19 +1187,17 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           ) : null}
         </div>
         <div className={`${styles.chart}`}>
-          <ReactEcharts
-            style={{
-              margin: 0,
-              padding: 0,
-              width: "140%",
-              height: "100%",
-              scale: ".75",
-              left: "-73%",
-              transform: "translateX(50%)",
-            }}
-            option={option}
-            notMerge={true}
-          />
+          {option2 && option2.series && option2.series.length > 0 ? (
+            <ReactEcharts
+              style={{ width: "100%", height: "400px" }}
+              option={option2} //real one name option
+              notMerge={true}
+            />
+          ) : (
+            <div style={{ textAlign: "center", padding: "40px" }}>
+              Loading chart...
+            </div>
+          )}
         </div>
       </div>
     </div>
