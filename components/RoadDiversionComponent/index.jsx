@@ -1201,7 +1201,7 @@ const HazardAnalysis = () => {
               >
                 🔺 {isDrawingPolygon ? "Drawing..." : "Polygon"}
               </button>
-              {/* <button
+              <button
                 onClick={() => {
                   console.log("Starting point placement");
                   setIsPlacingPoint(true);
@@ -1226,7 +1226,7 @@ const HazardAnalysis = () => {
                 }}
               >
                 📍 {isPlacingPoint ? "Placing..." : "Point"}
-              </button> */}
+              </button>
             </div>
             {isDrawingPolygon && (
               <div style={{ marginTop: "6px", display: "flex", gap: "4px" }}>

@@ -71,26 +71,6 @@ const HazardAnalysis = () => {
   // Point placement mode
   const [isPlacingPoint, setIsPlacingPoint] = useState(false);
 
-  const getModeIconPath = (mode) => {
-    switch (mode) {
-      case "BUS":
-        return "/icons/bus-blue-icon-map.svg";
-      case "TRAIN":
-        return "/icons/train-red-icon-map.svg";
-      case "MRT":
-        return "/icons/MRT_square.svg";
-      case "LRT":
-        return "/icons/LRT_square.svg";
-      case "MIKROTRANS":
-      case "ANGKOT":
-        return "/icons/Microbus_square.svg";
-      case "OTHERS":
-        return "/icons/Others_square.svg";
-      default:
-        return "/icons/Others_square.svg";
-    }
-  };
-
   const addFinalPoint = (shapeId, lngLat, color = "#e11d48") => {
     const map = mapRef.current?.getMap();
     if (!map) return;
@@ -585,12 +565,11 @@ const HazardAnalysis = () => {
 
   // Function to generate GeoJSON FeatureCollection
   const generateGeoJSONWithBarriers = (city, coordinate) => {
-    const features = [];
     const polygonFeatures = [];
     const pointFeatures = [];
     // Add circles
     drawnCircles.forEach((circle) => {
-      features.push({
+      polygonFeatures.push({
         type: "Feature",
         properties: {},
         geometry: {
@@ -602,7 +581,7 @@ const HazardAnalysis = () => {
 
     // Add squares
     drawnSquares.forEach((square) => {
-      features.push({
+      polygonFeatures.push({
         type: "Feature",
         properties: {},
         geometry: {
@@ -1095,7 +1074,7 @@ const HazardAnalysis = () => {
               Draw Shape
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
-              {/* <button
+              <button
                 onClick={() => {
                   console.log("Starting interactive circle drawing");
                   setIsInteractiveDrawing(true);
@@ -1124,8 +1103,8 @@ const HazardAnalysis = () => {
                 {isInteractiveDrawing && drawingType === "circle"
                   ? "Drawing..."
                   : "Circle"}
-              </button> */}
-              {/* <button
+              </button>
+              <button
                 onClick={() => {
                   console.log("Starting interactive square drawing");
                   setIsInteractiveDrawing(true);
@@ -1154,7 +1133,7 @@ const HazardAnalysis = () => {
                 {isInteractiveDrawing && drawingType === "square"
                   ? "Drawing..."
                   : "Square"}
-              </button> */}
+              </button>
               <button
                 disabled={isDrawingPolygon}
                 onClick={() => {
@@ -1446,6 +1425,71 @@ const HazardAnalysis = () => {
               <br />• Click points on map, then &quot;Finish&quot; (min 3 pts)
             </>
           )}
+          <div
+            style={{
+              marginTop: "8px",
+              borderTop: "1px solid #dee2e6",
+              paddingTop: "6px",
+            }}
+          >
+            <strong>Legend:</strong>
+            <br />
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                marginTop: "4px",
+              }}
+            >
+              <div
+                style={{
+                  width: "20px",
+                  height: "6px",
+                  backgroundColor: "#FFD23F",
+                  marginRight: "6px",
+                  borderRadius: "2px",
+                }}
+              ></div>
+              <span>0 - 15 Mins Drive</span>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                marginTop: "4px",
+              }}
+            >
+              <div
+                style={{
+                  width: "20px",
+                  height: "6px",
+                  backgroundColor: "#F17C3A",
+                  marginRight: "6px",
+                  borderRadius: "2px",
+                }}
+              ></div>
+              <span>5 - 10 Mins Drive</span>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                marginTop: "4px",
+              }}
+            >
+              <div
+                style={{
+                  width: "20px",
+                  height: "6px",
+                  backgroundColor: "#5C1A72",
+                  marginRight: "6px",
+                  borderRadius: "2px",
+                }}
+              ></div>
+              <span>10 - 15 Mins Drive</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
