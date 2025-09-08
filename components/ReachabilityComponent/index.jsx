@@ -1451,7 +1451,7 @@ const HazardAnalysis = () => {
                   borderRadius: "2px",
                 }}
               ></div>
-              <span>0 - 15 Mins Drive</span>
+              <span>0 - 5 Mins Drive</span>
             </div>
             <div
               style={{
