@@ -434,6 +434,7 @@ const HazardAnalysis = () => {
     if (shapeId.includes("square")) return "#28a745";
     if (shapeId.includes("polygon")) return "#ff6b35";
     if (shapeId.includes("point")) return "#e11d48";
+    if (shapeId.includes("straightline")) return "#ffa500";
     return "#007cbf";
   };
 
@@ -495,7 +496,8 @@ const HazardAnalysis = () => {
         layerId.includes("circle-") ||
         layerId.includes("square-") ||
         layerId.includes("polygon-") ||
-        layerId.includes("point-")
+        layerId.includes("point-") ||
+        layerId.includes("straightline-")
       ) {
         // Remove -fill suffix if present
         clickedShapeId = layerId.replace("-fill", "");
@@ -822,6 +824,10 @@ const HazardAnalysis = () => {
         );
       } else if (selectedShapeId.includes("point")) {
         setDrawnPoints((prev) => prev.filter((p) => p.id !== selectedShapeId));
+      } else if (selectedShapeId.includes("straightline")) {
+        setDrawnStraightLines((prev) =>
+          prev.filter((line) => line.id !== selectedShapeId)
+        );
       }
 
       setSelectedShapeId(null);
@@ -1273,6 +1279,7 @@ const HazardAnalysis = () => {
               paint={{
                 "line-color": "red", // differentiate visually
                 "line-width": 4,
+                "line-offset": 1, // shift line to the right
               }}
             />
           </Source>
@@ -1284,6 +1291,7 @@ const HazardAnalysis = () => {
               paint={{
                 "line-color": "#3eb03e",
                 "line-width": 4,
+                "line-offset": -1, // shift line to the left
               }}
             />
           </Source>
@@ -1358,7 +1366,7 @@ const HazardAnalysis = () => {
                   ? "Drawing..."
                   : "Circle"}
               </button>
-              <button
+              {/* <button
                 disabled={isInteractiveDrawing}
                 onClick={() => {
                   console.log("Starting interactive square drawing");
@@ -1388,7 +1396,7 @@ const HazardAnalysis = () => {
                 {isInteractiveDrawing && drawingType === "square"
                   ? "Drawing..."
                   : "Square"}
-              </button>
+              </button> */}
               <button
                 disabled={isDrawingPolygon}
                 onClick={() => {
@@ -1441,7 +1449,7 @@ const HazardAnalysis = () => {
               >
                 📍 {isPlacingPoint ? "Placing..." : "Point"}
               </button>
-              {/* <button
+              <button
                 disabled={isDrawingStraightLine}
                 onClick={() => {
                   console.log("Starting straight line drawing");
@@ -1468,7 +1476,7 @@ const HazardAnalysis = () => {
                 }}
               >
                 📏 {isDrawingStraightLine ? "Drawing..." : "Line"}
-              </button> */}
+              </button>
             </div>
             {isDrawingStraightLine && (
               <div style={{ marginTop: "6px", display: "flex", gap: "4px" }}>
