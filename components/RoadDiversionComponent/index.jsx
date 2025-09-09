@@ -1176,13 +1176,13 @@ const HazardAnalysis = () => {
         return false;
       };
 
-      // Helper function to check if point is in circle
+      // check circle
       const isPointInCircle = (point, center, radiusKm) => {
         const distance = calculateDistance(point, center);
         return distance <= radiusKm;
       };
 
-      // Helper function to check if point is in polygon (using ray casting algorithm)
+      // check polygon (using ray casting algorithm) DAMN IM AWESOME
       const isPointInPolygon = (point, polygon) => {
         const [x, y] = point;
         let inside = false;

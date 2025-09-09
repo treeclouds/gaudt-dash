@@ -31,8 +31,12 @@ const HazardAnalysis = () => {
   const [drawnSquares, setDrawnSquares] = useState([]);
   const [drawnPoints, setDrawnPoints] = useState([]);
   const [drawnLines, setDrawnLines] = useState([]);
+  const [drawnStraightLines, setDrawnStraightLines] = useState([]);
   const [currentPolygonPoints, setCurrentPolygonPoints] = useState([]);
   const [currentLinePoints, setCurrentLinePoints] = useState([]);
+  const [currentStraightLinePoints, setCurrentStraightLinePoints] = useState(
+    []
+  );
 
   // Interactive drawing states
   const [isInteractiveDrawing, setIsInteractiveDrawing] = useState(false);
@@ -46,6 +50,10 @@ const HazardAnalysis = () => {
   const [isDrawingPolygon, setIsDrawingPolygon] = useState(false);
   const [polygonPoints, setPolygonPoints] = useState([]);
   const [tempPolygonId, setTempPolygonId] = useState(null);
+
+  // Straight line drawing states
+  const [isDrawingStraightLine, setIsDrawingStraightLine] = useState(false);
+  const [straightLineTempId, setStraightLineTempId] = useState(null);
 
   // Shape selection states
   const [selectedShapeId, setSelectedShapeId] = useState(null);
@@ -348,6 +356,7 @@ const HazardAnalysis = () => {
     if (shapeId.includes("square")) return "#28a745";
     if (shapeId.includes("polygon")) return "#ff6b35";
     if (shapeId.includes("point")) return "#e11d48";
+    if (shapeId.includes("straightline")) return "#ffa500";
     return "#007cbf";
   };
 
@@ -409,7 +418,8 @@ const HazardAnalysis = () => {
         layerId.includes("circle-") ||
         layerId.includes("square-") ||
         layerId.includes("polygon-") ||
-        layerId.includes("point-")
+        layerId.includes("point-") ||
+        layerId.includes("straightline-")
       ) {
         // Remove -fill suffix if present
         clickedShapeId = layerId.replace("-fill", "");
@@ -519,6 +529,186 @@ const HazardAnalysis = () => {
     setTempPolygonId(null);
   };
 
+  // Function to add a straight line to the map
+  const addFinalStraightLine = (lineId, coordinates, color = "#ffa500") => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+
+    map.addSource(lineId, {
+      type: "geojson",
+      data: {
+        type: "Feature",
+        geometry: {
+          type: "LineString",
+          coordinates: coordinates,
+        },
+      },
+    });
+
+    map.addLayer({
+      id: lineId,
+      type: "line",
+      source: lineId,
+      paint: {
+        "line-color": color,
+        "line-width": 3,
+        "line-opacity": 1.0,
+      },
+    });
+  };
+
+  // Function to visualize temporary straight line points and segments
+  const addTempStraightLinePoints = (points, tempId) => {
+    const map = mapRef.current?.getMap();
+    if (!map || points.length < 1) return;
+
+    // Remove existing temp visualization
+    if (map.getLayer(`${tempId}-points`)) map.removeLayer(`${tempId}-points`);
+    if (map.getLayer(`${tempId}-lines`)) map.removeLayer(`${tempId}-lines`);
+    if (map.getSource(tempId)) map.removeSource(tempId);
+
+    // Add new source with points and lines
+    map.addSource(tempId, {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [
+          ...points.map((point, index) => ({
+            type: "Feature",
+            properties: { index },
+            geometry: {
+              type: "Point",
+              coordinates: point,
+            },
+          })),
+          points.length > 1
+            ? {
+                type: "Feature",
+                geometry: {
+                  type: "LineString",
+                  coordinates: points,
+                },
+              }
+            : null,
+        ].filter(Boolean),
+      },
+    });
+
+    // Add point visualization
+    map.addLayer({
+      id: `${tempId}-points`,
+      type: "circle",
+      source: tempId,
+      filter: ["==", "$type", "Point"],
+      paint: {
+        "circle-radius": 5,
+        "circle-color": "#ffa500",
+        "circle-stroke-width": 2,
+        "circle-stroke-color": "#ffffff",
+      },
+    });
+
+    // Add line visualization
+    if (points.length > 1) {
+      map.addLayer({
+        id: `${tempId}-lines`,
+        type: "line",
+        source: tempId,
+        filter: ["==", "$type", "LineString"],
+        paint: {
+          "line-color": "#ffa500",
+          "line-width": 2,
+          "line-dasharray": [2, 2],
+        },
+      });
+    }
+  };
+
+  // Function to handle straight line clicks
+  const handleStraightLineClick = (e) => {
+    console.log("handleStraightLineClick called", {
+      isDrawingStraightLine,
+      straightLineTempId,
+      currentPointsCount: currentStraightLinePoints.length,
+    });
+
+    if (!isDrawingStraightLine) {
+      console.log("Not in straight line drawing mode, returning");
+      return;
+    }
+
+    const clickPoint = [e.lngLat.lng, e.lngLat.lat];
+    const newPoints = [...currentStraightLinePoints, clickPoint];
+
+    console.log(`Added straight line point ${newPoints.length}:`, clickPoint);
+    setCurrentStraightLinePoints(newPoints);
+
+    if (straightLineTempId) {
+      console.log("Updating temp visualization with points:", newPoints);
+      addTempStraightLinePoints(newPoints, straightLineTempId);
+    } else {
+      console.log("No straightLineTempId found!");
+    }
+  };
+
+  // Function to finish straight line drawing
+  const finishStraightLine = () => {
+    if (currentStraightLinePoints.length < 2) {
+      alert(
+        "A straight line needs at least 2 points. Click more points on the map."
+      );
+      return;
+    }
+
+    const lineId = `straightline-${Date.now()}`;
+    const color = "#ffa500";
+
+    const lineData = {
+      id: lineId,
+      type: "straightline",
+      coordinates: currentStraightLinePoints,
+    };
+
+    // Remove temp visualization
+    if (straightLineTempId) {
+      const map = mapRef.current?.getMap();
+      if (map) {
+        if (map.getLayer(`${straightLineTempId}-points`))
+          map.removeLayer(`${straightLineTempId}-points`);
+        if (map.getLayer(`${straightLineTempId}-lines`))
+          map.removeLayer(`${straightLineTempId}-lines`);
+        if (map.getSource(straightLineTempId))
+          map.removeSource(straightLineTempId);
+      }
+    }
+
+    addFinalStraightLine(lineId, currentStraightLinePoints, color);
+    setDrawnStraightLines((prev) => [...prev, lineData]);
+
+    setIsDrawingStraightLine(false);
+    setCurrentStraightLinePoints([]);
+    setStraightLineTempId(null);
+  };
+
+  // Function to cancel straight line drawing
+  const cancelStraightLine = () => {
+    if (straightLineTempId) {
+      const map = mapRef.current?.getMap();
+      if (map) {
+        if (map.getLayer(`${straightLineTempId}-points`))
+          map.removeLayer(`${straightLineTempId}-points`);
+        if (map.getLayer(`${straightLineTempId}-lines`))
+          map.removeLayer(`${straightLineTempId}-lines`);
+        if (map.getSource(straightLineTempId))
+          map.removeSource(straightLineTempId);
+      }
+    }
+
+    setIsDrawingStraightLine(false);
+    setCurrentStraightLinePoints([]);
+    setStraightLineTempId(null);
+  };
+
   // Function to delete selected shape
   const deleteSelectedShape = () => {
     if (!selectedShapeId) {
@@ -556,6 +746,10 @@ const HazardAnalysis = () => {
         );
       } else if (selectedShapeId.includes("point")) {
         setDrawnPoints((prev) => prev.filter((p) => p.id !== selectedShapeId));
+      } else if (selectedShapeId.includes("straightline")) {
+        setDrawnStraightLines((prev) =>
+          prev.filter((line) => line.id !== selectedShapeId)
+        );
       }
 
       setSelectedShapeId(null);
@@ -567,6 +761,8 @@ const HazardAnalysis = () => {
   const generateGeoJSONWithBarriers = (city, coordinate) => {
     const polygonFeatures = [];
     const pointFeatures = [];
+    const polylinebarriers = [];
+
     // Add circles
     drawnCircles.forEach((circle) => {
       polygonFeatures.push({
@@ -603,6 +799,18 @@ const HazardAnalysis = () => {
       });
     });
 
+    // Straight Lines
+    drawnStraightLines.forEach((line) => {
+      polylinebarriers.push({
+        type: "Feature",
+        properties: {},
+        geometry: {
+          type: "LineString",
+          coordinates: line.coordinates, // [lng, lat]
+        },
+      });
+    });
+
     drawnPoints.forEach((pt) => {
       pointFeatures.push({
         type: "Feature",
@@ -613,17 +821,24 @@ const HazardAnalysis = () => {
         },
       });
     });
+
     const result = {
       city,
       facilities: coordinate,
     };
+
     if (polygonFeatures.length > 0) {
       result.polygonbarriers = { features: polygonFeatures };
+    }
+
+    if (polylinebarriers.length > 0) {
+      result.polylinebarriers = { features: polylinebarriers };
     }
 
     if (pointFeatures.length > 0) {
       result.barriers = { features: pointFeatures };
     }
+
     return result;
   };
 
@@ -808,13 +1023,18 @@ const HazardAnalysis = () => {
           setDrawingType(null);
           return;
         }
-        // Priority 1: Polygon drawing
+        // Priority 1: Straight line drawing
+        if (isDrawingStraightLine) {
+          handleStraightLineClick(e);
+          return;
+        }
+        // Priority 2: Polygon drawing
         if (isDrawingPolygon) {
           handlePolygonClick(e);
           return;
         }
 
-        // Priority 2: Shape selection
+        // Priority 3: Shape selection
         if (selectionMode) {
           handleShapeClick(e);
           return;
@@ -867,6 +1087,10 @@ const HazardAnalysis = () => {
     isDrawingPolygon,
     polygonPoints,
     tempPolygonId,
+    isDrawingStraightLine,
+    currentStraightLinePoints,
+    straightLineTempId,
+    isPlacingPoint,
   ]);
 
   const token =
@@ -932,6 +1156,7 @@ const HazardAnalysis = () => {
     drawnSquares,
     drawnPolygons,
     drawnPoints,
+    drawnStraightLines,
     sharedValue,
   ]);
 
@@ -939,6 +1164,7 @@ const HazardAnalysis = () => {
     if (
       isInteractiveDrawing ||
       isDrawingPolygon ||
+      isDrawingStraightLine ||
       selectionMode ||
       isPlacingPoint
     )
@@ -1104,7 +1330,7 @@ const HazardAnalysis = () => {
                   ? "Drawing..."
                   : "Circle"}
               </button>
-              <button
+              {/* <button
                 onClick={() => {
                   console.log("Starting interactive square drawing");
                   setIsInteractiveDrawing(true);
@@ -1133,7 +1359,7 @@ const HazardAnalysis = () => {
                 {isInteractiveDrawing && drawingType === "square"
                   ? "Drawing..."
                   : "Square"}
-              </button>
+              </button> */}
               <button
                 disabled={isDrawingPolygon}
                 onClick={() => {
@@ -1187,7 +1413,76 @@ const HazardAnalysis = () => {
               >
                 📍 {isPlacingPoint ? "Placing..." : "Point"}
               </button>
+              <button
+                disabled={isDrawingStraightLine}
+                onClick={() => {
+                  console.log("Starting straight line drawing");
+                  setIsDrawingStraightLine(true);
+                  setCurrentStraightLinePoints([]);
+                  setStraightLineTempId(`temp-straightline-${Date.now()}`);
+                  setIsInteractiveDrawing(false);
+                  setDrawingType(null);
+                  setDisplayRoadMode(false);
+                  setSelectionMode(false);
+                  setIsDrawingPolygon(false);
+                  if (tempPolygonId) cancelPolygon();
+                }}
+                style={{
+                  padding: "6px 8px",
+                  backgroundColor: isDrawingStraightLine ? "#ccc" : "#ffa500",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "4px",
+                  cursor: "pointer",
+                  fontSize: "11px",
+                  flex: "1",
+                  minWidth: "60px",
+                }}
+              >
+                📏 {isDrawingStraightLine ? "Drawing..." : "Line"}
+              </button>
             </div>
+            {isDrawingStraightLine && (
+              <div style={{ marginTop: "6px", display: "flex", gap: "4px" }}>
+                <button
+                  onClick={finishStraightLine}
+                  disabled={currentStraightLinePoints.length < 2}
+                  style={{
+                    padding: "4px 8px",
+                    backgroundColor:
+                      currentStraightLinePoints.length >= 2
+                        ? "#28a745"
+                        : "#ccc",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "4px",
+                    cursor:
+                      currentStraightLinePoints.length >= 2
+                        ? "pointer"
+                        : "not-allowed",
+                    fontSize: "11px",
+                    flex: "1",
+                  }}
+                >
+                  ✓ Finish ({currentStraightLinePoints.length} pts)
+                </button>
+                <button
+                  onClick={cancelStraightLine}
+                  style={{
+                    padding: "4px 8px",
+                    backgroundColor: "#dc3545",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                    fontSize: "11px",
+                    flex: "1",
+                  }}
+                >
+                  ✗ Cancel
+                </button>
+              </div>
+            )}
             {isDrawingPolygon && (
               <div style={{ marginTop: "6px", display: "flex", gap: "4px" }}>
                 <button
@@ -1314,6 +1609,7 @@ const HazardAnalysis = () => {
                       ...drawnSquares,
                       ...drawnPolygons,
                       ...drawnPoints,
+                      ...drawnStraightLines,
                     ].forEach((shape) => {
                       if (map.getLayer(`${shape.id}-fill`)) {
                         map.removeLayer(`${shape.id}-fill`);
@@ -1328,11 +1624,13 @@ const HazardAnalysis = () => {
 
                     if (tempShapeId) removeTempShape(tempShapeId);
                     if (tempPolygonId) cancelPolygon();
+                    if (straightLineTempId) cancelStraightLine();
                   }
                   setDrawnPoints([]);
                   setDrawnCircles([]);
                   setDrawnSquares([]);
                   setDrawnPolygons([]);
+                  setDrawnStraightLines([]);
                   setSelectedShapeId(null);
                   setIsInteractiveDrawing(false);
                   setDrawingType(null);
@@ -1403,10 +1701,13 @@ const HazardAnalysis = () => {
           {drawnCircles.length +
             drawnSquares.length +
             drawnPolygons.length +
-            drawnPoints.length}
+            drawnPoints.length +
+            drawnStraightLines.length}
           <br />• Active Mode:{" "}
           {isInteractiveDrawing
             ? `Drawing ${drawingType}`
+            : isDrawingStraightLine
+            ? `Drawing Line (${currentStraightLinePoints.length} pts)`
             : isDrawingPolygon
             ? `Drawing Polygon (${polygonPoints.length} pts)`
             : displayRoadMode
@@ -1418,6 +1719,11 @@ const HazardAnalysis = () => {
           {(startPoint || endPoint) && (
             <>
               • Route: {startPoint ? "✓" : "○"} → {endPoint ? "✓" : "○"}
+            </>
+          )}
+          {isDrawingStraightLine && (
+            <>
+              <br />• Click points on map, then &quot;Finish&quot; (min 2 pts)
             </>
           )}
           {isDrawingPolygon && (
