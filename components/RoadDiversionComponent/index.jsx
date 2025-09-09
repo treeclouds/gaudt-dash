@@ -1082,43 +1082,47 @@ const HazardAnalysis = () => {
         console.log(`${drawingType} drawing completed:`, shapeData);
       };
 
-      // Combined click handler for all modes
+      // Function to handle map clicks
       const handleMapClick = (e) => {
+        const clickPoint = [e.lngLat.lng, e.lngLat.lat]; // [lng, lat]
+
+        // Check if click is inside any existing shape
+        const isInsideShape = isPointInsideAnyShape(clickPoint);
+
         // Priority 0: Point placement
         if (isPlacingPoint && drawingType === "point") {
-          const lngLat = [e.lngLat.lng, e.lngLat.lat]; // [lng, lat]
           const pointId = `point-${Date.now()}`;
-
-          addFinalPoint(pointId, lngLat);
+          addFinalPoint(pointId, clickPoint);
           setDrawnPoints((prev) => [
             ...prev,
-            { id: pointId, type: "point", coordinates: lngLat },
+            { id: pointId, type: "point", coordinates: clickPoint },
           ]);
-
           // end point mode after one placement (same behavior as circle/square)
           setIsPlacingPoint(false);
           setDrawingType(null);
           return;
         }
+
         // Priority 1: Straight line drawing
         if (isDrawingStraightLine) {
           handleStraightLineClick(e);
           return;
         }
+
         // Priority 2: Polygon drawing
         if (isDrawingPolygon) {
           handlePolygonClick(e);
           return;
         }
 
-        // Priority 2: Shape selection
-        if (selectionMode) {
-          handleShapeClick(e);
-          return;
-        }
-
         // Priority 3: Road display
         if (displayRoadMode && !isInteractiveDrawing) {
+          if (isInsideShape) {
+            alert(
+              "You can't click here. This area is covered by an existing shape."
+            );
+            return;
+          }
           console.log("Handling road display click");
           setIsClick(true);
           if (clickMode === "start") {
@@ -1136,8 +1140,65 @@ const HazardAnalysis = () => {
           }
           return;
         }
+
+        // Priority 4: Shape selection
+        if (selectionMode) {
+          handleShapeClick(e);
+          return;
+        }
       };
 
+      // Helper function to check if a point is inside any shape
+      const isPointInsideAnyShape = (point) => {
+        const [lng, lat] = point;
+
+        // Check circles
+        for (const circle of drawnCircles) {
+          if (isPointInCircle([lat, lng], circle.center, circle.radius)) {
+            return true;
+          }
+        }
+
+        // Check squares
+        for (const square of drawnSquares) {
+          if (isPointInPolygon([lng, lat], square.coordinates)) {
+            return true;
+          }
+        }
+
+        // Check polygons
+        for (const polygon of drawnPolygons) {
+          if (isPointInPolygon([lng, lat], polygon.coordinates[0])) {
+            return true;
+          }
+        }
+
+        return false;
+      };
+
+      // Helper function to check if point is in circle
+      const isPointInCircle = (point, center, radiusKm) => {
+        const distance = calculateDistance(point, center);
+        return distance <= radiusKm;
+      };
+
+      // Helper function to check if point is in polygon (using ray casting algorithm)
+      const isPointInPolygon = (point, polygon) => {
+        const [x, y] = point;
+        let inside = false;
+
+        for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+          const [xi, yi] = polygon[i];
+          const [xj, yj] = polygon[j];
+
+          const intersect =
+            yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
+
+          if (intersect) inside = !inside;
+        }
+
+        return inside;
+      };
       map.on("mousedown", handleMouseDown);
       map.on("mousemove", handleMouseMove);
       map.on("mouseup", handleMouseUp);
