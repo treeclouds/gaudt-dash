@@ -1311,55 +1311,33 @@ const HazardAnalysis = () => {
                   if (tempPolygonId) cancelPolygon();
                 }}
                 style={{
-                  padding: "6px 8px",
+                  padding: "8px 6px",
                   backgroundColor:
                     isInteractiveDrawing && drawingType === "circle"
                       ? "#005a8b"
                       : "#007cbf",
                   color: "white",
                   border: "none",
-                  borderRadius: "4px",
+                  borderRadius: "6px",
                   cursor: "pointer",
                   fontSize: "11px",
                   flex: "1",
                   minWidth: "60px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "2px",
                 }}
               >
-                ⭕{" "}
-                {isInteractiveDrawing && drawingType === "circle"
-                  ? "Drawing..."
-                  : "Circle"}
+                <span style={{ fontSize: "14px" }}>⭕</span>
+                <span>
+                  {isInteractiveDrawing && drawingType === "circle"
+                    ? "Drawing..."
+                    : "Circle"}
+                </span>
               </button>
-              {/* <button
-                onClick={() => {
-                  console.log("Starting interactive square drawing");
-                  setIsInteractiveDrawing(true);
-                  setDrawingType("square");
-                  setDisplayRoadMode(false);
-                  setSelectionMode(false);
-                  setIsDrawingPolygon(false);
-                  if (tempPolygonId) cancelPolygon();
-                }}
-                style={{
-                  padding: "6px 8px",
-                  backgroundColor:
-                    isInteractiveDrawing && drawingType === "square"
-                      ? "#1e7e34"
-                      : "#28a745",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "4px",
-                  cursor: "pointer",
-                  fontSize: "11px",
-                  flex: "1",
-                  minWidth: "60px",
-                }}
-              >
-                ⬜{" "}
-                {isInteractiveDrawing && drawingType === "square"
-                  ? "Drawing..."
-                  : "Square"}
-              </button> */}
+
               <button
                 disabled={isDrawingPolygon}
                 onClick={() => {
@@ -1373,19 +1351,26 @@ const HazardAnalysis = () => {
                   setSelectionMode(false);
                 }}
                 style={{
-                  padding: "6px 8px",
+                  padding: "8px 6px",
                   backgroundColor: isDrawingPolygon ? "#ccc" : "#ff6b35",
                   color: "white",
                   border: "none",
-                  borderRadius: "4px",
+                  borderRadius: "6px",
                   cursor: "pointer",
                   fontSize: "11px",
                   flex: "1",
                   minWidth: "60px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "2px",
                 }}
               >
-                🔺 {isDrawingPolygon ? "Drawing..." : "Polygon"}
+                <span style={{ fontSize: "14px" }}>🔺</span>
+                <span>{isDrawingPolygon ? "Drawing..." : "Polygon"}</span>
               </button>
+
               <button
                 disabled={isPlacingPoint}
                 onClick={() => {
@@ -1400,19 +1385,26 @@ const HazardAnalysis = () => {
                   if (tempPolygonId) cancelPolygon();
                 }}
                 style={{
-                  padding: "6px 8px",
+                  padding: "8px 6px",
                   backgroundColor: isPlacingPoint ? "#ccc" : "#ef4444",
                   color: "white",
                   border: "none",
-                  borderRadius: "4px",
+                  borderRadius: "6px",
                   cursor: "pointer",
                   fontSize: "11px",
                   flex: "1",
                   minWidth: "60px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "2px",
                 }}
               >
-                📍 {isPlacingPoint ? "Placing..." : "Point"}
+                <span style={{ fontSize: "14px" }}>📍</span>
+                <span>{isPlacingPoint ? "Placing..." : "Point"}</span>
               </button>
+
               <button
                 disabled={isDrawingStraightLine}
                 onClick={() => {
@@ -1428,20 +1420,27 @@ const HazardAnalysis = () => {
                   if (tempPolygonId) cancelPolygon();
                 }}
                 style={{
-                  padding: "6px 8px",
+                  padding: "8px 6px",
                   backgroundColor: isDrawingStraightLine ? "#ccc" : "#ffa500",
                   color: "white",
                   border: "none",
-                  borderRadius: "4px",
+                  borderRadius: "6px",
                   cursor: "pointer",
                   fontSize: "11px",
                   flex: "1",
                   minWidth: "60px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "2px",
                 }}
               >
-                📏 {isDrawingStraightLine ? "Drawing..." : "Line"}
+                <span style={{ fontSize: "14px" }}>📏</span>
+                <span>{isDrawingStraightLine ? "Drawing..." : "Line"}</span>
               </button>
             </div>
+
             {isDrawingStraightLine && (
               <div style={{ marginTop: "6px", display: "flex", gap: "4px" }}>
                 <button
