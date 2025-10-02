@@ -135,16 +135,14 @@ const AccessibilityMenu = () => {
     };
 
     const fetchDataBasedOnZoom = debounce(async () => {
-      if (sharedValue === "singapore") {
-        await fetchChoroplethData("subzone");
-      } else if (sharedValue === "london") {
-        await fetchChoroplethData("oa");
-      } else {
+      if (sharedValue === "new_york") {
         if (zoom <= 10) {
           await fetchChoroplethData("borough");
         } else if (zoom >= 11) {
           await fetchChoroplethData("nta");
         }
+      } else {
+        await fetchChoroplethData("no_level_required");
       }
     }, 300);
 
@@ -516,48 +514,41 @@ const AccessibilityMenu = () => {
   useEffect(() => {
     if (isFirstRenderA.current) {
       isFirstRenderA.current = false;
-    } else {
-      const encodedName = encodeURIComponent(globalAreaA?.name);
-
-      let level;
-      if (sharedValue === "singapore") {
-        level = "subzone";
-      } else if (sharedValue === "london") {
-        level = "oa";
-      } else {
-        level = "nta"; // default fallback
-      }
-
-      fetchDataAndSetPolygon(
-        `${BASE_URL_DEV}/goodcity/score?city=${
-          sharedValue || "new_york"
-        }&location=${encodedName}&level=${level}&f=geojson`,
-        setPolygonStart
-      );
+      return;
     }
+
+    const encodedName = encodeURIComponent(globalAreaA?.name);
+
+    let levelParam = "";
+    if (sharedValue === "new_york") {
+      levelParam = "&level=nta";
+    }
+
+    const url = `${BASE_URL_DEV}/goodcity/score?city=${
+      sharedValue || "new_york"
+    }&location=${encodedName}${levelParam}&f=geojson`;
+
+    fetchDataAndSetPolygon(url, setPolygonStart);
   }, [globalAreaA]);
 
   useEffect(() => {
     if (isFirstRenderB.current) {
       isFirstRenderB.current = false;
-    } else {
-      const encodedName = encodeURIComponent(globalAreaB?.name);
-
-      let level;
-      if (sharedValue === "singapore") {
-        level = "subzone";
-      } else if (sharedValue === "london") {
-        level = "oa";
-      } else {
-        level = "nta"; // default fallback
-      }
-      fetchDataAndSetPolygon(
-        `${BASE_URL_DEV}/goodcity/score?city=${
-          sharedValue || "new_york"
-        }&location=${encodedName}&level=${level}&f=geojson`,
-        setPolygonEnd
-      );
+      return;
     }
+
+    const encodedName = encodeURIComponent(globalAreaB?.name);
+
+    let levelParam = "";
+    if (sharedValue === "new_york") {
+      levelParam = "&level=nta";
+    }
+
+    const url = `${BASE_URL_DEV}/goodcity/score?city=${
+      sharedValue || "new_york"
+    }&location=${encodedName}${levelParam}&f=geojson`;
+
+    fetchDataAndSetPolygon(url, setPolygonEnd);
   }, [globalAreaB]);
 
   const [userClickMap, setUserClickMap] = useState(false);

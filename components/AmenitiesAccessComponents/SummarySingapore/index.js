@@ -3,7 +3,10 @@ import InfoIcon from "@mui/icons-material/Info";
 import { Box } from "@mui/material";
 import ReactEcharts from "echarts-for-react";
 import { useEffect, useState } from "react";
-import { getSummaryDetailNewGoodCityFunction } from "../../../api/saga";
+import {
+  getPOICategorySimulationFunction,
+  getSummaryDetailNewGoodCityFunction,
+} from "../../../api/saga";
 import { useSharedState } from "../../../context/SharedStateContext";
 import { CustomTooltip } from "../../../utils/formatter";
 import ProgressBar from "../ProgressBar";
@@ -16,7 +19,7 @@ import {
 } from "./element";
 
 const Summary = ({ globalAreaA, globalAreaB }) => {
-  const { sharedValue, cityDetail } = useSharedState();
+  const { sharedValue } = useSharedState();
 
   const data = [
     { name: "Healthcare", max: 100, value: 50 },
@@ -70,7 +73,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
         type: "radar",
         data: [
           {
-            value: indicatorValues && indicatorValues, // Radar chart values
+            value: [40, 40, 40, 40, 40, 40, 40, 40], // Radar chart values
             name: "Area 1", // Series name
             areaStyle: {
               color: "rgba(255, 0, 0, 0.3)", // Updated area fill color (red with transparency)
@@ -86,7 +89,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             itemStyle: {
               color: "rgb(0, 0, 255)", // Color of the symbol (dot)
             },
-            value: [40, 40, 40, 40, 40, 40, 40], // Radar chart values
+            value: [40, 40, 40, 40, 40, 40, 40, 40], // Radar chart values
             name: "Area 2", // Series name
             areaStyle: {
               color: "rgba(0, 128, 255, 0.3)", // Area fill color
@@ -107,168 +110,100 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
   const [loading, setLoading] = useState(false);
   const [loadingB, setLoadingB] = useState(false);
 
-  const [detailCategory, setDetailCategory] = useState([]);
   const [detailA, setDetailA] = useState([]);
   const [detailB, setDetailB] = useState([]);
+  const [categoryCountryList, setCategoryCountryList] = useState([]);
 
   useEffect(() => {
-    setLoading(true);
-    let nameA =
-      globalAreaA.ntaname || globalAreaA.name || globalAreaA.SUBZONE_N || "";
+    // reset to your original default config
+    setRadarDataA(optionsRadar);
 
-    const SummaryDetail = async function () {
-      try {
-        const result = await getSummaryDetailNewGoodCityFunction(
-          nameA,
-          sharedValue
-        );
+    let isMounted = true;
 
-        console.log("poi ", result);
-        if (result.status === 200) {
-          const keys = [
-            "healthcare_score",
-            "community_score",
-            "food_score",
-            "greenspace_score",
-            "safety_score",
-            "transport_score",
-            "childcare_score",
-          ];
-          let res = keys.map((key) => ({
-            value: result.data[key],
-            name: key,
-          }));
-          const indicatorValues = res?.map((item) => item.value);
-          const indicatorNames = res?.map((item) => item.name);
-
-          const keysCount = [
-            "healthcare_count",
-            "community_count",
-            "food_count",
-            "greenspace_count",
-            "safety_count",
-            "transport_count",
-            "childcare_count",
-          ];
-
-          let resCount = keysCount.map((key) => ({
-            value: result.data[key],
-            name: key,
-          }));
-
-          const indicatorCount = resCount?.map((item) => item.value);
-          setDetailA(indicatorCount);
-          setDetailCategory(indicatorNames);
-          const updatedOptionsRadar = {
-            ...radarDataA,
-
-            series: [
-              {
-                ...radarDataA.series[0],
-                data: [
-                  {
-                    ...radarDataA.series[0].data[0],
-                    name: nameA,
-                    value: indicatorValues && indicatorValues, // New value for the second data object
-                  },
-                  {
-                    ...radarDataA.series[0].data[1],
-                  },
-                ],
-              },
-            ],
-          };
-          setRadarDataA(updatedOptionsRadar);
-          setDataA(result.data);
-          setLoading(false);
-        }
-      } catch (error) {
-        console.error("Error fetching GeoJSON data:", error);
+    const getCategoryListCountry = async () => {
+      const result = await getPOICategorySimulationFunction(sharedValue);
+      if (isMounted && result.status === 200) {
+        setCategoryCountryList(result.data);
+        setRadarDataA((prev) => ({
+          ...prev,
+          radar: {
+            ...prev.radar,
+            indicator: result.data.map((item) => ({
+              name: item.title,
+              max: 100,
+            })),
+          },
+        }));
       }
     };
 
-    SummaryDetail();
+    getCategoryListCountry();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [sharedValue]);
+
+  const handleSummary = async ({ area, setDetail, setData, indexSeries }) => {
+    const name = area.ntaname || area.name || area.SUBZONE_N || "";
+
+    try {
+      const result = await getSummaryDetailNewGoodCityFunction(
+        name,
+        sharedValue
+      );
+
+      if (result.status === 200 && categoryCountryList.length > 0) {
+        const scores = categoryCountryList.map((cat) => ({
+          name: cat.title,
+          value: result.data[`${cat.category}_score`] || 0,
+        }));
+        const indicatorValues = scores.map((s) => s.value);
+
+        const counts = categoryCountryList.map((cat) => ({
+          name: cat.title,
+          value: result.data[`${cat.category}_count`] || 0,
+        }));
+        const indicatorCount = counts.map((c) => c.value);
+
+        setDetail(indicatorCount);
+        setData(result.data);
+
+        setRadarDataA((prev) => ({
+          ...prev,
+          series: [
+            {
+              ...prev.series[0],
+              data: prev.series[0].data.map((d, idx) =>
+                idx === indexSeries ? { ...d, name, value: indicatorValues } : d
+              ),
+            },
+          ],
+        }));
+      }
+    } catch (error) {
+      console.error("Error fetching GeoJSON data:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (categoryCountryList.length === 0) return;
+    handleSummary({
+      area: globalAreaA,
+      setDetail: setDetailA,
+      setData: setDataA,
+      indexSeries: 0,
+    });
   }, [globalAreaA]);
 
   useEffect(() => {
-    setLoadingB(true);
-
-    let nameB =
-      globalAreaB.ntaname || globalAreaB.name || globalAreaB.SUBZONE_N || "";
-
-    const SummaryDetail = async function () {
-      try {
-        const result = await getSummaryDetailNewGoodCityFunction(
-          nameB,
-          sharedValue
-        );
-        if (result.status === 200) {
-          const keys = [
-            "healthcare_score",
-            "community_score",
-            "food_score",
-            "greenspace_score",
-            "safety_score",
-            "transport_score",
-            "childcare_score",
-          ];
-
-          let res = keys.map((key) => ({
-            value: result.data[key],
-            name: key,
-          }));
-
-          const indicatorValues = res?.map((item) => item.value);
-          const indicatorNames = res?.map((item) => item.name);
-
-          const keysCount = [
-            "healthcare_count",
-            "community_count",
-            "food_count",
-            "greenspace_count",
-            "safety_count",
-            "transport_count",
-            "childcare_count",
-          ];
-
-          let resCount = keysCount.map((key) => ({
-            value: result.data[key],
-            name: key,
-          }));
-
-          const indicatorCount = resCount?.map((item) => item.value);
-          setDetailB(indicatorCount);
-
-          const updatedOptionsRadar = {
-            ...radarDataA,
-
-            series: [
-              {
-                ...radarDataA.series[0],
-                data: [
-                  {
-                    ...radarDataA.series[0].data[0],
-                  },
-                  {
-                    ...radarDataA.series[0].data[1],
-                    name: nameB,
-                    value: indicatorValues && indicatorValues, // New value for the second data object
-                  },
-                ],
-              },
-            ],
-          };
-
-          setRadarDataA(updatedOptionsRadar);
-          setDataB(result.data);
-          setLoadingB(false);
-        }
-      } catch (error) {
-        console.error("Error fetching GeoJSON data:", error);
-      }
-    };
-
-    SummaryDetail();
+    if (categoryCountryList.length === 0) return;
+    handleSummary({
+      area: globalAreaB,
+      setDetail: setDetailB,
+      setData: setDataB,
+      indexSeries: 1,
+    });
   }, [globalAreaB]);
 
   const truncateName = (name, maxLength = 27) => {
@@ -276,13 +211,6 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
       return name.slice(0, maxLength) + "...";
     }
     return name;
-  };
-
-  const formatNumber = (number) => {
-    if (number !== undefined && number !== null) {
-      return number.toLocaleString();
-    }
-    return number;
   };
 
   const comparismRender = () => {
@@ -528,7 +456,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
       <p className="t18-semibold">Total number of POI </p>
 
-      {detailCategory?.length > 0 ? (
+      {categoryCountryList?.length > 0 ? (
         <DetailChartWrapper className="detail-chart-grid">
           <div className="header">
             <div>POI</div>
@@ -545,13 +473,17 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           </div>
           <hr />
 
-          {detailCategory.map((val, index) => (
+          {categoryCountryList.map((val, index) => (
             <div key={`row-${index}`} className="detail-row">
               <div className="category-label">
                 <div>
-                  <img src={`/icons/amenitiesaccess/${val}.svg`} alt={val} />
+                  <img
+                    src={`/icons/amenitiesaccess/${val.category}_score.svg`}
+                    alt={val.category}
+                    onError={(e) => (e.currentTarget.src = "/icons/close.svg")}
+                  />
                 </div>
-                {mapCategoriesToLabels([val])}
+                {val.title}
                 <CustomTooltip
                   placement="top-end"
                   title={<InfoTooltipContentPOI categoryKey={val} />}

@@ -369,7 +369,7 @@ export async function getChoroplethDataFunction(levelType, city = "new_york") {
     let url = `${BASE_URL_DEV}/goodcity/score?city=${city}&f=geojson`;
 
     // Only append `level` if city is NOT kuala_lumpur
-    if (city !== "kuala_lumpur") {
+    if (levelType !== "no_level_required") {
       url += `&level=${levelType}`;
     }
     axios
