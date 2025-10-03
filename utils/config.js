@@ -118,6 +118,24 @@ export const menuList = {
       description: "Experiment Pages",
       location: "/lab/citytwin",
     },
+    {
+      id: 14,
+      title: "Crowd Management",
+      disable: false,
+      logo: "/icons/multi-icon.svg",
+      logoDisable: "/icons/multi-icon-disable.svg",
+      description: "Experiment Pages",
+      location: "/crowd-management/main",
+    },
+    {
+      id: 15,
+      title: "Alternate Route Planner",
+      disable: false,
+      logo: "/icons/multi-icon.svg",
+      logoDisable: "/icons/multi-icon-disable.svg",
+      description: "Experiment Pages",
+      location: "/alternate-route-planner/main",
+    },
   ],
   showcase: [
     {

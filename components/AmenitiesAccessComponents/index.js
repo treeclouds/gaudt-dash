@@ -408,7 +408,8 @@ const AccessibilityMenu = () => {
       onLoad={() => {
         console.log("Map loaded successfully");
       }}
-      style={{ height: "calc(100vh - 196px)", width: "100%" }}
+      // style={{ height: "calc(100vh - 196px)", width: "100%" }}
+      style={{ height: "calc(100vh - 116px)", width: "100%" }}
       mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
       mapboxAccessToken={token}
       onClick={handleMapClick}
@@ -554,7 +555,7 @@ const AccessibilityMenu = () => {
   const [userClickMap, setUserClickMap] = useState(false);
   return (
     <>
-      <Wrapper>
+      {/* <Wrapper>
         <div>
           <span>
             <div class="red-dot"></div>
@@ -588,7 +589,7 @@ const AccessibilityMenu = () => {
           userClickMap={userClickMap}
           setUserClickMap={setUserClickMap}
         />
-      </Wrapper>
+      </Wrapper> */}
       <div>
         {miniReload ? (
           <React.Fragment key="map-reload">{commonMapView}</React.Fragment>

@@ -39,8 +39,12 @@ import CityDataComponent from "./CityDataComponent";
 import MenuNavHazard from "./MenuNavHazard";
 import AmenitiesLossSimulator from "./AmenitiesLossSimulator";
 import Reachability from "./ReachabilityComponent";
+import MenuNavCrowd from "./MenuNavCrowd";
+import MenuNavAlternateRoutePlanner from "./MenuNavAlternateRoutePlanner";
 
 export {
+  MenuNavAlternateRoutePlanner,
+  MenuNavCrowd,
   Reachability,
   AmenitiesLossSimulator,
   FeatureGuard,

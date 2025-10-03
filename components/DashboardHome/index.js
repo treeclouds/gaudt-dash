@@ -106,6 +106,20 @@ const DashboardHome = ({ token }) => {
         ...item,
         disable: !cityDetail?.section_visibility?.explore_people?.lab?.enabled,
       };
+    } else if (item.id === 14) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_people?.crowd_management
+            ?.enabled,
+      };
+    } else if (item.id === 15) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_people
+            ?.alternate_route_planner?.enabled,
+      };
     }
     return item;
   });

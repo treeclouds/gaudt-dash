@@ -419,7 +419,12 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
       <ProgressBar dataA={dataA} dataB={dataB} />
       <br />
-      {comparismRender()}
+
+      {sharedValue === "ind-varanasi" ? (
+        <div></div>
+      ) : (
+        <div>{comparismRender()}</div>
+      )}
 
       <br />
 
