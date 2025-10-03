@@ -49,16 +49,16 @@ export const CO2Wrapper = styled.div`
   .border-dotted {
     border-bottom: 1px dotted #d0d5dd;
   }
-  .wrap-summary-title{
-    display:flex;
-    flex-direction:row;
-    gap:5px;
+  .wrap-summary-title {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
   }
-  .bad-result{
-    color: var(--error-500, #F04438);
+  .bad-result {
+    color: var(--error-500, #f04438);
   }
-  .good-result{
-    color: var(--success-500, #12B76A);
+  .good-result {
+    color: var(--success-500, #12b76a);
   }
 `;
 
@@ -127,5 +127,75 @@ export const EmptyCO2 = styled.div`
 
 export const DrivingWrapperImage = styled.div`
   text-align: center;
-  z-index:444 ;
+  z-index: 444;
+`;
+
+export const TripDetailContainer = styled.div`
+  background: transparent; /* Remove white background */
+  padding: 0; /* Remove padding dari container */
+  margin-left: -0.5rem; /* Geser kiri dikit */
+`;
+
+export const TripDetailHeader = styled.h3`
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 1.25rem;
+  padding-left: 0.5rem; /* Align dengan content */
+`;
+
+export const TripDetailGrid = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+`;
+
+export const TripDetailItem = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem; /* Consistent padding */
+  background: #f8fafc;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #f1f5f9;
+    transform: translateX(2px);
+  }
+`;
+
+export const TripDetailLeft = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+`;
+
+export const IconWrapper = styled.div`
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: ${(props) => props.bgColor || "#e0f2fe"};
+  border-radius: 10px;
+  flex-shrink: 0;
+
+  img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+  }
+`;
+
+export const Label = styled.span`
+  font-size: 0.875rem;
+  color: #64748b;
+  font-weight: 500;
+`;
+
+export const Value = styled.span`
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1e293b;
 `;

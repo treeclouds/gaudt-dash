@@ -8,14 +8,15 @@ import Transit from "../Components/Transit";
 import Walking from "../Components/Walking";
 import TooltipRoutePlan from "../Components/TooltipRoutePlan";
 import {
-  CO2Wrapper,
-  EstimateWrapper,
-  SummaryMenu,
-  TravelDetailWrapper,
-  WalkingCardWrapper,
   Wrapper,
-  EmptyCO2,
-  DrivingWrapperImage,
+  TripDetailContainer,
+  TripDetailHeader,
+  TripDetailGrid,
+  TripDetailItem,
+  TripDetailLeft,
+  IconWrapper,
+  Label,
+  Value,
 } from "./element";
 
 const Summary = ({
@@ -41,20 +42,26 @@ const Summary = ({
   let travelTime = total_duration_min;
   let travelDistance = total_distance_km;
 
-  const [routeData, setRouteData] = useState([]);
-
-  function shortenAddress(longAddress) {
-    if (longAddress === "") {
-      return "Area outside coverage";
-    }
-    const words = longAddress.split(", ");
-
-    if (words[0].length < 5) {
-      return words[0] + ", " + words[1];
-    } else {
-      return words[0];
-    }
-  }
+  const tripItems = [
+    {
+      icon: "/icons_maki/arrow.svg", // atau icon lain yang sesuai
+      label: "Default Route",
+      value: roadType,
+      bgColor: "#dbeafe",
+    },
+    {
+      icon: "/icons/time.svg", // ganti dengan clock icon kalau ada
+      label: "Travel Time",
+      value: `${Number(travelTime).toFixed(1)} min`,
+      bgColor: "#fce7f3",
+    },
+    {
+      icon: "/icons/bus-grey.svg",
+      label: "Travel Distance",
+      value: `${Number(travelDistance).toFixed(1)} km`,
+      bgColor: "#f0fdf4",
+    },
+  ];
 
   const CheckWord = (word) => {
     return word.includes("-") ? (
@@ -161,26 +168,23 @@ const Summary = ({
       </div>
       <hr />
       <br />
-      <div className="bg-white rounded-xl w-full">
-        <p className="t18-semibold">Trip Detail </p>
+      <TripDetailContainer>
+        <TripDetailHeader>Trip Detail</TripDetailHeader>
 
-        <dl className="grid grid-cols-2 gap-y-3">
-          <dt className="text-sm text-gray-500">Default Route</dt>
-          <dd className="text-sm font-medium text-gray-900 text-right">
-            {roadType}
-          </dd>
-
-          <dt className="text-sm text-gray-500">Travel Time</dt>
-          <dd className="text-sm font-medium text-gray-900 text-right">
-            {Number(travelTime).toFixed(1)} min
-          </dd>
-
-          <dt className="text-sm text-gray-500">Travel Distance</dt>
-          <dd className="text-sm font-medium text-gray-900 text-right">
-            {Number(travelDistance).toFixed(1)} km
-          </dd>
-        </dl>
-      </div>
+        <TripDetailGrid>
+          {tripItems.map((item, index) => (
+            <TripDetailItem key={index}>
+              <TripDetailLeft>
+                <IconWrapper bgColor={item.bgColor}>
+                  <img src={item.icon} alt={item.label} />
+                </IconWrapper>
+                <Label>{item.label}</Label>
+              </TripDetailLeft>
+              <Value>{item.value}</Value>
+            </TripDetailItem>
+          ))}
+        </TripDetailGrid>
+      </TripDetailContainer>
 
       <br />
 
@@ -190,15 +194,7 @@ const Summary = ({
           {summarySection?.geojson?.features?.map((f, i) => {
             const inst = f?.properties?.instruction;
             if (!inst) return null;
-            return (
-              <li
-                key={i}
-                className="text-gray-900"
-                dangerouslySetInnerHTML={{
-                  __html: inst.replace(/\n/g, "<br/>"),
-                }}
-              />
-            );
+            return <Driving key={i} steps={inst} index={i} />;
           })}
         </ol>
       </div>

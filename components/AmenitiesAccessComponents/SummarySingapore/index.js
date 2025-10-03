@@ -421,7 +421,16 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
       <br />
 
       {sharedValue === "ind-varanasi" ? (
-        <div></div>
+        <div>
+          In the Old City area of Varanasi, six types of POIs—Healthcare
+          (Doctor, Pharmacy), Safety (Police, Fire Station), Tourism (Guest
+          House, Tourist Centre), Toilet (Public Toilet), Religious (Hindu
+          Temple, Ghats), and Parking (Parking facilities)—are evaluated per 100
+          × 100 meter cell, with the Total Number of POI representing the count
+          of POIs reachable within a 400-meter radius, and the Amenities Access
+          Score reflecting these counts normalized to a 0–100 scale, indicating
+          the ease of access to key facilities.”
+        </div>
       ) : (
         <div>{comparismRender()}</div>
       )}

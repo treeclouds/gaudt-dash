@@ -1,23 +1,25 @@
 import React from "react";
-import Image from "next/image";
 import { sanitize } from "dompurify";
-import { Wrapper,ContainerDriving } from "./element";
+import { Wrapper, ContainerDriving } from "./element";
 
-const index = ({ steps }) => {
+const Index = ({ steps }) => {
   return (
-    <ContainerDriving>
-      <div className="sidebar"/>
-      <Wrapper>
-        <div
-          className="t14-regular description"
-          dangerouslySetInnerHTML={{
-            __html: sanitize(steps?.html_instructions),
-          }}
-        />
-        <div className="t12-medium description">{steps?.distance?.text}</div>
-      </Wrapper>
-    </ContainerDriving>
+    <div>
+      {/* Cuma 1 heading di sini, bukan dari backend */}
+
+      <ContainerDriving>
+        <div className="sidebar" />
+        <Wrapper>
+          <div
+            className="description"
+            dangerouslySetInnerHTML={{
+              __html: sanitize(steps),
+            }}
+          />
+        </Wrapper>
+      </ContainerDriving>
+    </div>
   );
 };
 
-export default index;
+export default Index;
