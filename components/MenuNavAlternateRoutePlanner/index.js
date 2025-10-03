@@ -13,7 +13,6 @@ const Menu = ({ MenuList, setOpen, open }) => {
       "route-planner": "/alternate-route-planner/route-planner",
     };
 
-    alert(slug);
     if (routes[slug]) {
       router.push(routes[slug]);
     }

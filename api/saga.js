@@ -862,3 +862,29 @@ export async function getUserGuideFunction(city, dashboard, f = "pdf") {
       });
   });
 }
+
+export async function postSpaceSyntaxFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/urban/spacesyntax`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postRoutePlannerAlternatifeFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/nkroute_v2`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

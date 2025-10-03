@@ -7,6 +7,7 @@ import {
   AmenitiesLossSimulator,
   Reachability,
   RoadDiversionComponent,
+  AlternateRoutePlanner,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -51,36 +52,15 @@ const Accessibility = () => {
   const handleDrawerClose = () =>
     setStateDrawer((prevState) => ({ ...prevState, drawerOpen: false }));
   const renderComponent = (slug) => {
-    const {
-      nkxcitydata,
-      amenitieslossanalyzer,
-      reachabilityanalyzer,
-      routediversion,
-    } =
-      cityDetail?.section_visibility?.explore_infrastructure?.hazard_analytics
+    const { route_planner, route_diversion_analyzer } =
+      cityDetail?.section_visibility?.explore_people?.alternate_route_planner
         ?.sub_features || {};
-    if (slug === "citydata") {
+
+    console.log("cityDetail", cityDetail);
+    if (slug === "route-planner") {
       return (
-        <FeatureGuard enabled={nkxcitydata}>
-          <CityDataComponent />
-        </FeatureGuard>
-      );
-    } else if (slug === "amenitiesloss") {
-      return (
-        <FeatureGuard enabled={amenitieslossanalyzer}>
-          <AmenitiesLossSimulator />
-        </FeatureGuard>
-      );
-    } else if (slug === "reachability") {
-      return (
-        <FeatureGuard enabled={reachabilityanalyzer}>
-          <Reachability />
-        </FeatureGuard>
-      );
-    } else if (slug === "routediversion") {
-      return (
-        <FeatureGuard enabled={routediversion}>
-          <RoadDiversionComponent />
+        <FeatureGuard enabled={route_planner}>
+          <AlternateRoutePlanner />
         </FeatureGuard>
       );
     } else {
@@ -95,8 +75,7 @@ const Accessibility = () => {
         handleDrawerOpen={handleDrawerOpen}
       />
       <MenuNavAlternateRoutePlanner {...menuNavProps} />
-      {/* {renderComponent(router.query.slug)} */}
-      in progress
+      {renderComponent(router.query.slug)}
     </>
   );
 };

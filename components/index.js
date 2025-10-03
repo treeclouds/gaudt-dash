@@ -41,8 +41,10 @@ import AmenitiesLossSimulator from "./AmenitiesLossSimulator";
 import Reachability from "./ReachabilityComponent";
 import MenuNavCrowd from "./MenuNavCrowd";
 import MenuNavAlternateRoutePlanner from "./MenuNavAlternateRoutePlanner";
+import AlternateRoutePlanner from "./AlternateRoutePlannerV2";
 
 export {
+  AlternateRoutePlanner,
   MenuNavAlternateRoutePlanner,
   MenuNavCrowd,
   Reachability,

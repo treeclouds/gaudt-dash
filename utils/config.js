@@ -134,7 +134,7 @@ export const menuList = {
       logo: "/icons/multi-icon.svg",
       logoDisable: "/icons/multi-icon-disable.svg",
       description: "Experiment Pages",
-      location: "/alternate-route-planner/main",
+      location: "/alternate-route-planner/route-planner",
     },
   ],
   showcase: [
