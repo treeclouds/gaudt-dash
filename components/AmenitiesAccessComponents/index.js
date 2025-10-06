@@ -90,10 +90,9 @@ const AccessibilityMenu = () => {
   const [viewport, setViewport] = useState({
     longitude: -73.9654,
     latitude: 40.7829,
-    zoom: 10,
+    zoom: 15,
   });
   const [clickMode, setClickMode] = useState("start");
-
   const handleMapClick = (event) => {
     const clickedLatitude = event.lngLat.lat;
     const clickedLongitude = event.lngLat.lng;
@@ -313,7 +312,9 @@ const AccessibilityMenu = () => {
         ...prevViewport,
         latitude: cityDetail.coordinates[0],
         longitude: cityDetail.coordinates[1],
+        zoom: sharedValue === "ind-varanasi" ? 13 : 10,
       }));
+
       setMiniReload((prevReload) => !prevReload); // More common toggle approach
     }
   }, [sharedValue, cityDetail]);
