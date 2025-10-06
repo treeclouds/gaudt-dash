@@ -188,7 +188,6 @@ const Summary = ({
       </TripDetailContainer>
 
       <br />
-      {console.log("--- IGNORE ---", summarySection, "--- IGNORE ---")}
 
       <div className="w-full">
         <h3 className="t18-semibold">Step by Step</h3>

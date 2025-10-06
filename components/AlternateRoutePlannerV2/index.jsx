@@ -133,6 +133,7 @@ const RoadPlanner = () => {
           city: sharedValue === "ind-varanasi" ? "varanasi" : sharedValue,
         };
         const res = await postSpaceSyntaxFunction(param);
+        console.log("Space Syntax Result:", res);
         setApiGeoJson(res.data);
         // setSyntaxData(res.data)
       } catch (err) {
