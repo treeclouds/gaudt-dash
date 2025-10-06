@@ -28,6 +28,12 @@ const Accessibility = () => {
       slug: "route-planner",
       isEnabled: true,
     },
+    {
+      name: "Route Diversion Analyzer",
+      icon: "/icons/distance.svg",
+      slug: "route-diversion-analyzer",
+      isEnabled: true,
+    },
   ];
 
   const filteredMenuList = MenuList.filter((item) => item.isEnabled);
@@ -61,6 +67,12 @@ const Accessibility = () => {
       return (
         <FeatureGuard enabled={route_planner}>
           <AlternateRoutePlanner />
+        </FeatureGuard>
+      );
+    } else if (slug === "route-diversion-analyzer") {
+      return (
+        <FeatureGuard enabled={route_diversion_analyzer}>
+          good morning
         </FeatureGuard>
       );
     } else {

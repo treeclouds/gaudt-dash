@@ -97,10 +97,7 @@ const RoadPlanner = () => {
           const drivingResult = await postRoutePlannerAlternatifeFunction(
             payload
           );
-          console.log(
-            "API postRoutePlannerAlternatifeFunction:",
-            drivingResult
-          );
+
           setMapDirectionDriving(drivingResult?.data?.geojson);
           setSummarySection(drivingResult?.data);
         } catch (err) {
@@ -125,7 +122,7 @@ const RoadPlanner = () => {
     height: "100vh",
     latitude: -6.17468,
     longitude: 106.82744,
-    zoom: 12,
+    zoom: 15,
   });
 
   const { sharedValue, cityDetail } = useSharedState();
@@ -136,7 +133,6 @@ const RoadPlanner = () => {
           city: sharedValue === "ind-varanasi" ? "varanasi" : sharedValue,
         };
         const res = await postSpaceSyntaxFunction(param);
-        console.log("API result:", res.data);
         setApiGeoJson(res.data);
         // setSyntaxData(res.data)
       } catch (err) {
@@ -201,26 +197,80 @@ const RoadPlanner = () => {
             "line-color": [
               "interpolate",
               ["linear"],
-              ["get", "T1024_Choice_Angular_Connecti_3"],
+              ["get", "T1024_Total_Depth_Angular_Con_3"],
               0,
-              "#fee5d9",
+              "#c7e9c0",
+              100,
+              "#a1d99b",
               200,
-              "#fcbba1",
+              "#74c476",
+              300,
+              "#41ab5d",
               400,
-              "#fc9272",
-              600,
-              "#fb6a4a",
-              800,
-              "#ef3b2c",
-              1000,
-              "#cb181d",
+              "#238b45",
+              500,
+              "#005a32",
             ],
-            "line-width": 2,
-            "line-opacity": 0.8,
+            "line-width": 3,
+            "line-opacity": 0.6,
           }}
         />
       </Source>
 
+      <Source id="trafficSource3" type="geojson" data={apiGeoJson}>
+        <Layer
+          id="trafficLayer3"
+          type="line"
+          paint={{
+            "line-color": [
+              "interpolate",
+              ["linear"],
+              ["get", "T1024_Integration_Angular_Con_3"],
+              0,
+              "#deebf7",
+              10,
+              "#c6dbef",
+              20,
+              "#9ecae1",
+              30,
+              "#6baed6",
+              40,
+              "#3182bd",
+              50,
+              "#08519c",
+            ],
+            "line-width": 3,
+            "line-opacity": 0.5,
+          }}
+        />
+      </Source>
+      <Source id="trafficSource2" type="geojson" data={apiGeoJson}>
+        <Layer
+          id="trafficLayer2"
+          type="line"
+          paint={{
+            "line-color": [
+              "interpolate",
+              ["linear"],
+              ["get", "T1024_Choice_Angular_Connecti_3"],
+              0,
+              "#fee5d9",
+              100,
+              "#fcbba1",
+              200,
+              "#fc9272",
+              300,
+              "#fb6a4a",
+              400,
+              "#de2d26",
+              500,
+              "#a50f15",
+            ],
+            "line-width": 3,
+            "line-opacity": 0.7,
+          }}
+        />
+      </Source>
       {startPoint && (
         <Marker
           latitude={startPoint[0]}

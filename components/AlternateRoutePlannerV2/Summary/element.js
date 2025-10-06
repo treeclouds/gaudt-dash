@@ -199,3 +199,97 @@ export const Value = styled.span`
   font-weight: 600;
   color: #1e293b;
 `;
+
+export const DetailChartWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 100%;
+  border-radius: 15px;
+  padding: 1rem;
+  margin-top: 1rem;
+  background-color: white;
+  border: 1px solid #d0d5dd;
+
+  hr {
+    margin: 0.5rem -1rem; /* Extends beyond the wrapper's padding */
+  }
+
+  .header {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Ensures equal spacing for POI and Areas */
+    align-items: center;
+    font-weight: bold;
+  }
+
+  .header-right {
+    display: flex;
+    justify-content: center; /* Centers Area 1 & Area 2 */
+    gap: 2rem; /* Space between Area 1 and Area 2 */
+  }
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: normal;
+  }
+
+  .red-dot,
+  .blue-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .red-dot {
+    background-color: red;
+  }
+
+  .blue-dot {
+    background-color: blue;
+  }
+
+  .detail-row {
+    display: grid;
+    grid-template-columns: 52% 45% 20%; /* Ensures consistent spacing */
+    align-items: center;
+    gap: 10px; /* Adjust spacing for better alignment */
+    border-bottom: 1px dashed #d0d5dd;
+    padding: 1% 0;
+  }
+
+  .category-label {
+    display: grid;
+    grid-template-columns: 10% 60% auto;
+    align-items: center;
+    gap: 1rem;
+    font-weight: bold;
+    padding: 5px 10px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .category-value {
+    padding: 5px 10px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .dot {
+    width: 5px;
+    height: 5px;
+    background-color: grey;
+    border-radius: 50%;
+    justify-self: center; /* Ensures the dot is centered */
+  }
+
+  .dataA {
+    color: red;
+  }
+
+  .dataB {
+    color: blue;
+  }
+`;

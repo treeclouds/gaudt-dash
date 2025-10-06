@@ -17,6 +17,7 @@ import {
   IconWrapper,
   Label,
   Value,
+  DetailChartWrapper,
 } from "./element";
 
 const Summary = ({
@@ -187,6 +188,7 @@ const Summary = ({
       </TripDetailContainer>
 
       <br />
+      {console.log("--- IGNORE ---", summarySection, "--- IGNORE ---")}
 
       <div className="w-full">
         <h3 className="t18-semibold">Step by Step</h3>
@@ -198,6 +200,42 @@ const Summary = ({
           })}
         </ol>
       </div>
+
+      <DetailChartWrapper>
+        <div className="header">
+          <div>POI</div>
+          <div className="header-right">
+            <div className="header-title">
+              <div className="red-dot" />
+              Area
+            </div>
+          </div>
+        </div>
+        <hr />
+
+        {summarySection?.geojson?.features?.[0]?.properties
+          ?.amenities_category &&
+          Object.entries(
+            summarySection.geojson.features[0].properties.amenities_category
+          ).map(([category, count]) => (
+            <div key={category} className="detail-row">
+              <div className="category-label">
+                <div>
+                  <img
+                    src={`/icons/amenitiesaccess/${category}_score.svg`}
+                    alt={category}
+                    onError={(e) => (e.currentTarget.src = "/icons/close.svg")}
+                  />
+                </div>
+                {category
+                  .split("_")
+                  .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                  .join(" ")}
+              </div>
+              <div className="category-value dataA">{count ?? "-"}</div>
+            </div>
+          ))}
+      </DetailChartWrapper>
     </Wrapper>
   );
 };

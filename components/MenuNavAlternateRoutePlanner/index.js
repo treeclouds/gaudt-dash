@@ -11,6 +11,8 @@ const Menu = ({ MenuList, setOpen, open }) => {
   const handleClick = (slug) => {
     const routes = {
       "route-planner": "/alternate-route-planner/route-planner",
+      "route-diversion-analyzer":
+        "/alternate-route-planner/route-diversion-analyzer",
     };
 
     if (routes[slug]) {
@@ -20,6 +22,7 @@ const Menu = ({ MenuList, setOpen, open }) => {
 
   const titles = {
     "route-planner": "Route Planner",
+    "route-diversion-analyzer": "Route Diversion Analyzer",
   };
   return (
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
