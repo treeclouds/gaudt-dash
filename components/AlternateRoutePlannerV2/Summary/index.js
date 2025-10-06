@@ -222,7 +222,7 @@ const Summary = ({
               <div className="category-label">
                 <div>
                   <img
-                    src={`/icons/amenitiesaccess/${category}_score.svg`}
+                    src={`/icons_maki/${category}.svg`}
                     alt={category}
                     onError={(e) => (e.currentTarget.src = "/icons/close.svg")}
                   />
