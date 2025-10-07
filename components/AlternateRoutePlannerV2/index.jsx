@@ -23,6 +23,7 @@ import { FormControl, InputLabel, Select, MenuItem } from "@mui/material";
 const RoadPlanner = () => {
   const [direction, setDirection] = useState(null);
   const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
+  const [mapIcon, setMapIcon] = useState(null);
   const [summarySection, setSummarySection] = useState([]);
   const [pointStartTransit, setTransitStartPoint] = useState([]);
   const [pointEndTransit, setTransitEndPoint] = useState([]);
@@ -97,6 +98,25 @@ const RoadPlanner = () => {
           const drivingResult = await postRoutePlannerAlternatifeFunction(
             payload
           );
+
+          console.log("drivingResult", drivingResult);
+
+          const amenitiesGeoJSON = {
+            type: "FeatureCollection",
+            features: drivingResult.data.amenities.map((item) => ({
+              type: "Feature",
+              geometry: item.geometry,
+              properties: {
+                name: item.name,
+                category: item.category,
+                place_id: item.place_id,
+              },
+            })),
+          };
+
+          console.log("amenitiesGeoJSON", amenitiesGeoJSON);
+
+          setMapIcon(amenitiesGeoJSON);
           setMapDirectionDriving(drivingResult?.data?.geojson);
           setSummarySection(drivingResult?.data);
         } catch (err) {
@@ -162,7 +182,6 @@ const RoadPlanner = () => {
         longitude: viewport.longitude || startPoint?.longitude,
         latitude: viewport.latitude || endpoint?.longitude,
         zoom: viewport.zoom,
-        maxZoom: 15,
       }}
       style={{ height: "calc(100vh - 116px)", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/streets-v12"
@@ -366,80 +385,81 @@ const RoadPlanner = () => {
 
       {startPoint && endPoint && loading === false ? (
         <>
-          <Source id="iso" type="geojson" data={direction}>
-            <Layer
-              id="isoLayer"
-              type="line"
-              paint={{
-                "line-color": [
-                  "match",
-                  ["get", "travel_mode"],
-                  "WALKING",
-                  "green",
-                  "DRIVING",
-                  "#45B2EF",
-                  "TRANSIT",
-                  [
-                    "match",
-                    ["get", "mode"],
-                    "BUS",
-                    "#3064B9",
-                    "TRAIN",
-                    "#F04438",
-                    "MRT",
-                    "#32D583",
-                    "LRT",
-                    "#F79009",
-                    "micro-bus",
-                    "#64B6E1",
-                    "OTHERS",
-                    "#663ABA",
-                    "#AAAAAA",
-                  ],
-                  "#AAAAAA",
-                ],
-                "line-width": 4,
-                "line-opacity": filter[0].value === "transit" ? 1 : 0.2,
-              }}
-            />
-          </Source>
-
-          {/* Outline putih untuk kontras */}
-          <Source
-            id="isoDrivingOutline"
-            type="geojson"
-            data={mapDirectionDriving}
-          >
-            <Layer
-              id="isoDrivingOutlineLayer"
-              type="line"
-              paint={{
-                "line-color": "#FFFFFF",
-                "line-width": 7,
-                "line-opacity": 1,
-              }}
-            />
-          </Source>
-
           {/* Route utama di atas outline */}
           <Source id="isoDriving" type="geojson" data={mapDirectionDriving}>
             <Layer
               id="isoDrivingLayer"
               type="line"
               paint={{
-                "line-color":
-                  selectedLayer === 1
-                    ? "#FFD700"
-                    : selectedLayer === 2
-                    ? "#FF6B00"
-                    : "#00FFFF",
-                "line-width": 5,
-                "line-opacity": 1,
+                "line-color": [
+                  "match",
+                  ["get", "rank"],
+                  1,
+                  "#00FF00", // hijau
+                  2,
+                  "#FF6B00", // orange
+                  3,
+                  "#00FFFF", // cyan
+                  "#808080",
+                ],
+                "line-width": 4, // lebih tipis
+                "line-opacity": 0.85,
+                "line-offset": [
+                  "match",
+                  ["get", "rank"],
+                  1,
+                  0, // rank 1 di tengah
+                  2,
+                  4, // rank 2 offset kecil ke kanan
+                  3,
+                  -4, // rank 3 offset kecil ke kiri
+                  0,
+                ],
               }}
             />
           </Source>
         </>
       ) : null}
+
+      {mapIcon && (
+        <Source id="amenities-icon" type="geojson" data={mapIcon}>
+          <Layer
+            id="amenities-layer-icon"
+            type="symbol"
+            layout={{
+              "icon-image": [
+                "match",
+                ["get", "category"],
+                "healthcare",
+                "hospital",
+                "emergency",
+                "emergency",
+                "toilet",
+                "toilet",
+                "recreational",
+                "lodging",
+                "religious",
+                "place-of-worship",
+                "parking",
+                "parking",
+                "marker", // default
+              ],
+              "icon-size": 1,
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "text-field": ["get", "name"],
+              "text-size": 12,
+              "text-offset": [0, 1],
+              "text-anchor": "top",
+            }}
+            paint={{
+              "text-color": "#000000",
+              "text-halo-color": "#ffffff",
+              "text-halo-width": 1,
+            }}
+          />
+        </Source>
+      )}
     </Map>
   );
 

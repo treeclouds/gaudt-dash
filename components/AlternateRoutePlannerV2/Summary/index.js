@@ -1,12 +1,7 @@
 import Image from "next/image";
-import React, { useEffect, useState } from "react";
-import { getDirectionDetailsTransitOrDrivingFunction } from "../../../api/saga";
-import { Tooltip } from "@nextui-org/react";
 
 import Driving from "../Components/Driving";
-import Transit from "../Components/Transit";
-import Walking from "../Components/Walking";
-import TooltipRoutePlan from "../Components/TooltipRoutePlan";
+
 import {
   Wrapper,
   TripDetailContainer,
@@ -21,9 +16,6 @@ import {
 } from "./element";
 
 const Summary = ({
-  direction,
-  filter,
-  setFilter,
   labelsearchOrigin,
   labelsearchDestination,
   isClick,
@@ -63,74 +55,6 @@ const Summary = ({
       bgColor: "#f0fdf4",
     },
   ];
-
-  const CheckWord = (word) => {
-    return word.includes("-") ? (
-      <p className="t14-bold">
-        <span className="bad-result">
-          {Math.abs(parseInt(word, 10))} minutes
-        </span>{" "}
-        slower
-      </p>
-    ) : (
-      <p className="t14-bold">
-        <span className="good-result">
-          {Math.abs(parseInt(word, 10))} minutes
-        </span>{" "}
-        faster
-      </p>
-    );
-  };
-
-  const CheckWordDistance = (word) => {
-    return word.includes("-") ? (
-      <p className="t14-bold">
-        <span className="bad-result">
-          {Math.abs(parseFloat(word, 10).toFixed(1))} km
-        </span>{" "}
-        further
-      </p>
-    ) : (
-      <p className="t14-bold">
-        <span className="good-result">
-          {Math.abs(parseFloat(word, 10).toFixed(1))} km
-        </span>{" "}
-        nearer
-      </p>
-    );
-  };
-
-  const CheckWordFuel = (word) => {
-    return word.includes("-") ? (
-      <p className="t14-bold">
-        PT Cost
-        <span className="bad-result">
-          {" "}
-          {Math.abs(parseInt(word, 10))}%
-        </span>{" "}
-        more
-      </p>
-    ) : (
-      <p className="t14-bold">
-        saved
-        <span className="good-result"> {Math.abs(parseInt(word, 10))}%</span>
-      </p>
-    );
-  };
-
-  const CheckWordCarbon = (word) => {
-    return word.includes("-") ? (
-      <p className="t14-bold">
-        <span className="bad-result">{Math.abs(parseInt(word, 10))} g</span>{" "}
-        more
-      </p>
-    ) : (
-      <p className="t14-bold">
-        <span className="good-result">{Math.abs(parseInt(word, 10))} g</span>{" "}
-        less
-      </p>
-    );
-  };
 
   return (
     <Wrapper>
@@ -208,12 +132,9 @@ const Summary = ({
 
       <DetailChartWrapper>
         <div className="header">
-          <div>POI</div>
+          <div>Point of Interest </div>
           <div className="header-right">
-            <div className="header-title">
-              <div className="red-dot" />
-              Area
-            </div>
+            <div className="header-title">Count</div>
           </div>
         </div>
         <hr />
@@ -227,6 +148,11 @@ const Summary = ({
               <div className="category-label">
                 <div>
                   <img
+                    style={{
+                      width: "20px",
+                      height: "20px",
+                      marginRight: "8px",
+                    }}
                     src={`/icons_maki/${category}.svg`}
                     alt={category}
                     onError={(e) => (e.currentTarget.src = "/icons/close.svg")}
