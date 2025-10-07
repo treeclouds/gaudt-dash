@@ -191,13 +191,19 @@ const Summary = ({
 
       <div className="w-full">
         <h3 className="t18-semibold">Step by Step</h3>
-        <ol className="list-decimal ml-5 space-y-3 text-sm">
-          {summarySection?.geojson?.features?.map((f, i) => {
-            const inst = f?.properties?.instruction;
-            if (!inst) return null;
-            return <Driving key={i} steps={inst} index={i} />;
-          })}
-        </ol>
+
+        {summarySection?.geojson?.features?.map((f, i, array) => {
+          const inst = f?.properties?.instruction;
+          if (!inst) return null;
+          return (
+            <Driving
+              key={i}
+              steps={inst}
+              isFirst={i === 0}
+              isLast={i === array.length - 1}
+            />
+          );
+        })}
       </div>
 
       <DetailChartWrapper>
