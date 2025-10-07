@@ -19,7 +19,7 @@ import {
 } from "../../api/saga";
 import Image from "next/image";
 import { useSharedState } from "../../context/SharedStateContext";
-
+import { FormControl, InputLabel, Select, MenuItem } from "@mui/material";
 const RoadPlanner = () => {
   const [direction, setDirection] = useState(null);
   const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
@@ -97,7 +97,6 @@ const RoadPlanner = () => {
           const drivingResult = await postRoutePlannerAlternatifeFunction(
             payload
           );
-
           setMapDirectionDriving(drivingResult?.data?.geojson);
           setSummarySection(drivingResult?.data);
         } catch (err) {
@@ -126,6 +125,8 @@ const RoadPlanner = () => {
   });
 
   const { sharedValue, cityDetail } = useSharedState();
+  const [selectedLayer, setSelectedLayer] = useState(1); // default layer 1
+
   useEffect(() => {
     async function fetchSpaceSyntax() {
       try {
@@ -133,7 +134,6 @@ const RoadPlanner = () => {
           city: sharedValue === "ind-varanasi" ? "varanasi" : sharedValue,
         };
         const res = await postSpaceSyntaxFunction(param);
-        console.log("Space Syntax Result:", res);
         setApiGeoJson(res.data);
         // setSyntaxData(res.data)
       } catch (err) {
@@ -190,88 +190,95 @@ const RoadPlanner = () => {
           borderRadius: "5px 5px 0 0",
         }}
       />
-      <Source id="trafficSource" type="geojson" data={apiGeoJson}>
-        <Layer
-          id="trafficLayer"
-          type="line"
-          paint={{
-            "line-color": [
-              "interpolate",
-              ["linear"],
-              ["get", "T1024_Total_Depth_Angular_Con_3"],
-              0,
-              "#c7e9c0",
-              100,
-              "#a1d99b",
-              200,
-              "#74c476",
-              300,
-              "#41ab5d",
-              400,
-              "#238b45",
-              500,
-              "#005a32",
-            ],
-            "line-width": 3,
-            "line-opacity": 0.6,
-          }}
-        />
-      </Source>
+      {selectedLayer === 1 && (
+        <Source id="trafficSource" type="geojson" data={apiGeoJson}>
+          <Layer
+            id="trafficLayer"
+            type="line"
+            paint={{
+              "line-color": [
+                "interpolate",
+                ["linear"],
+                ["get", "T1024_Total_Depth_Angular_Con_3"],
+                0,
+                "#c7e9c0",
+                100,
+                "#a1d99b",
+                200,
+                "#74c476",
+                300,
+                "#41ab5d",
+                400,
+                "#238b45",
+                500,
+                "#005a32",
+              ],
+              "line-width": 3,
+              "line-opacity": 0.6,
+            }}
+          />
+        </Source>
+      )}
 
-      <Source id="trafficSource3" type="geojson" data={apiGeoJson}>
-        <Layer
-          id="trafficLayer3"
-          type="line"
-          paint={{
-            "line-color": [
-              "interpolate",
-              ["linear"],
-              ["get", "T1024_Integration_Angular_Con_3"],
-              0,
-              "#deebf7",
-              10,
-              "#c6dbef",
-              20,
-              "#9ecae1",
-              30,
-              "#6baed6",
-              40,
-              "#3182bd",
-              50,
-              "#08519c",
-            ],
-            "line-width": 3,
-            "line-opacity": 0.5,
-          }}
-        />
-      </Source>
-      <Source id="trafficSource2" type="geojson" data={apiGeoJson}>
-        <Layer
-          id="trafficLayer2"
-          type="line"
-          paint={{
-            "line-color": [
-              "interpolate",
-              ["linear"],
-              ["get", "T1024_Choice_Angular_Connecti_3"],
-              0,
-              "#fee5d9",
-              100,
-              "#fcbba1",
-              200,
-              "#fc9272",
-              300,
-              "#fb6a4a",
-              400,
-              "#de2d26",
-              500,
-              "#a50f15",
-            ],
-            "line-width": 3,
-            "line-opacity": 0.7,
-          }}
-        />
-      </Source>
+      {selectedLayer === 2 && (
+        <Source id="trafficSource3" type="geojson" data={apiGeoJson}>
+          <Layer
+            id="trafficLayer3"
+            type="line"
+            paint={{
+              "line-color": [
+                "interpolate",
+                ["linear"],
+                ["get", "T1024_Integration_Angular_Con_3"],
+                0,
+                "#deebf7",
+                10,
+                "#c6dbef",
+                20,
+                "#9ecae1",
+                30,
+                "#6baed6",
+                40,
+                "#3182bd",
+                50,
+                "#08519c",
+              ],
+              "line-width": 3,
+              "line-opacity": 0.5,
+            }}
+          />
+        </Source>
+      )}
+
+      {selectedLayer === 3 && (
+        <Source id="trafficSource2" type="geojson" data={apiGeoJson}>
+          <Layer
+            id="trafficLayer2"
+            type="line"
+            paint={{
+              "line-color": [
+                "interpolate",
+                ["linear"],
+                ["get", "T1024_Choice_Angular_Connecti_3"],
+                0,
+                "#fee5d9",
+                100,
+                "#fcbba1",
+                200,
+                "#fc9272",
+                300,
+                "#fb6a4a",
+                400,
+                "#de2d26",
+                500,
+                "#a50f15",
+              ],
+              "line-width": 3,
+              "line-opacity": 0.7,
+            }}
+          />
+        </Source>
+      )}
       {startPoint && (
         <Marker
           latitude={startPoint[0]}
@@ -356,6 +363,7 @@ const RoadPlanner = () => {
         : null}
 
       {/* This for line map */}
+
       {startPoint && endPoint && loading === false ? (
         <>
           <Source id="iso" type="geojson" data={direction}>
@@ -396,13 +404,37 @@ const RoadPlanner = () => {
             />
           </Source>
 
+          {/* Outline putih untuk kontras */}
+          <Source
+            id="isoDrivingOutline"
+            type="geojson"
+            data={mapDirectionDriving}
+          >
+            <Layer
+              id="isoDrivingOutlineLayer"
+              type="line"
+              paint={{
+                "line-color": "#FFFFFF",
+                "line-width": 7,
+                "line-opacity": 1,
+              }}
+            />
+          </Source>
+
+          {/* Route utama di atas outline */}
           <Source id="isoDriving" type="geojson" data={mapDirectionDriving}>
             <Layer
               id="isoDrivingLayer"
               type="line"
               paint={{
-                "line-color": "#469ea6",
-                "line-width": 4,
+                "line-color":
+                  selectedLayer === 1
+                    ? "#FFD700"
+                    : selectedLayer === 2
+                    ? "#FF6B00"
+                    : "#00FFFF",
+                "line-width": 5,
+                "line-opacity": 1,
               }}
             />
           </Source>
@@ -413,6 +445,42 @@ const RoadPlanner = () => {
 
   return (
     <div>
+      <FormControl
+        sx={{
+          position: "absolute",
+          bottom: 40,
+          left: 80,
+          zIndex: 1000,
+          minWidth: 350,
+          backgroundColor: "white",
+          borderRadius: 1,
+        }}
+      >
+        <Select
+          labelId="layer-select-label"
+          id="layer-select"
+          value={selectedLayer}
+          label="Select Layer"
+          variant="outlined"
+          sx={{
+            "& .MuiOutlinedInput-notchedOutline": {
+              border: "none",
+            },
+            "&:hover .MuiOutlinedInput-notchedOutline": {
+              border: "none",
+            },
+            "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+              border: "none",
+            },
+          }}
+          onChange={(e) => setSelectedLayer(e.target.value)}
+        >
+          <MenuItem value={1}>🟢 Layer 1 - Total Depth</MenuItem>
+          <MenuItem value={3}>🔴 Layer 2 - Choice</MenuItem>
+          <MenuItem value={2}>🔵 Layer 3 - Integration</MenuItem>
+        </Select>
+      </FormControl>
+
       <div>
         {miniReload ? (
           <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
