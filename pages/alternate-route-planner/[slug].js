@@ -8,6 +8,7 @@ import {
   Reachability,
   RoadDiversionComponent,
   AlternateRoutePlanner,
+  RouteDiversionAnalyzer,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -72,7 +73,7 @@ const Accessibility = () => {
     } else if (slug === "route-diversion-analyzer") {
       return (
         <FeatureGuard enabled={route_diversion_analyzer}>
-          good morning
+          <RouteDiversionAnalyzer />
         </FeatureGuard>
       );
     } else {

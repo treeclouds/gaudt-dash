@@ -42,8 +42,10 @@ import Reachability from "./ReachabilityComponent";
 import MenuNavCrowd from "./MenuNavCrowd";
 import MenuNavAlternateRoutePlanner from "./MenuNavAlternateRoutePlanner";
 import AlternateRoutePlanner from "./AlternateRoutePlannerV2";
+import RouteDiversionAnalyzer from "./RouteDiversionAnalyzer";
 
 export {
+  RouteDiversionAnalyzer,
   AlternateRoutePlanner,
   MenuNavAlternateRoutePlanner,
   MenuNavCrowd,
