@@ -429,7 +429,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           × 100 meter cell, with the Total Number of POI representing the count
           of POIs reachable within a 400-meter radius, and the Amenities Access
           Score reflecting these counts normalized to a 0–100 scale, indicating
-          the ease of access to key facilities.”
+          the ease of access to key facilities.
         </div>
       ) : (
         <div>{comparismRender()}</div>
@@ -492,9 +492,10 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
               <div className="category-label">
                 <div>
                   <img
-                    src={`/icons/amenitiesaccess/${val.category}_score.svg`}
+                    src={`/icons_maki/${val.category}.svg`}
                     alt={val.category}
                     onError={(e) => (e.currentTarget.src = "/icons/close.svg")}
+                    style={{ width: 18, height: 18, marginRight: 8 }}
                   />
                 </div>
                 {val.title}

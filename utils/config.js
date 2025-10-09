@@ -129,7 +129,7 @@ export const menuList = {
     },
     {
       id: 15,
-      title: "Alternate Route Planner",
+      title: "Advance Route Planner",
       disable: false,
       logo: "/icons/multi-icon.svg",
       logoDisable: "/icons/multi-icon-disable.svg",

@@ -20,6 +20,7 @@ import {
 import Image from "next/image";
 import { useSharedState } from "../../context/SharedStateContext";
 import { FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+import { ROUTE_COLORS } from "./constant";
 const RoadPlanner = () => {
   const [direction, setDirection] = useState(null);
   const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
@@ -395,26 +396,16 @@ const RoadPlanner = () => {
                   "match",
                   ["get", "rank"],
                   1,
-                  "#00FF00", // hijau
+                  ROUTE_COLORS[1].primary,
                   2,
-                  "#FF6B00", // orange
+                  ROUTE_COLORS[2].primary,
                   3,
-                  "#00FFFF", // cyan
-                  "#808080",
+                  ROUTE_COLORS[3].primary,
+                  ROUTE_COLORS.default.primary,
                 ],
-                "line-width": 4, // lebih tipis
+                "line-width": 6,
                 "line-opacity": 0.85,
-                "line-offset": [
-                  "match",
-                  ["get", "rank"],
-                  1,
-                  0, // rank 1 di tengah
-                  2,
-                  4, // rank 2 offset kecil ke kanan
-                  3,
-                  -4, // rank 3 offset kecil ke kiri
-                  0,
-                ],
+                "line-offset": ["match", ["get", "rank"], 1, 0, 2, 4, 3, -4, 0],
               }}
             />
           </Source>

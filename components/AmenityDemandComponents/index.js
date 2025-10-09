@@ -182,8 +182,6 @@ const AccessibilityMenu = () => {
         longitude: viewport.longitude,
         latitude: viewport.latitude,
         zoom: viewport.zoom,
-        maxZoom: 20,
-        minZoom: 10,
       }}
       onLoad={() => console.log("Map loaded successfully")}
       style={{ height: "calc(100vh - 120px)", width: "100%" }}

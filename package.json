@@ -40,6 +40,7 @@
     "lil-gui": "^0.16.1",
     "loaders.gl": "^0.3.5",
     "lodash": "^4.17.21",
+    "lucide-react": "^0.545.0",
     "mapbox-gl": "^2.14.1",
     "maplibre-gl": "^4.7.1",
     "moment": "^2.29.4",

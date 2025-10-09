@@ -63,7 +63,6 @@ const Accessibility = () => {
       cityDetail?.section_visibility?.explore_people?.alternate_route_planner
         ?.sub_features || {};
 
-    console.log("cityDetail", cityDetail);
     if (slug === "route-planner") {
       return (
         <FeatureGuard enabled={route_planner}>
@@ -84,7 +83,7 @@ const Accessibility = () => {
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
       <Navbar
-        title="Alternate Route Planner"
+        title="Advance Route Planner"
         handleDrawerOpen={handleDrawerOpen}
       />
       <MenuNavAlternateRoutePlanner {...menuNavProps} />

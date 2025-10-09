@@ -293,3 +293,163 @@ export const DetailChartWrapper = styled.div`
     color: blue;
   }
 `;
+export const TableContainer = styled.div`
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+`;
+
+export const Table = styled.table`
+  width: 100%;
+  border-collapse: collapse;
+`;
+
+export const TableHead = styled.thead`
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+`;
+
+export const TableRow = styled.tr`
+  border-bottom: 1px solid #f3f4f6;
+
+  &:last-child {
+    border-bottom: none;
+  }
+`;
+
+export const TableHeader = styled.th`
+  padding: 12px 16px;
+  text-align: ${(props) => props.$align || "left"};
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+`;
+
+export const TableCell = styled.td`
+  padding: 16px;
+  text-align: ${(props) => props.$align || "left"};
+`;
+
+export const RouteLabel = styled.span`
+  font-weight: 500;
+  color: #111827;
+`;
+
+export const TypeBadge = styled.span`
+  display: inline-flex;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 9999px;
+  background: ${(props) => props.$bgColor || "#f3f4f6"};
+  color: #111827;
+`;
+
+export const ValueText = styled.span`
+  font-weight: 600;
+  color: #111827;
+`;
+
+export const DirectionContainer = styled.div`
+  margin: 0 auto;
+`;
+
+export const DirectionTitle = styled.h2`
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 16px;
+  color: #111827;
+`;
+
+export const RoutesWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+`;
+
+export const RouteCard = styled.div`
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+`;
+
+export const RouteHeader = styled.div`
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  cursor: pointer;
+  background: ${(props) => props.$bgColor};
+  border-left: 4px solid ${(props) => props.$borderColor};
+  transition: background 0.2s;
+
+  &:hover {
+    opacity: 0.95;
+  }
+`;
+
+export const RouteHeaderContent = styled.div`
+  flex: 1;
+`;
+
+export const RouteHeaderTop = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+`;
+
+export const RouteTitle = styled.span`
+  font-weight: 600;
+  font-size: 16px;
+  color: #111827;
+`;
+
+export const RouteBadge = styled.span`
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 9999px;
+  background: ${(props) => props.$bgColor};
+  color: #ffffff;
+`;
+
+export const RouteMeta = styled.div`
+  font-size: 14px;
+  color: #6b7280;
+`;
+
+export const DirectionsList = styled.div`
+  padding: 0;
+`;
+
+export const DirectionItem = styled.div`
+  display: flex;
+  padding: 16px;
+  border-top: ${(props) => (props.$isFirst ? "none" : "1px solid #f3f4f6")};
+  border-left: 4px solid ${(props) => props.$borderColor};
+`;
+
+export const StepCircle = styled.div`
+  min-width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: ${(props) => props.$bgColor};
+  border: 2px solid ${(props) => props.$borderColor};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: ${(props) => props.$color};
+  margin-right: 12px;
+`;
+
+export const DirectionText = styled.div`
+  flex: 1;
+  font-size: 14px;
+  color: #374151;
+  line-height: 1.6;
+  padding-top: 4px;
+`;
