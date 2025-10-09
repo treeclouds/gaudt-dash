@@ -12,6 +12,7 @@ import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
 import { useRouter } from "next/router";
 import { useSharedState } from "../../context/SharedStateContext";
+import { WrapperIframe } from "../../components/DRTSitesAnalytics/element";
 
 const Accessibility = () => {
   const router = useRouter();
@@ -92,8 +93,14 @@ const Accessibility = () => {
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
       <Navbar title="Crowd Management" handleDrawerOpen={handleDrawerOpen} />
       <MenuNavCrowd {...menuNavProps} />
-      {/* {renderComponent(router.query.slug)} */}
-      in progress
+
+      <WrapperIframe style={{ top: "120px" }}>
+        <iframe
+          src="https://lookerstudio.google.com/embed/reporting/498a3503-aca0-4caf-8699-1591622cd8ba/page/ERAaF"
+          allowFullScreen
+          sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+        ></iframe>
+      </WrapperIframe>
     </>
   );
 };
