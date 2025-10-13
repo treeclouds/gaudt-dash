@@ -43,8 +43,10 @@ import MenuNavCrowd from "./MenuNavCrowd";
 import MenuNavAlternateRoutePlanner from "./MenuNavAlternateRoutePlanner";
 import AlternateRoutePlanner from "./AlternateRoutePlannerV2";
 import RouteDiversionAnalyzer from "./RouteDiversionAnalyzer";
+import CrowdManagement from "./CrowdManagement";
 
 export {
+  CrowdManagement,
   RouteDiversionAnalyzer,
   AlternateRoutePlanner,
   MenuNavAlternateRoutePlanner,

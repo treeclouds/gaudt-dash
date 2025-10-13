@@ -7,6 +7,7 @@ import {
   AmenitiesLossSimulator,
   Reachability,
   RoadDiversionComponent,
+  CrowdManagement,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -94,13 +95,7 @@ const Accessibility = () => {
       <Navbar title="Crowd Management" handleDrawerOpen={handleDrawerOpen} />
       <MenuNavCrowd {...menuNavProps} />
 
-      <WrapperIframe style={{ top: "120px" }}>
-        <iframe
-          src="https://lookerstudio.google.com/embed/reporting/498a3503-aca0-4caf-8699-1591622cd8ba/page/ERAaF"
-          allowFullScreen
-          sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-        ></iframe>
-      </WrapperIframe>
+      <CrowdManagement />
     </>
   );
 };
