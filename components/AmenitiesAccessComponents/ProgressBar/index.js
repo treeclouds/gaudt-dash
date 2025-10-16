@@ -118,6 +118,7 @@ const ProgressBar = ({ dataA, dataB }) => {
                 </div>
               </BoxPanel>
               {sharedValue !== "kuala_lumpur" &&
+                sharedValue !== "jakarta" &&
                 sharedValue !== "ind-varanasi" && (
                   <BoxPanel>
                     <div className="items-section">

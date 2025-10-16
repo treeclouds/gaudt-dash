@@ -52,4 +52,3 @@ export function CustomTooltip({ title, children, placement = "top" }) {
     </CustomTool>
   );
 }
-

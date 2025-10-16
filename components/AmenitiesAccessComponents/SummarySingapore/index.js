@@ -113,6 +113,8 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
   const [detailA, setDetailA] = useState([]);
   const [detailB, setDetailB] = useState([]);
   const [categoryCountryList, setCategoryCountryList] = useState([]);
+  const JAKARTA_TOOLTIP =
+    "Accessibility scores for Greenspaces are evaluated using the InVEST Urban Nature Access model, while the other POI categories are assessed based on the proportion of their coverage area within a defined walking distance. This distance typically corresponds to a 5-minute walking radius (approximately 400 m) but may extend up to 800 m or 5 km, depending on the type of POI.";
 
   useEffect(() => {
     // reset to your original default config
@@ -284,6 +286,42 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     );
   };
 
+  const cityDescription = (sharedValue) => {
+    if (sharedValue === "ind-varanasi") {
+      return (
+        <div>
+          In the Old City area of Varanasi, six types of POIs—Healthcare
+          (Doctor, Pharmacy), Safety (Police, Fire Station), Tourism (Guest
+          House, Tourist Centre), Toilet (Public Toilet), Religious (Hindu
+          Temple, Ghats), and Parking (Parking facilities)—are evaluated per 100
+          × 100 meter cell, with the Total Number of POI representing the count
+          of POIs reachable within a 400-meter radius, and the Amenities Access
+          Score reflecting these counts normalized to a 0–100 scale, indicating
+          the ease of access to key facilities.
+        </div>
+      );
+    }
+
+    if (sharedValue === "jakarta") {
+      return (
+        <div>
+          In Jakarta, seven categories of Points of Interest (POIs) are assessed
+          within each district boundary: Healthcare (clinics and other
+          healthcare facilities), Safety (police and fire stations), Transport
+          (train and bus stations), Greenspace, Food (supermarkets and catering
+          services), Community (sports facilities and other community support
+          facilities), and Childcare (schools and preschools). For categories
+          that include two subcategories, scores are first calculated separately
+          for each subcategory and then averaged to produce the final category
+          score. The Total Number of POIs indicates the total count of all POIs
+          located within each boundary, provided for reference.
+        </div>
+      );
+    }
+
+    return <div>{comparismRender()}</div>;
+  };
+
   const SummaryCard = ({ data, loading, dotColor }) => (
     <SummaryWrapper>
       <div className={`${dotColor}-dot`}></div>
@@ -343,44 +381,24 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     );
   };
 
-  const InfoTooltipContentPOI = ({ categoryKey }) => {
-    const valuePOI = {
-      health_social_service_score: [
-        "Clinic, Pharmacy, Dentist (400)",
-        "Other Social Services (400)",
-      ],
-      community_support_score: [
-        "Sport Facilities (400)",
-        "Other community support facilities (400)",
-      ],
-      healthy_food_score: [
-        "Supermarket, Market (400)",
-        "Healthy Eatery, Cater (400)",
-      ],
-      greenspace_score: ["Green space (400)"],
-      community_safety_score: ["Police (5000)", "Fire station (5000)"],
-      public_transit_score: ["Train (400)", "Bus (400)"],
-      education_health_literature_score: [
-        "Supermarket, Market (400)",
-        "Healthy Eatery, Cater (400)",
-      ],
-    };
-
+  const InfoTooltipContentPOI = ({ category, area1, area2 }) => {
     return (
-      <ToolTipWrapper>
-        <h5>Subcategory (meter)</h5>
-        {valuePOI[categoryKey] ? (
-          <ul>
-            {valuePOI[categoryKey]?.map((item, index) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        ) : (
-          <div>No data available</div>
-        )}
-      </ToolTipWrapper>
+      <div style={{ fontSize: 13, lineHeight: 1.5, maxWidth: 240 }}>
+        <div style={{ fontWeight: 600, marginBottom: 4 }}>
+          Amenities Access Score
+        </div>
+        <div>
+          {category} in Area 1 is <b>{area1}</b>, Area 2 is <b>{area2}</b> as
+          per the coverage area evaluation.
+        </div>
+        <div style={{ marginTop: 4 }}>
+          The actual number of POIs in Area 1 and Area 2 indicates the exact
+          number of facilities within each boundary.
+        </div>
+      </div>
     );
   };
+
   return (
     <Wrapper>
       <div
@@ -420,24 +438,22 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
       <ProgressBar dataA={dataA} dataB={dataB} />
       <br />
 
-      {sharedValue === "ind-varanasi" ? (
-        <div>
-          In the Old City area of Varanasi, six types of POIs—Healthcare
-          (Doctor, Pharmacy), Safety (Police, Fire Station), Tourism (Guest
-          House, Tourist Centre), Toilet (Public Toilet), Religious (Hindu
-          Temple, Ghats), and Parking (Parking facilities)—are evaluated per 100
-          × 100 meter cell, with the Total Number of POI representing the count
-          of POIs reachable within a 400-meter radius, and the Amenities Access
-          Score reflecting these counts normalized to a 0–100 scale, indicating
-          the ease of access to key facilities.
-        </div>
-      ) : (
-        <div>{comparismRender()}</div>
-      )}
-
+      {cityDescription(sharedValue)}
       <br />
 
-      <p className="t18-semibold">Amenities Access Score </p>
+      <div className="title-with-icon">
+        <p className="t18-semibold">Amenities Access Score</p>
+        {sharedValue === "jakarta" ? (
+          <CustomTooltip placement="right" title={JAKARTA_TOOLTIP}>
+            <img
+              src="/icons/info_1.svg"
+              alt="Info Icon"
+              width={18}
+              height={18}
+            />
+          </CustomTooltip>
+        ) : null}
+      </div>
       <WalkScoreWrapper>
         <div className="score-wrapper">
           <div className="location-wrapper">
@@ -500,8 +516,14 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
                 </div>
                 {val.title}
                 <CustomTooltip
-                  placement="top-end"
-                  title={<InfoTooltipContentPOI categoryKey={val} />}
+                  placement="right"
+                  title={
+                    <InfoTooltipContentPOI
+                      area1={detailA?.[index] ?? "-"}
+                      area2={detailB?.[index] ?? "-"}
+                      category={val.title}
+                    />
+                  }
                 >
                   <InfoIcon sx={{ fontSize: 15 }} />
                 </CustomTooltip>

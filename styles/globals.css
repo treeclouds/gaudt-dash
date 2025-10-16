@@ -408,3 +408,15 @@ a {
   z-index: 1000; /* Ensure it appears above other content */
   background-color: white; /* Optional */
 }
+
+.title-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.title-with-icon img {
+  display: block;
+  cursor: pointer;
+  margin-bottom: 1rem; /* adjust if the icon looks slightly off */
+}
