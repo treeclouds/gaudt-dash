@@ -44,8 +44,10 @@ import MenuNavAlternateRoutePlanner from "./MenuNavAlternateRoutePlanner";
 import AlternateRoutePlanner from "./AlternateRoutePlannerV2";
 import RouteDiversionAnalyzer from "./RouteDiversionAnalyzer";
 import CrowdManagement from "./CrowdManagement";
+import MobadasComponent from "./MobadasComponent";
 
 export {
+  MobadasComponent,
   CrowdManagement,
   RouteDiversionAnalyzer,
   AlternateRoutePlanner,
