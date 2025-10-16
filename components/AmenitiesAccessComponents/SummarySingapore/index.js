@@ -385,7 +385,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     return (
       <div style={{ fontSize: 13, lineHeight: 1.5, maxWidth: 240 }}>
         <div style={{ fontWeight: 600, marginBottom: 4 }}>
-          Amenities Access Score
+          Additional Information
         </div>
         <div>
           {category} in Area 1 is <b>{area1}</b>, Area 2 is <b>{area2}</b> as
