@@ -151,7 +151,7 @@ const Summary = ({ direction, direction2 }) => {
               </MetricItem>
 
               <MetricItem>
-                <MetricLabel>Arrived Time</MetricLabel>
+                <MetricLabel>Arrive Time</MetricLabel>
                 <MetricValue>
                   <MetricIcon>
                     <LocationOnIcon fontSize="inherit" />
@@ -206,7 +206,7 @@ const Summary = ({ direction, direction2 }) => {
               </MetricItem>
 
               <MetricItem>
-                <MetricLabel>Arrived Time</MetricLabel>
+                <MetricLabel>Arrive Time</MetricLabel>
                 <MetricValue>
                   <MetricIcon>
                     <LocationOnIcon fontSize="inherit" />
