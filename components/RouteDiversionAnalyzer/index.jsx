@@ -133,11 +133,11 @@ const RouteDiversionAnalyzer = () => {
       setLoading(true);
       const getDirection = async function () {
         let payload = {
-          city: sharedValue === "ind-varanasi" ? "varanasi" : sharedValue,
+          city: sharedValue,
           stops: `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`,
         };
         let payload2 = generateGeoJSONWithBarriers(
-          sharedValue === "ind-varanasi" ? "varanasi" : sharedValue,
+          sharedValue,
           `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`
         );
 
@@ -1970,6 +1970,8 @@ const RouteDiversionAnalyzer = () => {
           </div>
         </div>
       </div>
+
+      <Summary direction={direction} direction2={direction2} />
     </div>
   );
 };

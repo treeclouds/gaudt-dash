@@ -92,7 +92,7 @@ const RoadPlanner = () => {
       const fetchData = async () => {
         try {
           let payload = {
-            city: sharedValue === "ind-varanasi" ? "varanasi" : sharedValue,
+            city: sharedValue,
             origin: startPoint,
             destination: endPoint,
           };
@@ -152,7 +152,7 @@ const RoadPlanner = () => {
     async function fetchSpaceSyntax() {
       try {
         let param = {
-          city: sharedValue === "ind-varanasi" ? "varanasi" : sharedValue,
+          city: sharedValue,
         };
         const res = await postSpaceSyntaxFunction(param);
         setApiGeoJson(res.data);
