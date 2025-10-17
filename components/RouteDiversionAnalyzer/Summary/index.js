@@ -60,6 +60,7 @@ const Summary = ({ direction, direction2 }) => {
         hour: "2-digit",
         minute: "2-digit",
         hour12: false,
+        timeZone: "UTC", // Force UTC
       });
     }
 

@@ -31,20 +31,6 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     { name: "Education", max: 100, value: 50 },
   ];
 
-  const categoryLabels = {
-    healthcare_score: "Healthcare",
-    community_score: "Community",
-    food_score: "HealthyFood",
-    greenspace_score: "Greenspace",
-    safety_score: "Safety",
-    transport_score: "Transport",
-    childcare_score: "Education",
-  };
-
-  const mapCategoriesToLabels = (categories) => {
-    return categoryLabels[categories];
-  };
-
   const [dataA, setDataA] = useState(null);
   const indicatorNames = data?.map((item) => item.name);
   const indicatorValues = data?.map((item) => item.value);
@@ -111,6 +97,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
   const [loadingB, setLoadingB] = useState(false);
 
   const [detailA, setDetailA] = useState([]);
+
   const [detailB, setDetailB] = useState([]);
   const [categoryCountryList, setCategoryCountryList] = useState([]);
   const JAKARTA_TOOLTIP =
@@ -384,13 +371,14 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
   const InfoTooltipContentPOI = ({ category, area1, area2 }) => {
     return (
       <div style={{ fontSize: 13, lineHeight: 1.5, maxWidth: 240 }}>
-        <div style={{ fontWeight: 600, marginBottom: 4 }}>
-          Additional Information
-        </div>
+        <div style={{ fontWeight: 600, marginBottom: 4 }}></div>
         <div>
-          {category} in Area 1 is <b>{area1}</b>, Area 2 is <b>{area2}</b> as
-          per the coverage area evaluation.
+          {category} in Area 1 is{" "}
+          <b>{globalAreaA?.[category.toLowerCase() + "_score"] ?? "-"}</b>, Area
+          2 is <b>{globalAreaB?.[category.toLowerCase() + "_score"] ?? "-"}</b>{" "}
+          as per the coverage area evaluation.
         </div>
+
         <div style={{ marginTop: 4 }}>
           The actual number of POIs in Area 1 and Area 2 indicates the exact
           number of facilities within each boundary.
