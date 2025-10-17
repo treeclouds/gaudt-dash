@@ -49,11 +49,13 @@ const Summary = ({ direction, direction2 }) => {
       totalTimeMinutes > 0 ? totalDistance / (totalTimeMinutes / 60) : 0;
 
     const lastFeature = features[features.length - 1];
-    const etaString = lastFeature?.properties?.ETA || "";
+    const arriveTimeUTC = lastFeature?.properties?.arriveTimeUTC || "";
 
     let etaTime = "";
-    if (etaString) {
-      const date = new Date(etaString);
+    if (arriveTimeUTC) {
+      const date = new Date(arriveTimeUTC);
+
+      // Convert UTC to local timezone (browser automatically handles this)
       etaTime = date.toLocaleTimeString("en-US", {
         hour: "2-digit",
         minute: "2-digit",
@@ -149,7 +151,7 @@ const Summary = ({ direction, direction2 }) => {
               </MetricItem>
 
               <MetricItem>
-                <MetricLabel>ETA</MetricLabel>
+                <MetricLabel>Arrived Time</MetricLabel>
                 <MetricValue>
                   <MetricIcon>
                     <LocationOnIcon fontSize="inherit" />
@@ -204,7 +206,7 @@ const Summary = ({ direction, direction2 }) => {
               </MetricItem>
 
               <MetricItem>
-                <MetricLabel>ETA</MetricLabel>
+                <MetricLabel>Arrived Time</MetricLabel>
                 <MetricValue>
                   <MetricIcon>
                     <LocationOnIcon fontSize="inherit" />
