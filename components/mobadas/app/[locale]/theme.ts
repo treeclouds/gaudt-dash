@@ -1,21 +1,15 @@
-'use client';
-import { Roboto } from "next/font/google";
-import { createTheme } from "@mui/material/styles";
-import { green } from '@mui/material/colors';
-import { lightGreen } from '@mui/material/colors';
+"use client";
 
-const roboto = Roboto({
-  weight: ['300', '400', '500', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-});
+import { createTheme } from "@mui/material/styles";
+import { green } from "@mui/material/colors";
+import { lightGreen } from "@mui/material/colors";
 
 const theme = createTheme({
   palette: {
     primary: {
       main: "#0079BD",
       light: "#93D8FF",
-      contrastText: "#fff"
+      contrastText: "#fff",
     },
     secondary: {
       main: "#00820D",
@@ -23,25 +17,25 @@ const theme = createTheme({
     text: {},
   },
   typography: {
-    fontFamily: roboto.style.fontFamily,
+    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
   },
 });
 
 const commonTypography = {
-  fontFamily: roboto.style.fontFamily,
+  fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
   // h6: { fontWeight: 600 },
   // button: { textTransform: "none" },
 };
 
 const commonShape = {
   borderRadius: 10,
-}
+};
 
 const lightTheme = createTheme({
   palette: {
-    mode: 'light',
+    mode: "light",
     primary: {
-      main: '#1976d2',
+      main: "#1976d2",
     },
   },
   typography: commonTypography,
@@ -49,9 +43,9 @@ const lightTheme = createTheme({
 
 const darkTheme = createTheme({
   palette: {
-    mode: 'dark',
+    mode: "dark",
     primary: {
-      main: '#90caf9',
+      main: "#90caf9",
     },
   },
   typography: commonTypography,
@@ -59,7 +53,7 @@ const darkTheme = createTheme({
 
 const forestTheme = createTheme({
   palette: {
-    mode: 'light',
+    mode: "light",
     primary: {
       main: green[600],
     },
@@ -72,27 +66,27 @@ const forestTheme = createTheme({
 
 const foggyHorizonTheme = createTheme({
   palette: {
-    mode: 'light',
+    mode: "light",
     primary: {
-      main:  '#50718A',
-      light: '#8FA6B7',
-      dark:  '#334B5F',
-      contrastText: '#FFFFFF',
+      main: "#50718A",
+      light: "#8FA6B7",
+      dark: "#334B5F",
+      contrastText: "#FFFFFF",
     },
     secondary: {
-      main: '#334B5F',
-      contrastText: '#FFFFFF',
+      main: "#334B5F",
+      contrastText: "#FFFFFF",
     },
     background: {
-      default: '#E4EDF4',
-      paper:   '#F6FAFD',
+      default: "#E4EDF4",
+      paper: "#F6FAFD",
     },
     text: {
-      primary:   '#1C2E40',
-      secondary: 'rgba(28,46,64,0.7)',
-      disabled:  'rgba(28,46,64,0.38)',
+      primary: "#1C2E40",
+      secondary: "rgba(28,46,64,0.7)",
+      disabled: "rgba(28,46,64,0.38)",
     },
-    divider: 'rgba(28,46,64,0.12)',
+    divider: "rgba(28,46,64,0.12)",
   },
   shape: commonShape,
   typography: commonTypography,
@@ -268,26 +262,26 @@ const siltSunbeamTheme = createTheme({
 
 const tropicalReefTheme = createTheme({
   palette: {
-    mode: 'light',
+    mode: "light",
     primary: {
-      main: '#00BCD4',
-      light: '#62EFFB',
-      dark: '#008BA3',
-      contrastText: '#FFFFFF',
+      main: "#00BCD4",
+      light: "#62EFFB",
+      dark: "#008BA3",
+      contrastText: "#FFFFFF",
     },
     secondary: {
-      main: '#FF7043',
-      light: '#FFA270',
-      dark: '#C63F17',
-      contrastText: '#FFFFFF',
+      main: "#FF7043",
+      light: "#FFA270",
+      dark: "#C63F17",
+      contrastText: "#FFFFFF",
     },
     background: {
-      default: '#E0F2F1',
-      paper:   '#FFFFFF',
+      default: "#E0F2F1",
+      paper: "#FFFFFF",
     },
     text: {
-      primary: '#0D0D0D',
-      secondary: '#36454F',
+      primary: "#0D0D0D",
+      secondary: "#36454F",
     },
   },
   components: {
@@ -298,9 +292,9 @@ const tropicalReefTheme = createTheme({
           paddingInline: 24,
         },
         containedSecondary: {
-          boxShadow: '0 4px 12px rgba(255, 112, 67, .25)',
-          '&:hover': {
-            boxShadow: '0 6px 16px rgba(255, 112, 67, .35)',
+          boxShadow: "0 4px 12px rgba(255, 112, 67, .25)",
+          "&:hover": {
+            boxShadow: "0 6px 16px rgba(255, 112, 67, .35)",
           },
         },
       },
@@ -308,8 +302,9 @@ const tropicalReefTheme = createTheme({
     MuiAppBar: {
       styleOverrides: {
         root: {
-          background: 'linear-gradient(180deg, #00BCD4 0%, #00BCD4CC 70%, #00BCD400 100%)',
-          boxShadow: 'none',
+          background:
+            "linear-gradient(180deg, #00BCD4 0%, #00BCD4CC 70%, #00BCD400 100%)",
+          boxShadow: "none",
         },
       },
     },
@@ -327,26 +322,26 @@ const tropicalReefTheme = createTheme({
 
 const foggyHarborTheme = createTheme({
   palette: {
-    mode: 'light',
+    mode: "light",
     primary: {
-      main: '#546E7A',
-      light: '#819CA9',
-      dark: '#29434E',
-      contrastText: '#FFFFFF',
+      main: "#546E7A",
+      light: "#819CA9",
+      dark: "#29434E",
+      contrastText: "#FFFFFF",
     },
     secondary: {
-      main: '#90A4AE',
-      light: '#C1D5E0',
-      dark: '#607D8B',
-      contrastText: '#FFFFFF',
+      main: "#90A4AE",
+      light: "#C1D5E0",
+      dark: "#607D8B",
+      contrastText: "#FFFFFF",
     },
     background: {
-      default: '#ECEFF1',
-      paper:   '#FFFFFF',
+      default: "#ECEFF1",
+      paper: "#FFFFFF",
     },
     text: {
-      primary: '#1A1A1A',
-      secondary: '#465258',
+      primary: "#1A1A1A",
+      secondary: "#465258",
     },
   },
   components: {
@@ -354,17 +349,17 @@ const foggyHarborTheme = createTheme({
       styleOverrides: {
         root: { borderRadius: 22, paddingInline: 20 },
         containedPrimary: {
-          boxShadow: '0 4px 10px rgba(41,67,78,.25)',
-          '&:hover': { boxShadow: '0 6px 14px rgba(41,67,78,.35)' },
+          boxShadow: "0 4px 10px rgba(41,67,78,.25)",
+          "&:hover": { boxShadow: "0 6px 14px rgba(41,67,78,.35)" },
         },
       },
     },
     MuiAppBar: {
       styleOverrides: {
         root: {
-          background: 'rgba(84,110,122,.85)',
-          backdropFilter: 'blur(8px)',
-          boxShadow: 'none',
+          background: "rgba(84,110,122,.85)",
+          backdropFilter: "blur(8px)",
+          boxShadow: "none",
         },
       },
     },
@@ -376,26 +371,26 @@ const foggyHarborTheme = createTheme({
 
 const sunsetShoresTheme = createTheme({
   palette: {
-    mode: 'light',
+    mode: "light",
     primary: {
-      main: '#1976D2',
-      light: '#63A4FF',
-      dark: '#004BA0',
-      contrastText: '#FFFFFF',
+      main: "#1976D2",
+      light: "#63A4FF",
+      dark: "#004BA0",
+      contrastText: "#FFFFFF",
     },
     secondary: {
-      main: '#FF8A65',
-      light: '#FFBB93',
-      dark: '#C75B39',
-      contrastText: '#FFFFFF',
+      main: "#FF8A65",
+      light: "#FFBB93",
+      dark: "#C75B39",
+      contrastText: "#FFFFFF",
     },
     background: {
-      default: '#E3F2FD',
-      paper:   '#FFFFFF',
+      default: "#E3F2FD",
+      paper: "#FFFFFF",
     },
     text: {
-      primary: '#091E31',
-      secondary: '#46545C',
+      primary: "#091E31",
+      secondary: "#46545C",
     },
   },
   components: {
@@ -403,16 +398,17 @@ const sunsetShoresTheme = createTheme({
       styleOverrides: {
         root: { borderRadius: 28, paddingInline: 24 },
         containedSecondary: {
-          boxShadow: '0 4px 12px rgba(255,138,101,.25)',
-          '&:hover': { boxShadow: '0 6px 16px rgba(255,138,101,.35)' },
+          boxShadow: "0 4px 12px rgba(255,138,101,.25)",
+          "&:hover": { boxShadow: "0 6px 16px rgba(255,138,101,.35)" },
         },
       },
     },
     MuiAppBar: {
       styleOverrides: {
         root: {
-          background: 'linear-gradient(180deg, #FF8A65 0%, #FF8A65CC 25%, #1976D2CC 90%, #1976D200 100%)',
-          boxShadow: 'none',
+          background:
+            "linear-gradient(180deg, #FF8A65 0%, #FF8A65CC 25%, #1976D2CC 90%, #1976D200 100%)",
+          boxShadow: "none",
         },
       },
     },
@@ -424,31 +420,31 @@ const sunsetShoresTheme = createTheme({
 
 const deepOceanDarkTheme = createTheme({
   palette: {
-    mode: 'dark',
+    mode: "dark",
     primary: {
-      main: '#0288D1',
-      light: '#5EB8FF',
-      dark: '#005B8A',
-      contrastText: '#FFFFFF',
+      main: "#0288D1",
+      light: "#5EB8FF",
+      dark: "#005B8A",
+      contrastText: "#FFFFFF",
     },
     secondary: {
-      main: '#26A69A',
-      light: '#64D8CB',
-      dark: '#00695C',
-      contrastText: '#FFFFFF',
+      main: "#26A69A",
+      light: "#64D8CB",
+      dark: "#00695C",
+      contrastText: "#FFFFFF",
     },
     background: {
-      default: '#0B1722',
-      paper:   '#10233A',
+      default: "#0B1722",
+      paper: "#10233A",
     },
   },
   components: {
     MuiAppBar: {
       styleOverrides: {
         root: {
-          background: 'rgba(2,136,209,.85)',
-          backdropFilter: 'blur(6px)',
-          boxShadow: 'none',
+          background: "rgba(2,136,209,.85)",
+          backdropFilter: "blur(6px)",
+          boxShadow: "none",
         },
       },
     },
@@ -457,32 +453,31 @@ const deepOceanDarkTheme = createTheme({
   typography: commonTypography,
 });
 
-
 const deepOceanTheme = createTheme({
   palette: {
-    mode: 'light',
+    mode: "light",
     primary: {
-      main: '#01579B',
-      light: '#4F83CC',
-      dark: '#002F6C',
-      contrastText: '#FFFFFF',
+      main: "#01579B",
+      light: "#4F83CC",
+      dark: "#002F6C",
+      contrastText: "#FFFFFF",
     },
     secondary: {
-      main: '#00838F',
-      light: '#4FB3BF',
-      dark: '#005662',
-      contrastText: '#FFFFFF',
+      main: "#00838F",
+      light: "#4FB3BF",
+      dark: "#005662",
+      contrastText: "#FFFFFF",
     },
     background: {
-      default: '#FFFFFF',
-      paper: '#FFFFFF',
+      default: "#FFFFFF",
+      paper: "#FFFFFF",
     },
   },
   components: {
     MuiButton: {
       styleOverrides: {
         root: {
-          textTransform: 'none',
+          textTransform: "none",
           borderRadius: 24,
         },
       },
@@ -494,29 +489,29 @@ const deepOceanTheme = createTheme({
 
 const deepOceanTheme2 = createTheme({
   palette: {
-    mode: 'light',
+    mode: "light",
     primary: {
-      main: '#01579B',
-      light: '#4F83CC',
-      dark: '#002F6C',
-      contrastText: '#FFFFFF',
+      main: "#01579B",
+      light: "#4F83CC",
+      dark: "#002F6C",
+      contrastText: "#FFFFFF",
     },
     secondary: {
-      main: '#00838F',
-      light: '#4FB3BF',
-      dark: '#005662',
-      contrastText: '#FFFFFF',
+      main: "#00838F",
+      light: "#4FB3BF",
+      dark: "#005662",
+      contrastText: "#FFFFFF",
     },
     background: {
-      default: '#F2F2F5',
-      paper: '#F2F2F5',
+      default: "#F2F2F5",
+      paper: "#F2F2F5",
     },
   },
   components: {
     MuiButton: {
       styleOverrides: {
         root: {
-          textTransform: 'none',
+          textTransform: "none",
           borderRadius: 24,
         },
       },
@@ -526,29 +521,29 @@ const deepOceanTheme2 = createTheme({
 
 const deepOceanTheme3 = createTheme({
   palette: {
-    mode: 'light',
+    mode: "light",
     primary: {
-      main: '#1A6EB2',
-      light: '#6F9FD4',
-      dark: '#08417A',
-      contrastText: '#FFFFFF',
+      main: "#1A6EB2",
+      light: "#6F9FD4",
+      dark: "#08417A",
+      contrastText: "#FFFFFF",
     },
     secondary: {
-      main: '#17949B',
-      light: '#6ABDC4',
-      dark: '#075C64',
-      contrastText: '#FFFFFF',
+      main: "#17949B",
+      light: "#6ABDC4",
+      dark: "#075C64",
+      contrastText: "#FFFFFF",
     },
     background: {
-      default: '#FBFBFD',
-      paper: '#FBFBFD',
+      default: "#FBFBFD",
+      paper: "#FBFBFD",
     },
   },
   components: {
     MuiButton: {
       styleOverrides: {
         root: {
-          textTransform: 'none',
+          textTransform: "none",
           borderRadius: 24,
         },
       },
@@ -558,32 +553,31 @@ const deepOceanTheme3 = createTheme({
   typography: commonTypography,
 });
 
-
 const deepOceanTheme4 = createTheme({
   palette: {
-    mode: 'light',
+    mode: "light",
     primary: {
-      main: '#198C9B',
-      light: '#66B3C4',
-      dark: '#106172',
-      contrastText: '#FFFFFF',
+      main: "#198C9B",
+      light: "#66B3C4",
+      dark: "#106172",
+      contrastText: "#FFFFFF",
     },
     secondary: {
-      main: '#26A69A',
-      light: '#6FD1C5',
-      dark: '#1B7F74',
-      contrastText: '#FFFFFF',
+      main: "#26A69A",
+      light: "#6FD1C5",
+      dark: "#1B7F74",
+      contrastText: "#FFFFFF",
     },
     background: {
-      default: '#E2F6F5',
-      paper: '#F9FBFA',
+      default: "#E2F6F5",
+      paper: "#F9FBFA",
     },
   },
   components: {
     MuiButton: {
       styleOverrides: {
         root: {
-          textTransform: 'none',
+          textTransform: "none",
           borderRadius: 24,
         },
       },
@@ -595,29 +589,29 @@ const deepOceanTheme4 = createTheme({
 
 const deepOceanTheme5 = createTheme({
   palette: {
-    mode: 'light',
+    mode: "light",
     primary: {
-      main: '#3D91B6',
-      light: '#7FBAD6',
-      dark: '#276F92',
-      contrastText: '#FFFFFF',
+      main: "#3D91B6",
+      light: "#7FBAD6",
+      dark: "#276F92",
+      contrastText: "#FFFFFF",
     },
     secondary: {
-      main: '#4A9DAF',
-      light: '#85C4D1',
-      dark: '#2E7483',
-      contrastText: '#FFFFFF',
+      main: "#4A9DAF",
+      light: "#85C4D1",
+      dark: "#2E7483",
+      contrastText: "#FFFFFF",
     },
     background: {
-      default: '#E7F5F9',
-      paper: '#FBFCFD',
+      default: "#E7F5F9",
+      paper: "#FBFCFD",
     },
   },
   components: {
     MuiButton: {
       styleOverrides: {
         root: {
-          textTransform: 'none',
+          textTransform: "none",
           borderRadius: 24,
         },
       },
