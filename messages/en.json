@@ -1,0 +1,54 @@
+{
+  "LocaleSwitcher": {
+    "label": "Change language",
+    "locale": "{locale, select, ja {日本語} en {English} other {Unknown}}"
+  },
+  "Top": {
+    "layerSelection": {
+      "title": "Select Layers"
+    },
+    "SemiCircleChart": {
+      "label": "Habitat Suitability Index (HSI)"
+    },
+    "RadarChart": {
+      "label": "Suitability Index (SI)"
+    },
+    "clearSelection": "Clear Sites"
+  },
+  "Map": {
+    "removeSite": "Remove Site"
+  },
+  "LayerSelection": {
+    "isobathMask": "20m Isobath Mask"
+  },
+  "BottomPanel": {
+    "tabs": {
+      "bar": "Site SI Value Comparison",
+      "tableSI": "Site SI Value List",
+      "tableSVL": "Site Environment"
+    },
+    "notSelected": "No sites selected",
+    "columnNames": {
+      "site": "Site",
+      "latitude": "Latitude",
+      "longitude": "Longitude"
+    }
+  },
+  "BarChart": {
+    "notSelected": "No sites selected",
+    "site": "Site"
+  },
+  "ChartTable": {
+    "notSelected": "No sites selected"
+  },
+  "RadarPanel": {
+    "notSelected": "No sites selected"
+  },
+  "SemicirclePanel": {
+    "label": "Habitat Suitability Index (HSI)",
+    "notSelected": "No sites selected"
+  },
+  "PointData": {
+    "attribute": "Attribute"
+  }
+}

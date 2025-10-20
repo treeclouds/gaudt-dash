@@ -1,11 +1,22 @@
 {
   "compilerOptions": {
-    "target": "es5",
+    "baseUrl": ".",
+    "paths": {
+      "@/i18n/*": ["./components/mobadas/i18n/*"],
+      "@/middleware": ["./components/mobadas/middleware.ts"],
+      "@/*": ["./*"],
+      "@/components/*": ["./components/*", "./components/mobadas/components/*"],
+      "@/store/*": ["./components/mobadas/store/*"],
+      "@/utils/*": ["./components/mobadas/utils/*"],
+      "@/types/*": ["./components/mobadas/types/*"],
+      "@/app/*": ["./components/mobadas/app/*"]
+    },
+    "target": "ES2015",
+    "downlevelIteration": true,
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": false,
-    "forceConsistentCasingInFileNames": true,
     "noEmit": true,
     "esModuleInterop": true,
     "module": "esnext",
@@ -13,12 +24,8 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "preserve",
-    "incremental": true,
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["./*"]
-    }
+    "incremental": true
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
+  "include": ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
   "exclude": ["node_modules"]
 }

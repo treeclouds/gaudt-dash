@@ -1,0 +1,209 @@
+{
+  "LayerGroups": [
+    {
+      "name": "HSI",
+      "label": {
+        "ja": "藻場生育適正度 (HSI)",
+        "en": "Habitat Suitability Index (HSI)"
+      }
+    },
+    {
+      "name": "VL",
+      "label": {
+        "ja": "環境値 (VL)",
+        "en": "Environmental Value (VL)"
+      }
+    },
+    {
+      "name": "SI",
+      "label": {
+        "ja": "適正指数(SI)",
+        "en": "Suitability Index (SI)"
+      }
+    }
+  ],
+  "Layers": [
+    {
+      "value": 0,
+      "label": {
+        "ja": "藻場生育適正度 (HSI)",
+        "en": "Habitat Suitability Index (HSI)"
+      },
+      "shortLabel": "HSI",
+      "shortLabel2": "HSI",
+      "group": "HSI",
+      "rasterPath": "cogs/zenkoku/org/HSI_amamo_cog.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/HSI_amamo_cog_mask.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 1,
+      "label": {
+        "ja": "環境値 bottom (VL bottom)",
+        "en": "Bottom"
+      },
+      "shortLabel": "bottom",
+      "shortLabel2": "VL_bottom",
+      "group": "VL",
+      "rasterPath": "cogs/zenkoku/org/VL_BOTTOM_cog.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/VL_BOTTOM_cog_mask.tif",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "value": 2,
+      "label": {
+        "ja": "環境値 光量 (VL DEPTH)",
+        "en": "DEPTH"
+      },
+      "shortLabel": "DEPTH",
+      "shortLabel2": "VL_DEPTH",
+      "group": "VL",
+      "rasterPath": "cogs/zenkoku/org/VL_DEPTH_cog.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/VL_DEPTH_cog_mask.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 3,
+      "label": {
+        "ja": "環境値 COD (VL COD)",
+        "en": "COD"
+      },
+      "shortLabel": "COD",
+      "shortLabel2": "VL_COD",
+      "group": "VL",
+      "rasterPath": "cogs/zenkoku/org/VL_COD_cog.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/VL_COD_cog_mask.tif",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "value": 4,
+      "label": {
+        "ja": "環境値 溶存態窒素 (VL DIN)",
+        "en": "Dissolved Nitrogen (DIN)"
+      },
+      "shortLabel": "DIN",
+      "shortLabel2": "VL_DIN",
+      "group": "VL",
+      "rasterPath": "cogs/zenkoku/org/VL_TN_cog.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/VL_TN_cog_mask.tif",
+      "min": 0.07000000029802322,
+      "max": 9.899999618530273
+    },
+    {
+      "value": 5,
+      "label": {
+        "ja": "環境値 溶存態リン (VL DIP)",
+        "en": "Dissolved Phosphorus (DIP)"
+      },
+      "shortLabel": "DIP",
+      "shortLabel2": "VL_DIP",
+      "group": "VL",
+      "rasterPath": "cogs/zenkoku/org/VL_TP_cog.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/VL_TP_cog_mask.tif",
+      "min": 0.004000000189989805,
+      "max": 0.8199999928474426
+    },
+    {
+      "value": 6,
+      "label": {
+        "ja": "適正指数 bottom (SI bottom)",
+        "en": "Bottom"
+      },
+      "shortLabel": "bottom",
+      "shortLabel2": "SI_bottom",
+      "group": "SI",
+      "rasterPath": "cogs/zenkoku/org/SI_BOTTOM_amamo_cog.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/SI_BOTTOM_amamo_cog_mask.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 7,
+      "label": {
+        "ja": "適正指数 最寒月水温(仮) (SI minTemp)",
+        "en": "Minimum Temperature (minTemp)"
+      },
+      "shortLabel": "minTemp",
+      "shortLabel2": "SI_minTemp",
+      "group": "SI",
+      "rasterPath": "cogs/zenkoku/org/SI_MaxTemp_amamo_cog.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/SI_MaxTemp_amamo_cog_mask.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 8,
+      "label": {
+        "ja": "適正指数 最暖月水温 (SI maxTemp)",
+        "en": "Maximum Temperature (maxTemp)"
+      },
+      "shortLabel": "maxTemp",
+      "shortLabel2": "SI_maxTemp",
+      "group": "SI",
+      "rasterPath": "cogs/zenkoku/org/SI_MaxTemp_amamo_cog.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/SI_MaxTemp_amamo_cog_mask.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 9,
+      "label": {
+        "ja": "適正指数 光量 (SI Depth)",
+        "en": "Depth"
+      },
+      "shortLabel": "depth",
+      "shortLabel2": "SI_DEPTH",
+      "group": "SI",
+      "rasterPath": "cogs/zenkoku/org/SI_DEPTH_amamo_cog.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/SI_DEPTH_amamo_cog_mask.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 10,
+      "label": {
+        "ja": "適正指数 COD (SI COD)",
+        "en": "COD"
+      },
+      "shortLabel": "COD",
+      "shortLabel2": "SI_COD",
+      "group": "SI",
+      "rasterPath": "cogs/zenkoku/org/SI_COD_amamo_cog.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/SI_COD_amamo_cog_mask.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 11,
+      "label": {
+        "ja": "適正指数 溶存態窒素 (SI DIN)",
+        "en": "Dissolved Nitrogen (DIN)"
+      },
+      "shortLabel": "DIN",
+      "shortLabel2": "SI_DIN",
+      "group": "SI",
+      "rasterPath": "cogs/zenkoku/org/SI_TN_amamo_cog.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/SI_TN_amamo_cog_mask.tif",
+      "min": 0.8,
+      "max": 1
+    },
+    {
+      "value": 12,
+      "label": {
+        "ja": "適正指数 溶存態リン (SI DIP)",
+        "en": "Dissolved Phosphorus (DIP)"
+      },
+      "shortLabel": "DIP",
+      "shortLabel2": "SI_DIP",
+      "group": "SI",
+      "rasterPath": "cogs/zenkoku/org/SI_TP_amamo_cog.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/SI_TP_amamo_cog_mask.tif",
+      "min": 0.8,
+      "max": 1
+    }
+  ]
+}

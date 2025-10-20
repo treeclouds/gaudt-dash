@@ -1,0 +1,112 @@
+:root {
+  --theme: #0079BD;
+  --light: #e3f5ff;
+  --dark: #005484;
+  --secondary: #00820D;
+}
+
+* {
+  padding: 0;
+  margin: 0;
+}
+
+[data-amplify-authenticator] {
+  --amplify-components-button-primary-background-color: var(--theme);
+  --amplify-components-button-primary-active-background-color: var(--theme);
+  --amplify-components-button-primary-visited-background-color: var(--theme);
+  --amplify-components-button-primary-focus-background-color: var(--theme);
+  --amplify-components-button-primary-hover-background-color: var(--dark);
+  --amplify-components-button-link-color: var(--theme);
+  --amplify-components-button-link-hover-color: var(--theme);
+  --amplify-components-button-link-focus-color: var(--theme);
+  --amplify-components-button-link-active-color: var(--dark);
+  --amplify-components-button-link-hover-background-color: var(--light);
+  --amplify-components-button-link-active-background-color: var(--light);
+}
+
+a {
+  color: var(--theme);
+  cursor : pointer;
+}
+/* a:hover {
+  text-decoration: underline;
+} */
+
+div.scroll {
+  overflow-y: scroll;
+}
+
+div.scroll::-webkit-scrollbar {
+  /* display: none; */
+  width: 10px;
+}
+
+div.scroll::-webkit-scrollbar-track {
+  background: #dbdbdb;
+  border-radius: 10px;
+}
+
+div.scroll::-webkit-scrollbar-thumb {
+  background: rgb(172, 172, 172);
+  border-radius: 10px;
+}
+
+.custom-handle {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 40px;
+  height: 8px;
+  background: #ccc;
+  border-radius: 4px;
+  cursor: row-resize;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+
+html, body, #__next {
+  height: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ピンのベース */
+.pin {
+  --pin-color: #1976d2;
+  width: 32px; height: 32px;
+  background: var(--pin-color);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  position: relative;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.pin > span {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  font: 600 14px/1 sans-serif;
+  color: #fff;
+  pointer-events: none;
+}
+
+html, body {
+  overscroll-behavior-x: none;   /* すべての横方向オーバースクロールを止める */
+}
+
+.leaflet-top.leaflet-right {
+  top: 0px !important;
+  right: 350px !important;
+}
+
+.leaflet-top.leaflet-right .leaflet-control-layers {
+  margin-top: 2px;
+  margin-left: 10px;
+}
+
+.leaflet-top.leaflet-right .leaflet-control-zoom {
+  margin-top: 2px;
+  margin-right: 10px;
+}

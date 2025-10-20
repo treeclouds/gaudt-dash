@@ -1,0 +1,370 @@
+{
+  "LayerGroups": [
+    {
+      "name": "HSI",
+      "label": {
+        "ja": "藻場生育適正度 (HSI)",
+        "en": "Habitat Suitability Index (HSI)"
+      }
+    },
+    {
+      "name": "VL",
+      "label": {
+        "ja": "環境値 (VL)",
+        "en": "Environmental Value (VL)"
+      }
+    },
+    {
+      "name": "SI",
+      "label": {
+        "ja": "適正指数(SI)",
+        "en": "Suitability Index (SI)"
+      }
+    },
+    {
+      "name": "test",
+      "label": {
+        "ja": "test",
+        "en": "test"
+      }
+    }
+  ],
+  "Layers": [
+    {
+      "value": 0,
+      "label": {
+        "ja": "藻場生育適正度 (HSI)",
+        "en": "Habitat Suitability Index (HSI)"
+      },
+      "shortLabel": "HSI",
+      "shortLabel2": "HSI",
+      "group": "HSI",
+      "rasterPath": "cogs/setonaikai/org/STD_HSI.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_HSI.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 1,
+      "label": {
+        "ja": "環境値 bottom (VL bottom)",
+        "en": "Bottom"
+      },
+      "shortLabel": "bottom",
+      "shortLabel2": "VL_bottom",
+      "group": "VL",
+      "rasterPath": "cogs/setonaikai/org/STD_VL_bottom.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_VL_bottom.tif",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "value": 2,
+      "label": {
+        "ja": "環境値 光量 (VL solar)",
+        "en": "Solar"
+      },
+      "shortLabel": "solar",
+      "shortLabel2": "VL_solar",
+      "group": "VL",
+      "rasterPath": "cogs/setonaikai/org/STD_VL_solar.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_VL_solar.tif",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "value": 3,
+      "label": {
+        "ja": "環境値 塩分濃度 (VL sal)",
+        "en": "Salinity"
+      },
+      "shortLabel": "sal",
+      "shortLabel2": "VL_sal",
+      "group": "VL",
+      "rasterPath": "cogs/setonaikai/org/STD_VL_sal.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_VL_sal.tif",
+      "min": -6.1162261962890625,
+      "max": 51.142486572265625
+    },
+    {
+      "value": 4,
+      "label": {
+        "ja": "環境値 COD (VL COD)",
+        "en": "COD"
+      },
+      "shortLabel": "COD",
+      "shortLabel2": "VL_COD",
+      "group": "VL",
+      "rasterPath": "cogs/setonaikai/org/STD_VL_COD.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_VL_COD.tif",
+      "min": -1.5,
+      "max": 3
+    },
+    {
+      "value": 5,
+      "label": {
+        "ja": "環境値 溶存態窒素 (VL DIN)",
+        "en": "Dissolved Nitrogen (DIN)"
+      },
+      "shortLabel": "DIN",
+      "shortLabel2": "VL_DIN",
+      "group": "VL",
+      "rasterPath": "cogs/setonaikai/org/STD_VL_DIN.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_VL_DIN.tif",
+      "min": 0.008999999612569809,
+      "max": 0.12016666680574417
+    },
+    {
+      "value": 6,
+      "label": {
+        "ja": "環境値 溶存態リン (VL DIP)",
+        "en": "Dissolved Phosphorus (DIP)"
+      },
+      "shortLabel": "DIP",
+      "shortLabel2": "VL_DIP",
+      "group": "VL",
+      "rasterPath": "cogs/setonaikai/org/STD_VL_DIP.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_VL_DIP.tif",
+      "min": 0.007249999791383743,
+      "max": 0.024000000208616257
+    },
+    {
+      "value": 7,
+      "label": {
+        "ja": "適正指数 bottom (SI bottom)",
+        "en": "Bottom"
+      },
+      "shortLabel": "bottom",
+      "shortLabel2": "SI_bottom",
+      "group": "SI",
+      "rasterPath": "cogs/setonaikai/org/STD_SI_bottom.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_SI_bottom.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 8,
+      "label": {
+        "ja": "適正指数 最寒月水温 (SI minTemp)",
+        "en": "Minimum Temperature (minTemp)"
+      },
+      "shortLabel": "minTemp",
+      "shortLabel2": "SI_minTemp",
+      "group": "SI",
+      "rasterPath": "cogs/setonaikai/org/STD_SI_minTemp.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_SI_minTemp.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 9,
+      "label": {
+        "ja": "適正指数 最暖月水温 (SI maxTemp)",
+        "en": "Maximum Temperature (maxTemp)"
+      },
+      "shortLabel": "maxTemp",
+      "shortLabel2": "SI_maxTemp",
+      "group": "SI",
+      "rasterPath": "cogs/setonaikai/org/STD_SI_maxTemp.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_SI_maxTemp.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 10,
+      "label": {
+        "ja": "適正指数 光量 (SI solar)",
+        "en": "Solar"
+      },
+      "shortLabel": "solar",
+      "shortLabel2": "SI_solar",
+      "group": "SI",
+      "rasterPath": "cogs/setonaikai/org/STD_SI_solar.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_SI_solar.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 11,
+      "label": {
+        "ja": "適正指数 塩分濃度 (SI sal)",
+        "en": "Salinity"
+      },
+      "shortLabel": "sal",
+      "shortLabel2": "SI_sal",
+      "group": "SI",
+      "rasterPath": "cogs/setonaikai/org/STD_SI_sal.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_SI_sal.tif",
+      "min": 0.800000011920929,
+      "max": 1
+    },
+    {
+      "value": 12,
+      "label": {
+        "ja": "適正指数 COD (SI COD)",
+        "en": "COD"
+      },
+      "shortLabel": "COD",
+      "shortLabel2": "SI_COD",
+      "group": "SI",
+      "rasterPath": "cogs/setonaikai/org/STD_SI_COD.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_SI_COD.tif",
+      "min": 0.5,
+      "max": 1
+    },
+    {
+      "value": 13,
+      "label": {
+        "ja": "適正指数 溶存態窒素 (SI DIN)",
+        "en": "Dissolved Nitrogen (DIN)"
+      },
+      "shortLabel": "DIN",
+      "shortLabel2": "SI_DIN",
+      "group": "SI",
+      "rasterPath": "cogs/setonaikai/org/STD_SI_DIN.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_SI_DIN.tif",
+      "min": 0.75,
+      "max": 1
+    },
+    {
+      "value": 14,
+      "label": {
+        "ja": "適正指数 溶存態リン (SI DIP)",
+        "en": "Dissolved Phosphorus (DIP)"
+      },
+      "shortLabel": "DIP",
+      "shortLabel2": "SI_DIP",
+      "group": "SI",
+      "rasterPath": "cogs/setonaikai/org/STD_SI_DIP.tif",
+      "maskRasterPath": "cogs/setonaikai/mask/STD_SI_DIP.tif",
+      "min": 0.75,
+      "max": 1
+    },
+    {
+      "value": 15,
+      "label": {
+        "ja": "全国版 水温",
+        "en": "Sea Surface Temperature"
+      },
+      "shortLabel": "temperature",
+      "shortLabel2": "temperature",
+      "group": "test",
+      "rasterPath": "cogs/zenkoku/org/output_GC1SG1_20220801A01M_J0000_L2SG_SST_Q_3001.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/output_GC1SG1_20220801A01M_J0000_L2SG_SST_Q_3001.tif",
+      "min": 1.919600486755371,
+      "max": 31.39520263671875
+    },
+    {
+      "value": 16,
+      "label": {
+        "ja": "全国版 環境値 COD",
+        "en": "COD"
+      },
+      "shortLabel": "COD",
+      "shortLabel2": "COD",
+      "group": "test",
+      "rasterPath": "cogs/zenkoku/org/STD_COD_VL.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/STD_COD_VL.tif",
+      "min": 0.5,
+      "max": 8.300000190734863
+    },
+    {
+      "value": 17,
+      "label": {
+        "ja": "全国版 環境値 DIN",
+        "en": "Dissolved Nitrogen (DIN)"
+      },
+      "shortLabel": "DIN",
+      "shortLabel2": "DIN",
+      "group": "test",
+      "rasterPath": "cogs/zenkoku/org/STD_DIN_VL.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/STD_DIN_VL.tif",
+      "min": 0.07000000029802322,
+      "max": 9.899999618530273
+    },
+    {
+      "value": 18,
+      "label": {
+        "ja": "全国版 環境値 DIP",
+        "en": "Dissolved Phosphorus (DIP)"
+      },
+      "shortLabel": "DIP",
+      "shortLabel2": "DIP",
+      "group": "test",
+      "rasterPath": "cogs/zenkoku/org/STD_DIP_VL.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/STD_DIP_VL.tif",
+      "min": 0.004000000189989805,
+      "max": 0.8199999928474426
+    },
+    {
+      "value": 19,
+      "label": {
+        "ja": "全国版 HSI",
+        "en": "Habitat Suitability Index (HSI)"
+      },
+      "shortLabel": "HSI",
+      "shortLabel2": "HSI",
+      "group": "test",
+      "rasterPath": "cogs/zenkoku/org/HSI.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/HSI.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 20,
+      "label": {
+        "ja": "全国版 SI COD",
+        "en": "COD"
+      },
+      "shortLabel": "COD",
+      "shortLabel2": "COD",
+      "group": "test",
+      "rasterPath": "cogs/zenkoku/org/SI_COD.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/SI_COD.tif",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "value": 21,
+      "label": {
+        "ja": "全国版 SI DIN",
+        "en": "DIN"
+      },
+      "shortLabel": "DIN",
+      "shortLabel2": "DIN",
+      "group": "test",
+      "rasterPath": "cogs/zenkoku/org/SI_DIN.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/SI_DIN.tif",
+      "min": 0.8,
+      "max": 1
+    },
+    {
+      "value": 22,
+      "label": {
+        "ja": "全国版 SI DIP",
+        "en": "DIP"
+      },
+      "shortLabel": "DIP",
+      "shortLabel2": "DIP",
+      "group": "test",
+      "rasterPath": "cogs/zenkoku/org/SI_DIP.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/SI_DIP.tif",
+      "min": 0.8,
+      "max": 1
+    },
+    {
+      "value": 23,
+      "label": {
+        "ja": "全国版 SI 最暖月水温",
+        "en": "Maximum Temperature"
+      },
+      "shortLabel": "maxTemp",
+      "shortLabel2": "maxTemp",
+      "group": "test",
+      "rasterPath": "cogs/zenkoku/org/SI_MaxTemp.tif",
+      "maskRasterPath": "cogs/zenkoku/mask/SI_MaxTemp.tif",
+      "min": 0,
+      "max": 1
+    }
+  ]
+}

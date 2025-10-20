@@ -1,0 +1,54 @@
+{
+  "LocaleSwitcher": {
+    "label": "言語を変更",
+    "locale": "{locale, select, ja {日本語} en {English} other {Unknown}}"
+  },
+  "Top": {
+    "layerSelection": {
+      "title": "レイヤー選択"
+    },
+    "SemiCircleChart": {
+      "label": "総合的藻場育成適合指数(HSI)"
+    },
+    "RadarChart": {
+      "label": "藻場生育適合指数(SI)"
+    },
+    "clearSelection": "選択地点をクリア"
+  },
+  "Map": {
+    "removeSite": "この地点を削除"
+  },
+  "LayerSelection": {
+    "isobathMask": "20m等深線マスク"
+  },
+  "BottomPanel": {
+    "tabs": {
+      "bar": "選択した水域のSI値比較",
+      "tableSI": "選択した水域のSI値一覧",
+      "tableSVL": "選択した水域の環境情報一覧"
+    },
+    "notSelected": "地点が選択されていません",
+    "columnNames": {
+      "site": "地点",
+      "latitude": "緯度",
+      "longitude": "経度"
+    }
+  },
+  "BarChart": {
+    "notSelected": "地点が選択されていません",
+    "site": "地点"
+  },
+  "ChartTable": {
+    "notSelected": "地点が選択されていません"
+  },
+  "RadarPanel": {
+    "notSelected": "地点が選択されていません"
+  },
+  "SemicirclePanel": {
+    "label": "総合的藻場育成適合指数(HSI)",
+    "notSelected": "地点が選択されていません"
+  },
+  "PointData": {
+    "attribute": "属性情報"
+  }
+}
