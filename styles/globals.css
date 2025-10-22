@@ -117,6 +117,14 @@ a {
   line-height: 32px;
 }
 
+.h24-semibold {
+  font-family: Inter;
+  font-size: 1.5rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 32px;
+}
+
 .t14-medium {
   font-family: Inter;
   font-size: 0.875rem;
@@ -399,4 +407,16 @@ a {
   top: 0; /* Adjust as needed */
   z-index: 1000; /* Ensure it appears above other content */
   background-color: white; /* Optional */
+}
+
+.title-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.title-with-icon img {
+  display: block;
+  cursor: pointer;
+  margin-bottom: 1rem; /* adjust if the icon looks slightly off */
 }

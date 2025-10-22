@@ -73,8 +73,7 @@ const ProptectComponent = () => {
   const [isOpen, setIsopen] = useState(false);
   const [summaryPOI, setSummaryPOI] = useState([]);
   const [loadingsummaryPOI, setLoadingsummaryPOI] = useState(true);
-  const token =
-    "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
   const [zoom, setZoom] = useState(14);
 

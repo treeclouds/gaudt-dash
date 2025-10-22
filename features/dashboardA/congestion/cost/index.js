@@ -1,90 +1,246 @@
-import React, { useEffect, useState } from "react"
-import ReactEcharts from "echarts-for-react"
-import Image from "next/image"
-import styles from "./cost.module.css"
-import SwitchButton from "../../../../components/inputs/switchButton"
-import YearlyDatePicker from "../../../../components/daterange/yearly"
-import moment from "moment/moment"
-import { useRecoilState } from "recoil"
+import React, { useEffect, useState } from "react";
+import ReactEcharts from "echarts-for-react";
+import Image from "next/image";
+import styles from "./cost.module.css";
+import SwitchButton from "../../../../components/inputs/switchButton";
+import YearlyDatePicker from "../../../../components/daterange/yearly";
+import moment from "moment/moment";
+import { useRecoilState } from "recoil";
 import {
   timecostMonth1,
   timecostMonth2,
   timecostYear1,
   timecostYear2,
-} from "../../atom"
-import DateObject from "react-date-object"
-import { options } from "./optionsCost"
+} from "../../atom";
+import { options } from "./optionsCost";
 
 export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
-  const [count, setCount] = useState(0)
-  const [comparison, setComparison] = useState([])
-  const filter = ["Monthly", "Yearly"]
-  const [option, setOption] = useState(options("cost"))
+  const [count, setCount] = useState(0);
+  const [comparison, setComparison] = useState([]);
+  const filter = ["Monthly", "Yearly"];
+  const [option, setOption] = useState(options("cost"));
 
-  const [month1, setMonth1] = useRecoilState(timecostMonth1)
-  const [month2, setMonth2] = useRecoilState(timecostMonth2)
-  const [year1, setYear1] = useRecoilState(timecostYear1)
-  const [year2, setYear2] = useRecoilState(timecostYear2)
+  const [month1, setMonth1] = useRecoilState(timecostMonth1);
+  const [month2, setMonth2] = useRecoilState(timecostMonth2);
+  const [year1, setYear1] = useRecoilState(timecostYear1);
+  const [year2, setYear2] = useRecoilState(timecostYear2);
 
   // TODO: change validation compare with the API data
+  const [option2, setOption2] = useState({
+    tooltip: {
+      trigger: "axis",
+      valueFormatter: (value) => `$ ${value.toLocaleString("en-US")}`,
+    },
+    legend: {
+      data: ["Inbound", "Outbound", "Combined"],
+      textStyle: { color: "#333" },
+    },
+    grid: { left: "3%", right: "4%", bottom: "3%", containLabel: true },
+    xAxis: {
+      type: "category",
+      data: [], // default kosong
+    },
+    yAxis: {
+      type: "value",
+      axisLabel: {
+        formatter: (value) => `$ ${value.toLocaleString("en-US")}`,
+      },
+    },
+    series: [], // default kosong
+  });
+
+  useEffect(() => {
+    function rand(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateMockCost(type) {
+      if (type === "Monthly") {
+        const labels = moment.monthsShort(); // ["Jan","Feb",...]
+        const inbound = labels.map(() => rand(1000, 5000));
+        const outbound = labels.map(() => rand(800, 4000));
+        const total = inbound.map((v, i) => v + outbound[i]);
+        return { labels, inbound, outbound, total };
+      }
+
+      // Yearly
+      const currentYear = moment().year();
+      const labels = Array.from({ length: 5 }, (_, i) =>
+        String(currentYear - 4 + i)
+      );
+      const inbound = labels.map(() => rand(5000, 30000));
+      const outbound = labels.map(() => rand(4000, 25000));
+      const total = inbound.map((v, i) => v + outbound[i]);
+      return { labels, inbound, outbound, total };
+    }
+
+    const inboundColor = "#4F81BD";
+    const outboundColor = "#C0504D";
+    const combinedColor = "#9BBB59";
+
+    function buildSeriesBlock(prefix, dataSet, isCompareBlock) {
+      const opacity = isCompareBlock ? 0.35 : 1;
+      const dashed = isCompareBlock ? "dashed" : "solid";
+      return [
+        {
+          name: prefix === "main" ? "Inbound" : "Inbound (Compare)",
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          data: dataSet.inbound,
+          lineStyle: { color: inboundColor, type: dashed, opacity },
+          itemStyle: { color: inboundColor, opacity },
+        },
+        {
+          name: prefix === "main" ? "Outbound" : "Outbound (Compare)",
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          data: dataSet.outbound,
+          lineStyle: { color: outboundColor, type: dashed, opacity },
+          itemStyle: { color: outboundColor, opacity },
+        },
+        {
+          name: prefix === "main" ? "Combined" : "Combined (Compare)",
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          data: dataSet.total,
+          lineStyle: { color: combinedColor, type: dashed, opacity },
+          itemStyle: { color: combinedColor, opacity },
+        },
+      ];
+    }
+
+    // === Dummy update sesuai filter dan compare ===
+    if (filter[pos] === "Monthly") {
+      if (!month1) return;
+
+      if (isCompare && month2) {
+        const m1 = generateMockCost("Monthly");
+        const m2 = generateMockCost("Monthly");
+        setOption2((prev) => ({
+          ...prev,
+          xAxis: { ...prev.xAxis, data: m1.labels },
+          series: [
+            ...buildSeriesBlock("main", m1, false),
+            ...buildSeriesBlock("cmp", m2, true),
+          ],
+          legend: {
+            ...prev.legend,
+            data: [
+              "Inbound",
+              "Outbound",
+              "Combined",
+              "Inbound (Compare)",
+              "Outbound (Compare)",
+              "Combined (Compare)",
+            ],
+          },
+        }));
+      } else {
+        const m = generateMockCost("Monthly");
+        setOption2((prev) => ({
+          ...prev,
+          xAxis: { ...prev.xAxis, data: m.labels },
+          series: buildSeriesBlock("main", m, false),
+          legend: { ...prev.legend, data: ["Inbound", "Outbound", "Combined"] },
+        }));
+      }
+    }
+
+    if (filter[pos] === "Yearly") {
+      if (!year1) return;
+
+      if (isCompare && year2) {
+        const y1 = generateMockCost("Yearly");
+        const y2 = generateMockCost("Yearly");
+        setOption2((prev) => ({
+          ...prev,
+          xAxis: { ...prev.xAxis, data: y1.labels },
+          series: [
+            ...buildSeriesBlock("main", y1, false),
+            ...buildSeriesBlock("cmp", y2, true),
+          ],
+          legend: {
+            ...prev.legend,
+            data: [
+              "Inbound",
+              "Outbound",
+              "Combined",
+              "Inbound (Compare)",
+              "Outbound (Compare)",
+              "Combined (Compare)",
+            ],
+          },
+        }));
+      } else {
+        const y = generateMockCost("Yearly");
+        setOption2((prev) => ({
+          ...prev,
+          xAxis: { ...prev.xAxis, data: y.labels },
+          series: buildSeriesBlock("main", y, false),
+          legend: { ...prev.legend, data: ["Inbound", "Outbound", "Combined"] },
+        }));
+      }
+    }
+  }, [pos, isCompare, month1, month2, year1, year2, filters]);
 
   useEffect(() => {
     async function getDataLineWithoutComparison(getTime) {
       try {
         const res = await fetch(
           filter[pos] === "Monthly"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/tcnfgetcost?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime.format(
+              )}&direction=all&starttime=${getTime.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+              )}-01-01&endtime=${getTime.format(
                 "YYYY"
-              )}-12-31%2023:59:59%2B07:00&type=cost&period=month`
-            : `https://api.gaudt.com/tcnf/getdata?location=${
+              )}-12-31&type=cost&x_axis=monthly`
+            : `https://api.gaudt.com/tcnf/tcnfgetcost?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime.format(
+              )}&direction=all&starttime=${getTime.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
-                "YYYY"
-              )}-12-31%2023:59:59%2B07:00&type=cost&period=year`
-        )
+              )}&endtime=${getTime.format("YYYY")}&type=cost&x_axis=yearly`
+        );
 
-        const data = await res.json()
+        const data = await res.json();
         function makeArrayUnique(arr) {
-          const uniqueArray = []
-          const seen = new Set()
+          const uniqueArray = [];
+          const seen = new Set();
 
           for (const subArray of arr) {
-            const subArrayString = JSON.stringify(subArray)
+            const subArrayString = JSON.stringify(subArray);
 
             if (!seen.has(subArrayString)) {
-              uniqueArray.push(subArray)
-              seen.add(subArrayString)
+              uniqueArray.push(subArray);
+              seen.add(subArrayString);
             }
           }
 
-          return uniqueArray
+          return uniqueArray;
         }
-        const dataDistinct = makeArrayUnique(data.dataset.source)
-        let day = 0
+        const dataDistinct = makeArrayUnique(data.dataset.source);
+        let day = 0;
         const xAxis = dataDistinct.slice(1).map((a) => {
-          day = day + 1
+          day = day + 1;
           return filter[pos] === "Monthly"
             ? moment(a[0]).format("MMM")
-            : moment(a[0]).format("MMM")
-        })
-        const inbound = dataDistinct.slice(1).map((a) => a[2])
-        const outbound = dataDistinct.slice(1).map((a) => a[3])
-        const total = dataDistinct.slice(1).map((a) => a[4])
+            : moment(a[0]).format("MMM");
+        });
+        const inbound = dataDistinct.slice(1).map((a) => a[2]);
+        const outbound = dataDistinct.slice(1).map((a) => a[3]);
+        const total = dataDistinct.slice(1).map((a) => a[4]);
 
         addValueWithoutComparison({
           xAxis,
           inbound,
           outbound,
           total,
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
     async function getDataLineWithComparison(getTime, getTime2) {
@@ -92,81 +248,79 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //data 1
         const res = await fetch(
           filter[pos] === "Monthly"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/tcnfgetcost?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime.format(
+              )}&direction=all&starttime=${getTime.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+              )}-01-01&endtime=${getTime.format(
                 "YYYY"
-              )}-12-31%2023:59:59%2B07:00&type=cost&period=month`
-            : `https://api.gaudt.com/tcnf/getdata?location=${
+              )}-12-31&type=cost&x_axis=monthly`
+            : `https://api.gaudt.com/tcnf/tcnfgetcost?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime.format(
+              )}&direction=all&starttime=${getTime.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
-                "YYYY"
-              )}-12-31%2023:59:59%2B07:00&type=cost&period=year`
-        )
-        const data = await res.json()
+              )}&endtime=${getTime.format("YYYY")}&type=cost&x_axis=yearly`
+        );
+
+        const data = await res.json();
         function makeArrayUnique(arr) {
-          const uniqueArray = []
-          const seen = new Set()
+          const uniqueArray = [];
+          const seen = new Set();
 
           for (const subArray of arr) {
-            const subArrayString = JSON.stringify(subArray)
+            const subArrayString = JSON.stringify(subArray);
 
             if (!seen.has(subArrayString)) {
-              uniqueArray.push(subArray)
-              seen.add(subArrayString)
+              uniqueArray.push(subArray);
+              seen.add(subArrayString);
             }
           }
 
-          return uniqueArray
+          return uniqueArray;
         }
-        const dataDistinct = makeArrayUnique(data.dataset.source)
-        const xAxis = dataDistinct.slice(1).map((a) => a[1])
+        const dataDistinct = makeArrayUnique(data.dataset.source);
+        const xAxis = dataDistinct.slice(1).map((a) => a[1]);
         // const xAxis = dataDistinct.slice(1).map((a) => {
         //   return filter[pos] === "Monthly"
         //     ? moment(a[0]).format("MMM")
         //     : moment(a[0]).format("MMM")
         // })
-        const inbound = dataDistinct.slice(1).map((a) => a[2])
-        const outbound = dataDistinct.slice(1).map((a) => a[3])
-        const total = dataDistinct.slice(1).map((a) => a[4])
+        const inbound = dataDistinct.slice(1).map((a) => a[2]);
+        const outbound = dataDistinct.slice(1).map((a) => a[3]);
+        const total = dataDistinct.slice(1).map((a) => a[4]);
 
         // addValueWithoutComparison({})
 
         //data2
         const res2 = await fetch(
           filter[pos] === "Monthly"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/tcnfgetcost?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime2.format(
+              )}&direction=all&starttime=${getTime2.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+              )}-01-01&endtime=${getTime.format(
                 "YYYY"
-              )}-12-31%2023:59:59%2B07:00&type=cost&period=month`
-            : `https://api.gaudt.com/tcnf/getdata?location=${
+              )}-12-31&type=cost&x_axis=monthly`
+            : `https://api.gaudt.com/tcnf/tcnfgetcost?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime2.format(
+              )}&direction=all&starttime=${getTime2.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
-                "YYYY"
-              )}-12-31%2023:59:59%2B07:00&type=cost&period=year`
-        )
-        const data2 = await res2.json()
+              )}&endtime=${getTime.format("YYYY")}&type=cost&x_axis=yearly`
+        );
 
-        const dataDistinct2 = makeArrayUnique(data2.dataset.source)
+        const data2 = await res2.json();
+
+        const dataDistinct2 = makeArrayUnique(data2.dataset.source);
         const xAxis2 = dataDistinct2
           .slice(1)
           .map((a) =>
             filter[pos] === "Hourly"
               ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
               : moment(a[0]).format("ddd")
-          )
-        const inbound2 = dataDistinct2.slice(1).map((a) => a[2])
-        const outbound2 = dataDistinct2.slice(1).map((a) => a[3])
-        const total2 = dataDistinct2.slice(1).map((a) => a[4])
+          );
+        const inbound2 = dataDistinct2.slice(1).map((a) => a[2]);
+        const outbound2 = dataDistinct2.slice(1).map((a) => a[3]);
+        const total2 = dataDistinct2.slice(1).map((a) => a[4]);
 
         addValue3WithComparison({
           xAxis,
@@ -177,31 +331,31 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           inbound2,
           outbound2,
           total2,
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
 
     if (filter[pos] === "Monthly") {
       if (month1 && filters) {
         if (month2) {
-          getDataLineWithComparison(month1, month2)
+          getDataLineWithComparison(month1, month2);
         } else {
-          getDataLineWithoutComparison(month1)
+          getDataLineWithoutComparison(month1);
         }
       }
     }
     if (filter[pos] === "Yearly") {
       if (year1 && filters) {
         if (year2) {
-          getDataLineWithComparison(year1, year2)
+          getDataLineWithComparison(year1, year2);
         } else {
-          getDataLineWithoutComparison(year1)
+          getDataLineWithoutComparison(year1);
         }
       }
     }
-  }, [pos, isCompare, month1, month2, year1, year2, filters])
+  }, [pos, isCompare, month1, month2, year1, year2, filters]);
 
   const addValueWithoutComparison = (costData) => {
     const newOption = {
@@ -211,7 +365,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         ...options("cost").xAxis,
         data: costData.xAxis,
       },
-    }
+    };
 
     const tryData = {
       ...newOption,
@@ -263,9 +417,9 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           },
         },
       ],
-    }
-    setOption(tryData)
-  }
+    };
+    setOption(tryData);
+  };
 
   const addValue3WithComparison = (costData) => {
     const newOption = {
@@ -275,7 +429,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         ...options("cost").xAxis,
         data: costData.xAxis,
       },
-    }
+    };
 
     const tryData = {
       ...newOption,
@@ -382,9 +536,9 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           },
         },
       ],
-    }
-    setOption(tryData)
-  }
+    };
+    setOption(tryData);
+  };
 
   return (
     <div className="mx-4">
@@ -437,9 +591,9 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                           ) + 1
                         : 1
                     }`,
-                  ])
-                  setCount(count + 1)
-                  setIsCompare(true)
+                  ]);
+                  setCount(count + 1);
+                  setIsCompare(true);
                 }}
               >
                 Compare
@@ -494,8 +648,8 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             <span
               className={`${styles.compare}`}
               onClick={() => {
-                setIsCompare(false)
-                setMonth2()
+                setIsCompare(false);
+                setMonth2();
               }}
             >
               Remove Comparison
@@ -634,13 +788,13 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
               left: "-75%",
               transform: "translateX(50%)",
             }}
-            option={option}
+            option={option2}
             notMerge={true}
           />
         </div>
       </div>
     </div>
-  )
+  );
   function handleDailyPicker() {
     // try {
     //   const con = filter[pos].split("ly")[0].toLowerCase()
@@ -704,10 +858,10 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   }
 
   function handleYear() {
-    console.log("tes")
+    console.log("tes");
   }
   function handleYear2() {
-    console.log("tes")
+    console.log("tes");
   }
 
   function showHideValue(key) {
@@ -720,24 +874,24 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           [key]: !option.legend.selected[key],
         },
       },
-    }))
+    }));
   }
 
   function convertToAMPM(time) {
-    const hour = parseInt(time, 10)
+    const hour = parseInt(time, 10);
 
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString();
 
     if (hour === 0) {
-      return "12 AM"
+      return "12 AM";
     } else if (hour < 12) {
-      return formattedHour + " AM"
+      return formattedHour + " AM";
     } else if (hour === 12) {
-      return "12 PM"
+      return "12 PM";
     } else {
       return hour - 12 < 10
         ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM"
+        : (hour - 12).toString() + " PM";
     }
   }
-}
+};

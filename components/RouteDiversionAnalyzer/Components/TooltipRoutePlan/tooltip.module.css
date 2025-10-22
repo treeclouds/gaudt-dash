@@ -1,0 +1,21 @@
+.tooltipWrapper {
+  display: flex;
+  flex-direction: column;
+  row-gap: .625rem;
+
+  font-family: 'Inter';
+}
+
+.tooltipItem p:first-child {
+  color: #101828;
+  font-weight: 600;
+}
+
+.tooltipItem p:last-child {
+  color: #101828;
+  font-weight: 400;
+}
+
+.tooltipItem p {
+  margin: 0;
+}

@@ -1,0 +1,241 @@
+import Image from "next/image";
+import POIComponent from "../Components/POIComponent";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { useState } from "react";
+import {
+  Wrapper,
+  TripDetailContainer,
+  TripDetailHeader,
+  DetailChartWrapper,
+  TableContainer,
+  Table,
+  TableHead,
+  TableRow,
+  TableHeader,
+  TableCell,
+  RouteLabel,
+  TypeBadge,
+  ValueWrapper,
+  ValueText,
+  DirectionContainer,
+  DirectionTitle,
+  RoutesWrapper,
+  RouteCard,
+  RouteHeader,
+  RouteHeaderContent,
+  RouteHeaderTop,
+  RouteTitle,
+  RouteBadge,
+  RouteMeta,
+  DirectionsList,
+  DirectionItem,
+  StepCircle,
+  DirectionText,
+} from "./element";
+import { getRouteColor } from "../constant";
+const Summary = ({
+  labelsearchOrigin,
+  labelsearchDestination,
+  isClick,
+  summarySection,
+}) => {
+  const { Destination, Origin } =
+    summarySection?.geojson?.features[0]?.properties || {};
+
+  let end_address = Destination;
+  let start_address = Origin;
+  const [expandedRoutes, setExpandedRoutes] = useState([1]);
+  const toggleRoute = (rank) => {
+    setExpandedRoutes((prev) =>
+      prev.includes(rank) ? prev.filter((r) => r !== rank) : [...prev, rank]
+    );
+  };
+
+  const groupedByRank = (summarySection?.geojson?.features || []).reduce(
+    (acc, feature) => {
+      const rank = feature.properties.rank;
+      if (!acc[rank]) {
+        acc[rank] = [];
+      }
+      acc[rank].push(feature);
+      return acc;
+    },
+    {}
+  );
+
+  // Create route summaries
+  const routes = Object.keys(groupedByRank)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .map((rank) => {
+      const features = groupedByRank[rank];
+      const props = features[0].properties;
+
+      return {
+        rank,
+        route_type: props.route_type,
+        total_duration_min: props.total_duration_min,
+        total_distance_km: props.total_distance_km,
+        amenities_count: props.amenities_count,
+        amenities_category: props.amenities_category,
+        steps: features.length,
+        features: features, // simpan untuk map nanti
+      };
+    });
+
+  console.log("Routes:", routes);
+
+  return (
+    <Wrapper>
+      <DirectionTitle>Summary </DirectionTitle>
+      <div className="current-destination">
+        <div>
+          <Image
+            src="/icons/start-point.svg"
+            width={18}
+            height={18}
+            alt="start-icon"
+          />
+          <span className="t14-regular">Origin</span>
+          <p className="t14-bold">
+            {isClick
+              ? start_address || "Point Start"
+              : labelsearchOrigin || "Point Start"}
+          </p>
+        </div>
+        <div>→</div>
+        <div>
+          <Image
+            src={`/icons/anchor.svg`}
+            width={14}
+            height={14}
+            alt="start-icon"
+          />
+          <span className="t14-regular">Destination</span>
+
+          <p className="t14-bold">
+            {isClick
+              ? end_address || "Point End"
+              : labelsearchDestination || "Point End"}
+          </p>
+        </div>
+      </div>
+      <hr />
+      <br />
+      <TripDetailContainer>
+        <DirectionTitle>Trip Detail </DirectionTitle>
+
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableHeader>Route</TableHeader>
+                <TableHeader>Type</TableHeader>
+                <TableHeader $align="right">Time</TableHeader>
+                <TableHeader $align="right">Distance</TableHeader>
+              </TableRow>
+            </TableHead>
+            <tbody>
+              {routes.map((route) => {
+                const colors = getRouteColor(route.rank);
+
+                return (
+                  <TableRow key={route.rank}>
+                    <TableCell>
+                      <RouteLabel>Rank {route.rank}</RouteLabel>
+                    </TableCell>
+                    <TableCell>
+                      <TypeBadge $bgColor={colors.light}>
+                        {route.route_type}
+                      </TypeBadge>
+                    </TableCell>
+                    <TableCell $align="right">
+                      <ValueText>
+                        {route.total_duration_min.toFixed(1)} min
+                      </ValueText>
+                    </TableCell>
+                    <TableCell $align="right">
+                      <ValueText>
+                        {route.total_distance_km.toFixed(2)} km
+                      </ValueText>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </tbody>
+          </Table>
+        </TableContainer>
+      </TripDetailContainer>
+
+      <br />
+
+      <DirectionContainer>
+        <DirectionTitle>Direction</DirectionTitle>
+
+        <RoutesWrapper>
+          {routes.map((route) => {
+            const colors = getRouteColor(route.rank);
+            const isExpanded = expandedRoutes.includes(route.rank);
+
+            return (
+              <RouteCard key={route.rank}>
+                <RouteHeader
+                  onClick={() => toggleRoute(route.rank)}
+                  $bgColor={colors.light}
+                  $borderColor={colors.primary}
+                >
+                  <RouteHeaderContent>
+                    <RouteHeaderTop>
+                      <RouteTitle>Route {route.rank}</RouteTitle>
+                      <RouteBadge $bgColor={colors.primary}>
+                        {route.route_type}
+                      </RouteBadge>
+                    </RouteHeaderTop>
+                    <RouteMeta>
+                      {route.total_duration_min.toFixed(1)} min ·{" "}
+                      {route.total_distance_km.toFixed(2)} km
+                    </RouteMeta>
+                  </RouteHeaderContent>
+                  {isExpanded ? (
+                    <ChevronUp style={{ color: colors.primary }} size={20} />
+                  ) : (
+                    <ChevronDown style={{ color: colors.primary }} size={20} />
+                  )}
+                </RouteHeader>
+
+                {isExpanded && (
+                  <DirectionsList>
+                    {route?.features?.map((direction, index) => (
+                      <DirectionItem
+                        key={index}
+                        $isFirst={index === 0}
+                        $borderColor={colors.primary}
+                      >
+                        <StepCircle
+                          $bgColor={colors.light}
+                          $borderColor={colors.primary}
+                          $color={colors.primary}
+                        >
+                          {index + 1}
+                        </StepCircle>
+                        <DirectionText>
+                          {direction?.properties?.instruction}
+                        </DirectionText>
+                      </DirectionItem>
+                    ))}
+                  </DirectionsList>
+                )}
+              </RouteCard>
+            );
+          })}
+        </RoutesWrapper>
+      </DirectionContainer>
+      <br />
+
+      <DirectionTitle>Point of Interest </DirectionTitle>
+      <POIComponent routes={routes} />
+    </Wrapper>
+  );
+};
+
+export default Summary;

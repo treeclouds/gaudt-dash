@@ -13,7 +13,9 @@ const Footer = () => {
           height={20}
         />
       </div>
-      <div className="t14-regular text">© 2011-2023 Nippon Koei Group. All Rights Reserved</div>
+      <div className="t14-regular text">
+        © {new Date().getFullYear()} Nippon Koei Group. All Rights Reserved
+      </div>
     </WrapperFooter>
   );
 };

@@ -8,23 +8,35 @@ import ActivityDistribution from "../../components/PeopleMoveMentComponents/Acti
 import InterventionOpportunity from "../../components/PeopleMoveMentComponents/InterventionOpportunity";
 import InfrastructurePlanning from "../../components/PeopleMoveMentComponents/InfrastructurePlanning";
 import { CommutingPattern } from "../../components/PeopleMoveMentComponents/CommutingPattern";
-import { GlossaryComponent } from "../../components";
+import { FeatureGuard, GlossaryComponent } from "../../components";
 import { useRouter } from "next/router";
 import InterventionOpportunity2 from "../../components/PeopleMoveMentComponents/InterventionOpportunity2";
 import InterventionOpportunity3 from "../../components/PeopleMoveMentComponents/InterventionOpportunity3";
 import Head from "next/head";
+import { useSharedState } from "../../context/SharedStateContext";
 
 const PoepleMovement = () => {
   const router = useRouter();
-
+  const { cityDetail } = useSharedState();
   const [transport, setTransport] = useState("2 more...");
   const [indexMenu, setIndex] = useState(0);
   const menuList = [
     "Commuting Pattern",
     "Activity Distribution",
     "Infrastructure Planning",
-    "Intervention Opportunity"
+    "Intervention Opportunity",
   ];
+
+  const subFeatures =
+    cityDetail?.section_visibility?.explore_people?.people_movement
+      ?.sub_features || {};
+
+  const toSnakeCase = (str) => str.toLowerCase().replace(/\s+/g, "_");
+
+  const filteredMenuList = menuList.filter(
+    (item) => subFeatures[toSnakeCase(item)]
+  );
+
   const imageList = [
     "/icons/commutingPattern.svg",
     "/icons/affordability/transportation.svg",
@@ -58,7 +70,7 @@ const PoepleMovement = () => {
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
           <div className={`${styles.navBox}`}>
-            {menuList.map((item, index) => (
+            {filteredMenuList.map((item, index) => (
               <div
                 className={`${styles.navItem}`}
                 key={index}
@@ -78,7 +90,12 @@ const PoepleMovement = () => {
             <DropdownMoreNav
               className={`${styles.dropdownMoreNav}`}
               name={transport}
-              items={["2 more...", "Intervention Opportunity", "Intervention Opportunity2", "Intervention Opportunity3"]}
+              items={[
+                "2 more...",
+                "Intervention Opportunity",
+                "Intervention Opportunity2",
+                "Intervention Opportunity3",
+              ]}
               setValue={setTransport}
               setIndex={setIndex}
             />
@@ -102,22 +119,34 @@ const PoepleMovement = () => {
         </div>
       </div>
       <div style={{ display: indexMenu === 0 ? "initial" : "none" }}>
-        <CommutingPattern />
+        <FeatureGuard enabled={subFeatures.commuting_pattern}>
+          <CommutingPattern />
+        </FeatureGuard>
       </div>
       <div style={{ display: indexMenu === 1 ? "initial" : "none" }}>
-        <ActivityDistribution />
+        <FeatureGuard enabled={subFeatures.activity_distribution}>
+          <ActivityDistribution />
+        </FeatureGuard>
       </div>
       <div style={{ display: indexMenu === 2 ? "initial" : "none" }}>
-        <InfrastructurePlanning />
+        <FeatureGuard enabled={subFeatures.infrastructure_planning}>
+          <InfrastructurePlanning />
+        </FeatureGuard>
       </div>
       <div style={{ display: indexMenu === 3 ? "initial" : "none" }}>
-        <InterventionOpportunity setIndex={setIndex}/>
+        <FeatureGuard enabled={subFeatures.intervention_opportunity}>
+          <InterventionOpportunity setIndex={setIndex} />
+        </FeatureGuard>
       </div>
       <div style={{ display: indexMenu === 4 ? "initial" : "none" }}>
-        <InterventionOpportunity2 setIndex={setIndex}/>
+        <FeatureGuard enabled={subFeatures.intervention_opportunity}>
+          <InterventionOpportunity2 setIndex={setIndex} />
+        </FeatureGuard>
       </div>
       <div style={{ display: indexMenu === 5 ? "initial" : "none" }}>
-        <InterventionOpportunity3 setIndex={setIndex}/>
+        <FeatureGuard enabled={subFeatures.intervention_opportunity}>
+          <InterventionOpportunity3 setIndex={setIndex} />
+        </FeatureGuard>
       </div>
     </Layout>
   );

@@ -13,8 +13,7 @@ import {
 } from "./mapStyles";
 import { AddAPhoto } from "@mui/icons-material";
 
-const MAPBOX_TOKEN =
-  "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
 const SingleMap = ({
   setIsCompare,
@@ -84,15 +83,13 @@ const SingleMap = ({
     //     "fill-opacity": 0.5,
     //   },
     // };
-    const temp = allData
+    const temp = allData;
     let test = 10;
     temp.features.forEach((item) => {
       // console.log("FROM ORIGIN", _fromOrigin[item.properties["WADMKD"]])
       // console.log("T DRIVIN => ",  item.properties["WADMKD"])
-      item.properties["H"] = 
-      test = test + 10
-      
-    })
+      item.properties["H"] = test = test + 10;
+    });
     setLocation(temp);
     setLayer(dataLayer);
   }, [allData]);
@@ -120,23 +117,24 @@ const SingleMap = ({
   }, [allData]);
 
   function updateDataMap(_fromOrigin) {
-    let test = 1
+    let test = 1;
     location.features.forEach((item) => {
       // console.log("FROM ORIGIN", _fromOrigin[item.properties["WADMKD"]])
       // console.log("T DRIVIN => ",  item.properties["WADMKD"])
-      item.properties["H"] = test
-      test = test + 10
+      item.properties["H"] = test;
+      test = test + 10;
       if (_fromOrigin[item.properties["WADMKD"]]) {
-        item.properties["T driving"] = _fromOrigin[item.properties["WADMKD"]]["T driving"]
+        item.properties["T driving"] =
+          _fromOrigin[item.properties["WADMKD"]]["T driving"];
       } else {
         item.properties["T driving"] = 0;
       }
-    })
-    console.log("ITEM", location)
+    });
+    console.log("ITEM", location);
   }
   const onClick = useCallback(
     (event) => {
-      setLayer(dataLayer)
+      setLayer(dataLayer);
       // setSwitchTemp(!switchTemp)
       // if (switchTemp){
       //   setLayer(dataLayer)
@@ -153,9 +151,9 @@ const SingleMap = ({
       //   };
       //   setLayer(hehe)
       // }
-      
+
       const feature = event.features && event.features[0];
-      console.log("aAAA", feature)
+      console.log("aAAA", feature);
       if (feature) {
         const coordinate = JSON.parse(feature.properties.centroid);
         setViewPort({
@@ -219,7 +217,7 @@ const SingleMap = ({
       >
         <Source type="geojson" data={location}>
           <Layer beforeId="waterway-label" {...layer} />
-          <Layer  beforeId="waterway-label" {...filterLayer} />
+          <Layer beforeId="waterway-label" {...filterLayer} />
           {/* <Layer {...originLayer} filter={filterOrigin} /> */}
           <Layer {...originPolygon} filter={filterOrigin} />
           {/* <Layer {...filterLayer} filter={filterDestination} /> */}

@@ -78,8 +78,7 @@ const AccessibilityMenu = () => {
   const [poiData, setPoiData] = useState(null);
   const [miniReload, setMiniReload] = useState(false);
   const [isOpen, setIsopen] = useState(false);
-  const token =
-    "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
   const [time, setTime] = useState(["30 Minutes"]);
   const [value, setValue] = useState(5);
@@ -452,9 +451,9 @@ const AccessibilityMenu = () => {
   const convertDataForGoogle = (value) => {
     return value.map(([lng, lat]) => ({ lat: lat, lng: lng }));
   };
-
+  //AIzaSyCAW4N4DWsMVjaLdb4Vy60tACnxtZKRlsI <<< old key api code
   const googleMapView = (
-    <LoadScript googleMapsApiKey="AIzaSyCAW4N4DWsMVjaLdb4Vy60tACnxtZKRlsI">
+    <LoadScript googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}>
       <GoogleMap
         mapContainerStyle={{ height: "calc(100vh - 196px)", width: "100%" }}
         zoom={15}

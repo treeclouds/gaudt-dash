@@ -30,21 +30,32 @@ const Summary = ({
   let start_address = direction?.features?.[0].properties?.start_address || "";
   let Co2_details = direction?.features?.[0].properties?.co2_emissions || {};
   let geo_file = direction?.features?.[0].properties?.geojson_filename || "";
-  let arrival_time = direction?.features?.[0].properties?.arrival_time?.text || "";
-  let departure_time = direction?.features?.[0].properties?.departure_time?.text || "";
-  let co2_tooltip = direction?.features?.[0].properties?.co2_emissions?.route_co2e?.text || "";
-  let cost_tooltip = direction?.features?.[0].properties?.journey_summary.fare_standard || "";
-  let co2_driving = (direction?.features?.[0].properties?.co2_emissions?.route_co2e?.value + direction?.features?.[0].properties?.co2_emissions?.co2e_saved?.value)+" g" || "";
-  let cost_driving = direction?.features?.[0].properties?.baseline_driving?.fuel_cost_sedan || "";
+  let arrival_time =
+    direction?.features?.[0].properties?.arrival_time?.text || "";
+  let departure_time =
+    direction?.features?.[0].properties?.departure_time?.text || "";
+  let co2_tooltip =
+    direction?.features?.[0].properties?.co2_emissions?.route_co2e?.text || "";
+  let cost_tooltip =
+    direction?.features?.[0].properties?.journey_summary.fare_standard || "";
+  let co2_driving =
+    direction?.features?.[0].properties?.co2_emissions?.route_co2e?.value +
+      direction?.features?.[0].properties?.co2_emissions?.co2e_saved?.value +
+      " g" || "";
+  let cost_driving =
+    direction?.features?.[0].properties?.baseline_driving?.fuel_cost_sedan ||
+    "";
   const [routeData, setRouteData] = useState([]);
   useEffect(() => {
     const GetRouteJSON = async function () {
       let type = filter?.[0].value;
+      console.log(geo_file);
       let deconded = geo_file?.replace(/\+/g, "%2B");
-      let finalUrl =
+      let urlStandard =
         type === "transit"
           ? deconded + "&f=json"
-          : deconded.replace(/_transit/, `_driving&f=json`);
+          : deconded.replace("_transit.geojson", "_driving.geojson&f=json");
+      let finalUrl = urlStandard.replace(".geojson", "");
       const result = await getDirectionDetailsTransitOrDrivingFunction(
         finalUrl
       );
@@ -94,12 +105,16 @@ const Summary = ({
   const CheckWordDistance = (word) => {
     return word.includes("-") ? (
       <p className="t14-bold">
-        <span className="bad-result">{Math.abs(parseFloat(word, 10).toFixed(1))} km</span>{" "}
+        <span className="bad-result">
+          {Math.abs(parseFloat(word, 10).toFixed(1))} km
+        </span>{" "}
         further
       </p>
     ) : (
       <p className="t14-bold">
-        <span className="good-result">{Math.abs(parseFloat(word, 10).toFixed(1))} km</span>{" "}
+        <span className="good-result">
+          {Math.abs(parseFloat(word, 10).toFixed(1))} km
+        </span>{" "}
         nearer
       </p>
     );
@@ -192,14 +207,22 @@ const Summary = ({
               </div>
               <div className="wrap-summary-title">
                 <label className="t14-semibold">Carbon Emission</label>
-                <Tooltip content={<TooltipRoutePlan type="co2_emission" co2_public_trans={co2_tooltip} co2_driving={co2_driving} />} rounded>
+                <Tooltip
+                  content={
+                    <TooltipRoutePlan
+                      type="co2_emission"
+                      co2_public_trans={co2_tooltip}
+                      co2_driving={co2_driving}
+                    />
+                  }
+                >
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"
                     width={14}
                     height={14}
                   />
-              </Tooltip>
+                </Tooltip>
               </div>
             </div>
             {CheckWordCarbon(Co2_details?.co2e_saved?.text)}
@@ -216,14 +239,22 @@ const Summary = ({
               </div>
               <div className="wrap-summary-title">
                 <label className="t14-semibold">Cost</label>
-                <Tooltip content={<TooltipRoutePlan type="cost" cost_public_trans={cost_tooltip} cost_driving={cost_driving} />} rounded>
+                <Tooltip
+                  content={
+                    <TooltipRoutePlan
+                      type="cost"
+                      cost_public_trans={cost_tooltip}
+                      cost_driving={cost_driving}
+                    />
+                  }
+                >
                   <Image
                     src="/icons/info_1.svg"
                     alt="Info Icon"
                     width={14}
                     height={14}
                   />
-              </Tooltip>
+                </Tooltip>
               </div>
             </div>
             {CheckWordFuel(Co2_details?.cost_savings?.text)}

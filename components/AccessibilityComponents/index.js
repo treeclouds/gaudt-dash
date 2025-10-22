@@ -18,6 +18,7 @@ import {
   getIsochroneJsonFunction,
   getNearByPointIconBuildingFunction,
   getPOIFunction,
+  getReverseGeocodingFunction,
 } from "../../api/saga";
 import Filter from "../filter/components/layer";
 import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
@@ -26,6 +27,8 @@ import Summary from "./Summary";
 
 import EmptyComponent from "./EmptyContent";
 import Search from "./dropDownSearch";
+import { useSharedState } from "../../context/SharedStateContext";
+import { city, cityCoordinates } from "../../utils/config";
 
 const AccessibilityMenu = () => {
   const intialData = [
@@ -72,14 +75,14 @@ const AccessibilityMenu = () => {
   const [poiData, setPoiData] = useState(null);
   const [miniReload, setMiniReload] = useState(false);
   const [isOpen, setIsopen] = useState(false);
-  const token =
-    "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
   const [time, setTime] = useState(["30 Minutes"]);
   const [value, setValue] = useState(5);
   const [zoom, setZoom] = useState(14);
 
   const [customTimeChecked, setCustomTimeChecked] = useState(false);
+  const [streetName, setStreetName] = useState("");
   const [filter, setFilter] = useState([
     { label: "Driving", value: "driving" },
   ]);
@@ -345,6 +348,41 @@ const AccessibilityMenu = () => {
             buildingCategoryAccepted.includes(feature?.properties?.category_en)
           ),
   };
+  const { sharedValue, cityDetail } = useSharedState();
+  useEffect(() => {
+    if (
+      cityDetail &&
+      Array.isArray(cityDetail.coordinates) &&
+      cityDetail.coordinates.length >= 2
+    ) {
+      setViewport((prevViewport) => ({
+        ...prevViewport,
+        latitude: cityDetail.coordinates[0],
+        longitude: cityDetail.coordinates[1],
+      }));
+      setMiniReload((prevReload) => !prevReload); // More common toggle approach
+    }
+  }, [sharedValue, cityDetail]);
+
+  useEffect(() => {
+    const tokenMapBox =
+      "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
+
+    const ReverseGeo = async function () {
+      let payload = {
+        location: `${viewport.longitude},${viewport.latitude}`,
+        token: tokenMapBox,
+      };
+
+      const result = await getReverseGeocodingFunction(payload);
+      if (result.status === 200) {
+        setStreetName(result.data?.features[0]?.place_name);
+      }
+      return result;
+    };
+
+    ReverseGeo();
+  }, [viewport]);
 
   const commonMapView = (
     <Map
@@ -426,15 +464,35 @@ const AccessibilityMenu = () => {
               "fill-color": [
                 "match",
                 ["get", "contour"],
-                15,
-                "#625ADF",
                 30,
+                "#625ADF",
+                15,
                 "#64B6E1",
                 60,
                 "#FEC84B",
-                "#F79009",
+                "#FF7043",
               ],
-              "fill-opacity": 0.2,
+              "fill-opacity": 0.4,
+            }}
+          />
+          <Layer
+            id="isoOutline"
+            type="line"
+            paint={{
+              "line-color": [
+                "match",
+                ["get", "contour"],
+                30,
+                "#4B3EB5", // darker than #625ADF
+                15,
+                "#2B7DA8", // darker than #64B6E1
+                60,
+                "#D6A637", // darker than #FEC84B
+                "#B91C1C", // darker than #EF4444
+              ],
+              "line-width": 2,
+              "line-opacity": 1,
+              "line-dasharray": [1, 2], // <-- dashed style
             }}
           />
         </Source>
@@ -582,6 +640,7 @@ const AccessibilityMenu = () => {
           // time={time}
           // value={value}
           // customTimeChecked={customTimeChecked}
+          streetName={streetName}
           viewport={viewport}
           setTime={setTime}
           buildingCategoryAccepted={buildingCategoryAccepted}

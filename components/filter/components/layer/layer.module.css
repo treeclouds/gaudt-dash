@@ -61,7 +61,7 @@
   position: absolute;
   right: 0;
   width: 100%;
-  height: max-content;
+  height: 200px;
   display: inline-flex;
   padding: 5% 3%;
   flex-direction: column;
@@ -106,7 +106,6 @@
   overflow-x: hidden;
   overflow-y: visible;
   scrollbar-width: thin;
-  scrollbar-color: #625ADF #625ADF
 }
 
 .dropDownContent::-webkit-scrollbar {

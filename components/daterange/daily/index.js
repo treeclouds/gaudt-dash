@@ -1,21 +1,21 @@
-import moment from "moment"
-import Image from "next/image"
-import styles from "./daily.module.css"
-import { useEffect, useState } from "react"
-import { Calendar as CalenderTC } from "react-multi-date-picker"
-import DateObject from "react-date-object"
+import moment from "moment";
+import Image from "next/image";
+import styles from "./daily.module.css";
+import { useEffect, useState } from "react";
+import { Calendar as CalenderTC } from "react-multi-date-picker";
+import DateObject from "react-date-object";
 // Daily just select 1 date
 const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
-  const [isVisible, setIsVisible] = useState(false)
-  const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
-  const handleClickOutside = () => {}
+  const [isVisible, setIsVisible] = useState(false);
+  const weekDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+  const handleClickOutside = () => {};
   useEffect(() => {
     if (!isCompare) {
       if (!value) {
-        setValue(new DateObject())
+        setValue(new DateObject());
       }
     }
-  }, [])
+  }, []);
 
   return (
     <>
@@ -23,7 +23,7 @@ const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
         onMouseDown={handleClickOutside}
         className={`${styles.inputBox}`}
         onClick={() => {
-          setIsVisible(!isVisible)
+          setIsVisible(!isVisible);
         }}
       >
         <div className={`${styles.content}`}>
@@ -38,31 +38,32 @@ const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
             : moment().format("DD MMM YYYY")}
         </div>
         <div className={`${styles.icon}`}>
-          { isCompare ? 
-              value ?
-                <div onClick={()=> setValue(null)}>
-                  <Image
-                    alt="/icons/close.svg"
-                    src={"/icons/close.svg"}
-                    width={16}
-                    height={16}
-                  />
-                </div>
-              :
+          {isCompare ? (
+            value ? (
+              <div onClick={() => setValue(null)}>
                 <Image
-                  alt="/icons/calendar.svg"
-                  src={"/icons/calendar.svg"}
+                  alt="/icons/close.svg"
+                  src={"/icons/close.svg"}
                   width={16}
                   height={16}
                 />
-            :
+              </div>
+            ) : (
               <Image
                 alt="/icons/calendar.svg"
                 src={"/icons/calendar.svg"}
                 width={16}
                 height={16}
-              /> 
-          }
+              />
+            )
+          ) : (
+            <Image
+              alt="/icons/calendar.svg"
+              src={"/icons/calendar.svg"}
+              width={16}
+              height={16}
+            />
+          )}
         </div>
       </div>
       {isVisible ? (
@@ -77,7 +78,7 @@ const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
             <div
               className={`${styles.btnClose}`}
               onClick={() => {
-                setIsVisible(false)
+                setIsVisible(false);
               }}
             >
               Close
@@ -86,7 +87,7 @@ const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
               className={`${styles.btnApply}`}
               onClick={() => {
                 // handleApply()
-                setIsVisible(false)
+                setIsVisible(false);
               }}
             >
               Apply
@@ -95,7 +96,7 @@ const DailyDatePicker = ({ value, setValue, handleApply, isCompare }) => {
         </div>
       ) : null}
     </>
-  )
-}
+  );
+};
 
-export default DailyDatePicker
+export default DailyDatePicker;

@@ -10,13 +10,17 @@ import Map, {
 } from "react-map-gl";
 import { circle as turfCircle } from "@turf/turf";
 import {
+  getNewVersion3SimulationAccesibilityScoreFunction,
   getPOIFunction,
   getPOIIconBuildingSimulation,
+  getReverseGeocodingFunction,
   getSimulationAccesibilityScoreFunction,
+  getVersion2SimulationAccesibilityScoreFunction,
+  getPOICategorySimulationFunction,
 } from "../../api/saga";
 import { CustomMarker, Wrapper } from "./element";
 import Summary from "./Summary";
-import Search from "./dropDownSearch";
+import { useSharedState } from "../../context/SharedStateContext";
 
 const AccessibilityMenu = () => {
   const intialData = [
@@ -26,72 +30,44 @@ const AccessibilityMenu = () => {
     { label: "Cycling", value: "cycling" },
   ];
 
-  //if u want to display selected category just uncomment the one that you wanted to display
-  const buildingCategoryAccepted = [
-    // "Airport",
-    // "Mall",
-    // "Hospital",
-    // "University",
-    // "College",
-    // "School",
-    // "Kindergarten",
-    // "Commercial Area",
-    // "Convenience Store",
-    // "Marketplace",
-    // "Park",
-    // "Playground",
-    // "Pitch",
-    // "Car Parking",
-    // "Church",
-    // "Place of Worship",
-    // "Buddhist Temple",
-    // "Mosque",
-    // "Clinic",
-    // "Dentist",
-    // "Pharmacy",
-    // "Hotel",
-    // "Bakery",
-    // "Restaurant",
-    // "Cafe",
-    // "Gas Station",
-    // "Fire Station",
-  ];
   const [totalNewScore, setTotalNewScore] = useState(0);
   const generateTotalScoreProps = {
     totalNewScore,
     setTotalNewScore,
   };
   const initialCategories = [
-    "childcare_facility",
-    "community_center",
-    "food_access",
+    "healthcare",
+    "community",
+    "food",
     "greenspace",
-    "primary_healthcare",
-    "public_transit",
+    "safety",
+    "transport",
     "retail",
-    "sports_recreation",
+    "sports",
+    "childcare",
   ];
   const [displayCategory, setDisplayCategory] = useState(initialCategories);
   const [deletedCategory, setDeletedCategory] = useState(initialCategories);
-
-  const [iconBuildings, setIconBuildings] = useState(null);
+  const [categoryCountryList, setCategoryCountryList] = useState([]);
   const [poiData, setPoiData] = useState(null);
+  const [streetName, setStreetName] = useState("");
   const [miniReload, setMiniReload] = useState(false);
   const [isOpen, setIsopen] = useState(false);
   const [summaryPOI, setSummaryPOI] = useState([]);
   const [loadingsummaryPOI, setLoadingsummaryPOI] = useState(true);
-  const token =
-    "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
-
+  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  const tokenMapBox =
+    "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
   const [zoom, setZoom] = useState(14);
+  const { sharedValue, cityDetail } = useSharedState();
 
   const [viewport, setViewport] = useState({
     longitude: -73.9654,
     latitude: 40.7829,
-    zoom: 14,
+    zoom: 10,
   });
   const markerCoordinates = [viewport.longitude, viewport.latitude];
-  const circleRadius = 0.8; // in kilometers
+  const circleRadius = sharedValue === "singapore" ? 0.4 : 0.8; // in kilometers if singapore is 400m else 800m
   const circleFeature = useMemo(() => {
     return turfCircle(markerCoordinates, circleRadius, {
       steps: 64,
@@ -116,9 +92,11 @@ const AccessibilityMenu = () => {
     const POISummaryList = async function () {
       let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
       setLoadingsummaryPOI(true);
-      const result = await getSimulationAccesibilityScoreFunction(
-        coordinatePoint
+      let result = await getNewVersion3SimulationAccesibilityScoreFunction(
+        coordinatePoint,
+        sharedValue
       );
+
       if (result.status === 200) {
         setSummaryPOI(result.data);
         setLoadingsummaryPOI(false);
@@ -126,20 +104,10 @@ const AccessibilityMenu = () => {
       return result;
     };
 
-    const POIIconsOnMap = async function () {
-      let coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
-      const result = await getPOIIconBuildingSimulation(coordinatePoint);
-
-      if (result.status === 200) {
-        setIconBuildings(result.data.poi);
-        setDeletedCategory(initialCategories);
-      }
-    };
-
     const POIGeneralInfo = async function () {
       let payload2 = {
         limit: 50,
-        radius: 800,
+        radius: 400,
         location: `${viewport.longitude},${viewport.latitude}`,
       };
 
@@ -150,39 +118,71 @@ const AccessibilityMenu = () => {
       }
     };
 
+    const streetNameInfo = async function () {
+      let payload3 = {
+        token: tokenMapBox,
+        location: `${viewport.longitude},${viewport.latitude}`,
+      };
+      const reverseData = await getReverseGeocodingFunction(payload3);
+      if (reverseData.status === 200) {
+        setStreetName(reverseData.data.features[0].place_name);
+      }
+    };
+
+    const getCategoryListCountry = async function () {
+      const result = await getPOICategorySimulationFunction(sharedValue);
+      if (result.status === 200) {
+        setCategoryCountryList(result.data);
+      }
+    };
+
+    streetNameInfo();
     POISummaryList();
-    POIIconsOnMap();
+    getCategoryListCountry();
     POIGeneralInfo(); //for displaying location name when clicked
     return () => {
       setPoiData(null);
-      setIconBuildings(null);
+      setCategoryCountryList([]);
       setDeletedCategory(initialCategories);
-    setTotalNewScore(0);
-
+      setTotalNewScore(0);
     };
-  }, [viewport]); // eslint-disable-line
+  }, [viewport, sharedValue]); // eslint-disable-line
   const filteredDisplayCategory = initialCategories.filter(
     (category) => !deletedCategory.includes(category)
   );
   useEffect(() => {
     const initialCategories = [
-      "childcare_facility",
-      "community_center",
-      "food_access",
+      "healthcare",
+      "community",
+      "food",
       "greenspace",
-      "primary_healthcare",
-      "public_transit",
+      "safety",
+      "transport",
       "retail",
-      "sports_recreation",
+      "sports",
+      "childcare",
     ];
     setDisplayCategory(initialCategories);
     setDisplayCategory(filteredDisplayCategory);
   }, [deletedCategory]);
 
-  const [originalIcon, setOriginalIconBuildings] = useState(null);
   const handleZoom = (newZoom) => {
     setZoom(Math.round(newZoom));
   };
+  useEffect(() => {
+    if (
+      cityDetail &&
+      Array.isArray(cityDetail.coordinates) &&
+      cityDetail.coordinates.length >= 2
+    ) {
+      setViewport((prevViewport) => ({
+        ...prevViewport,
+        latitude: cityDetail.coordinates[0],
+        longitude: cityDetail.coordinates[1],
+      }));
+      setMiniReload((prevReload) => !prevReload); // More common toggle approach
+    }
+  }, [sharedValue, cityDetail]);
 
   const commonMapView = (
     <Map
@@ -191,7 +191,8 @@ const AccessibilityMenu = () => {
         latitude: viewport.latitude,
         zoom: viewport.zoom,
       }}
-      style={{ height: "calc(100vh - 196px)", width: "100%" }}
+      style={{ height: "calc(100vh - 116px)", width: "100%" }}
+      // style={{ height: "calc(100vh - 186px)", width: "100%" }} //ini pas filternya di hidupin.. nambah 80px
       mapStyle="mapbox://styles/kyotokal/cljp4z80500re01p51k963rcl"
       mapboxAccessToken={token}
       onClick={handleMapClick}
@@ -235,14 +236,15 @@ const AccessibilityMenu = () => {
           </div>
         </CustomMarker>
       </Marker>
-      {iconBuildings
+
+      {summaryPOI?.poi
         ?.filter((val) => displayCategory.includes(val.category))
         ?.map((item, dataIndex) =>
           item.coordinates.map((coordinates, coordIndex) => (
             <Marker
               key={`${dataIndex}-${coordIndex}`}
-              latitude={coordinates.lat}
-              longitude={coordinates.lng}
+              latitude={coordinates.lat || coordinates.latitude}
+              longitude={coordinates.lng || coordinates.longitude}
             >
               <CustomMarker>
                 <div className="marker-container">
@@ -275,8 +277,8 @@ const AccessibilityMenu = () => {
 
   return (
     <>
-      <Wrapper>
-        <div>Filters</div>
+      {/* <Wrapper>
+        <div>Filtersssssss</div>
         <Search
           locationClicked={poiData?.metadata?.placename?.text}
           isOpen={isOpen}
@@ -285,7 +287,7 @@ const AccessibilityMenu = () => {
           viewport={viewport}
           setMiniReload={setMiniReload}
         />
-      </Wrapper>
+      </Wrapper> */}
       <div>
         {miniReload ? (
           <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
@@ -295,12 +297,13 @@ const AccessibilityMenu = () => {
       </div>
 
       <Summary
+        categoryCountryList={categoryCountryList}
         generateTotalScoreProps={generateTotalScoreProps}
+        streetName={streetName}
         summaryPOI={summaryPOI}
         poiData={poiData}
         viewport={viewport}
         loadingsummaryPOI={loadingsummaryPOI}
-        buildingCategoryAccepted={buildingCategoryAccepted}
         setDeletedCategory={setDeletedCategory}
         deletedCategory={deletedCategory}
       />

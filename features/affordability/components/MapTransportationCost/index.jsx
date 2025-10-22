@@ -8,7 +8,15 @@ import {
   Summary,
   SummaryEmpty,
 } from "./element";
-import { Layer, Map, Marker, Popup, Source, FullscreenControl, NavigationControl } from "react-map-gl";
+import {
+  Layer,
+  Map,
+  Marker,
+  Popup,
+  Source,
+  FullscreenControl,
+  NavigationControl,
+} from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import ReactEcharts from "echarts-for-react";
 import Image from "next/image";
@@ -18,8 +26,7 @@ import Legend from "../Legend";
 import { getSummary } from "../../../../api";
 import { formatCurrency } from "../../../../utils/formatter";
 
-const MAPBOX_TOKEN =
-  "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
 const transportData = [
   "Public Transport",
@@ -154,7 +161,7 @@ const MapTransportationCost = ({
     longitude: 106.80969,
     latitude: -6.20008,
     zoom: 12,
-    maxZoom:15,
+    maxZoom: 15,
   });
 
   const [hoverInfo, setHoverInfo] = useState({
@@ -523,7 +530,7 @@ const MapTransportationCost = ({
                   // Assuming you're working with a basic series
                   const value = params.data.value; // Adjust accordingly if you have multiple series or different data structures
                   const multipliedValue = value * 1000;
-    
+
                   return `<b>${params.name}</b><br/>Cost: <b>${formatCurrency(
                     multipliedValue
                   )}</b>`;
@@ -713,16 +720,15 @@ const MapTransportationCost = ({
           mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
           interactiveLayerIds={["data"]}
         >
-       
-        <NavigationControl
-          position="bottom-left"
-          style={{
-            position: "absolute",
-            bottom: 60 - -50,
-            left: "1vw",
-            borderRadius: " 0px 0px 5px 5px",
-          }}
-        />
+          <NavigationControl
+            position="bottom-left"
+            style={{
+              position: "absolute",
+              bottom: 60 - -50,
+              left: "1vw",
+              borderRadius: " 0px 0px 5px 5px",
+            }}
+          />
           {allLocation ? (
             <Source type="geojson" data={allLocation}>
               <Layer beforeId="waterway-label" {...layer} />

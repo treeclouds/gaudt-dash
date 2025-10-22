@@ -1,16 +1,16 @@
-import React, { useEffect, useState } from "react"
-import ReactEcharts from "echarts-for-react"
-import { options } from "../../../../dummy/optionsTrendHourly"
-import Image from "next/image"
-import styles from "./speed.module.css"
-import SwitchButton from "../../../../components/inputs/switchButton"
-import { DropDown } from "../../../../components/inputs/dropdown"
-import DailyDatePicker from "../../../../components/daterange/daily"
-import WeeklyDatePicker from "../../../../components/daterange/weekly"
-import YearlyDatePicker from "../../../../components/daterange/yearly"
-import moment from "moment/moment"
-import DateObject from "react-date-object"
-import { useRecoilState } from "recoil"
+import React, { useEffect, useState } from "react";
+import ReactEcharts from "echarts-for-react";
+import { options } from "../../../../dummy/optionsTrendHourly";
+import Image from "next/image";
+import styles from "./speed.module.css";
+import SwitchButton from "../../../../components/inputs/switchButton";
+import { DropDown } from "../../../../components/inputs/dropdown";
+import DailyDatePicker from "../../../../components/daterange/daily";
+import WeeklyDatePicker from "../../../../components/daterange/weekly";
+import YearlyDatePicker from "../../../../components/daterange/yearly";
+import moment from "moment/moment";
+import DateObject from "react-date-object";
+import { useRecoilState } from "recoil";
 import {
   timespeedHour1,
   timespeedHour2,
@@ -18,68 +18,224 @@ import {
   timespeedMonth2,
   timespeedWeek1,
   timespeedWeek2,
-} from "../../atom"
+} from "../../atom";
 
 export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
-  const [count, setCount] = useState(0)
-  const [comparison, setComparison] = useState([])
-  const [filterCentral, setFilterCentral] = useState("Mean")
-  const filter = ["Hourly", "Daily", "Monthly"]
-  const [option, setOption] = useState(options("speed"))
-  const [hour1, setHour1] = useRecoilState(timespeedHour1)
-  const [hour2, setHour2] = useRecoilState(timespeedHour2)
-  const [week1, setWeek1] = useRecoilState(timespeedWeek1)
-  const [week2, setWeek2] = useRecoilState(timespeedWeek2)
-  const [month1, setMonth1] = useRecoilState(timespeedMonth1)
-  const [month2, setMonth2] = useRecoilState(timespeedMonth2)
+  const [count, setCount] = useState(0);
+  const [comparison, setComparison] = useState([]);
+  const [filterCentral, setFilterCentral] = useState("Mean");
+  const filter = ["Hourly", "Weekly", "Monthly"];
+  const [option, setOption] = useState(options("speed"));
+  const [hour1, setHour1] = useRecoilState(timespeedHour1);
+  const [hour2, setHour2] = useRecoilState(timespeedHour2);
+  const [week1, setWeek1] = useRecoilState(timespeedWeek1);
+  const [week2, setWeek2] = useRecoilState(timespeedWeek2);
+  const [month1, setMonth1] = useRecoilState(timespeedMonth1);
+  const [month2, setMonth2] = useRecoilState(timespeedMonth2);
+
+  const COLORS = {
+    inbound: "#625ADF", // purple
+    outbound: "#7ACAF4", // blue
+    combine: "#FDB022", // orange
+  };
+
+  const initialOption2 = {
+    color: [COLORS.inbound, COLORS.outbound, COLORS.combine],
+    colorBy: "series",
+    legend: { show: false, data: ["Inbound", "Outbound", "Combine"] },
+    tooltip: { trigger: "axis" },
+    xAxis: {
+      type: "category",
+      boundaryGap: false,
+      data: [
+        "2025-08-01",
+        "2025-08-02",
+        "2025-08-03",
+        "2025-08-04",
+        "2025-08-05",
+      ],
+      axisLabel: { showMinLabel: false, fontWeight: "bolder" },
+      axisTick: { show: false },
+      axisLine: { show: false },
+    },
+    yAxis: { type: "value" },
+    series: [
+      {
+        id: "inbound",
+        name: "Inbound",
+        type: "line",
+        smooth: true,
+        showSymbol: false,
+        data: [120, 150, 170, 160, 180],
+        itemStyle: { color: COLORS.inbound },
+        lineStyle: { color: COLORS.inbound },
+      },
+      {
+        id: "outbound",
+        name: "Outbound",
+        type: "line",
+        smooth: true,
+        showSymbol: false,
+        data: [180, 200, 220, 210, 230],
+        itemStyle: { color: COLORS.outbound },
+        lineStyle: { color: COLORS.outbound },
+      },
+      {
+        id: "combine",
+        name: "Combine",
+        type: "line",
+        smooth: true,
+        showSymbol: false,
+        data: [300, 350, 390, 370, 410],
+        itemStyle: { color: COLORS.combine },
+        lineStyle: { color: COLORS.combine },
+      },
+    ],
+  };
+  const [option2, setOption2] = useState(initialOption2);
 
   // TODO: change validation compare with the API data
+  useEffect(() => {
+    function generateMockData(filterType) {
+      let xAxis = [];
+      let inbound = [];
+      let outbound = [];
+      let combine = [];
+
+      if (filterType === "Hourly") {
+        xAxis = Array.from({ length: 24 }, (_, i) => `${i}:00`);
+        inbound = xAxis.map(() => Math.floor(Math.random() * 100) + 100);
+        outbound = xAxis.map(() => Math.floor(Math.random() * 120) + 120);
+      } else if (filterType === "Weekly") {
+        xAxis = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        inbound = xAxis.map(() => Math.floor(Math.random() * 500) + 200);
+        outbound = xAxis.map(() => Math.floor(Math.random() * 500) + 200);
+      } else {
+        xAxis = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ];
+        inbound = xAxis.map(() => Math.floor(Math.random() * 1000) + 500);
+        outbound = xAxis.map(() => Math.floor(Math.random() * 1000) + 500);
+      }
+
+      combine = inbound.map((v, i) => v + outbound[i]);
+      return { xAxis, inbound, outbound, combine };
+    }
+
+    const mock = generateMockData(filter[pos]);
+
+    setOption2((prev) => ({
+      ...prev,
+      color: [COLORS.inbound, COLORS.outbound, COLORS.combine],
+      colorBy: "series",
+      xAxis: { ...prev.xAxis, data: mock.xAxis },
+      series: [
+        {
+          ...(prev.series.find((s) => s.id === "inbound") || {}),
+          id: "inbound",
+          name: "Inbound",
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          data: mock.inbound,
+          itemStyle: { color: COLORS.inbound },
+          lineStyle: { color: COLORS.inbound },
+        },
+        {
+          ...(prev.series.find((s) => s.id === "outbound") || {}),
+          id: "outbound",
+          name: "Outbound",
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          data: mock.outbound,
+          itemStyle: { color: COLORS.outbound },
+          lineStyle: { color: COLORS.outbound },
+        },
+        {
+          ...(prev.series.find((s) => s.id === "combine") || {}),
+          id: "combine",
+          name: "Combine",
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          data: mock.combine,
+          itemStyle: { color: COLORS.combine },
+          lineStyle: { color: COLORS.combine },
+        },
+      ],
+    }));
+  }, [
+    pos,
+    isCompare,
+    hour1,
+    hour2,
+    week1,
+    week2,
+    month1,
+    month2,
+    filters,
+    filterCentral,
+  ]);
 
   useEffect(() => {
     async function getDataLineWithoutComparison(getTime) {
       try {
         const res = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime.format(
+              )}&direction=all&starttime=${getTime.format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${getTime.format(
+              )}T00:00:00-04:00&endtime=${getTime.format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=speed&period=hour&average=${filterCentral.toLowerCase()}`
-            : filter[pos] === "Daily"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+              )}T23:59:59-04:00&type=speed&x_axis=hourly`
+            : filter[pos] === "Weekly"
+            ? `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime[0].format(
+              )}&direction=all&starttime=${getTime[0].format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${getTime[1].format(
+              )}&endtime=${getTime[1].format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=speed&period=day&average=${filterCentral.toLowerCase()}`
-            : `https://api.gaudt.com/tcnf/getdata?location=${
+              )}&type=speed&x_axis=weekly`
+            : `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime.format(
+              )}&direction=all&starttime=${getTime.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+              )}-01-01&endtime=${getTime.format(
                 "YYYY"
-              )}-12-31%2023:59:59%2B07:00&type=speed&period=month&average=${filterCentral.toLowerCase()}`
-        )
-        const data = await res.json()
+              )}-12-31&type=speed&x_axis=monthly`
+        );
+        const data = await res.json();
+        console.log(data);
+
         function makeArrayUnique(arr) {
-          const uniqueArray = []
-          const seen = new Set()
+          const uniqueArray = [];
+          const seen = new Set();
 
           for (const subArray of arr) {
-            const subArrayString = JSON.stringify(subArray)
+            const subArrayString = JSON.stringify(subArray);
 
             if (!seen.has(subArrayString)) {
-              uniqueArray.push(subArray)
-              seen.add(subArrayString)
+              uniqueArray.push(subArray);
+              seen.add(subArrayString);
             }
           }
 
-          return uniqueArray
+          return uniqueArray;
         }
-        const dataDistinct = makeArrayUnique(data.dataset.source)
+        const dataDistinct = makeArrayUnique(data.dataset.source);
         // let day = 0
         // // const xAxis = dataDistinct.slice(1).map((a) => a[1])
         // const xAxis = dataDistinct.slice(1).map((a) => {
@@ -92,25 +248,27 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         // })
         let day_index = 1;
         let xAxis = [];
-        if(filter[pos] === "Daily") {
-          xAxis = dataDistinct.slice(1).map((a, index) => ("D" + (index+1)) + ";" + a[0])
+        if (filter[pos] === "Weekly") {
+          xAxis = dataDistinct
+            .slice(1)
+            .map((a, index) => "D" + (index + 1) + ";" + a[0]);
         } else {
-          xAxis = dataDistinct.slice(1).map((a) => a[1] + ";" + a[0])
+          xAxis = dataDistinct.slice(1).map((a) => a[1] + ";" + a[0]);
         }
 
         console.log(xAxis);
-        const inbound = dataDistinct.slice(1).map((a) => a[2])
-        const outbound = dataDistinct.slice(1).map((a) => a[3])
-        const total = dataDistinct.slice(1).map((a) => a[4])
+        const inbound = dataDistinct.slice(1).map((a) => a[2]);
+        const outbound = dataDistinct.slice(1).map((a) => a[3]);
+        const total = dataDistinct.slice(1).map((a) => a[4]);
 
         addValueWithoutComparison({
           xAxis,
           inbound,
           outbound,
           total,
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
     async function getDataLineWithComparison(getTime, getTime2) {
@@ -118,107 +276,115 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //data 1
         const res = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime.format(
+              )}&direction=all&starttime=${getTime.format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${getTime.format(
+              )}T00:00:00-04:00&endtime=${getTime.format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=speed&period=hour&average=${filterCentral.toLowerCase()}`
-            : filter[pos] === "Daily"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+              )}T23:59:59-04:00&type=speed&x_axis=hourly`
+            : filter[pos] === "Weekly"
+            ? `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime[0].format(
+              )}&direction=all&starttime=${getTime[0].format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${getTime[1].format(
+              )}&endtime=${getTime[1].format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=speed&period=day&average=${filterCentral.toLowerCase()}`
-            : `https://api.gaudt.com/tcnf/getdata?location=${
+              )}&type=speed&x_axis=weekly`
+            : `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime.format(
+              )}&direction=all&starttime=${getTime.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${getTime.format(
+              )}-01-01&endtime=${getTime.format(
                 "YYYY"
-              )}-12-31%2023:59:59%2B07:00&type=speed&period=month&average=${filterCentral.toLowerCase()}`
-        )
-        const data = await res.json()
+              )}-12-31&type=speed&x_axis=monthly`
+        );
+
+        const data = await res.json();
         function makeArrayUnique(arr) {
-          const uniqueArray = []
-          const seen = new Set()
+          const uniqueArray = [];
+          const seen = new Set();
 
           for (const subArray of arr) {
-            const subArrayString = JSON.stringify(subArray)
+            const subArrayString = JSON.stringify(subArray);
 
             if (!seen.has(subArrayString)) {
-              uniqueArray.push(subArray)
-              seen.add(subArrayString)
+              uniqueArray.push(subArray);
+              seen.add(subArrayString);
             }
           }
 
-          return uniqueArray
+          return uniqueArray;
         }
 
-        const dataDistinct = makeArrayUnique(data.dataset.source)
-        let day = 0
+        const dataDistinct = makeArrayUnique(data.dataset.source);
+        let day = 0;
         let xAxis = dataDistinct.slice(1).map((a) => {
-          day = day + 1
+          day = day + 1;
           return filter[pos] === "Hourly"
             ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
-            : filter[pos] === "Daily"
+            : filter[pos] === "Weekly"
             ? `D${day}`
-            : a[0]
-        })
-        const inbound = dataDistinct.slice(1).map((a) => a[2])
-        const outbound = dataDistinct.slice(1).map((a) => a[3])
-        const total = dataDistinct.slice(1).map((a) => a[4])
+            : a[0];
+        });
+        const inbound = dataDistinct.slice(1).map((a) => a[2]);
+        const outbound = dataDistinct.slice(1).map((a) => a[3]);
+        const total = dataDistinct.slice(1).map((a) => a[4]);
 
         //data2
         const res2 = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+            ? `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime2.format(
+              )}&direction=all&starttime=${getTime2.format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${getTime2.format(
+              )}T00:00:00-04:00&endtime=${getTime2.format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=speed&period=hour&average=${filterCentral.toLowerCase()}`
-            : filter[pos] === "Daily"
-            ? `https://api.gaudt.com/tcnf/getdata?location=${
+              )}T23:59:59-04:00&type=speed&x_axis=hourly`
+            : filter[pos] === "Weekly"
+            ? `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime2[0].format(
+              )}&direction=all&starttime=${getTime2[0].format(
                 "YYYY-MM-DD"
-              )}%2000:00:00%2B07:00&endtime=${getTime2[1].format(
+              )}&endtime=${getTime2[1].format(
                 "YYYY-MM-DD"
-              )}%2023:59:59%2B07:00&type=speed&period=day&average=${filterCentral.toLowerCase()}`
-            : `https://api.gaudt.com/tcnf/getdata?location=${
+              )}&type=speed&x_axis=weekly`
+            : `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
                 filters[0].value
-              }&direction=all&starttime=${getTime2.format(
+              )}&direction=all&starttime=${getTime2.format(
                 "YYYY"
-              )}-01-01%2000:00:00%2B07:00&endtime=${getTime2.format(
+              )}-01-01&endtime=${getTime2.format(
                 "YYYY"
-              )}-12-31%2023:59:59%2B07:00&type=speed&period=month&average=${filterCentral.toLowerCase()}`
-        )
-        const data2 = await res2.json()
+              )}-12-31&type=speed&x_axis=monthly`
+        );
 
-        const dataDistinct2 = makeArrayUnique(data2.dataset.source)
+        const data2 = await res2.json();
+
+        const dataDistinct2 = makeArrayUnique(data2.dataset.source);
         const xAxis2 = dataDistinct2
           .slice(1)
           .map((a) =>
             filter[pos] === "Hourly"
               ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
               : moment(a[0]).format("ddd")
-          )
-        const inbound2 = dataDistinct2.slice(1).map((a) => a[2])
-        const outbound2 = dataDistinct2.slice(1).map((a) => a[3])
-        const total2 = dataDistinct2.slice(2).map((a) => a[4])
+          );
+        const inbound2 = dataDistinct2.slice(1).map((a) => a[2]);
+        const outbound2 = dataDistinct2.slice(1).map((a) => a[3]);
+        const total2 = dataDistinct2.slice(2).map((a) => a[4]);
 
-        if(filter[pos] === "Daily") {
+        if (filter[pos] === "Weekly") {
           xAxis = [];
           let arrDistinct1 = dataDistinct.slice(1);
           let arrDistinct2 = dataDistinct2.slice(2);
 
           for (let i = 0; i < arrDistinct1.length; i++) {
-            xAxis.push(arrDistinct1[i][1] + ";" + arrDistinct1[i][0] + ";" + arrDistinct2[i][0]);
+            xAxis.push(
+              arrDistinct1[i][1] +
+                ";" +
+                arrDistinct1[i][0] +
+                ";" +
+                arrDistinct2[i][0]
+            );
           }
         }
 
@@ -231,9 +397,9 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           inbound2,
           outbound2,
           total2,
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
 
@@ -241,25 +407,25 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
     if (filter[pos] === "Hourly") {
       if (hour1 && filters) {
         if (hour2) {
-          getDataLineWithComparison(hour1, hour2)
+          getDataLineWithComparison(hour1, hour2);
         } else {
-          getDataLineWithoutComparison(hour1)
+          getDataLineWithoutComparison(hour1);
         }
       }
-    } else if (filter[pos] === "Daily") {
+    } else if (filter[pos] === "Weekly") {
       if (week1 && filters) {
         if (week2) {
-          getDataLineWithComparison(week1, week2)
+          getDataLineWithComparison(week1, week2);
         } else {
-          getDataLineWithoutComparison(week1)
+          getDataLineWithoutComparison(week1);
         }
       }
     } else if (filter[pos] === "Monthly") {
       if (month1 && filters) {
         if (month2) {
-          getDataLineWithComparison(month1, month2)
+          getDataLineWithComparison(month1, month2);
         } else {
-          getDataLineWithoutComparison(month1)
+          getDataLineWithoutComparison(month1);
         }
       }
     }
@@ -274,12 +440,13 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
     month2,
     filters,
     filterCentral,
-  ])
+  ]);
 
   const addValueWithoutComparison = (speedData) => {
     let date1 = "";
 
-    if (filter[pos] === "Hourly") date1 = moment(hour1.toString()).format("DD MMM YYYY");
+    if (filter[pos] === "Hourly")
+      date1 = moment(hour1.toString()).format("DD MMM YYYY");
     else date1 = moment(week1[0].toString()).format("DD MMM YYYY");
 
     const newOption = {
@@ -289,7 +456,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         ...options("speed", date1, null).xAxis,
         data: speedData.xAxis,
       },
-    }
+    };
 
     const tryData = {
       ...newOption,
@@ -338,21 +505,20 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             normal: {
               color: "#FDB022",
             },
-        },
+          },
         },
       ],
-    }
-    setOption(tryData)
-  }
+    };
+    setOption(tryData);
+  };
 
   const addValueWithComparison = (speedData) => {
     let date1 = "";
     let date2 = "";
-    
+
     if (filter[pos] === "Hourly") {
       date1 = moment(hour1.toString()).format("DD MMM YYYY");
       date2 = moment(hour2.toString()).format("DD MMM YYYY");
-    
     } else {
       date1 = moment(week1[0].toString()).format("DD MMM YYYY");
       date2 = moment(week2[0].toString()).format("DD MMM YYYY");
@@ -365,7 +531,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         ...options("speed", date1, date2).xAxis,
         data: speedData.xAxis,
       },
-    }
+    };
 
     const tryData = {
       ...newOption,
@@ -472,9 +638,9 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           },
         },
       ],
-    }
-    setOption(tryData)
-  }
+    };
+    setOption(tryData);
+  };
 
   return (
     <div className="mx-4">
@@ -502,7 +668,11 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             <div
               style={{ position: "relative", height: "48px", marginTop: "8px" }}
             >
-            <WeeklyDatePicker value={week1} setValue={setWeek1} defaultValue={week1}/>
+              <WeeklyDatePicker
+                value={week1}
+                setValue={setWeek1}
+                defaultValue={week1}
+              />
             </div>
           </>
         ) : (
@@ -527,8 +697,11 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                 className={`${styles.compare}`}
                 onClick={() => {
                   // addComparisonValue()
-                  setHour2(new DateObject("2023/01/02"));
-                  setWeek2([new DateObject("2023/01/02"), new DateObject("2023/01/02").add(6, "day")]);
+                  setHour2(new DateObject("2025/01/02"));
+                  setWeek2([
+                    new DateObject("2025/01/02"),
+                    new DateObject("2025/01/02").add(6, "day"),
+                  ]);
                   setComparison((prevComparison) => [
                     ...prevComparison,
                     `Compare_${
@@ -538,9 +711,9 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                           ) + 1
                         : 1
                     }`,
-                  ])
-                  setCount(count + 1)
-                  setIsCompare(true)
+                  ]);
+                  setCount(count + 1);
+                  setIsCompare(true);
                 }}
               >
                 Compare
@@ -564,10 +737,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   marginTop: "8px",
                 }}
               >
-                <DailyDatePicker
-                  value={hour2}
-                  setValue={setHour2}
-                />
+                <DailyDatePicker value={hour2} setValue={setHour2} />
               </div>
             </>
           ) : pos === 1 ? (
@@ -581,7 +751,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                   marginTop: "8px",
                 }}
               >
-                <WeeklyDatePicker value={week2} setValue={setWeek2}/>
+                <WeeklyDatePicker value={week2} setValue={setWeek2} />
               </div>
             </>
           ) : (
@@ -608,10 +778,10 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
             <span
               className={`${styles.compare}`}
               onClick={() => {
-                setIsCompare(false)
-                setHour2()
-                setWeek2()
-                setMonth2()
+                setIsCompare(false);
+                setHour2();
+                setWeek2();
+                setMonth2();
               }}
             >
               Remove Comparison
@@ -759,13 +929,13 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
               left: "-80%",
               transform: "translateX(50%)",
             }}
-            option={option}
+            option={option2}
             notMerge={true}
           />
         </div>
       </div>
     </div>
-  )
+  );
   function handleDailyPicker() {}
 
   function handleYear() {}
@@ -781,24 +951,24 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           [key]: !option.legend.selected[key],
         },
       },
-    }))
+    }));
   }
 
   function convertToAMPM(time) {
-    const hour = parseInt(time, 10)
+    const hour = parseInt(time, 10);
 
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString();
 
     if (hour === 0) {
-      return "12 AM"
+      return "12 AM";
     } else if (hour < 12) {
-      return formattedHour + " AM"
+      return formattedHour + " AM";
     } else if (hour === 12) {
-      return "12 PM"
+      return "12 PM";
     } else {
       return hour - 12 < 10
         ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM"
+        : (hour - 12).toString() + " PM";
     }
   }
-}
+};

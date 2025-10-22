@@ -8,16 +8,16 @@ import {
 import Layout from "../../components/layout";
 import Cookies from "universal-cookie";
 import { useRouter } from "next/router";
-import styled from 'styled-components'
+import styled from "styled-components";
 
 export const Wrapper = styled.div`
-  .hide{
+  .hide {
     display: none;
   }
-  .appear{
+  .appear {
     display: block;
   }
-`
+`;
 
 const Home = () => {
   const cookies = new Cookies();
@@ -25,7 +25,6 @@ const Home = () => {
   const token = cookies.get("getUserInfo");
   const menu = router.query.slug;
 
-  
   return (
     <Layout>
       <WelcomeHeader name="Danelas" menu={menu} />
@@ -39,7 +38,6 @@ const Home = () => {
         <div className={menu === "insight" ? "appear" : "hide"}>
           <Insight />
         </div>
-
       </Wrapper>
     </Layout>
   );

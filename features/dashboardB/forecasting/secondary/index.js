@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react"
-import styles from "./sencondary.module.css"
-import Image from "next/image"
-import { Table } from "../../../../components/table"
-import { CraouselMap } from "../../../../components/carousel/map"
-import { MonitorTable } from "../../../../api"
+import React, { useEffect, useState } from "react";
+import styles from "./sencondary.module.css";
+import Image from "next/image";
+import { Table } from "../../../../components/table";
+import { CraouselMap } from "../../../../components/carousel/map";
+import { MonitorTable } from "../../../../api";
+import { useSharedState } from "../../../../context/SharedStateContext";
 
 // Static Variable
 // const headers = ["Pos", "Street Name", "Per Hour"];
@@ -21,22 +22,22 @@ const headers = [
     name: "Per Hour",
     width: "30%",
   },
-]
+];
 
 export const ForecastingSecondary = () => {
   const [pageTable, setPageTable] = useState(1);
   const [data, setData] = useState([]);
-  const rowPage = 5; 
+  const rowPage = 5;
   const totalPage = 2; // Dummy total Page
-  
-  async function monitorTable() {
-    const getData = await MonitorTable(pageTable)
-    setData(getData)
+  const { sharedValue } = useSharedState;
+  async function monitorTable(value) {
+    const getData = await MonitorTable(pageTable, "", value);
+    setData(getData);
   }
 
   useEffect(() => {
-    monitorTable()
-  },[])
+    monitorTable(sharedValue);
+  }, [sharedValue]);
 
   return (
     <div className={`${styles.summary}`}>
@@ -72,5 +73,5 @@ export const ForecastingSecondary = () => {
         <CraouselMap />
       </div>
     </div>
-  )
-}
+  );
+};

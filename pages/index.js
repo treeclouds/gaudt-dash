@@ -19,7 +19,7 @@ export default function Home() {
     if (token === undefined) {
       router.push("/login");
     } else {
-      router.push("/home")
+      router.push("/home");
     }
   }, [token]);
 
@@ -31,11 +31,7 @@ export default function Home() {
         <div className={`${styles.container}`}>
           <div className={`${styles.box} row m-2`}>
             <div className="col">
-              <Link
-                className={`${styles.btn}`}
-                href="/tcnf?user=A"
-                locale="en"
-              >
+              <Link className={`${styles.btn}`} href="/tcnf?user=A" locale="en">
                 Dashboard A English
               </Link>
             </div>
@@ -49,11 +45,7 @@ export default function Home() {
               </Link>
             </div>
             <div className="col">
-              <Link
-                className={`${styles.btn}`}
-                href="/tcnf?user=A"
-                locale="id"
-              >
+              <Link className={`${styles.btn}`} href="/tcnf?user=A" locale="id">
                 Dashboard A Indonesian
               </Link>
             </div>
@@ -90,7 +82,7 @@ export default function Home() {
           </div>
           <div className="col-2">
             <Link className={`${styles.btn}`} href="/glossary" locale="en">
-            Glossary page
+              Glossary page
             </Link>
           </div>
           <div className="col-2">
@@ -113,18 +105,27 @@ export default function Home() {
           </div>
         </div>
         <div className={`row m-2`}>
-        <div className="col-2">
-            <Link className={`${styles.btn}`} href="/peoplemovement" locale="en">
-            People Movement
+          <div className="col-2">
+            <Link
+              className={`${styles.btn}`}
+              href="/peoplemovement"
+              locale="en"
+            >
+              People Movement
             </Link>
           </div>
-        <div className="col-2">
-            <Link className={`${styles.btn}`} href="/transportdemandcapacity" locale="en">
-            Trasport Demand & Capacity
+          <div className="col-2">
+            <Link
+              className={`${styles.btn}`}
+              href="/transportdemandcapacity"
+              locale="en"
+            >
+              Trasport Demand & Capacity
             </Link>
           </div>
         </div>
       </>
     );
   }
+  ra;
 }

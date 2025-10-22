@@ -1,14 +1,8 @@
-import React, { useState, useEffect } from "react";
-import {
-  AccessibilityComponents,
-  GoodCityComponent,
-  MenuNav,
-  MenuNavGoodCity,
-  RoadPlanner,
-} from "../../components";
+import { useRouter } from "next/router";
+import { useState } from "react";
+import { GoodCityComponent, MenuNavGoodCity } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
-import { useRouter } from "next/router";
 
 const Accessibility = () => {
   const router = useRouter();
@@ -46,7 +40,7 @@ const Accessibility = () => {
   return (
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
-      <Navbar title="Good City" handleDrawerOpen={handleDrawerOpen} />
+      <Navbar title="Access to Amenities" handleDrawerOpen={handleDrawerOpen} />
       <MenuNavGoodCity {...menuNavProps} />
 
       {section === 0 ? <div></div> : <GoodCityComponent />}

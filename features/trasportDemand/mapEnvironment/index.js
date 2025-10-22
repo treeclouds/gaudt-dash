@@ -89,11 +89,12 @@ export default function MapEnvironment({
   const [longitude, setlongitude] = useState(0);
 
   let { t } = useTranslation();
-  const menuList = [
-    t("common:trafficPolicy"),
-    t("common:congestionTrend"),
-    t("common:forecasting"),
-  ];
+  // const menuList = [
+  //   t("common:trafficPolicy"),
+  //   t("common:congestionTrend"),
+  //   t("common:forecasting"),
+  // ]
+  const menuList = ["Traffic Policy", "Congestion Trend", "Forecasting"];
   const mapRef = useRef();
   const onMapLoad = useCallback(() => {}, []);
   const [initialViewState, setInitialViewState] = useState({

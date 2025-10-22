@@ -1,12 +1,94 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { LoginContainer, Wrapper } from "../../components/loginpage/element";
 import { useRouter } from "next/router";
 import Image from "next/image";
 import Cookies from "universal-cookie";
 import { Footer } from "../../components";
 import Link from "next/link";
-
+import { useSharedState } from "../../context/SharedStateContext";
+import { city as cityListConfig } from "../../utils/config";
+import axios from "axios";
 const Login = () => {
+  const [location, setLocation] = useState({ latitude: null, longitude: null });
+  const [detectedCity, setCity] = useState("");
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            setLocation({ latitude, longitude });
+
+            // Call reverse geocoding API to get the city
+            getCityFromCoordinates(latitude, longitude);
+            // getCityFromCoordinates(1.2834, 103.8607);//singapore
+            // getCityFromCoordinates(3.1579, 101.7113); //kuala lumpur
+          },
+          (error) => {
+            console.error("Error retrieving location:", error);
+          }
+        );
+      } else {
+        console.log("Geolocation not available");
+      }
+    }
+  }, []);
+
+  const getCityFromCoordinates = async (latitude, longitude) => {
+    try {
+      const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY; // new
+      const response = await axios.get(
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${API_KEY}`
+      );
+
+      const addressComponents = response?.data?.results[0].address_components;
+      const city =
+        getCityFromAddressComponents(addressComponents).toLowerCase();
+
+      if (addressComponents) {
+        setCity(city);
+      }
+    } catch (error) {
+      console.error("Error fetching city:", error);
+    }
+  };
+
+  const getCityFromAddressComponents = (addressComponents) => {
+    let city = null;
+
+    // 1. First, try `locality` (best for most countries)
+    let cityComponent = addressComponents.find((comp) =>
+      comp.types.includes("locality")
+    );
+
+    // 2. If no `locality`, use `administrative_area_level_2`
+    if (!cityComponent) {
+      cityComponent = addressComponents.find((comp) =>
+        comp.types.includes("administrative_area_level_2")
+      );
+    }
+
+    // 3. Extract the city name
+    if (cityComponent) {
+      city = cityComponent.long_name;
+
+      // Special case for Jakarta (remove "Kota Jakarta Timur")
+      if (city.startsWith("Kota Jakarta")) {
+        city = "Jakarta";
+      }
+    }
+
+    // 4. If no city found AND country is Indonesia, fallback to Jakarta
+    const countryComponent = addressComponents.find((comp) =>
+      comp.types.includes("country")
+    );
+    if (!city && countryComponent?.short_name === "ID") {
+      city = "Jakarta";
+    }
+
+    return city || "City not found"; // Fallback
+  };
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const handleEmailChange = (e) => {
@@ -14,15 +96,14 @@ const Login = () => {
   };
   const router = useRouter();
   const cookies = new Cookies();
-
+  const { sharedValue, setSharedValue } = useSharedState();
   const handlePasswordChange = (e) => {
     setPassword(e.target.value);
   };
   const validCredentials = [
     { email: "admin", password: "admin", cookieKey: "tokenValueHex64" },
-    { email: "adminb", password: "adminb", cookieKey: "tokenValueHex64B" }
+    { email: "adminb", password: "adminb", cookieKey: "tokenValueHex64B" },
   ];
-  
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -31,30 +112,20 @@ const Login = () => {
     );
 
     if (validCredential) {
+      let newFormatDetectCity = detectedCity.replace(/\s+/g, "_");
+      setSharedValue(newFormatDetectCity || "global");
+      cookies.set("cityUser", newFormatDetectCity);
       cookies.set("getUserInfo", validCredential.cookieKey, {
         path: "/",
         expires: new Date(Date.now() + 86400000), // 1 day expiration
       });
       router.push("/home");
-
-      const response = await fetch("/api/ip");
-      const result = await response.json();
-      let display = {
-        city: result.city,
-        country: result.country,
-        code: result.countryCode,
-        timezone: result.timezone,
-      };
-      cookies.set("getUserCountry", display, {
-        path: "/",
-        expires: new Date(Date.now() + 86400000), // 1 day expiration
-      });
     } else {
       cookies.remove("getUserInfo");
-      cookies.remove("getUserCountry");
       alert("invalid credential");
       setEmail("");
       setPassword("");
+      setSharedValue("Jakarta");
     }
   };
   return (
@@ -71,6 +142,7 @@ const Login = () => {
         <Wrapper>
           <LoginContainer>
             <h3 className="h24-bold">Sign in</h3>
+
             <div className="gap-5">
               <label className="t14-medium" htmlFor="email">
                 Email:
@@ -105,7 +177,6 @@ const Login = () => {
             <button className="btn custom-purple" type="submit">
               Login
             </button>
-
             <div className="gap-5">
               <span>Don’t have an account?</span>
               <span>

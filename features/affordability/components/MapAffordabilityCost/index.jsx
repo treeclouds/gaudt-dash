@@ -8,7 +8,14 @@ import {
   Summary,
   SummaryEmpty,
 } from "./element";
-import { Layer, Map, Marker, Popup, Source, NavigationControl } from "react-map-gl";
+import {
+  Layer,
+  Map,
+  Marker,
+  Popup,
+  Source,
+  NavigationControl,
+} from "react-map-gl";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import ReactEcharts from "echarts-for-react";
 import Image from "next/image";
@@ -18,8 +25,7 @@ import { formatCurrency } from "../../../../utils/formatter";
 import Legend from "../Legend";
 import { getSummary } from "../../../../api";
 
-const MAPBOX_TOKEN =
-  "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
 const transportData = [
   "Public Transit",
@@ -123,8 +129,7 @@ const MapAffordabilityCost = ({
     longitude: 106.80969,
     latitude: -6.20008,
     zoom: 12,
-    maxZoom:15,
-
+    maxZoom: 15,
   });
 
   const [hoverInfo, setHoverInfo] = useState({
@@ -299,7 +304,7 @@ const MapAffordabilityCost = ({
       income = "<i>no data</i>";
     } else {
       income = economicData[kab_kota]["income"]["value"];
-    } 
+    }
     return income;
   }
 
@@ -550,7 +555,7 @@ const MapAffordabilityCost = ({
             ) : null}
           </div>
         </FilterContainer>
-   
+
         <Map
           ref={mapRef}
           onClick={onClick}
@@ -561,16 +566,15 @@ const MapAffordabilityCost = ({
           mapStyle="mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76"
           interactiveLayerIds={["data"]}
         >
-
-<NavigationControl
-          position="bottom-left"
-          style={{
-            position: "absolute",
-            bottom: 60 - -50,
-            left: "1vw",
-            borderRadius: " 0px 0px 5px 5px",
-          }}
-        />
+          <NavigationControl
+            position="bottom-left"
+            style={{
+              position: "absolute",
+              bottom: 60 - -50,
+              left: "1vw",
+              borderRadius: " 0px 0px 5px 5px",
+            }}
+          />
           {allLocation ? (
             <Source type="geojson" data={allLocation}>
               <Layer beforeId="waterway-label" {...layer} />
@@ -633,7 +637,6 @@ const MapAffordabilityCost = ({
             height={20}
             style={{ cursor: "pointer" }}
             className="hidden"
-
           />
         </div>
         {origin && destination ? (
@@ -667,9 +670,7 @@ const MapAffordabilityCost = ({
                 {destination?.WADMKD}
               </div>
             </div>
-            <div className={`description t14-regular`}>
-             {summary}
-            </div>
+            <div className={`description t14-regular`}>{summary}</div>
             <div className={`shortDistance`}>
               {/* <div className={`t14-semibold`}>Shortest Distance</div> */}
               <div className={`contentCard`}>

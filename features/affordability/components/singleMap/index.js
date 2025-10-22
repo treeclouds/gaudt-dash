@@ -18,8 +18,7 @@ import { AddAPhoto } from "@mui/icons-material";
 import Legend from "../Legend";
 import { all } from "axios";
 
-const MAPBOX_TOKEN =
-  "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
 const SingleMap = ({
   setIsCompare,
@@ -42,7 +41,6 @@ const SingleMap = ({
   colorLayer,
   label,
 }) => {
-  
   const [location, setLocation] = useState(); // index 0 = origin, index 1 = destination
   const [viewPort, setViewPort] = useState({
     longitude: 106.80969,
@@ -86,7 +84,7 @@ const SingleMap = ({
   }
 
   function styleMap() {
-    console.log("colorLayer", colorLayer)
+    console.log("colorLayer", colorLayer);
     const values = [];
     const tempColor = colorLayer["transit cost"]["color"];
     const tempGrade = colorLayer["transit cost"]["grades"];
@@ -146,7 +144,7 @@ const SingleMap = ({
 
   async function updateDataMap(_fromOrigin) {
     // setLoading(true);
- 
+
     const temp = allData;
     setLocation({ features: [], type: "FeatureCollection" });
     await temp.features.forEach((item) => {
@@ -301,7 +299,7 @@ const SingleMap = ({
         interactiveLayerIds={["data"]}
         onMouseMove={onHover}
       >
-         {location && origin && destination  ? (
+        {location && origin && destination ? (
           <Source type="geojson" data={location}>
             <Layer beforeId="waterway-label" {...layer} />
             <Layer beforeId="waterway-label" {...filterLayer} />

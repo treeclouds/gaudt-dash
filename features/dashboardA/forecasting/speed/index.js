@@ -1,17 +1,161 @@
-import React, { useEffect, useRef, useState } from "react"
-import ReactEcharts from "echarts-for-react"
-import { options } from "../../../../dummy/optionsForecast"
-import Image from "next/image"
-import styles from "./speed.module.css"
-import moment from "moment/moment"
+import React, { useEffect, useRef, useState } from "react";
+import ReactEcharts from "echarts-for-react";
+import { options } from "../../../../dummy/optionsForecast";
+import Image from "next/image";
+import styles from "./speed.module.css";
+import moment from "moment/moment";
 
-import SwitchButton from "../../../../components/inputs/switchButton"
+import SwitchButton from "../../../../components/inputs/switchButton";
 
 export const Speed = ({ time, filterName }) => {
-  const [poss, setPoss] = useState(0)
-  const filter = ["Hourly", "Daily", "Weekly"]
-  const [option, setOption] = useState(options("speed"))
-  const [filterCentral, setFilterCentral] = useState("Median")
+  const [poss, setPoss] = useState(0);
+  const filter = ["Hourly", "Monthly", "Weekly"];
+  const [option, setOption] = useState(options("speed"));
+  const [filterCentral, setFilterCentral] = useState("Median");
+  const COLORS = {
+    inbound: "#625ADF", // purple
+    outbound: "#7ACAF4", // blue
+    combine: "#FDB022", // orange
+  };
+
+  const initialOption2 = {
+    color: [COLORS.inbound, COLORS.outbound, COLORS.combine],
+    colorBy: "series",
+    legend: { show: false, data: ["Inbound", "Outbound", "Combine"] },
+    tooltip: { trigger: "axis" },
+    xAxis: {
+      type: "category",
+      boundaryGap: false,
+      data: [
+        "2025-08-01",
+        "2025-08-02",
+        "2025-08-03",
+        "2025-08-04",
+        "2025-08-05",
+      ],
+      axisLabel: { showMinLabel: false, fontWeight: "bolder" },
+      axisTick: { show: false },
+      axisLine: { show: false },
+    },
+    yAxis: { type: "value" },
+    series: [
+      {
+        id: "inbound",
+        name: "Inbound",
+        type: "line",
+        smooth: true,
+        showSymbol: false,
+        data: [120, 150, 170, 160, 180],
+        itemStyle: { color: COLORS.inbound },
+        lineStyle: { color: COLORS.inbound },
+      },
+      {
+        id: "outbound",
+        name: "Outbound",
+        type: "line",
+        smooth: true,
+        showSymbol: false,
+        data: [180, 200, 220, 210, 230],
+        itemStyle: { color: COLORS.outbound },
+        lineStyle: { color: COLORS.outbound },
+      },
+      {
+        id: "combine",
+        name: "Combine",
+        type: "line",
+        smooth: true,
+        showSymbol: false,
+        data: [300, 350, 390, 370, 410],
+        itemStyle: { color: COLORS.combine },
+        lineStyle: { color: COLORS.combine },
+      },
+    ],
+  };
+  const [option2, setOption2] = useState(initialOption2);
+
+  // TODO: change validation compare with the API data
+  useEffect(() => {
+    function generateMockData(filterType) {
+      let xAxis = [];
+      let inbound = [];
+      let outbound = [];
+      let combine = [];
+
+      if (filterType === "Hourly") {
+        xAxis = Array.from({ length: 24 }, (_, i) => `${i}:00`);
+        inbound = xAxis.map(() => Math.floor(Math.random() * 100) + 100);
+        outbound = xAxis.map(() => Math.floor(Math.random() * 120) + 120);
+      } else if (filterType === "Weekly") {
+        xAxis = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        inbound = xAxis.map(() => Math.floor(Math.random() * 500) + 200);
+        outbound = xAxis.map(() => Math.floor(Math.random() * 500) + 200);
+      } else {
+        xAxis = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ];
+        inbound = xAxis.map(() => Math.floor(Math.random() * 1000) + 500);
+        outbound = xAxis.map(() => Math.floor(Math.random() * 1000) + 500);
+      }
+
+      combine = inbound.map((v, i) => v + outbound[i]);
+      return { xAxis, inbound, outbound, combine };
+    }
+
+    const mock = generateMockData(filter[poss]);
+
+    setOption2((prev) => ({
+      ...prev,
+      color: [COLORS.inbound, COLORS.outbound, COLORS.combine],
+      colorBy: "series",
+      xAxis: { ...prev.xAxis, data: mock.xAxis },
+      series: [
+        {
+          ...(prev.series.find((s) => s.id === "inbound") || {}),
+          id: "inbound",
+          name: "Inbound",
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          data: mock.inbound,
+          itemStyle: { color: COLORS.inbound },
+          lineStyle: { color: COLORS.inbound },
+        },
+        {
+          ...(prev.series.find((s) => s.id === "outbound") || {}),
+          id: "outbound",
+          name: "Outbound",
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          data: mock.outbound,
+          itemStyle: { color: COLORS.outbound },
+          lineStyle: { color: COLORS.outbound },
+        },
+        {
+          ...(prev.series.find((s) => s.id === "combine") || {}),
+          id: "combine",
+          name: "Combine",
+          type: "line",
+          smooth: true,
+          showSymbol: false,
+          data: mock.combine,
+          itemStyle: { color: COLORS.combine },
+          lineStyle: { color: COLORS.combine },
+        },
+      ],
+    }));
+  }, [time, poss, filterName, filterCentral]);
 
   const showHideValue = (key) => {
     setOption((prevData) => ({
@@ -23,23 +167,23 @@ export const Speed = ({ time, filterName }) => {
           [key]: !option.legend.selected[key],
         },
       },
-    }))
-  }
+    }));
+  };
   function convertToAMPM(time) {
-    const hour = parseInt(time, 10)
+    const hour = parseInt(time, 10);
 
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString();
 
     if (hour === 0) {
-      return "12 AM"
+      return "12 AM";
     } else if (hour < 12) {
-      return formattedHour + " AM"
+      return formattedHour + " AM";
     } else if (hour === 12) {
-      return "12 PM"
+      return "12 PM";
     } else {
       return hour - 12 < 10
         ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM"
+        : (hour - 12).toString() + " PM";
     }
   }
 
@@ -49,65 +193,80 @@ export const Speed = ({ time, filterName }) => {
         const res =
           filter[poss] === filter[0]
             ? await fetch(
-                `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${
+                `https://api.gaudt.com/tcnf/forecastspeed?location=${encodeURIComponent(
                   filterName[0].value
-                }&direction=all&type=speed&average=${filterCentral.toLowerCase()}&period=hour`
+                )}&direction=all&starttime=${getTime.format(
+                  "YYYY-MM-DD"
+                )}T00:00:00-04:00&endtime=${getTime.format(
+                  "YYYY-MM-DD"
+                )}T23:59:59-04:00&type=speed&x_axis=hourly`
               )
             : filter[poss] === filter[1]
             ? await fetch(
-                `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${
+                `https://api.gaudt.com/tcnf/forecastspeed?location=${encodeURIComponent(
                   filterName[0].value
-                }&direction=all&type=speed&average=${filterCentral.toLowerCase()}&period=day`
+                )}&direction=all&starttime=${getTime[0].format(
+                  "YYYY-MM-DD"
+                )}&endtime=${getTime[1].format(
+                  "YYYY-MM-DD"
+                )}&type=speed&x_axis=weekly`
               )
             : await fetch(
-                `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${
+                `https://api.gaudt.com/tcnf/forecastspeed?location=${encodeURIComponent(
                   filterName[0].value
-                }&direction=all&type=speed&average=${filterCentral.toLowerCase()}&period=week`
-              )
-        const data = await res.json()
-        const dataOnly = data.dataset.source
-        const name = data.dataset.source[0]
+                )}&direction=all&starttime=${getTime[0].format(
+                  "YYYY-MM-DD"
+                )}&endtime=${getTime[1].format(
+                  "YYYY-MM-DD"
+                )}&type=speed&x_axis=monthly`
+              );
+
+        const data = await res.json();
+        const dataOnly = data;
+        const name = data.dataset.source[0];
         const AllData = name.map((a, i) => {
           return {
             [a]: dataOnly
               .slice(1)
               .map((b) => b[i])
               .filter((c) => c !== "-"),
-          }
-        })
-        addValueForecastingSpeed(AllData, filter[poss])
+          };
+        });
+        addValueForecastingSpeed(AllData, filter[poss]);
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
-    getDataLine()
-  }, [time, poss, filterName, filterCentral])
+    getDataLine();
+  }, [time, poss, filterName, filterCentral]);
 
   function addValueForecastingSpeed(getData, type) {
     var arr = time.map((a) => {
-      return convertToAMPM(a.slice(11, 13))
-    })
-    var uniqueSigns = []
-    var countDict = {}
+      return convertToAMPM(a.slice(11, 13));
+    });
+    var uniqueSigns = [];
+    var countDict = {};
 
     for (var i = 0; i < arr.length; i++) {
-      var elem = arr[i]
+      var elem = arr[i];
       if (countDict.hasOwnProperty(elem)) {
-        countDict[elem] += 1
-        uniqueSigns.push(elem + "_" + countDict[elem])
+        countDict[elem] += 1;
+        uniqueSigns.push(elem + "_" + countDict[elem]);
       } else {
-        countDict[elem] = 0
-        uniqueSigns.push(elem)
+        countDict[elem] = 0;
+        uniqueSigns.push(elem);
       }
     }
 
     let timeLabel = getData[1].Short_time;
 
-    if(type == "Daily") {
+    if (type == "Monthly") {
       timeLabel = getData[0].Time;
       console.log(timeLabel.length);
       for (var i = 0; i < timeLabel.length; i++) {
-        timeLabel[i] = moment(timeLabel[i].toString()).format("dddd (DD MMM YYYY)");
+        timeLabel[i] = moment(timeLabel[i].toString()).format(
+          "dddd (DD MMM YYYY)"
+        );
       }
     }
 
@@ -118,13 +277,13 @@ export const Speed = ({ time, filterName }) => {
         data: timeLabel,
         boundaryGap: false,
         axisLabel: {
-          formatter: function(value) {
-            return (type == "Daily" ? value.substring(0,3) : value);
+          formatter: function (value) {
+            return type == "Monthly" ? value.substring(0, 3) : value;
           },
           interval: 1, // Show only 5 labels
         },
       },
-    }
+    };
 
     const tryData = {
       ...newOption,
@@ -259,8 +418,8 @@ export const Speed = ({ time, filterName }) => {
           },
         },
       ],
-    }
-    setOption(tryData)
+    };
+    setOption(tryData);
   }
 
   return (
@@ -339,10 +498,10 @@ export const Speed = ({ time, filterName }) => {
               left: "-77%",
               transform: "translateX(50%)",
             }}
-            option={option}
+            option={option2}
           />
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

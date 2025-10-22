@@ -4,7 +4,15 @@ import { Container, HalfMap, SplitContainer, SummaryContent } from "./element";
 import "mapbox-gl/dist/mapbox-gl.css";
 
 import { dataLayer, filterLayerMain, highlightLayer } from "./mapStyles";
-import { Layer, Map, Marker, Popup, Source, useMap, NavigationControl } from "react-map-gl";
+import {
+  Layer,
+  Map,
+  Marker,
+  Popup,
+  Source,
+  useMap,
+  NavigationControl,
+} from "react-map-gl";
 import { getEconomicData } from "../../../api";
 import { LoadingScreen } from "../../../components";
 import { TitleOption } from "../../../components/TitleOption";
@@ -18,8 +26,7 @@ import EmptyComponent from "../components/EmptyContent";
 
 // import { dataLayer } from "./mapStyle";
 
-const MAPBOX_TOKEN =
-  "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
 const HousingCost = ({ allData, listData, colorLayer }) => {
   const [loading, setLoading] = useState(true);
@@ -47,7 +54,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
     longitude: 106.80969,
     latitude: -6.20008,
     zoom: 12,
-    maxZoom:15,
+    maxZoom: 15,
   });
 
   // const listGrade = [
@@ -92,7 +99,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
 
     setListColor(tempColor);
     setListGrade(tempGrade);
-    
+
     for (let i = 0, len = tempColor.length; i < len; i++) {
       values.push(tempGrade[i]);
       values.push(tempColor[i]);
@@ -173,14 +180,20 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
       };
 
       const temp = getColor(_data.H);
-      const coordinate = _data["centroid"]
+      const coordinate = _data["centroid"];
       const tempFilterPolygon = {
         id: "poly",
         type: "fill",
         source: "maine",
         layout: {},
         paint: {
-          "fill-color": ["interpolate", ["linear"], ["get", "OBJECTID"], 1, temp],
+          "fill-color": [
+            "interpolate",
+            ["linear"],
+            ["get", "OBJECTID"],
+            1,
+            temp,
+          ],
           "fill-opacity": 1,
         },
       };
@@ -200,7 +213,6 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
       setTemp(updateTemp);
       setSummary(_data);
     }
-    
   }
 
   const data = useMemo(() => {
@@ -314,15 +326,15 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
                 interactiveLayerIds={["data"]}
                 onMouseMove={onHover}
               >
-              <NavigationControl
-          position="bottom-left"
-          style={{
-            position: "absolute",
-            bottom: 60 - -70,
-            left: "1vw",
-            borderRadius: " 0px 0px 5px 5px",
-          }}
-        />
+                <NavigationControl
+                  position="bottom-left"
+                  style={{
+                    position: "absolute",
+                    bottom: 60 - -70,
+                    left: "1vw",
+                    borderRadius: " 0px 0px 5px 5px",
+                  }}
+                />
                 {housingData ? (
                   <Source type="geojson" data={housingData}>
                     <Layer beforeId="waterway-label" {...layer} />
@@ -368,10 +380,7 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
               </Map>
             </HalfMap>
             <SummaryContent>
-              <TitleOption
-                title={summary.WADMKD}
-                handleClick={() => {}}
-              />
+              <TitleOption title={summary.WADMKD} handleClick={() => {}} />
               <SingleCard
                 border={true}
                 title={"Median Income"}
@@ -398,15 +407,15 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
                   generateId={true}
                   onMouseMove={onHover}
                 >
-                      <NavigationControl
-          position="bottom-left"
-          style={{
-            position: "absolute",
-            bottom: 60 - -70,
-            left: "1vw",
-            borderRadius: " 0px 0px 5px 5px",
-          }}
-        />
+                  <NavigationControl
+                    position="bottom-left"
+                    style={{
+                      position: "absolute",
+                      bottom: 60 - -70,
+                      left: "1vw",
+                      borderRadius: " 0px 0px 5px 5px",
+                    }}
+                  />
                   <Source type="geojson" data={housingData}>
                     <Layer beforeId="waterway-label" {...layer} />
                     <Layer beforeId="waterway-label" {...filterLayerMain} />
@@ -428,8 +437,11 @@ const HousingCost = ({ allData, listData, colorLayer }) => {
             ) : null}
           </>
         )}
-       <Legend label={"Housing Cost"} listColor={listColor} listGrade={listGrade}/>
-        
+        <Legend
+          label={"Housing Cost"}
+          listColor={listColor}
+          listGrade={listGrade}
+        />
       </Container>
     );
   }

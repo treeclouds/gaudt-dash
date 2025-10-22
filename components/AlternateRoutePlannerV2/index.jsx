@@ -1,0 +1,520 @@
+import React, { useState, useEffect } from "react";
+import DropDownCardAfforadbility from "./Components/dropDownCardAfforadbility";
+import { Wrapper } from "./element";
+import Summary from "./Summary";
+import Map, {
+  Layer,
+  Source,
+  Marker,
+  NavigationControl,
+  FullscreenControl,
+} from "react-map-gl";
+import EmptyContent from "./Components/EmptyContent";
+import "mapbox-gl/dist/mapbox-gl.css";
+import {
+  getDirectionAPIFunction,
+  getDirectionDetailsTransitOrDrivingFunction,
+  postRoutePlannerAlternatifeFunction,
+  postSpaceSyntaxFunction,
+} from "../../api/saga";
+import Image from "next/image";
+import { useSharedState } from "../../context/SharedStateContext";
+import { FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+import { ROUTE_COLORS } from "./constant";
+const RoadPlanner = () => {
+  const [direction, setDirection] = useState(null);
+  const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
+  const [mapIcon, setMapIcon] = useState(null);
+  const [summarySection, setSummarySection] = useState([]);
+  const [pointStartTransit, setTransitStartPoint] = useState([]);
+  const [pointEndTransit, setTransitEndPoint] = useState([]);
+  const [startPoint, setStartPoint] = useState(null);
+  const [endPoint, setEndPoint] = useState(null);
+  const [clickMode, setClickMode] = useState("start");
+  const [loading, setLoading] = useState(false);
+  const [filter, setFilter] = useState([
+    { label: "Transit", value: "transit" },
+  ]);
+
+  const [apiGeoJson, setApiGeoJson] = useState({});
+  const [miniReload, setMiniReload] = useState(false);
+  const [isClick, setIsClick] = useState(false);
+  const [origin, setOrigin] = useState(null);
+  const [destination, setDestination] = useState(null);
+  const handleMapClick = (event) => {
+    setIsClick(true);
+    if (clickMode === "start") {
+      const newStartPoint = [event?.lngLat.lat, event?.lngLat.lng];
+      setStartPoint(newStartPoint);
+      setClickMode("end");
+      if (endPoint) {
+        setEndPoint(null);
+      }
+    } else if (clickMode === "end") {
+      const newEndPoint = [event?.lngLat.lat, event?.lngLat.lng];
+      setEndPoint(newEndPoint);
+      setClickMode("start");
+      setFilter([{ label: "Transit", value: "transit" }]);
+    }
+  };
+  const transitVehicle = [
+    "BUS",
+    "TRAIN",
+    "MRT",
+    "LRT",
+    "WALKING",
+    "ANGKOT",
+    "MIKROTRANS",
+    "OTHERS",
+  ];
+  const getModeIconPath = (mode) => {
+    switch (mode) {
+      case "BUS":
+        return "/icons/bus-blue-icon-map.svg";
+      case "TRAIN":
+        return "/icons/train-red-icon-map.svg";
+      case "MRT":
+        return "/icons/MRT_square.svg";
+      case "LRT":
+        return "/icons/LRT_square.svg";
+      case "MIKROTRANS":
+      case "ANGKOT":
+        return "/icons/Microbus_square.svg";
+      case "OTHERS":
+        return "/icons/Others_square.svg";
+      default:
+        return "/icons/Others_square.svg";
+    }
+  };
+
+  useEffect(() => {
+    if (startPoint && endPoint) {
+      const fetchData = async () => {
+        try {
+          let payload = {
+            city: sharedValue,
+            origin: startPoint,
+            destination: endPoint,
+          };
+          const drivingResult = await postRoutePlannerAlternatifeFunction(
+            payload
+          );
+
+          console.log("drivingResult", drivingResult);
+
+          const amenitiesGeoJSON = {
+            type: "FeatureCollection",
+            features: drivingResult.data.amenities.map((item) => ({
+              type: "Feature",
+              geometry: item.geometry,
+              properties: {
+                name: item.name,
+                category: item.category,
+                place_id: item.place_id,
+              },
+            })),
+          };
+
+          console.log("amenitiesGeoJSON", amenitiesGeoJSON);
+
+          setMapIcon(amenitiesGeoJSON);
+          setMapDirectionDriving(drivingResult?.data?.geojson);
+          setSummarySection(drivingResult?.data);
+        } catch (err) {
+          console.error("Error:", err);
+        }
+      };
+
+      fetchData();
+    }
+
+    return () => {
+      setDirection(null);
+      setMapDirectionDriving(null);
+    };
+  }, [startPoint, endPoint]);
+
+  const token =
+    "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
+
+  const [viewport, setViewport] = useState({
+    width: "100%",
+    height: "100vh",
+    latitude: -6.17468,
+    longitude: 106.82744,
+    zoom: 15,
+  });
+
+  const { sharedValue, cityDetail } = useSharedState();
+  const [selectedLayer, setSelectedLayer] = useState(1); // default layer 1
+
+  useEffect(() => {
+    async function fetchSpaceSyntax() {
+      try {
+        let param = {
+          city: sharedValue,
+        };
+        const res = await postSpaceSyntaxFunction(param);
+        setApiGeoJson(res.data);
+        // setSyntaxData(res.data)
+      } catch (err) {
+        console.error("API error:", err);
+      }
+    }
+
+    if (
+      cityDetail &&
+      Array.isArray(cityDetail.coordinates) &&
+      cityDetail.coordinates.length >= 2
+    ) {
+      setViewport((prevViewport) => ({
+        ...prevViewport,
+        latitude: cityDetail.coordinates[0],
+        longitude: cityDetail.coordinates[1],
+      }));
+      setMiniReload((prevReload) => !prevReload); // More common toggle approach
+      fetchSpaceSyntax();
+    }
+  }, [sharedValue, cityDetail]);
+
+  const commonMapView = (
+    <Map
+      initialViewState={{
+        longitude: viewport.longitude || startPoint?.longitude,
+        latitude: viewport.latitude || endpoint?.longitude,
+        zoom: viewport.zoom,
+      }}
+      style={{ height: "calc(100vh - 116px)", width: "100vw" }}
+      mapStyle="mapbox://styles/mapbox/streets-v12"
+      mapboxAccessToken={token}
+      onClick={handleMapClick}
+    >
+      <NavigationControl
+        position="bottom-left"
+        style={{
+          position: "fixed",
+          bottom: 30,
+          left: "1vw",
+
+          borderRadius: " 0px 0px 5px 5px",
+        }}
+      />
+      <FullscreenControl
+        position="bottom-left"
+        style={{
+          position: "fixed",
+          bottom: 118,
+
+          left: "1vw",
+          borderBottom: 0,
+          borderRadius: "5px 5px 0 0",
+        }}
+      />
+      {selectedLayer === 1 && (
+        <Source id="trafficSource" type="geojson" data={apiGeoJson}>
+          <Layer
+            id="trafficLayer"
+            type="line"
+            paint={{
+              "line-color": [
+                "interpolate",
+                ["linear"],
+                ["get", "T1024_Total_Depth_Angular_Con_3"],
+                0,
+                "#c7e9c0",
+                100,
+                "#a1d99b",
+                200,
+                "#74c476",
+                300,
+                "#41ab5d",
+                400,
+                "#238b45",
+                500,
+                "#005a32",
+              ],
+              "line-width": 3,
+              "line-opacity": 0.6,
+            }}
+          />
+        </Source>
+      )}
+
+      {selectedLayer === 2 && (
+        <Source id="trafficSource3" type="geojson" data={apiGeoJson}>
+          <Layer
+            id="trafficLayer3"
+            type="line"
+            paint={{
+              "line-color": [
+                "interpolate",
+                ["linear"],
+                ["get", "T1024_Integration_Angular_Con_3"],
+                0,
+                "#deebf7",
+                10,
+                "#c6dbef",
+                20,
+                "#9ecae1",
+                30,
+                "#6baed6",
+                40,
+                "#3182bd",
+                50,
+                "#08519c",
+              ],
+              "line-width": 3,
+              "line-opacity": 0.5,
+            }}
+          />
+        </Source>
+      )}
+
+      {selectedLayer === 3 && (
+        <Source id="trafficSource2" type="geojson" data={apiGeoJson}>
+          <Layer
+            id="trafficLayer2"
+            type="line"
+            paint={{
+              "line-color": [
+                "interpolate",
+                ["linear"],
+                ["get", "T1024_Choice_Angular_Connecti_3"],
+                0,
+                "#fee5d9",
+                100,
+                "#fcbba1",
+                200,
+                "#fc9272",
+                300,
+                "#fb6a4a",
+                400,
+                "#de2d26",
+                500,
+                "#a50f15",
+              ],
+              "line-width": 3,
+              "line-opacity": 0.7,
+            }}
+          />
+        </Source>
+      )}
+      {startPoint && (
+        <Marker
+          latitude={startPoint[0]}
+          longitude={startPoint[1]}
+          offsetTop={-20}
+          offsetLeft={-10}
+        >
+          <div style={{ color: "blue", fontSize: "24px" }}>
+            <Image
+              src="/icons/start-point.svg"
+              alt="Icon"
+              width={20}
+              height={20}
+            />
+          </div>
+        </Marker>
+      )}
+      {endPoint && (
+        <Marker
+          latitude={endPoint[0]}
+          longitude={endPoint[1]}
+          offsetTop={-20}
+          offsetLeft={-10}
+        >
+          <div style={{ color: "blue", fontSize: "24px" }}>
+            <Image src="/icons/anchor.svg" alt="Icon" width={20} height={20} />
+          </div>
+        </Marker>
+      )}
+      {startPoint !== null &&
+      endPoint !== null &&
+      pointStartTransit.length > 0 &&
+      filter[0].value === "transit"
+        ? pointStartTransit.map((point, index) => {
+            return (
+              <div key={index}>
+                <Marker
+                  longitude={point.geometry.coordinates[0]}
+                  latitude={point.geometry.coordinates[1]}
+                  offsetTop={-20}
+                  offsetLeft={-10}
+                >
+                  <div style={{ color: "red", fontSize: "24px" }}>
+                    <Image
+                      src={getModeIconPath(point.properties.mode)}
+                      alt="Icon"
+                      width={30}
+                      height={30}
+                    />
+                  </div>
+                </Marker>
+              </div>
+            );
+          })
+        : null}
+
+      {startPoint !== null &&
+      endPoint !== null &&
+      pointEndTransit.length > 0 &&
+      filter[0].value === "transit"
+        ? pointEndTransit.map((point, index) => {
+            return (
+              <div key={index}>
+                <Marker
+                  longitude={point.geometry.coordinates[0]}
+                  latitude={point.geometry.coordinates[1]}
+                  offsetTop={-20}
+                  offsetLeft={-10}
+                >
+                  <div style={{ color: "blue", fontSize: "24px" }}>
+                    <Image
+                      src={getModeIconPath(point.properties.mode)}
+                      alt="Icon"
+                      width={30}
+                      height={30}
+                    />
+                  </div>
+                </Marker>
+              </div>
+            );
+          })
+        : null}
+
+      {/* This for line map */}
+
+      {startPoint && endPoint && loading === false ? (
+        <>
+          {/* Route utama di atas outline */}
+          <Source id="isoDriving" type="geojson" data={mapDirectionDriving}>
+            <Layer
+              id="isoDrivingLayer"
+              type="line"
+              paint={{
+                "line-color": [
+                  "match",
+                  ["get", "rank"],
+                  1,
+                  ROUTE_COLORS[1].primary,
+                  2,
+                  ROUTE_COLORS[2].primary,
+                  3,
+                  ROUTE_COLORS[3].primary,
+                  ROUTE_COLORS.default.primary,
+                ],
+                "line-width": 6,
+                "line-opacity": 0.85,
+                "line-offset": ["match", ["get", "rank"], 1, 0, 2, 4, 3, -4, 0],
+              }}
+            />
+          </Source>
+        </>
+      ) : null}
+
+      {mapIcon && (
+        <Source id="amenities-icon" type="geojson" data={mapIcon}>
+          <Layer
+            id="amenities-layer-icon"
+            type="symbol"
+            layout={{
+              "icon-image": [
+                "match",
+                ["get", "category"],
+                "healthcare",
+                "hospital",
+                "emergency",
+                "emergency",
+                "toilet",
+                "toilet",
+                "recreational",
+                "lodging",
+                "religious",
+                "place-of-worship",
+                "parking",
+                "parking",
+                "marker", // default
+              ],
+              "icon-size": 1,
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "text-field": ["get", "name"],
+              "text-size": 12,
+              "text-offset": [0, 1],
+              "text-anchor": "top",
+            }}
+            paint={{
+              "text-color": "#000000",
+              "text-halo-color": "#ffffff",
+              "text-halo-width": 1,
+            }}
+          />
+        </Source>
+      )}
+    </Map>
+  );
+
+  return (
+    <div>
+      <FormControl
+        sx={{
+          position: "absolute",
+          bottom: 40,
+          left: 80,
+          zIndex: 1000,
+          minWidth: 350,
+          backgroundColor: "white",
+          borderRadius: 1,
+        }}
+      >
+        <Select
+          labelId="layer-select-label"
+          id="layer-select"
+          value={selectedLayer}
+          label="Select Layer"
+          variant="outlined"
+          sx={{
+            "& .MuiOutlinedInput-notchedOutline": {
+              border: "none",
+            },
+            "&:hover .MuiOutlinedInput-notchedOutline": {
+              border: "none",
+            },
+            "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+              border: "none",
+            },
+          }}
+          onChange={(e) => setSelectedLayer(e.target.value)}
+        >
+          <MenuItem value={1}>🟢 Layer 1 - Total Depth</MenuItem>
+          <MenuItem value={3}>🔴 Layer 2 - Choice</MenuItem>
+          <MenuItem value={2}>🔵 Layer 3 - Integration</MenuItem>
+        </Select>
+      </FormControl>
+
+      <div>
+        {miniReload ? (
+          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+        ) : (
+          commonMapView
+        )}
+      </div>
+
+      {startPoint && endPoint ? (
+        <Summary
+          isClick={isClick}
+          labelsearchOrigin={origin?.name || ""}
+          labelsearchDestination={destination?.name || ""}
+          direction={direction}
+          filter={filter}
+          setFilter={setFilter}
+          summarySection={summarySection}
+        />
+      ) : (
+        <EmptyContent />
+      )}
+    </div>
+  );
+};
+
+export default RoadPlanner;

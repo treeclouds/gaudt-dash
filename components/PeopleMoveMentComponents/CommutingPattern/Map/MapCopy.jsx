@@ -4,8 +4,7 @@ import { FlowMapLayer } from "@flowmap.gl/layers";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { Map as ReactMapGl } from "react-map-gl";
 
-const MAPBOX_ACCESS_TOKEN =
-  "pk.eyJ1Ijoia3lvdG9rYWwiLCJhIjoiY2xoc3ZtdWQzMGtwdjNwcW1maHVhNWRicyJ9.xVoGZpeIyrwr14f_IV0rNQ";
+const MAPBOX_ACCESS_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 const MAPBOX_STYLE_DARK = "mapbox://styles/kyotokal/cljp9qpwa00s501r5abj72o76";
 
 export default class FlowMap extends Component {
@@ -71,7 +70,7 @@ export default class FlowMap extends Component {
   }
 
   getTooltipState(info) {
-    console.log("INFO", info)
+    console.log("INFO", info);
     // if (!info) return undefined;
     // const {x, y, type} = info;
     // const position = {left: x, top: y};
@@ -197,10 +196,12 @@ export default class FlowMap extends Component {
       getFlowDestId: (flow) => flow.dest,
       getFlowMagnitude: (flow) => flow.count,
       getLocationCentroid: (loc) => [loc.lon, loc.lat],
-      onHover: (event, info) => this.setState({tooltip: this.getTooltipState(event)}, () =>
-      console.log("TOOLTIP", this.state.tooltip)),
+      onHover: (event, info) =>
+        this.setState({ tooltip: this.getTooltipState(event) }, () =>
+          console.log("TOOLTIP", this.state.tooltip)
+        ),
       onClick: (info) =>
-        console.log('clicked', info.object?.type, info.object, info),
+        console.log("clicked", info.object?.type, info.object, info),
     });
 
     return (

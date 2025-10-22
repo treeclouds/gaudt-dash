@@ -45,9 +45,9 @@ const CustomTool = styled(({ className, ...props }) => (
     boxShadow: `0px 4px 8px rgba(0, 0, 0, 0.2)`, // Smooth box shadow
   },
 }));
-export function CustomTooltip({ title, children }) {
+export function CustomTooltip({ title, children, placement = "top" }) {
   return (
-    <CustomTool title={title} rounded placement="top">
+    <CustomTool title={title} placement={placement}>
       {children}
     </CustomTool>
   );
