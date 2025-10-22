@@ -412,7 +412,7 @@ const RoadPlanner = () => {
         </>
       ) : null}
 
-      {mapIcon && (
+      {/* {mapIcon && (
         <Source id="amenities-icon" type="geojson" data={mapIcon}>
           <Layer
             id="amenities-layer-icon"
@@ -450,7 +450,45 @@ const RoadPlanner = () => {
             }}
           />
         </Source>
-      )}
+      )} */}
+
+      {mapIcon?.features?.map((feature, index) => {
+        const iconSize = Math.max(15, Math.min(30, viewport.zoom * 2));
+
+        return (
+          <Marker
+            key={`amenity-${index}`}
+            longitude={feature.geometry.coordinates[0]}
+            latitude={feature.geometry.coordinates[1]}
+            offsetTop={-15}
+            offsetLeft={-15}
+          >
+            <div style={{ cursor: "pointer", textAlign: "center" }}>
+              <Image
+                src={`/icons_maki/${feature.properties.category}.svg`}
+                alt={feature.properties.name}
+                width={iconSize}
+                height={iconSize}
+              />
+              {viewport.zoom >= 14 && (
+                <div
+                  style={{
+                    fontSize: "9px",
+                    backgroundColor: "white",
+                    padding: "1px 3px",
+                    borderRadius: "2px",
+                    whiteSpace: "nowrap",
+                    boxShadow: "0 1px 2px rgba(0,0,0,0.2)",
+                    marginTop: "2px",
+                  }}
+                >
+                  {feature.properties.name}
+                </div>
+              )}
+            </div>
+          </Marker>
+        );
+      })}
     </Map>
   );
 

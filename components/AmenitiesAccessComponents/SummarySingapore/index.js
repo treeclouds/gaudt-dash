@@ -95,7 +95,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
   const [loading, setLoading] = useState(false);
   const [loadingB, setLoadingB] = useState(false);
-
+  const [description, setDescription] = useState("");
   const [detailA, setDetailA] = useState([]);
 
   const [detailB, setDetailB] = useState([]);
@@ -112,12 +112,13 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     const getCategoryListCountry = async () => {
       const result = await getPOICategorySimulationFunction(sharedValue);
       if (isMounted && result.status === 200) {
-        setCategoryCountryList(result.data);
+        setCategoryCountryList(result.data.categories);
+        setDescription(result.data.description);
         setRadarDataA((prev) => ({
           ...prev,
           radar: {
             ...prev.radar,
-            indicator: result.data.map((item) => ({
+            indicator: result.data.categories.map((item) => ({
               name: item.title,
               max: 100,
             })),
@@ -200,113 +201,6 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
       return name.slice(0, maxLength) + "...";
     }
     return name;
-  };
-
-  const comparismRender = () => {
-    let primaryHealthcare_scoreA = dataA?.health_social_service_score;
-    let primaryHealthcare_scoreB = dataB?.health_social_service_score;
-    let publicScoreA = dataA?.public_transit_score;
-    let publicScoreB = dataB?.public_transit_score;
-
-    let populationA = dataA?.population;
-    let populationB = dataB?.population;
-
-    let elderlyA = dataA?.population_65_plus;
-    let elderlyB = dataB?.population_65_plus;
-
-    let totalScoreA = dataA?.total_score;
-    let totalScoreB = dataB?.total_score;
-
-    let nameA = dataA?.name;
-    let nameB = dataB?.name;
-
-    const compareScores = (scoreA, scoreB, category) => {
-      if (nameA && nameB) {
-        if (scoreA > scoreB) {
-          return (
-            <label className="t14-regular">
-              The current {category} in {nameA} (<b>{scoreA}</b>) is{" "}
-              <b>higher</b> than in {nameB} (<b>{scoreB}</b>).
-            </label>
-          );
-        } else if (scoreA < scoreB) {
-          return (
-            <label className="t14-regular">
-              The current {category} in {nameA} (<b>{scoreA}</b>) is{" "}
-              <b>lower</b> than in {nameB} (<b>{scoreB}</b>).
-            </label>
-          );
-        } else {
-          return (
-            <label className="t14-regular">
-              The current {category} in {nameA} (<b>{scoreA}</b>) is equal to{" "}
-              {nameB} (<b>{scoreB}</b>).
-            </label>
-          );
-        }
-      } else if (nameA) {
-        return (
-          <label className="t14-regular">
-            The current {category} score in {nameA} is <b>{scoreA}</b>.
-          </label>
-        );
-      } else if (nameB) {
-        return (
-          <label className="t14-regular">
-            The current {category} score in {nameB} is <b>{scoreB}</b>.
-          </label>
-        );
-      } else {
-        return <p className="t14-regular">No data available for {category}.</p>;
-      }
-    };
-
-    return (
-      <div>
-        <p>
-          7 POI types are evaluated based on MOHT’s Healthy Precincts framework
-          in Singapore, each with a fixed radius buffer to determine coverage
-          percentage as a score. The number of POIs represents the count within
-          each subzone
-        </p>
-      </div>
-    );
-  };
-
-  const cityDescription = (sharedValue) => {
-    if (sharedValue === "ind-varanasi") {
-      return (
-        <div>
-          In the Old City area of Varanasi, six types of POIs—Healthcare
-          (Doctor, Pharmacy), Safety (Police, Fire Station), Tourism (Guest
-          House, Tourist Centre), Toilet (Public Toilet), Religious (Hindu
-          Temple, Ghats), and Parking (Parking facilities)—are evaluated per 100
-          × 100 meter cell, with the Total Number of POI representing the count
-          of POIs reachable within a 400-meter radius, and the Amenities Access
-          Score reflecting these counts normalized to a 0–100 scale, indicating
-          the ease of access to key facilities.
-        </div>
-      );
-    }
-
-    if (sharedValue === "jakarta") {
-      return (
-        <div>
-          In Jakarta, seven categories of Points of Interest (POIs) are assessed
-          within each district boundary: Healthcare (clinics and other
-          healthcare facilities), Safety (police and fire stations), Transport
-          (train and bus stations), Greenspace, Food (supermarkets and catering
-          services), Community (sports facilities and other community support
-          facilities), and Childcare (schools and preschools). For categories
-          that include two subcategories, scores are first calculated separately
-          for each subcategory and then averaged to produce the final category
-          score. The Total Number of POIs indicates the total count of all POIs
-          located within each boundary, provided for reference.
-        </div>
-      );
-    }
-
-    return <div>{comparismRender()}</div>;
   };
 
   const SummaryCard = ({ data, loading, dotColor }) => (
@@ -426,7 +320,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
       <ProgressBar dataA={dataA} dataB={dataB} />
       <br />
 
-      {cityDescription(sharedValue)}
+      <p>{description}</p>
       <br />
 
       <div className="title-with-icon">

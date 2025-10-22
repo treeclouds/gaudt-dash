@@ -454,7 +454,7 @@ const Summary = ({
         {!loadingsummaryPOI && summaryPOI && summaryPOI?.poi?.length > 0
           ? summaryPOI?.poi
               ?.filter((item) =>
-                categoryCountryList?.some(
+                categoryCountryList?.categories?.some(
                   (cat) => cat?.category === item?.category
                 )
               )
