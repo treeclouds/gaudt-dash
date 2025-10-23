@@ -129,10 +129,10 @@ const Summary = ({
           <Table>
             <TableHead>
               <TableRow>
-                <TableHeader>Route</TableHeader>
-                <TableHeader>Type</TableHeader>
-                <TableHeader $align="right">Time</TableHeader>
-                <TableHeader $align="right">Distance</TableHeader>
+                <TableHeader $align="center">Route</TableHeader>
+                <TableHeader $align="center">Type</TableHeader>
+                <TableHeader $align="center">Time</TableHeader>
+                <TableHeader $align="center">Distance</TableHeader>
               </TableRow>
             </TableHead>
             <tbody>
@@ -142,9 +142,9 @@ const Summary = ({
                 return (
                   <TableRow key={route.rank}>
                     <TableCell>
-                      <RouteLabel>Rank {route.rank}</RouteLabel>
+                      <RouteLabel>{route.rank}</RouteLabel>
                     </TableCell>
-                    <TableCell>
+                    <TableCell $align="center">
                       <TypeBadge $bgColor={colors.light}>
                         {route.route_type}
                       </TypeBadge>
