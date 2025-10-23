@@ -334,6 +334,8 @@ export const TableCell = styled.td`
 export const RouteLabel = styled.span`
   font-weight: 500;
   color: #111827;
+  display: flex;
+  justify-content: center;
 `;
 
 export const TypeBadge = styled.span`
