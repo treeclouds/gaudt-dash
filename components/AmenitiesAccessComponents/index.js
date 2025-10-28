@@ -73,6 +73,7 @@ const AccessibilityMenu = () => {
   const [searching, setSearching] = useState("");
   const [searchingAreaB, setSearchingAreaB] = useState("");
   const [miniReload, setMiniReload] = useState(false);
+  const { sharedValue, cityDetail } = useSharedState();
 
   const [resultDataSearch, setResultDataSearch] = useState(null);
   const [resultDataSearchB, setResultDataSearchB] = useState(null);
@@ -299,8 +300,6 @@ const AccessibilityMenu = () => {
       };
     }
   }, [mapRef.current, clickMode]);
-
-  const { sharedValue, cityDetail } = useSharedState();
 
   useEffect(() => {
     if (

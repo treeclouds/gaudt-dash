@@ -138,7 +138,18 @@ const MapAffordabilityCost = ({
     countyName: "",
     color: "#FFF",
   });
+  const selectedOrigin = (origin && origin.OBJECTID) || "";
+  const selectedDestination = (destination && destination.OBJECTID) || "";
 
+  const filterOrigin = useMemo(
+    () => ["in", "OBJECTID", selectedOrigin],
+    [selectedOrigin]
+  );
+
+  const filterDestination = useMemo(
+    () => ["in", "OBJECTID", selectedDestination],
+    [selectedDestination]
+  );
   function styleMap() {
     const values = [];
     const filterLayer =
@@ -263,19 +274,6 @@ const MapAffordabilityCost = ({
       },
     };
   }
-
-  const selectedOrigin = (origin && origin.OBJECTID) || "";
-  const selectedDestination = (destination && destination.OBJECTID) || "";
-
-  const filterOrigin = useMemo(
-    () => ["in", "OBJECTID", selectedOrigin],
-    [selectedOrigin]
-  );
-
-  const filterDestination = useMemo(
-    () => ["in", "OBJECTID", selectedDestination],
-    [selectedDestination]
-  );
 
   function getColor(d) {
     return d > listGrade[7]

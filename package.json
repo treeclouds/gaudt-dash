@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@babel/runtime": "^7.23.0",
     "@emotion/react": "^11.11.1",
     "@emotion/styled": "^11.11.0",
     "@flowmap.gl/core": "^7.3.4",
@@ -46,7 +47,7 @@
     "moment": "^2.29.4",
     "moment-timezone": "^0.5.43",
     "nebula.gl": "^1.0.4",
-    "next": "^13.4.4-canary.0",
+    "next": "^14.0.0",
     "next-google-fonts": "^2.2.0",
     "next-translate": "^1.0.0-experimental.18",
     "papaparse": "^5.4.1",
@@ -67,6 +68,9 @@
     "universal-cookie": "^4.0.4"
   },
   "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
     "@types/pdfjs-dist": "^2.10.378",
     "autoprefixer": "^10.4.15",
     "babel-plugin-styled-components": "^2.1.4",

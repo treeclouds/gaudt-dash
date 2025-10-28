@@ -36,6 +36,7 @@ import Loading from "react-loading";
 const AccessibilityMenu = () => {
   const [miniReload, setMiniReload] = useState(false);
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  const { sharedValue, cityDetail } = useSharedState();
 
   const [zoom, setZoom] = useState(14);
 
@@ -157,8 +158,6 @@ const AccessibilityMenu = () => {
   }, [finalDemandParameter, sharedValue]);
 
   const mapRef = useRef(null);
-
-  const { sharedValue, cityDetail } = useSharedState();
 
   useEffect(() => {
     if (

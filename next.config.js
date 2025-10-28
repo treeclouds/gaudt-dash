@@ -6,6 +6,9 @@ const IP_API_URL = "http://ip-api.com/json/"; // The base URL of your IP-API
 
 module.exports = {
   ...nextTranslate(),
+  compiler: {
+    styledComponents: true,
+  },
   transpilePackages: ["@deck.gl/layers", "@mapbox/tiny-sdf"],
   experimental: {
     esmExternals: "loose",

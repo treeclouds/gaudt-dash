@@ -1,6 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from "react";
 import * as PDFJS from "pdfjs-dist/build/pdf";
-
 
 PDFJS.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS.version}/pdf.worker.min.js`;
 
@@ -15,9 +14,9 @@ const PDFViewer = ({ pdfUrl }) => {
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
         const page = await pdf?.getPage(pageNumber);
 
-        const viewport = page?.getViewport({ scale: 1 }); // Set the initial scale to 1
+        let viewport = page?.getViewport({ scale: 1 }); // Set the initial scale to 1
 
-        const canvas = document?.createElement('canvas');
+        const canvas = document?.createElement("canvas");
         pdfContainerRef?.current?.appendChild(canvas);
 
         // Calculate the scale factor to fit the page to 100vw
@@ -31,7 +30,7 @@ const PDFViewer = ({ pdfUrl }) => {
         canvas.height = viewport?.height;
 
         const renderContext = {
-          canvasContext: canvas.getContext('2d'),
+          canvasContext: canvas.getContext("2d"),
           viewport,
         };
 
@@ -42,8 +41,7 @@ const PDFViewer = ({ pdfUrl }) => {
     renderPDF();
   }, [pdfUrl]);
 
-  return <div ref={pdfContainerRef}></div>
-
+  return <div ref={pdfContainerRef}></div>;
 };
 
 export default PDFViewer;
