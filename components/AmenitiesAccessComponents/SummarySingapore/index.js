@@ -112,13 +112,13 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     const getCategoryListCountry = async () => {
       const result = await getPOICategorySimulationFunction(sharedValue);
       if (isMounted && result.status === 200) {
-        setCategoryCountryList(result.data.categories);
-        setDescription(result.data.description);
+        setCategoryCountryList(result.data);
+
         setRadarDataA((prev) => ({
           ...prev,
           radar: {
             ...prev.radar,
-            indicator: result.data.categories.map((item) => ({
+            indicator: result.data.map((item) => ({
               name: item.title,
               max: 100,
             })),

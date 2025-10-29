@@ -8,6 +8,7 @@ import {
   MultiModalAccess,
   AmenityDemandComponents,
   FeatureGuard,
+  SimulationAccessibilityVaranasi,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -133,6 +134,7 @@ const Accessibility = () => {
           ) : (
             <SimulationAccessibility />
           )}
+          {/* <SimulationAccessibilityVaranasi /> */}
         </FeatureGuard>
       );
     } else if (slug === "multimodal-access") {

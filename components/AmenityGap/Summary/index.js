@@ -111,7 +111,7 @@ const Summary = ({ setFinalDemandParameter }) => {
             onChange={handleChange}
             style={{ background: "white", border: "1px solid" }}
           >
-            {categoryList?.categories?.map((val) => (
+            {categoryList?.map((val) => (
               <MenuItem key={val.description} value={val.category}>
                 {val.title}
               </MenuItem>
