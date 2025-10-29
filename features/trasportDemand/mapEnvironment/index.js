@@ -9,7 +9,9 @@ import {
   Source,
 } from "react-map-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { DeckGL, FlyToInterpolator } from "@deck.gl/react";
+// Ubah baris 9 menjadi:
+import { DeckGL } from "@deck.gl/react";
+import { FlyToInterpolator } from "@deck.gl/core";
 import { GeoJsonLayer, PolygonLayer } from "@deck.gl/layers";
 import { getGeoJsonPerRoad, liveTraffic } from "../../../api";
 import { scaleThreshold } from "d3-scale";
@@ -376,11 +378,10 @@ function LegendMap() {
         // paddingTop: 0,
       }}
     >
-      <div className="fw-bold fs-6">Transport Data
-      </div>  
-    
+      <div className="fw-bold fs-6">Transport Data</div>
+
       <div className="d-flex mt-1 ">
-        <div style={{ width: "50%"}}>
+        <div style={{ width: "50%" }}>
           <div
             style={{
               width: "100%",
@@ -390,7 +391,7 @@ function LegendMap() {
           />
           <TextInput fontSize={12} value={"Demand"} />
         </div>
-        <div style={{ marginLeft: 3 ,width: "50%"}}>
+        <div style={{ marginLeft: 3, width: "50%" }}>
           <div
             style={{
               width: "100%",
