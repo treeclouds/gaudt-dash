@@ -15,6 +15,7 @@ import {
   getDirectionAPIFunction,
   getDirectionDetailsTransitOrDrivingFunction,
   postRoutePlannerAlternatifeFunction,
+  postRoutePlannerAlternatifeFunctionV3,
   postSpaceSyntaxFunction,
 } from "../../api/saga";
 import Image from "next/image";
@@ -41,6 +42,10 @@ const RoadPlanner = () => {
   const [isClick, setIsClick] = useState(false);
   const [origin, setOrigin] = useState(null);
   const [destination, setDestination] = useState(null);
+
+  const [esriRoute, setEsriRoute] = useState(null); // V3 ESRI route
+  const [esriIconMap, setEsriIconMap] = useState(null); // V3 ESRI icon map
+  const [summaryEsriSection, setSummaryEsriSection] = useState([]); // V3 ESRI summary
   const handleMapClick = (event) => {
     setIsClick(true);
     if (clickMode === "start") {
@@ -86,12 +91,12 @@ const RoadPlanner = () => {
         return "/icons/Others_square.svg";
     }
   };
-
   useEffect(() => {
     if (startPoint && endPoint) {
-      const fetchData = async () => {
+      // Fetch V2 API (existing/stable)
+      const fetchV2Routes = async () => {
         try {
-          let payload = {
+          const payload = {
             city: sharedValue,
             origin: startPoint,
             destination: endPoint,
@@ -100,37 +105,72 @@ const RoadPlanner = () => {
             payload
           );
 
-          console.log("drivingResult", drivingResult);
-
           const amenitiesGeoJSON = {
             type: "FeatureCollection",
-            features: drivingResult.data.amenities.map((item) => ({
+            features: drivingResult.data.amenities.features.map((item) => ({
               type: "Feature",
               geometry: item.geometry,
               properties: {
-                name: item.name,
-                category: item.category,
-                place_id: item.place_id,
+                name: item.properties.name,
+                category: item.properties.category,
+                place_id: item.properties.place_id,
               },
             })),
           };
 
-          console.log("amenitiesGeoJSON", amenitiesGeoJSON);
-
+          console.log("✅ V2 Driving Result:", drivingResult);
           setMapIcon(amenitiesGeoJSON);
-          setMapDirectionDriving(drivingResult?.data?.geojson);
+          setMapDirectionDriving(drivingResult?.data?.route);
           setSummarySection(drivingResult?.data);
         } catch (err) {
-          console.error("Error:", err);
+          console.error("❌ V2 Error:", err);
         }
       };
 
-      fetchData();
+      // Fetch V3 API (new ESRI)
+      const fetchV3EsriRoute = async () => {
+        try {
+          const payload = {
+            city: sharedValue,
+            stops: `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`,
+          };
+          const esriResult = await postRoutePlannerAlternatifeFunctionV3(
+            payload
+          );
+
+          console.log("✅ V3 ESRI Result:", esriResult);
+
+          // Store ESRI route separately
+          setEsriRoute(esriResult?.data?.route); // New state for ESRI
+          const amenitiesGeoJSON = {
+            type: "FeatureCollection",
+            features: esriResult.data.amenities.features.map((item) => ({
+              type: "Feature",
+              geometry: item.geometry,
+              properties: {
+                name: item.properties.name,
+                category: item.properties.category,
+                place_id: item.properties.place_id,
+              },
+            })),
+          };
+
+          setEsriIconMap(amenitiesGeoJSON);
+          setSummaryEsriSection(esriResult?.data);
+        } catch (err) {
+          console.error("❌ V3 ESRI Error:", err);
+        }
+      };
+
+      // Call both independently
+      fetchV2Routes();
+      fetchV3EsriRoute();
     }
 
     return () => {
       setDirection(null);
       setMapDirectionDriving(null);
+      setEsriRoute(null); // Clear ESRI route
     };
   }, [startPoint, endPoint]);
 
@@ -409,50 +449,61 @@ const RoadPlanner = () => {
               }}
             />
           </Source>
+
+          <Source id="esriRoute" type="geojson" data={esriRoute}>
+            <Layer
+              id="esriRouteLayer"
+              type="line"
+              paint={{
+                "line-color": "#8B5CF6", // Purple
+                "line-width": 6,
+                "line-opacity": 0.9,
+                "line-offset": -8, // Opposite side
+              }}
+            />
+          </Source>
         </>
       ) : null}
 
-      {/* {mapIcon && (
-        <Source id="amenities-icon" type="geojson" data={mapIcon}>
-          <Layer
-            id="amenities-layer-icon"
-            type="symbol"
-            layout={{
-              "icon-image": [
-                "match",
-                ["get", "category"],
-                "healthcare",
-                "hospital",
-                "emergency",
-                "emergency",
-                "toilet",
-                "toilet",
-                "recreational",
-                "lodging",
-                "religious",
-                "place-of-worship",
-                "parking",
-                "parking",
-                "marker", // default
-              ],
-              "icon-size": 1,
-              "icon-allow-overlap": true,
-              "icon-ignore-placement": true,
-              "text-field": ["get", "name"],
-              "text-size": 12,
-              "text-offset": [0, 1],
-              "text-anchor": "top",
-            }}
-            paint={{
-              "text-color": "#000000",
-              "text-halo-color": "#ffffff",
-              "text-halo-width": 1,
-            }}
-          />
-        </Source>
-      )} */}
-
       {mapIcon?.features?.map((feature, index) => {
+        const iconSize = Math.max(15, Math.min(30, viewport.zoom * 2));
+
+        return (
+          <Marker
+            key={`amenity-${index}`}
+            longitude={feature.geometry.coordinates[0]}
+            latitude={feature.geometry.coordinates[1]}
+            offsetTop={-15}
+            offsetLeft={-15}
+          >
+            <div style={{ cursor: "pointer", textAlign: "center" }}>
+              <Image
+                src={`/icons_maki/${feature.properties.category}.svg`}
+                alt={feature.properties.name}
+                width={iconSize}
+                height={iconSize}
+              />
+              {viewport.zoom >= 14 && (
+                <div
+                  style={{
+                    fontSize: "9px",
+                    backgroundColor: "white",
+                    padding: "1px 3px",
+                    borderRadius: "2px",
+                    whiteSpace: "nowrap",
+                    boxShadow: "0 1px 2px rgba(0,0,0,0.2)",
+                    marginTop: "2px",
+                  }}
+                >
+                  {feature.properties.name}
+                </div>
+              )}
+            </div>
+          </Marker>
+        );
+      })}
+
+      {esriIconMap?.features?.map((feature, index) => {
         const iconSize = Math.max(15, Math.min(30, viewport.zoom * 2));
 
         return (
@@ -547,6 +598,7 @@ const RoadPlanner = () => {
           filter={filter}
           setFilter={setFilter}
           summarySection={summarySection}
+          summaryEsriSection={summaryEsriSection}
         />
       ) : (
         <EmptyContent />

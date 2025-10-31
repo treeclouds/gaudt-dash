@@ -38,12 +38,14 @@ const Summary = ({
   labelsearchDestination,
   isClick,
   summarySection,
+  summaryEsriSection,
 }) => {
-  const { Destination, Origin } =
-    summarySection?.geojson?.features[0]?.properties || {};
+  const { destination, origin } =
+    summarySection?.route?.features[0]?.properties || {};
 
-  let end_address = Destination;
-  let start_address = Origin;
+  console.log("summaryEsriSection", summaryEsriSection);
+  let end_address = destination;
+  let start_address = origin;
   const [expandedRoutes, setExpandedRoutes] = useState([1]);
   const toggleRoute = (rank) => {
     setExpandedRoutes((prev) =>
@@ -51,7 +53,19 @@ const Summary = ({
     );
   };
 
-  const groupedByRank = (summarySection?.geojson?.features || []).reduce(
+  const groupedByRank = (summarySection?.route?.features || []).reduce(
+    (acc, feature) => {
+      const rank = feature.properties.rank;
+      if (!acc[rank]) {
+        acc[rank] = [];
+      }
+      acc[rank].push(feature);
+      return acc;
+    },
+    {}
+  );
+
+  const groupedByEsriRank = (summaryEsriSection?.route?.features || []).reduce(
     (acc, feature) => {
       const rank = feature.properties.rank;
       if (!acc[rank]) {
@@ -83,7 +97,27 @@ const Summary = ({
       };
     });
 
+  const routesEsri = Object.keys(groupedByEsriRank)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .map((rank) => {
+      const features = groupedByEsriRank[rank];
+      const props = features[0].properties;
+
+      return {
+        rank,
+        route_type: props.route_type,
+        total_duration_min: props.total_duration_min,
+        total_distance_km: props.total_distance_km,
+        amenities_count: props.amenities_count,
+        amenities_category: props.amenities_category,
+        steps: features.length,
+        features: features, // simpan untuk map nanti
+      };
+    });
+
   console.log("Routes:", routes);
+  console.log("routesEsri:", routesEsri);
 
   return (
     <Wrapper>
@@ -137,6 +171,33 @@ const Summary = ({
             </TableHead>
             <tbody>
               {routes.map((route) => {
+                const colors = getRouteColor(route.rank);
+
+                return (
+                  <TableRow key={route.rank}>
+                    <TableCell>
+                      <RouteLabel>{route.rank}</RouteLabel>
+                    </TableCell>
+                    <TableCell $align="center">
+                      <TypeBadge $bgColor={colors.light}>
+                        {route.route_type}
+                      </TypeBadge>
+                    </TableCell>
+                    <TableCell $align="right">
+                      <ValueText>
+                        {route.total_duration_min.toFixed(1)} min
+                      </ValueText>
+                    </TableCell>
+                    <TableCell $align="right">
+                      <ValueText>
+                        {route.total_distance_km.toFixed(2)} km
+                      </ValueText>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+
+              {routesEsri.map((route) => {
                 const colors = getRouteColor(route.rank);
 
                 return (
@@ -228,12 +289,68 @@ const Summary = ({
               </RouteCard>
             );
           })}
+
+          {routesEsri.map((route) => {
+            const colors = getRouteColor(route.rank);
+            const isExpanded = expandedRoutes.includes(route.rank);
+
+            return (
+              <RouteCard key={route.rank}>
+                <RouteHeader
+                  onClick={() => toggleRoute(route.rank)}
+                  $bgColor={colors.light}
+                  $borderColor={colors.primary}
+                >
+                  <RouteHeaderContent>
+                    <RouteHeaderTop>
+                      <RouteTitle>Route {route.rank}</RouteTitle>
+                      <RouteBadge $bgColor={colors.primary}>
+                        {route.route_type}
+                      </RouteBadge>
+                    </RouteHeaderTop>
+                    <RouteMeta>
+                      {route.total_duration_min.toFixed(1)} min ·{" "}
+                      {route.total_distance_km.toFixed(2)} km
+                    </RouteMeta>
+                  </RouteHeaderContent>
+                  {isExpanded ? (
+                    <ChevronUp style={{ color: colors.primary }} size={20} />
+                  ) : (
+                    <ChevronDown style={{ color: colors.primary }} size={20} />
+                  )}
+                </RouteHeader>
+
+                {isExpanded && (
+                  <DirectionsList>
+                    {route?.features?.map((direction, index) => (
+                      <DirectionItem
+                        key={index}
+                        $isFirst={index === 0}
+                        $borderColor={colors.primary}
+                      >
+                        <StepCircle
+                          $bgColor={colors.light}
+                          $borderColor={colors.primary}
+                          $color={colors.primary}
+                        >
+                          {index + 1}
+                        </StepCircle>
+                        <DirectionText>
+                          {direction?.properties?.instruction}
+                        </DirectionText>
+                      </DirectionItem>
+                    ))}
+                  </DirectionsList>
+                )}
+              </RouteCard>
+            );
+          })}
         </RoutesWrapper>
       </DirectionContainer>
       <br />
 
       <DirectionTitle>Point of Interest </DirectionTitle>
-      <POIComponent routes={routes} />
+      <POIComponent routesEsri={routesEsri} routes={routes} />
     </Wrapper>
   );
 };

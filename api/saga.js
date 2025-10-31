@@ -888,3 +888,16 @@ export async function postRoutePlannerAlternatifeFunction(param) {
       });
   });
 }
+
+export async function postRoutePlannerAlternatifeFunctionV3(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/nkroute_v3`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
