@@ -120,7 +120,7 @@ const Accessibility = () => {
     } else if (slug === "simulation") {
       return (
         <FeatureGuard enabled={amenities_gap_simulator}>
-          {/* {sharedValue === "ind-varanasi" ? (
+          {sharedValue === "ind-varanasi" ? (
             <iframe
               src="https://lookerstudio.google.com/embed/reporting/c3ac82ce-ef13-4928-9f50-5f1f9e9d658d"
               style={{
@@ -133,8 +133,8 @@ const Accessibility = () => {
             />
           ) : (
             <SimulationAccessibility />
-          )} */}
-          <SimulationAccessibilityVaranasi />
+          )}
+          {/* <SimulationAccessibilityVaranasi /> */}
         </FeatureGuard>
       );
     } else if (slug === "multimodal-access") {
