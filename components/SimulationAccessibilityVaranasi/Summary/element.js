@@ -306,3 +306,144 @@ export const WrapperCalculation = styled.div`
     }};
   }
 `;
+
+export const DetailChartWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 100%;
+  border-radius: 15px;
+  padding: 1rem;
+  margin-top: 1rem;
+  background-color: white;
+  border: 1px solid #d0d5dd;
+
+  hr {
+    margin: 0.5rem -1rem;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    padding-bottom: 0.5rem;
+  }
+
+  .header-title {
+    text-align: center;
+    min-width: 100px;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dashed #d0d5dd;
+    padding: 0.75rem 0;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .category-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .category-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .category-value {
+    text-align: center;
+    font-weight: 600;
+    min-width: 100px;
+    color: #344054;
+  }
+`;
+
+export const GapsChartWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 100%;
+  border-radius: 15px;
+  padding: 1rem;
+  margin-top: 1rem;
+  background-color: white;
+  border: 1px solid #d0d5dd;
+
+  hr {
+    margin: 0.5rem -1rem;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    padding-bottom: 0.5rem;
+  }
+
+  .header-title {
+    text-align: center;
+    min-width: 120px;
+  }
+
+  .gaps-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dashed #d0d5dd;
+    padding: 0.75rem 0;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .category-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+    flex: 1;
+    text-transform: capitalize;
+  }
+
+  .category-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .gap-value {
+    text-align: center;
+    font-weight: 600;
+    min-width: 120px;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+
+    &.positive {
+      color: #16a34a;
+      background-color: #f0fdf4;
+    }
+
+    &.negative {
+      color: #dc2626;
+      background-color: #fef2f2;
+    }
+
+    &.neutral {
+      color: #64748b;
+      background-color: #f8fafc;
+    }
+  }
+`;

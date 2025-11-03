@@ -17,7 +17,7 @@ const MobaPage = () => {
   return (
     <div>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
-      <Navbar title="MobaDAS-staging" handleDrawerOpen={handleDrawerOpen} />
+      <Navbar title="MobaDAS" handleDrawerOpen={handleDrawerOpen} />
 
       {/* Comment dulu komponen MobaDAS */}
       {/* <MobaDAS /> */}

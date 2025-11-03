@@ -3,6 +3,7 @@ import Button from "@mui/material/Button";
 import Skeleton from "@mui/material/Skeleton";
 import Switch from "@mui/material/Switch";
 import Image from "next/image";
+import { TextField } from "@mui/material";
 import React, { useEffect, useRef, useState } from "react";
 import { postSimulationFunction } from "../../../api/saga";
 import {
@@ -10,8 +11,11 @@ import {
   SummaryWrapper,
   Wrapper,
   WrapperCalculation,
+  GapsChartWrapper,
+  DetailChartWrapper,
 } from "./element";
 import { useSharedState } from "../../../context/SharedStateContext";
+import { CustomTooltip } from "../../../utils/formatter";
 const SummaryList = ({
   miniReload,
   type,
@@ -26,43 +30,33 @@ const SummaryList = ({
 }) => {
   const [modifyPOI, setModifyPOI] = useState(false);
   const [value, setValue] = useState(0);
-  const [deleteCategory, setDeleteCategory] = useState(false);
+  const [deleteCategory, setDeleteCategory] = useState(true);
   const [modifyNumberPoi, setModifyNumberPoi] = useState(false);
 
-  const incrementNumber = (category) => {
-    setMiniReload(!miniReload);
-    setModifyNumberPoi(true);
-    if (value < 10) {
-      setValue((prevNumber) => {
-        const newValue = prevNumber + 1;
-        return newValue;
-      });
-
-      setNewPOI((prevPOI) => {
-        const currentValue = prevPOI[category] || 0;
-        const newValue = currentValue + 1;
-        return {
-          ...prevPOI,
-          [category]: newValue,
-        };
-      });
-    }
+  // Helper function to format number with commas
+  const formatNumberWithCommas = (num) => {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   };
 
-  const decreaseNumber = (category) => {
+  const handleTextFieldChange = (category, inputValue) => {
     setMiniReload(!miniReload);
     setModifyNumberPoi(true);
 
-    setValue((prevNumber) => {
-      const newValue = prevNumber - 1;
-      return newValue;
-    });
+    // Remove commas for parsing
+    const cleanValue = inputValue.replace(/,/g, "");
+
+    // Parse input, default to 0 if invalid
+    const numValue = parseInt(cleanValue) || 0;
+
+    // Remove limit, just keep minimum 0
+    const finalValue = Math.max(0, numValue);
+
+    setValue(finalValue);
+
     setNewPOI((prevPOI) => {
-      const currentValue = prevPOI[category] || 0;
-      const newValue = currentValue - 1;
       return {
         ...prevPOI,
-        [category]: newValue,
+        [category]: finalValue,
       };
     });
   };
@@ -70,7 +64,7 @@ const SummaryList = ({
   const editPoi = (category) => {
     setMiniReload(!miniReload);
     setModifyPOI(true);
-    setValue(1); // Start from 1 when editing
+    setValue(1);
     setModifyNumberPoi(true);
     setNewPOI((prevPOI) => {
       return {
@@ -79,6 +73,7 @@ const SummaryList = ({
       };
     });
   };
+
   const initialRender = useRef(true);
   useEffect(() => {
     if (initialRender.current) {
@@ -167,12 +162,32 @@ const SummaryList = ({
           />
         </div>
         <div className="title-score" style={{ float: "right" }}>
-          {modifyPOI && value > 0 ? (
-            <div className="modify-section no-select">
-              <span onClick={() => decreaseNumber(data.category)}> - </span>
-              <label> {value} </label>
-              <span onClick={() => incrementNumber(data.category)}> + </span>
-            </div>
+          {modifyPOI && value >= 0 ? (
+            <TextField
+              type="text"
+              value={formatNumberWithCommas(value)}
+              onChange={(e) =>
+                handleTextFieldChange(data.category, e.target.value)
+              }
+              size="small"
+              inputProps={{
+                style: { textAlign: "center" },
+              }}
+              sx={{
+                width: "120px",
+                "& .MuiOutlinedInput-root": {
+                  "& fieldset": {
+                    borderColor: "#d0d5dd",
+                  },
+                  "&:hover fieldset": {
+                    borderColor: "#98a2b3",
+                  },
+                  "&.Mui-focused fieldset": {
+                    borderColor: "var(--primary-color)",
+                  },
+                },
+              }}
+            />
           ) : (
             <div>
               <button
@@ -191,7 +206,6 @@ const SummaryList = ({
 const Summary = ({
   categoryCountryList,
   streetName,
-  poiData,
   loadingsummaryPOI,
   summaryPOI,
   generateTotalScoreProps,
@@ -205,7 +219,15 @@ const Summary = ({
   const [reset, setReset] = useState(null);
   const [newSummaryPOI, setNewSummaryPOI] = useState([]);
   const { sharedValue } = useSharedState();
-
+  const dummyGapsData = {
+    gaps: {
+      healthcare: -13.1,
+      parking: 5.2,
+      safety: 0.4,
+      toilet: 0.2,
+      tourism: -0.18,
+    },
+  };
   const [totalUpdatePOI, setTotalUpdatePOI] = useState(0);
   const initialData = [
     {
@@ -265,10 +287,6 @@ const Summary = ({
       title: "Sports",
     },
   ];
-
-  useEffect(() => {
-    setNewPOI({});
-  }, [poiData]);
 
   useEffect(() => {
     setReset(true);
@@ -363,11 +381,9 @@ const Summary = ({
       <p className="t18-semibold">Selected Area </p>
       <div style={{ display: "flex", flexDirection: "row", gap: "0.51rem" }}>
         <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
-        <p className="t14-bold">
-          {poiData?.metadata?.placename?.text || streetName || "..."}
-        </p>
+        <p className="t14-bold">{streetName || "..."}</p>
       </div>
-      <p className="t16-semibold">Amenities Access Score</p>
+      {/* <p className="t16-semibold">Amenities Access Score</p>
       <WrapperCalculation
         currentTotal={summaryPOI?.average_score}
         totalNewScore={totalNewScore}
@@ -401,7 +417,7 @@ const Summary = ({
           </div>
         </div>
       </WrapperCalculation>
-      <br />
+      <br /> */}
 
       <p className="t14-bold">
         General POIs within 400 m radius
@@ -451,11 +467,10 @@ const Summary = ({
         </div>
       )}
       <ContentWrapper>
-        {console.log("summaryPOI", summaryPOI)}
         {!loadingsummaryPOI && summaryPOI && summaryPOI?.poi?.length > 0
           ? summaryPOI?.poi
               ?.filter((item) =>
-                categoryCountryList?.categories?.some(
+                categoryCountryList?.some(
                   (cat) => cat?.category === item?.category
                 )
               )
@@ -505,6 +520,76 @@ const Summary = ({
               );
             })}
       </ContentWrapper>
+
+      <p className="t14-bold">
+        Total POIs within 400 m radius
+        <br />
+        <span
+          className="t12-regular"
+          style={{ fontWeight: "normal", color: "grey" }}
+        >
+          <i>Public Safety POIs within 5Km radius</i>
+        </span>
+      </p>
+      <DetailChartWrapper className="detail-chart-grid">
+        <div className="header">
+          <div>POI</div>
+          <div className="header-title">Total</div>
+        </div>
+        <hr />
+
+        {summaryPOI?.poi
+          ?.filter((item) =>
+            categoryCountryList?.some((cat) => cat?.category === item?.category)
+          )
+          .map((val, index) => (
+            <div key={`row-${index}`} className="detail-row">
+              <div className="category-label">
+                <img
+                  src={`/icons_maki/${val.category}.svg`}
+                  alt={val.category}
+                  onError={(e) => (e.currentTarget.src = "/icons/close.svg")}
+                  className="category-icon"
+                />
+                {val.title}
+              </div>
+              <div className="category-value">{val.poi_count}</div>
+            </div>
+          ))}
+      </DetailChartWrapper>
+
+      <GapsChartWrapper>
+        <div className="header">
+          <div>Category</div>
+          <div className="header-title">Gap Score</div>
+        </div>
+        <hr />
+
+        {dummyGapsData?.gaps &&
+          Object.entries(dummyGapsData.gaps).map(([category, value], index) => {
+            const numValue = parseFloat(value);
+            const valueClass =
+              numValue > 0 ? "positive" : numValue < 0 ? "negative" : "neutral";
+
+            return (
+              <div key={`gap-${index}`} className="gaps-row">
+                <div className="category-label">
+                  <img
+                    src={`/icons_maki/${category}.svg`}
+                    alt={category}
+                    onError={(e) => (e.currentTarget.src = "/icons/close.svg")}
+                    className="category-icon"
+                  />
+                  {category}
+                </div>
+                <div className={`gap-value ${valueClass}`}>
+                  {numValue > 0 ? "+" : ""}
+                  {numValue.toFixed(2)}
+                </div>
+              </div>
+            );
+          })}
+      </GapsChartWrapper>
     </Wrapper>
   );
 };

@@ -78,7 +78,6 @@ const AccessibilityMenu = () => {
   const [loadingsummaryPOI, setLoadingsummaryPOI] = useState(true);
 
   // Other State
-  const [poiData, setPoiData] = useState(null);
   const [streetName, setStreetName] = useState("");
   const [totalNewScore, setTotalNewScore] = useState(0);
   const [miniReload, setMiniReload] = useState(false);
@@ -237,23 +236,11 @@ const AccessibilityMenu = () => {
           sharedValue
         );
       if (summaryResult.status === 200) {
-        console.log(summaryResult);
         setSummaryPOI(summaryResult.data);
         setLoadingsummaryPOI(false);
       }
 
-      // POI General Info
-      const poiResult = await getPOIFunction(
-        {
-          limit: 50,
-          radius: 400,
-          location: `${viewport.longitude},${viewport.latitude}`,
-        },
-        token
-      );
-      if (poiResult.status === 200) {
-        setPoiData(poiResult.data);
-      }
+      console.log("Summary Result:", summaryResult);
 
       // Street Name
       const reverseData = await getReverseGeocodingFunction({
@@ -271,7 +258,7 @@ const AccessibilityMenu = () => {
         sharedValue
       );
       const url =
-        choroplethResult.data.url + `?request_time=${moment().format()}`;
+        choroplethResult?.data?.url + `?request_time=${moment().format()}`;
       const response = await fetch(url);
       const data = await response.json();
       setGeojsonData(data);
@@ -288,7 +275,6 @@ const AccessibilityMenu = () => {
     fetchAllData();
 
     return () => {
-      setPoiData(null);
       setCategoryCountryList([]);
       setDeletedCategory([]);
       setTotalNewScore(0);
@@ -450,7 +436,6 @@ const AccessibilityMenu = () => {
         generateTotalScoreProps={{ totalNewScore, setTotalNewScore }}
         streetName={streetName}
         summaryPOI={summaryPOI}
-        poiData={poiData}
         viewport={viewport}
         loadingsummaryPOI={loadingsummaryPOI}
         setDeletedCategory={setDeletedCategory}
