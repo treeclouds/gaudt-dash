@@ -901,3 +901,21 @@ export async function postRoutePlannerAlternatifeFunctionV3(param) {
       });
   });
 }
+
+export async function getDescriptionAmenitiesAccessFunction(
+  city = "singapore",
+  page = "amenities-access"
+) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/placeholder?dashboard=${page}&city=${city}`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

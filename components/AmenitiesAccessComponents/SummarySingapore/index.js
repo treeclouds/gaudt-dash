@@ -4,6 +4,7 @@ import { Box } from "@mui/material";
 import ReactEcharts from "echarts-for-react";
 import { useEffect, useState } from "react";
 import {
+  getDescriptionAmenitiesAccessFunction,
   getPOICategorySimulationFunction,
   getSummaryDetailNewGoodCityFunction,
 } from "../../../api/saga";
@@ -17,10 +18,10 @@ import {
   WalkScoreWrapper,
   Wrapper,
 } from "./element";
-
+import { useParams } from "next/navigation";
 const Summary = ({ globalAreaA, globalAreaB }) => {
   const { sharedValue } = useSharedState();
-
+  const params = useParams();
   const data = [
     { name: "Healthcare", max: 100, value: 50 },
     { name: "Community", max: 100, value: 50 },
@@ -127,7 +128,16 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
       }
     };
 
+    const getDescription = async () => {
+      const result = await getDescriptionAmenitiesAccessFunction(
+        sharedValue,
+        params.slug
+      );
+      setDescription(result.data.amenities_access_description || "");
+    };
+
     getCategoryListCountry();
+    getDescription();
 
     return () => {
       isMounted = false;
