@@ -1,40 +1,61 @@
 import React, { useState, useEffect } from "react";
 import {
   FeatureGuard,
-  CityDataComponent,
   MenuNavCrowd,
   NotSupportedPage,
-  AmenitiesLossSimulator,
-  Reachability,
-  RoadDiversionComponent,
-  CrowdManagement,
+  CrowdFlowRate,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
 import { useRouter } from "next/router";
 import { useSharedState } from "../../context/SharedStateContext";
-import { WrapperIframe } from "../../components/DRTSitesAnalytics/element";
 
 const Accessibility = () => {
   const router = useRouter();
   const { cityDetail } = useSharedState();
-  const subFeatures =
-    cityDetail?.section_visibility?.explore_infrastructure?.hazard_analytics
-      ?.sub_features || {};
 
   const MenuList = [
     {
-      name: "Crowd Management",
-      icon: "/icons/monitorActive.svg",
+      name: "Crowd Flow Rate",
+      icon: "/icons/people-movement-icon.svg",
       slug: "main",
+      isEnabled: true,
+    },
+    {
+      name: "Crowd Velocity",
+      icon: "/icons/afford-icon.svg",
+      slug: "crowd-velocity",
+      isEnabled: true,
+    },
+    {
+      name: "Crowd Density Analysis",
+      icon: "/icons/policy-icon.svg",
+      slug: "crowd-density-analysis",
+      isEnabled: true,
+    },
+    {
+      name: "Crowd Pressure Analysis",
+      icon: "/icons/chartMedian.svg",
+      slug: "crowd-pressure-analysis",
+      isEnabled: true,
+    },
+    {
+      name: "Crowd Shockwave Detection",
+      icon: "/icons/forecastingActive.svg",
+      slug: "crowd-shockwave-detection",
+      isEnabled: true,
+    },
+    {
+      name: "Throughput Efficiency",
+      icon: "/icons/housingPrice.svg",
+      slug: "throughput-efficiency",
       isEnabled: true,
     },
   ];
 
   const filteredMenuList = MenuList.filter((item) => item.isEnabled);
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
-  const [section, setSection] = useState(1);
-  const [sidebarState, setSidebarState] = useState(false);
+
   const menuNavProps = {
     MenuList: filteredMenuList,
     setOpen,
@@ -52,50 +73,39 @@ const Accessibility = () => {
     setStateDrawer((prevState) => ({ ...prevState, drawerOpen: !drawerOpen }));
   const handleDrawerClose = () =>
     setStateDrawer((prevState) => ({ ...prevState, drawerOpen: false }));
+
   const renderComponent = (slug) => {
-    const {
-      nkxcitydata,
-      amenitieslossanalyzer,
-      reachabilityanalyzer,
-      routediversion,
-    } =
-      cityDetail?.section_visibility?.explore_infrastructure?.hazard_analytics
+    const { crowd_management } =
+      cityDetail?.section_visibility?.explore_people?.crowd_management
         ?.sub_features || {};
-    if (slug === "citydata") {
+
+    if (slug === "main") {
       return (
-        <FeatureGuard enabled={nkxcitydata}>
-          <CityDataComponent />
+        <FeatureGuard enabled={crowd_management}>
+          <CrowdFlowRate />
         </FeatureGuard>
       );
-    } else if (slug === "amenitiesloss") {
-      return (
-        <FeatureGuard enabled={amenitieslossanalyzer}>
-          <AmenitiesLossSimulator />
-        </FeatureGuard>
-      );
-    } else if (slug === "reachability") {
-      return (
-        <FeatureGuard enabled={reachabilityanalyzer}>
-          <Reachability />
-        </FeatureGuard>
-      );
-    } else if (slug === "routediversion") {
-      return (
-        <FeatureGuard enabled={routediversion}>
-          <RoadDiversionComponent />
-        </FeatureGuard>
-      );
+    } else if (slug === "crowd-velocity") {
+      return <p>crowd...</p>;
+    } else if (slug === "crowd-density-analysis") {
+      return <p>density...</p>;
+    } else if (slug === "crowd-pressure-analysis") {
+      return <p>pressure...</p>;
+    } else if (slug === "crowd-shockwave-detection") {
+      return <p>shockwave...</p>;
+    } else if (slug === "throughput-efficiency") {
+      return <p>efficiency...</p>;
     } else {
       return <NotSupportedPage />;
     }
   };
+
   return (
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
       <Navbar title="Crowd Management" handleDrawerOpen={handleDrawerOpen} />
       <MenuNavCrowd {...menuNavProps} />
-
-      <CrowdManagement />
+      {renderComponent(router.query.slug)}
     </>
   );
 };

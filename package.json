@@ -65,13 +65,14 @@
     "react-multi-select-component": "^4.3.4",
     "react-pdf": "^7.5.0",
     "recoil": "^0.7.7",
-    "universal-cookie": "^4.0.4"
+    "universal-cookie": "^4.0.4",
+    "wellknown": "^0.5.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
+    "@types/pdfjs-dist": "^2.10.378",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
-    "@types/pdfjs-dist": "^2.10.378",
     "autoprefixer": "^10.4.15",
     "babel-plugin-styled-components": "^2.1.4",
     "copy-webpack-plugin": "^6.4.1",

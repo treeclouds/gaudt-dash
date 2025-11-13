@@ -134,6 +134,7 @@ const Accessibility = () => {
           ) : (
             <SimulationAccessibility />
           )}
+
           {/* <SimulationAccessibilityVaranasi /> */}
         </FeatureGuard>
       );

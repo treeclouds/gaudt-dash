@@ -45,8 +45,10 @@ import AlternateRoutePlanner from "./AlternateRoutePlannerV2";
 import RouteDiversionAnalyzer from "./RouteDiversionAnalyzer";
 import CrowdManagement from "./CrowdManagement";
 import SimulationAccessibilityVaranasi from "./SimulationAccessibilityVaranasi";
+import CrowdFlowRate from "./CrowdFlowRate";
 
 export {
+  CrowdFlowRate,
   SimulationAccessibilityVaranasi,
   CrowdManagement,
   RouteDiversionAnalyzer,

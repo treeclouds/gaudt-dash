@@ -348,27 +348,21 @@ const Summary = ({
     setReset(false);
 
     let payload = {
-      coordinates: summaryPOI.coordinates,
       city: sharedValue,
-      score: present_score,
       poi_count: present_poi,
-      necessary_pois_count: necessary_pois_count,
-      new_poi: newPOI,
-      total_score: summaryPOI.total_score,
-      average_score: summaryPOI.average_score,
+      thresholds: newPOI,
+      population_event: "not yet set ACCEPT INTEGER",
     };
-    const totalCalculationPOI = Object.values(newPOI).reduce(
-      (sum, value) => sum + value,
-      0
-    );
 
-    const result = await postSimulationFunction(payload);
-    if (result.status === 200) {
-      setNewSummaryPOI(result.data);
-      setTotalNewScore(result.data.new_average_score);
-      setGenerateValue(false);
-      setTotalUpdatePOI(totalCalculationPOI);
-    }
+    console.info("Payload for simulation:", payload);
+
+    // const result = await postSimulationFunction(payload);
+    // if (result.status === 200) {
+    //   setNewSummaryPOI(result.data);
+    //   setTotalNewScore(result.data.new_average_score);
+    //   setGenerateValue(false);
+    //   setTotalUpdatePOI(totalCalculationPOI);
+    // }
   };
 
   const currentTotal = summaryPOI?.poi?.reduce(
@@ -521,6 +515,7 @@ const Summary = ({
             })}
       </ContentWrapper>
 
+      {console.log("summaryPOI", summaryPOI)}
       <p className="t14-bold">
         Total POIs within 400 m radius
         <br />

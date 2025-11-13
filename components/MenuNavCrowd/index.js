@@ -9,19 +9,18 @@ import Head from "next/head";
 const Menu = ({ MenuList, setOpen, open }) => {
   const router = useRouter();
   const handleClick = (slug) => {
-    const routes = {
-      main: "/crowd-management/main",
-    };
+    const routes = Object.fromEntries(
+      MenuList.map((item) => [item.slug, `/crowd-management/${item.slug}`])
+    );
 
-    alert(slug);
     if (routes[slug]) {
       router.push(routes[slug]);
     }
   };
 
-  const titles = {
-    main: "Crowd Management",
-  };
+  const titles = Object.fromEntries(
+    MenuList.map((item) => [item.slug, item.name])
+  );
   return (
     <WrapperMenu className="d-flex border-bottom" style={{ height: "60px" }}>
       <Head>

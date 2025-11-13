@@ -919,3 +919,51 @@ export async function getDescriptionAmenitiesAccessFunction(
       });
   });
 }
+
+export async function getSimulationVaranasiOnlyScoreFunction(
+  location = "id_644",
+  city = "singapore"
+) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${location}&f=geojson`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postCrowdFlowRateFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/crowd/flow_rate`, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data", // Let Axios set the boundary
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getTravelModeCrowdFlowFunction() {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DENSITY}/crowd/retrieve_travel_mode`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
