@@ -32,6 +32,7 @@ const GraphAccordion = ({
   isLoading,
 }) => {
   const [isOpen, setIsOpen] = useState(true);
+  const errorMessage = "No data available for the selected timestamp.";
   const getEmptyOption = () => ({
     title: {
       text: "Distribution of Crowd Flow",
@@ -147,9 +148,11 @@ const GraphAccordion = ({
           show: true,
           position: "inside",
           formatter: "{d}%",
-          fontSize: 11,
+          fontSize: 14,
           fontWeight: "bold",
-          color: "#fff",
+          color: "#fff", // 👈 Tetap putih
+          textBorderColor: "rgba(0,0,0,0.5)", // 👈 Tambah border hitam transparan
+          textBorderWidth: 4, // 👈 Ketebalan border
         },
         emphasis: {
           label: {
@@ -277,6 +280,26 @@ const GraphAccordion = ({
               )}
             </GenerateButton>
           </ButtonContainer>
+          {echartData?.length === 0 ? (
+            <div
+              style={{
+                width: "100%",
+                padding: "12px 16px",
+                background: "#fef3c7",
+                border: "1px solid #fbbf24",
+                borderRadius: "8px",
+                color: "#92400e",
+                fontSize: "14px",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                marginBottom: "12px",
+              }}
+            >
+              <span style={{ fontSize: "18px" }}>⚠️</span>
+              {errorMessage}
+            </div>
+          ) : null}
 
           <ChartContainer>
             <div
