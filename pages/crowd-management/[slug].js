@@ -4,6 +4,7 @@ import {
   MenuNavCrowd,
   NotSupportedPage,
   CrowdFlowRate,
+  CrowdVelocity,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -86,7 +87,11 @@ const Accessibility = () => {
         </FeatureGuard>
       );
     } else if (slug === "crowd-velocity") {
-      return <p>crowd...</p>;
+      return (
+        <FeatureGuard enabled={crowd_management}>
+          <CrowdVelocity />
+        </FeatureGuard>
+      );
     } else if (slug === "crowd-density-analysis") {
       return <p>density...</p>;
     } else if (slug === "crowd-pressure-analysis") {

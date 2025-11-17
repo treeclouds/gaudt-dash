@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Wrapper } from "./element";
-import FilterCheckbox from "./components/filterCheckBox";
 import DateRangeIcon from "@mui/icons-material/DateRange";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
 import Map, {
   Layer,
   Source,
-  Marker,
   NavigationControl,
   FullscreenControl,
 } from "react-map-gl";

@@ -967,3 +967,20 @@ export async function getTravelModeCrowdFlowFunction() {
       });
   });
 }
+
+export async function postCrowdVelocityFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/crowd/velocity`, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data", // Let Axios set the boundary
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
