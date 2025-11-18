@@ -33,6 +33,7 @@ import {
   DirectionText,
 } from "./element";
 import { getRouteColor } from "../constant";
+import { CustomTooltip } from "../../../utils/formatter";
 const Summary = ({
   labelsearchOrigin,
   labelsearchDestination,
@@ -178,10 +179,19 @@ const Summary = ({
                     <TableCell>
                       <RouteLabel>{route.rank}</RouteLabel>
                     </TableCell>
-                    <TableCell $align="center">
-                      <TypeBadge $bgColor={colors.light}>
-                        {route.route_type}
-                      </TypeBadge>
+                    <TableCell $align="center" style={{ cursor: "pointer" }}>
+                      <CustomTooltip
+                        placement="top-start"
+                        title={
+                          route.route_type === "default"
+                            ? "Distance + time"
+                            : "Distance + Time + Amenities"
+                        }
+                      >
+                        <RouteBadge $bgColor={colors.primary}>
+                          {route.route_type === "default" ? "DT " : "DTA"}
+                        </RouteBadge>
+                      </CustomTooltip>
                     </TableCell>
                     <TableCell $align="right">
                       <ValueText>
@@ -205,10 +215,13 @@ const Summary = ({
                     <TableCell>
                       <RouteLabel>{route.rank}</RouteLabel>
                     </TableCell>
-                    <TableCell $align="center">
-                      <TypeBadge $bgColor={colors.light}>
-                        {route.route_type}
-                      </TypeBadge>
+                    <TableCell $align="center" style={{ cursor: "pointer" }}>
+                      <CustomTooltip
+                        placement="top-start"
+                        title={"Distance + time + amenities + congestion"}
+                      >
+                        <RouteBadge $bgColor={colors.primary}>DTAC</RouteBadge>
+                      </CustomTooltip>
                     </TableCell>
                     <TableCell $align="right">
                       <ValueText>
@@ -248,9 +261,18 @@ const Summary = ({
                   <RouteHeaderContent>
                     <RouteHeaderTop>
                       <RouteTitle>Route {route.rank}</RouteTitle>
-                      <RouteBadge $bgColor={colors.primary}>
-                        {route.route_type}
-                      </RouteBadge>
+                      <CustomTooltip
+                        placement="top-start"
+                        title={
+                          route.route_type === "default"
+                            ? "Distance + time"
+                            : "Distance + Time + Amenities"
+                        }
+                      >
+                        <RouteBadge $bgColor={colors.primary}>
+                          {route.route_type === "default" ? "DT " : "DTA"}
+                        </RouteBadge>
+                      </CustomTooltip>
                     </RouteHeaderTop>
                     <RouteMeta>
                       {route.total_duration_min.toFixed(1)} min ·{" "}
@@ -304,9 +326,12 @@ const Summary = ({
                   <RouteHeaderContent>
                     <RouteHeaderTop>
                       <RouteTitle>Route {route.rank}</RouteTitle>
-                      <RouteBadge $bgColor={colors.primary}>
-                        {route.route_type}
-                      </RouteBadge>
+                      <CustomTooltip
+                        placement="top-start"
+                        title={"  Distance + time + amenities + congestion"}
+                      >
+                        <RouteBadge $bgColor={colors.primary}>DTAC</RouteBadge>
+                      </CustomTooltip>
                     </RouteHeaderTop>
                     <RouteMeta>
                       {route.total_duration_min.toFixed(1)} min ·{" "}

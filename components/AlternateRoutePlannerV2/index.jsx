@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import DropDownCardAfforadbility from "./Components/dropDownCardAfforadbility";
 import { Wrapper } from "./element";
+import Tooltip from "@mui/material/Tooltip";
 import Summary from "./Summary";
 import Map, {
   Layer,
@@ -476,29 +477,16 @@ const RoadPlanner = () => {
             offsetTop={-15}
             offsetLeft={-15}
           >
-            <div style={{ cursor: "pointer", textAlign: "center" }}>
-              <Image
-                src={`/icons_maki/${feature.properties.category}.svg`}
-                alt={feature.properties.name}
-                width={iconSize}
-                height={iconSize}
-              />
-              {viewport.zoom >= 14 && (
-                <div
-                  style={{
-                    fontSize: "9px",
-                    backgroundColor: "white",
-                    padding: "1px 3px",
-                    borderRadius: "2px",
-                    whiteSpace: "nowrap",
-                    boxShadow: "0 1px 2px rgba(0,0,0,0.2)",
-                    marginTop: "2px",
-                  }}
-                >
-                  {feature.properties.name}
-                </div>
-              )}
-            </div>
+            <Tooltip title={feature.properties.name} placement="top">
+              <div style={{ cursor: "pointer", textAlign: "center" }}>
+                <Image
+                  src={`/icons_maki/${feature.properties.category}.svg`}
+                  alt={feature.properties.name}
+                  width={iconSize}
+                  height={iconSize}
+                />
+              </div>
+            </Tooltip>
           </Marker>
         );
       })}
@@ -514,29 +502,16 @@ const RoadPlanner = () => {
             offsetTop={-15}
             offsetLeft={-15}
           >
-            <div style={{ cursor: "pointer", textAlign: "center" }}>
-              <Image
-                src={`/icons_maki/${feature.properties.category}.svg`}
-                alt={feature.properties.name}
-                width={iconSize}
-                height={iconSize}
-              />
-              {viewport.zoom >= 14 && (
-                <div
-                  style={{
-                    fontSize: "9px",
-                    backgroundColor: "white",
-                    padding: "1px 3px",
-                    borderRadius: "2px",
-                    whiteSpace: "nowrap",
-                    boxShadow: "0 1px 2px rgba(0,0,0,0.2)",
-                    marginTop: "2px",
-                  }}
-                >
-                  {feature.properties.name}
-                </div>
-              )}
-            </div>
+            <Tooltip title={feature.properties.name} placement="top">
+              <div style={{ cursor: "pointer", textAlign: "center" }}>
+                <Image
+                  src={`/icons_maki/${feature.properties.category}.svg`}
+                  alt={feature.properties.name}
+                  width={iconSize}
+                  height={iconSize}
+                />
+              </div>
+            </Tooltip>
           </Marker>
         );
       })}
@@ -575,9 +550,11 @@ const RoadPlanner = () => {
           }}
           onChange={(e) => setSelectedLayer(e.target.value)}
         >
-          <MenuItem value={1}>🟢 Layer 1 - Total Depth</MenuItem>
-          <MenuItem value={3}>🔴 Layer 2 - Choice</MenuItem>
-          <MenuItem value={2}>🔵 Layer 3 - Integration</MenuItem>
+          <MenuItem value={1}>
+            🟢 Total Depth (Easiest-to-access route)
+          </MenuItem>
+          <MenuItem value={3}>🔴 Choice (Most favored route)</MenuItem>
+          <MenuItem value={2}>🔵 Integration (Best-connected route)</MenuItem>
         </Select>
       </FormControl>
 
