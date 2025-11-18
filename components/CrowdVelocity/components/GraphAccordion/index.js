@@ -85,17 +85,7 @@ const GraphAccordion = ({
     "Fast Movement": "#3B82F6", // 🔵 Biru
   };
 
-  const chartData =
-    echartData?.map((item) => ({
-      value: parseFloat(item.percentage_count).toFixed(2),
-      name: item.velocity_label,
-      count: parseInt(item.total_count),
-      itemStyle: {
-        color: colorMap[item.velocity_label] || "#6B7280",
-      },
-    })) || [];
-
-  const getOption = () => ({
+  const getOption = (data) => ({
     title: {
       text: "Distribution of Crowd Velocity",
       left: "left",
@@ -168,7 +158,7 @@ const GraphAccordion = ({
         labelLine: {
           show: false,
         },
-        data: chartData,
+        data: data,
       },
     ],
   });
@@ -209,10 +199,10 @@ const GraphAccordion = ({
       // Transform data
       const chartData = echartData.map((item) => ({
         value: parseFloat(item.percentage_count).toFixed(2),
-        name: item.flow_rate_label,
+        name: item.velocity_label,
         count: parseInt(item.total_count),
         itemStyle: {
-          color: colorMap[item.flow_rate_label] || "#6B7280",
+          color: colorMap[item.velocity_label] || "#6B7280",
         },
       }));
 

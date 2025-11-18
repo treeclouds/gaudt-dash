@@ -984,3 +984,20 @@ export async function postCrowdVelocityFunction(payload) {
       });
   });
 }
+
+export async function postCrowdDensityFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/crowd/density`, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

@@ -10,7 +10,7 @@ export const Wrapper = styled.div`
   z-index: 101;
   overflow-y: auto; /* Add overflow-y auto to allow scrolling if content exceeds viewport height */
 
-  border-left: 1px solid #d0d5dd;
+  border: 1px solid #d0d5dd;
   padding: 2% 2%;
 
   .destination-section {
