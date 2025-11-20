@@ -86,17 +86,7 @@ const GraphAccordion = ({
     "Critical Flow": "#ef4444", // Merah (exact dari legend)
   };
 
-  const chartData =
-    echartData?.map((item) => ({
-      value: parseFloat(item.percentage_count).toFixed(2),
-      name: item.flow_rate_label,
-      count: parseInt(item.total_count),
-      itemStyle: {
-        color: colorMap[item.flow_rate_label] || "#6B7280",
-      },
-    })) || [];
-
-  const getOption = () => ({
+  const getOption = (data) => ({
     title: {
       text: "Distribution of Crowd Flow",
       left: "left",
@@ -169,7 +159,7 @@ const GraphAccordion = ({
         labelLine: {
           show: false,
         },
-        data: chartData,
+        data: data,
       },
     ],
   });
@@ -229,7 +219,7 @@ const GraphAccordion = ({
         <GraphContent>
           <ThresholdContainer>
             <ThresholdItem>
-              <ThresholdLabel>Normal Threshold</ThresholdLabel>
+              <ThresholdLabel>Normal Flow</ThresholdLabel>
               <ThresholdInput
                 type="text"
                 value={formatNumber(thresholds.normal)}
@@ -241,7 +231,7 @@ const GraphAccordion = ({
             </ThresholdItem>
 
             <ThresholdItem>
-              <ThresholdLabel>Moderate Threshold</ThresholdLabel>
+              <ThresholdLabel>Moderate Flow </ThresholdLabel>
               <ThresholdInput
                 type="text"
                 value={formatNumber(thresholds.moderate)}
@@ -253,7 +243,7 @@ const GraphAccordion = ({
             </ThresholdItem>
 
             <ThresholdItem>
-              <ThresholdLabel>High Threshold</ThresholdLabel>
+              <ThresholdLabel>High Flow </ThresholdLabel>
               <ThresholdInput
                 type="text"
                 value={formatNumber(thresholds.high)}

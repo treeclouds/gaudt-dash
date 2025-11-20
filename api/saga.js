@@ -1001,3 +1001,20 @@ export async function postCrowdDensityFunction(payload) {
       });
   });
 }
+
+export async function postCrowdPressureFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/crowd/pressure`, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

@@ -48,8 +48,12 @@ import SimulationAccessibilityVaranasi from "./SimulationAccessibilityVaranasi";
 import CrowdFlowRate from "./CrowdFlowRate";
 import CrowdVelocity from "./CrowdVelocity";
 import CrowdDensity from "./CrowdDensity";
+import CrowdPressure from "./CrowdPressure";
+import UnderConstruction from "./UnderConstruction";
 
 export {
+  UnderConstruction,
+  CrowdPressure,
   CrowdDensity,
   CrowdVelocity,
   CrowdFlowRate,

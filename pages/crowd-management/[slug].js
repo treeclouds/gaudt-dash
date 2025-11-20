@@ -6,6 +6,8 @@ import {
   CrowdFlowRate,
   CrowdVelocity,
   CrowdDensity,
+  CrowdPressure,
+  UnderConstruction,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -100,11 +102,15 @@ const Accessibility = () => {
         </FeatureGuard>
       );
     } else if (slug === "crowd-pressure-analysis") {
-      return <p>pressure...</p>;
+      return (
+        <FeatureGuard enabled={crowd_management}>
+          <CrowdPressure />
+        </FeatureGuard>
+      );
     } else if (slug === "crowd-shockwave-detection") {
-      return <p>shockwave...</p>;
+      return <UnderConstruction />;
     } else if (slug === "throughput-efficiency") {
-      return <p>efficiency...</p>;
+      return <UnderConstruction />;
     } else {
       return <NotSupportedPage />;
     }
