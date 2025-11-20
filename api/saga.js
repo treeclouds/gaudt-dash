@@ -1018,3 +1018,16 @@ export async function postCrowdPressureFunction(payload) {
       });
   });
 }
+
+export async function postThroughputeffFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/throughputeff`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

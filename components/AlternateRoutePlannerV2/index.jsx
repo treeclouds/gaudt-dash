@@ -18,6 +18,7 @@ import {
   postRoutePlannerAlternatifeFunction,
   postRoutePlannerAlternatifeFunctionV3,
   postSpaceSyntaxFunction,
+  postThroughputeffFunction,
 } from "../../api/saga";
 import Image from "next/image";
 import { useSharedState } from "../../context/SharedStateContext";
@@ -37,7 +38,7 @@ const RoadPlanner = () => {
   const [filter, setFilter] = useState([
     { label: "Transit", value: "transit" },
   ]);
-
+  const [throughputeff, setThroughputeff] = useState(null);
   const [apiGeoJson, setApiGeoJson] = useState({});
   const [miniReload, setMiniReload] = useState(false);
   const [isClick, setIsClick] = useState(false);
@@ -163,15 +164,34 @@ const RoadPlanner = () => {
         }
       };
 
+      const fetchThroughputeff = async () => {
+        try {
+          const payload = {
+            city: sharedValue,
+            stops: `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`,
+          };
+          const result = await postThroughputeffFunction(payload);
+
+          console.log("✅ postThroughputeffFunction", result.data);
+
+          // Store ESRI route separately
+          setThroughputeff(result?.data);
+        } catch (err) {
+          console.error("❌ V3 ESRI Error:", err);
+        }
+      };
+
       // Call both independently
       fetchV2Routes();
       fetchV3EsriRoute();
+      fetchThroughputeff();
     }
 
     return () => {
       setDirection(null);
       setMapDirectionDriving(null);
       setEsriRoute(null); // Clear ESRI route
+      setThroughputeff(null);
     };
   }, [startPoint, endPoint]);
 
@@ -467,7 +487,7 @@ const RoadPlanner = () => {
       ) : null}
 
       {mapIcon?.features?.map((feature, index) => {
-        const iconSize = Math.max(15, Math.min(30, viewport.zoom * 2));
+        const iconSize = 12;
 
         return (
           <Marker
@@ -492,7 +512,7 @@ const RoadPlanner = () => {
       })}
 
       {esriIconMap?.features?.map((feature, index) => {
-        const iconSize = Math.max(15, Math.min(30, viewport.zoom * 2));
+        const iconSize = 12;
 
         return (
           <Marker
@@ -515,6 +535,39 @@ const RoadPlanner = () => {
           </Marker>
         );
       })}
+
+      {throughputeff && (
+        <Source id="throughputSource" type="geojson" data={throughputeff}>
+          <Layer
+            id="throughputLayer"
+            type="line"
+            paint={{
+              "line-color": [
+                "match",
+                ["get", "throughput_efficiency_label"],
+                "red",
+                "#ef4444",
+                "orange",
+                "#f97316",
+                "yellow",
+                "#eab308",
+                "green",
+                "#22c55e",
+                "#6b7280",
+              ],
+              "line-width": 8, // ✅ Thicker line
+              "line-opacity": [
+                // ✅ Reduced opacity for red
+                "match",
+                ["get", "throughput_efficiency_label"],
+                "red",
+                0.4, // Low opacity for red
+                0.8, // Normal opacity for others
+              ],
+            }}
+          />
+        </Source>
+      )}
     </Map>
   );
 
