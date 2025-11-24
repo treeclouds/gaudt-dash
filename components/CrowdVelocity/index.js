@@ -17,6 +17,7 @@ import {
 import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
+import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
 const CrowdFlowRate = () => {
   const [selectedDays, setSelectedDays] = useState("2025-02-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
@@ -177,7 +178,6 @@ const CrowdFlowRate = () => {
         longitude: viewport.longitude || startPoint?.longitude,
         latitude: viewport.latitude || endpoint?.longitude,
         zoom: viewport.zoom,
-        maxZoom: 15,
       }}
       style={{ height: "calc(100vh - 196px)", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/streets-v12"
@@ -206,8 +206,8 @@ const CrowdFlowRate = () => {
                 "#DC2626", // Merah tua (tambahan dari data)
                 "#FF00FF", // 🔴 PINK terang untuk debug - harusnya TIDAK muncul!
               ],
-              "line-width": 6,
-              "line-opacity": 0.9,
+              "line-width": LINE_WIDTH_BY_ZOOM,
+              "line-opacity": 1,
             }}
           />
         </Source>

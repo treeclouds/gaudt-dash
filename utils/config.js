@@ -220,3 +220,17 @@ export const itemsToDisplay = (items, country) => {
 
   return items.filter((item) => idsToDisplay.includes(item.id));
 };
+
+export const LINE_WIDTH_BY_ZOOM = [
+  "interpolate",
+  ["linear"],
+  ["zoom"],
+  10,
+  0.5,
+  12,
+  1,
+  14,
+  1.5,
+  15,
+  2,
+];
