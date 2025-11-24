@@ -67,12 +67,29 @@ export const SectionQuestion = styled.h3`
   margin-bottom: 0.5rem;
 `;
 
+export const SectionImage = styled.img`
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  margin: 1rem 0;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+`;
+
 export const SectionAnswer = styled.p`
   color: #64748b;
   font-size: 0.95rem;
   line-height: 1.6;
   margin: 0;
 `;
+
+export const SectionContent = styled.p`
+  color: #64748b;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0.5rem 0 0 0;
+`;
+
 export const BulletList = styled.ul`
   margin: 8px 0 0 0;
   padding-left: 20px;
@@ -81,7 +98,15 @@ export const BulletList = styled.ul`
 
 export const BulletItem = styled.li`
   margin: 4px 0;
-  color: #666; // Adjust to match your SectionAnswer color
-  font-size: 14px; // Adjust to match your design
-  line-height: 1.5;
+  color: #64748b;
+  font-size: 0.95rem;
+  line-height: 1.6;
+`;
+
+export const SectionClosingText = styled.p`
+  color: #64748b;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0.5rem 0 0 0;
+  font-style: italic;
 `;

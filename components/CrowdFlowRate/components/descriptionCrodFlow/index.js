@@ -29,9 +29,9 @@ const DescriptionComponentAccordion = () => {
           "The metric is calculated by compiling citywide data into an hourly format and counting the number of unique trips, ensuring each trip represents one person. These trips are then mapped to specific road segments to determine the total flow per hour.",
       },
       {
-        question: "What does the video show?",
+        question: "What does crowd flow rate page show?",
         answer:
-          "The animation illustrates traffic flow across various road segments. Segments closer to red indicate higher flow levels and a greater likelihood of congestion.",
+          "The crowd flow rate page illustrates traffic flow across various road segments. Segments closer to red indicate higher flow levels and a greater likelihood of congestion.",
       },
       {
         question: "How can municipalities use this metric?",

@@ -23,17 +23,22 @@ const DescriptionComponentAccordion = () => {
       {
         question: "What is Crowd Density?",
         answer:
-          "It represents the number of people present within a 6.5 m² area, calculated on an hourly basis.",
+          "It represents the number of people present within a 100x100 m² area, calculated on an hourly basis.",
       },
       {
         question: "How is it measured?",
         answer:
-          "Using Citydata, trip data is aggregated hourly and mapped onto small hexagonal units (H3) at resolution 14, which corresponds to 6.5 m² per hexagon. All trips within each hexagon are counted uniquely.",
+          "Using CityData, the platform aggregates trip data on an hourly basis and maps it onto a 100 × 100 m² grid. The total number of trips within each grid cell is then normalized by the 10,000 m² area, allowing the system to present a people-per-square-meter density based on user-defined parameters.",
       },
       {
-        question: "What does the video show?",
+        question: "What does crowd density analysis page show?",
         answer:
-          "The visualization displays hexagons where the height and color intensity indicate the number of people present. Taller and more intensely colored hexagons point to areas with high crowd density.",
+          "The visualization displays grids throughout Varanasi and each grid will be mapped with user's defined parameters and give colors.",
+        bullets: [
+          "Low Density (blue color) > the grid has less than equal 1 people/m²",
+          "Medium Density (green color) > the grid in between 1 until 5 people/m²",
+          "High Density (red color) > the grid has more than 5 people/m²",
+        ],
       },
       {
         question: "How can municipalities use this metric?",

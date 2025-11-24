@@ -23,7 +23,7 @@ const DescriptionComponentAccordion = () => {
       {
         question: "What is Crowd Velocity?",
         answer:
-          "It's the average speed of movement (walking, driving, or cycling) across each road segment, updated hourly.",
+          "It's the speed of movement (walking, driving, or cycling) across each road segment, updated hourly.",
       },
       {
         question: "How is it measured?",
@@ -31,22 +31,26 @@ const DescriptionComponentAccordion = () => {
           "Hourly trip speed data is averaged for each road segment, categorized by travel mode.",
       },
       {
-        question: "What does the video show?",
+        question: "What does the solution show?",
         answer: "Road segments are shown in two colors:",
         bullets: [
-          "Green indicates free-flowing movement (≥5 km/h for walking).",
-          "Red marks congested areas (<5 km/h).",
+          "Fast Movement denoted by blue color is showing people could still travel through the road > 5kmph by default.",
+          "Normal Movement denoted by green color is showing that speed could still travels from 3.5 kmph - 5 kmph by default.",
+          "Slow Movement denoted by orange color is showing that people could only travel through the road from 3kmph - 3.5kmph due to density or congestion happens.",
+          "Very Slow Movement denoted by red color is showing that the road shows sign of congestion or high density due to the speed falls below 3 kmph by default",
         ],
       },
       {
         question: "How can municipalities use this metric?",
         answer:
-          "The data provides insights into hourly traffic patterns, helping identify roads with persistent congestion. For instance:",
+          "The data provides insights into hourly traffic patterns, helping identify roads with persistent congestion.",
         bullets: [
-          "If Road A shows congestion for 12 out of 24 hours, it's high-risk.",
-          "If Road B is congested only 3 hours, it's low-risk.",
-          "This allows for policy adjustments or infrastructure improvements.",
+          "Estimate how long trips take on that road",
+          "Evaluate congestion (if probabilities falls more to Slow-Very Slow Movement means more congestion)",
+          "Classify Level of Service (LOS) for the road based partly on crowd velocity",
         ],
+        closingText:
+          "This allows for policy adjustments or infrastructure improvements.",
       },
     ],
   };
@@ -75,6 +79,8 @@ const DescriptionComponentAccordion = () => {
                   ))}
                 </BulletList>
               )}
+
+              <SectionAnswer>{section.closingText}</SectionAnswer>
             </SectionItem>
           ))}
         </AccordionContent>
