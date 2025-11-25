@@ -232,5 +232,5 @@ export const LINE_WIDTH_BY_ZOOM = [
   14,
   1.5,
   15,
-  2,
+  5,
 ];

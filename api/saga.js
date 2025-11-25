@@ -1031,3 +1031,19 @@ export async function postThroughputeffFunction(param) {
       });
   });
 }
+export async function postCrowdShockWaveFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/crowd/shockwave `, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
