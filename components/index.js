@@ -51,8 +51,10 @@ import CrowdDensity from "./CrowdDensity";
 import CrowdPressure from "./CrowdPressure";
 import UnderConstruction from "./UnderConstruction";
 import CrowdShockwave from "./CrowdShockwave";
+import CrowdThroughputEfficiency from "./CrowdThroughputEfficiency";
 
 export {
+  CrowdThroughputEfficiency,
   CrowdShockwave,
   UnderConstruction,
   CrowdPressure,

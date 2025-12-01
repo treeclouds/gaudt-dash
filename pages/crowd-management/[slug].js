@@ -9,6 +9,7 @@ import {
   CrowdPressure,
   UnderConstruction,
   CrowdShockwave,
+  CrowdThroughputEfficiency,
 } from "../../components";
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -115,7 +116,11 @@ const Accessibility = () => {
         </FeatureGuard>
       );
     } else if (slug === "throughput-efficiency") {
-      return <UnderConstruction />;
+      return (
+        <FeatureGuard enabled={crowd_management}>
+          <CrowdThroughputEfficiency />
+        </FeatureGuard>
+      );
     } else {
       return <NotSupportedPage />;
     }

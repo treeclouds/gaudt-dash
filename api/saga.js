@@ -1047,3 +1047,20 @@ export async function postCrowdShockWaveFunction(payload) {
       });
   });
 }
+
+export async function postThroughputEfficiencyFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/crowd/throughput_efficiency `, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
