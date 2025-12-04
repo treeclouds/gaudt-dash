@@ -604,6 +604,19 @@ export async function postSimulationFunction(param) {
   });
 }
 
+export async function postVaranasiSimulation(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/goodcity/simscore_v2 `, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
 export async function postReachabilityFunction(param) {
   return new Promise(async (resolve) => {
     axios
@@ -1063,4 +1076,24 @@ export async function postThroughputEfficiencyFunction(payload) {
         resolve(err);
       });
   });
+}
+
+export async function getUserFilterParameter(page) {
+  try {
+    const formData = new FormData();
+    formData.append("page", page);
+
+    const res = await axios.post(
+      `${BASE_URL_DENSITY}/crowd/retrieve_user_filters_parameters`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+    return res;
+  } catch (err) {
+    return err;
+  }
 }

@@ -14,6 +14,7 @@ import {
   getReverseGeocodingFunction,
   getPOICategorySimulationFunction,
   getChoroplethDataFunction,
+  getSearchResultFunction,
 } from "../../api/saga";
 import { CustomMarker } from "./element";
 import Summary from "./Summary";
@@ -25,6 +26,8 @@ const AccessibilityMenu = () => {
   const mapRef = useRef(null);
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   const { sharedValue, cityDetail } = useSharedState();
+  const [globalAreaA, setGlobalAreaA] = useState("");
+  const isFirstRenderA = useRef(true);
 
   // Map & GeoJSON State
   const [geojsonData, setGeojsonData] = useState(null);
@@ -196,6 +199,8 @@ const AccessibilityMenu = () => {
       const clickedFeature = features[0];
 
       if (clickedFeature) {
+        setGlobalAreaA(clickedFeature.properties);
+
         setPolygonStart({
           type: "FeatureCollection",
           features: [
@@ -227,20 +232,6 @@ const AccessibilityMenu = () => {
 
     const fetchAllData = async () => {
       const coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
-
-      // POI Summary
-      setLoadingsummaryPOI(true);
-      const summaryResult =
-        await getNewVersion3SimulationAccesibilityScoreFunction(
-          coordinatePoint,
-          sharedValue
-        );
-      if (summaryResult.status === 200) {
-        setSummaryPOI(summaryResult.data);
-        setLoadingsummaryPOI(false);
-      }
-
-      console.log("Summary Result:", summaryResult);
 
       // Street Name
       const reverseData = await getReverseGeocodingFunction({
@@ -420,6 +411,27 @@ const AccessibilityMenu = () => {
         )}
     </Map>
   );
+
+  useEffect(() => {
+    setLoadingsummaryPOI(false);
+
+    if (isFirstRenderA.current) {
+      isFirstRenderA.current = false;
+      return;
+    }
+
+    const run = async () => {
+      setLoadingsummaryPOI(true);
+
+      const encodedName = encodeURIComponent(globalAreaA?.name);
+      const result = await getSearchResultFunction(encodedName, sharedValue);
+      if (result.status !== 200) return;
+      setLoadingsummaryPOI(false);
+      setSummaryPOI(result.data);
+    };
+
+    run();
+  }, [globalAreaA]);
 
   return (
     <>
