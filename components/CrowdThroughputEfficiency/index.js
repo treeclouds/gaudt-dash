@@ -18,7 +18,7 @@ import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
-const CrowdFlowRate = () => {
+const CrowdFlowRate = ({ userId }) => {
   const [selectedDays, setSelectedDays] = useState("2025-02-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
   const [isLoading, setIsLoading] = useState(false);
@@ -111,6 +111,7 @@ const CrowdFlowRate = () => {
         specific_date: selectedDays, // Single date string kayak "2025-02-20"
         travel_mode: selectedTravelMode,
         hour: parseInt(selectedHours.split(":")[0]), // Extract hour part
+        user_id: userId || "",
       };
 
       const formData = new FormData();
@@ -296,13 +297,15 @@ const CrowdFlowRate = () => {
         )}
       </div>
 
-      <Summary
-        isLoading={isLoading}
-        onGenerate={onGenerate}
-        setThresholds={setThresholds}
-        thresholds={thresholds}
-        echartData={echartData}
-      />
+      {userId && (
+        <Summary
+          isLoading={isLoading}
+          onGenerate={onGenerate}
+          setThresholds={setThresholds}
+          thresholds={thresholds}
+          echartData={echartData}
+        />
+      )}
     </>
   );
 };

@@ -15,10 +15,40 @@ import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
 import { useRouter } from "next/router";
 import { useSharedState } from "../../context/SharedStateContext";
+import { getUserFilterParameter } from "../../api/saga";
 
 const Accessibility = () => {
   const router = useRouter();
   const { cityDetail } = useSharedState();
+  const [userId, setUserId] = useState(null);
+
+  useEffect(() => {
+    async function fetchData() {
+      let parameter = "";
+      if (router.query.slug === "main") {
+        parameter = "crowd_flow_rate";
+      } else if (router.query.slug === "crowd-velocity") {
+        parameter = "crowd_velocity";
+      } else if (router.query.slug === "crowd-density-analysis") {
+        parameter = "crowd_density";
+      } else if (router.query.slug === "crowd-pressure-analysis") {
+        parameter = "crowd_pressure";
+      } else if (router.query.slug === "crowd-shockwave-detection") {
+        parameter = "crowd_shockwave";
+      } else if (router.query.slug === "throughput-efficiency") {
+        parameter = "crowd_throughput_efficiency";
+      }
+
+      const result = await getUserFilterParameter(parameter);
+
+      // Cek juga result.data untuk lihat response-nya
+      if (result.data) {
+        setUserId(result.data.user_id);
+      }
+    }
+
+    fetchData();
+  }, [router.query.slug]);
 
   const MenuList = [
     {
@@ -88,37 +118,37 @@ const Accessibility = () => {
     if (slug === "main") {
       return (
         <FeatureGuard enabled={crowd_management}>
-          <CrowdFlowRate />
+          <CrowdFlowRate userId={userId} />
         </FeatureGuard>
       );
     } else if (slug === "crowd-velocity") {
       return (
         <FeatureGuard enabled={crowd_management}>
-          <CrowdVelocity />
+          <CrowdVelocity userId={userId} />
         </FeatureGuard>
       );
     } else if (slug === "crowd-density-analysis") {
       return (
         <FeatureGuard enabled={crowd_management}>
-          <CrowdDensity />
+          <CrowdDensity userId={userId} />
         </FeatureGuard>
       );
     } else if (slug === "crowd-pressure-analysis") {
       return (
         <FeatureGuard enabled={crowd_management}>
-          <CrowdPressure />
+          <CrowdPressure userId={userId} />
         </FeatureGuard>
       );
     } else if (slug === "crowd-shockwave-detection") {
       return (
         <FeatureGuard enabled={crowd_management}>
-          <CrowdShockwave />
+          <CrowdShockwave userId={userId} />
         </FeatureGuard>
       );
     } else if (slug === "throughput-efficiency") {
       return (
         <FeatureGuard enabled={crowd_management}>
-          <CrowdThroughputEfficiency />
+          <CrowdThroughputEfficiency userId={userId} />
         </FeatureGuard>
       );
     } else {

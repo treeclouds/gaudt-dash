@@ -82,7 +82,6 @@ const AccessibilityMenu = () => {
 
   // Other State
   const [streetName, setStreetName] = useState("");
-  const [totalNewScore, setTotalNewScore] = useState(0);
   const [miniReload, setMiniReload] = useState(false);
 
   // Map Click Handler
@@ -228,8 +227,6 @@ const AccessibilityMenu = () => {
 
   // Data Fetching Effect
   useEffect(() => {
-    setTotalNewScore(0);
-
     const fetchAllData = async () => {
       const coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
 
@@ -268,7 +265,6 @@ const AccessibilityMenu = () => {
     return () => {
       setCategoryCountryList([]);
       setDeletedCategory([]);
-      setTotalNewScore(0);
     };
   }, [viewport, sharedValue]);
 
@@ -445,7 +441,6 @@ const AccessibilityMenu = () => {
 
       <Summary
         categoryCountryList={categoryCountryList}
-        generateTotalScoreProps={{ totalNewScore, setTotalNewScore }}
         streetName={streetName}
         summaryPOI={summaryPOI}
         viewport={viewport}

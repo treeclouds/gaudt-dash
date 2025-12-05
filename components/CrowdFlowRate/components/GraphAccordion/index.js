@@ -320,7 +320,7 @@ const GraphAccordion = ({
               <LegendItem>
                 <LegendLabel $color="#22c55e">Normal Flow →</LegendLabel>
                 <LegendText>
-                  Fewer than {thresholds.normal} people pass the road per minute
+                  Fewer than {thresholds.normal} people pass the road per hour
                 </LegendText>
               </LegendItem>
 
@@ -328,7 +328,7 @@ const GraphAccordion = ({
                 <LegendLabel $color="#eab308">Moderate Flow →</LegendLabel>
                 <LegendText>
                   Between {thresholds.normal} and {thresholds.moderate} people
-                  pass the road per minute
+                  pass the road per hour
                 </LegendText>
               </LegendItem>
 
@@ -336,14 +336,14 @@ const GraphAccordion = ({
                 <LegendLabel $color="#f97316">High Flow →</LegendLabel>
                 <LegendText>
                   Between {thresholds.moderate} and {thresholds.high} people
-                  pass the road per minute
+                  pass the road per hour
                 </LegendText>
               </LegendItem>
 
               <LegendItem>
                 <LegendLabel $color="#ef4444">Critical Flow →</LegendLabel>
                 <LegendText>
-                  More than {thresholds.high} people pass the road per minute
+                  More than {thresholds.high} people pass the road per hour
                 </LegendText>
               </LegendItem>
             </LegendItems>

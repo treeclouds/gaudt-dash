@@ -8,6 +8,7 @@ const Summary = ({
   setThresholds,
   thresholds,
   isLoading,
+  userId,
   onGenerate,
 }) => {
   return (
@@ -20,6 +21,7 @@ const Summary = ({
         setThresholds={setThresholds}
         thresholds={thresholds}
         echartData={echartData}
+        userId={userId}
       />
     </Wrapper>
   );
