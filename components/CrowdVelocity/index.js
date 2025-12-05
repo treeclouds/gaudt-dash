@@ -116,7 +116,7 @@ const CrowdFlowRate = ({ userId }) => {
         slow_movement_threshold: parseFloat(thresholds.slow),
         specific_date: selectedDays, // Single date string kayak "2025-02-20"
         travel_mode: selectedTravelMode,
-        hour: selectedHours,
+        hour: parseInt(selectedHours.split(":")[0]), // Extract hour part
         user_id: userId || "",
       };
 
