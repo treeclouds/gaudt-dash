@@ -60,7 +60,7 @@ const SummaryList = ({ data, onUpdateThreshold }) => {
       <div className="content">
         <div className="title-score">
           <p className="t14-regular grey">{`${data?.count} ${data?.title}`}</p>
-          <div className="current-box t12-bold">{data?.score}</div>
+          {/* <div className="current-box t12-bold">{data?.score}</div> */}
         </div>
 
         <hr />

@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from "react";
-import DropDownCardAfforadbility from "./Components/dropDownCardAfforadbility";
-import { Wrapper } from "./element";
 import Tooltip from "@mui/material/Tooltip";
 import Summary from "./Summary";
 import Map, {
@@ -13,8 +11,6 @@ import Map, {
 import EmptyContent from "./Components/EmptyContent";
 import "mapbox-gl/dist/mapbox-gl.css";
 import {
-  getDirectionAPIFunction,
-  getDirectionDetailsTransitOrDrivingFunction,
   postRoutePlannerAlternatifeFunction,
   postRoutePlannerAlternatifeFunctionV3,
   postSpaceSyntaxFunction,
@@ -22,7 +18,7 @@ import {
 } from "../../api/saga";
 import Image from "next/image";
 import { useSharedState } from "../../context/SharedStateContext";
-import { FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+import { FormControl, Select, MenuItem } from "@mui/material";
 import { ROUTE_COLORS } from "./constant";
 const RoadPlanner = () => {
   const [direction, setDirection] = useState(null);
@@ -48,8 +44,22 @@ const RoadPlanner = () => {
   const [esriRoute, setEsriRoute] = useState(null); // V3 ESRI route
   const [esriIconMap, setEsriIconMap] = useState(null); // V3 ESRI icon map
   const [summaryEsriSection, setSummaryEsriSection] = useState([]); // V3 ESRI summary
+
+  const resetMapStates = () => {
+    setDirection(null);
+    setMapDirectionDriving(null);
+    setMapIcon(null);
+    setSummarySection([]);
+    setTransitStartPoint([]);
+    setTransitEndPoint([]);
+    setEsriRoute(null);
+    setEsriIconMap(null);
+    setSummaryEsriSection([]);
+    setThroughputeff(null);
+  };
   const handleMapClick = (event) => {
     setIsClick(true);
+    resetMapStates();
     if (clickMode === "start") {
       const newStartPoint = [event?.lngLat.lat, event?.lngLat.lng];
       setStartPoint(newStartPoint);
@@ -64,16 +74,7 @@ const RoadPlanner = () => {
       setFilter([{ label: "Transit", value: "transit" }]);
     }
   };
-  const transitVehicle = [
-    "BUS",
-    "TRAIN",
-    "MRT",
-    "LRT",
-    "WALKING",
-    "ANGKOT",
-    "MIKROTRANS",
-    "OTHERS",
-  ];
+
   const getModeIconPath = (mode) => {
     switch (mode) {
       case "BUS":
@@ -94,7 +95,9 @@ const RoadPlanner = () => {
     }
   };
   useEffect(() => {
+    let isMounted = true;
     if (startPoint && endPoint) {
+      resetMapStates();
       // Fetch V2 API (existing/stable)
       const fetchV2Routes = async () => {
         try {
@@ -106,6 +109,7 @@ const RoadPlanner = () => {
           const drivingResult = await postRoutePlannerAlternatifeFunction(
             payload
           );
+          if (!isMounted) return;
 
           const amenitiesGeoJSON = {
             type: "FeatureCollection",
@@ -140,6 +144,7 @@ const RoadPlanner = () => {
             payload
           );
 
+          if (!isMounted) return;
           console.log("✅ V3 ESRI Result:", esriResult);
 
           // Store ESRI route separately
@@ -171,6 +176,7 @@ const RoadPlanner = () => {
             stops: `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`,
           };
           const result = await postThroughputeffFunction(payload);
+          if (!isMounted) return;
 
           console.log("✅ postThroughputeffFunction", result.data);
 
@@ -188,10 +194,7 @@ const RoadPlanner = () => {
     }
 
     return () => {
-      setDirection(null);
-      setMapDirectionDriving(null);
-      setEsriRoute(null); // Clear ESRI route
-      setThroughputeff(null);
+      isMounted = false;
     };
   }, [startPoint, endPoint]);
 
@@ -445,10 +448,15 @@ const RoadPlanner = () => {
 
       {/* This for line map */}
 
-      {startPoint && endPoint && loading === false ? (
+      {startPoint && endPoint && !loading ? (
         <>
           {/* Route utama di atas outline */}
-          <Source id="isoDriving" type="geojson" data={mapDirectionDriving}>
+          <Source
+            key={`v2-driving-${startPoint[0]}-${startPoint[1]}-${endPoint[0]}-${endPoint[1]}`}
+            id="isoDriving"
+            type="geojson"
+            data={mapDirectionDriving}
+          >
             <Layer
               id="isoDrivingLayer"
               type="line"
@@ -471,7 +479,12 @@ const RoadPlanner = () => {
             />
           </Source>
 
-          <Source id="esriRoute" type="geojson" data={esriRoute}>
+          <Source
+            key={`v3-esri-${startPoint[0]}-${startPoint[1]}-${endPoint[0]}-${endPoint[1]}`}
+            id="esriRoute"
+            type="geojson"
+            data={esriRoute}
+          >
             <Layer
               id="esriRouteLayer"
               type="line"
@@ -536,8 +549,13 @@ const RoadPlanner = () => {
         );
       })}
 
-      {throughputeff && (
-        <Source id="throughputSource" type="geojson" data={throughputeff}>
+      {startPoint && endPoint && !loading && throughputeff && (
+        <Source
+          key={`throughput-${startPoint[0]}-${startPoint[1]}-${endPoint[0]}-${endPoint[1]}`}
+          id="throughputSource"
+          type="geojson"
+          data={throughputeff}
+        >
           <Layer
             id="throughputLayer"
             type="line"
