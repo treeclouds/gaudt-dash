@@ -161,10 +161,16 @@ const Summary = ({
   // Handle Apply button
   const handleApply = async () => {
     try {
+      const poi_count_with_suffix = Object.fromEntries(
+        Object.entries(present_poi).map(([key, value]) => [
+          `${key}_count`,
+          value,
+        ])
+      );
       const payload = {
         city: sharedValue,
-        poi_count: present_poi,
         thresholds: thresholds,
+        poi_count: poi_count_with_suffix,
         population_event: cleanSummaryPOI?.population_event || 0,
       };
 
