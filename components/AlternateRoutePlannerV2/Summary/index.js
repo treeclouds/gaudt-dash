@@ -93,6 +93,7 @@ const Summary = ({
         total_distance_km: props.total_distance_km,
         amenities_count: props.amenities_count,
         amenities_category: props.amenities_category,
+        efficiency_score: props.efficiency_score,
         steps: features.length,
         features: features, // simpan untuk map nanti
       };
@@ -112,6 +113,7 @@ const Summary = ({
         total_distance_km: props.total_distance_km,
         amenities_count: props.amenities_count,
         amenities_category: props.amenities_category,
+        efficiency_score: props.efficiency_score,
         steps: features.length,
         features: features, // simpan untuk map nanti
       };
@@ -168,6 +170,7 @@ const Summary = ({
                 <TableHeader $align="center">Type</TableHeader>
                 <TableHeader $align="center">Time</TableHeader>
                 <TableHeader $align="center">Distance</TableHeader>
+                <TableHeader $align="center">Score</TableHeader>
               </TableRow>
             </TableHead>
             <tbody>
@@ -201,6 +204,16 @@ const Summary = ({
                     <TableCell $align="right">
                       <ValueText>
                         {route.total_distance_km.toFixed(2)} km
+                      </ValueText>
+                    </TableCell>
+                    <TableCell $align="right">
+                      <ValueText>
+                        {route.efficiency_score
+                          ? route.efficiency_score.toLocaleString("en-US", {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })
+                          : "-"}
                       </ValueText>
                     </TableCell>
                   </TableRow>
