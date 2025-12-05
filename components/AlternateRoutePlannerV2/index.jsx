@@ -448,7 +448,7 @@ const RoadPlanner = () => {
 
       {/* This for line map */}
 
-      {startPoint && endPoint && !loading ? (
+      {startPoint && endPoint && !loading && mapDirectionDriving ? (
         <>
           {/* Route utama di atas outline */}
           <Source
@@ -478,25 +478,26 @@ const RoadPlanner = () => {
               }}
             />
           </Source>
-
-          <Source
-            key={`v3-esri-${startPoint[0]}-${startPoint[1]}-${endPoint[0]}-${endPoint[1]}`}
-            id="esriRoute"
-            type="geojson"
-            data={esriRoute}
-          >
-            <Layer
-              id="esriRouteLayer"
-              type="line"
-              paint={{
-                "line-color": "#8B5CF6", // Purple
-                "line-width": 6,
-                "line-opacity": 0.9,
-                "line-offset": -8, // Opposite side
-              }}
-            />
-          </Source>
         </>
+      ) : null}
+      {startPoint && endPoint && !loading && esriRoute ? (
+        <Source
+          key={`v3-esri-${startPoint[0]}-${startPoint[1]}-${endPoint[0]}-${endPoint[1]}`}
+          id="esriRoute"
+          type="geojson"
+          data={esriRoute}
+        >
+          <Layer
+            id="esriRouteLayer"
+            type="line"
+            paint={{
+              "line-color": "#8B5CF6", // Purple
+              "line-width": 6,
+              "line-opacity": 0.9,
+              "line-offset": -8, // Opposite side
+            }}
+          />
+        </Source> // ✅ Hanya render kalau data ADA
       ) : null}
 
       {mapIcon?.features?.map((feature, index) => {
