@@ -170,7 +170,6 @@ const Summary = ({
                 <TableHeader $align="center">Type</TableHeader>
                 <TableHeader $align="center">Time</TableHeader>
                 <TableHeader $align="center">Distance</TableHeader>
-                <TableHeader $align="center">Score</TableHeader>
               </TableRow>
             </TableHead>
             <tbody>
@@ -204,16 +203,6 @@ const Summary = ({
                     <TableCell $align="right">
                       <ValueText>
                         {route.total_distance_km.toFixed(2)} km
-                      </ValueText>
-                    </TableCell>
-                    <TableCell $align="right">
-                      <ValueText>
-                        {route.efficiency_score
-                          ? route.efficiency_score.toLocaleString("en-US", {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            })
-                          : "-"}
                       </ValueText>
                     </TableCell>
                   </TableRow>
