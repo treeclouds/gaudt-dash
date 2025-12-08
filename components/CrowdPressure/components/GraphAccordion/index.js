@@ -422,7 +422,7 @@ const GraphAccordion = ({
               </div>
             </div>
 
-            <div className="factors-grid">
+            {/* <div className="factors-grid">
               <div className="factor-card">
                 <div className="factor-title">Density Levels</div>
                 <div className="factor-items">
@@ -440,7 +440,7 @@ const GraphAccordion = ({
                   <span className="factor-tag">Slow = 2</span>
                 </div>
               </div>
-            </div>
+            </div> */}
           </LegendContainer>
         </GraphContent>
       )}

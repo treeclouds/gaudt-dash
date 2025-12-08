@@ -19,7 +19,7 @@ const DescriptionComponentAccordion = () => {
     title: "Crowd Flow Rate (Q)",
     sections: [
       {
-        question: "What is a Crowd Shockwave?",
+        question: "What is a Crowd Flow Rate?",
         answer:
           "It refers to the number of individuals moving through a specific road segment each hour.",
       },

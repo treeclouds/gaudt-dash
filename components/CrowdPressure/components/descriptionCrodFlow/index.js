@@ -75,9 +75,9 @@ const DescriptionComponentAccordion = () => {
           {description_crowdDensity.sections.map((section, index) => (
             <SectionItem key={index}>
               <SectionQuestion>{section.question}</SectionQuestion>
-              {section.image && (
+              {/* {section.image && (
                 <SectionImage src={section.image} alt={section.image} />
-              )}
+              )} */}
               <SectionAnswer>{section.answer}</SectionAnswer>
               {section.content && (
                 <SectionContent>{section.content}</SectionContent>
