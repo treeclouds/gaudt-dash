@@ -376,7 +376,9 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
       <br />
 
-      <p className="t18-semibold">Total number of POI </p>
+      <p className="t18-semibold">
+        Total number of POI within 400 meter radius{" "}
+      </p>
 
       {categoryCountryList?.length > 0 ? (
         <DetailChartWrapper className="detail-chart-grid">

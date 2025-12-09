@@ -1,8 +1,10 @@
 import Button from "@mui/material/Button";
 import Skeleton from "@mui/material/Skeleton";
-import { TextField } from "@mui/material";
+import { TextField, Tooltip, IconButton } from "@mui/material";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
+import DescriptionBox from "../descriptionBox";
 import { useSharedState } from "../../../context/SharedStateContext";
 import {
   ContentWrapper,
@@ -14,34 +16,39 @@ import {
 import { postVaranasiSimulation } from "../../../api/saga";
 
 // ============================================
+// DEFAULT VALUES
+// ============================================
+const DEFAULT_THRESHOLDS = {
+  healthcare: 500,
+  safety: 1000,
+  toilet: 500,
+  tourism: 1000,
+  parking: 500,
+};
+
+// ============================================
 // SummaryList Component
 // ============================================
-const SummaryList = ({ data, onUpdateThreshold }) => {
-  const [thresholdValue, setThresholdValue] = useState("");
-
-  // Format number with commas (1000 -> 1,000)
+const SummaryList = ({ data, value, onUpdateThreshold }) => {
+  // Format number with commas
   const formatNumberWithCommas = (num) => {
-    if (!num) return "";
+    if (!num && num !== 0) return "";
     return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   };
 
-  // Remove commas from formatted string
+  // Remove commas
   const removeCommas = (str) => {
     return str.replace(/,/g, "");
   };
 
-  // Handle input change
   const handleChange = (e) => {
     const rawValue = removeCommas(e.target.value);
 
     if (rawValue === "" || /^\d+$/.test(rawValue)) {
-      const formattedValue = formatNumberWithCommas(rawValue);
-      setThresholdValue(formattedValue);
       onUpdateThreshold(data.category, parseInt(rawValue) || 0);
     }
   };
 
-  // Auto-select all text on focus
   const handleFocus = (e) => {
     e.target.select();
   };
@@ -60,7 +67,6 @@ const SummaryList = ({ data, onUpdateThreshold }) => {
       <div className="content">
         <div className="title-score">
           <p className="t14-regular grey">{`${data?.count} ${data?.title}`}</p>
-          {/* <div className="current-box t12-bold">{data?.score}</div> */}
         </div>
 
         <hr />
@@ -69,7 +75,7 @@ const SummaryList = ({ data, onUpdateThreshold }) => {
           size="small"
           variant="outlined"
           placeholder="0"
-          value={thresholdValue}
+          value={formatNumberWithCommas(value)}
           onChange={handleChange}
           onFocus={handleFocus}
           fullWidth
@@ -104,10 +110,11 @@ const Summary = ({
   viewport,
 }) => {
   const { sharedValue } = useSharedState();
-  const [thresholds, setThresholds] = useState({});
+
+  // Initialize dengan DEFAULT_THRESHOLDS
+  const [thresholds, setThresholds] = useState(DEFAULT_THRESHOLDS);
   const [gaps, setGaps] = useState({});
 
-  // Skeleton loading data
   const skeletonData = [
     { category: "childcare_facility", icon: "school", title: "Childcare" },
     { category: "food_access", icon: "restaurant", title: "Food" },
@@ -116,14 +123,12 @@ const Summary = ({
     { category: "public_transit", icon: "bus", title: "Transport" },
   ];
 
-  // Clean summaryPOI data (remove null and religious)
   const cleanSummaryPOI = Object.fromEntries(
     Object.entries(summaryPOI)
       .filter(([k, v]) => v !== null)
       .filter(([k]) => !k.startsWith("religious_"))
   );
 
-  // Filter data based on categoryCountryList
   const filteredData = categoryCountryList
     .map((cat) => {
       const countKey = `${cat.category}_count`;
@@ -144,13 +149,12 @@ const Summary = ({
     })
     .filter((item) => item !== null);
 
-  // Convert filteredData to poi_count object
   const present_poi = filteredData?.reduce((acc, val) => {
     acc[val.category] = val.count;
     return acc;
   }, {});
 
-  // Update threshold value
+  // Update threshold dari child
   const handleUpdateThreshold = (category, value) => {
     setThresholds((prev) => ({
       ...prev,
@@ -158,7 +162,7 @@ const Summary = ({
     }));
   };
 
-  // Handle Apply button
+  // Handle Apply
   const handleApply = async () => {
     try {
       const poi_count_with_suffix = Object.fromEntries(
@@ -167,6 +171,7 @@ const Summary = ({
           value,
         ])
       );
+
       const payload = {
         city: sharedValue,
         thresholds: thresholds,
@@ -183,20 +188,18 @@ const Summary = ({
       }
     } catch (error) {
       console.error("Error calling simulation API:", error);
-    } finally {
-      // Hide loading state (optional)
-      // setLoading(false);
     }
   };
-  // Reset thresholds when viewport changes
+
+  // RESET ke DEFAULT_THRESHOLDS tiap viewport berubah
   useEffect(() => {
-    setThresholds({});
+    setThresholds(DEFAULT_THRESHOLDS);
     setGaps({});
   }, [viewport]);
 
   return (
     <Wrapper>
-      {/* Header Section */}
+      <DescriptionBox />
       <p className="t18-semibold">Selected Area</p>
       <div style={{ display: "flex", flexDirection: "row", gap: "0.51rem" }}>
         <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
@@ -212,20 +215,33 @@ const Summary = ({
           <i>Public Safety POIs within 5Km radius</i>
         </span>
       </p>
+
       <DetailChartWrapper className="detail-chart-grid">
         <div className="header">
-          <div>Population Event Score</div>
+          <div
+            style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}
+          >
+            Population Event Score
+            <Tooltip
+              title="Average maximum observed population as of 26th April 2024, data source: CITYDATA.ai"
+              arrow
+              placement="top"
+            >
+              <IconButton size="small" sx={{ padding: "2px" }}>
+                <InfoOutlinedIcon sx={{ fontSize: "1rem", color: "#666" }} />
+              </IconButton>
+            </Tooltip>
+          </div>
           <div className="header-title">
             {cleanSummaryPOI.population_event || "0"}
           </div>
         </div>
       </DetailChartWrapper>
 
-      {/* Gaps Chart Section */}
       <GapsChartWrapper>
         <div className="header">
           <div>Category</div>
-          <div className="header-title">Gaps Score</div>
+          <div className="header-title">Gaps</div>
         </div>
         <hr />
 
@@ -280,7 +296,7 @@ const Summary = ({
       </GapsChartWrapper>
 
       <br />
-      {/* Apply Button */}
+
       {loadingsummaryPOI ? (
         <div style={{ textAlign: "right" }}>
           <Button
@@ -304,13 +320,13 @@ const Summary = ({
         </div>
       )}
 
-      {/* Content List */}
       <ContentWrapper>
         {!loadingsummaryPOI && filteredData?.length > 0
           ? filteredData.map((val, index) => (
               <SummaryList
                 key={`${val.category}_${index}`}
                 data={val}
+                value={thresholds[val.category] || 0}
                 onUpdateThreshold={handleUpdateThreshold}
               />
             ))

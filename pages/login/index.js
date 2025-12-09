@@ -101,8 +101,20 @@ const Login = () => {
     setPassword(e.target.value);
   };
   const validCredentials = [
-    { email: "admin", password: "admin", cookieKey: "tokenValueHex64" },
-    { email: "adminb", password: "adminb", cookieKey: "tokenValueHex64B" },
+    {
+      email: "admin",
+      password: "admin",
+      cookieKey: "tokenValueHex64",
+      role: "superadmin",
+      defaultCity: null,
+    },
+    {
+      email: "showcase",
+      password: "showcase",
+      cookieKey: "tokenValueHex64B",
+      role: "showcaseINDIA",
+      defaultCity: "ind-varanasi",
+    },
   ];
 
   const handleSubmit = async (e) => {
@@ -110,11 +122,14 @@ const Login = () => {
     const validCredential = validCredentials.find(
       (cred) => cred.email === email && cred.password === password
     );
-
+    let cityToSet;
     if (validCredential) {
       let newFormatDetectCity = detectedCity.replace(/\s+/g, "_");
-      setSharedValue(newFormatDetectCity || "global");
-      cookies.set("cityUser", newFormatDetectCity);
+      cityToSet =
+        validCredential.defaultCity || newFormatDetectCity || "global";
+      setSharedValue(cityToSet);
+      cookies.set("cityUser", cityToSet);
+      cookies.set("role", validCredential.role);
       cookies.set("getUserInfo", validCredential.cookieKey, {
         path: "/",
         expires: new Date(Date.now() + 86400000), // 1 day expiration
@@ -122,6 +137,7 @@ const Login = () => {
       router.push("/home");
     } else {
       cookies.remove("getUserInfo");
+      cookies.remove("role");
       alert("invalid credential");
       setEmail("");
       setPassword("");

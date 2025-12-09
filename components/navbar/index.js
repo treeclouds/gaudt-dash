@@ -6,6 +6,7 @@ import styles from "./navbar.module.css";
 import Cookies from "universal-cookie";
 import "moment-timezone";
 import { useState, useEffect } from "react";
+import LogoutIcon from "@mui/icons-material/Logout";
 
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
@@ -17,6 +18,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
   const router = useRouter();
   const cookies = new Cookies();
   const storedDisplay = cookies.get("getUserCountry");
+  const roleUser = cookies.get("role");
   const { sharedValue, setSharedValue } = useSharedState();
 
   const [names, setNames] = useState([]);
@@ -46,6 +48,17 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
   const handleChange = (e) => {
     setSharedValue(e.target.value);
     setSelectedCountry(e.target.value);
+  };
+
+  const handleLogout = () => {
+    // Remove all cookies
+    cookies.remove("getUserInfo", { path: "/" });
+    cookies.remove("role", { path: "/" });
+    cookies.remove("cityUser", { path: "/" });
+    cookies.remove("getUserCountry", { path: "/" });
+
+    // Reload to trigger redirect
+    window.location.href = "/login";
   };
   return (
     <div className={`${styles.navbar}`} style={{ backgroundColor: "#141049" }}>
@@ -80,6 +93,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
           <div className={`${styles.time}`}>
             <FormControl size="small" sx={{ m: 0, width: 200 }}>
               <Select
+                disabled={roleUser !== "superadmin"}
                 value={sharedValue}
                 onChange={handleChange}
                 sx={{
@@ -140,6 +154,24 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
           <div className={`${styles.profile}`}>
             <div className={`${styles.nickname}`}>ZM</div>
           </div>
+          <div
+            className={`${styles.iconOption}`}
+            style={{
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <LogoutIcon
+              onClick={handleLogout}
+              sx={{
+                fontSize: 20,
+                color: "white",
+              }}
+            />
+          </div>
+
           <div className={`${styles.iconOption}`}>
             <Image
               alt="/icons/optionsWhite.svg"
