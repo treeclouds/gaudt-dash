@@ -297,8 +297,19 @@ const Summary = ({
 
       <br />
 
-      {loadingsummaryPOI ? (
-        <div style={{ textAlign: "right" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          marginBottom: "1rem",
+        }}
+      >
+        <p className="t14-bold" style={{ margin: 0 }}>
+          Number of POIs within 400 meters
+        </p>
+
+        {loadingsummaryPOI ? (
           <Button
             variant="contained"
             color="primary"
@@ -306,9 +317,7 @@ const Summary = ({
           >
             <Skeleton variant="text" width={30} />
           </Button>
-        </div>
-      ) : (
-        <div style={{ textAlign: "right" }}>
+        ) : (
           <Button
             variant="contained"
             color="primary"
@@ -317,9 +326,8 @@ const Summary = ({
           >
             Apply
           </Button>
-        </div>
-      )}
-
+        )}
+      </div>
       <ContentWrapper>
         {!loadingsummaryPOI && filteredData?.length > 0
           ? filteredData.map((val, index) => (
