@@ -205,23 +205,14 @@ const Summary = ({
         <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
         <p className="t14-bold">{streetName || "..."}</p>
       </div>
-      <p className="t14-bold">
-        General POIs within 400 m radius
-        <br />
-        <span
-          className="t12-regular"
-          style={{ fontWeight: "normal", color: "grey" }}
-        >
-          <i>Public Safety POIs within 5Km radius</i>
-        </span>
-      </p>
+      <p className="t14-bold">General POIs within 400 m radius</p>
 
       <DetailChartWrapper className="detail-chart-grid">
         <div className="header">
           <div
             style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}
           >
-            Population Event Score
+            Population
             <Tooltip
               title="Average maximum observed population as of 26th April 2024, data source: CITYDATA.ai"
               arrow
