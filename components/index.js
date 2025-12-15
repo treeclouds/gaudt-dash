@@ -52,8 +52,12 @@ import CrowdPressure from "./CrowdPressure";
 import UnderConstruction from "./UnderConstruction";
 import CrowdShockwave from "./CrowdShockwave";
 import CrowdThroughputEfficiency from "./CrowdThroughputEfficiency";
+import DashboardVaranasiOnly from "./DashboardVaranasiOnly";
+import LoginComponent from "./LoginComponent";
 
 export {
+  LoginComponent,
+  DashboardVaranasiOnly,
   CrowdThroughputEfficiency,
   CrowdShockwave,
   UnderConstruction,
