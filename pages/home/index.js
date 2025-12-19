@@ -15,7 +15,7 @@ const Home = () => {
   const cookies = new Cookies();
   const router = useRouter();
 
-  const [activeMenu, setActiveMenu] = useState("showcase");
+  const [activeMenu, setActiveMenu] = useState("explore");
   const [menu, setMenu] = useState("demo");
   const token = cookies.get("getUserInfo");
   const role = cookies.get("role");
