@@ -9,12 +9,11 @@ import Map, {
   NavigationControl,
 } from "react-map-gl";
 import {
-  getNewVersion3SimulationAccesibilityScoreFunction,
-  getPOIFunction,
   getReverseGeocodingFunction,
   getPOICategorySimulationFunction,
   getChoroplethDataFunction,
   getSearchResultFunction,
+  getOutlineVaranasiMapFunction,
 } from "../../api/saga";
 import { CustomMarker } from "./element";
 import Summary from "./Summary";
@@ -27,6 +26,8 @@ const AccessibilityMenu = () => {
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   const { sharedValue, cityDetail } = useSharedState();
   const [globalAreaA, setGlobalAreaA] = useState("");
+  const [outlineGeo, setOutlineGeo] = useState(null);
+
   const isFirstRenderA = useRef(true);
 
   // Map & GeoJSON State
@@ -34,7 +35,7 @@ const AccessibilityMenu = () => {
   const [viewport, setViewport] = useState({
     longitude: -73.9654,
     latitude: 40.7829,
-    zoom: 14,
+    zoom: 13,
   });
 
   // Polygon State
@@ -262,6 +263,23 @@ const AccessibilityMenu = () => {
 
     fetchAllData();
 
+    const fetchOutline = async () => {
+      try {
+        const result = await getOutlineVaranasiMapFunction();
+        const geoJsonUrl = result.data.url;
+        const response = await fetch(geoJsonUrl);
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+        const geoJsonData = await response.json();
+        setOutlineGeo(geoJsonData);
+      } catch (error) {
+        console.error("Error fetching outline GeoJSON:", error);
+      }
+    };
+
+    fetchOutline();
+
     return () => {
       setCategoryCountryList([]);
       setDeletedCategory([]);
@@ -405,6 +423,19 @@ const AccessibilityMenu = () => {
             </Marker>
           ))
         )}
+
+      {outlineGeo && (
+        <Source id="outline-boundary" type="geojson" data={outlineGeo}>
+          <Layer
+            id="outline-layer"
+            type="line"
+            paint={{
+              "line-color": "#FF0000",
+              "line-width": 2,
+            }}
+          />
+        </Source>
+      )}
     </Map>
   );
 

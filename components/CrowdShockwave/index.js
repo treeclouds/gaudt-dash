@@ -13,12 +13,16 @@ import Summary from "./Summary";
 import {
   getTravelModeCrowdFlowFunction,
   postCrowdShockWaveFunction,
+  getUserFilterParameter,
 } from "../../api/saga";
 import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
-const CrowdFlowRate = ({ userId }) => {
+const CrowdShockwave = ({ parameterPage }) => {
+  const userId =
+    typeof window !== "undefined" ? localStorage.getItem("userId") : null;
+
   const [selectedDays, setSelectedDays] = useState("2025-02-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
   const [isLoading, setIsLoading] = useState(false);
@@ -56,6 +60,51 @@ const CrowdFlowRate = ({ userId }) => {
     { value: "High Flow", label: "High Flow", count: "1.2M" },
     { value: "Critical Flow", label: "Critical Flow", count: "1.1M" },
   ];
+
+  useEffect(() => {
+    const fetchInitialValue = async () => {
+      if (!userId) return; // Early return if no userId
+
+      try {
+        const payload = {
+          page: parameterPage,
+          user_id: userId,
+        };
+
+        const formData = new FormData();
+        Object.entries(payload).forEach(([key, value]) => {
+          formData.append(key, value);
+        });
+
+        const result = await getUserFilterParameter(formData);
+
+        if (result?.data) {
+          const data = result.data;
+          setThresholds({
+            low: data.low_hazard_threshold?.toString() || "3",
+            optimum: data.optimum_speed_threshold?.toString() || "3.5",
+            high: data.high_hazard_threshold?.toString() || "5",
+          });
+
+          setSelectedDays(data.specific_date || "2025-02-01");
+
+          setSelectedHours(
+            data.hour !== undefined
+              ? String(data.hour).padStart(2, "0") + ":00"
+              : "00:00"
+          );
+
+          setSelectedTravelMode(data.travel_mode || "walking");
+        }
+      } catch (error) {
+        console.error("Error fetching initial values:", error);
+        // Optional: Set default values on error or show a notification
+      }
+    };
+
+    fetchInitialValue();
+  }, [userId, parameterPage]); // Added parameterPage to dependencies
+
   useEffect(() => {
     if (
       cityDetail &&
@@ -315,4 +364,4 @@ const CrowdFlowRate = ({ userId }) => {
   );
 };
 
-export default CrowdFlowRate;
+export default CrowdShockwave;

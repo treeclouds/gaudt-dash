@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, use } from "react";
 import { Wrapper } from "./element";
 import DateRangeIcon from "@mui/icons-material/DateRange";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
@@ -12,13 +12,17 @@ import { useSharedState } from "../../context/SharedStateContext";
 import Summary from "./Summary";
 import {
   getTravelModeCrowdFlowFunction,
+  getUserFilterParameter,
   postCrowdFlowRateFunction,
 } from "../../api/saga";
 import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
-const CrowdFlowRate = ({ userId }) => {
+const CrowdFlowRate = ({ parameterPage }) => {
+  const userId =
+    typeof window !== "undefined" ? localStorage.getItem("userId") : null;
+
   const [selectedDays, setSelectedDays] = useState("2025-02-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
   const [isLoading, setIsLoading] = useState(false);
@@ -33,6 +37,51 @@ const CrowdFlowRate = ({ userId }) => {
     moderate: "300",
     high: "500",
   });
+
+  useEffect(() => {
+    const fetchInitialValue = async () => {
+      if (!userId) return; // Early return if no userId
+
+      try {
+        const payload = {
+          page: parameterPage,
+          user_id: userId,
+        };
+
+        const formData = new FormData();
+        Object.entries(payload).forEach(([key, value]) => {
+          formData.append(key, value);
+        });
+
+        const result = await getUserFilterParameter(formData);
+
+        if (result?.data) {
+          const data = result.data;
+
+          setThresholds({
+            normal: data.normal_flow_threshold?.toString() || "100",
+            moderate: data.moderate_flow_threshold?.toString() || "300",
+            high: data.high_flow_threshold?.toString() || "500",
+          });
+
+          setSelectedDays(data.specific_date || "2025-02-01");
+
+          setSelectedHours(
+            data.hour !== undefined
+              ? String(data.hour).padStart(2, "0") + ":00"
+              : "00:00"
+          );
+
+          setSelectedTravelMode(data.travel_mode || "walking");
+        }
+      } catch (error) {
+        console.error("Error fetching initial values:", error);
+        // Optional: Set default values on error or show a notification
+      }
+    };
+
+    fetchInitialValue();
+  }, [userId, parameterPage]); // Added parameterPage to dependencies
 
   const [viewport, setViewport] = useState({
     width: "100%",

@@ -7,7 +7,6 @@ import {
   CrowdVelocity,
   CrowdDensity,
   CrowdPressure,
-  UnderConstruction,
   CrowdShockwave,
   CrowdThroughputEfficiency,
 } from "../../components";
@@ -15,39 +14,69 @@ import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
 import { useRouter } from "next/router";
 import { useSharedState } from "../../context/SharedStateContext";
-import { getUserFilterParameter } from "../../api/saga";
+import { getUserIDFunction } from "../../api/saga";
+
+// ✅ Set userId as plain string + separate expiry
+const setUserIdWithExpiry = (userId, ttlHours = 6) => {
+  localStorage.setItem("userId", userId); // Plain string
+  const expiry = new Date().getTime() + ttlHours * 60 * 60 * 1000;
+  localStorage.setItem("userId_expiry", expiry.toString());
+};
+
+// ✅ Get userId with expiry check
+const getUserIdWithExpiry = () => {
+  const userId = localStorage.getItem("userId");
+  if (!userId) return null;
+
+  // Check if expired
+  const expiry = localStorage.getItem("userId_expiry");
+  if (expiry && new Date().getTime() > parseInt(expiry)) {
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userId_expiry");
+    return null;
+  }
+
+  return userId; // Return plain string
+};
 
 const Accessibility = () => {
   const router = useRouter();
   const { cityDetail } = useSharedState();
-  const [userId, setUserId] = useState(null);
+  const [parameterPage, setParameterPage] = useState("");
 
   useEffect(() => {
-    async function fetchData() {
-      let parameter = "";
-      if (router.query.slug === "main") {
-        parameter = "crowd_flow_rate";
-      } else if (router.query.slug === "crowd-velocity") {
-        parameter = "crowd_velocity";
-      } else if (router.query.slug === "crowd-density-analysis") {
-        parameter = "crowd_density";
-      } else if (router.query.slug === "crowd-pressure-analysis") {
-        parameter = "crowd_pressure";
-      } else if (router.query.slug === "crowd-shockwave-detection") {
-        parameter = "crowd_shockwave";
-      } else if (router.query.slug === "throughput-efficiency") {
-        parameter = "crowd_throughput_efficiency";
+    if (typeof window === "undefined") return;
+
+    async function getID() {
+      const existingId = getUserIdWithExpiry();
+      if (existingId) {
+        return;
       }
 
-      const result = await getUserFilterParameter(parameter);
-
-      // Cek juga result.data untuk lihat response-nya
-      if (result.data) {
-        setUserId(result.data.user_id);
+      try {
+        const result = await getUserIDFunction();
+        if (result?.data) {
+          setUserIdWithExpiry(result.data, 6); // 6 hours expiry
+        }
+      } catch (error) {
+        console.error("Failed to fetch user ID:", error);
       }
     }
 
-    fetchData();
+    getID();
+  }, []);
+
+  useEffect(() => {
+    const parameterMap = {
+      main: "crowd_flow_rate",
+      "crowd-velocity": "crowd_velocity",
+      "crowd-density-analysis": "crowd_density",
+      "crowd-pressure-analysis": "crowd_pressure",
+      "crowd-shockwave-detection": "crowd_shockwave",
+      "throughput-efficiency": "crowd_throughput_efficiency",
+    };
+
+    setParameterPage(parameterMap[router.query.slug] || "");
   }, [router.query.slug]);
 
   const MenuList = [
@@ -90,7 +119,7 @@ const Accessibility = () => {
   ];
 
   const filteredMenuList = MenuList.filter((item) => item.isEnabled);
-  const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
+  const [open, setOpen] = useState(false);
 
   const menuNavProps = {
     MenuList: filteredMenuList,
@@ -115,45 +144,24 @@ const Accessibility = () => {
       cityDetail?.section_visibility?.explore_people?.crowd_management
         ?.sub_features || {};
 
-    if (slug === "main") {
-      return (
-        <FeatureGuard enabled={crowd_management}>
-          <CrowdFlowRate userId={userId} />
-        </FeatureGuard>
-      );
-    } else if (slug === "crowd-velocity") {
-      return (
-        <FeatureGuard enabled={crowd_management}>
-          <CrowdVelocity userId={userId} />
-        </FeatureGuard>
-      );
-    } else if (slug === "crowd-density-analysis") {
-      return (
-        <FeatureGuard enabled={crowd_management}>
-          <CrowdDensity userId={userId} />
-        </FeatureGuard>
-      );
-    } else if (slug === "crowd-pressure-analysis") {
-      return (
-        <FeatureGuard enabled={crowd_management}>
-          <CrowdPressure userId={userId} />
-        </FeatureGuard>
-      );
-    } else if (slug === "crowd-shockwave-detection") {
-      return (
-        <FeatureGuard enabled={crowd_management}>
-          <CrowdShockwave userId={userId} />
-        </FeatureGuard>
-      );
-    } else if (slug === "throughput-efficiency") {
-      return (
-        <FeatureGuard enabled={crowd_management}>
-          <CrowdThroughputEfficiency userId={userId} />
-        </FeatureGuard>
-      );
-    } else {
-      return <NotSupportedPage />;
-    }
+    const componentMap = {
+      main: <CrowdFlowRate parameterPage={parameterPage} />,
+      "crowd-velocity": <CrowdVelocity parameterPage={parameterPage} />,
+      "crowd-density-analysis": <CrowdDensity parameterPage={parameterPage} />,
+      "crowd-pressure-analysis": (
+        <CrowdPressure parameterPage={parameterPage} />
+      ),
+      "crowd-shockwave-detection": (
+        <CrowdShockwave parameterPage={parameterPage} />
+      ),
+      "throughput-efficiency": (
+        <CrowdThroughputEfficiency parameterPage={parameterPage} />
+      ),
+    };
+
+    const component = componentMap[slug] || <NotSupportedPage />;
+
+    return <FeatureGuard enabled={crowd_management}>{component}</FeatureGuard>;
   };
 
   return (

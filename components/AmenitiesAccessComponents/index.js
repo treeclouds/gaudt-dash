@@ -1,19 +1,10 @@
 import "mapbox-gl/dist/mapbox-gl.css";
-import Image from "next/image";
 import React, { useEffect, useRef, useState, useMemo } from "react";
-import Map, {
-  FullscreenControl,
-  Layer,
-  Marker,
-  NavigationControl,
-  Source,
-} from "react-map-gl";
+import Map, { Layer, Source } from "react-map-gl";
 import {
   BASE_URL_DEV,
   getChoroplethDataFunction,
-  getChoroplethPointDataFunction,
-  getPOIDetailPointNewGoodCityFunction,
-  getSearchResultFunction,
+  getOutlineVaranasiMapFunction,
 } from "../../api/saga";
 import Legend from "./Legend";
 import SummarySingapore from "./SummarySingapore";
@@ -23,62 +14,15 @@ import moment from "moment";
 import { debounce } from "lodash";
 
 import { useSharedState } from "../../context/SharedStateContext";
-const useSearchResults = (searchTerm, setResultData, sharedValue) => {
-  useEffect(() => {
-    const fetchSearchResults = async () => {
-      const result = await getSearchResultFunction(searchTerm, sharedValue);
-      if (result.status === 200) {
-        setResultData(result.data);
-      }
-    };
-    fetchSearchResults();
-  }, [searchTerm]);
-};
-
-const extractPolygonCoordinates = (coordinates) => {
-  // second alternative
-  // const flattenedArrays = randomArray.map(innerArray => innerArray.flat());
-
-  // const longestArray = flattenedArrays.reduce((longest, current) => {
-  //   return current.length > longest.length ? current : longest;
-  // }, []);
-
-  // console.log("longestArray", longestArray);
-
-  let longestArray = [];
-
-  if (coordinates.length === 1) {
-    longestArray = coordinates;
-  } else {
-    longestArray = coordinates.filter((polygon) => polygon[0].length > 20);
-  }
-
-  // console.log("longestArray", longestArray);
-  // console.log("coordinates", coordinates);
-  const flatArrayCoordinate = longestArray.flat(Infinity);
-  let finalCoordinate = flatArrayCoordinate.reduce(
-    (acc, value, index, array) => {
-      if (index % 2 === 0) {
-        acc.push([array[index], array[index + 1]]);
-      }
-      return acc;
-    },
-    []
-  );
-
-  return finalCoordinate;
-};
 
 const AccessibilityMenu = () => {
+  const [outlineGeo, setOutlineGeo] = useState(null);
+
   const [searching, setSearching] = useState("");
   const [searchingAreaB, setSearchingAreaB] = useState("");
   const [miniReload, setMiniReload] = useState(false);
   const { sharedValue, cityDetail } = useSharedState();
 
-  const [resultDataSearch, setResultDataSearch] = useState(null);
-  const [resultDataSearchB, setResultDataSearchB] = useState(null);
-
-  const [poiData, setPoiData] = useState(null);
   const [isOpen, setIsopen] = useState(false);
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   const [zoom, setZoom] = useState(14);
@@ -110,11 +54,7 @@ const AccessibilityMenu = () => {
   };
 
   const [geojsonData, setGeojsonData] = useState(null);
-  const [points, setPoints] = useState(null);
   const [features, setFeatures] = useState([]);
-
-  const [searchPointA, setSearchPoint] = useState([]);
-  const [searchPointB, setSearchPointB] = useState([]);
 
   useEffect(() => {
     const fetchChoroplethData = async (levelType) => {
@@ -145,16 +85,27 @@ const AccessibilityMenu = () => {
         await fetchChoroplethData("no_level_required");
       }
     }, 300);
-
+    const fetchOutline = async () => {
+      try {
+        const result = await getOutlineVaranasiMapFunction();
+        const geoJsonUrl = result.data.url;
+        const response = await fetch(geoJsonUrl);
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+        const geoJsonData = await response.json();
+        setOutlineGeo(geoJsonData);
+      } catch (error) {
+        console.error("Error fetching outline GeoJSON:", error);
+      }
+    };
+    fetchOutline();
     fetchDataBasedOnZoom();
 
     return () => {
       fetchDataBasedOnZoom.cancel();
     };
   }, [miniReload, zoom]);
-
-  useSearchResults(searching, setResultDataSearch, sharedValue);
-  useSearchResults(searchingAreaB, setResultDataSearchB, sharedValue);
 
   const [hoveredFeature, setHoveredFeature] = useState(null);
 
@@ -560,6 +511,19 @@ const AccessibilityMenu = () => {
           />
         </Source>
       )}
+
+      {outlineGeo && (
+        <Source id="outline-boundary" type="geojson" data={outlineGeo}>
+          <Layer
+            id="outline-layer"
+            type="line"
+            paint={{
+              "line-color": "#FF0000",
+              "line-width": 2,
+            }}
+          />
+        </Source>
+      )}
     </Map>
   );
 
@@ -638,41 +602,6 @@ const AccessibilityMenu = () => {
   const [userClickMap, setUserClickMap] = useState(false);
   return (
     <>
-      {/* <Wrapper>
-        <div>
-          <span>
-            <div class="red-dot"></div>
-          </span>
-          Area 1
-        </div>
-        <Search
-          globalArea={globalAreaA}
-          isOpen={isOpen}
-          setIsopen={setIsopen}
-          setSearching={setSearching}
-          setArea={setGlobalAreaA}
-          setSearchPoint={setSearchPoint}
-          userClickMap={userClickMap}
-          setUserClickMap={setUserClickMap}
-        />
-
-        <div>
-          <span>
-            <div class="blue-dot"></div>
-          </span>
-          Area 2
-        </div>
-        <Search
-          globalArea={globalAreaB}
-          isOpen={isOpen}
-          setIsopen={setIsopen}
-          setSearching={setSearchingAreaB}
-          setArea={setGlobalAreaB}
-          setSearchPoint={setSearchPointB}
-          userClickMap={userClickMap}
-          setUserClickMap={setUserClickMap}
-        />
-      </Wrapper> */}
       <div>
         {miniReload ? (
           <React.Fragment key="map-reload">{commonMapView}</React.Fragment>

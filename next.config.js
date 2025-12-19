@@ -2,7 +2,7 @@ const nextTranslate = require("next-translate");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
 const path = require("path");
 
-const IP_API_URL = "http://ip-api.com/json/"; // The base URL of your IP-API
+const IP_API_URL = "http://ip-api.com/json/";
 
 module.exports = {
   ...nextTranslate(),
@@ -18,7 +18,6 @@ module.exports = {
     buildActivity: false,
   },
   webpack: (config, { webpack, isServer }) => {
-    // Add CopyWebpackPlugin configuration only for client-side builds
     config.resolve.alias["rbush"] = path.resolve(__dirname, "rbush-default.js");
     if (!isServer) {
       config.plugins.push(
@@ -57,14 +56,12 @@ module.exports = {
       );
     }
 
-    // Add DefinePlugin configuration
     config.plugins.push(
       new webpack.DefinePlugin({
         CESIUM_BASE_URL: JSON.stringify("/Cesium"),
       })
     );
 
-    // Adjust exportsFields if needed
     config.resolve.exportsFields = [];
 
     return config;
@@ -73,7 +70,93 @@ module.exports = {
     return [
       {
         source: "/api/ip/:path*",
-        destination: `${IP_API_URL}:path*`, // Proxy requests to the IP-API
+        destination: `${IP_API_URL}:path*`,
+      },
+    ];
+  },
+
+  // ✅ PENTING: Allow iframe dari domain client
+  async headers() {
+    return [
+      // Dengan /id prefix (production)
+      {
+        source: "/id/goodcity/:path*",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "ALLOWALL",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors *", // Atau specify domain client
+          },
+        ],
+      },
+      {
+        source: "/id/alternate-route-planner/:path*",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "ALLOWALL",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors *",
+          },
+        ],
+      },
+      {
+        source: "/id/crowd-management/:path*",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "ALLOWALL",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors *",
+          },
+        ],
+      },
+      // Tanpa /id prefix (localhost fallback)
+      {
+        source: "/goodcity/:path*",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "ALLOWALL",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors *",
+          },
+        ],
+      },
+      {
+        source: "/alternate-route-planner/:path*",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "ALLOWALL",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors *",
+          },
+        ],
+      },
+      {
+        source: "/crowd-management/:path*",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "ALLOWALL",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors *",
+          },
+        ],
       },
     ];
   },

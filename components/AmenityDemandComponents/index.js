@@ -1,35 +1,15 @@
 import "mapbox-gl/dist/mapbox-gl.css";
-import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
-import Map, {
-  FullscreenControl,
-  Layer,
-  Marker,
-  NavigationControl,
-  Source,
-} from "react-map-gl";
+import Map, { Layer, Source } from "react-map-gl";
 import {
-  BASE_URL_DEV,
   getAmenitiesdemandFunction,
-  getAmenitiesSubCategoryFunction,
   getChoroplethDataFunction,
-  getPOICategorySimulationFunction,
-  getPOIDetailPointNewGoodCityFunction,
-  getSearchResultFunction,
+  getOutlineVaranasiMapFunction,
 } from "../../api/saga";
-import Legend from "./Legend";
 import Summary from "./Summary";
-import {
-  Wrapper,
-  WrapperPoint,
-  SearchpointAWrapper,
-  SearchpointBWrapper,
-  LoadingOverlay,
-} from "./element";
+import { LoadingOverlay } from "./element";
 import moment from "moment";
 import { debounce } from "lodash";
-import PersonPinCircleIcon from "@mui/icons-material/PersonPinCircle";
-import Search from "./dropDownSearch";
 import { useSharedState } from "../../context/SharedStateContext";
 import Loading from "react-loading";
 
@@ -39,46 +19,44 @@ const AccessibilityMenu = () => {
   const { sharedValue, cityDetail } = useSharedState();
 
   const [zoom, setZoom] = useState(14);
-
   const [viewport, setViewport] = useState({
     longitude: -73.9654,
     latitude: 40.7829,
-    zoom: 10,
+    zoom: 11,
   });
 
   const [finalDemandParameter, setFinalDemandParameter] = useState(
     new FormData()
-  ); //API accept formdata
+  );
+
+  const [geojsonData, setGeojsonData] = useState(null);
+  const [outlineGeo, setOutlineGeo] = useState(null);
+  const [points, setPoints] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const initialColor = [
+    { color: "#FAE300", description: "", label: 1 },
+    { color: "#F5C600", description: "", label: 2 },
+    { color: "#FF9219", description: "", label: 3 },
+    { color: "#FF6A50", description: "", label: 4 },
+    { color: "#EA4242", description: "", label: 5 },
+    { color: "#D22055", description: "", label: 6 },
+    { color: "#C00B68", description: "", label: 7 },
+    { color: "#A51F7E", description: "", label: 8 },
+    { color: "#892B8D", description: "", label: 9 },
+    { color: "#223F9A", description: "", label: 10 },
+    { color: "#fff", description: "Default (White)", label: 11 },
+  ];
+
+  const [colorRanges, setColorRange] = useState(initialColor);
+
+  const mapRef = useRef(null);
 
   const handleZoom = (newZoom) => {
     setZoom(Math.round(newZoom));
   };
 
-  const [geojsonData, setGeojsonData] = useState(null);
-  const [points, setPoints] = useState(null);
-  const [features, setFeatures] = useState([]);
-  const [loading, setLoading] = useState(false);
-
-  const initialColor = [
-    { color: "#FAE300", description: "", label: 1 }, // Kuning (Yellow)
-    { color: "#F5C600", description: "", label: 2 }, // Darker Yellow
-    { color: "#FF9219", description: "", label: 3 }, // Oranye (Orange)
-    { color: "#FF6A50", description: "", label: 4 }, // Darker Orange-Red
-    { color: "#EA4242", description: "", label: 5 }, // Merah Jambu (Pink-Red)
-    { color: "#D22055", description: "", label: 6 }, // Darker Pink-Red
-    { color: "#C00B68", description: "", label: 7 }, // Merah Ungu (Red-Purple)
-    { color: "#A51F7E", description: "", label: 8 }, // Transition Purple
-    { color: "#892B8D", description: "", label: 9 }, // Ungu (Purple)
-    { color: "#223F9A", description: "", label: 10 }, // Biru (Blue)
-    {
-      color: "#fff",
-      description: "Default (White)",
-      label: 11,
-    }, // White remains the same
-  ];
-
-  const [colorRanges, setColorRange] = useState(initialColor);
-
+  // Fetch choropleth and outline data
   useEffect(() => {
     const fetchChoroplethData = async (levelType) => {
       try {
@@ -90,8 +68,6 @@ const AccessibilityMenu = () => {
         }
         const data = await response.json();
         setGeojsonData(data);
-        const extractedFeatures = data.features || [];
-        setFeatures(extractedFeatures);
       } catch (error) {
         console.error("Error fetching GeoJSON data:", error);
       }
@@ -107,14 +83,32 @@ const AccessibilityMenu = () => {
           await fetchChoroplethData("nta");
         }
       }
-    }, 300); // Adjust the debounce delay as needed
+    }, 300);
+
+    const fetchOutline = async () => {
+      try {
+        const result = await getOutlineVaranasiMapFunction();
+        const geoJsonUrl = result.data.url;
+        const response = await fetch(geoJsonUrl);
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+        const geoJsonData = await response.json();
+        setOutlineGeo(geoJsonData);
+      } catch (error) {
+        console.error("Error fetching outline GeoJSON:", error);
+      }
+    };
 
     fetchDataBasedOnZoom();
+    fetchOutline();
+
     return () => {
       fetchDataBasedOnZoom.cancel();
     };
   }, [miniReload, zoom, sharedValue]);
 
+  // Fetch demand data
   useEffect(() => {
     if (!finalDemandParameter) return;
 
@@ -127,9 +121,8 @@ const AccessibilityMenu = () => {
         if (result.name === "AxiosError") {
           console.log(result);
         } else {
-          let properties = result?.data?.value?.features;
+          const properties = result?.data?.value?.features;
 
-          // Step 1: Create a lookup table from properties using label as the key
           const binRangeLookup = Object.fromEntries(
             properties.map(({ properties }) => [
               properties.label,
@@ -137,11 +130,10 @@ const AccessibilityMenu = () => {
             ])
           );
 
-          // Step 2: Update colorRanges to replace description with bin_range
           const updatedColorRanges = colorRanges.map(({ color, label }) => ({
             color,
             label,
-            description: binRangeLookup[label] || "No data available", // Replace description
+            description: binRangeLookup[label] || "No data available",
           }));
 
           setColorRange(updatedColorRanges);
@@ -150,15 +142,14 @@ const AccessibilityMenu = () => {
       } catch (error) {
         console.error("Error fetching GeoJSON data:", error);
       } finally {
-        setLoading(false); // Ensures loading state resets on success or failure
+        setLoading(false);
       }
     };
 
     getDemandData();
   }, [finalDemandParameter, sharedValue]);
 
-  const mapRef = useRef(null);
-
+  // Update viewport when city changes
   useEffect(() => {
     if (
       cityDetail &&
@@ -170,7 +161,7 @@ const AccessibilityMenu = () => {
         latitude: cityDetail.coordinates[0],
         longitude: cityDetail.coordinates[1],
       }));
-      setMiniReload((prevReload) => !prevReload); // More common toggle approach
+      setMiniReload((prevReload) => !prevReload);
     }
   }, [sharedValue, cityDetail]);
 
@@ -191,13 +182,14 @@ const AccessibilityMenu = () => {
       }}
       interactiveLayerIds={["polygon-layer"]}
     >
+      {/* Choropleth boundaries */}
       {geojsonData && (
         <Source id="geojson-data" type="geojson" data={geojsonData}>
           <Layer
             id="line-layer"
             type="line"
             paint={{
-              "line-color": "#868992", // Updated line color
+              "line-color": "#868992",
               "line-width": 1,
             }}
             interactive={true}
@@ -206,13 +198,28 @@ const AccessibilityMenu = () => {
             id="polygon-layer"
             type="fill"
             paint={{
-              "fill-color": "transparent", // Transparent fill
-              "fill-opacity": 0, // Ensures full transparency
+              "fill-color": "transparent",
+              "fill-opacity": 0,
             }}
           />
         </Source>
       )}
 
+      {/* City outline boundary */}
+      {outlineGeo && (
+        <Source id="outline-boundary" type="geojson" data={outlineGeo}>
+          <Layer
+            id="outline-layer"
+            type="line"
+            paint={{
+              "line-color": "#FF0000",
+              "line-width": 2,
+            }}
+          />
+        </Source>
+      )}
+
+      {/* Demand points */}
       <Source id="points" type="geojson" data={points}>
         <Layer
           id="points-layer"
@@ -221,7 +228,7 @@ const AccessibilityMenu = () => {
             "circle-radius": [
               "interpolate",
               ["linear"],
-              ["get", "size"], // Use the "size" property
+              ["get", "size"],
               1,
               3,
               3,
@@ -247,30 +254,32 @@ const AccessibilityMenu = () => {
               "match",
               ["get", "label"],
               1,
-              "#FAE300", // Kuning (Yellow)
+              "#FAE300",
               2,
-              "#F5C600", // Darker Yellow
+              "#F5C600",
               3,
-              "#FF9219", // Oranye (Orange)
+              "#FF9219",
               4,
-              "#FF6A50", // Darker Orange-Red
+              "#FF6A50",
               5,
-              "#EA4242", // Merah Jambu (Pink-Red)
+              "#EA4242",
               6,
-              "#D22055", // Darker Pink-Red
+              "#D22055",
               7,
-              "#C00B68", // Merah Ungu (Red-Purple)
+              "#C00B68",
               8,
-              "#A51F7E", // Transition Purple
+              "#A51F7E",
               9,
-              "#892B8D", // Ungu (Purple)
+              "#892B8D",
               10,
-              "#223F9A", // Biru (Blue)
-              "#fff", // Default color if label is missing
+              "#223F9A",
+              "#fff",
             ],
           }}
         />
       </Source>
+
+      {/* 3D Buildings */}
       <Source
         id="composite"
         type="vector"
@@ -288,11 +297,11 @@ const AccessibilityMenu = () => {
               ["linear"],
               ["get", "height"],
               0,
-              "#d6e9c6", // rendah
+              "#d6e9c6",
               50,
-              "#faebcc", // sedang
+              "#faebcc",
               100,
-              "#ebccd1", // tinggi
+              "#ebccd1",
             ],
             "fill-extrusion-height": ["get", "height"],
             "fill-extrusion-base": ["get", "min_height"],
@@ -305,11 +314,11 @@ const AccessibilityMenu = () => {
 
   return (
     <>
-      {loading ? (
+      {loading && (
         <LoadingOverlay>
           <Loading type={"bars"} color={"#625ADF"} />
         </LoadingOverlay>
-      ) : null}
+      )}
       <div>
         {miniReload ? (
           <React.Fragment key="map-reload">{commonMapView}</React.Fragment>

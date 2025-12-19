@@ -1078,14 +1078,11 @@ export async function postThroughputEfficiencyFunction(payload) {
   });
 }
 
-export async function getUserFilterParameter(page) {
+export async function getUserFilterParameter(payload) {
   try {
-    const formData = new FormData();
-    formData.append("page", page);
-
     const res = await axios.post(
       `${BASE_URL_DENSITY}/crowd/retrieve_user_filters_parameters`,
-      formData,
+      payload,
       {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -1096,4 +1093,32 @@ export async function getUserFilterParameter(page) {
   } catch (err) {
     return err;
   }
+}
+
+export async function getUserIDFunction() {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DENSITY}/crowd/generate_user_id`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getOutlineVaranasiMapFunction() {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=ind-varanasi&level=outer&f=geojson`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
 }

@@ -1,6 +1,6 @@
 import { SharedStateProvider } from "../context/SharedStateContext";
 import "../styles/globals.css";
-import "bootstrap/dist/css/bootstrap.min.css"; // Add this line
+import "bootstrap/dist/css/bootstrap.min.css";
 import { useEffect } from "react";
 import { useRouter } from "next/router";
 import Cookies from "universal-cookie";
@@ -14,11 +14,30 @@ function MyApp({ Component, pageProps }) {
   }, []);
 
   useEffect(() => {
-    const checkAuth = () => {
-      const getUserInfo = cookies.get("getUserInfo");
-      const currentPath = router.pathname;
+    const getUserInfo = cookies.get("getUserInfo");
+    const currentPath = router.pathname;
 
-      // Only redirect if actually needed, and use asPath to avoid loops
+    // ✅ Define public modules
+    const publicModules = [
+      "/id/goodcity",
+      "/id/alternate-route-planner",
+      "/id/crowd-management",
+      "/goodcity",
+      "/alternate-route-planner",
+      "/crowd-management",
+    ];
+
+    const isPublicPage = publicModules.some((module) =>
+      currentPath.startsWith(module)
+    );
+
+    const checkAuth = () => {
+      // ✅ Skip redirect kalau public page
+      if (isPublicPage) {
+        return; // Public page, no redirect needed
+      }
+
+      // Auth check untuk protected pages
       if (!getUserInfo && currentPath !== "/login") {
         router.replace("/login");
       } else if (getUserInfo && currentPath === "/login") {
@@ -26,7 +45,6 @@ function MyApp({ Component, pageProps }) {
       }
     };
 
-    // Add a small delay to let CSS load first (optional but helps)
     if (router.isReady) {
       checkAuth();
     }
@@ -40,7 +58,7 @@ function MyApp({ Component, pageProps }) {
     return () => {
       router.events.off("routeChangeComplete", handleRouteChange);
     };
-  }, [router.isReady, router.pathname]); // Add router.isReady
+  }, [router.isReady, router.pathname]);
 
   return (
     <SharedStateProvider>

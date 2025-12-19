@@ -57,7 +57,7 @@ export const menuList = {
       logoDisable: "/icons/multi-icon-disable.svg",
       description:
         "Access to Amenities provides a comprehensive scoring system for various essential amenities, including schools, healthcare, childcare, parks etc. Users can also utilize the simulator to modify points of interest and explore their impact on access to amenity score",
-      location: "/goodcity/simulation",
+      location: "/goodcity/multimodal-access",
     },
     {
       id: 6,
