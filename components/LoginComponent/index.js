@@ -129,7 +129,10 @@ const Login = () => {
         validCredential.defaultCity || newFormatDetectCity || "global";
       setSharedValue(cityToSet);
       cookies.set("cityUser", cityToSet);
-      cookies.set("role", validCredential.role);
+      cookies.set("role", validCredential.role, {
+        path: "/",
+        expires: new Date(Date.now() + 86400000), // 1 day expiration
+      });
       cookies.set("getUserInfo", validCredential.cookieKey, {
         path: "/",
         expires: new Date(Date.now() + 86400000), // 1 day expiration
