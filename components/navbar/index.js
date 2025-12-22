@@ -17,13 +17,30 @@ import { getAllCityListDropDownFunction } from "../../api";
 
 export const Navbar = ({ title, handleDrawerOpen }) => {
   const router = useRouter();
-  const cookies = new Cookies();
-  const storedDisplay = cookies.get("getUserCountry");
-  const roleUser = cookies.get("role");
-  const userLogin = cookies.get("getUserInfo");
   const { sharedValue, setSharedValue } = useSharedState();
 
+  // ✅ State untuk semua data dari cookies
+  const [mounted, setMounted] = useState(false);
+  const [storedDisplay, setStoredDisplay] = useState(null);
+  const [roleUser, setRoleUser] = useState(null);
+  const [userLogin, setUserLogin] = useState(null);
   const [names, setNames] = useState([]);
+  const [selectedCountry, setSelectedCountry] = useState("");
+
+  // ✅ Load cookies hanya di client side
+  useEffect(() => {
+    setMounted(true);
+    const cookies = new Cookies();
+    setStoredDisplay(cookies.get("getUserCountry"));
+    setRoleUser(cookies.get("role"));
+    setUserLogin(cookies.get("getUserInfo"));
+
+    // Set selected country setelah cookies loaded
+    const stored = cookies.get("getUserCountry");
+    if (stored?.city) {
+      setSelectedCountry(stored.city);
+    }
+  }, []);
 
   useEffect(() => {
     const ListCity = async () => {
@@ -45,14 +62,13 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
     return 0;
   });
 
-  const [selectedCountry, setSelectedCountry] = useState(storedDisplay?.city);
-
   const handleChange = (e) => {
     setSharedValue(e.target.value);
     setSelectedCountry(e.target.value);
   };
 
   const handleLogout = () => {
+    const cookies = new Cookies();
     cookies.remove("getUserInfo", { path: "/" });
     cookies.remove("role", { path: "/" });
     cookies.remove("cityUser", { path: "/" });
@@ -64,11 +80,44 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
   const isLoggedIn = !!userLogin;
   const isSuperAdmin = roleUser === "superadmin";
 
+  // ✅ Render placeholder saat belum mounted untuk hindari hydration error
+  if (!mounted) {
+    return (
+      <div
+        className={`${styles.navbar}`}
+        style={{ backgroundColor: "#141049" }}
+      >
+        <div className={`${styles.container}`}>
+          <div className={`${styles.logo}`}>
+            <div style={{ cursor: "default" }}>
+              <Image
+                alt="/icons/menu.svg"
+                src={"/icons/menu.svg"}
+                width={24}
+                height={24}
+              />
+            </div>
+          </div>
+          <div className={`${styles.verticalDivider}`} />
+          <div className={`${styles.navContent}`}>
+            <Image
+              alt="/icons/goudt.svg"
+              src={"/icons/goudt.svg"}
+              width={107.49}
+              height={24}
+            />
+            {title && <div className={`${styles.navText}`}>{title}</div>}
+          </div>
+          <div className={`${styles.rightNav}`}></div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`${styles.navbar}`} style={{ backgroundColor: "#141049" }}>
       <div className={`${styles.container}`}>
         <div className={`${styles.logo}`}>
-          {/* ✅ Hide hamburger untuk user anonim */}
           <div
             onClick={isLoggedIn ? handleDrawerOpen : null}
             style={{ cursor: isLoggedIn ? "pointer" : "default" }}
@@ -103,12 +152,11 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
         </div>
 
         <div className={`${styles.rightNav}`}>
-          {/* ✅ Show dropdown untuk superadmin (editable) dan logged in users (read-only) */}
           {(isSuperAdmin || isLoggedIn) && (
             <div className={`${styles.time}`}>
               <FormControl size="small" sx={{ m: 0, width: 200 }}>
                 <Select
-                  disabled={!isSuperAdmin} // Only superadmin can change
+                  disabled={!isSuperAdmin}
                   value={sharedValue}
                   onChange={handleChange}
                   sx={{
@@ -159,14 +207,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
               </FormControl>
             </div>
           )}
-          {/* <div className={`${styles.notif}`}>
-            <Image
-              alt="/icons/notifications.svg"
-              src={"/icons/notifications.svg"}
-              width={20}
-              height={20}
-            />
-          </div> */}
+
           {isLoggedIn && (
             <div className={`${styles.profile}`}>
               <div className={`${styles.nickname}`}>
@@ -174,7 +215,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
               </div>
             </div>
           )}
-          {/* ✅ Logout button cuma untuk logged in users */}
+
           {isLoggedIn && (
             <div
               className={`${styles.iconOption}`}

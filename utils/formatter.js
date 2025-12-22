@@ -1,5 +1,10 @@
 import Tooltip from "@mui/material/Tooltip";
 import { styled } from "@mui/material/styles";
+
+import React, { useEffect, useState } from "react";
+import { Source, Layer } from "react-map-gl";
+import { getOutlineVaranasiMapFunction } from "../api/saga";
+
 export function formatCurrency(_price) {
   let val = (_price / 1).toFixed(0).replace(".", ",");
   const result = "Rp" + val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -52,3 +57,43 @@ export function CustomTooltip({ title, children, placement = "top" }) {
     </CustomTool>
   );
 }
+
+let cachedOutline = null; // Cache di module level
+
+export const OutlineBoundaryGlobal = () => {
+  const [outlineGeo, setOutlineGeo] = useState(cachedOutline);
+
+  useEffect(() => {
+    if (cachedOutline) return;
+
+    const fetchOutline = async () => {
+      try {
+        const result = await getOutlineVaranasiMapFunction();
+        const response = await fetch(result.data.url);
+        const data = await response.json();
+        cachedOutline = data;
+        setOutlineGeo(data);
+      } catch (error) {
+        console.error("Error fetching outline:", error);
+      }
+    };
+
+    fetchOutline();
+  }, []);
+
+  if (!outlineGeo) return null;
+
+  return (
+    <Source id="outline-boundary" type="geojson" data={outlineGeo}>
+      <Layer
+        id="outline-layer"
+        type="line"
+        paint={{
+          "line-color": "#808080", // Grey color
+          "line-width": 1.5,
+          "line-dasharray": [2, 2], // Dotted line (dash, gap)
+        }}
+      />
+    </Source>
+  );
+};

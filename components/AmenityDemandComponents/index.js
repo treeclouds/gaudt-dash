@@ -4,7 +4,6 @@ import Map, { Layer, Source } from "react-map-gl";
 import {
   getAmenitiesdemandFunction,
   getChoroplethDataFunction,
-  getOutlineVaranasiMapFunction,
 } from "../../api/saga";
 import Summary from "./Summary";
 import { LoadingOverlay } from "./element";
@@ -12,6 +11,7 @@ import moment from "moment";
 import { debounce } from "lodash";
 import { useSharedState } from "../../context/SharedStateContext";
 import Loading from "react-loading";
+import { OutlineBoundaryGlobal } from "../../utils/formatter";
 
 const AccessibilityMenu = () => {
   const [miniReload, setMiniReload] = useState(false);
@@ -30,7 +30,6 @@ const AccessibilityMenu = () => {
   );
 
   const [geojsonData, setGeojsonData] = useState(null);
-  const [outlineGeo, setOutlineGeo] = useState(null);
   const [points, setPoints] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -85,23 +84,7 @@ const AccessibilityMenu = () => {
       }
     }, 300);
 
-    const fetchOutline = async () => {
-      try {
-        const result = await getOutlineVaranasiMapFunction();
-        const geoJsonUrl = result.data.url;
-        const response = await fetch(geoJsonUrl);
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        const geoJsonData = await response.json();
-        setOutlineGeo(geoJsonData);
-      } catch (error) {
-        console.error("Error fetching outline GeoJSON:", error);
-      }
-    };
-
     fetchDataBasedOnZoom();
-    fetchOutline();
 
     return () => {
       fetchDataBasedOnZoom.cancel();
@@ -205,20 +188,6 @@ const AccessibilityMenu = () => {
         </Source>
       )}
 
-      {/* City outline boundary */}
-      {outlineGeo && (
-        <Source id="outline-boundary" type="geojson" data={outlineGeo}>
-          <Layer
-            id="outline-layer"
-            type="line"
-            paint={{
-              "line-color": "#FF0000",
-              "line-width": 2,
-            }}
-          />
-        </Source>
-      )}
-
       {/* Demand points */}
       <Source id="points" type="geojson" data={points}>
         <Layer
@@ -279,6 +248,7 @@ const AccessibilityMenu = () => {
         />
       </Source>
 
+      <OutlineBoundaryGlobal />
       {/* 3D Buildings */}
       <Source
         id="composite"

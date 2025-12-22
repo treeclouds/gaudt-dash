@@ -13,20 +13,19 @@ import {
   getPOICategorySimulationFunction,
   getChoroplethDataFunction,
   getSearchResultFunction,
-  getOutlineVaranasiMapFunction,
 } from "../../api/saga";
 import { CustomMarker } from "./element";
 import Summary from "./Summary";
 import { useSharedState } from "../../context/SharedStateContext";
 import moment from "moment";
 import { circle as turfCircle, center as turfCenter } from "@turf/turf";
+import { OutlineBoundaryGlobal } from "../../utils/formatter";
 
 const AccessibilityMenu = () => {
   const mapRef = useRef(null);
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   const { sharedValue, cityDetail } = useSharedState();
   const [globalAreaA, setGlobalAreaA] = useState("");
-  const [outlineGeo, setOutlineGeo] = useState(null);
 
   const isFirstRenderA = useRef(true);
 
@@ -263,23 +262,6 @@ const AccessibilityMenu = () => {
 
     fetchAllData();
 
-    const fetchOutline = async () => {
-      try {
-        const result = await getOutlineVaranasiMapFunction();
-        const geoJsonUrl = result.data.url;
-        const response = await fetch(geoJsonUrl);
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        const geoJsonData = await response.json();
-        setOutlineGeo(geoJsonData);
-      } catch (error) {
-        console.error("Error fetching outline GeoJSON:", error);
-      }
-    };
-
-    fetchOutline();
-
     return () => {
       setCategoryCountryList([]);
       setDeletedCategory([]);
@@ -424,18 +406,7 @@ const AccessibilityMenu = () => {
           ))
         )}
 
-      {outlineGeo && (
-        <Source id="outline-boundary" type="geojson" data={outlineGeo}>
-          <Layer
-            id="outline-layer"
-            type="line"
-            paint={{
-              "line-color": "#FF0000",
-              "line-width": 2,
-            }}
-          />
-        </Source>
-      )}
+      <OutlineBoundaryGlobal />
     </Map>
   );
 

@@ -1,11 +1,7 @@
 import "mapbox-gl/dist/mapbox-gl.css";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import Map, { Layer, Source } from "react-map-gl";
-import {
-  BASE_URL_DEV,
-  getChoroplethDataFunction,
-  getOutlineVaranasiMapFunction,
-} from "../../api/saga";
+import { BASE_URL_DEV, getChoroplethDataFunction } from "../../api/saga";
 import Legend from "./Legend";
 import SummarySingapore from "./SummarySingapore";
 import { circle as turfCircle, center as turfCenter } from "@turf/turf";
@@ -14,12 +10,11 @@ import moment from "moment";
 import { debounce } from "lodash";
 
 import { useSharedState } from "../../context/SharedStateContext";
+import { OutlineBoundaryGlobal } from "../../utils/formatter";
 
 const AccessibilityMenu = () => {
   const [outlineGeo, setOutlineGeo] = useState(null);
 
-  const [searching, setSearching] = useState("");
-  const [searchingAreaB, setSearchingAreaB] = useState("");
   const [miniReload, setMiniReload] = useState(false);
   const { sharedValue, cityDetail } = useSharedState();
 
@@ -85,21 +80,7 @@ const AccessibilityMenu = () => {
         await fetchChoroplethData("no_level_required");
       }
     }, 300);
-    const fetchOutline = async () => {
-      try {
-        const result = await getOutlineVaranasiMapFunction();
-        const geoJsonUrl = result.data.url;
-        const response = await fetch(geoJsonUrl);
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        const geoJsonData = await response.json();
-        setOutlineGeo(geoJsonData);
-      } catch (error) {
-        console.error("Error fetching outline GeoJSON:", error);
-      }
-    };
-    fetchOutline();
+
     fetchDataBasedOnZoom();
 
     return () => {
@@ -511,19 +492,7 @@ const AccessibilityMenu = () => {
           />
         </Source>
       )}
-
-      {outlineGeo && (
-        <Source id="outline-boundary" type="geojson" data={outlineGeo}>
-          <Layer
-            id="outline-layer"
-            type="line"
-            paint={{
-              "line-color": "#FF0000",
-              "line-width": 2,
-            }}
-          />
-        </Source>
-      )}
+      <OutlineBoundaryGlobal />
     </Map>
   );
 
