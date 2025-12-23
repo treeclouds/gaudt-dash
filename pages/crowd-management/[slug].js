@@ -9,12 +9,12 @@ import {
   CrowdPressure,
   CrowdShockwave,
   CrowdThroughputEfficiency,
-} from "../../components";
-import { Navbar } from "../../components/navbar";
-import { Sidebar } from "../../components/sidebar";
+} from "@/components";
+import { Navbar } from "@/components/navbar";
+import { Sidebar } from "@/components/sidebar";
 import { useRouter } from "next/router";
-import { useSharedState } from "../../context/SharedStateContext";
-import { getUserIDFunction } from "../../api/saga";
+import { useSharedState } from "@/context/SharedStateContext";
+import { getUserIDFunction } from "@/api/saga";
 
 // ✅ Set userId as plain string + separate expiry
 const setUserIdWithExpiry = (userId, ttlHours = 6) => {

@@ -18,6 +18,7 @@ import {
 import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
+import { OutlineBoundaryGlobal } from "@/utils/formatter";
 const CrowdDensity = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
@@ -234,6 +235,7 @@ const CrowdDensity = ({ parameterPage }) => {
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
     >
+      <OutlineBoundaryGlobal />
       {/* 🟢 Density Grid */}
       {densityData && densityData.length > 0 && (
         <Source

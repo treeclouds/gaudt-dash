@@ -19,6 +19,7 @@ import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
+import { OutlineBoundaryGlobal } from "@/utils/formatter";
 
 const CrowdVelocity = ({ parameterPage }) => {
   const userId =
@@ -236,6 +237,7 @@ const CrowdVelocity = ({ parameterPage }) => {
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
     >
+      <OutlineBoundaryGlobal />
       {flowData && flowData.length > 0 && (
         <Source
           id="velocity-data"

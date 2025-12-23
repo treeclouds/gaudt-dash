@@ -15,6 +15,7 @@ import { postRouteDiversionFunction } from "../../api/saga";
 import Image from "next/image";
 import { useSharedState } from "../../context/SharedStateContext";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
+import { OutlineBoundaryGlobal } from "@/utils/formatter";
 
 // Move transitVehicle outside component to prevent recreation on every render
 const transitVehicle = [
@@ -1296,6 +1297,7 @@ const RouteDiversionAnalyzer = () => {
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
     >
+      <OutlineBoundaryGlobal />
       <NavigationControl
         position="bottom-left"
         style={{

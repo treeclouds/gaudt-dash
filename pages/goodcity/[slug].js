@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   SimulationAccessibility,
   AmenityGap,
@@ -9,12 +9,12 @@ import {
   AmenityDemandComponents,
   FeatureGuard,
   SimulationAccessibilityVaranasi,
-} from "../../components";
-import { Navbar } from "../../components/navbar";
-import { Sidebar } from "../../components/sidebar";
+} from "@/components";
+import { Navbar } from "@/components/navbar";
+import { Sidebar } from "@/components/sidebar";
 import { useRouter } from "next/router";
-import { useSharedState } from "../../context/SharedStateContext";
-import { city } from "../../utils/config";
+import { useSharedState } from "@/context/SharedStateContext";
+import { city } from "@utils/config";
 
 const Accessibility = () => {
   const { sharedValue, cityDetail } = useSharedState();
@@ -99,7 +99,6 @@ const Accessibility = () => {
     setStateDrawer((prevState) => ({ ...prevState, drawerOpen: false }));
 
   const router = useRouter();
-
   const renderComponent = (slug) => {
     const {
       amenities_access,
@@ -120,7 +119,7 @@ const Accessibility = () => {
     } else if (slug === "simulation") {
       return (
         <FeatureGuard enabled={amenities_gap_simulator}>
-          {sharedValue === "ind-varanasi" ? (
+          {sharedValue === city.INDIA_VARANASI ? (
             <SimulationAccessibilityVaranasi />
           ) : (
             <SimulationAccessibility />

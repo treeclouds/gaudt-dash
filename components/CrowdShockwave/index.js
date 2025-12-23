@@ -19,6 +19,7 @@ import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
+import { OutlineBoundaryGlobal } from "@/utils/formatter";
 const CrowdShockwave = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
@@ -236,6 +237,7 @@ const CrowdShockwave = ({ parameterPage }) => {
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
     >
+      <OutlineBoundaryGlobal />
       {crowdShockwaveData && crowdShockwaveData.length > 0 && (
         <Source
           id="shockwave-data"

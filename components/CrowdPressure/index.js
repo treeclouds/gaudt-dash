@@ -19,6 +19,7 @@ import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
+import { OutlineBoundaryGlobal } from "@/utils/formatter";
 const CrowdPressureAnalys = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
@@ -240,6 +241,7 @@ const CrowdPressureAnalys = ({ parameterPage }) => {
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
     >
+      <OutlineBoundaryGlobal />
       {crowdPressureData && crowdPressureData.length > 0 && (
         <Source
           id="flow-data"

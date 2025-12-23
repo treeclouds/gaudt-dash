@@ -89,9 +89,10 @@ export const OutlineBoundaryGlobal = () => {
         id="outline-layer"
         type="line"
         paint={{
-          "line-color": "#808080", // Grey color
-          "line-width": 1.5,
-          "line-dasharray": [2, 2], // Dotted line (dash, gap)
+          "line-color": "#9ca3af",
+          "line-width": 2,
+          "line-dasharray": [3, 2],
+          "line-opacity": 1,
         }}
       />
     </Source>

@@ -19,6 +19,7 @@ import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
+import { OutlineBoundaryGlobal } from "@/utils/formatter";
 const CrowdFlowRate = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
@@ -283,6 +284,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
           borderRadius: "5px 5px 0 0",
         }}
       />
+      <OutlineBoundaryGlobal />
     </Map>
   );
   return (

@@ -176,7 +176,7 @@ export const city = {
   TOKYO: "tokyo",
   GLOBAL: "global",
   TNT_POST: "tnt-pos",
-  INDIA_VARASI: "ind-varanasi",
+  INDIA_VARANASI: "ind-varanasi",
 };
 
 export const cityCoordinates = {

@@ -20,6 +20,7 @@ import Image from "next/image";
 import { useSharedState } from "../../context/SharedStateContext";
 import { FormControl, Select, MenuItem } from "@mui/material";
 import { ROUTE_COLORS } from "./constant";
+import { OutlineBoundaryGlobal } from "@/utils/formatter";
 const RoadPlanner = () => {
   const [direction, setDirection] = useState(null);
   const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
@@ -253,6 +254,7 @@ const RoadPlanner = () => {
       mapboxAccessToken={token}
       onClick={handleMapClick}
     >
+      <OutlineBoundaryGlobal />
       <NavigationControl
         position="bottom-left"
         style={{
