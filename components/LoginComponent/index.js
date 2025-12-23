@@ -5,12 +5,22 @@ import Image from "next/image";
 import Cookies from "universal-cookie";
 import { Footer } from "..";
 import Link from "next/link";
-
 import axios from "axios";
 import { useSharedState } from "../../context/SharedStateContext";
+
 const Login = () => {
   const [location, setLocation] = useState({ latitude: null, longitude: null });
   const [detectedCity, setCity] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false); // NEW
+  const [isLoading, setIsLoading] = useState(false); // NEW
+  const [error, setError] = useState(""); // NEW
+
+  const router = useRouter();
+  const cookies = new Cookies();
+  const { sharedValue, setSharedValue } = useSharedState();
+
   useEffect(() => {
     if (typeof window !== "undefined") {
       if ("geolocation" in navigator) {
@@ -18,11 +28,7 @@ const Login = () => {
           (position) => {
             const { latitude, longitude } = position.coords;
             setLocation({ latitude, longitude });
-
-            // Call reverse geocoding API to get the city
             getCityFromCoordinates(latitude, longitude);
-            // getCityFromCoordinates(1.2834, 103.8607);//singapore
-            // getCityFromCoordinates(3.1579, 101.7113); //kuala lumpur
           },
           (error) => {
             console.error("Error retrieving location:", error);
@@ -36,7 +42,7 @@ const Login = () => {
 
   const getCityFromCoordinates = async (latitude, longitude) => {
     try {
-      const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY; // new
+      const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
       const response = await axios.get(
         `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${API_KEY}`
       );
@@ -55,30 +61,23 @@ const Login = () => {
 
   const getCityFromAddressComponents = (addressComponents) => {
     let city = null;
-
-    // 1. First, try `locality` (best for most countries)
     let cityComponent = addressComponents.find((comp) =>
       comp.types.includes("locality")
     );
 
-    // 2. If no `locality`, use `administrative_area_level_2`
     if (!cityComponent) {
       cityComponent = addressComponents.find((comp) =>
         comp.types.includes("administrative_area_level_2")
       );
     }
 
-    // 3. Extract the city name
     if (cityComponent) {
       city = cityComponent.long_name;
-
-      // Special case for Jakarta (remove "Kota Jakarta Timur")
       if (city.startsWith("Kota Jakarta")) {
         city = "Jakarta";
       }
     }
 
-    // 4. If no city found AND country is Indonesia, fallback to Jakarta
     const countryComponent = addressComponents.find((comp) =>
       comp.types.includes("country")
     );
@@ -86,20 +85,9 @@ const Login = () => {
       city = "Jakarta";
     }
 
-    return city || "City not found"; // Fallback
+    return city || "City not found";
   };
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const handleEmailChange = (e) => {
-    setEmail(e.target.value);
-  };
-  const router = useRouter();
-  const cookies = new Cookies();
-  const { sharedValue, setSharedValue } = useSharedState();
-  const handlePasswordChange = (e) => {
-    setPassword(e.target.value);
-  };
   const validCredentials = [
     {
       email: "admin",
@@ -119,94 +107,197 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError(""); // Clear previous errors
+    setIsLoading(true);
+
+    // Validation
+    if (!email || !password) {
+      setError("Please fill in all fields");
+      setIsLoading(false);
+      return;
+    }
+
     const validCredential = validCredentials.find(
       (cred) => cred.email === email && cred.password === password
     );
-    let cityToSet;
+
     if (validCredential) {
       let newFormatDetectCity = detectedCity.replace(/\s+/g, "_");
-      cityToSet =
+      const cityToSet =
         validCredential.defaultCity || newFormatDetectCity || "global";
+
       setSharedValue(cityToSet);
       cookies.set("cityUser", cityToSet);
       cookies.set("role", validCredential.role, {
         path: "/",
-        expires: new Date(Date.now() + 86400000), // 1 day expiration
+        expires: new Date(Date.now() + 86400000),
       });
       cookies.set("getUserInfo", validCredential.cookieKey, {
         path: "/",
-        expires: new Date(Date.now() + 86400000), // 1 day expiration
+        expires: new Date(Date.now() + 86400000),
       });
+
       router.push("/home");
     } else {
       cookies.remove("getUserInfo");
       cookies.remove("role");
-      alert("invalid credential");
+      setError("Invalid email or password"); // Better error message
       setEmail("");
       setPassword("");
       setSharedValue("Jakarta");
     }
+
+    setIsLoading(false);
   };
+
+  // NEW: Toggle password visibility
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
+
   return (
     <>
       <div style={{ textAlign: "center", padding: "2rem" }}>
-        <Image
-          alt={"/icons/logo-login.png"}
-          src={"/icons/logo-login.png"}
-          width={200}
-          height={44}
-        />
+        <Image alt="Logo" src="/icons/logo-login.png" width={200} height={44} />
       </div>
+
       <form onSubmit={handleSubmit}>
         <Wrapper>
           <LoginContainer>
             <h3 className="h24-bold">Sign in</h3>
 
+            {/* NEW: Error message display */}
+            {error && (
+              <div
+                style={{
+                  padding: "0.75rem",
+                  backgroundColor: "#fee2e2",
+                  border: "1px solid #fecaca",
+                  borderRadius: "0.375rem",
+                  color: "#dc2626",
+                  fontSize: "0.875rem",
+                  marginBottom: "1rem",
+                }}
+              >
+                {error}
+              </div>
+            )}
+
             <div className="gap-5">
               <label className="t14-medium" htmlFor="email">
                 Email:
               </label>
-
               <input
                 type="text"
                 id="email"
                 className="form-control"
                 value={email}
-                onChange={handleEmailChange}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isLoading}
+                autoComplete="username"
               />
             </div>
+
+            {/* IMPROVED: Password field with toggle */}
             <div className="gap-5">
               <label className="t14-medium" htmlFor="password">
                 Password:
               </label>
-
-              <input
-                type="password"
-                id="password"
-                className="form-control"
-                value={password}
-                onChange={handlePasswordChange}
-              />
+              <div style={{ position: "relative" }}>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  id="password"
+                  className="form-control"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={isLoading}
+                  autoComplete="current-password"
+                  style={{ paddingRight: "2.5rem" }}
+                />
+                <button
+                  type="button"
+                  onClick={togglePasswordVisibility}
+                  style={{
+                    position: "absolute",
+                    right: "0.75rem",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    padding: "0.25rem",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#666",
+                    fontSize: "1.25rem",
+                  }}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    // Eye slash icon (hide)
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                  ) : (
+                    // Eye icon (show)
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </div>
             </div>
+
             <div className="gap-5">
               <Link className="t14-regular" href="/path/to/page">
-                Forgot Password
+                Forgot Password?
               </Link>
             </div>
-            <button className="btn custom-purple" type="submit">
-              Login
+
+            {/* IMPROVED: Button with loading state */}
+            <button
+              className="btn custom-purple"
+              type="submit"
+              disabled={isLoading}
+              style={{
+                opacity: isLoading ? 0.7 : 1,
+                cursor: isLoading ? "not-allowed" : "pointer",
+              }}
+            >
+              {isLoading ? "Logging in..." : "Login"}
             </button>
+
             <div className="gap-5">
-              <span>Don’t have an account?</span>
-              <span>
-                <Link className="t14-regular" href="/path/to/page">
-                  Sign Up for Gaudt
-                </Link>
-              </span>
+              <span>Don't have an account? </span>
+              <Link className="t14-regular" href="/path/to/page">
+                Sign Up for Gaudt
+              </Link>
             </div>
           </LoginContainer>
         </Wrapper>
       </form>
+
       <div>
         <Footer />
       </div>
