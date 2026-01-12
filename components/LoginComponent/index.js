@@ -234,7 +234,7 @@ const Login = () => {
                   }}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? (
+                  {!showPassword ? (
                     // Eye slash icon (hide)
                     <svg
                       width="20"
@@ -269,31 +269,20 @@ const Login = () => {
               </div>
             </div>
 
-            <div className="gap-5">
-              <Link className="t14-regular" href="/path/to/page">
-                Forgot Password?
-              </Link>
-            </div>
-
             {/* IMPROVED: Button with loading state */}
             <button
               className="btn custom-purple"
               type="submit"
               disabled={isLoading}
               style={{
+                marginTop: "2rem",
+                marginBottom: "1rem",
                 opacity: isLoading ? 0.7 : 1,
                 cursor: isLoading ? "not-allowed" : "pointer",
               }}
             >
               {isLoading ? "Logging in..." : "Login"}
             </button>
-
-            <div className="gap-5">
-              <span>Don't have an account? </span>
-              <Link className="t14-regular" href="/path/to/page">
-                Sign Up for Gaudt
-              </Link>
-            </div>
           </LoginContainer>
         </Wrapper>
       </form>
