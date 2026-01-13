@@ -61,22 +61,25 @@ export const WrapperMenu = styled.div`
 
   .btn {
     box-sizing: border-box;
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
+    display: inline-flex;
     align-items: center;
-    padding: 8px 14px;
-    gap: 8px;
-    width: 75px;
-    height: 36px;
+    justify-content: center;
+
+    padding: 8px 16px;
+    min-height: 36px;
+
     background: #625adf;
     border: 1px solid #625adf;
-    box-shadow: 0px 1px 2px rgba(16, 24, 40, 0.05);
     border-radius: 24px;
+
     font-weight: 600;
     font-size: 14px;
     line-height: 20px;
     color: #ffffff;
+
     cursor: pointer;
+    white-space: nowrap;
+
+    margin-right: 40%;
   }
 `;

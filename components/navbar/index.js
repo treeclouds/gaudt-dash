@@ -136,8 +136,8 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
         <div className={`${styles.navContent}`}>
           <Image
             alt="/icons/goudt.svg"
-            src={isSuperAdmin ? "/icons/goudt.svg" : "/icons/icon_gaudt.svg"}
-            width={isSuperAdmin ? 107.49 : 37.49}
+            src={isSuperAdmin ? "/icons/goudt.svg" : "/icons/logo_showcase.svg"}
+            width={isSuperAdmin ? 107.49 : 187.49}
             height={24}
             onClick={isLoggedIn ? () => router.push("/home") : null}
             style={{
