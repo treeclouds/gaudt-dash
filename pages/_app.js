@@ -1,4 +1,5 @@
 import { SharedStateProvider } from "../context/SharedStateContext";
+import { RecoilRoot } from "recoil"; // Add this import
 import "../styles/globals.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { useEffect, useState } from "react";
@@ -16,7 +17,6 @@ function MyApp({ Component, pageProps }) {
   useEffect(() => {
     const cookies = new Cookies();
 
-    // ✅ Define public modules
     const publicModules = [
       "/id/goodcity",
       "/id/alternate-route-planner",
@@ -37,14 +37,12 @@ function MyApp({ Component, pageProps }) {
         currentPath.startsWith(module)
       );
 
-      // ✅ Skip redirect kalau public page
       if (isPublicPage) {
         console.log("✅ Public page, no auth needed");
         setIsChecking(false);
         return;
       }
 
-      // Auth check untuk protected pages
       if (!getUserInfo && currentPath !== "/login") {
         console.log("🔴 No auth, redirecting to login");
         router.replace("/login");
@@ -56,12 +54,10 @@ function MyApp({ Component, pageProps }) {
       }
     };
 
-    // ✅ Check immediately when route changes
     if (router.isReady) {
       checkAuth();
     }
 
-    // ✅ Listen to route changes
     const handleRouteChangeStart = (url) => {
       console.log("🚀 Route changing to:", url);
       setIsChecking(true);
@@ -79,12 +75,16 @@ function MyApp({ Component, pageProps }) {
       router.events.off("routeChangeStart", handleRouteChangeStart);
       router.events.off("routeChangeComplete", handleRouteChangeComplete);
     };
-  }, [router.isReady, router.pathname, router.asPath]); // ✅ Tambah router.asPath
+  }, [router.isReady, router.pathname, router.asPath]);
 
   return (
-    <SharedStateProvider>
-      <Component {...pageProps} />
-    </SharedStateProvider>
+    <RecoilRoot>
+      {" "}
+      {/* Add RecoilRoot here */}
+      <SharedStateProvider>
+        <Component {...pageProps} />
+      </SharedStateProvider>
+    </RecoilRoot>
   );
 }
 
