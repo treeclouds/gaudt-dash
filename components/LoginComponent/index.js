@@ -7,6 +7,7 @@ import { Footer } from "..";
 import Link from "next/link";
 import axios from "axios";
 import { useSharedState } from "../../context/SharedStateContext";
+import { city } from "@/utils/config";
 
 const Login = () => {
   const [location, setLocation] = useState({ latitude: null, longitude: null });
@@ -32,7 +33,7 @@ const Login = () => {
           },
           (error) => {
             console.error("Error retrieving location:", error);
-          }
+          },
         );
       } else {
         console.log("Geolocation not available");
@@ -44,7 +45,7 @@ const Login = () => {
     try {
       const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
       const response = await axios.get(
-        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${API_KEY}`
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${API_KEY}`,
       );
 
       const addressComponents = response?.data?.results[0].address_components;
@@ -62,12 +63,12 @@ const Login = () => {
   const getCityFromAddressComponents = (addressComponents) => {
     let city = null;
     let cityComponent = addressComponents.find((comp) =>
-      comp.types.includes("locality")
+      comp.types.includes("locality"),
     );
 
     if (!cityComponent) {
       cityComponent = addressComponents.find((comp) =>
-        comp.types.includes("administrative_area_level_2")
+        comp.types.includes("administrative_area_level_2"),
       );
     }
 
@@ -79,7 +80,7 @@ const Login = () => {
     }
 
     const countryComponent = addressComponents.find((comp) =>
-      comp.types.includes("country")
+      comp.types.includes("country"),
     );
     if (!city && countryComponent?.short_name === "ID") {
       city = "Jakarta";
@@ -103,6 +104,13 @@ const Login = () => {
       role: "showcaseINDIA",
       defaultCity: "ind-varanasi",
     },
+    {
+      email: "undp",
+      password: "undp",
+      cookieKey: "tokenValueHex64C",
+      role: "undp",
+      defaultCity: city.TNT_POST,
+    },
   ];
 
   const handleSubmit = async (e) => {
@@ -118,7 +126,7 @@ const Login = () => {
     }
 
     const validCredential = validCredentials.find(
-      (cred) => cred.email === email && cred.password === password
+      (cred) => cred.email === email && cred.password === password,
     );
 
     if (validCredential) {

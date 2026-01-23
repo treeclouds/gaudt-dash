@@ -4,6 +4,8 @@ import { Drawer } from "@mui/material";
 import styles from "./sidebar.module.css";
 import { useRouter } from "next/router";
 import { itemsToDisplay, menuList } from "../../utils/config";
+import Cookies from "universal-cookie";
+
 import { useSharedState } from "../../context/SharedStateContext";
 import styled from "styled-components";
 const Container = styled.div`
@@ -15,7 +17,30 @@ const Container = styled.div`
 `;
 
 export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
+  // ✅ State untuk semua data dari cookies
+  const [mounted, setMounted] = useState(false);
+  const [storedDisplay, setStoredDisplay] = useState(null);
+  const [roleUser, setRoleUser] = useState(null);
+  const [userLogin, setUserLogin] = useState(null);
+  const [names, setNames] = useState([]);
+  const [selectedCountry, setSelectedCountry] = useState("");
+
+  // ✅ Load cookies hanya di client side
+  useEffect(() => {
+    setMounted(true);
+    const cookies = new Cookies();
+    setStoredDisplay(cookies.get("getUserCountry"));
+    setRoleUser(cookies.get("role"));
+    setUserLogin(cookies.get("getUserInfo"));
+
+    // Set selected country setelah cookies loaded
+    const stored = cookies.get("getUserCountry");
+    if (stored?.city) {
+      setSelectedCountry(stored.city);
+    }
+  }, []);
   const drawerWidth = 320;
+  const isSuperAdmin = roleUser === "superadmin";
   const router = useRouter();
   const handleLink = (e, url) => {
     e.preventDefault();
@@ -167,7 +192,10 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
             <div className={styles.sidebarLinkWrapper}>
               {filteredShowCaseDummy?.map((val, index) => {
                 return (
-                  <Container disabled={val.disable} key={index}>
+                  <Container
+                    disabled={val.disable || !isSuperAdmin}
+                    key={index}
+                  >
                     <img
                       src={val.disable ? val.logoDisable : val.logo}
                       alt={val.name}
