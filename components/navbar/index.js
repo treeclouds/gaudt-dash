@@ -134,29 +134,16 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
         <div className={`${styles.verticalDivider}`} />
 
         <div className={`${styles.navContent}`}>
-          {!isSuperAdmin ? (
-            <a
-              href="https://gaudt.com"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Image
-                src="/icons/logo_showcase.svg"
-                width={187.49}
-                height={24}
-                alt="Goudt"
-                style={{ cursor: "pointer" }}
-              />
-            </a>
-          ) : (
-            <Image
-              src="/icons/goudt.svg"
-              width={107.49}
-              height={24}
-              onClick={isLoggedIn ? () => router.push("/home") : null}
-              style={{ cursor: isLoggedIn ? "pointer" : "default" }}
-            />
-          )}
+          <Image
+            src={
+              !isSuperAdmin ? "/icons/logo_showcase.svg" : "/icons/goudt.svg"
+            }
+            width={!isSuperAdmin ? 187.49 : 107.49}
+            height={24}
+            alt="Goudt"
+            onClick={isLoggedIn ? () => router.push("/home") : undefined}
+            style={{ cursor: isLoggedIn ? "pointer" : "default" }}
+          />
           {title ? (
             <div className={`${styles.navText}`}>{title}</div>
           ) : (

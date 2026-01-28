@@ -61,7 +61,10 @@ const Menu = ({ MenuList, setOpen, open }) => {
             onClick={() => setOpen(true)}
           />
         </div>
-        <div className={`btn`} onClick={() => router.push("/home/insight")}>
+        <div
+          className={`btn`}
+          onClick={() => window.open("https://gaudt.com/", "_blank")}
+        >
           Insight
         </div>
       </div>
