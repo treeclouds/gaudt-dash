@@ -132,7 +132,7 @@ const Menu = ({ MenuList, setOpen, open, sharedValue }) => {
       </div>
 
       <div className={`rightContent`}>
-        {/* <div className={`btnIcon`}>
+        <div className={`btnIcon`}>
           <Tooltip title="User Guide" arrow>
             <MenuBookIcon onClick={userGuide} sx={{ color: "#625adf" }} />
           </Tooltip>
@@ -148,7 +148,7 @@ const Menu = ({ MenuList, setOpen, open, sharedValue }) => {
             />
           </Box>
         </Modal>
-        <div className={`btnIcon`}>
+        {/* <div className={`btnIcon`}>
           <Image
             alt={"/icons/icon-glossary.svg"}
             src={"/icons/icon-glossary.svg"}
