@@ -131,7 +131,7 @@ const Menu = ({ MenuList, setOpen, open, sharedValue }) => {
         })}
       </div>
 
-      <div className={`rightContent`}>
+      <div className={`rightContent ${!isSuperAdmin ? "extendedMargin" : ""}`}>
         <div className={`btnIcon`}>
           <Tooltip title="User Guide" arrow>
             <MenuBookIcon onClick={userGuide} sx={{ color: "#625adf" }} />

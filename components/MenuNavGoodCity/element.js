@@ -44,7 +44,10 @@ export const WrapperMenu = styled.div`
     height: 36px;
     margin-top: 12px;
     margin-bottom: 12px;
-    margin-right: 20px;
+    margin-right: 0px;
+  }
+  .rightContent.extendedMargin {
+    margin-right: 33px;
   }
 
   .btnIcon {
