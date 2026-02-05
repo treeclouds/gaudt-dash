@@ -66,7 +66,7 @@ const SummaryList = ({ data, value, onUpdateThreshold }) => {
 
       <div className="content">
         <div className="title-score">
-          <p className="t14-regular grey">{`${data?.count} ${data?.title}`}</p>
+          <p className="t14-regular grey">{`${data?.count} ${data?.title} ${data?.category === "publicservices" ? "(Toilet)" : ""}`}</p>
         </div>
 
         <hr />
@@ -126,7 +126,7 @@ const Summary = ({
   const cleanSummaryPOI = Object.fromEntries(
     Object.entries(summaryPOI)
       .filter(([k, v]) => v !== null)
-      .filter(([k]) => !k.startsWith("religious_"))
+      .filter(([k]) => !k.startsWith("religious_")),
   );
 
   const filteredData = categoryCountryList
@@ -169,7 +169,7 @@ const Summary = ({
         Object.entries(present_poi).map(([key, value]) => [
           `${key}_count`,
           value,
-        ])
+        ]),
       );
 
       const payload = {
@@ -243,8 +243,8 @@ const Summary = ({
                 numValue > 0
                   ? "positive"
                   : numValue < 0
-                  ? "negative"
-                  : "neutral";
+                    ? "negative"
+                    : "neutral";
 
               return (
                 <div key={`gap_${category}_${index}`} className="gaps-row">
@@ -257,7 +257,8 @@ const Summary = ({
                       }
                       className="category-icon"
                     />
-                    {category}
+                    {category}{" "}
+                    {category === "publicservices" ? " (toilet)" : ""}
                   </div>
                   <div className={`gap-value ${valueClass}`}>
                     {numValue > 0 ? "+" : ""}
@@ -280,6 +281,7 @@ const Summary = ({
                       className="category-icon"
                     />
                     {cat.category}
+                    {cat.category === "publicservices" ? " (toilet)" : ""}
                   </div>
                   <div className="gap-value">----</div>
                 </div>

@@ -111,6 +111,13 @@ const Login = () => {
       role: "undp",
       defaultCity: city.TNT_POST,
     },
+    {
+      email: "pixelsg",
+      password: "pixelsg",
+      cookieKey: "tokenValueHex64D",
+      role: "pixelsg",
+      defaultCity: city.SINGAPORE,
+    },
   ];
 
   const handleSubmit = async (e) => {
