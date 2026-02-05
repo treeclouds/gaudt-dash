@@ -24,6 +24,7 @@ const DEFAULT_THRESHOLDS = {
   toilet: 500,
   tourism: 1000,
   parking: 500,
+  publicservices: 500,
 };
 
 // ============================================
