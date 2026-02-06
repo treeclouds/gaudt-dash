@@ -258,7 +258,9 @@ const Summary = ({
                       }
                       className="category-icon"
                     />
-                    {category}{" "}
+                    {category === "publicservices"
+                      ? "Public Services"
+                      : category}
                     {category === "publicservices" ? " (toilet)" : ""}
                   </div>
                   <div className={`gap-value ${valueClass}`}>
@@ -281,7 +283,9 @@ const Summary = ({
                       }
                       className="category-icon"
                     />
-                    {cat.category}
+                    {cat.category === "publicservices"
+                      ? "Public Services"
+                      : cat.category}
                     {cat.category === "publicservices" ? " (toilet)" : ""}
                   </div>
                   <div className="gap-value">----</div>
