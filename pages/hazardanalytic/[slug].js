@@ -23,12 +23,6 @@ const Accessibility = () => {
 
   const MenuList = [
     {
-      name: "NK x CityData",
-      icon: "/icons/monitorActive.svg",
-      slug: "citydata",
-      isEnabled: subFeatures?.nkxcitydata,
-    },
-    {
       name: "Reachability Analyzer",
       icon: "/icons/monitorActive.svg",
       slug: "reachability",
@@ -45,6 +39,12 @@ const Accessibility = () => {
       icon: "/icons/monitorActive.svg",
       slug: "amenitiesloss",
       isEnabled: subFeatures?.amenitieslossanalyzer,
+    },
+    {
+      name: "NK x CityData",
+      icon: "/icons/monitorActive.svg",
+      slug: "citydata",
+      isEnabled: subFeatures?.nkxcitydata,
     },
   ];
 
