@@ -96,6 +96,7 @@ const Login = () => {
       cookieKey: "tokenValueHex64",
       role: "superadmin",
       defaultCity: null,
+      name: "Admin",
     },
     {
       email: "showcase",
@@ -103,6 +104,7 @@ const Login = () => {
       cookieKey: "tokenValueHex64B",
       role: "showcaseINDIA",
       defaultCity: "ind-varanasi",
+      name: "Showcase",
     },
     {
       email: "undp",
@@ -110,6 +112,7 @@ const Login = () => {
       cookieKey: "tokenValueHex64C",
       role: "undp",
       defaultCity: city.TNT_POST,
+      name: "UNDP",
     },
     {
       email: "pixelsg",
@@ -117,6 +120,7 @@ const Login = () => {
       cookieKey: "tokenValueHex64D",
       role: "pixelsg",
       defaultCity: city.SINGAPORE,
+      name: "PixelSG",
     },
   ];
 
@@ -143,6 +147,7 @@ const Login = () => {
 
       setSharedValue(cityToSet);
       cookies.set("cityUser", cityToSet);
+      cookies.set("name", validCredential.name);
       cookies.set("role", validCredential.role, {
         path: "/",
         expires: new Date(Date.now() + 86400000),

@@ -25,6 +25,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
   const [roleUser, setRoleUser] = useState(null);
   const [userLogin, setUserLogin] = useState(null);
   const [names, setNames] = useState([]);
+  const [userName, setUserName] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState("");
 
   // ✅ Load cookies hanya di client side
@@ -34,7 +35,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
     setStoredDisplay(cookies.get("getUserCountry"));
     setRoleUser(cookies.get("role"));
     setUserLogin(cookies.get("getUserInfo"));
-
+    setUserName(cookies.get("name"));
     // Set selected country setelah cookies loaded
     const stored = cookies.get("getUserCountry");
     if (stored?.city) {
@@ -211,7 +212,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
           {isLoggedIn && (
             <div className={`${styles.profile}`}>
               <div className={`${styles.nickname}`}>
-                {isSuperAdmin ? "Admin" : "Showcase"}
+                {isSuperAdmin ? "Admin" : userName}
               </div>
             </div>
           )}
