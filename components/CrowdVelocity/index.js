@@ -1,0 +1,372 @@
+import React, { useState, useEffect, useRef } from "react";
+import { Wrapper } from "./element";
+import DateRangeIcon from "@mui/icons-material/DateRange";
+import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
+import Map, {
+  Layer,
+  Source,
+  NavigationControl,
+  FullscreenControl,
+} from "react-map-gl";
+import { useSharedState } from "../../context/SharedStateContext";
+import Summary from "./Summary";
+import {
+  getTravelModeCrowdFlowFunction,
+  postCrowdVelocityFunction,
+  getUserFilterParameter,
+} from "../../api/saga";
+import TimeDropdown from "./components/TimeDropDown";
+import wellknown from "wellknown";
+import FilterDropdown from "./components/filterDropdown";
+import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
+import { OutlineBoundaryGlobal } from "@/utils/formatter";
+
+const CrowdVelocity = ({ parameterPage }) => {
+  const userId =
+    typeof window !== "undefined" ? localStorage.getItem("userId") : null;
+
+  const [selectedDays, setSelectedDays] = useState("2022-02-01");
+  const [selectedHours, setSelectedHours] = useState("00:00");
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedFlow, setSelectedFlow] = useState(["Critical Flow"]);
+  const [travelModeOptions, setTravelModeOptions] = useState([]);
+  const [selectedTravelMode, setSelectedTravelMode] = useState("walking");
+  const [flowData, setFlowData] = useState(null);
+  const [echartData, setEchartData] = useState(null);
+  const [miniReload, setMiniReload] = useState(false);
+  const [thresholds, setThresholds] = useState({
+    slow: 3,
+    normal: 3.5,
+    fast: 5,
+  });
+
+  const [viewport, setViewport] = useState({
+    width: "100%",
+    height: "100vh",
+    latitude: -6.17468,
+    longitude: 106.82744,
+    zoom: 12,
+  });
+  const days = Array.from({ length: 28 }, (_, d) => {
+    const day = String(d + 1).padStart(2, "0");
+    const date = `2025-02-${day}`;
+    return { value: date, label: date, count: "" };
+  });
+  const { sharedValue, cityDetail } = useSharedState();
+  const token =
+    "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
+
+  const flows = [
+    { value: "Normal Flow", label: "Normal Flow", count: "5.5M" },
+    { value: "Moderate Flow", label: "Moderate Flow", count: "2.8M" },
+    { value: "High Flow", label: "High Flow", count: "1.2M" },
+    { value: "Critical Flow", label: "Critical Flow", count: "1.1M" },
+  ];
+
+  useEffect(() => {
+    const fetchInitialValue = async () => {
+      if (!userId) return; // Early return if no userId
+
+      try {
+        const payload = {
+          page: parameterPage,
+          user_id: userId,
+        };
+
+        const formData = new FormData();
+        Object.entries(payload).forEach(([key, value]) => {
+          formData.append(key, value);
+        });
+
+        const result = await getUserFilterParameter(formData);
+        console.log("Initial values data:", result);
+
+        if (result?.data) {
+          const data = result.data;
+          setThresholds({
+            slow: data.slow_movement_threshold?.toString() || "3",
+            normal: data.normal_movement_threshold?.toString() || "3.5",
+            fast: data.fast_movement_threshold?.toString() || "5",
+          });
+
+          setSelectedDays(data.specific_date || "2025-02-01");
+
+          setSelectedHours(
+            data.hour !== undefined
+              ? String(data.hour).padStart(2, "0") + ":00"
+              : "00:00"
+          );
+
+          setSelectedTravelMode(data.travel_mode || "walking");
+        }
+      } catch (error) {
+        console.error("Error fetching initial values:", error);
+        // Optional: Set default values on error or show a notification
+      }
+    };
+
+    fetchInitialValue();
+  }, [userId, parameterPage]); // Added parameterPage to dependencies
+
+  useEffect(() => {
+    if (
+      cityDetail &&
+      Array.isArray(cityDetail.coordinates) &&
+      cityDetail.coordinates.length >= 2
+    ) {
+      setViewport((prevViewport) => ({
+        ...prevViewport,
+        latitude: cityDetail.coordinates[0],
+        longitude: cityDetail.coordinates[1],
+      }));
+      setMiniReload((prevReload) => !prevReload); // More common toggle approach
+    }
+  }, [sharedValue, cityDetail]);
+  const transformTravelModes = (apiResponse) => {
+    return apiResponse.travel_mode.map((mode) => ({
+      value: mode,
+      label: mode
+        .split("_")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" "), // "transit_walking" → "Transit Walking"
+    }));
+  };
+  useEffect(() => {
+    const fetchTravelModes = async () => {
+      try {
+        const result = await getTravelModeCrowdFlowFunction(); // Your API endpoint
+
+        const transformed = transformTravelModes(result.data);
+        setTravelModeOptions(transformed);
+      } catch (error) {
+        console.error("Error fetching travel modes:", error);
+      }
+    };
+
+    fetchTravelModes();
+  }, [sharedValue]);
+
+  const toggleDay = (value) => {
+    setSelectedDays((prev) =>
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+    );
+  };
+
+  const toggleFlow = (value) => {
+    setSelectedFlow((prev) =>
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+    );
+  };
+
+  const onGenerate = async () => {
+    setIsLoading(true);
+
+    try {
+      const payload = {
+        fast_movement_threshold: parseFloat(thresholds.fast),
+        normal_movement_threshold: parseFloat(thresholds.normal),
+        slow_movement_threshold: parseFloat(thresholds.slow),
+        specific_date: selectedDays, // Single date string kayak "2025-02-20"
+        travel_mode: selectedTravelMode,
+        hour: parseInt(selectedHours.split(":")[0]), // Extract hour part
+        user_id: userId || "",
+      };
+
+      const formData = new FormData();
+      Object.entries(payload).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+
+      const formDataEchart = new FormData();
+      Object.entries(payload).forEach(([key, value]) => {
+        formDataEchart.append(key, value);
+      });
+      formDataEchart.append("response_type", "echart");
+
+      const [rawResult, echartResult] = await Promise.all([
+        postCrowdVelocityFunction(formData),
+        postCrowdVelocityFunction(formDataEchart),
+      ]);
+
+      setEchartData(echartResult.data);
+      setFlowData(rawResult.data);
+    } catch (error) {
+      console.error("Error:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const convertToGeoJSON = (data) => {
+    if (!data || !Array.isArray(data)) return null;
+
+    return {
+      type: "FeatureCollection",
+      features: data
+        .filter((item) => item && item.ori_geom) // Filter item yang valid
+        .map((item, index) => {
+          try {
+            return {
+              type: "Feature",
+              id: index,
+              geometry: wellknown.parse(item.ori_geom),
+              properties: {
+                velocity_label: item.velocity_label || "Unknown",
+                trip_speed_kmph: parseFloat(item.trip_speed_kmph) || 0,
+                travel_mode: item.travel_mode || "walking",
+                st_h: item.st_h || "0",
+              },
+            };
+          } catch (error) {
+            console.error("Error parsing geometry:", error, item);
+            return null;
+          }
+        })
+        .filter(Boolean), // Buang yang null
+    };
+  };
+
+  const commonMapView = (
+    <Map
+      initialViewState={{
+        longitude: viewport.longitude || startPoint?.longitude,
+        latitude: viewport.latitude || endpoint?.longitude,
+        zoom: viewport.zoom,
+      }}
+      style={{ height: "calc(100vh - 196px)", width: "100vw" }}
+      mapStyle="mapbox://styles/mapbox/streets-v12"
+      mapboxAccessToken={token}
+    >
+      <OutlineBoundaryGlobal />
+      {flowData && flowData.length > 0 && (
+        <Source
+          id="velocity-data"
+          type="geojson"
+          data={convertToGeoJSON(flowData)}
+        >
+          <Layer
+            id="velocity-lines"
+            type="line"
+            paint={{
+              "line-color": [
+                "match",
+                ["get", "velocity_label"],
+                "Slow Movement",
+                "#EAB308", // Kuning
+                "Normal Movement",
+                "#22C55E", // Hijau
+                "Fast Movement",
+                "#3B82F6", // Biru
+                "Very Slow",
+                "#DC2626", // Merah tua (tambahan dari data)
+                "#FF00FF", // 🔴 PINK terang untuk debug - harusnya TIDAK muncul!
+              ],
+              "line-width": LINE_WIDTH_BY_ZOOM,
+              "line-opacity": 1,
+            }}
+          />
+        </Source>
+      )}
+      <NavigationControl
+        position="bottom-left"
+        style={{
+          position: "fixed",
+          bottom: 30,
+          left: "1vw",
+
+          borderRadius: " 0px 0px 5px 5px",
+        }}
+      />
+      <FullscreenControl
+        position="bottom-left"
+        style={{
+          position: "fixed",
+          bottom: 118,
+
+          left: "1vw",
+          borderBottom: 0,
+          borderRadius: "5px 5px 0 0",
+        }}
+      />
+    </Map>
+  );
+
+  return (
+    <>
+      <Wrapper>
+        {/* <FilterCheckbox
+          title="Days"
+          items={days}
+          selectedItems={selectedDays}
+          onToggle={toggleDay}
+          onToggleAll={setSelectedDays}
+        /> */}
+        <FilterDropdown
+          title={
+            <DateRangeIcon
+              style={{
+                verticalAlign: "middle",
+                marginRight: "8px",
+                color: "#6b7280",
+                marginBottom: "2px",
+              }}
+            />
+          }
+          items={days}
+          selectedValue={selectedDays}
+          onSelect={setSelectedDays}
+          placeholder="Select date"
+        />
+
+        <TimeDropdown
+          value={selectedHours}
+          onChange={setSelectedHours}
+          label="Select Time"
+        />
+        <FilterDropdown
+          title={
+            <AirportShuttleIcon
+              style={{
+                verticalAlign: "middle",
+                marginRight: "8px",
+                color: "#6b7280",
+                marginBottom: "2px",
+              }}
+            />
+          }
+          items={travelModeOptions}
+          selectedValue={selectedTravelMode}
+          onSelect={setSelectedTravelMode}
+          placeholder="Select travel mode"
+        />
+
+        {/* <FilterCheckbox
+          title="Flow Rate Label"
+          items={flows}
+          selectedItems={selectedFlow}
+          onToggle={toggleFlow}
+          onToggleAll={setSelectedFlow}
+        /> */}
+      </Wrapper>
+
+      <div>
+        {miniReload ? (
+          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+        ) : (
+          commonMapView
+        )}
+      </div>
+      {userId && (
+        <Summary
+          isLoading={isLoading}
+          onGenerate={onGenerate}
+          setThresholds={setThresholds}
+          thresholds={thresholds}
+          echartData={echartData}
+        />
+      )}
+    </>
+  );
+};
+
+export default CrowdVelocity;

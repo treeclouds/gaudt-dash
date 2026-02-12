@@ -44,8 +44,28 @@ import MenuNavAlternateRoutePlanner from "./MenuNavAlternateRoutePlanner";
 import AlternateRoutePlanner from "./AlternateRoutePlannerV2";
 import RouteDiversionAnalyzer from "./RouteDiversionAnalyzer";
 import CrowdManagement from "./CrowdManagement";
+import SimulationAccessibilityVaranasi from "./SimulationAccessibilityVaranasi";
+import CrowdFlowRate from "./CrowdFlowRate";
+import CrowdVelocity from "./CrowdVelocity";
+import CrowdDensity from "./CrowdDensity";
+import CrowdPressure from "./CrowdPressure";
+import UnderConstruction from "./UnderConstruction";
+import CrowdShockwave from "./CrowdShockwave";
+import CrowdThroughputEfficiency from "./CrowdThroughputEfficiency";
+import DashboardVaranasiOnly from "./DashboardVaranasiOnly";
+import LoginComponent from "./LoginComponent";
 
 export {
+  LoginComponent,
+  DashboardVaranasiOnly,
+  CrowdThroughputEfficiency,
+  CrowdShockwave,
+  UnderConstruction,
+  CrowdPressure,
+  CrowdDensity,
+  CrowdVelocity,
+  CrowdFlowRate,
+  SimulationAccessibilityVaranasi,
   CrowdManagement,
   RouteDiversionAnalyzer,
   AlternateRoutePlanner,

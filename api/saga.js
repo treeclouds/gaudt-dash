@@ -604,6 +604,19 @@ export async function postSimulationFunction(param) {
   });
 }
 
+export async function postVaranasiSimulation(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/goodcity/simscore_v2 `, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
 export async function postReachabilityFunction(param) {
   return new Promise(async (resolve) => {
     axios
@@ -880,6 +893,227 @@ export async function postRoutePlannerAlternatifeFunction(param) {
   return new Promise(async (resolve) => {
     axios
       .post(`${BASE_URL_DEV}/nkroute_v2`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postRoutePlannerAlternatifeFunctionV3(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/nkroute_v3`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getDescriptionAmenitiesAccessFunction(
+  city = "singapore",
+  page = "amenities-access"
+) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/placeholder?dashboard=${page}&city=${city}`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getSimulationVaranasiOnlyScoreFunction(
+  location = "id_644",
+  city = "singapore"
+) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${location}&f=geojson`
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postCrowdFlowRateFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/crowd/flow_rate`, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data", // Let Axios set the boundary
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getTravelModeCrowdFlowFunction() {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DENSITY}/crowd/retrieve_travel_mode`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postCrowdVelocityFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/crowd/velocity`, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data", // Let Axios set the boundary
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postCrowdDensityFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/crowd/density`, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postCrowdPressureFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/crowd/pressure`, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postThroughputeffFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/throughputeff`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+export async function postCrowdShockWaveFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/crowd/shockwave `, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postThroughputEfficiencyFunction(payload) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/crowd/throughput_efficiency `, payload, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getUserFilterParameter(payload) {
+  try {
+    const res = await axios.post(
+      `${BASE_URL_DENSITY}/crowd/retrieve_user_filters_parameters`,
+      payload,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+    return res;
+  } catch (err) {
+    return err;
+  }
+}
+
+export async function getUserIDFunction() {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`${BASE_URL_DENSITY}/crowd/generate_user_id`)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getOutlineVaranasiMapFunction() {
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `${BASE_URL_DEV}/goodcity/score?city=ind-varanasi&level=outer&f=geojson`
+      )
       .then((res) => {
         resolve(res);
       })

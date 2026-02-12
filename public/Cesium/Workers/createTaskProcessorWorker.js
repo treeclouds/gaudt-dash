@@ -1,7 +1,7 @@
 /**
  * @license
  * Cesium - https://github.com/CesiumGS/cesium
- * Version 1.131.1-ion
+ * Version 1.134.1
  *
  * Copyright 2011-2022 Cesium Contributors
  *
@@ -23,4 +23,4 @@
  * See https://github.com/CesiumGS/cesium/blob/main/LICENSE.md for full licensing details.
  */
 
-import{a}from"./chunk-W3QQ4DHD.js";import"./chunk-FNIGV5UE.js";export{a as default};
+import{a}from"./chunk-ZR45J7LY.js";import"./chunk-NVZ5L4JK.js";export{a as default};

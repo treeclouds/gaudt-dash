@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   DashboardHome,
+  DashboardVaranasiOnly,
   Insight,
   Showcase,
   WelcomeHeader,
@@ -8,14 +9,16 @@ import {
 import Layout from "../../components/layout";
 import Cookies from "universal-cookie";
 import { useRouter } from "next/router";
+import { useSharedState } from "../../context/SharedStateContext";
 
 const Home = () => {
   const cookies = new Cookies();
   const router = useRouter();
 
-  const [activeMenu, setActiveMenu] = useState("showcase");
+  const [activeMenu, setActiveMenu] = useState("explore");
   const [menu, setMenu] = useState("demo");
   const token = cookies.get("getUserInfo");
+  const role = cookies.get("role");
   const handleMenu = (menu) => {
     setMenu(menu);
   };
@@ -37,7 +40,11 @@ const Home = () => {
         <Showcase />
       </div>
       <div className={activeMenu === "explore" ? "" : "d-none"}>
-        <DashboardHome token={token} />
+        {role === "superadmin" ? (
+          <DashboardHome token={token} />
+        ) : (
+          <DashboardVaranasiOnly token={token} />
+        )}
       </div>
       <div className={activeMenu === "insight" ? "" : "d-none"}>
         <Insight />

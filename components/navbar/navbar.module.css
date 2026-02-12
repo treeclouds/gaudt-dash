@@ -42,7 +42,7 @@
   padding: 0px;
   gap: 10px;
   margin-right: auto;
-  width: 353.49px;
+  width: 453.49px;
   height: 24px;
 }
 
@@ -65,14 +65,13 @@
   line-height: 20px;
   display: flex;
   align-items: flex-end;
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .rightNav {
   display: flex;
   flex-direction: row;
   margin-right: 24px;
-  
 }
 
 .notif {
@@ -84,40 +83,24 @@
   cursor: pointer;
 }
 
-.profile {
-  margin-left: 10px;
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  padding: 2px;
-  gap: 10px;
-  width: 24px;
-  height: 24px;
-  left: 0px;
-  top: 0px;
+.time {
+  color: white;
+  margin-right: 1rem;
+}
 
-  /* Base/White */
-  background: #ffffff;
-  border-radius: 40px;
-  cursor: pointer;
+.profile {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  margin-right: 8px;
 }
 
 .nickname {
-  font-weight: 700;
-  font-size: 10px;
-  line-height: 18px;
-  /* or 180% */
-
-  display: flex;
-  align-items: center;
-  text-align: center;
-
-  /* Primary/800 */
-
-  color: #151142;
-}
-.time{
+  font-size: 0.75rem;
+  font-weight: 500;
   color: white;
-  margin-right: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }

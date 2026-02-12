@@ -9,13 +9,14 @@ export const ROUTE_COLORS = {
     light: "#FEF3C7", // background badge
   },
   3: {
-    primary: "#3B82F6", // biru
+    primary: "#8B5CF6", // biru
     light: "#DBEAFE", // background badge
   },
   default: {
     primary: "#6B7280", // abu-abu
     light: "#F3F4F6",
   },
+  esri: { primary: "#8B5CF6" },
 };
 
 export const getRouteColor = (rank) => {

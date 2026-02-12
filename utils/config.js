@@ -57,7 +57,7 @@ export const menuList = {
       logoDisable: "/icons/multi-icon-disable.svg",
       description:
         "Access to Amenities provides a comprehensive scoring system for various essential amenities, including schools, healthcare, childcare, parks etc. Users can also utilize the simulator to modify points of interest and explore their impact on access to amenity score",
-      location: "/goodcity/simulation",
+      location: "/goodcity/multimodal-access",
     },
     {
       id: 6,
@@ -122,18 +122,19 @@ export const menuList = {
       id: 14,
       title: "Crowd Management",
       disable: false,
-      logo: "/icons/multi-icon.svg",
-      logoDisable: "/icons/multi-icon-disable.svg",
+      logo: "/icons/people-icon.svg",
+      logoDisable: "/icons/people-icon-disable.svg",
       description: "Experiment Pages",
       location: "/crowd-management/main",
     },
     {
       id: 15,
-      title: "Advance Route Planner",
+      title: "Advanced Route Planner",
       disable: false,
-      logo: "/icons/multi-icon.svg",
-      logoDisable: "/icons/multi-icon-disable.svg",
-      description: "Experiment Pages",
+      logo: "/icons/road-planner-icon.svg",
+      logoDisable: "/icons/road-planner-icon-disable.svg",
+      description:
+        "Advanced Route Planner delivers intelligent route optimization by generating alternative paths that factor in real-time congestion and nearby amenities. It also features a Route Diversion Analyzer, allowing users to define custom boundaries and instantly reroute traffic to avoid restricted or impacted zones.",
       location: "/alternate-route-planner/route-planner",
     },
   ],
@@ -175,7 +176,7 @@ export const city = {
   TOKYO: "tokyo",
   GLOBAL: "global",
   TNT_POST: "tnt-pos",
-  INDIA_VARASI: "ind-varanasi",
+  INDIA_VARANASI: "ind-varanasi",
 };
 
 export const cityCoordinates = {
@@ -220,3 +221,17 @@ export const itemsToDisplay = (items, country) => {
 
   return items.filter((item) => idsToDisplay.includes(item.id));
 };
+
+export const LINE_WIDTH_BY_ZOOM = [
+  "interpolate",
+  ["linear"],
+  ["zoom"],
+  10,
+  0.5,
+  12,
+  1,
+  14,
+  1.5,
+  15,
+  5,
+];

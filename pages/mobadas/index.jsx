@@ -17,13 +17,13 @@ const MobaPage = () => {
   return (
     <div>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
-      <Navbar title="MobaDAS-staging" handleDrawerOpen={handleDrawerOpen} />
+      <Navbar title="MobaDAS" handleDrawerOpen={handleDrawerOpen} />
 
       {/* Comment dulu komponen MobaDAS */}
       {/* <MobaDAS /> */}
 
       <iframe
-        src="https://dev.d1fexpbpk5adi1.amplifyapp.com/ja/main"
+        src="https://dev.d1fexpbpk5adi1.amplifyapp.com/en/main"
         style={{ width: "100%", height: "100vh", border: "none" }}
         title="MobaDAS Iframe"
       />

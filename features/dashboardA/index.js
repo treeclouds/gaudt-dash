@@ -139,7 +139,13 @@ export const DashboardA = () => {
             </div>
             <div
               className={`${styles.btn}`}
-              onClick={() => router.push("/home/insight")}
+              onClick={() =>
+                window.open(
+                  "https://gaudt.com",
+                  "_blank",
+                  "noopener,noreferrer",
+                )
+              }
             >
               Insight
             </div>

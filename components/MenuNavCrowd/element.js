@@ -16,14 +16,14 @@ export const WrapperMenu = styled.div`
 
   .navBox {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(7, 1fr);
     padding: 0px;
     gap: 30px;
 
     margin-right: auto;
     margin-top: 20px;
     margin-left: 20px;
-    width: 50%;
+    width: 90%;
     height: 40px;
     /* background-color: blue; */
   }
@@ -61,22 +61,25 @@ export const WrapperMenu = styled.div`
 
   .btn {
     box-sizing: border-box;
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
+    display: inline-flex;
     align-items: center;
-    padding: 8px 14px;
-    gap: 8px;
-    width: 75px;
-    height: 36px;
+    justify-content: center;
+
+    padding: 8px 16px;
+    min-height: 36px;
+
     background: #625adf;
     border: 1px solid #625adf;
-    box-shadow: 0px 1px 2px rgba(16, 24, 40, 0.05);
     border-radius: 24px;
+
     font-weight: 600;
     font-size: 14px;
     line-height: 20px;
     color: #ffffff;
+
     cursor: pointer;
+    white-space: nowrap;
+
+    margin-right: 40%;
   }
 `;

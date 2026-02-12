@@ -1,4 +1,5 @@
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="20" height="20" rx="5.34884" fill="#FEF3F2"/>
-<path d="M13.1111 6H6.88889C6.4 6 6.00444 6.4 6.00444 6.88889L6 13.1111C6 13.6 6.4 14 6.88889 14H13.1111C13.6 14 14 13.6 14 13.1111V6.88889C14 6.4 13.6 6 13.1111 6ZM12.2222 10.8889H10.8889V12.2222C10.8889 12.4667 10.6889 12.6667 10.4444 12.6667H9.55556C9.31111 12.6667 9.11111 12.4667 9.11111 12.2222V10.8889H7.77778C7.53333 10.8889 7.33333 10.6889 7.33333 10.4444V9.55556C7.33333 9.31111 7.53333 9.11111 7.77778 9.11111H9.11111V7.77778C9.11111 7.53333 9.31111 7.33333 9.55556 7.33333H10.4444C10.6889 7.33333 10.8889 7.53333 10.8889 7.77778V9.11111H12.2222C12.4667 9.11111 12.6667 9.31111 12.6667 9.55556V10.4444C12.6667 10.6889 12.4667 10.8889 12.2222 10.8889Z" fill="#F04438"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="256" height="256" viewBox="0 0 256 256" xml:space="preserve">
+<g style="stroke: none; stroke-width: 0; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: none; fill-rule: nonzero; opacity: 1;" transform="translate(1.4065934065934016 1.4065934065934016) scale(2.81 2.81)">
+	<polygon points="90,29.34 60.66,29.34 60.66,0 29.34,0 29.34,29.34 0,29.34 0,60.66 29.34,60.66 29.34,90 60.66,90 60.66,60.66 90,60.66 " style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: rgb(201,43,39); fill-rule: nonzero; opacity: 1;" transform="  matrix(1 0 0 1 0 0) "/>
+</g>
 </svg>

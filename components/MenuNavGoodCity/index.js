@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { WrapperMenu } from "./element";
 import Image from "next/image";
 import NavItem from "../navitem";
@@ -10,9 +10,39 @@ import Tooltip from "@mui/material/Tooltip";
 import axios from "axios";
 import { Modal, Box } from "@mui/material";
 import { getUserGuideFunction } from "../../api/saga";
+import Cookies from "universal-cookie";
+
 const Menu = ({ MenuList, setOpen, open, sharedValue }) => {
   const [pdfData, setPdfData] = useState("");
   const router = useRouter();
+
+  // ✅ State untuk semua data dari cookies
+  const [mounted, setMounted] = useState(false);
+  const [storedDisplay, setStoredDisplay] = useState(null);
+  const [roleUser, setRoleUser] = useState(null);
+  const [userLogin, setUserLogin] = useState(null);
+  const [names, setNames] = useState([]);
+  const [selectedCountry, setSelectedCountry] = useState("");
+
+  // ✅ Load cookies hanya di client side
+  useEffect(() => {
+    setMounted(true);
+    const cookies = new Cookies();
+    setStoredDisplay(cookies.get("getUserCountry"));
+    setRoleUser(cookies.get("role"));
+    setUserLogin(cookies.get("getUserInfo"));
+
+    // Set selected country setelah cookies loaded
+    const stored = cookies.get("getUserCountry");
+    if (stored?.city) {
+      setSelectedCountry(stored.city);
+    }
+  }, []);
+
+  // ✅ Helper untuk check apakah user logged in
+  const isLoggedIn = !!userLogin;
+  const isSuperAdmin = roleUser === "superadmin";
+
   const handleClick = (slug) => {
     const routes = {
       "amenities-access": "/goodcity/amenities-access",
@@ -51,6 +81,15 @@ const Menu = ({ MenuList, setOpen, open, sharedValue }) => {
       console.info("Error fetching user guide:", err);
       alert(err?.response?.data?.message || "Failed to fetch user guide.");
     }
+  };
+
+  const handleInsightClick = () => {
+    if (isSuperAdmin) {
+      router.push("/home/insight");
+      return;
+    }
+
+    window.open("https://gaudt.com/", "_blank", "noopener,noreferrer");
   };
 
   const style = {
@@ -92,7 +131,7 @@ const Menu = ({ MenuList, setOpen, open, sharedValue }) => {
         })}
       </div>
 
-      <div className={`rightContent`}>
+      <div className={`rightContent ${!isSuperAdmin ? "extendedMargin" : ""}`}>
         <div className={`btnIcon`}>
           <Tooltip title="User Guide" arrow>
             <MenuBookIcon onClick={userGuide} sx={{ color: "#625adf" }} />
@@ -109,7 +148,7 @@ const Menu = ({ MenuList, setOpen, open, sharedValue }) => {
             />
           </Box>
         </Modal>
-        <div className={`btnIcon`}>
+        {/* <div className={`btnIcon`}>
           <Image
             alt={"/icons/icon-glossary.svg"}
             src={"/icons/icon-glossary.svg"}
@@ -117,9 +156,10 @@ const Menu = ({ MenuList, setOpen, open, sharedValue }) => {
             height={34}
             onClick={() => setOpen(true)}
           />
-        </div>
-        <div className={`btn`} onClick={() => router.push("/home/insight")}>
-          Insight
+        </div> */}
+
+        <div className="btn" onClick={handleInsightClick}>
+          {isSuperAdmin ? "Insight" : "Insight by Nippon Koei"}
         </div>
       </div>
     </WrapperMenu>

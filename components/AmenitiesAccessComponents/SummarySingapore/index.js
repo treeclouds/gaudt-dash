@@ -4,6 +4,7 @@ import { Box } from "@mui/material";
 import ReactEcharts from "echarts-for-react";
 import { useEffect, useState } from "react";
 import {
+  getDescriptionAmenitiesAccessFunction,
   getPOICategorySimulationFunction,
   getSummaryDetailNewGoodCityFunction,
 } from "../../../api/saga";
@@ -17,10 +18,10 @@ import {
   WalkScoreWrapper,
   Wrapper,
 } from "./element";
-
+import { useParams } from "next/navigation";
 const Summary = ({ globalAreaA, globalAreaB }) => {
   const { sharedValue } = useSharedState();
-
+  const params = useParams();
   const data = [
     { name: "Healthcare", max: 100, value: 50 },
     { name: "Community", max: 100, value: 50 },
@@ -111,14 +112,15 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
     const getCategoryListCountry = async () => {
       const result = await getPOICategorySimulationFunction(sharedValue);
+
       if (isMounted && result.status === 200) {
-        setCategoryCountryList(result.data.categories);
-        setDescription(result.data.description);
+        setCategoryCountryList(result.data);
+
         setRadarDataA((prev) => ({
           ...prev,
           radar: {
             ...prev.radar,
-            indicator: result.data.categories.map((item) => ({
+            indicator: result.data.map((item) => ({
               name: item.title,
               max: 100,
             })),
@@ -127,7 +129,16 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
       }
     };
 
+    const getDescription = async () => {
+      const result = await getDescriptionAmenitiesAccessFunction(
+        sharedValue,
+        params.slug,
+      );
+      setDescription(result.data.amenities_access_description || "");
+    };
+
     getCategoryListCountry();
+    getDescription();
 
     return () => {
       isMounted = false;
@@ -140,7 +151,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     try {
       const result = await getSummaryDetailNewGoodCityFunction(
         name,
-        sharedValue
+        sharedValue,
       );
 
       if (result.status === 200 && categoryCountryList.length > 0) {
@@ -165,7 +176,9 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
             {
               ...prev.series[0],
               data: prev.series[0].data.map((d, idx) =>
-                idx === indexSeries ? { ...d, name, value: indicatorValues } : d
+                idx === indexSeries
+                  ? { ...d, name, value: indicatorValues }
+                  : d,
               ),
             },
           ],
@@ -366,7 +379,9 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
 
       <br />
 
-      <p className="t18-semibold">Total number of POI </p>
+      <p className="t18-semibold">
+        Total number of POI within 400 meter radius{" "}
+      </p>
 
       {categoryCountryList?.length > 0 ? (
         <DetailChartWrapper className="detail-chart-grid">
@@ -396,14 +411,31 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
                     style={{ width: 18, height: 18, marginRight: 8 }}
                   />
                 </div>
-                {val.title}
+                <div>
+                  {val.title}
+                  {val.category === "publicservices" && (
+                    <div
+                      style={{
+                        fontSize: "0.85em",
+                        color: "#666",
+                        marginTop: 2,
+                      }}
+                    >
+                      (Toilet)
+                    </div>
+                  )}
+                </div>
                 <CustomTooltip
                   placement="right"
                   title={
                     <InfoTooltipContentPOI
                       area1={detailA?.[index] ?? "-"}
                       area2={detailB?.[index] ?? "-"}
-                      category={val.title}
+                      category={
+                        val.category === "publicservices"
+                          ? "PublicServices (Toilet)"
+                          : val.title
+                      }
                     />
                   }
                 >

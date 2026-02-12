@@ -23,7 +23,7 @@ const MobaPage = () => {
       {/* <MobaDAS /> */}
 
       <iframe
-        src="https://dev.du09sodjyxe27.amplifyapp.com/ja/main"
+        src="https://dev.du09sodjyxe27.amplifyapp.com/en/main"
         style={{ width: "100%", height: "100vh", border: "none" }}
         title="MobaDAS Iframe"
       />

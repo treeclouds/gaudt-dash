@@ -13,7 +13,7 @@ import {
 } from "./element";
 import { getRouteColor } from "../../constant";
 
-const POIComponent = ({ routes }) => {
+const POIComponent = ({ routes, routesEsri }) => {
   const allCategories = [
     ...new Set(
       routes.flatMap((route) =>
@@ -31,6 +31,12 @@ const POIComponent = ({ routes }) => {
               Point of Interest
             </TableHeaderCell>
             {routes.map((route) => (
+              <TableHeaderCell key={route.rank}>
+                <ColorDot $color={getRouteColor(route.rank).primary} />
+              </TableHeaderCell>
+            ))}
+
+            {routesEsri.map((route) => (
               <TableHeaderCell key={route.rank}>
                 <ColorDot $color={getRouteColor(route.rank).primary} />
               </TableHeaderCell>
@@ -60,6 +66,11 @@ const POIComponent = ({ routes }) => {
                 </CategoryCell>
               </TableCell>
               {routes.map((route) => (
+                <TableCellCenter key={`${route.rank}-${category}`}>
+                  {route.amenities_category?.[category] || 0}
+                </TableCellCenter>
+              ))}
+              {routesEsri.map((route) => (
                 <TableCellCenter key={`${route.rank}-${category}`}>
                   {route.amenities_category?.[category] || 0}
                 </TableCellCenter>
