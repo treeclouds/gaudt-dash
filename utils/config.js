@@ -84,7 +84,8 @@ export const menuList = {
       disable: true,
       logo: "/icons/environmental-icon.svg",
       logoDisable: "/icons/environmental-icon-disable.svg",
-      description: "Hazard Analytics",
+      description:
+        "Simulate the impact on reachability isochrone, recommends diversion routes based on the barriers due to man-made or natural hazards. Amenities score reduction analyzer for pre- and post-hazard assessment and recovery planning",
       location: "/hazardanalytic/reachability",
     },
   ],
