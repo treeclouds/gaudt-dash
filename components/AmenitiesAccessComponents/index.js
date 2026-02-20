@@ -11,10 +11,11 @@ import { debounce } from "lodash";
 
 import { useSharedState } from "../../context/SharedStateContext";
 import { OutlineBoundaryGlobal } from "../../utils/formatter";
+import VaranasiOverlayMap from "../VaranasiOverlayMap";
 
 const AccessibilityMenu = () => {
   const [outlineGeo, setOutlineGeo] = useState(null);
-
+  const [isGeojsonReady, setIsGeojsonReady] = useState(false);
   const [miniReload, setMiniReload] = useState(false);
   const { sharedValue, cityDetail } = useSharedState();
 
@@ -62,6 +63,7 @@ const AccessibilityMenu = () => {
         }
         const data = await response.json();
         setGeojsonData(data);
+        setIsGeojsonReady(true);
         const extractedFeatures = data.features || [];
         setFeatures(extractedFeatures);
       } catch (error) {
@@ -492,6 +494,8 @@ const AccessibilityMenu = () => {
           />
         </Source>
       )}
+      {isGeojsonReady && <VaranasiOverlayMap />}
+
       <OutlineBoundaryGlobal />
     </Map>
   );

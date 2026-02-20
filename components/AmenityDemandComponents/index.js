@@ -12,6 +12,7 @@ import { debounce } from "lodash";
 import { useSharedState } from "../../context/SharedStateContext";
 import Loading from "react-loading";
 import { OutlineBoundaryGlobal } from "../../utils/formatter";
+import { VaranasiOverlayMap } from "..";
 
 const AccessibilityMenu = () => {
   const [miniReload, setMiniReload] = useState(false);
@@ -26,7 +27,7 @@ const AccessibilityMenu = () => {
   });
 
   const [finalDemandParameter, setFinalDemandParameter] = useState(
-    new FormData()
+    new FormData(),
   );
 
   const [geojsonData, setGeojsonData] = useState(null);
@@ -110,7 +111,7 @@ const AccessibilityMenu = () => {
             properties.map(({ properties }) => [
               properties.label,
               properties.bin_range,
-            ])
+            ]),
           );
 
           const updatedColorRanges = colorRanges.map(({ color, label }) => ({
@@ -165,6 +166,7 @@ const AccessibilityMenu = () => {
       }}
       interactiveLayerIds={["polygon-layer"]}
     >
+      <VaranasiOverlayMap bottom={"30px"} />
       {/* Choropleth boundaries */}
       {geojsonData && (
         <Source id="geojson-data" type="geojson" data={geojsonData}>

@@ -16,6 +16,7 @@ import Image from "next/image";
 import { useSharedState } from "../../context/SharedStateContext";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
 import { OutlineBoundaryGlobal } from "@/utils/formatter";
+import { VaranasiOverlayMap } from "..";
 
 // Move transitVehicle outside component to prevent recreation on every render
 const transitVehicle = [
@@ -46,7 +47,7 @@ const RouteDiversionAnalyzer = () => {
   const [currentPolygonPoints, setCurrentPolygonPoints] = useState([]);
   const [currentLinePoints, setCurrentLinePoints] = useState([]);
   const [currentStraightLinePoints, setCurrentStraightLinePoints] = useState(
-    []
+    [],
   );
 
   // Interactive drawing states
@@ -139,7 +140,7 @@ const RouteDiversionAnalyzer = () => {
         };
         let payload2 = generateGeoJSONWithBarriers(
           sharedValue,
-          `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`
+          `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`,
         );
 
         console.log("Payload for direction API:", payload2);
@@ -252,7 +253,7 @@ const RouteDiversionAnalyzer = () => {
     coordinates,
     type,
     color = "#ff0000",
-    fillColor = "rgba(255, 0, 0, 0.1)"
+    fillColor = "rgba(255, 0, 0, 0.1)",
   ) => {
     const map = mapRef.current?.getMap();
     if (!map) return;
@@ -326,7 +327,7 @@ const RouteDiversionAnalyzer = () => {
     type,
     color,
     fillColor,
-    isSelected = false
+    isSelected = false,
   ) => {
     const map = mapRef.current?.getMap();
     if (!map) return;
@@ -468,14 +469,14 @@ const RouteDiversionAnalyzer = () => {
       map.setPaintProperty(
         shapeId,
         "line-color",
-        isSelected ? "#ff0000" : getShapeColor(shapeId)
+        isSelected ? "#ff0000" : getShapeColor(shapeId),
       );
       map.setPaintProperty(shapeId, "line-width", isSelected ? 4 : 3);
     } else if (layer.type === "circle") {
       map.setPaintProperty(
         shapeId,
         "circle-color",
-        isSelected ? "#ff0000" : getShapeColor(shapeId)
+        isSelected ? "#ff0000" : getShapeColor(shapeId),
       );
       map.setPaintProperty(shapeId, "circle-radius", isSelected ? 8 : 6);
     }
@@ -751,7 +752,7 @@ const RouteDiversionAnalyzer = () => {
   const finishStraightLine = () => {
     if (currentStraightLinePoints.length < 2) {
       alert(
-        "A straight line needs at least 2 points. Click more points on the map."
+        "A straight line needs at least 2 points. Click more points on the map.",
       );
       return;
     }
@@ -809,7 +810,7 @@ const RouteDiversionAnalyzer = () => {
   const deleteSelectedShape = () => {
     if (!selectedShapeId) {
       alert(
-        'Please select a shape first by clicking "Select Shape" and then clicking on a shape.'
+        'Please select a shape first by clicking "Select Shape" and then clicking on a shape.',
       );
       return;
     }
@@ -830,21 +831,21 @@ const RouteDiversionAnalyzer = () => {
       // Remove from state arrays
       if (selectedShapeId.includes("circle")) {
         setDrawnCircles((prev) =>
-          prev.filter((circle) => circle.id !== selectedShapeId)
+          prev.filter((circle) => circle.id !== selectedShapeId),
         );
       } else if (selectedShapeId.includes("square")) {
         setDrawnSquares((prev) =>
-          prev.filter((square) => square.id !== selectedShapeId)
+          prev.filter((square) => square.id !== selectedShapeId),
         );
       } else if (selectedShapeId.includes("polygon")) {
         setDrawnPolygons((prev) =>
-          prev.filter((polygon) => polygon.id !== selectedShapeId)
+          prev.filter((polygon) => polygon.id !== selectedShapeId),
         );
       } else if (selectedShapeId.includes("point")) {
         setDrawnPoints((prev) => prev.filter((p) => p.id !== selectedShapeId));
       } else if (selectedShapeId.includes("straightline")) {
         setDrawnStraightLines((prev) =>
-          prev.filter((line) => line.id !== selectedShapeId)
+          prev.filter((line) => line.id !== selectedShapeId),
         );
       }
 
@@ -985,7 +986,7 @@ const RouteDiversionAnalyzer = () => {
             coordinates,
             drawingType,
             color,
-            fillColor
+            fillColor,
           );
         }
       };
@@ -1026,7 +1027,7 @@ const RouteDiversionAnalyzer = () => {
             coordinates,
             drawingType,
             color,
-            fillColor
+            fillColor,
           );
         }
       };
@@ -1137,7 +1138,7 @@ const RouteDiversionAnalyzer = () => {
         if (displayRoadMode && !isInteractiveDrawing) {
           if (isInsideShape) {
             alert(
-              "You can't click here. This area is covered by an existing shape."
+              "You can't click here. This area is covered by an existing shape.",
             );
             return;
           }
@@ -1297,6 +1298,7 @@ const RouteDiversionAnalyzer = () => {
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
     >
+      <VaranasiOverlayMap bottom={"10px"} left={"300px"} />
       <OutlineBoundaryGlobal />
       <NavigationControl
         position="bottom-left"
@@ -1432,8 +1434,8 @@ const RouteDiversionAnalyzer = () => {
                   backgroundColor: DISABLED_ALL
                     ? "#ccc"
                     : isInteractiveDrawing && drawingType === "circle"
-                    ? "#005a8b"
-                    : "#007cbf",
+                      ? "#005a8b"
+                      : "#007cbf",
                   color: DISABLED_ALL ? "#999" : "white",
                   border: "none",
                   borderRadius: "6px",
@@ -1476,16 +1478,16 @@ const RouteDiversionAnalyzer = () => {
                   backgroundColor: DISABLED_ALL
                     ? "#ccc"
                     : isDrawingPolygon
-                    ? "#ccc"
-                    : "#ff6b35",
+                      ? "#ccc"
+                      : "#ff6b35",
                   color: DISABLED_ALL ? "#999" : "white",
                   border: "none",
                   borderRadius: "6px",
                   cursor: DISABLED_ALL
                     ? "not-allowed"
                     : isDrawingPolygon
-                    ? "not-allowed"
-                    : "pointer",
+                      ? "not-allowed"
+                      : "pointer",
                   fontSize: "11px",
                   flex: "1",
                   minWidth: "60px",
@@ -1521,8 +1523,8 @@ const RouteDiversionAnalyzer = () => {
                   backgroundColor: DISABLED_ALL
                     ? "#ccc"
                     : isPlacingPoint
-                    ? "#e11d48"
-                    : "#ef4444",
+                      ? "#e11d48"
+                      : "#ef4444",
                   color: DISABLED_ALL ? "#999" : "white",
                   border: "none",
                   borderRadius: "6px",
@@ -1563,8 +1565,8 @@ const RouteDiversionAnalyzer = () => {
                   backgroundColor: DISABLED_ALL
                     ? "#ccc"
                     : isDrawingStraightLine
-                    ? "#ccc"
-                    : "#ffa500",
+                      ? "#ccc"
+                      : "#ffa500",
                   color: DISABLED_ALL ? "#999" : "white",
                   border: "none",
                   borderRadius: "6px",
@@ -1907,12 +1909,12 @@ const RouteDiversionAnalyzer = () => {
           {isInteractiveDrawing
             ? `Drawing ${drawingType}`
             : isDrawingPolygon
-            ? `Drawing Polygon (${polygonPoints.length} pts)`
-            : displayRoadMode
-            ? "Road Display"
-            : selectionMode
-            ? "Shape Selection"
-            : "None"}
+              ? `Drawing Polygon (${polygonPoints.length} pts)`
+              : displayRoadMode
+                ? "Road Display"
+                : selectionMode
+                  ? "Shape Selection"
+                  : "None"}
           <br />
           {(startPoint || endPoint) && (
             <>

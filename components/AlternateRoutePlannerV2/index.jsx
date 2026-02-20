@@ -21,6 +21,7 @@ import { useSharedState } from "../../context/SharedStateContext";
 import { FormControl, Select, MenuItem } from "@mui/material";
 import { ROUTE_COLORS } from "./constant";
 import { OutlineBoundaryGlobal } from "@/utils/formatter";
+import { VaranasiOverlayMap } from "..";
 const RoadPlanner = () => {
   const [direction, setDirection] = useState(null);
   const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
@@ -107,9 +108,8 @@ const RoadPlanner = () => {
             origin: startPoint,
             destination: endPoint,
           };
-          const drivingResult = await postRoutePlannerAlternatifeFunction(
-            payload
-          );
+          const drivingResult =
+            await postRoutePlannerAlternatifeFunction(payload);
           if (!isMounted) return;
 
           const amenitiesGeoJSON = {
@@ -141,9 +141,8 @@ const RoadPlanner = () => {
             city: sharedValue,
             stops: `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`,
           };
-          const esriResult = await postRoutePlannerAlternatifeFunctionV3(
-            payload
-          );
+          const esriResult =
+            await postRoutePlannerAlternatifeFunctionV3(payload);
 
           if (!isMounted) return;
           console.log("✅ V3 ESRI Result:", esriResult);
@@ -238,7 +237,7 @@ const RoadPlanner = () => {
         longitude: cityDetail.coordinates[1],
       }));
       setMiniReload((prevReload) => !prevReload); // More common toggle approach
-      fetchSpaceSyntax();
+      // fetchSpaceSyntax();
     }
   }, [sharedValue, cityDetail]);
 
@@ -254,6 +253,7 @@ const RoadPlanner = () => {
       mapboxAccessToken={token}
       onClick={handleMapClick}
     >
+      <VaranasiOverlayMap left={"80px"} bottom={"40px"} />
       <OutlineBoundaryGlobal />
       <NavigationControl
         position="bottom-left"
@@ -276,7 +276,7 @@ const RoadPlanner = () => {
           borderRadius: "5px 5px 0 0",
         }}
       />
-      {selectedLayer === 1 && (
+      {/* {selectedLayer === 1 && (
         <Source id="trafficSource" type="geojson" data={apiGeoJson}>
           <Layer
             id="trafficLayer"
@@ -364,7 +364,7 @@ const RoadPlanner = () => {
             }}
           />
         </Source>
-      )}
+      )} */}
       {startPoint && (
         <Marker
           latitude={startPoint[0]}
@@ -594,7 +594,7 @@ const RoadPlanner = () => {
 
   return (
     <div>
-      <FormControl
+      {/* <FormControl
         sx={{
           position: "absolute",
           bottom: 40,
@@ -630,7 +630,7 @@ const RoadPlanner = () => {
           <MenuItem value={3}>🔴 Choice (Most favored route)</MenuItem>
           <MenuItem value={2}>🔵 Integration (Best-connected route)</MenuItem>
         </Select>
-      </FormControl>
+      </FormControl> */}
 
       <div>
         {miniReload ? (
