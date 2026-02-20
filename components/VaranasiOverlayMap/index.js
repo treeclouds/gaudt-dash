@@ -10,8 +10,9 @@ const VaranasiOverlayLayers = ({ bottom, left }) => {
   const [roadsData, setRoadsData] = useState(null);
   const [chokepointsData, setChokepointsData] = useState(null);
   const { sharedValue } = useSharedState();
-
+  const HIDDEN = true;
   useEffect(() => {
+    if (HIDDEN) return; // skip fetching too
     // Roads (orange) - fetch first
     fetch(
       "https://api.gaudt.com/goodcity/score?city=ind-varanasi&level=roads&f=geojson",
@@ -32,7 +33,7 @@ const VaranasiOverlayLayers = ({ bottom, left }) => {
       .then((geojson) => setChokepointsData(geojson))
       .catch((err) => console.error("Chokepoints fetch error:", err));
   }, []);
-
+  if (HIDDEN) return null;
   return (
     <>
       {roadsData && (
