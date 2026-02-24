@@ -220,7 +220,6 @@ const RoadPlanner = () => {
         };
         const res = await postSpaceSyntaxFunction(param);
         setApiGeoJson(res.data);
-        // setSyntaxData(res.data)
       } catch (err) {
         console.error("API error:", err);
       }
@@ -237,7 +236,7 @@ const RoadPlanner = () => {
         longitude: cityDetail.coordinates[1],
       }));
       setMiniReload((prevReload) => !prevReload); // More common toggle approach
-      // fetchSpaceSyntax();
+      fetchSpaceSyntax();
     }
   }, [sharedValue, cityDetail]);
 
@@ -276,7 +275,7 @@ const RoadPlanner = () => {
           borderRadius: "5px 5px 0 0",
         }}
       />
-      {/* {selectedLayer === 1 && (
+      {selectedLayer === 1 && (
         <Source id="trafficSource" type="geojson" data={apiGeoJson}>
           <Layer
             id="trafficLayer"
@@ -364,7 +363,7 @@ const RoadPlanner = () => {
             }}
           />
         </Source>
-      )} */}
+      )}
       {startPoint && (
         <Marker
           latitude={startPoint[0]}
@@ -594,7 +593,7 @@ const RoadPlanner = () => {
 
   return (
     <div>
-      {/* <FormControl
+      <FormControl
         sx={{
           position: "absolute",
           bottom: 40,
@@ -630,7 +629,7 @@ const RoadPlanner = () => {
           <MenuItem value={3}>🔴 Choice (Most favored route)</MenuItem>
           <MenuItem value={2}>🔵 Integration (Best-connected route)</MenuItem>
         </Select>
-      </FormControl> */}
+      </FormControl>
 
       <div>
         {miniReload ? (
