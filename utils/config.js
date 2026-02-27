@@ -125,7 +125,8 @@ export const menuList = {
       disable: false,
       logo: "/icons/people-icon.svg",
       logoDisable: "/icons/people-icon-disable.svg",
-      description: "Experiment Pages",
+      description:
+        "People movement crowd intelligence analyzing flow rates, velocity shifts, pressure surges, shockwaves, and throughput",
       location: "/crowd-management/main",
     },
     {
