@@ -2,6 +2,7 @@ import { Source, Layer } from "react-map-gl";
 import { useEffect, useState } from "react";
 import LegendVaranasi from "./LegendVaranasi";
 import { useSharedState } from "../../context/SharedStateContext";
+import { BASE_URL_DEV } from "../../api/saga";
 
 export const COLOR_ROADS = "#4B0082";
 export const COLOR_CHOKEPOINTS = "#F72585";
@@ -15,7 +16,7 @@ const VaranasiOverlayLayers = ({ bottom, left }) => {
     if (HIDDEN) return; // skip fetching too
     // Roads (orange) - fetch first
     fetch(
-      "https://api.gaudt.com/goodcity/score?city=ind-varanasi&level=roads&f=geojson",
+      `${BASE_URL_DEV}/goodcity/score?city=ind-varanasi&level=roads&f=geojson`,
     )
       .then((res) => res.json())
       .then((data) => fetch(data.url))
@@ -25,7 +26,7 @@ const VaranasiOverlayLayers = ({ bottom, left }) => {
 
     // Chokepoints (red) - fetch second
     fetch(
-      "https://api.gaudt.com/goodcity/score?city=ind-varanasi&level=chokepoints&f=geojson",
+      `${BASE_URL_DEV}/goodcity/score?city=ind-varanasi&level=chokepoints&f=geojson`,
     )
       .then((res) => res.json())
       .then((data) => fetch(data.url))

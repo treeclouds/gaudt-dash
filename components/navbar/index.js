@@ -14,6 +14,7 @@ import ListItemText from "@mui/material/ListItemText";
 import Select from "@mui/material/Select";
 import { useSharedState } from "../../context/SharedStateContext";
 import { getAllCityListDropDownFunction } from "../../api";
+import { BASE_URL_DEV } from "../../api/saga";
 
 export const Navbar = ({ title, handleDrawerOpen }) => {
   const router = useRouter();
@@ -197,7 +198,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
                   {sortedNames.map((val, index) => (
                     <MenuItem key={index} value={val.value}>
                       <img
-                        src={`https://api.gaudt.com/${val.thumbnail}`}
+                        src={`${BASE_URL_DEV}/${val.thumbnail}`}
                         alt={val.name}
                         style={{ width: 20, height: 20, marginRight: 8 }}
                       />

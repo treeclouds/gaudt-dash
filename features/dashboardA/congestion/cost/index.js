@@ -13,6 +13,7 @@ import {
   timecostYear2,
 } from "../../atom";
 import { options } from "./optionsCost";
+import { BASE_URL_DEV } from "@/api/saga";
 
 export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   const [count, setCount] = useState(0);
@@ -66,7 +67,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
       // Yearly
       const currentYear = moment().year();
       const labels = Array.from({ length: 5 }, (_, i) =>
-        String(currentYear - 4 + i)
+        String(currentYear - 4 + i),
       );
       const inbound = labels.map(() => rand(5000, 30000));
       const outbound = labels.map(() => rand(4000, 25000));
@@ -191,18 +192,18 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
       try {
         const res = await fetch(
           filter[pos] === "Monthly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetcost?location=${encodeURIComponent(
-                filters[0].value
+            ? `${BASE_URL_DEV}/tcnf/tcnfgetcost?location=${encodeURIComponent(
+                filters[0].value,
               )}&direction=all&starttime=${getTime.format(
-                "YYYY"
+                "YYYY",
               )}-01-01&endtime=${getTime.format(
-                "YYYY"
+                "YYYY",
               )}-12-31&type=cost&x_axis=monthly`
-            : `https://api.gaudt.com/tcnf/tcnfgetcost?location=${encodeURIComponent(
-                filters[0].value
+            : `${BASE_URL_DEV}/tcnf/tcnfgetcost?location=${encodeURIComponent(
+                filters[0].value,
               )}&direction=all&starttime=${getTime.format(
-                "YYYY"
-              )}&endtime=${getTime.format("YYYY")}&type=cost&x_axis=yearly`
+                "YYYY",
+              )}&endtime=${getTime.format("YYYY")}&type=cost&x_axis=yearly`,
         );
 
         const data = await res.json();
@@ -248,18 +249,18 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //data 1
         const res = await fetch(
           filter[pos] === "Monthly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetcost?location=${encodeURIComponent(
-                filters[0].value
+            ? `${BASE_URL_DEV}/tcnf/tcnfgetcost?location=${encodeURIComponent(
+                filters[0].value,
               )}&direction=all&starttime=${getTime.format(
-                "YYYY"
+                "YYYY",
               )}-01-01&endtime=${getTime.format(
-                "YYYY"
+                "YYYY",
               )}-12-31&type=cost&x_axis=monthly`
-            : `https://api.gaudt.com/tcnf/tcnfgetcost?location=${encodeURIComponent(
-                filters[0].value
+            : `${BASE_URL_DEV}/tcnf/tcnfgetcost?location=${encodeURIComponent(
+                filters[0].value,
               )}&direction=all&starttime=${getTime.format(
-                "YYYY"
-              )}&endtime=${getTime.format("YYYY")}&type=cost&x_axis=yearly`
+                "YYYY",
+              )}&endtime=${getTime.format("YYYY")}&type=cost&x_axis=yearly`,
         );
 
         const data = await res.json();
@@ -294,18 +295,18 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //data2
         const res2 = await fetch(
           filter[pos] === "Monthly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetcost?location=${encodeURIComponent(
-                filters[0].value
+            ? `${BASE_URL_DEV}/tcnf/tcnfgetcost?location=${encodeURIComponent(
+                filters[0].value,
               )}&direction=all&starttime=${getTime2.format(
-                "YYYY"
+                "YYYY",
               )}-01-01&endtime=${getTime.format(
-                "YYYY"
+                "YYYY",
               )}-12-31&type=cost&x_axis=monthly`
-            : `https://api.gaudt.com/tcnf/tcnfgetcost?location=${encodeURIComponent(
-                filters[0].value
+            : `${BASE_URL_DEV}/tcnf/tcnfgetcost?location=${encodeURIComponent(
+                filters[0].value,
               )}&direction=all&starttime=${getTime2.format(
-                "YYYY"
-              )}&endtime=${getTime.format("YYYY")}&type=cost&x_axis=yearly`
+                "YYYY",
+              )}&endtime=${getTime.format("YYYY")}&type=cost&x_axis=yearly`,
         );
 
         const data2 = await res2.json();
@@ -316,7 +317,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           .map((a) =>
             filter[pos] === "Hourly"
               ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
-              : moment(a[0]).format("ddd")
+              : moment(a[0]).format("ddd"),
           );
         const inbound2 = dataDistinct2.slice(1).map((a) => a[2]);
         const outbound2 = dataDistinct2.slice(1).map((a) => a[3]);
@@ -587,7 +588,7 @@ export const Cost = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                     `Compare_${
                       comparison[comparison.length - 1] != undefined
                         ? parseInt(
-                            comparison[comparison.length - 1].split("_")[1]
+                            comparison[comparison.length - 1].split("_")[1],
                           ) + 1
                         : 1
                     }`,

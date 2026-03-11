@@ -20,6 +20,7 @@ import {
 } from "../../atom";
 import moment from "moment/moment";
 import DateObject from "react-date-object";
+import { BASE_URL_DEV } from "@/api/saga";
 
 export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   const [count, setCount] = useState(0);
@@ -219,28 +220,28 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
       try {
         const res = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
-                filters[0].value
+            ? `${BASE_URL_DEV}/tcnf/tcnfgetvolume?location=${encodeURIComponent(
+                filters[0].value,
               )}&direction=all&starttime=${getTime.format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               )}T00:00:00-04:00&endtime=${getTime.format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               )}T23:59:59-04:00&type=vol&x_axis=hourly`
             : filter[pos] === "Weekly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
-                filters[0].value
-              )}&direction=all&starttime=${getTime[0].format(
-                "YYYY-MM-DD"
-              )}&endtime=${getTime[1].format(
-                "YYYY-MM-DD"
-              )}&type=vol&x_axis=weekly`
-            : `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
-                filters[0].value
-              )}&direction=all&starttime=${getTime.format(
-                "YYYY"
-              )}-01-01&endtime=${getTime.format(
-                "YYYY"
-              )}-12-31&type=vol&x_axis=monthly`
+              ? `${BASE_URL_DEV}/tcnf/tcnfgetvolume?location=${encodeURIComponent(
+                  filters[0].value,
+                )}&direction=all&starttime=${getTime[0].format(
+                  "YYYY-MM-DD",
+                )}&endtime=${getTime[1].format(
+                  "YYYY-MM-DD",
+                )}&type=vol&x_axis=weekly`
+              : `${BASE_URL_DEV}/tcnf/tcnfgetvolume?location=${encodeURIComponent(
+                  filters[0].value,
+                )}&direction=all&starttime=${getTime.format(
+                  "YYYY",
+                )}-01-01&endtime=${getTime.format(
+                  "YYYY",
+                )}-12-31&type=vol&x_axis=monthly`,
         );
 
         const data = await res.json();
@@ -397,28 +398,28 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //value1
         const res = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
-                filters[0].value
+            ? `${BASE_URL_DEV}/tcnf/tcnfgetvolume?location=${encodeURIComponent(
+                filters[0].value,
               )}&direction=all&starttime=${getTime.format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               )}T00:00:00-04:00&endtime=${getTime.format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               )}T23:59:59-04:00&type=vol&x_axis=hourly`
             : filter[pos] === "Weekly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
-                filters[0].value
-              )}&direction=all&starttime=${getTime[0].format(
-                "YYYY-MM-DD"
-              )}&endtime=${getTime[1].format(
-                "YYYY-MM-DD"
-              )}&type=vol&x_axis=weekly`
-            : `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
-                filters[0].value
-              )}&direction=all&starttime=${getTime.format(
-                "YYYY"
-              )}-01-01&endtime=${getTime.format(
-                "YYYY"
-              )}-12-31&type=vol&x_axis=monthly`
+              ? `${BASE_URL_DEV}/tcnf/tcnfgetvolume?location=${encodeURIComponent(
+                  filters[0].value,
+                )}&direction=all&starttime=${getTime[0].format(
+                  "YYYY-MM-DD",
+                )}&endtime=${getTime[1].format(
+                  "YYYY-MM-DD",
+                )}&type=vol&x_axis=weekly`
+              : `${BASE_URL_DEV}/tcnf/tcnfgetvolume?location=${encodeURIComponent(
+                  filters[0].value,
+                )}&direction=all&starttime=${getTime.format(
+                  "YYYY",
+                )}-01-01&endtime=${getTime.format(
+                  "YYYY",
+                )}-12-31&type=vol&x_axis=monthly`,
         );
 
         const data = await res.json();
@@ -567,28 +568,28 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //value2
         const res2 = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
-                filters[0].value
+            ? `${BASE_URL_DEV}/tcnf/tcnfgetvolume?location=${encodeURIComponent(
+                filters[0].value,
               )}&direction=all&starttime=${getTime2.format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               )}T00:00:00-04:00&endtime=${getTime2.format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               )}T23:59:59-04:00&type=vol&x_axis=hourly`
             : filter[pos] === "Weekly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
-                filters[0].value
-              )}&direction=all&starttime=${getTime2[0].format(
-                "YYYY-MM-DD"
-              )}&endtime=${getTime2[1].format(
-                "YYYY-MM-DD"
-              )}&type=vol&x_axis=weekly`
-            : `https://api.gaudt.com/tcnf/tcnfgetvolume?location=${encodeURIComponent(
-                filters[0].value
-              )}&direction=all&starttime=${getTime2.format(
-                "YYYY"
-              )}-01-01&endtime=${getTime2.format(
-                "YYYY"
-              )}-12-31&type=vol&x_axis=monthly`
+              ? `${BASE_URL_DEV}/tcnf/tcnfgetvolume?location=${encodeURIComponent(
+                  filters[0].value,
+                )}&direction=all&starttime=${getTime2[0].format(
+                  "YYYY-MM-DD",
+                )}&endtime=${getTime2[1].format(
+                  "YYYY-MM-DD",
+                )}&type=vol&x_axis=weekly`
+              : `${BASE_URL_DEV}/tcnf/tcnfgetvolume?location=${encodeURIComponent(
+                  filters[0].value,
+                )}&direction=all&starttime=${getTime2.format(
+                  "YYYY",
+                )}-01-01&endtime=${getTime2.format(
+                  "YYYY",
+                )}-12-31&type=vol&x_axis=monthly`,
         );
 
         const data2 = await res2.json();
@@ -611,7 +612,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
 
             for (let i = 0; i < arrDataDate1.length; i++) {
               xAxis.push(
-                "D" + (i + 1) + ";" + arrDataDate1[i] + ";" + arrDataDate2[i]
+                "D" + (i + 1) + ";" + arrDataDate1[i] + ";" + arrDataDate2[i],
               );
             }
           }
@@ -964,7 +965,7 @@ export const Volume = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                     `Compare_${
                       comparison[comparison.length - 1] != undefined
                         ? parseInt(
-                            comparison[comparison.length - 1].split("_")[1]
+                            comparison[comparison.length - 1].split("_")[1],
                           ) + 1
                         : 1
                     }`,
