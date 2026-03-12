@@ -2,7 +2,6 @@ import axios from "axios";
 
 export const BASE_URL = "https://api.mapbox.com/isochrone/v1";
 
-//old one - export const BASE_URL_DEV = "https://api-dev.gaudt.com";
 export const BASE_URL_DEV = "https://api.gaudt.org";
 export const BASE_URL_DENSITY = "https://api-dev.gaudt.org";
 // export const BASE_URL_DENSITY = 'http://ec2-13-229-199-247.ap-southeast-1.compute.amazonaws.com'
