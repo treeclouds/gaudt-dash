@@ -5,6 +5,8 @@ import {
   getCoordinateAccessibilityFunction,
   getDataAccessibilityFunction,
 } from "../../../api/saga";
+import { useSharedState } from "../../../context/SharedStateContext";
+
 import { Wrapper } from "./element";
 const DropDownSearch = ({
   setViewport,
@@ -15,7 +17,7 @@ const DropDownSearch = ({
 }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
-
+  const { sharedValue } = useSharedState();
   const token =
     "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
   useEffect(() => {
@@ -26,7 +28,10 @@ const DropDownSearch = ({
           name: stringWithoutSpaces || "",
           token: token,
         };
-        const results = await getDataAccessibilityFunction(payload);
+        const results = await getDataAccessibilityFunction(
+          payload,
+          sharedValue,
+        );
         if (results) {
           setDataSuggestion(results?.data?.features);
           setMiniReload(true);

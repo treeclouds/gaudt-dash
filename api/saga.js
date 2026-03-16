@@ -241,15 +241,15 @@ export async function getDirectionAPIFunction(start, end, mode) {
 export async function getDataAccessibilityFunction(payload, city = "jakarta") {
   let jakarta = "106.585442,-6.365212,107.368706,-5.946418";
   let newYork = "-74.25909,40.477399,-73.700180,40.917577";
+  let singapore = "103.6057,1.1644,104.0858,1.4705";
+
+  const bbox =
+    city === "jakarta" ? jakarta : city === "singapore" ? singapore : newYork;
 
   return new Promise(async (resolve) => {
     axios
       .get(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${
-          payload.name
-        }.json?bbox=${city === "jakarta" ? jakarta : newYork}&access_token=${
-          payload.token
-        }`,
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${payload.name}.json?bbox=${bbox}&access_token=${payload.token}`,
         {},
       )
       .then((res) => {
@@ -260,7 +260,6 @@ export async function getDataAccessibilityFunction(payload, city = "jakarta") {
       });
   });
 }
-
 export async function getReverseGeocodingFunction(payload) {
   try {
     const res = await axios.get(
