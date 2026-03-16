@@ -64,7 +64,7 @@ const DropDownSearch = ({
     const updatedViewPort = {
       latitude: value?.center[1],
       longitude: value?.center[0],
-      zoom: 13,
+      zoom: sharedValue === "singapore" ? 10.5 : 13,
     };
     setViewport(updatedViewPort);
   };
