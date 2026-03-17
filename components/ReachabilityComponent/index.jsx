@@ -35,7 +35,7 @@ const HazardAnalysis = () => {
   const [currentPolygonPoints, setCurrentPolygonPoints] = useState([]);
   const [currentLinePoints, setCurrentLinePoints] = useState([]);
   const [currentStraightLinePoints, setCurrentStraightLinePoints] = useState(
-    []
+    [],
   );
 
   // Interactive drawing states
@@ -156,7 +156,7 @@ const HazardAnalysis = () => {
     coordinates,
     type,
     color = "#ff0000",
-    fillColor = "rgba(255, 0, 0, 0.1)"
+    fillColor = "rgba(255, 0, 0, 0.1)",
   ) => {
     const map = mapRef.current?.getMap();
     if (!map) return;
@@ -230,7 +230,7 @@ const HazardAnalysis = () => {
     type,
     color,
     fillColor,
-    isSelected = false
+    isSelected = false,
   ) => {
     const map = mapRef.current?.getMap();
     if (!map) return;
@@ -372,14 +372,14 @@ const HazardAnalysis = () => {
       map.setPaintProperty(
         shapeId,
         "line-color",
-        isSelected ? "#ff0000" : getShapeColor(shapeId)
+        isSelected ? "#ff0000" : getShapeColor(shapeId),
       );
       map.setPaintProperty(shapeId, "line-width", isSelected ? 4 : 3);
     } else if (layer.type === "circle") {
       map.setPaintProperty(
         shapeId,
         "circle-color",
-        isSelected ? "#ff0000" : getShapeColor(shapeId)
+        isSelected ? "#ff0000" : getShapeColor(shapeId),
       );
       map.setPaintProperty(shapeId, "circle-radius", isSelected ? 8 : 6);
     }
@@ -655,7 +655,7 @@ const HazardAnalysis = () => {
   const finishStraightLine = () => {
     if (currentStraightLinePoints.length < 2) {
       alert(
-        "A straight line needs at least 2 points. Click more points on the map."
+        "A straight line needs at least 2 points. Click more points on the map.",
       );
       return;
     }
@@ -713,7 +713,7 @@ const HazardAnalysis = () => {
   const deleteSelectedShape = () => {
     if (!selectedShapeId) {
       alert(
-        'Please select a shape first by clicking "Select Shape" and then clicking on a shape.'
+        'Please select a shape first by clicking "Select Shape" and then clicking on a shape.',
       );
       return;
     }
@@ -734,21 +734,21 @@ const HazardAnalysis = () => {
       // Remove from state arrays
       if (selectedShapeId.includes("circle")) {
         setDrawnCircles((prev) =>
-          prev.filter((circle) => circle.id !== selectedShapeId)
+          prev.filter((circle) => circle.id !== selectedShapeId),
         );
       } else if (selectedShapeId.includes("square")) {
         setDrawnSquares((prev) =>
-          prev.filter((square) => square.id !== selectedShapeId)
+          prev.filter((square) => square.id !== selectedShapeId),
         );
       } else if (selectedShapeId.includes("polygon")) {
         setDrawnPolygons((prev) =>
-          prev.filter((polygon) => polygon.id !== selectedShapeId)
+          prev.filter((polygon) => polygon.id !== selectedShapeId),
         );
       } else if (selectedShapeId.includes("point")) {
         setDrawnPoints((prev) => prev.filter((p) => p.id !== selectedShapeId));
       } else if (selectedShapeId.includes("straightline")) {
         setDrawnStraightLines((prev) =>
-          prev.filter((line) => line.id !== selectedShapeId)
+          prev.filter((line) => line.id !== selectedShapeId),
         );
       }
 
@@ -890,7 +890,7 @@ const HazardAnalysis = () => {
             coordinates,
             drawingType,
             color,
-            fillColor
+            fillColor,
           );
         }
       };
@@ -931,7 +931,7 @@ const HazardAnalysis = () => {
             coordinates,
             drawingType,
             color,
-            fillColor
+            fillColor,
           );
         }
       };
@@ -1135,7 +1135,7 @@ const HazardAnalysis = () => {
     const IsoChrone = async function () {
       const payload = generateGeoJSONWithBarriers(
         sharedValue,
-        viewport.longitude + "," + viewport.latitude
+        viewport.longitude + "," + viewport.latitude,
       );
 
       const result = await postReachabilityFunction(payload);
@@ -1294,10 +1294,19 @@ const HazardAnalysis = () => {
               style={{
                 fontSize: "14px",
                 fontWeight: "bold",
-                marginBottom: "6px",
+                marginBottom: "2px",
               }}
             >
               Draw Shape
+            </div>
+            <div
+              style={{
+                fontSize: "11px",
+                color: "#9ca3af",
+                marginBottom: "8px",
+              }}
+            >
+              Select an existing shape to modify its position or remove it.
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
               <button
@@ -1527,10 +1536,19 @@ const HazardAnalysis = () => {
               style={{
                 fontSize: "14px",
                 fontWeight: "bold",
-                marginBottom: "6px",
+                marginBottom: "2px",
               }}
             >
-              Edit Shape
+              Manage Shape
+            </div>
+            <div
+              style={{
+                fontSize: "11px",
+                color: "#9ca3af",
+                marginBottom: "8px",
+              }}
+            >
+              Select an existing shape to modify its position or remove it.
             </div>
             <div style={{ display: "flex", gap: "4px" }}>
               <button
@@ -1706,14 +1724,14 @@ const HazardAnalysis = () => {
           {isInteractiveDrawing
             ? `Drawing ${drawingType}`
             : isDrawingStraightLine
-            ? `Drawing Line (${currentStraightLinePoints.length} pts)`
-            : isDrawingPolygon
-            ? `Drawing Polygon (${polygonPoints.length} pts)`
-            : displayRoadMode
-            ? "Road Display"
-            : selectionMode
-            ? "Shape Selection"
-            : "None"}
+              ? `Drawing Line (${currentStraightLinePoints.length} pts)`
+              : isDrawingPolygon
+                ? `Drawing Polygon (${polygonPoints.length} pts)`
+                : displayRoadMode
+                  ? "Road Display"
+                  : selectionMode
+                    ? "Shape Selection"
+                    : "None"}
           <br />
           {(startPoint || endPoint) && (
             <>

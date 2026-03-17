@@ -103,12 +103,12 @@ const RouteDiversionAnalyzer = () => {
     { label: "Transit", value: "transit" },
   ]);
   const [miniReload, setMiniReload] = useState(false);
-  const [isClick, setIsClick] = useState(false);
+  const [isClick, setIsClick] = useState(true);
   const [origin, setOrigin] = useState(null);
   const [destination, setDestination] = useState(null);
   // Point placement mode
   const [isPlacingPoint, setIsPlacingPoint] = useState(false);
-
+  const [mapReady, setMapReady] = useState(false);
   const getModeIconPath = (mode) => {
     switch (mode) {
       case "BUS":
@@ -1231,6 +1231,7 @@ const RouteDiversionAnalyzer = () => {
       };
     }
   }, [
+    mapReady,
     isInteractiveDrawing,
     drawingType,
     dragStart,
@@ -1294,6 +1295,7 @@ const RouteDiversionAnalyzer = () => {
         zoom: viewport.zoom,
         maxZoom: 15,
       }}
+      onLoad={() => setMapReady(true)}
       style={{ height: "94vh", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
@@ -1405,16 +1407,77 @@ const RouteDiversionAnalyzer = () => {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          {/* Road Display Button */}
+          <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
+            <div
+              style={{
+                fontSize: "14px",
+                fontWeight: "bold",
+                marginBottom: "2px",
+              }}
+            >
+              Route Selection
+            </div>
+            <div
+              style={{
+                fontSize: "11px",
+                color: "#9ca3af",
+                marginBottom: "8px",
+              }}
+            >
+              {displayRoadMode
+                ? "Click two points on map to show route"
+                : "Click the button below to start placing your route points on the map."}
+            </div>
+            <button
+              onClick={() => {
+                console.log("Toggling road display mode");
+                setDisplayRoadMode(!displayRoadMode);
+                setIsInteractiveDrawing(false);
+                setDrawingType(null);
+                setSelectionMode(false);
+                setIsDrawingPolygon(false);
+                if (tempPolygonId) cancelPolygon();
+                if (!displayRoadMode) {
+                  setStartPoint(null);
+                  setEndPoint(null);
+                  setClickMode("start");
+                }
+              }}
+              style={{
+                padding: "6px 10px",
+                backgroundColor: displayRoadMode ? "#dc3545" : "#6f42c1",
+                color: "white",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+                fontSize: "12px",
+                width: "100%",
+              }}
+            >
+              🛣️ {displayRoadMode ? "Stop Generate Route" : "Click to Start"}
+            </button>
+          </div>
+
           {/* Draw Shape Buttons */}
           <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
             <div
               style={{
                 fontSize: "14px",
                 fontWeight: "bold",
-                marginBottom: "6px",
+                marginBottom: "2px",
               }}
             >
-              Draw Shape
+              Add Shape
+            </div>
+            <div
+              style={{
+                fontSize: "11px",
+                color: "#9ca3af",
+                marginBottom: "8px",
+              }}
+            >
+              Select a shape to mark road closures or hazards on the map.
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
               {/* Circle Button */}
@@ -1668,72 +1731,25 @@ const RouteDiversionAnalyzer = () => {
             )}
           </div>
 
-          {/* Road Display Button */}
-          <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
-            <div
-              style={{
-                fontSize: "14px",
-                fontWeight: "bold",
-                marginBottom: "6px",
-              }}
-            >
-              Route
-            </div>
-            <button
-              onClick={() => {
-                console.log("Toggling road display mode");
-                setDisplayRoadMode(!displayRoadMode);
-                setIsInteractiveDrawing(false);
-                setDrawingType(null);
-                setSelectionMode(false);
-                setIsDrawingPolygon(false);
-                if (tempPolygonId) cancelPolygon();
-                if (!displayRoadMode) {
-                  setStartPoint(null);
-                  setEndPoint(null);
-                  setClickMode("start");
-                }
-              }}
-              style={{
-                padding: "6px 10px",
-                backgroundColor: displayRoadMode ? "#dc3545" : "#6f42c1",
-                color: "white",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-                fontSize: "12px",
-                width: "100%",
-              }}
-            >
-              🛣️{" "}
-              {displayRoadMode
-                ? "Stop Generate diversion"
-                : "Generate diversion"}
-            </button>
-            {displayRoadMode && (
-              <div
-                style={{ fontSize: "11px", color: "#666", marginTop: "4px" }}
-              >
-                Click two points on map to show route
-                <br />
-                Mode:{" "}
-                {clickMode === "start"
-                  ? "Select start point"
-                  : "Select end point"}
-              </div>
-            )}
-          </div>
-
           {/* Edit Shape Buttons */}
           <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
             <div
               style={{
                 fontSize: "14px",
                 fontWeight: "bold",
-                marginBottom: "6px",
+                marginBottom: "2px",
               }}
             >
-              Edit Shape
+              Manage Shape
+            </div>
+            <div
+              style={{
+                fontSize: "11px",
+                color: "#9ca3af",
+                marginBottom: "8px",
+              }}
+            >
+              Select an existing shape to modify its position or remove it.
             </div>
             <div style={{ display: "flex", gap: "4px" }}>
               <button
@@ -1813,17 +1829,11 @@ const RouteDiversionAnalyzer = () => {
                       ...drawnPoints,
                       ...drawnStraightLines,
                     ].forEach((shape) => {
-                      if (map.getLayer(`${shape.id}-fill`)) {
+                      if (map.getLayer(`${shape.id}-fill`))
                         map.removeLayer(`${shape.id}-fill`);
-                      }
-                      if (map.getLayer(shape.id)) {
-                        map.removeLayer(shape.id);
-                      }
-                      if (map.getSource(shape.id)) {
-                        map.removeSource(shape.id);
-                      }
+                      if (map.getLayer(shape.id)) map.removeLayer(shape.id);
+                      if (map.getSource(shape.id)) map.removeSource(shape.id);
                     });
-
                     if (tempShapeId) removeTempShape(tempShapeId);
                     if (tempPolygonId) cancelPolygon();
                     if (straightLineTempId) cancelStraightLine();
@@ -1852,38 +1862,6 @@ const RouteDiversionAnalyzer = () => {
               >
                 🗑️ Clear All
               </button>
-              {/* <button
-                onClick={() => {
-                  const geoJsonCollection = generateGeoJSONWithBarriers();
-                  console.log("=== GEOJSON FEATURECOLLECTION ===");
-                  console.log(JSON.stringify(geoJsonCollection, null, 2));
-                  console.log(geoJsonCollection);
-                  console.log("=====================================");
-                  console.log("Individual shape data:");
-                  console.log("Circles:", drawnCircles);
-                  console.log("Squares:", drawnSquares);
-                  console.log("Polygons:", drawnPolygons);
-                  console.log("Selected shape:", selectedShapeId);
-                  console.log(
-                    "Total shapes:",
-                    drawnCircles.length +
-                      drawnSquares.length +
-                      drawnPolygons.length
-                  );
-                }}
-                style={{
-                  padding: "6px 8px",
-                  backgroundColor: "#17a2b8",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "4px",
-                  cursor: "pointer",
-                  fontSize: "11px",
-                  flex: "1",
-                }}
-              >
-                📊 Debug
-              </button> */}
             </div>
           </div>
         </div>

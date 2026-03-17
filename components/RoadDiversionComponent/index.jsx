@@ -45,7 +45,7 @@ const HazardAnalysis = () => {
   const [currentPolygonPoints, setCurrentPolygonPoints] = useState([]);
   const [currentLinePoints, setCurrentLinePoints] = useState([]);
   const [currentStraightLinePoints, setCurrentStraightLinePoints] = useState(
-    []
+    [],
   );
 
   // Interactive drawing states
@@ -90,6 +90,9 @@ const HazardAnalysis = () => {
   // Point placement mode
   const [isPlacingPoint, setIsPlacingPoint] = useState(false);
 
+  //when setDisplayRoadMode to true this is important to trigger handleMapClick
+  const [mapReady, setMapReady] = useState(false);
+
   const getModeIconPath = (mode) => {
     switch (mode) {
       case "BUS":
@@ -121,7 +124,7 @@ const HazardAnalysis = () => {
         };
         let payload2 = generateGeoJSONWithBarriers(
           sharedValue,
-          `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`
+          `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`,
         );
 
         console.log("Payload for direction API:", payload2);
@@ -234,7 +237,7 @@ const HazardAnalysis = () => {
     coordinates,
     type,
     color = "#ff0000",
-    fillColor = "rgba(255, 0, 0, 0.1)"
+    fillColor = "rgba(255, 0, 0, 0.1)",
   ) => {
     const map = mapRef.current?.getMap();
     if (!map) return;
@@ -308,7 +311,7 @@ const HazardAnalysis = () => {
     type,
     color,
     fillColor,
-    isSelected = false
+    isSelected = false,
   ) => {
     const map = mapRef.current?.getMap();
     if (!map) return;
@@ -450,14 +453,14 @@ const HazardAnalysis = () => {
       map.setPaintProperty(
         shapeId,
         "line-color",
-        isSelected ? "#ff0000" : getShapeColor(shapeId)
+        isSelected ? "#ff0000" : getShapeColor(shapeId),
       );
       map.setPaintProperty(shapeId, "line-width", isSelected ? 4 : 3);
     } else if (layer.type === "circle") {
       map.setPaintProperty(
         shapeId,
         "circle-color",
-        isSelected ? "#ff0000" : getShapeColor(shapeId)
+        isSelected ? "#ff0000" : getShapeColor(shapeId),
       );
       map.setPaintProperty(shapeId, "circle-radius", isSelected ? 8 : 6);
     }
@@ -733,7 +736,7 @@ const HazardAnalysis = () => {
   const finishStraightLine = () => {
     if (currentStraightLinePoints.length < 2) {
       alert(
-        "A straight line needs at least 2 points. Click more points on the map."
+        "A straight line needs at least 2 points. Click more points on the map.",
       );
       return;
     }
@@ -791,7 +794,7 @@ const HazardAnalysis = () => {
   const deleteSelectedShape = () => {
     if (!selectedShapeId) {
       alert(
-        'Please select a shape first by clicking "Select Shape" and then clicking on a shape.'
+        'Please select a shape first by clicking "Select Shape" and then clicking on a shape.',
       );
       return;
     }
@@ -812,21 +815,21 @@ const HazardAnalysis = () => {
       // Remove from state arrays
       if (selectedShapeId.includes("circle")) {
         setDrawnCircles((prev) =>
-          prev.filter((circle) => circle.id !== selectedShapeId)
+          prev.filter((circle) => circle.id !== selectedShapeId),
         );
       } else if (selectedShapeId.includes("square")) {
         setDrawnSquares((prev) =>
-          prev.filter((square) => square.id !== selectedShapeId)
+          prev.filter((square) => square.id !== selectedShapeId),
         );
       } else if (selectedShapeId.includes("polygon")) {
         setDrawnPolygons((prev) =>
-          prev.filter((polygon) => polygon.id !== selectedShapeId)
+          prev.filter((polygon) => polygon.id !== selectedShapeId),
         );
       } else if (selectedShapeId.includes("point")) {
         setDrawnPoints((prev) => prev.filter((p) => p.id !== selectedShapeId));
       } else if (selectedShapeId.includes("straightline")) {
         setDrawnStraightLines((prev) =>
-          prev.filter((line) => line.id !== selectedShapeId)
+          prev.filter((line) => line.id !== selectedShapeId),
         );
       }
 
@@ -967,7 +970,7 @@ const HazardAnalysis = () => {
             coordinates,
             drawingType,
             color,
-            fillColor
+            fillColor,
           );
         }
       };
@@ -1008,7 +1011,7 @@ const HazardAnalysis = () => {
             coordinates,
             drawingType,
             color,
-            fillColor
+            fillColor,
           );
         }
       };
@@ -1119,7 +1122,7 @@ const HazardAnalysis = () => {
         if (displayRoadMode && !isInteractiveDrawing) {
           if (isInsideShape) {
             alert(
-              "You can't click here. This area is covered by an existing shape."
+              "You can't click here. This area is covered by an existing shape.",
             );
             return;
           }
@@ -1212,6 +1215,7 @@ const HazardAnalysis = () => {
       };
     }
   }, [
+    mapReady, // this is important for ensuring the map is loaded before attaching listeners
     isInteractiveDrawing,
     drawingType,
     dragStart,
@@ -1269,6 +1273,7 @@ const HazardAnalysis = () => {
   const commonMapView = (
     <Map
       ref={mapRef}
+      onLoad={() => setMapReady(true)}
       initialViewState={{
         longitude: viewport.longitude || startPoint?.longitude,
         latitude: viewport.latitude || endPoint?.latitude,
@@ -1384,6 +1389,57 @@ const HazardAnalysis = () => {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          {/* Road Display Button */}
+          <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
+            <div
+              style={{
+                fontSize: "14px",
+                fontWeight: "bold",
+                marginBottom: "6px",
+              }}
+            >
+              Route Selection
+            </div>
+            <div
+              style={{
+                fontSize: "11px",
+                color: "#9ca3af",
+                marginBottom: "8px",
+              }}
+            >
+              {displayRoadMode
+                ? "Click two points on map to show route"
+                : "Click the button below to start placing your route points on the map."}
+            </div>
+            <button
+              onClick={() => {
+                console.log("Toggling road display mode");
+                setDisplayRoadMode(!displayRoadMode);
+                setIsInteractiveDrawing(false);
+                setDrawingType(null);
+                setSelectionMode(false);
+                setIsDrawingPolygon(false);
+                if (tempPolygonId) cancelPolygon();
+                if (!displayRoadMode) {
+                  setStartPoint(null);
+                  setEndPoint(null);
+                  setClickMode("start");
+                }
+              }}
+              style={{
+                padding: "6px 10px",
+                backgroundColor: displayRoadMode ? "#dc3545" : "#6f42c1",
+                color: "white",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+                fontSize: "12px",
+                width: "100%",
+              }}
+            >
+              🛣️ {displayRoadMode ? "Stop Generate Route" : "Click to Start"}
+            </button>
+          </div>
           {/* Draw Shape Buttons */}
           <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
             <div
@@ -1394,6 +1450,15 @@ const HazardAnalysis = () => {
               }}
             >
               Draw Shape
+            </div>
+            <div
+              style={{
+                fontSize: "11px",
+                color: "#9ca3af",
+                marginBottom: "8px",
+              }}
+            >
+              Select a shape to mark road closures or hazards on the map.
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
               <button
@@ -1617,73 +1682,27 @@ const HazardAnalysis = () => {
             )}
           </div>
 
-          {/* Road Display Button */}
-          <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
-            <div
-              style={{
-                fontSize: "14px",
-                fontWeight: "bold",
-                marginBottom: "6px",
-              }}
-            >
-              Route
-            </div>
-            <button
-              onClick={() => {
-                console.log("Toggling road display mode");
-                setDisplayRoadMode(!displayRoadMode);
-                setIsInteractiveDrawing(false);
-                setDrawingType(null);
-                setSelectionMode(false);
-                setIsDrawingPolygon(false);
-                if (tempPolygonId) cancelPolygon();
-                if (!displayRoadMode) {
-                  setStartPoint(null);
-                  setEndPoint(null);
-                  setClickMode("start");
-                }
-              }}
-              style={{
-                padding: "6px 10px",
-                backgroundColor: displayRoadMode ? "#dc3545" : "#6f42c1",
-                color: "white",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-                fontSize: "12px",
-                width: "100%",
-              }}
-            >
-              🛣️{" "}
-              {displayRoadMode
-                ? "Stop Generate diversion"
-                : "Generate diversion"}
-            </button>
-            {displayRoadMode && (
-              <div
-                style={{ fontSize: "11px", color: "#666", marginTop: "4px" }}
-              >
-                Click two points on map to show route
-                <br />
-                Mode:{" "}
-                {clickMode === "start"
-                  ? "Select start point"
-                  : "Select end point"}
-              </div>
-            )}
-          </div>
-
           {/* Edit Shape Buttons */}
           <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
             <div
               style={{
                 fontSize: "14px",
                 fontWeight: "bold",
-                marginBottom: "6px",
+                marginBottom: "2px",
               }}
             >
-              Edit Shape
+              Manage Shape
             </div>
+            <div
+              style={{
+                fontSize: "11px",
+                color: "#9ca3af",
+                marginBottom: "8px",
+              }}
+            >
+              Select an existing shape to modify its position or remove it.
+            </div>
+
             <div style={{ display: "flex", gap: "4px" }}>
               <button
                 onClick={() => {
@@ -1858,12 +1877,12 @@ const HazardAnalysis = () => {
           {isInteractiveDrawing
             ? `Drawing ${drawingType}`
             : isDrawingPolygon
-            ? `Drawing Polygon (${polygonPoints.length} pts)`
-            : displayRoadMode
-            ? "Road Display"
-            : selectionMode
-            ? "Shape Selection"
-            : "None"}
+              ? `Drawing Polygon (${polygonPoints.length} pts)`
+              : displayRoadMode
+                ? "Road Display"
+                : selectionMode
+                  ? "Shape Selection"
+                  : "None"}
           <br />
           {(startPoint || endPoint) && (
             <>
