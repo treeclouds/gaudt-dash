@@ -52,15 +52,7 @@ const Menu = ({ MenuList, setOpen, open }) => {
       </div>
 
       <div className={`rightContent`}>
-        <div className={`btnIcon`}>
-          <Image
-            alt={"/icons/icon-glossary.svg"}
-            src={"/icons/icon-glossary.svg"}
-            width={34}
-            height={34}
-            onClick={() => setOpen(true)}
-          />
-        </div>
+        <div className={`btnIcon`}></div>
         <div
           className={`btn`}
           onClick={() => window.open("https://gaudt.com/", "_blank")}
