@@ -79,7 +79,7 @@ const Accessibility = () => {
     <>
       <Sidebar drawerOpen={drawerOpen} handleDrawerClose={handleDrawerClose} />
       <Navbar
-        title="Advance Route Planner"
+        title="Advanced Route Planner"
         handleDrawerOpen={handleDrawerOpen}
       />
       <MenuNavAlternateRoutePlanner {...menuNavProps} />
