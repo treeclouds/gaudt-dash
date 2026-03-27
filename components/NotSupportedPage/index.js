@@ -4,11 +4,11 @@ import styled from "styled-components";
 import { useSharedState } from "../../context/SharedStateContext";
 
 const CityNotSupported = () => {
-  const { sharedValue } = useSharedState();
+  const { cityDetail } = useSharedState();
 
   return (
     <Container>
-      <Heading>Coming soon to {sharedValue || "this area"}</Heading>
+      <Heading>Coming soon to {cityDetail?.name || "this area"}</Heading>
       <Message>
         Data for this region is currently being updated. Check back soon — we're
         expanding coverage and your city won't be far behind.
