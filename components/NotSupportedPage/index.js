@@ -4,7 +4,7 @@ import styled from "styled-components";
 import { useSharedState } from "../../context/SharedStateContext";
 
 const CityNotSupported = () => {
-  const { sharedValue } = useS();
+  const { sharedValue } = useSharedState();
 
   return (
     <Container>
