@@ -1,20 +1,22 @@
 // components/CityNotSupported.js
 import React from "react";
 import styled from "styled-components";
+import { useSharedState } from "../../context/SharedStateContext";
 
 const CityNotSupported = () => {
+  const { sharedValue } = useS();
+
   return (
     <Container>
-      <Heading>City is not supported yet</Heading>
+      <Heading>Coming soon to {sharedValue || "this area"}</Heading>
       <Message>
-        The city you are trying to access is currently not supported. Please
-        choose a different city from the list.
+        Data for this region is currently being updated. Check back soon — we're
+        expanding coverage and your city won't be far behind.
       </Message>
     </Container>
   );
 };
 
-// Styled components
 const Container = styled.div`
   display: flex;
   flex-direction: column;
