@@ -40,7 +40,7 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
       try {
         if (sharedValue) {
           const result = await getPOICategorySimulationFunction(
-            sharedValue || "singapore"
+            sharedValue || "singapore",
           );
           if (result) {
             //temp only remove food and retail in new_york
@@ -48,7 +48,7 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
               sharedValue === "new_york"
                 ? result.data.filter(
                     (item) =>
-                      item.category !== "food" && item.category !== "retail"
+                      item.category !== "food" && item.category !== "retail",
                   )
                 : result.data;
 
@@ -64,6 +64,16 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
           console.log("Subcategory result:", result);
           if (result) {
             setSubList(result.data);
+
+            if (result?.data?.length > 0) {
+              const firstSub = result.data[0].value;
+              const newFormData = new FormData();
+              newFormData.append("subcategory", firstSub);
+              newFormData.append("category", categorySelected);
+              newFormData.append("country", sharedValue);
+              setSubSelected(firstSub);
+              setFinalDemandParameter(newFormData);
+            }
           }
         }
       } catch (error) {
@@ -141,7 +151,7 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
               .filter(
                 (val) =>
                   val.description !== "" &&
-                  val.description !== "No data available"
+                  val.description !== "No data available",
               )
               .map((val, index) => (
                 <div
@@ -167,7 +177,7 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
 
         {colorRanges.filter(
           (val) =>
-            val.description !== "" && val.description !== "No data available"
+            val.description !== "" && val.description !== "No data available",
         ).length > 1 ? (
           <Container>
             {initialColor
@@ -176,8 +186,8 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
                   (obj) =>
                     obj.color === item.color &&
                     obj.description !== "" &&
-                    obj.description !== "No data available"
-                )
+                    obj.description !== "No data available",
+                ),
               )
               .map((item, index) => {
                 return (
