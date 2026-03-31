@@ -1,17 +1,14 @@
 // components/CityNotSupported.js
 import React from "react";
 import styled from "styled-components";
-import { useSharedState } from "../../context/SharedStateContext";
 
 const CityNotSupported = () => {
-  const { cityDetail } = useSharedState();
-
   return (
     <Container>
-      <Heading>Coming soon to {cityDetail?.name || "this area"}</Heading>
+      <Heading>Fetching your city data…</Heading>
       <Message>
-        Data for this region is currently being updated. Check back soon — we're
-        expanding coverage and your city won't be far behind.
+        We are getting things ready for your city. This should take a moment -
+        if it takes long, reload the page or clear your browser's cache.
       </Message>
     </Container>
   );
