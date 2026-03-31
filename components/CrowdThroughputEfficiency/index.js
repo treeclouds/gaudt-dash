@@ -20,6 +20,7 @@ import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
 import { OutlineBoundaryGlobal } from "@/utils/formatter";
+import { MapDisclaimer } from "../CrowdFlowRate/element";
 const CrowdThroughputEfficiency = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
@@ -85,7 +86,7 @@ const CrowdThroughputEfficiency = ({ parameterPage }) => {
           setSelectedHours(
             data.hour !== undefined
               ? String(data.hour).padStart(2, "0") + ":00"
-              : "00:00"
+              : "00:00",
           );
 
           setSelectedTravelMode(data.travel_mode || "walking");
@@ -139,13 +140,13 @@ const CrowdThroughputEfficiency = ({ parameterPage }) => {
 
   const toggleDay = (value) => {
     setSelectedDays((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
     );
   };
 
   const toggleFlow = (value) => {
     setSelectedFlow((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
     );
   };
 
@@ -346,6 +347,10 @@ const CrowdThroughputEfficiency = ({ parameterPage }) => {
           commonMapView
         )}
       </div>
+      <MapDisclaimer>
+        Displayed route lines may not precisely align with underlying base map
+        roads due to differences in data sources and resolution.
+      </MapDisclaimer>
 
       {userId && (
         <Summary

@@ -17,6 +17,7 @@ import { useSharedState } from "../../context/SharedStateContext";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
 import { OutlineBoundaryGlobal } from "@/utils/formatter";
 import { VaranasiOverlayMap } from "..";
+import { MapDisclaimer } from "../CrowdFlowRate/element";
 
 // Move transitVehicle outside component to prevent recreation on every render
 const transitVehicle = [
@@ -1296,7 +1297,7 @@ const RouteDiversionAnalyzer = () => {
         maxZoom: 15,
       }}
       onLoad={() => setMapReady(true)}
-      style={{ height: "94vh", width: "100vw" }}
+      style={{ height: "87.5vh", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
     >
@@ -1396,8 +1397,8 @@ const RouteDiversionAnalyzer = () => {
       <div
         style={{
           position: "absolute",
-          bottom: 10,
-          left: 10,
+          bottom: 40,
+          left: 30,
           zIndex: 1000,
           background: "white",
           padding: "10px",
@@ -1425,9 +1426,7 @@ const RouteDiversionAnalyzer = () => {
                 marginBottom: "8px",
               }}
             >
-              {displayRoadMode
-                ? "Click two points on map to show route"
-                : "Click the button below to start placing your route points on the map."}
+              Select start and end point to compare routes
             </div>
             <button
               onClick={() => {
@@ -1477,7 +1476,7 @@ const RouteDiversionAnalyzer = () => {
                 marginBottom: "8px",
               }}
             >
-              Select a shape to mark road closures or hazards on the map.
+              Mark road closures or hazards on the map.
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
               {/* Circle Button */}
@@ -1749,7 +1748,7 @@ const RouteDiversionAnalyzer = () => {
                 marginBottom: "8px",
               }}
             >
-              Select an existing shape to modify its position or remove it.
+              Select a shape to move or delete it.
             </div>
             <div style={{ display: "flex", gap: "4px" }}>
               <button
@@ -1954,6 +1953,10 @@ const RouteDiversionAnalyzer = () => {
       </div>
 
       <Summary direction={direction} direction2={direction2} />
+      <MapDisclaimer>
+        Displayed route lines may not precisely align with underlying base map
+        roads due to differences in data sources and resolution.
+      </MapDisclaimer>
     </div>
   );
 };

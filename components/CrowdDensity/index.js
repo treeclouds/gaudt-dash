@@ -19,6 +19,7 @@ import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { OutlineBoundaryGlobal } from "@/utils/formatter";
+import { MapDisclaimer } from "../CrowdFlowRate/element";
 const CrowdDensity = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
@@ -90,7 +91,7 @@ const CrowdDensity = ({ parameterPage }) => {
           setSelectedHours(
             data.hour !== undefined
               ? String(data.hour).padStart(2, "0") + ":00"
-              : "00:00"
+              : "00:00",
           );
 
           setSelectedTravelMode(data.travel_mode || "walking");
@@ -144,13 +145,13 @@ const CrowdDensity = ({ parameterPage }) => {
 
   const toggleDay = (value) => {
     setSelectedDays((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
     );
   };
 
   const toggleFlow = (value) => {
     setSelectedFlow((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
     );
   };
 
@@ -361,6 +362,10 @@ const CrowdDensity = ({ parameterPage }) => {
         )}
       </div>
 
+      <MapDisclaimer>
+        Displayed route lines may not precisely align with underlying base map
+        roads due to differences in data sources and resolution.
+      </MapDisclaimer>
       {userId && (
         <Summary
           isLoading={isLoading}

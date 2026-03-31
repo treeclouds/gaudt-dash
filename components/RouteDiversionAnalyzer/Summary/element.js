@@ -4,7 +4,7 @@ export const MainWrapper = styled.div`
   position: absolute;
   top: 115px;
   right: 0;
-  height: calc(100vh - 56px);
+  height: 87.5vh;
   width: 30vw;
   background-color: white;
   z-index: 101;

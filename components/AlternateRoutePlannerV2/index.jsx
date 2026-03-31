@@ -22,6 +22,7 @@ import { FormControl, Select, MenuItem } from "@mui/material";
 import { ROUTE_COLORS } from "./constant";
 import { OutlineBoundaryGlobal } from "@/utils/formatter";
 import { VaranasiOverlayMap } from "..";
+import { MapDisclaimer } from "../CrowdFlowRate/element";
 const RoadPlanner = () => {
   const [direction, setDirection] = useState(null);
   const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
@@ -638,6 +639,11 @@ const RoadPlanner = () => {
           commonMapView
         )}
       </div>
+
+      <MapDisclaimer>
+        Displayed route lines may not precisely align with underlying base map
+        roads due to differences in data sources and resolution.
+      </MapDisclaimer>
 
       {startPoint && endPoint ? (
         <Summary

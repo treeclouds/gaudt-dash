@@ -82,6 +82,7 @@ const AccessibilityMenu = () => {
   const [miniReload, setMiniReload] = useState(false);
   const [isOpen, setIsopen] = useState(false);
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  const { sharedValue, cityDetail } = useSharedState();
 
   const [time, setTime] = useState(["15 Minutes"]);
   const [value, setValue] = useState(5);
@@ -95,7 +96,7 @@ const AccessibilityMenu = () => {
   const [viewport, setViewport] = useState({
     longitude: 103.8607,
     latitude: 1.283,
-    zoom: 10,
+    zoom: sharedValue === "singapore" ? 10 : 13,
   });
 
   const categoryIcons = {
@@ -208,11 +209,11 @@ const AccessibilityMenu = () => {
 
             return result;
           },
-          {}
+          {},
         );
 
         const finalResult = Object.values(filteredArray).flatMap(
-          (items) => items
+          (items) => items,
         );
 
         result.data.dataset.source = finalResult;
@@ -222,9 +223,8 @@ const AccessibilityMenu = () => {
         let poiDataID = result?.data?.metadata?.json_id;
         if (poiDataID) {
           const encodedUrl = poiDataID.replace("+", "%2B");
-          const resultIcon = await getNearByPointIconBuildingFunction(
-            encodedUrl
-          );
+          const resultIcon =
+            await getNearByPointIconBuildingFunction(encodedUrl);
           if (resultIcon?.status === 200) {
             let modifiedFeatures;
 
@@ -390,10 +390,9 @@ const AccessibilityMenu = () => {
       buildingCategoryAccepted.length === 0
         ? iconBuildings?.features
         : iconBuildings?.features?.filter((feature) =>
-            buildingCategoryAccepted.includes(feature?.properties?.category_en)
+            buildingCategoryAccepted.includes(feature?.properties?.category_en),
           ),
   };
-  const { sharedValue, cityDetail } = useSharedState();
 
   useEffect(() => {
     if (
@@ -591,7 +590,7 @@ const AccessibilityMenu = () => {
                 } else if (customTimeChecked && selectedValue.length > 0) {
                   return (
                     <label className="label-dropdown">{`${selectedValue.join(
-                      ", "
+                      ", ",
                     )}, ${value} Minutes`}</label>
                   );
                 } else {

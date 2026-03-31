@@ -1297,7 +1297,7 @@ const HazardAnalysis = () => {
                 marginBottom: "2px",
               }}
             >
-              Draw Shape
+              Add Shape
             </div>
             <div
               style={{
@@ -1306,7 +1306,7 @@ const HazardAnalysis = () => {
                 marginBottom: "8px",
               }}
             >
-              Select an existing shape to modify its position or remove it.
+              Mark road closures or hazards on the map.
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
               <button
@@ -1548,7 +1548,7 @@ const HazardAnalysis = () => {
                 marginBottom: "8px",
               }}
             >
-              Select an existing shape to modify its position or remove it.
+              Select a shape to move or delete it.
             </div>
             <div style={{ display: "flex", gap: "4px" }}>
               <button

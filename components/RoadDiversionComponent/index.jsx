@@ -1280,7 +1280,7 @@ const HazardAnalysis = () => {
         zoom: viewport.zoom,
         maxZoom: 15,
       }}
-      style={{ height: "94vh", width: "100vw" }}
+      style={{ height: "74vh", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
     >
@@ -1407,9 +1407,7 @@ const HazardAnalysis = () => {
                 marginBottom: "8px",
               }}
             >
-              {displayRoadMode
-                ? "Click two points on map to show route"
-                : "Click the button below to start placing your route points on the map."}
+              Select start and end point to compare routes
             </div>
             <button
               onClick={() => {
@@ -1449,7 +1447,7 @@ const HazardAnalysis = () => {
                 marginBottom: "6px",
               }}
             >
-              Draw Shape
+              Add Shape
             </div>
             <div
               style={{
@@ -1458,7 +1456,7 @@ const HazardAnalysis = () => {
                 marginBottom: "8px",
               }}
             >
-              Select a shape to mark road closures or hazards on the map.
+              Mark road closures or hazards on the map.
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
               <button
@@ -1700,7 +1698,7 @@ const HazardAnalysis = () => {
                 marginBottom: "8px",
               }}
             >
-              Select an existing shape to modify its position or remove it.
+              Select a shape to move or delete it.
             </div>
 
             <div style={{ display: "flex", gap: "4px" }}>

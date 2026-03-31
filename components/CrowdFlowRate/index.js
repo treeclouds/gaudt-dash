@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, use } from "react";
-import { Wrapper } from "./element";
+import { MapDisclaimer, Wrapper } from "./element";
 import DateRangeIcon from "@mui/icons-material/DateRange";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
 import Map, {
@@ -70,7 +70,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
           setSelectedHours(
             data.hour !== undefined
               ? String(data.hour).padStart(2, "0") + ":00"
-              : "00:00"
+              : "00:00",
           );
 
           setSelectedTravelMode(data.travel_mode || "walking");
@@ -146,13 +146,13 @@ const CrowdFlowRate = ({ parameterPage }) => {
 
   const toggleDay = (value) => {
     setSelectedDays((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
     );
   };
 
   const toggleFlow = (value) => {
     setSelectedFlow((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
     );
   };
 
@@ -352,6 +352,11 @@ const CrowdFlowRate = ({ parameterPage }) => {
           commonMapView
         )}
       </div>
+
+      <MapDisclaimer>
+        Displayed route lines may not precisely align with underlying base map
+        roads due to differences in data sources and resolution.
+      </MapDisclaimer>
 
       {userId && (
         <Summary
