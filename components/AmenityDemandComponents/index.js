@@ -23,7 +23,7 @@ const AccessibilityMenu = () => {
   const [viewport, setViewport] = useState({
     longitude: -73.9654,
     latitude: 40.7829,
-    zoom: 11,
+    zoom: 13,
   });
 
   const [finalDemandParameter, setFinalDemandParameter] = useState(
