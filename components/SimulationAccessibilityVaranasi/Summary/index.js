@@ -14,6 +14,7 @@ import {
   DetailChartWrapper,
 } from "./element";
 import { postVaranasiSimulation } from "../../../api/saga";
+import { useRef } from "react";
 
 // ============================================
 // DEFAULT VALUES
@@ -197,6 +198,23 @@ const Summary = ({
     setThresholds(DEFAULT_THRESHOLDS);
     setGaps({});
   }, [viewport]);
+
+  const hasAutoApplied = useRef(false);
+
+  useEffect(() => {
+    hasAutoApplied.current = false; // reset tiap sharedValue berubah
+  }, [sharedValue]);
+
+  useEffect(() => {
+    if (sharedValue !== "ind-varanasi") return;
+    if (loadingsummaryPOI) return;
+    if (!summaryPOI || Object.keys(summaryPOI).length === 0) return;
+    if (!categoryCountryList || categoryCountryList.length === 0) return;
+    if (hasAutoApplied.current) return;
+
+    hasAutoApplied.current = true;
+    handleApply();
+  }, [summaryPOI, loadingsummaryPOI, categoryCountryList, sharedValue]);
 
   return (
     <Wrapper>

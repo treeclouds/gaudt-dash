@@ -25,7 +25,7 @@ import { MapDisclaimer } from "../CrowdFlowRate/element";
 const CrowdVelocity = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
-
+  const [isInitialized, setIsInitialized] = useState(false);
   const [selectedDays, setSelectedDays] = useState("2022-02-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
   const [isLoading, setIsLoading] = useState(false);
@@ -103,6 +103,8 @@ const CrowdVelocity = ({ parameterPage }) => {
       } catch (error) {
         console.error("Error fetching initial values:", error);
         // Optional: Set default values on error or show a notification
+      } finally {
+        setIsInitialized(true); // ✅ mark ready regardless of success/fail
       }
     };
 
@@ -123,6 +125,7 @@ const CrowdVelocity = ({ parameterPage }) => {
       setMiniReload((prevReload) => !prevReload); // More common toggle approach
     }
   }, [sharedValue, cityDetail]);
+
   const transformTravelModes = (apiResponse) => {
     return apiResponse.travel_mode.map((mode) => ({
       value: mode,
@@ -198,6 +201,11 @@ const CrowdVelocity = ({ parameterPage }) => {
     }
   };
 
+  useEffect(() => {
+    if (isInitialized) {
+      onGenerate();
+    }
+  }, [isInitialized]);
   const convertToGeoJSON = (data) => {
     if (!data || !Array.isArray(data)) return null;
 

@@ -12,6 +12,7 @@ import {
   getReverseGeocodingFunction,
   getPOICategorySimulationFunction,
   getChoroplethDataFunction,
+  BASE_URL_DEV,
   getSearchResultFunction,
 } from "../../api/saga";
 import { CustomMarker } from "./element";
@@ -60,7 +61,7 @@ const AccessibilityMenu = () => {
         },
       ],
     }),
-    []
+    [],
   );
 
   const [polygonStart, setPolygonStart] = useState(squareGeoJson);
@@ -99,68 +100,81 @@ const AccessibilityMenu = () => {
     const map = mapRef.current?.getMap();
     if (!map || !polygonStart) return;
 
-    // Cleanup existing layers
-    [
-      "clicked-polygon-layer-start",
-      "clicked-polygon-outline-start",
-      "circle-radius-start",
-    ].forEach((layerId) => {
-      if (map.getLayer(layerId)) map.removeLayer(layerId);
-    });
-    ["geojson-data-click-start", "circle-radius-source-start"].forEach(
-      (sourceId) => {
-        if (map.getSource(sourceId)) map.removeSource(sourceId);
+    const addLayers = () => {
+      // Cleanup existing layers
+      [
+        "clicked-polygon-layer-start",
+        "clicked-polygon-outline-start",
+        "circle-radius-start",
+      ].forEach((layerId) => {
+        if (map.getLayer(layerId)) map.removeLayer(layerId);
+      });
+      ["geojson-data-click-start", "circle-radius-source-start"].forEach(
+        (sourceId) => {
+          if (map.getSource(sourceId)) map.removeSource(sourceId);
+        },
+      );
+
+      // Add polygon
+      map.addSource("geojson-data-click-start", {
+        type: "geojson",
+        data: polygonStart,
+      });
+
+      map.addLayer({
+        id: "clicked-polygon-outline-start",
+        type: "line",
+        source: "geojson-data-click-start",
+        paint: { "line-color": "#000", "line-width": 2 },
+      });
+
+      map.addLayer({
+        id: "clicked-polygon-layer-start",
+        type: "fill",
+        source: "geojson-data-click-start",
+        paint: { "fill-color": "#F04438", "fill-opacity": 1 },
+      });
+
+      // Add circle for ind-varanasi only
+      if (sharedValue === "ind-varanasi") {
+        try {
+          const centerPoint = turfCenter(polygonStart);
+          const circle = turfCircle(centerPoint, 0.4, {
+            steps: 64,
+            units: "kilometers",
+          });
+
+          map.addSource("circle-radius-source-start", {
+            type: "geojson",
+            data: circle,
+          });
+
+          map.addLayer({
+            id: "circle-radius-start",
+            type: "line",
+            source: "circle-radius-source-start",
+            paint: {
+              "line-color": "#000000",
+              "line-width": 2,
+              "line-dasharray": [4, 4],
+            },
+          });
+        } catch (error) {
+          console.error("Error creating circle:", error);
+        }
       }
-    );
+    };
 
-    // Add polygon
-    map.addSource("geojson-data-click-start", {
-      type: "geojson",
-      data: polygonStart,
-    });
-
-    map.addLayer({
-      id: "clicked-polygon-outline-start",
-      type: "line",
-      source: "geojson-data-click-start",
-      paint: { "line-color": "#000", "line-width": 2 },
-    });
-
-    map.addLayer({
-      id: "clicked-polygon-layer-start",
-      type: "fill",
-      source: "geojson-data-click-start",
-      paint: { "fill-color": "#F04438", "fill-opacity": 1 },
-    });
-
-    // Add circle for ind-varanasi only
-    if (sharedValue === "ind-varanasi") {
-      try {
-        const centerPoint = turfCenter(polygonStart);
-        const circle = turfCircle(centerPoint, 0.4, {
-          steps: 64,
-          units: "kilometers",
-        });
-
-        map.addSource("circle-radius-source-start", {
-          type: "geojson",
-          data: circle,
-        });
-
-        map.addLayer({
-          id: "circle-radius-start",
-          type: "line",
-          source: "circle-radius-source-start",
-          paint: {
-            "line-color": "#000000",
-            "line-width": 2,
-            "line-dasharray": [4, 4],
-          },
-        });
-      } catch (error) {
-        console.error("Error creating circle:", error);
-      }
+    // ← INI YANG BELUM ADA di component ini!
+    if (!map.isStyleLoaded()) {
+      map.once("idle", addLayers);
+    } else {
+      addLayers();
     }
+
+    return () => {
+      map.off("idle", addLayers);
+    };
   }, [polygonStart, sharedValue]);
 
   // Polygon Interaction Effect
@@ -243,7 +257,7 @@ const AccessibilityMenu = () => {
       // Choropleth Data
       const choroplethResult = await getChoroplethDataFunction(
         "no_level_required",
-        sharedValue
+        sharedValue,
       );
       const url =
         choroplethResult?.data?.url + `?request_time=${moment().format()}`;
@@ -252,9 +266,8 @@ const AccessibilityMenu = () => {
       setGeojsonData(data);
 
       // Category List
-      const categoryResult = await getPOICategorySimulationFunction(
-        sharedValue
-      );
+      const categoryResult =
+        await getPOICategorySimulationFunction(sharedValue);
       if (categoryResult.status === 200) {
         setCategoryCountryList(categoryResult.data);
       }
@@ -271,7 +284,7 @@ const AccessibilityMenu = () => {
   // Update Display Category
   useEffect(() => {
     const filteredCategories = initialCategories.filter(
-      (category) => !deletedCategory.includes(category)
+      (category) => !deletedCategory.includes(category),
     );
     setDisplayCategory(filteredCategories);
   }, [deletedCategory]);
@@ -403,7 +416,7 @@ const AccessibilityMenu = () => {
                 </div>
               </CustomMarker>
             </Marker>
-          ))
+          )),
         )}
 
       <OutlineBoundaryGlobal />
@@ -430,6 +443,53 @@ const AccessibilityMenu = () => {
 
     run();
   }, [globalAreaA]);
+
+  const fetchAndSetDefault = async (name, setPolygon, setGlobalArea) => {
+    try {
+      const encoded = encodeURIComponent(name);
+      const levelParam = sharedValue === "new_york" ? "&level=nta" : "";
+      const url = `${BASE_URL_DEV}/goodcity/score?city=${sharedValue || "new_york"}&location=${encoded}${levelParam}&f=geojson`;
+
+      const newUrl = new URL(url);
+      newUrl.searchParams.delete("level");
+
+      const response = await fetch(newUrl.toString());
+      const data = await response.json();
+
+      // Mimic setPolygonStart/End dari click behavior
+      setPolygon({
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            geometry: {
+              type: data.geometry.type,
+              coordinates: data.geometry.coordinates,
+            },
+            properties: { id: 1, name: "Square" },
+          },
+        ],
+      });
+
+      // Mimic setGlobalAreaA/B dari click behavior (full properties untuk SummarySingapore)
+      isFirstRenderA.current = false;
+      setGlobalArea({ ...data.properties, name });
+    } catch (error) {
+      console.error("Error setting default area:", error);
+    }
+  };
+  const hasSetDefault = useRef(false);
+
+  // Reset flag ketika sharedValue berubah
+  useEffect(() => {
+    hasSetDefault.current = false;
+  }, [sharedValue]);
+  useEffect(() => {
+    if (!geojsonData) return;
+    if (hasSetDefault.current) return;
+    hasSetDefault.current = true;
+    fetchAndSetDefault("id_1770", setPolygonStart, setGlobalAreaA);
+  }, [geojsonData, sharedValue]);
 
   return (
     <>

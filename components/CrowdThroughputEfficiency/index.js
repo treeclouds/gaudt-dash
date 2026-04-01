@@ -24,7 +24,7 @@ import { MapDisclaimer } from "../CrowdFlowRate/element";
 const CrowdThroughputEfficiency = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
-
+  const [isInitialized, setIsInitialized] = useState(false);
   const [selectedDays, setSelectedDays] = useState("2025-02-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
   const [isLoading, setIsLoading] = useState(false);
@@ -94,6 +94,8 @@ const CrowdThroughputEfficiency = ({ parameterPage }) => {
       } catch (error) {
         console.error("Error fetching initial values:", error);
         // Optional: Set default values on error or show a notification
+      } finally {
+        setIsInitialized(true); // Set initialized to true after attempting to fetch initial values, regardless of success or failure
       }
     };
 
@@ -190,7 +192,11 @@ const CrowdThroughputEfficiency = ({ parameterPage }) => {
       setIsLoading(false);
     }
   };
-
+  useEffect(() => {
+    if (isInitialized) {
+      onGenerate();
+    }
+  }, [isInitialized]);
   const convertToGeoJSON = (data) => {
     if (!data || !Array.isArray(data)) return null;
 
