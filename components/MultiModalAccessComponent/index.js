@@ -6,7 +6,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Slider from "@mui/material/Slider";
 import "mapbox-gl/dist/mapbox-gl.css";
 import Image from "next/image";
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import Map, {
   Layer,
   Marker,
@@ -83,7 +83,7 @@ const AccessibilityMenu = () => {
   const [isOpen, setIsopen] = useState(false);
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   const { sharedValue, cityDetail } = useSharedState();
-
+  const isSingaporeReady = useRef(false);
   const [time, setTime] = useState(["15 Minutes"]);
   const [value, setValue] = useState(5);
   const [zoom, setZoom] = useState(14);
@@ -98,6 +98,10 @@ const AccessibilityMenu = () => {
     latitude: 1.283,
     zoom: sharedValue === "singapore" ? 10 : 13,
   });
+
+  useEffect(() => {
+    isSingaporeReady.current = false; // reset immediately on any city change
+  }, [sharedValue]);
 
   const categoryIcons = {
     health_social_service: "/icons_maki/hospital.svg",
@@ -184,14 +188,29 @@ const AccessibilityMenu = () => {
       };
 
       const result = await getPOIFunction(payload2, token);
-      const newResult = await getStoredPOIFunction(payload3, token);
+      const isSingaporeCoords =
+        viewport.latitude >= 1.1 &&
+        viewport.latitude <= 1.5 &&
+        viewport.longitude >= 103.6 &&
+        viewport.longitude <= 104.1;
+      if (
+        sharedValue === "singapore" &&
+        isSingaporeCoords &&
+        isSingaporeReady.current
+      ) {
+        const newResult = await getStoredPOIFunction(payload3, token);
 
-      if (newResult?.status === 200) {
-        setLoading(false);
-        setNewPoi(newResult?.data);
+        if (newResult?.status === 200) {
+          setLoading(false);
+          setNewPoi(newResult?.data);
+        } else {
+          setLoading(false);
+        }
       } else {
-        setLoading(false);
+        setNewPoi([]); // ✅ clear stale Singapore POI data when switching city
       }
+      setLoading(false);
+
       if (result?.status === 200) {
         const minDistances = {};
 
@@ -300,7 +319,7 @@ const AccessibilityMenu = () => {
       setPoiData(null);
       setIconBuildings(null);
     };
-  }, [time, value, filter, viewport]); // eslint-disable-line
+  }, [time, value, filter, viewport, sharedValue]); // eslint-disable-line
 
   const [originalIcon, setOriginalIconBuildings] = useState(null);
   const handleZoom = (newZoom) => {
@@ -405,6 +424,7 @@ const AccessibilityMenu = () => {
         latitude: cityDetail.coordinates[0],
         longitude: cityDetail.coordinates[1],
       }));
+      isSingaporeReady.current = sharedValue === "singapore";
       setMiniReload((prevReload) => !prevReload); // More common toggle approach
     }
   }, [sharedValue, cityDetail]);
