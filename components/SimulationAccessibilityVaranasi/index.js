@@ -81,8 +81,6 @@ const AccessibilityMenu = () => {
   const [summaryPOI, setSummaryPOI] = useState([]);
   const [loadingsummaryPOI, setLoadingsummaryPOI] = useState(true);
 
-  // Other State
-  const [streetName, setStreetName] = useState("");
   const [miniReload, setMiniReload] = useState(false);
 
   // Map Click Handler
@@ -242,18 +240,6 @@ const AccessibilityMenu = () => {
   // Data Fetching Effect
   useEffect(() => {
     const fetchAllData = async () => {
-      const coordinatePoint = `${viewport.latitude}, ${viewport.longitude}`;
-
-      // Street Name
-      const reverseData = await getReverseGeocodingFunction({
-        token:
-          "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ",
-        location: `${viewport.longitude},${viewport.latitude}`,
-      });
-      if (reverseData.status === 200) {
-        setStreetName(reverseData.data.features[0].place_name);
-      }
-
       // Choropleth Data
       const choroplethResult = await getChoroplethDataFunction(
         "no_level_required",
@@ -503,7 +489,6 @@ const AccessibilityMenu = () => {
 
       <Summary
         categoryCountryList={categoryCountryList}
-        streetName={streetName}
         summaryPOI={summaryPOI}
         viewport={viewport}
         loadingsummaryPOI={loadingsummaryPOI}
