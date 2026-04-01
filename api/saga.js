@@ -678,18 +678,6 @@ export async function getHAZListFunction(location = "tnt-pos") {
       });
   });
 }
-export async function getUserIDCacheFunction() {
-  return new Promise(async (resolve) => {
-    axios
-      .get(`${BASE_URL_DENSITY}/pmvt/get_userid_from_cache`, {})
-      .then((res) => {
-        resolve(res);
-      })
-      .catch((err) => {
-        resolve(err);
-      });
-  });
-}
 
 export async function getActivityDensityFunction(payload) {
   return new Promise(async (resolve) => {

@@ -31,16 +31,12 @@ export const SharedStateProvider = ({ children }) => {
         // Second request for user ID
         try {
           const userIDgenerate = await fetch(
-            `${BASE_URL_DENSITY}/pmvt/get_userid_from_cache`,
+            `${BASE_URL_DENSITY}/crowd/generate_user_id`,
           );
-
-          if (!userIDgenerate.ok) {
-            throw new Error("Failed to fetch user ID");
-          }
-
-          const userID = await userIDgenerate.json();
-          if (userID.message) {
-            setUserID(parseInt(userID.message)); // Parse only if it's a valid number
+          const response = await userIDgenerate.text();
+          console.log("Fetched user ID:", response); // Log the fetched user ID for debugging
+          if (response) {
+            setUserID(response); // Parse only if it's a valid number
           } else {
             console.error("User ID message is not available or invalid.");
             setUserID(0); // Or handle it as appropriate
@@ -50,7 +46,10 @@ export const SharedStateProvider = ({ children }) => {
           setUserID(0); // Set to default or handle it as appropriate
         }
       } catch (error) {
-        console.error("Error fetching data:", error);
+        console.error(
+          "Error fetching data:",
+          error.data || error.message || error,
+        );
       }
     };
 

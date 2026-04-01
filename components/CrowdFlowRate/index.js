@@ -46,7 +46,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
 
       try {
         const payload = {
-          page: parameterPage,
+          page: parameterPage || "crowd_flow_rate", // Default to "crowd_flow_rate" if parameterPage is not provided
           user_id: userId,
         };
 
