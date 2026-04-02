@@ -1266,7 +1266,7 @@ const HazardAnalysis = () => {
   );
 
   useEffect(() => {
-    if (sharedValue === "tnt-pos") {
+    if (sharedValue === "tnt-pos" || sharedValue === "singapore") {
       setHasMarker(true);
     }
   }, [sharedValue]);
