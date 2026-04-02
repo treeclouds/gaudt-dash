@@ -93,45 +93,50 @@ const AccessibilityMenu = () => {
     };
   }, [miniReload, zoom, sharedValue]);
 
-  // Fetch demand data
   useEffect(() => {
-    if (!finalDemandParameter) return;
+    if (!finalDemandParameter || ![...finalDemandParameter.entries()].length)
+      return;
 
+    const controller = new AbortController();
     setLoading(true);
 
     const getDemandData = async () => {
       try {
-        const result = await getAmenitiesdemandFunction(finalDemandParameter);
+        const result = await getAmenitiesdemandFunction(
+          finalDemandParameter,
+          controller.signal, // pass signal to your axios call
+        );
 
-        if (result.name === "AxiosError") {
-          console.log(result);
-        } else {
-          const properties = result?.data?.value?.features;
+        const properties = result?.data?.value?.features;
 
-          const binRangeLookup = Object.fromEntries(
-            properties.map(({ properties }) => [
-              properties.label,
-              properties.bin_range,
-            ]),
-          );
+        const binRangeLookup = Object.fromEntries(
+          properties.map(({ properties }) => [
+            properties.label,
+            properties.bin_range,
+          ]),
+        );
 
-          const updatedColorRanges = colorRanges.map(({ color, label }) => ({
+        setColorRange(
+          colorRanges.map(({ color, label }) => ({
             color,
             label,
             description: binRangeLookup[label] || "No data available",
-          }));
-
-          setColorRange(updatedColorRanges);
-          setPoints(result?.data?.value);
-        }
+          })),
+        );
+        setPoints(result?.data?.value);
       } catch (error) {
-        console.error("Error fetching GeoJSON data:", error);
+        if (error.name !== "CanceledError") {
+          // axios cancel throws CanceledError
+          console.error("Error fetching demand data:", error);
+        }
       } finally {
         setLoading(false);
       }
     };
 
     getDemandData();
+
+    return () => controller.abort(); // actually cancels the HTTP request
   }, [finalDemandParameter, sharedValue]);
 
   // Update viewport when city changes

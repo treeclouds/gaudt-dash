@@ -1265,6 +1265,11 @@ const HazardAnalysis = () => {
     </Map>
   );
 
+  useEffect(() => {
+    if (sharedValue === "tnt-pos") {
+      setHasMarker(true);
+    }
+  }, [sharedValue]);
   return (
     <div>
       <div>
