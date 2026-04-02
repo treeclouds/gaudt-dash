@@ -197,20 +197,12 @@ const Summary = ({
     setGaps({});
   }, [viewport]);
 
-  const hasAutoApplied = useRef(false);
-
-  useEffect(() => {
-    hasAutoApplied.current = false; // reset tiap sharedValue berubah
-  }, [sharedValue]);
-
   useEffect(() => {
     if (sharedValue !== "ind-varanasi") return;
     if (loadingsummaryPOI) return;
     if (!summaryPOI || Object.keys(summaryPOI).length === 0) return;
     if (!categoryCountryList || categoryCountryList.length === 0) return;
-    if (hasAutoApplied.current) return;
 
-    hasAutoApplied.current = true;
     handleApply();
   }, [summaryPOI, loadingsummaryPOI, categoryCountryList, sharedValue]);
 
