@@ -169,7 +169,7 @@ const AccessibilityMenu = () => {
     >
       <VaranasiOverlayMap bottom={"30px"} />
       {/* Choropleth boundaries */}
-      {geojsonData && (
+      {geojsonData && sharedValue !== "ind-varanasi" && (
         <Source id="geojson-data" type="geojson" data={geojsonData}>
           <Layer
             id="line-layer"
