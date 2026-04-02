@@ -566,7 +566,7 @@ const AccessibilityMenu = () => {
     }&location=${encodedName}${levelParam}&f=geojson`;
 
     fetchDataAndSetPolygon(url, setPolygonStart);
-  }, [globalAreaA]);
+  }, [globalAreaA, sharedValue]);
 
   useEffect(() => {
     if (isFirstRenderB.current) {
@@ -586,7 +586,7 @@ const AccessibilityMenu = () => {
     }&location=${encodedName}${levelParam}&f=geojson`;
 
     fetchDataAndSetPolygon(url, setPolygonEnd);
-  }, [globalAreaB]);
+  }, [globalAreaB, sharedValue]);
 
   const fetchAndSetDefault = async (name, setPolygon, setGlobalArea) => {
     try {

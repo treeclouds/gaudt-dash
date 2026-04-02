@@ -34,7 +34,6 @@ export const SharedStateProvider = ({ children }) => {
             `${BASE_URL_DENSITY}/crowd/generate_user_id`,
           );
           const response = await userIDgenerate.text();
-          console.log("Fetched user ID:", response); // Log the fetched user ID for debugging
           if (response) {
             setUserID(response); // Parse only if it's a valid number
           } else {

@@ -77,11 +77,12 @@ const AccessibilityMenu = () => {
       if (sharedValue === "singapore") {
         await fetchChoroplethData("subzone");
       } else {
-        if (zoom <= 10) {
-          await fetchChoroplethData("borough");
-        } else if (zoom >= 11) {
-          await fetchChoroplethData("nta");
-        }
+        // if (zoom <= 10) {
+        //   await fetchChoroplethData("borough");
+        // } else if (zoom >= 11) {
+        //   await fetchChoroplethData("nta");
+        // }
+        await fetchChoroplethData("no_level_required");
       }
     }, 300);
 
