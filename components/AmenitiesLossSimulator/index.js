@@ -51,14 +51,22 @@ const AccessibilityMenu = () => {
   const [zoom, setZoom] = useState(14);
   const { sharedValue, cityDetail } = useSharedState();
 
-  const [viewport, setViewport] = useState({
-    longitude: -73.9654,
-    latitude: 40.7829,
-    zoom: 14,
+  const [viewport, setViewport] = useState(() => {
+    if (cityDetail?.coordinates?.length >= 2) {
+      return {
+        latitude: cityDetail.coordinates[0],
+        longitude: cityDetail.coordinates[1],
+        zoom: 14,
+      };
+    }
+    return null; // don't fire requests until we have real coords
   });
-  const markerCoordinates = [viewport.longitude, viewport.latitude];
+  const markerCoordinates = viewport
+    ? [viewport.longitude, viewport.latitude]
+    : [0, 0];
   const circleRadius = sharedValue === "singapore" ? 0.4 : 0.8; // in kilometers if singapore is 400m else 800m
   const circleFeature = useMemo(() => {
+    if (!viewport) return null; // ← guard against missing viewport
     return turfCircle(markerCoordinates, circleRadius, {
       steps: 64,
       units: "kilometers",
@@ -66,6 +74,7 @@ const AccessibilityMenu = () => {
   }, [markerCoordinates]);
 
   const handleMapClick = (event) => {
+    if (!viewport) return;
     const clickedLatitude = event.lngLat.lat;
     const clickedLongitude = event.lngLat.lng;
     setIsopen(false);
@@ -77,6 +86,7 @@ const AccessibilityMenu = () => {
   };
 
   useEffect(() => {
+    if (!viewport) return;
     setTotalNewScore(0);
 
     const POISummaryList = async function () {
@@ -84,7 +94,7 @@ const AccessibilityMenu = () => {
       setLoadingsummaryPOI(true);
       let result = await getNewVersion3SimulationAccesibilityScoreFunction(
         coordinatePoint,
-        sharedValue
+        sharedValue,
       );
 
       if (result.status === 200) {
@@ -138,7 +148,7 @@ const AccessibilityMenu = () => {
     };
   }, [viewport, sharedValue]); // eslint-disable-line
   const filteredDisplayCategory = initialCategories.filter((category) =>
-    deletedCategory.includes(category)
+    deletedCategory.includes(category),
   );
   useEffect(() => {
     const initialCategories = [
@@ -174,7 +184,7 @@ const AccessibilityMenu = () => {
     }
   }, [sharedValue, cityDetail]);
 
-  const commonMapView = (
+  const commonMapView = () => (
     <Map
       initialViewState={{
         longitude: viewport.longitude,
@@ -249,7 +259,7 @@ const AccessibilityMenu = () => {
                 </div>
               </CustomMarker>
             </Marker>
-          ))
+          )),
         )}
       <Source id="circle" type="geojson" data={circleFeature}>
         <Layer
@@ -268,10 +278,12 @@ const AccessibilityMenu = () => {
   return (
     <>
       <div>
-        {miniReload ? (
-          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+        {!viewport ? (
+          <div>Loading map...</div>
+        ) : miniReload ? (
+          <React.Fragment key="map-reload">{commonMapView()}</React.Fragment> // ← ()
         ) : (
-          commonMapView
+          commonMapView() // ← ()
         )}
       </div>
 
