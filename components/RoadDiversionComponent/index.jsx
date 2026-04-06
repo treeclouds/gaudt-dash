@@ -1280,7 +1280,7 @@ const HazardAnalysis = () => {
         zoom: viewport.zoom,
         maxZoom: 15,
       }}
-      style={{ height: "74vh", width: "100vw" }}
+      style={{ height: "100vh", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
     >
