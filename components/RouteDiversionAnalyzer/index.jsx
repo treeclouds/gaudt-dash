@@ -66,7 +66,7 @@ const RouteDiversionAnalyzer = () => {
         drawnPolygons.length +
         drawnPoints.length +
         drawnStraightLines.length ===
-      3
+      9999
     );
   }, [
     drawnCircles,
