@@ -257,12 +257,14 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
           />
           <span>Total Population</span>
         </div>
-        <div className="sub-content">
-          <ElderlyIcon fontSize="small" />
-          <span style={{ whiteSpace: "nowrap" }}>
-            Total Population (65+ y.o)
-          </span>
-        </div>
+        {sharedValue === "singapore" ? (
+          <div className="sub-content">
+            <ElderlyIcon fontSize="small" />
+            <span style={{ whiteSpace: "nowrap" }}>
+              Total Population (65+ y.o)
+            </span>
+          </div>
+        ) : null}
         <div className="sub-content">
           <img src={"/icons/newgoodcity/area-icon.svg"} alt="area-icon" />
           <span>Area Width</span>
@@ -280,10 +282,14 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
       <div style={{ fontSize: 13, lineHeight: 1.5, maxWidth: 240 }}>
         <div style={{ fontWeight: 600, marginBottom: 4 }}></div>
         <div>
-          {category} in Area 1 is{" "}
-          <b>{globalAreaA?.[category.toLowerCase() + "_score"] ?? "-"}</b>, Area
-          2 is <b>{globalAreaB?.[category.toLowerCase() + "_score"] ?? "-"}</b>{" "}
-          as per the coverage area evaluation.
+          {category === "PublicServices"
+            ? "Public Services (Toilet)"
+            : category}{" "}
+          in Area 1 is
+          <b> {globalAreaA?.[category.toLowerCase() + "_score"] ?? "-"}</b>,
+          Area 2 is{" "}
+          <b>{globalAreaB?.[category.toLowerCase() + "_score"] ?? "-"}</b> as
+          per the coverage area evaluation.
         </div>
 
         <div style={{ marginTop: 4 }}>
@@ -433,7 +439,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
                       area2={detailB?.[index] ?? "-"}
                       category={
                         val.category === "publicservices"
-                          ? "PublicServices (Toilet)"
+                          ? "PublicServices"
                           : val.title
                       }
                     />
