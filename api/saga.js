@@ -245,6 +245,68 @@ const CITY_BBOX = {
   "ind-varanasi": "82.9563,25.2644,83.0741,25.3900",
 };
 
+const CITY_BBOX_GOOGLE = {
+  jakarta: [106.585442, -6.365212, 107.368706, -5.946418],
+  bali: [114.4336, -8.8498, 115.7139, -8.0952],
+  singapore: [103.6057, 1.1644, 104.0858, 1.4705],
+  "ind-varanasi": [82.9563, 25.2644, 83.0741, 25.39],
+  new_york: [-74.2591, 40.4774, -73.7002, 40.9176],
+  london: [-0.5104, 51.2868, 0.334, 51.6919],
+  manchester: [-2.3276, 53.3444, -2.128, 53.5444],
+  hanoi: [105.7334, 20.9, 106.0069, 21.1],
+  manila: [120.95, 14.35, 121.2, 14.77],
+  kuala_lumpur: [101.55, 3.05, 101.85, 3.3],
+  chiyoda: [139.73, 35.67, 139.79, 35.71],
+  tokyo: [139.57, 35.52, 139.92, 35.82],
+  "tnt-pos": [-61.55, 10.55, -61.35, 10.75],
+  global: [103.6057, 1.1644, 104.0858, 1.4705], // fallback singapore
+};
+export async function getGoogleSuggestionFunction(payload, city = "jakarta") {
+  const [minLng, minLat, maxLng, maxLat] =
+    CITY_BBOX_GOOGLE[city] ?? CITY_BBOX_GOOGLE.global;
+
+  const locationBias = {
+    rectangle: {
+      low: { latitude: minLat, longitude: minLng },
+      high: { latitude: maxLat, longitude: maxLng },
+    },
+  };
+
+  return new Promise(async (resolve) => {
+    axios
+      .post(
+        `https://places.googleapis.com/v1/places:autocomplete`,
+        {
+          input: payload.name,
+          locationBias,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-Goog-Api-Key": process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY,
+          },
+        },
+      )
+      .then((res) => resolve(res))
+      .catch((err) => resolve(err));
+  });
+}
+
+export async function getGooglePlaceDetailFunction(placeId) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`https://places.googleapis.com/v1/places/${placeId}`, {
+        headers: {
+          "Content-Type": "application/json",
+          "X-Goog-Api-Key": process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY,
+          "X-Goog-FieldMask": "id,displayName,location",
+        },
+      })
+      .then((res) => resolve(res))
+      .catch((err) => resolve(err));
+  });
+}
+
 export async function getDataAccessibilityFunction(payload, city = "jakarta") {
   const bbox = CITY_BBOX[city] ?? CITY_BBOX.jakarta;
 
