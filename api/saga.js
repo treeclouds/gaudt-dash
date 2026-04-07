@@ -265,7 +265,7 @@ export async function getGoogleSuggestionFunction(payload, city = "jakarta") {
   const [minLng, minLat, maxLng, maxLat] =
     CITY_BBOX_GOOGLE[city] ?? CITY_BBOX_GOOGLE.global;
 
-  const locationBias = {
+  const locationRestriction = {
     rectangle: {
       low: { latitude: minLat, longitude: minLng },
       high: { latitude: maxLat, longitude: maxLng },
@@ -278,7 +278,7 @@ export async function getGoogleSuggestionFunction(payload, city = "jakarta") {
         `https://places.googleapis.com/v1/places:autocomplete`,
         {
           input: payload.name,
-          locationBias,
+          locationRestriction,
         },
         {
           headers: {

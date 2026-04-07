@@ -25,8 +25,7 @@ const DropDownSearch = ({
   const fetchSuggestions = useCallback(
     debounce(async (value) => {
       if (value !== "") {
-        const stringWithoutSpaces = value?.replace(/ /g, "%20");
-        let payload = { name: stringWithoutSpaces || "" };
+        let payload = { name: value || "" };
 
         const results = await getGoogleSuggestionFunction(payload, sharedValue);
         if (results) {
