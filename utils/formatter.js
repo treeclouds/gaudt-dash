@@ -98,3 +98,66 @@ export const OutlineBoundaryGlobal = () => {
     </Source>
   );
 };
+
+export const RoadGeometryLayerSearchResult = ({ roadGeometry }) => {
+  if (!roadGeometry) return null;
+
+  return (
+    <Source id="road-geometry" type="geojson" data={roadGeometry}>
+      <Layer
+        id="road-geometry-fill"
+        type="fill"
+        paint={{
+          "fill-color": "#A6DAEC",
+          "fill-opacity": 0.25,
+        }}
+      />
+      <Layer
+        id="road-geometry-outline"
+        type="line"
+        paint={{
+          "line-color": "#000000",
+          "line-width": 4,
+          "line-opacity": 0.8,
+        }}
+      />
+    </Source>
+  );
+};
+
+export const LoadingGeometryLayer = () => {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: "70px", // di bawah search bar
+        left: "50%",
+        transform: "translateX(-50%)",
+        backgroundColor: "white",
+        padding: "8px 16px",
+        borderRadius: "20px",
+        boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+        display: "flex",
+        alignItems: "center",
+        gap: "8px",
+        fontSize: "13px",
+        color: "#374151",
+        zIndex: 10,
+      }}
+    >
+      <span
+        style={{
+          width: "14px",
+          height: "14px",
+          border: "2px solid #e5e7eb",
+          borderTopColor: "#f97316",
+          borderRadius: "50%",
+          display: "inline-block",
+          animation: "spin 0.7s linear infinite",
+        }}
+      />
+      Loading road geometry...
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+    </div>
+  );
+};

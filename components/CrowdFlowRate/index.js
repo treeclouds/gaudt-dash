@@ -20,8 +20,12 @@ import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
-import { OutlineBoundaryGlobal } from "@/utils/formatter";
+import {
+  OutlineBoundaryGlobal,
+  RoadGeometryLayerSearchResult,
+} from "@/utils/formatter";
 import { SearchableDropdownLab } from "..";
+import { LoadingGeometryLayer } from "../../utils/formatter";
 const CrowdFlowRate = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
@@ -268,30 +272,6 @@ const CrowdFlowRate = ({ parameterPage }) => {
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
     >
-      {roadGeometry && (
-        <Source id="road-geometry" type="geojson" data={roadGeometry}>
-          {/* Fill polygon */}
-          <Layer
-            id="road-geometry-fill"
-            type="fill"
-            paint={{
-              "fill-color": "#f97316",
-              "fill-opacity": 0.4,
-            }}
-          />
-          {/* Outline biar keliatan pinggirnya */}
-          <Layer
-            id="road-geometry-outline"
-            type="line"
-            paint={{
-              "line-color": "#ea580c",
-              "line-width": 2,
-              "line-opacity": 0.8,
-            }}
-          />
-        </Source>
-      )}
-
       {flowData && flowData.length > 0 && (
         <Source id="flow-data" type="geojson" data={convertToGeoJSON(flowData)}>
           <Layer
@@ -339,41 +319,12 @@ const CrowdFlowRate = ({ parameterPage }) => {
           borderRadius: "5px 5px 0 0",
         }}
       />
-      <OutlineBoundaryGlobal />
-      {isLoadingGeometry && (
-        <div
-          style={{
-            position: "absolute",
-            top: "70px", // di bawah search bar
-            left: "50%",
-            transform: "translateX(-50%)",
-            backgroundColor: "white",
-            padding: "8px 16px",
-            borderRadius: "20px",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            fontSize: "13px",
-            color: "#374151",
-            zIndex: 10,
-          }}
-        >
-          <span
-            style={{
-              width: "14px",
-              height: "14px",
-              border: "2px solid #e5e7eb",
-              borderTopColor: "#f97316",
-              borderRadius: "50%",
-              display: "inline-block",
-              animation: "spin 0.7s linear infinite",
-            }}
-          />
-          Loading road geometry...
-          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-        </div>
+
+      {roadGeometry && (
+        <RoadGeometryLayerSearchResult roadGeometry={roadGeometry} />
       )}
+      <OutlineBoundaryGlobal />
+      {isLoadingGeometry && <LoadingGeometryLayer />}
     </Map>
   );
   return (
