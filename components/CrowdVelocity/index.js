@@ -14,14 +14,20 @@ import {
   getTravelModeCrowdFlowFunction,
   postCrowdVelocityFunction,
   getUserFilterParameter,
+  getRoadGeometryFunction,
 } from "../../api/saga";
+import SearchableDropdownLab from "../SearchableDropdownLab";
+
 import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
 import { OutlineBoundaryGlobal } from "@/utils/formatter";
 import { MapDisclaimer } from "../CrowdFlowRate/element";
-
+import {
+  LoadingGeometryLayer,
+  RoadGeometryLayerSearchResult,
+} from "../../utils/formatter";
 const CrowdVelocity = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
@@ -40,6 +46,10 @@ const CrowdVelocity = ({ parameterPage }) => {
     normal: 3.5,
     fast: 5,
   });
+
+  const [selectedRoad, setSelectedRoad] = useState(null);
+  const [roadGeometry, setRoadGeometry] = useState(null);
+  const [isLoadingGeometry, setIsLoadingGeometry] = useState(false);
 
   const [viewport, setViewport] = useState({
     width: "100%",
@@ -235,6 +245,24 @@ const CrowdVelocity = ({ parameterPage }) => {
     };
   };
 
+  useEffect(() => {
+    if (selectedRoad === null) return;
+
+    const fetchRoadGeometry = async () => {
+      setIsLoadingGeometry(true);
+      setRoadGeometry(null); // clear dulu geometry lama
+      try {
+        const result = await getRoadGeometryFunction(selectedRoad);
+        setRoadGeometry(result.data);
+        setIsLoadingGeometry(false);
+      } catch (error) {
+        console.error("Error fetching road geometry:", error);
+        setIsLoadingGeometry(false);
+      }
+    };
+    fetchRoadGeometry();
+  }, [selectedRoad]);
+
   const commonMapView = (
     <Map
       initialViewState={{
@@ -246,7 +274,11 @@ const CrowdVelocity = ({ parameterPage }) => {
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
     >
+      {roadGeometry && (
+        <RoadGeometryLayerSearchResult roadGeometry={roadGeometry} />
+      )}
       <OutlineBoundaryGlobal />
+      {isLoadingGeometry && <LoadingGeometryLayer />}
       {flowData && flowData.length > 0 && (
         <Source
           id="velocity-data"
@@ -310,6 +342,11 @@ const CrowdVelocity = ({ parameterPage }) => {
           onToggle={toggleDay}
           onToggleAll={setSelectedDays}
         /> */}
+        <SearchableDropdownLab
+          selectedValue={selectedRoad}
+          onSelect={setSelectedRoad}
+          placeholder="Select road name"
+        />
         <FilterDropdown
           title={
             <DateRangeIcon
