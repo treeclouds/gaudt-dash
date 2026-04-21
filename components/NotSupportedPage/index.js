@@ -5,16 +5,15 @@ import styled from "styled-components";
 const CityNotSupported = () => {
   return (
     <Container>
-      <Heading>City is not supported yet</Heading>
+      <Heading>Fetching your city data…</Heading>
       <Message>
-        The city you are trying to access is currently not supported. Please
-        choose a different city from the list.
+        We are getting things ready for your city. This should take a moment -
+        if it takes long, reload the page or clear your browser's cache.
       </Message>
     </Container>
   );
 };
 
-// Styled components
 const Container = styled.div`
   display: flex;
   flex-direction: column;

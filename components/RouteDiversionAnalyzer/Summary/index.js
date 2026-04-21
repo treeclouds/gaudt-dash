@@ -37,12 +37,12 @@ const Summary = ({ direction, direction2 }) => {
 
     const totalDistance = features.reduce(
       (sum, feature) => sum + (feature.properties?.length || 0),
-      0
+      0,
     );
 
     const totalTimeMinutes = features.reduce(
       (sum, feature) => sum + (feature.properties?.time || 0),
-      0
+      0,
     );
 
     const avgSpeed =
@@ -81,9 +81,11 @@ const Summary = ({ direction, direction2 }) => {
         <EmptyState>
           <LocationOnIcon style={{ fontSize: 48, opacity: 0.3 }} />
           <EmptyStateText>
-            Select start and end points
+            1. Click on the button 'Click to Start'.
             <br />
-            to compare routes
+            2. Select start and end points
+            <br />
+            on the map to compare routes.
           </EmptyStateText>
         </EmptyState>
       </MainWrapper>

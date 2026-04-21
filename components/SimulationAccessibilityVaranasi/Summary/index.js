@@ -14,6 +14,7 @@ import {
   DetailChartWrapper,
 } from "./element";
 import { postVaranasiSimulation } from "../../../api/saga";
+import { useRef } from "react";
 
 // ============================================
 // DEFAULT VALUES
@@ -105,13 +106,11 @@ const SummaryList = ({ data, value, onUpdateThreshold }) => {
 // ============================================
 const Summary = ({
   categoryCountryList,
-  streetName,
   loadingsummaryPOI,
   summaryPOI,
   viewport,
 }) => {
   const { sharedValue } = useSharedState();
-
   // Initialize dengan DEFAULT_THRESHOLDS
   const [thresholds, setThresholds] = useState(DEFAULT_THRESHOLDS);
   const [gaps, setGaps] = useState({});
@@ -198,13 +197,22 @@ const Summary = ({
     setGaps({});
   }, [viewport]);
 
+  useEffect(() => {
+    if (sharedValue !== "ind-varanasi") return;
+    if (loadingsummaryPOI) return;
+    if (!summaryPOI || Object.keys(summaryPOI).length === 0) return;
+    if (!categoryCountryList || categoryCountryList.length === 0) return;
+
+    handleApply();
+  }, [summaryPOI, loadingsummaryPOI, categoryCountryList, sharedValue]);
+
   return (
     <Wrapper>
       <DescriptionBox />
       <p className="t18-semibold">Selected Area</p>
       <div style={{ display: "flex", flexDirection: "row", gap: "0.51rem" }}>
         <Image src="/icons/anchor.svg" alt="Icon" width={15} height={15} />
-        <p className="t14-bold">{streetName || "..."}</p>
+        <p className="t14-bold">{summaryPOI?.district || "..."}</p>
       </div>
       <p className="t14-bold">General POIs within 400 m radius</p>
 

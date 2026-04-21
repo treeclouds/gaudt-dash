@@ -39,10 +39,18 @@ const getUserIdWithExpiry = () => {
   return userId; // Return plain string
 };
 
+const parameterMap = {
+  main: "crowd_flow_rate",
+  "crowd-velocity": "crowd_velocity",
+  "crowd-density-analysis": "crowd_density",
+  "crowd-pressure-analysis": "crowd_pressure",
+  "crowd-shockwave-detection": "crowd_shockwave",
+  "throughput-efficiency": "crowd_throughput_efficiency",
+};
 const Accessibility = () => {
   const router = useRouter();
   const { cityDetail } = useSharedState();
-  const [parameterPage, setParameterPage] = useState("");
+  const parameterPage = parameterMap[router.query.slug];
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -65,19 +73,6 @@ const Accessibility = () => {
 
     getID();
   }, []);
-
-  useEffect(() => {
-    const parameterMap = {
-      main: "crowd_flow_rate",
-      "crowd-velocity": "crowd_velocity",
-      "crowd-density-analysis": "crowd_density",
-      "crowd-pressure-analysis": "crowd_pressure",
-      "crowd-shockwave-detection": "crowd_shockwave",
-      "throughput-efficiency": "crowd_throughput_efficiency",
-    };
-
-    setParameterPage(parameterMap[router.query.slug] || "");
-  }, [router.query.slug]);
 
   const MenuList = [
     {

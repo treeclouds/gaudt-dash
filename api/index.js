@@ -1,6 +1,6 @@
 import axios from "axios";
 const BASE_URL = "https://api.mapbox.com/isochrone/v1";
-const BASE_URL_DEV = "https://api.gaudt.com";
+const BASE_URL_DEV = "https://api.gaudt.org";
 
 export async function getDataVizhints() {
   try {
@@ -23,7 +23,7 @@ export async function getSummary(_origin, _destination) {
       axios
         .get(
           `${BASE_URL_DEV}//hnt/getsummary?city=Jakarta&origin=${_origin}&destination=${_destination}`,
-          {}
+          {},
         )
         .then((res) => {
           resolve(res);
@@ -55,7 +55,7 @@ export async function getEconomicData() {
   try {
     const res = await fetch(
       // "https://api-dev.gaudt.com/hnt/getinsights?location=Jakarta%20DKI"
-      `${BASE_URL_DEV}/hnt/geteconomicdata?location=Jakarta%20Pusat&type=all`
+      `${BASE_URL_DEV}/hnt/geteconomicdata?location=Jakarta%20Pusat&type=all`,
     );
     if (!res.ok) {
       throw new Error("Failed to fetch data");
@@ -71,7 +71,7 @@ export async function getEconomicData() {
 export async function fetchData() {
   try {
     const res = await fetch(
-      `${BASE_URL_DEV}/tcnf/livetraffic?city=Jakarta&location=all`
+      `${BASE_URL_DEV}/tcnf/livetraffic?city=Jakarta&location=all`,
     );
     if (!res.ok) {
       throw new Error("Failed to fetch data");
@@ -88,7 +88,7 @@ export async function fetchData() {
 export const fetchData2 = async (city = "jakarta") => {
   try {
     const res = await fetch(
-      `${BASE_URL_DEV}/tcnf/getlocations?city=${encodeURIComponent(city)}`
+      `${BASE_URL_DEV}/tcnf/getlocations?city=${encodeURIComponent(city)}`,
     );
 
     if (!res.ok) {
@@ -101,7 +101,7 @@ export const fetchData2 = async (city = "jakarta") => {
           label: result.name || "Unknown",
           value: result.name || "Unknown",
           directions: (result.directions || "unknown").toLowerCase(),
-        })
+        }),
       );
       return getloc.filter((a) => a.directions !== "unknown");
     }
@@ -114,7 +114,7 @@ export const fetchData2 = async (city = "jakarta") => {
 export const liveTraffic = async () => {
   try {
     const res = await fetch(
-      `${BASE_URL_DEV}/tcnf/livetraffic?city=Jakarta&location=all`
+      `${BASE_URL_DEV}/tcnf/livetraffic?city=Jakarta&location=all`,
     );
     const data = await res.json();
     return data;
@@ -127,8 +127,8 @@ export const liveTrafficV3 = async (city = "tnt-pos") => {
   try {
     const res = await fetch(
       `${BASE_URL_DEV}/tcnf/livetrafficv3?city=${encodeURIComponent(
-        city
-      )}&location=all`
+        city,
+      )}&location=all`,
     );
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
@@ -144,11 +144,11 @@ export const getEchartsData = async (
   startDate,
   startTime,
   endDate,
-  endTime
+  endTime,
 ) => {
   try {
     const res = await fetch(
-      `${BASE_URL_DEV}/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=vol&period=hour`
+      `${BASE_URL_DEV}/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=vol&period=hour`,
     );
     const data = await res.json();
     return data;
@@ -166,7 +166,7 @@ export async function getEchartsDummy(type, condition) {
     const endTime = "10:35:20";
 
     const res = await fetch(
-      `${BASE_URL_DEV}/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=${type}&period=${condition}`
+      `${BASE_URL_DEV}/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=${type}&period=${condition}`,
     );
     const data = await res.json();
     return data;
@@ -182,7 +182,7 @@ export async function volumeData(type, condition) {
     const endDate = "2023-02-07";
     const endTime = "10:35:20";
     const volumeTest = await fetch(
-      `${BASE_URL_DEV}/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=${type}&period=${condition}&voltype=mode`
+      `${BASE_URL_DEV}/tcnf/getdata?location=Balikpapan&direction=all&starttime=${startDate}%20${startTime}%2B07:00&endtime=${endDate}%20${endTime}%2B07:00&type=${type}&period=${condition}&voltype=mode`,
     );
     const datatest = await volumeTest.json();
     return datatest;
@@ -209,7 +209,7 @@ export const MonitorTable = async (page, dataTable, city = "tnt-pos") => {
 
   try {
     const res = await fetch(
-      `${BASE_URL_DEV}/tcnf/getlocations?city=${encodeURIComponent(cityKey)}`
+      `${BASE_URL_DEV}/tcnf/getlocations?city=${encodeURIComponent(cityKey)}`,
     );
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const { locations = [] } = await res.json();
@@ -243,7 +243,7 @@ export const MonitorTable = async (page, dataTable, city = "tnt-pos") => {
 export const ForecastTraffic = async (pos, period) => {
   const submenu = ["speed", "vol"];
   const res = await fetch(
-    `${BASE_URL_DEV}/tcnf/livetraffic_forecast?city=Jakarta&location=Balikpapan&direction=all&type=${submenu[pos]}&period=${period}`
+    `${BASE_URL_DEV}/tcnf/livetraffic_forecast?city=Jakarta&location=Balikpapan&direction=all&type=${submenu[pos]}&period=${period}`,
   );
   const data = await res.json();
   return data.dataset.source;
@@ -252,7 +252,7 @@ export const ForecastTraffic = async (pos, period) => {
 export const getGeoJsonPerRoad = async (a) => {
   try {
     const res = await fetch(
-      `${BASE_URL_DEV}/tcnf/getgeojson?location=${a}&direction=in`
+      `${BASE_URL_DEV}/tcnf/getgeojson?location=${a}&direction=in`,
     );
     const data = await res.json();
     return data;
@@ -264,7 +264,7 @@ export const getGeoJsonPerRoad = async (a) => {
 export const getAllroadsforEnvironment = async (a) => {
   try {
     const res = await fetch(
-      `${BASE_URL_DEV}/tcnf/getgeojson?city=Jakarta&location=all`
+      `${BASE_URL_DEV}/tcnf/getgeojson?city=Jakarta&location=all`,
     );
     const data = await res.json();
     return data;
@@ -287,7 +287,7 @@ export const getDetailCityListDropdownFunction = async (city) => {
   try {
     const formattedCity = city.toLowerCase().replace(/\s+/g, "_");
     const res = await fetch(
-      `${BASE_URL_DEV}/frontend/config?city=${formattedCity}`
+      `${BASE_URL_DEV}/frontend/config?city=${formattedCity}`,
     );
     const data = await res.json();
     return data;

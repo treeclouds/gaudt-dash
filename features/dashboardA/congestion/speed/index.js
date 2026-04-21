@@ -19,6 +19,7 @@ import {
   timespeedWeek1,
   timespeedWeek2,
 } from "../../atom";
+import { BASE_URL_DEV } from "@/api/saga";
 
 export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
   const [count, setCount] = useState(0);
@@ -194,28 +195,28 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
       try {
         const res = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
-                filters[0].value
+            ? `${BASE_URL_DEV}/tcnf/tcnfgetspeed?location=${encodeURIComponent(
+                filters[0].value,
               )}&direction=all&starttime=${getTime.format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               )}T00:00:00-04:00&endtime=${getTime.format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               )}T23:59:59-04:00&type=speed&x_axis=hourly`
             : filter[pos] === "Weekly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
-                filters[0].value
-              )}&direction=all&starttime=${getTime[0].format(
-                "YYYY-MM-DD"
-              )}&endtime=${getTime[1].format(
-                "YYYY-MM-DD"
-              )}&type=speed&x_axis=weekly`
-            : `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
-                filters[0].value
-              )}&direction=all&starttime=${getTime.format(
-                "YYYY"
-              )}-01-01&endtime=${getTime.format(
-                "YYYY"
-              )}-12-31&type=speed&x_axis=monthly`
+              ? `${BASE_URL_DEV}/tcnf/tcnfgetspeed?location=${encodeURIComponent(
+                  filters[0].value,
+                )}&direction=all&starttime=${getTime[0].format(
+                  "YYYY-MM-DD",
+                )}&endtime=${getTime[1].format(
+                  "YYYY-MM-DD",
+                )}&type=speed&x_axis=weekly`
+              : `${BASE_URL_DEV}/tcnf/tcnfgetspeed?location=${encodeURIComponent(
+                  filters[0].value,
+                )}&direction=all&starttime=${getTime.format(
+                  "YYYY",
+                )}-01-01&endtime=${getTime.format(
+                  "YYYY",
+                )}-12-31&type=speed&x_axis=monthly`,
         );
         const data = await res.json();
         console.log(data);
@@ -276,28 +277,28 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //data 1
         const res = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
-                filters[0].value
+            ? `${BASE_URL_DEV}/tcnf/tcnfgetspeed?location=${encodeURIComponent(
+                filters[0].value,
               )}&direction=all&starttime=${getTime.format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               )}T00:00:00-04:00&endtime=${getTime.format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               )}T23:59:59-04:00&type=speed&x_axis=hourly`
             : filter[pos] === "Weekly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
-                filters[0].value
-              )}&direction=all&starttime=${getTime[0].format(
-                "YYYY-MM-DD"
-              )}&endtime=${getTime[1].format(
-                "YYYY-MM-DD"
-              )}&type=speed&x_axis=weekly`
-            : `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
-                filters[0].value
-              )}&direction=all&starttime=${getTime.format(
-                "YYYY"
-              )}-01-01&endtime=${getTime.format(
-                "YYYY"
-              )}-12-31&type=speed&x_axis=monthly`
+              ? `${BASE_URL_DEV}/tcnf/tcnfgetspeed?location=${encodeURIComponent(
+                  filters[0].value,
+                )}&direction=all&starttime=${getTime[0].format(
+                  "YYYY-MM-DD",
+                )}&endtime=${getTime[1].format(
+                  "YYYY-MM-DD",
+                )}&type=speed&x_axis=weekly`
+              : `${BASE_URL_DEV}/tcnf/tcnfgetspeed?location=${encodeURIComponent(
+                  filters[0].value,
+                )}&direction=all&starttime=${getTime.format(
+                  "YYYY",
+                )}-01-01&endtime=${getTime.format(
+                  "YYYY",
+                )}-12-31&type=speed&x_axis=monthly`,
         );
 
         const data = await res.json();
@@ -324,8 +325,8 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           return filter[pos] === "Hourly"
             ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
             : filter[pos] === "Weekly"
-            ? `D${day}`
-            : a[0];
+              ? `D${day}`
+              : a[0];
         });
         const inbound = dataDistinct.slice(1).map((a) => a[2]);
         const outbound = dataDistinct.slice(1).map((a) => a[3]);
@@ -334,28 +335,28 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
         //data2
         const res2 = await fetch(
           filter[pos] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
-                filters[0].value
+            ? `${BASE_URL_DEV}/tcnf/tcnfgetspeed?location=${encodeURIComponent(
+                filters[0].value,
               )}&direction=all&starttime=${getTime2.format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               )}T00:00:00-04:00&endtime=${getTime2.format(
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
               )}T23:59:59-04:00&type=speed&x_axis=hourly`
             : filter[pos] === "Weekly"
-            ? `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
-                filters[0].value
-              )}&direction=all&starttime=${getTime2[0].format(
-                "YYYY-MM-DD"
-              )}&endtime=${getTime2[1].format(
-                "YYYY-MM-DD"
-              )}&type=speed&x_axis=weekly`
-            : `https://api.gaudt.com/tcnf/tcnfgetspeed?location=${encodeURIComponent(
-                filters[0].value
-              )}&direction=all&starttime=${getTime2.format(
-                "YYYY"
-              )}-01-01&endtime=${getTime2.format(
-                "YYYY"
-              )}-12-31&type=speed&x_axis=monthly`
+              ? `${BASE_URL_DEV}/tcnf/tcnfgetspeed?location=${encodeURIComponent(
+                  filters[0].value,
+                )}&direction=all&starttime=${getTime2[0].format(
+                  "YYYY-MM-DD",
+                )}&endtime=${getTime2[1].format(
+                  "YYYY-MM-DD",
+                )}&type=speed&x_axis=weekly`
+              : `${BASE_URL_DEV}/tcnf/tcnfgetspeed?location=${encodeURIComponent(
+                  filters[0].value,
+                )}&direction=all&starttime=${getTime2.format(
+                  "YYYY",
+                )}-01-01&endtime=${getTime2.format(
+                  "YYYY",
+                )}-12-31&type=speed&x_axis=monthly`,
         );
 
         const data2 = await res2.json();
@@ -366,7 +367,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
           .map((a) =>
             filter[pos] === "Hourly"
               ? convertToAMPM(a[0].split(" ")[1].slice(0, 2))
-              : moment(a[0]).format("ddd")
+              : moment(a[0]).format("ddd"),
           );
         const inbound2 = dataDistinct2.slice(1).map((a) => a[2]);
         const outbound2 = dataDistinct2.slice(1).map((a) => a[3]);
@@ -383,7 +384,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                 ";" +
                 arrDistinct1[i][0] +
                 ";" +
-                arrDistinct2[i][0]
+                arrDistinct2[i][0],
             );
           }
         }
@@ -707,7 +708,7 @@ export const Speed = ({ isCompare, setIsCompare, pos, setPos, filters }) => {
                     `Compare_${
                       comparison[comparison.length - 1] != undefined
                         ? parseInt(
-                            comparison[comparison.length - 1].split("_")[1]
+                            comparison[comparison.length - 1].split("_")[1],
                           ) + 1
                         : 1
                     }`,

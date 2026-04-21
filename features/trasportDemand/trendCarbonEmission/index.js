@@ -1,15 +1,16 @@
-import { use, useState } from "react"
-import SwitchButton from "../../../components/inputs/switchButton"
-import styles from "./trendCarbonEmission.module.css"
-import ReactEcharts from "echarts-for-react"
-import DailyDatePicker from "../../../components/daterange/daily"
-import { height } from "@mui/system"
-import WeeklyDatePicker from "../../../components/daterange/weekly"
-import YearlyDatePicker from "../../../components/daterange/yearly"
-import { useEffect } from "react"
-import DateObject from "react-date-object"
-import { Charting } from "./charting"
-import Image from "next/image"
+import { use, useState } from "react";
+import SwitchButton from "../../../components/inputs/switchButton";
+import styles from "./trendCarbonEmission.module.css";
+import ReactEcharts from "echarts-for-react";
+import DailyDatePicker from "../../../components/daterange/daily";
+import { height } from "@mui/system";
+import WeeklyDatePicker from "../../../components/daterange/weekly";
+import YearlyDatePicker from "../../../components/daterange/yearly";
+import { useEffect } from "react";
+import DateObject from "react-date-object";
+import { Charting } from "./charting";
+import Image from "next/image";
+import { BASE_URL_DEV } from "@/api/saga";
 
 const option = (
   day1,
@@ -21,7 +22,7 @@ const option = (
   line1,
   line2,
   line3,
-  line4
+  line4,
 ) => {
   const getSeries = [
     layer?.layer2 !== undefined
@@ -107,47 +108,47 @@ const option = (
             },
           ]
       : compared
-      ? [
-          {
-            name: day1,
-            type: "line",
-            data: getData1 ? getData1.yAxis1 : ["null"],
-            showSymbol: false,
+        ? [
+            {
+              name: day1,
+              type: "line",
+              data: getData1 ? getData1.yAxis1 : ["null"],
+              showSymbol: false,
 
-            smooth: true,
-            lineStyle: {
-              color: "#625ADF",
-            },
-          },
-          {
-            name: day2 + " compared",
-            type: "line",
-            data: getData1 ? getData1.yAxis1 : ["null"],
-            showSymbol: false,
-
-            smooth: true,
-            lineStyle: {
-              type: "dashed",
-              color: "#625ADF",
-            },
-          },
-        ]
-      : [
-          {
-            name: day1,
-            type: "line",
-            data: getData1 ? getData1.yAxis1 : ["null"],
-            showSymbol: false,
-
-            smooth: true,
-            lineStyle: {
-              normal: {
+              smooth: true,
+              lineStyle: {
                 color: "#625ADF",
               },
             },
-          },
-        ],
-  ]
+            {
+              name: day2 + " compared",
+              type: "line",
+              data: getData1 ? getData1.yAxis1 : ["null"],
+              showSymbol: false,
+
+              smooth: true,
+              lineStyle: {
+                type: "dashed",
+                color: "#625ADF",
+              },
+            },
+          ]
+        : [
+            {
+              name: day1,
+              type: "line",
+              data: getData1 ? getData1.yAxis1 : ["null"],
+              showSymbol: false,
+
+              smooth: true,
+              lineStyle: {
+                normal: {
+                  color: "#625ADF",
+                },
+              },
+            },
+          ],
+  ];
 
   const getLegend = [
     layer?.layer2
@@ -160,9 +161,9 @@ const option = (
           ]
         : [layer?.layer1, layer?.layer2]
       : compared
-      ? [day1, day2 + " compared"]
-      : [day1],
-  ]
+        ? [day1, day2 + " compared"]
+        : [day1],
+  ];
 
   const getLegendSelected = [
     layer?.layer2
@@ -175,9 +176,9 @@ const option = (
           }
         : { [layer?.layer1]: line1, [layer?.layer2]: line3 }
       : compared
-      ? { [day1]: line1, [day2 + " compared"]: line2 }
-      : { [day1]: line1 },
-  ]
+        ? { [day1]: line1, [day2 + " compared"]: line2 }
+        : { [day1]: line1 },
+  ];
 
   const data = {
     tooltip: {
@@ -193,7 +194,7 @@ const option = (
             width={15}
             height={15}
             style="margin-right: 5px;"
-          />${a[0].seriesName}: <b> <span style="visibility: hidden;">t</span>CO&#178; ${a[0].value}g</b></div></div>`
+          />${a[0].seriesName}: <b> <span style="visibility: hidden;">t</span>CO&#178; ${a[0].value}g</b></div></div>`;
           } else if (
             (a.length === 2) &
             (a[1].seriesName.split(" ")[
@@ -213,8 +214,8 @@ const option = (
           />${
             a[0].seriesName
           }:  <b> <span style="visibility: hidden;">t</span>CO&#178; ${
-              a[0].value
-            }g</div></b><br/><b>Compared:<br/></b> <div style="display:flex;align-items:center;">
+            a[0].value
+          }g</div></b><br/><b>Compared:<br/></b> <div style="display:flex;align-items:center;">
             <Image
             src="/icons/circlepurpledashed.svg"
             alt="/icons/circlepurpledashed.svg"
@@ -223,10 +224,10 @@ const option = (
             style="margin-right: 5px;"
           />${a[1].seriesName.replace(
             " compared",
-            ""
+            "",
           )}: <span style="visibility: hidden;">t</span><b> CO&#178; ${
-              a[1].value
-            }g</div></b></div>`
+            a[1].value
+          }g</div></b></div>`;
           } else if (a.length === 2) {
             return `<div style="margin-right:20px;"><b>${
               a[0].axisValue
@@ -240,10 +241,10 @@ const option = (
             style="margin-right: 5px;"
           />${a[0].seriesName.replace(
             " dashed",
-            ""
+            "",
           )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
-              a[0].value
-            }g</b></div><div style="display:flex;align-items:center;">
+            a[0].value
+          }g</b></div><div style="display:flex;align-items:center;">
           <Image
           src="/icons/circleblue.svg"
           alt="/icons/circleblue.svg"
@@ -252,20 +253,20 @@ const option = (
           style="margin-right: 5px;"
         />${a[1].seriesName.replace(
           " dashed",
-          ""
+          "",
         )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
-              a[1].value
-            }g</b></div></div>`
+          a[1].value
+        }g</b></div></div>`;
           } else if (a.length === 3) {
             console.log(
-              a[0].seriesName.split(" ")[a[0].seriesName.split(" ").length - 1]
-            )
+              a[0].seriesName.split(" ")[a[0].seriesName.split(" ").length - 1],
+            );
             if (
               a[0].seriesName.split(" ")[
                 a[0].seriesName.split(" ").length - 1
               ] === "dashed"
             ) {
-              console.log(a)
+              console.log(a);
               return `<div style="margin-right:20px;"><b>${
                 a[0].axisValue
               }</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><div style="display:flex;align-items:center;">
@@ -277,10 +278,10 @@ const option = (
             style="margin-right: 5px;"
           /></b>${a[1].seriesName.replace(
             " dashed",
-            ""
+            "",
           )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
-                a[1].value
-              }g</b></b></div><br/><b>Compared:<br/></b>
+            a[1].value
+          }g</b></b></div><br/><b>Compared:<br/></b>
               <div style="display:flex;align-items:center;">
               <Image
               src="/icons/circlepurpledashed.svg"
@@ -290,10 +291,10 @@ const option = (
               style="margin-right: 5px;"
             />${a[0].seriesName.replace(
               " dashed",
-              ""
+              "",
             )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
-                a[0].value
-              }g</b></div><div style="display:flex;align-items:center;">
+              a[0].value
+            }g</b></div><div style="display:flex;align-items:center;">
               <Image
               src="/icons/circlebluedashed.svg"
               alt="/icons/circlebluedashed.svg"
@@ -302,12 +303,12 @@ const option = (
               style="margin-right: 5px;"
             />${a[2].seriesName.replace(
               " dashed",
-              ""
+              "",
             )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
-                a[2].value
-              }g</b></div></div>`
+              a[2].value
+            }g</b></div></div>`;
             }
-            return "tes"
+            return "tes";
           } else if (a.length === 4) {
             return `<div style="margin-right:20px;"><b>${
               a[0].axisValue
@@ -320,10 +321,10 @@ const option = (
             style="margin-right: 5px;"
           /></b>${a[0].seriesName.replace(
             " dashed",
-            ""
+            "",
           )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
-              a[0].value
-            }g</div><div style="display:flex;align-items:center;">
+            a[0].value
+          }g</div><div style="display:flex;align-items:center;">
           <Image
           src="/icons/circleblue.svg"
           alt="/icons/circleblue.svg"
@@ -332,10 +333,10 @@ const option = (
           style="margin-right: 5px;"
         /></b>${a[2].seriesName.replace(
           " dashed",
-          ""
+          "",
         )}:<b> <span style="visibility: hidden;">t</span>CO&#178; ${
-              a[2].value
-            }g</b></b></div><br/><b>Compared:<br/></b>
+          a[2].value
+        }g</b></b></div><br/><b>Compared:<br/></b>
             <div style="display:flex;align-items:center;">
             <Image
             src="/icons/circlepurpledashed.svg"
@@ -345,10 +346,10 @@ const option = (
             style="margin-right: 5px;"
           />${a[1].seriesName.replace(
             " dashed",
-            ""
+            "",
           )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
-              a[1].value
-            }g</b></div><div style="display:flex;align-items:center;">
+            a[1].value
+          }g</b></div><div style="display:flex;align-items:center;">
             <Image
             src="/icons/circlebluedashed.svg"
             alt="/icons/circlebluedashed.svg"
@@ -357,14 +358,14 @@ const option = (
             style="margin-right: 5px;"
           />${a[3].seriesName.replace(
             " dashed",
-            ""
+            "",
           )}:<b><span style="visibility: hidden;">t</span> CO&#178; ${
-              a[3].value
-            }g</b></div></div>`
+            a[3].value
+          }g</b></div></div>`;
           }
         }
-        console.log(a[0].marker)
-        return `${GetTooltip(a)}`
+        console.log(a[0].marker);
+        return `${GetTooltip(a)}`;
       },
     },
     legend: {
@@ -403,79 +404,79 @@ const option = (
       type: "value",
     },
     series: getSeries[0],
-  }
+  };
 
-  return data
-}
+  return data;
+};
 
 const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
-  const listFilter = ["Hourly", "Daily", "Monthly"]
+  const listFilter = ["Hourly", "Daily", "Monthly"];
   // const [comparison, setComparison] = useState()
-  const [filter, setfilter] = useState(0)
-  const [comparison, setComparison] = useState()
+  const [filter, setfilter] = useState(0);
+  const [comparison, setComparison] = useState();
 
   // Use this state to change and get Date Range!
-  const [startDate, setStartDate] = useState("")
-  const [endDate, setEndate] = useState("")
-  const [day1, setDay1] = useState()
-  const [day2, setDay2] = useState()
-  const [selectedWeekly, setSelectedWeekly] = useState()
-  const [selectYear, setSelectedYear] = useState()
-  const [totalData1, setTotalData1] = useState()
-  const [totalData2, setTotalData2] = useState()
-  const [getoption, setgetoption] = useState()
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndate] = useState("");
+  const [day1, setDay1] = useState();
+  const [day2, setDay2] = useState();
+  const [selectedWeekly, setSelectedWeekly] = useState();
+  const [selectYear, setSelectedYear] = useState();
+  const [totalData1, setTotalData1] = useState();
+  const [totalData2, setTotalData2] = useState();
+  const [getoption, setgetoption] = useState();
   const [isCompare, setIsCompare] = useState({
     compare: true,
     showCompareDate: false,
-  })
-  const [line1, setLine1] = useState(true)
-  const [line2, setLine2] = useState(true)
-  const [line3, setLine3] = useState(true)
-  const [line4, setLine4] = useState(true)
+  });
+  const [line1, setLine1] = useState(true);
+  const [line2, setLine2] = useState(true);
+  const [line3, setLine3] = useState(true);
+  const [line4, setLine4] = useState(true);
 
   function convertToAMPM(time) {
-    const hour = parseInt(time, 10)
+    const hour = parseInt(time, 10);
 
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString();
 
     if (hour === 0) {
-      return "12 AM"
+      return "12 AM";
     } else if (hour < 12) {
-      return formattedHour + " AM"
+      return formattedHour + " AM";
     } else if (hour === 12) {
-      return "12 PM"
+      return "12 PM";
     } else {
       return hour - 12 < 10
         ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM"
+        : (hour - 12).toString() + " PM";
     }
   }
 
   function handleDailyPicker1() {
-    console.log(day1)
+    console.log(day1);
   }
 
   function handleDailyPicker2() {
-    setIsCompare({ compare: true, showCompareDate: true })
+    setIsCompare({ compare: true, showCompareDate: true });
   }
 
   function handleYear() {
-    console.log("tes")
+    console.log("tes");
   }
 
   async function getData1(params) {
     try {
       const data = await fetch(
-        `https://api.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+        `${BASE_URL_DEV}/tcnf/getdata?location=${params.layer.replace(
           " ",
-          "%20"
+          "%20",
         )}&direction=all&starttime=2023-01-01%2000:00:00%2B07:00&endtime=2023-01-31%2023:59:59%2B07:00&type=co2e&period=${params.period.replace(
           "i",
-          "y"
-        )}`
-      )
+          "y",
+        )}`,
+      );
 
-      const res = await data.json()
+      const res = await data.json();
       setTotalData1({
         xAxis: res.dataset.source
           .map((a, i) =>
@@ -483,40 +484,40 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               ? listFilter[filter] === "Hourly"
                 ? convertToAMPM(a[0].slice(11, 13))
                 : `Day ${i}`
-              : "null"
+              : "null",
           )
           .slice(1),
         yAxis1: res.dataset.source.map((a) => a[3]).slice(1),
-      })
+      });
     } catch (error) {
-      console.log("error di trend carbon emission", error)
+      console.log("error di trend carbon emission", error);
     }
   }
 
   async function getData2(params) {
-    console.log(params)
+    console.log(params);
     try {
       const data = await fetch(
-        `https://api.gaudt.com/tcnf/getdata?location=${params.layer.replace(
+        `${BASE_URL_DEV}/tcnf/getdata?location=${params.layer.replace(
           " ",
-          "%20"
+          "%20",
         )}&direction=all&starttime=2023-01-01%2000:00:00%2B07:00&endtime=2023-01-31%2023:59:59%2B07:00&type=co2e&period=${params.period.replace(
           "i",
-          "y"
-        )}`
-      )
+          "y",
+        )}`,
+      );
 
-      const res = await data.json()
+      const res = await data.json();
       setTotalData2({
         xAxis: res.dataset.source
           .map((a) =>
-            a[0].slice(11, 13) ? convertToAMPM(a[0].slice(11, 13)) : "null"
+            a[0].slice(11, 13) ? convertToAMPM(a[0].slice(11, 13)) : "null",
           )
           .slice(1),
         yAxis1: res.dataset.source.map((a) => a[3]).slice(1),
-      })
+      });
     } catch (error) {
-      console.log("error di trend carbon emission 2", error)
+      console.log("error di trend carbon emission 2", error);
     }
   }
   useEffect(() => {
@@ -524,31 +525,31 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
       // console.log(day1?.format("YYYY-MM-DD HH:mm:ss").toString())
       console.log(
         `${selectedWeekly[0].format(
-          "DD MMM YYYY"
-        )} - ${selectedWeekly[0].format("DD MMM YYYY")}`
-      )
+          "DD MMM YYYY",
+        )} - ${selectedWeekly[0].format("DD MMM YYYY")}`,
+      );
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
     if (layer1) {
       getData1({
         layer: layer1,
         period: listFilter[filter].split("ly")[0].toLowerCase(),
-      })
+      });
     } else {
-      setTotalData1()
+      setTotalData1();
     }
 
     if (layer2) {
       getData2({
         layer: layer2,
         period: listFilter[filter].split("ly")[0].toLowerCase(),
-      })
+      });
     } else {
-      setTotalData2()
+      setTotalData2();
     }
     // console.log(layer2)
-  }, [layer1, layer2, filter, line1, line2, line3])
+  }, [layer1, layer2, filter, line1, line2, line3]);
 
   return (
     <div className={`${styles.container}`}>
@@ -772,7 +773,7 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                         line1,
                         line2,
                         line3,
-                        line4
+                        line4,
                       )
                     : option(
                         listFilter[filter] === "Hourly"
@@ -795,52 +796,52 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                         { layer1: layer1, layer2: layer2 },
                         line1,
                         undefined,
-                        line3
+                        line3,
                       )
                   : isCompare?.showCompareDate
-                  ? option(
-                      listFilter[filter] === "Hourly"
-                        ? day1
-                          ? day1.format("DD MM YYYY")
-                          : new DateObject().format("DD MM YYYY")
-                        : `${
-                            !selectedWeekly
-                              ? "week data"
-                              : selectedWeekly[0].format("DD MMM YYYY")
-                          } - ${
-                            !selectedWeekly
-                              ? "week data"
-                              : selectedWeekly[0].format("DD MMM YYYY")
-                          }`,
-                      totalData1,
-                      true,
-                      day2 ? day2.format("DD MM YYYY") : "",
-                      undefined,
-                      undefined,
-                      line1,
-                      line2
-                    )
-                  : option(
-                      listFilter[filter] === "Hourly"
-                        ? day1
-                          ? day1.format("DD MM YYYY")
-                          : new DateObject().format("DD MM YYYY")
-                        : `${
-                            !selectedWeekly
-                              ? "week data"
-                              : selectedWeekly[0].format("DD MMM YYYY")
-                          } - ${
-                            !selectedWeekly
-                              ? "week data"
-                              : selectedWeekly[0].format("DD MMM YYYY")
-                          }`,
-                      totalData1,
-                      undefined,
-                      undefined,
-                      undefined,
-                      undefined,
-                      line1
-                    )
+                    ? option(
+                        listFilter[filter] === "Hourly"
+                          ? day1
+                            ? day1.format("DD MM YYYY")
+                            : new DateObject().format("DD MM YYYY")
+                          : `${
+                              !selectedWeekly
+                                ? "week data"
+                                : selectedWeekly[0].format("DD MMM YYYY")
+                            } - ${
+                              !selectedWeekly
+                                ? "week data"
+                                : selectedWeekly[0].format("DD MMM YYYY")
+                            }`,
+                        totalData1,
+                        true,
+                        day2 ? day2.format("DD MM YYYY") : "",
+                        undefined,
+                        undefined,
+                        line1,
+                        line2,
+                      )
+                    : option(
+                        listFilter[filter] === "Hourly"
+                          ? day1
+                            ? day1.format("DD MM YYYY")
+                            : new DateObject().format("DD MM YYYY")
+                          : `${
+                              !selectedWeekly
+                                ? "week data"
+                                : selectedWeekly[0].format("DD MMM YYYY")
+                            } - ${
+                              !selectedWeekly
+                                ? "week data"
+                                : selectedWeekly[0].format("DD MMM YYYY")
+                            }`,
+                        totalData1,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        line1,
+                      )
               }
               style={{ height: "100%" }}
             />
@@ -850,16 +851,16 @@ const TrendCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
         </>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default TrendCarbonEmission
+export default TrendCarbonEmission;
 
 function Legend({ line, setLine, label, svg }) {
   return (
     <div
       onClick={() => {
-        setLine(!line)
+        setLine(!line);
       }}
       style={{ display: "flex", alignItems: "center" }}
     >
@@ -872,5 +873,5 @@ function Legend({ line, setLine, label, svg }) {
       />
       {label}
     </div>
-  )
+  );
 }

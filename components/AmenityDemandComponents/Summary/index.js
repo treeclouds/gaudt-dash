@@ -29,9 +29,8 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
 
   const { sharedValue, cityDetail } = useSharedState();
 
-  const [categoryList, setCategoryList] = useState([]); //category list
-  const [subList, setSubList] = useState([]); //subcategory list
-
+  const [categoryList, setCategoryList] = useState([]);
+  const [subList, setSubList] = useState([]);
   const [subSelected, setSubSelected] = useState("");
   const [categorySelected, setCategoryValueSelected] = useState("healthcare");
 
@@ -40,15 +39,14 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
       try {
         if (sharedValue) {
           const result = await getPOICategorySimulationFunction(
-            sharedValue || "singapore"
+            sharedValue || "singapore",
           );
           if (result) {
-            //temp only remove food and retail in new_york
             const filteredData =
               sharedValue === "new_york"
                 ? result.data.filter(
                     (item) =>
-                      item.category !== "food" && item.category !== "retail"
+                      item.category !== "food" && item.category !== "retail",
                   )
                 : result.data;
 
@@ -59,11 +57,21 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
         if (categorySelected) {
           const formData = new FormData();
           formData.append("category", categorySelected);
-          formData.append("country", sharedValue); // Append file
+          formData.append("country", sharedValue);
           const result = await getAmenitiesSubCategoryFunction(formData);
           console.log("Subcategory result:", result);
           if (result) {
             setSubList(result.data);
+
+            if (result?.data?.length > 0) {
+              const firstSub = result.data[0].value;
+              const newFormData = new FormData();
+              newFormData.append("subcategory", firstSub);
+              newFormData.append("category", categorySelected);
+              newFormData.append("country", sharedValue);
+              setSubSelected(firstSub);
+              setFinalDemandParameter(newFormData);
+            }
           }
         }
       } catch (error) {
@@ -73,6 +81,7 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
 
     fetchData();
   }, [sharedValue, categorySelected]);
+
   const handleChange = (event) => {
     setCategoryValueSelected(event.target.value);
     setSubSelected("");
@@ -81,22 +90,21 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
   const handleChangeSub = (event) => {
     setSubSelected(event.target.value);
     const newFormData = new FormData();
-    newFormData.append("subcategory", event.target.value); // Append file
-    newFormData.append("category", categorySelected); // Append file
-    newFormData.append("country", sharedValue); // Append file
+    newFormData.append("subcategory", event.target.value);
+    newFormData.append("category", categorySelected);
+    newFormData.append("country", sharedValue);
     setFinalDemandParameter(newFormData);
   };
 
   function formatValValue(val) {
     if (!val || typeof val !== "string") return "";
-
     return val
-      .replace(/_/g, " ") // Replace underscores with spaces
-      .split(" ") // Split into words
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1)) // Capitalize first letter of each word
-      .join(" "); // Join words back together
+      .replace(/_/g, " ")
+      .split(" ")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
   }
-  const primeNumbers = [1, 3, 5, 7, 11, 13, 17, 19, 23, 29];
+
   return (
     <Wrapper>
       <div className="dropdown-section">
@@ -107,7 +115,9 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
             style={{ background: "white", border: "1px solid" }}
           >
             {categoryList?.map((val) => (
-              <MenuItem key={val.description} value={val.category}>
+              <MenuItem key={val.category} value={val.category}>
+                {" "}
+                {/* ✅ was val.description */}
                 {val.title}
               </MenuItem>
             ))}
@@ -122,7 +132,9 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
             style={{ background: "white", border: "1px solid" }}
           >
             {subList?.map((val) => (
-              <MenuItem key={val.description} value={val.value}>
+              <MenuItem key={val.value} value={val.value}>
+                {" "}
+                {/* ✅ was val.description */}
                 {formatValValue(val.value)}
               </MenuItem>
             ))}
@@ -141,11 +153,11 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
               .filter(
                 (val) =>
                   val.description !== "" &&
-                  val.description !== "No data available"
+                  val.description !== "No data available",
               )
-              .map((val, index) => (
+              .map((val) => (
                 <div
-                  key={index}
+                  key={val.color}
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -167,7 +179,7 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
 
         {colorRanges.filter(
           (val) =>
-            val.description !== "" && val.description !== "No data available"
+            val.description !== "" && val.description !== "No data available",
         ).length > 1 ? (
           <Container>
             {initialColor
@@ -176,22 +188,22 @@ const Summary = ({ setFinalDemandParameter, colorRanges }) => {
                   (obj) =>
                     obj.color === item.color &&
                     obj.description !== "" &&
-                    obj.description !== "No data available"
-                )
+                    obj.description !== "No data available",
+                ),
               )
-              .map((item, index) => {
-                return (
-                  <Circle
-                    key={item.label}
-                    style={{
-                      width: `${item.size * 6}px`,
-                      height: `${item.size * 6}px`,
-                      backgroundColor: item.color,
-                      zIndex: initialColor.length - index,
-                    }}
-                  />
-                );
-              })}
+              .map((item) => (
+                <Circle
+                  key={item.color}
+                  style={{
+                    width: `${item.size * 6}px`,
+                    height: `${item.size * 6}px`,
+                    backgroundColor: item.color,
+                    zIndex:
+                      initialColor.length -
+                      initialColor.findIndex((i) => i.color === item.color),
+                  }}
+                />
+              ))}
           </Container>
         ) : null}
       </ContainerInfo>

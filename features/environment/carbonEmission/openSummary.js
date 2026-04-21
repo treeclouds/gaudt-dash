@@ -1,14 +1,14 @@
-import React, {useEffect} from "react"
-import styles from "./carbonEmission.module.css"
-import DropDownSearch from "../../../components/inputs/dropDownSearch"
-import { DropDown } from "../../../components/inputs/dropdown"
-import MapEnvironment from "../mapEnvironment"
-import TrendCarbonEmission from "../trendCarbonEmission"
-import ForecastingCarbonEmission from "../forecastingCarbonEmission"
-import Image from "next/image"
-import { useState } from "react"
-import { ModalCompare } from "./modal"
-import { useSetRecoilState } from "recoil"
+import React, { useEffect } from "react";
+import styles from "./carbonEmission.module.css";
+import DropDownSearch from "../../../components/inputs/dropDownSearch";
+import { DropDown } from "../../../components/inputs/dropdown";
+import MapEnvironment from "../mapEnvironment";
+import TrendCarbonEmission from "../trendCarbonEmission";
+import ForecastingCarbonEmission from "../forecastingCarbonEmission";
+import Image from "next/image";
+import { useState } from "react";
+import { ModalCompare } from "./modal";
+import { useSetRecoilState } from "recoil";
 import {
   timeenvHour1,
   timeenvHour2,
@@ -16,7 +16,8 @@ import {
   timeenvMonth2,
   timeenvWeek1,
   timeenvWeek2,
-} from "../atom"
+} from "../atom";
+import { BASE_URL_DEV } from "@/api/saga";
 
 export const GetOpenSummary = ({
   isOpenLayer1,
@@ -44,46 +45,47 @@ export const GetOpenSummary = ({
   setOpenSummary,
   openSummary,
 }) => {
-  const [isCompareSummary, setIsCompareSummary] = useState(false)
-  const [visible, setvisible] = useState(false)
-  const [lastUpdate, setLastUpdate] = useState('')
+  const [isCompareSummary, setIsCompareSummary] = useState(false);
+  const [visible, setvisible] = useState(false);
+  const [lastUpdate, setLastUpdate] = useState("");
 
-  const setHour1 = useSetRecoilState(timeenvHour1)
-  const setHour2 = useSetRecoilState(timeenvHour2)
-  const setWeek1 = useSetRecoilState(timeenvWeek1)
-  const setWeek2 = useSetRecoilState(timeenvWeek2)
-  const setMonth1 = useSetRecoilState(timeenvMonth1)
-  const setMonth2 = useSetRecoilState(timeenvMonth2)
+  const setHour1 = useSetRecoilState(timeenvHour1);
+  const setHour2 = useSetRecoilState(timeenvHour2);
+  const setWeek1 = useSetRecoilState(timeenvWeek1);
+  const setWeek2 = useSetRecoilState(timeenvWeek2);
+  const setMonth1 = useSetRecoilState(timeenvMonth1);
+  const setMonth2 = useSetRecoilState(timeenvMonth2);
 
   useEffect(() => {
     async function getSourceofMapLayer1(location) {
       try {
         const res = await fetch(
-          `https://api.gaudt.com/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
-        )
-        const data = await res.json()
-        const data2 = data?.features?.filter((b) => b?.properties.Route_Name === location)
+          `${BASE_URL_DEV}/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`,
+        );
+        const data = await res.json();
+        const data2 = data?.features?.filter(
+          (b) => b?.properties.Route_Name === location,
+        );
         setLastUpdate(data2[0]?.properties?.ts_text || "No data available");
-
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
-    getSourceofMapLayer1(layer1)
-  }, [layer1])
+    getSourceofMapLayer1(layer1);
+  }, [layer1]);
 
   const formatDate = (dateString) => {
     const options = {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
       hour12: true,
     };
-    
+
     const date = new Date(dateString);
-    return date.toLocaleString('en-US', options);
+    return date.toLocaleString("en-US", options);
   };
 
   return (
@@ -133,23 +135,23 @@ export const GetOpenSummary = ({
                 className={`${styles.btn}`}
                 onClick={() => {
                   function stillCompare() {
-                    setLayer1(localStorage.getItem("layer2"))
-                    setIsCompareSummary(false)
-                    setLayer2()
+                    setLayer1(localStorage.getItem("layer2"));
+                    setIsCompareSummary(false);
+                    setLayer2();
                   }
 
                   function dontCompare() {
-                    setOpenSummary(false)
-                    setLayer1()
-                    setLayer2()
-                    setHour1()
-                    setWeek1()
-                    setMonth1()
-                    setHour2()
-                    setWeek2()
-                    setMonth2()
+                    setOpenSummary(false);
+                    setLayer1();
+                    setLayer2();
+                    setHour1();
+                    setWeek1();
+                    setMonth1();
+                    setHour2();
+                    setWeek2();
+                    setMonth2();
                   }
-                  isCompareSummary ? stillCompare() : dontCompare()
+                  isCompareSummary ? stillCompare() : dontCompare();
 
                   // console.log(layer2)
                   // setOpenSummary(false)
@@ -198,8 +200,8 @@ export const GetOpenSummary = ({
                   <div
                     className={`${styles.btn}`}
                     onClick={() => {
-                      setIsCompareSummary(false)
-                      setLayer2()
+                      setIsCompareSummary(false);
+                      setLayer2();
                       // setOpenSummary(false)
                     }}
                   >
@@ -240,14 +242,14 @@ export const GetOpenSummary = ({
                   <div
                     className={`${styles.btnCompare2}`}
                     onClick={() => {
-                      setvisible(true)
+                      setvisible(true);
                     }}
                   />
                 ) : (
                   <div
                     className={`${styles.btnCompare}`}
                     onClick={() => {
-                      setvisible(true)
+                      setvisible(true);
                     }}
                   >
                     Compare Summary
@@ -270,7 +272,7 @@ export const GetOpenSummary = ({
                 Trend and Forecasting Data
               </div>
               <div className={`${styles.dateUpdate}`}>
-                Last Update {lastUpdate &&formatDate(lastUpdate)}
+                Last Update {lastUpdate && formatDate(lastUpdate)}
               </div>
             </div>
             <div className={`${styles.switching}`}>
@@ -342,5 +344,5 @@ export const GetOpenSummary = ({
         </div>
       )}
     </div>
-  )
-}
+  );
+};

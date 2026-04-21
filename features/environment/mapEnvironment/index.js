@@ -14,7 +14,7 @@ import {
   liveTraffic,
 } from "../../../api";
 
-import {WrapperBottom} from './element'
+import { WrapperBottom } from "./element";
 
 export default function MapEnvironment({ layers, get, openSummary }) {
   const [zoom, setZoom] = useState(12.5);
@@ -28,17 +28,17 @@ export default function MapEnvironment({ layers, get, openSummary }) {
 
   const mapRef = useRef();
   const onMapLoad = useCallback(() => {}, []);
-  const URL_BASE_API = "https://api.gaudt.com";
+  const URL_BASE_API = "https://api.gaudt.org";
 
   useEffect(() => {
     async function getSourceofMapLayer1(a) {
       try {
         const res = await fetch(
-          `${URL_BASE_API}/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
+          `${URL_BASE_API}/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`,
         );
         const data = await res.json();
         const data2 = data?.features?.filter(
-          (b) => b?.properties.Route_Name === a
+          (b) => b?.properties.Route_Name === a,
         );
         const data3 = { ...data, features: data2 };
         // const data = await getGeoJsonPerRoad(a)
@@ -61,7 +61,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
     async function getSourceofMapLayer2() {
       try {
         const res = await fetch(
-          `${URL_BASE_API}/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`
+          `${URL_BASE_API}/tcnf/livetraffic?city=Jakarta&location=all&type=co2e`,
         );
         const data = await res.json();
         setSource2(data);
@@ -200,7 +200,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
               paddingLeft: 10,
               paddingRight: 10,
               borderRadius: 10,
-              width:openSummary? 190:220,
+              width: openSummary ? 190 : 220,
             }}
           >
             <div
@@ -213,7 +213,6 @@ export default function MapEnvironment({ layers, get, openSummary }) {
               </div>
             </div>
           </div>
-
         </WrapperBottom>
       </Map>
     </>
@@ -227,8 +226,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
           height: 92,
           padding: 20,
           paddingTop: 0,
-          width:"max-content"
-
+          width: "max-content",
         }}
       >
         <div
@@ -240,7 +238,7 @@ export default function MapEnvironment({ layers, get, openSummary }) {
             fontSize: 14,
           }}
         >
-         {legend?.emissions?.[0]?.label}: {legend?.emissions?.[1]?.unit}
+          {legend?.emissions?.[0]?.label}: {legend?.emissions?.[1]?.unit}
         </div>
         <div className="d-flex ">
           {legend?.emissions?.slice(2, 6).map((val, index) => {

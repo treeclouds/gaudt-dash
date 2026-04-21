@@ -1,10 +1,14 @@
 import Image from "next/image";
 import styles from "./dropDownSearch.module.css";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   getCoordinateAccessibilityFunction,
+  getGoogleSuggestionFunction, // tambah ini
+  getGooglePlaceDetailFunction, // tambah ini
   getDataAccessibilityFunction,
 } from "../../../api/saga";
+import { useSharedState } from "../../../context/SharedStateContext";
+import { debounce } from "lodash";
 import { Wrapper } from "./element";
 const DropDownSearch = ({
   setViewport,
@@ -15,27 +19,29 @@ const DropDownSearch = ({
 }) => {
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
-
+  const { sharedValue } = useSharedState();
   const token =
     "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
-  useEffect(() => {
-    if (search !== "") {
-      const ListLocation = async function () {
-        const stringWithoutSpaces = search?.replace(/ /g, "%20");
-        let payload = {
-          name: stringWithoutSpaces || "",
-          token: token,
-        };
-        const results = await getDataAccessibilityFunction(payload);
+  const fetchSuggestions = useCallback(
+    debounce(async (value) => {
+      if (value !== "") {
+        let payload = { name: value || "" };
+
+        const results = await getGoogleSuggestionFunction(payload, sharedValue);
         if (results) {
-          setDataSuggestion(results?.data?.features);
+          setDataSuggestion(results?.data?.suggestions ?? []);
           setMiniReload(true);
         }
-      };
-      ListLocation();
-    }
-  }, [search]);
+      }
+    }, 300), // nunggu 300ms setelah user berhenti ngetik
+    [sharedValue],
+  );
 
+  useEffect(() => {
+    fetchSuggestions(search);
+
+    return () => fetchSuggestions.cancel(); // cleanup
+  }, [search, fetchSuggestions]);
   function handleChange(event) {
     setIsopen(true);
     if (event.length > 0) {
@@ -51,15 +57,23 @@ const DropDownSearch = ({
   const handleClose = () => {
     setIsopen(false);
   };
-  const handleClick = (value) => {
+  const handleClick = async (value) => {
     setMiniReload(false);
 
-    setSearch(value.text);
+    const placeId = value.placePrediction.placeId;
+    const name = value.placePrediction.text.text;
+
+    const detail = await getGooglePlaceDetailFunction(placeId);
+    const lat = detail?.data?.location?.latitude;
+    const lng = detail?.data?.location?.longitude;
+
+    setSearch(name);
     handleClose();
+
     const updatedViewPort = {
-      latitude: value?.center[1],
-      longitude: value?.center[0],
-      zoom: 13,
+      latitude: lat,
+      longitude: lng,
+      zoom: sharedValue === "singapore" ? 10.5 : 13,
     };
     setViewport(updatedViewPort);
   };
@@ -85,6 +99,7 @@ const DropDownSearch = ({
             onChange={(e) => {
               handleChange(e.target.value);
             }}
+            onFocus={(e) => e.target.select()}
             value={search}
             placeholder={locationClicked}
           />
@@ -102,37 +117,38 @@ const DropDownSearch = ({
             <div style={{ position: "absolute", zIndex: 1, width: "100%" }}>
               {dataSuggestion?.length > 0 ? (
                 <div className={styles.containerList}>
-                  {dataSuggestion &&
-                    dataSuggestion?.map((val, index) => {
-                      return (
-                        <div
-                          className={`${styles.itemList}`}
-                          key={index}
-                          onClick={() => {
-                            handleClick(val);
-                          }}
-                        >
-                          <div>
-                            <Image
-                              alt="/icons/affordability/location.svg"
-                              src={"/icons/affordability/location.svg"}
-                              width={12}
-                              height={12}
-                              style={{ marginRight: "14px" }}
-                            />
-                          </div>
-                          <div>
-                            <label className={`t14-bold`}>{val.text}</label>
-                            <br />
-                            <label className="t12-medium">
-                              {val.place_name}
-                            </label>
-                          </div>
+                  {dataSuggestion?.map((val, index) => {
+                    return (
+                      <div
+                        className={`${styles.itemList}`}
+                        key={index}
+                        onClick={() => handleClick(val)}
+                      >
+                        <div>
+                          <Image
+                            alt="/icons/affordability/location.svg"
+                            src={"/icons/affordability/location.svg"}
+                            width={12}
+                            height={12}
+                            style={{ marginRight: "14px" }}
+                          />
                         </div>
-                      );
-                    })}
+                        <div>
+                          <label className={`t14-bold`}>
+                            {val.placePrediction.structuredFormat.mainText.text}
+                          </label>
+                          <br />
+                          <label className="t12-medium">
+                            {val.placePrediction.structuredFormat.secondaryText
+                              ?.text ?? ""}
+                          </label>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
+                // tetap ada!
                 <div className={`${styles.notFound}`}>
                   <p>Data Not Found</p>
                 </div>

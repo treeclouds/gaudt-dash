@@ -5,6 +5,7 @@ import SwitchButton from "../../../../components/inputs/switchButton";
 import styles from "./volume.module.css";
 import { DropDown } from "../../../../components/inputs/dropdown";
 import moment from "moment/moment";
+import { BASE_URL_DEV } from "@/api/saga";
 
 export const Volume = ({ filterName }) => {
   const [poss, setPoss] = useState(0);
@@ -23,33 +24,33 @@ export const Volume = ({ filterName }) => {
         const res =
           filter[poss] === filter[0]
             ? await fetch(
-                `https://api.gaudt.com/tcnf/forecastvolume?location=${encodeURIComponent(
-                  filterName[0].value
+                `${BASE_URL_DEV}/tcnf/forecastvolume?location=${encodeURIComponent(
+                  filterName[0].value,
                 )}&direction=all&starttime=${getTime.format(
-                  "YYYY-MM-DD"
+                  "YYYY-MM-DD",
                 )}T00:00:00-04:00&endtime=${getTime.format(
-                  "YYYY-MM-DD"
-                )}T23:59:59-04:00&type=vol&x_axis=hourly`
+                  "YYYY-MM-DD",
+                )}T23:59:59-04:00&type=vol&x_axis=hourly`,
               )
             : filter[poss] === filter[1]
-            ? await fetch(
-                `https://api.gaudt.com/tcnf/forecastvolume?location=${encodeURIComponent(
-                  filterName[0].value
-                )}&direction=all&starttime=${getTime[0].format(
-                  "YYYY-MM-DD"
-                )}&endtime=${getTime[1].format(
-                  "YYYY-MM-DD"
-                )}&type=vol&x_axis=monthly`
-              )
-            : await fetch(
-                `https://api.gaudt.com/tcnf/forecastvolume?location=${encodeURIComponent(
-                  filterName[0].value
-                )}&direction=all&starttime=${getTime[0].format(
-                  "YYYY-MM-DD"
-                )}&endtime=${getTime[1].format(
-                  "YYYY-MM-DD"
-                )}&type=vol&x_axis=weekly`
-              );
+              ? await fetch(
+                  `${BASE_URL_DEV}/tcnf/forecastvolume?location=${encodeURIComponent(
+                    filterName[0].value,
+                  )}&direction=all&starttime=${getTime[0].format(
+                    "YYYY-MM-DD",
+                  )}&endtime=${getTime[1].format(
+                    "YYYY-MM-DD",
+                  )}&type=vol&x_axis=monthly`,
+                )
+              : await fetch(
+                  `${BASE_URL_DEV}/tcnf/forecastvolume?location=${encodeURIComponent(
+                    filterName[0].value,
+                  )}&direction=all&starttime=${getTime[0].format(
+                    "YYYY-MM-DD",
+                  )}&endtime=${getTime[1].format(
+                    "YYYY-MM-DD",
+                  )}&type=vol&x_axis=weekly`,
+                );
 
         const data = await res.json();
         const dataOnly = data.dataset.source;
@@ -390,8 +391,8 @@ export const Volume = ({ filterName }) => {
           traffic === "Inbound"
             ? inbound
             : traffic === "Outbound"
-            ? outbound
-            : combine;
+              ? outbound
+              : combine;
         const transport = filterTransport.map((a) => a.label);
         const get = [];
         transport.map((a) => get.push(...getData.filter((b) => a === b.name)));

@@ -20,11 +20,12 @@ import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
 import { OutlineBoundaryGlobal } from "@/utils/formatter";
+import { MapDisclaimer } from "../CrowdFlowRate/element";
 
 const CrowdVelocity = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
-
+  const [isInitialized, setIsInitialized] = useState(false);
   const [selectedDays, setSelectedDays] = useState("2022-02-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
   const [isLoading, setIsLoading] = useState(false);
@@ -94,7 +95,7 @@ const CrowdVelocity = ({ parameterPage }) => {
           setSelectedHours(
             data.hour !== undefined
               ? String(data.hour).padStart(2, "0") + ":00"
-              : "00:00"
+              : "00:00",
           );
 
           setSelectedTravelMode(data.travel_mode || "walking");
@@ -102,6 +103,8 @@ const CrowdVelocity = ({ parameterPage }) => {
       } catch (error) {
         console.error("Error fetching initial values:", error);
         // Optional: Set default values on error or show a notification
+      } finally {
+        setIsInitialized(true); // ✅ mark ready regardless of success/fail
       }
     };
 
@@ -122,6 +125,7 @@ const CrowdVelocity = ({ parameterPage }) => {
       setMiniReload((prevReload) => !prevReload); // More common toggle approach
     }
   }, [sharedValue, cityDetail]);
+
   const transformTravelModes = (apiResponse) => {
     return apiResponse.travel_mode.map((mode) => ({
       value: mode,
@@ -148,13 +152,13 @@ const CrowdVelocity = ({ parameterPage }) => {
 
   const toggleDay = (value) => {
     setSelectedDays((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
     );
   };
 
   const toggleFlow = (value) => {
     setSelectedFlow((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
     );
   };
 
@@ -197,6 +201,11 @@ const CrowdVelocity = ({ parameterPage }) => {
     }
   };
 
+  useEffect(() => {
+    if (isInitialized) {
+      onGenerate();
+    }
+  }, [isInitialized]);
   const convertToGeoJSON = (data) => {
     if (!data || !Array.isArray(data)) return null;
 
@@ -356,6 +365,10 @@ const CrowdVelocity = ({ parameterPage }) => {
           commonMapView
         )}
       </div>
+      <MapDisclaimer>
+        Displayed route lines may not precisely align with underlying base map
+        roads due to differences in data sources and resolution.
+      </MapDisclaimer>
       {userId && (
         <Summary
           isLoading={isLoading}

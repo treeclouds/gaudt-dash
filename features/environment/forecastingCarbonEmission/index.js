@@ -1,10 +1,11 @@
-import { useState } from "react"
-import SwitchButton from "../../../components/inputs/switchButton"
-import styles from "./trendCarbonEmission.module.css"
-import ReactEcharts from "echarts-for-react"
-import { useEffect } from "react"
-import Image from "next/image"
-import moment from "moment"
+import { useState } from "react";
+import SwitchButton from "../../../components/inputs/switchButton";
+import styles from "./trendCarbonEmission.module.css";
+import ReactEcharts from "echarts-for-react";
+import { useEffect } from "react";
+import Image from "next/image";
+import moment from "moment";
+import { BASE_URL_DEV } from "@/api/saga";
 
 const option = (
   day1,
@@ -14,7 +15,7 @@ const option = (
   line1,
   line2,
   line3,
-  line4
+  line4,
 ) => {
   const getSeries = [
     layer?.layer2 !== undefined
@@ -133,7 +134,7 @@ const option = (
             },
           },
         ],
-  ]
+  ];
 
   const getLegend = [
     layer?.layer2
@@ -147,7 +148,7 @@ const option = (
           moment(day1).format("dddd, DD MMMM YYYY ") + " History",
           moment(day1).format("dddd, DD MMMM YYYY ") + " Forecasting",
         ],
-  ]
+  ];
 
   const getLegendSelected = [
     layer?.layer2
@@ -161,14 +162,14 @@ const option = (
           [moment(day1).format("dddd, DD MMMM YYYY ") + " History"]: line1,
           [moment(day1).format("dddd, DD MMMM YYYY ") + " Forecasting"]: line2,
         },
-  ]
+  ];
 
   const data = {
     tooltip: {
       trigger: "axis",
       formatter: (a) => {
-        const array1 = a[1]?.seriesName.split(" ")
-        const array2 = a[3]?.seriesName.split(" ")
+        const array1 = a[1]?.seriesName.split(" ");
+        const array2 = a[3]?.seriesName.split(" ");
         if (array2) {
           if (array2[array2.length - 1] === "dashed") {
             return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br><p class="semibold mb-1">Selected:<br/></p><Image
@@ -184,7 +185,7 @@ const option = (
                 width={15}
                 height={15}
                 style="margin-right: 5px;"
-                />${layer?.layer2}:  ${a[2].value}g CO&#178;</b>`
+                />${layer?.layer2}:  ${a[2].value}g CO&#178;</b>`;
           }
         } else if (array1) {
           if (array1[array1.length - 1] === "dashed") {
@@ -201,7 +202,7 @@ const option = (
                 width={15}
                 height={15}
                 style="margin-right: 5px;"
-                />${layer?.layer2}:  ${a[1].value}g CO&#178;</b>`
+                />${layer?.layer2}:  ${a[1].value}g CO&#178;</b>`;
           } else {
             return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br><p class="semibold mb-1">Selected:<br/></p><Image
               src="/icons/circlepurple.svg"
@@ -209,7 +210,7 @@ const option = (
                 width={15}
                 height={15}
                 style="margin-right: 5px;"
-                /> ${a[0].value}g CO&#178;</b>`
+                /> ${a[0].value}g CO&#178;</b>`;
           }
         } else {
           return `<b>${a[0].axisValue}</b><br/>(*g per passenger per trip)<br/><b><br><p class="semibold mb-1">Selected:<br/></p><Image
@@ -218,7 +219,7 @@ const option = (
               width={15}
               height={15}
               style="margin-right: 5px;"
-              /> ${a[0].value}g CO&#178;</b>`
+              /> ${a[0].value}g CO&#178;</b>`;
         }
       },
     },
@@ -247,8 +248,8 @@ const option = (
         show: false,
       },
       axisLabel: {
-        formatter: function(value) {
-          return (value.length > 5 ? value.substring(0,1) : value);
+        formatter: function (value) {
+          return value.length > 5 ? value.substring(0, 1) : value;
         },
         showMinLabel: false,
         fontWeight: "bolder",
@@ -261,44 +262,49 @@ const option = (
       type: "value",
     },
     series: getSeries[0],
-  }
+  };
 
-  return data
-}
+  return data;
+};
 
 const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
-  const listFilter = ["Hourly", "Daily", "Weekly"]
+  const listFilter = ["Hourly", "Daily", "Weekly"];
   // const [comparison, setComparison] = useState()
-  const [filter, setfilter] = useState(0)
-  const [comparison, setComparison] = useState()
+  const [filter, setfilter] = useState(0);
+  const [comparison, setComparison] = useState();
 
   // Use this state to change and get Date Range!
-  const [totalDataLayer1, setTotalDataLayer1] = useState()
-  const [totalDataLayer2, setTotalDataLayer2] = useState()
+  const [totalDataLayer1, setTotalDataLayer1] = useState();
+  const [totalDataLayer2, setTotalDataLayer2] = useState();
 
-  const [line1, setLine1] = useState(true)
-  const [line2, setLine2] = useState(true)
-  const [line3, setLine3] = useState(true)
-  const [line4, setLine4] = useState(true)
+  const [line1, setLine1] = useState(true);
+  const [line2, setLine2] = useState(true);
+  const [line3, setLine3] = useState(true);
+  const [line4, setLine4] = useState(true);
 
   useEffect(() => {
     async function getTotalData1(layer) {
       try {
         const data = await fetch(
           listFilter[filter] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+            ? `${BASE_URL_DEV}/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
             : listFilter[filter] === "Daily"
-            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=day`
-            : `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=month`
-        )
-        
-        const res = await data.json()
+              ? `${BASE_URL_DEV}/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=day`
+              : `${BASE_URL_DEV}/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=month`,
+        );
+
+        const res = await data.json();
         const layer1History = res.dataset.source
           .map((a) => a[3])
           .slice(1)
-          .filter((a) => a !== "-")
+          .filter((a) => a !== "-");
         setTotalDataLayer1({
-          xAxis: listFilter[filter] === "Daily" ? res.dataset.source.map((a) => moment(a[0]).format("dddd DD MMM YYYY")).slice(1) : res.dataset.source.map((a) => a[1]).slice(1),
+          xAxis:
+            listFilter[filter] === "Daily"
+              ? res.dataset.source
+                  .map((a) => moment(a[0]).format("dddd DD MMM YYYY"))
+                  .slice(1)
+              : res.dataset.source.map((a) => a[1]).slice(1),
           yAxis1: res.dataset.source
             .map((a) => a[3])
             .slice(1)
@@ -306,9 +312,9 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           yAxis2: [
             ...layer1History.map((a, i) => {
               if (i < layer1History.length - 1) {
-                return ""
+                return "";
               } else {
-                return a
+                return a;
               }
             }),
             ...res.dataset.source
@@ -316,26 +322,26 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               .slice(1)
               .filter((a) => a !== "-"),
           ],
-        })
+        });
       } catch (error) {
-        console.log("error di forecast", error)
+        console.log("error di forecast", error);
       }
     }
     async function getTotalData2(layer) {
       try {
         const data = await fetch(
           listFilter[filter] === "Hourly"
-            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
+            ? `${BASE_URL_DEV}/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
             : listFilter[filter] === "Daily"
-            ? `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=day`
-            : `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=month`
-        )
+              ? `${BASE_URL_DEV}/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=day`
+              : `${BASE_URL_DEV}/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=month`,
+        );
 
-        const res = await data.json()
+        const res = await data.json();
         const layer1History = res.dataset.source
           .map((a) => a[3])
           .slice(1)
-          .filter((a) => a !== "-")
+          .filter((a) => a !== "-");
         setTotalDataLayer2({
           xAxis: res.dataset.source
             .map((a) => res.dataset.source.map((a) => a[1]).slice(1))
@@ -347,9 +353,9 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           yAxis2: [
             ...layer1History.map((a, i) => {
               if (i < layer1History.length - 1) {
-                return ""
+                return "";
               } else {
-                return a
+                return a;
               }
             }),
             ...res.dataset.source
@@ -357,20 +363,20 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               .slice(1)
               .filter((a) => a !== "-"),
           ],
-        })
+        });
       } catch (error) {
-        console.log("error di forecast", error)
+        console.log("error di forecast", error);
       }
     }
     if (layer1) {
-      getTotalData1(layer1)
+      getTotalData1(layer1);
     }
     if (layer2) {
-      getTotalData2(layer2)
+      getTotalData2(layer2);
     } else {
-      setTotalDataLayer2()
+      setTotalDataLayer2();
     }
-  }, [layer1, layer2, filter])
+  }, [layer1, layer2, filter]);
 
   return (
     <div className={`${styles.container}`}>
@@ -457,7 +463,7 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                       line1,
                       line2,
                       line3,
-                      line4
+                      line4,
                     )
                   : option(
                       "tes 1",
@@ -468,7 +474,7 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                       line1,
                       line2,
                       line3,
-                      line4
+                      line4,
                     )
               }
               style={{ height: "100%" }}
@@ -479,16 +485,16 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
         </>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default ForecastingCarbonEmission
+export default ForecastingCarbonEmission;
 
 function Legend({ line, setLine, label, svg }) {
   return (
     <div
       onClick={() => {
-        setLine(!line)
+        setLine(!line);
       }}
       style={{ display: "flex", alignItems: "center" }}
     >
@@ -501,5 +507,5 @@ function Legend({ line, setLine, label, svg }) {
       />
       {label}
     </div>
-  )
+  );
 }

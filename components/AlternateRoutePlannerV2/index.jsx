@@ -21,6 +21,8 @@ import { useSharedState } from "../../context/SharedStateContext";
 import { FormControl, Select, MenuItem } from "@mui/material";
 import { ROUTE_COLORS } from "./constant";
 import { OutlineBoundaryGlobal } from "@/utils/formatter";
+import { VaranasiOverlayMap } from "..";
+import { MapDisclaimer } from "../CrowdFlowRate/element";
 const RoadPlanner = () => {
   const [direction, setDirection] = useState(null);
   const [mapDirectionDriving, setMapDirectionDriving] = useState(null);
@@ -107,9 +109,8 @@ const RoadPlanner = () => {
             origin: startPoint,
             destination: endPoint,
           };
-          const drivingResult = await postRoutePlannerAlternatifeFunction(
-            payload
-          );
+          const drivingResult =
+            await postRoutePlannerAlternatifeFunction(payload);
           if (!isMounted) return;
 
           const amenitiesGeoJSON = {
@@ -141,9 +142,8 @@ const RoadPlanner = () => {
             city: sharedValue,
             stops: `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`,
           };
-          const esriResult = await postRoutePlannerAlternatifeFunctionV3(
-            payload
-          );
+          const esriResult =
+            await postRoutePlannerAlternatifeFunctionV3(payload);
 
           if (!isMounted) return;
           console.log("✅ V3 ESRI Result:", esriResult);
@@ -221,7 +221,6 @@ const RoadPlanner = () => {
         };
         const res = await postSpaceSyntaxFunction(param);
         setApiGeoJson(res.data);
-        // setSyntaxData(res.data)
       } catch (err) {
         console.error("API error:", err);
       }
@@ -254,6 +253,7 @@ const RoadPlanner = () => {
       mapboxAccessToken={token}
       onClick={handleMapClick}
     >
+      <VaranasiOverlayMap left={"80px"} bottom={"40px"} />
       <OutlineBoundaryGlobal />
       <NavigationControl
         position="bottom-left"
@@ -639,6 +639,11 @@ const RoadPlanner = () => {
           commonMapView
         )}
       </div>
+
+      <MapDisclaimer>
+        Displayed route lines may not precisely align with underlying base map
+        roads due to differences in data sources and resolution.
+      </MapDisclaimer>
 
       {startPoint && endPoint ? (
         <Summary

@@ -1,4 +1,5 @@
 // context/SharedStateContext.js
+import { BASE_URL_DENSITY, BASE_URL_DEV } from "@/api/saga";
 import React, { createContext, useState, useContext, useEffect } from "react";
 import Cookies from "universal-cookie";
 
@@ -17,7 +18,7 @@ export const SharedStateProvider = ({ children }) => {
         // First request for city details
         const formattedCity = sharedValue.toLowerCase().replace(/\s+/g, "_");
         const cityResponse = await fetch(
-          `https://api.gaudt.com/frontend/config?value=${formattedCity}`
+          `${BASE_URL_DEV}/frontend/config?value=${formattedCity}`,
         );
 
         if (!cityResponse.ok) {
@@ -30,16 +31,11 @@ export const SharedStateProvider = ({ children }) => {
         // Second request for user ID
         try {
           const userIDgenerate = await fetch(
-            `https://api-dev.gaudt.com/pmvt/get_userid_from_cache`
+            `${BASE_URL_DENSITY}/crowd/generate_user_id`,
           );
-
-          if (!userIDgenerate.ok) {
-            throw new Error("Failed to fetch user ID");
-          }
-
-          const userID = await userIDgenerate.json();
-          if (userID.message) {
-            setUserID(parseInt(userID.message)); // Parse only if it's a valid number
+          const response = await userIDgenerate.text();
+          if (response) {
+            setUserID(response); // Parse only if it's a valid number
           } else {
             console.error("User ID message is not available or invalid.");
             setUserID(0); // Or handle it as appropriate
@@ -49,7 +45,10 @@ export const SharedStateProvider = ({ children }) => {
           setUserID(0); // Set to default or handle it as appropriate
         }
       } catch (error) {
-        console.error("Error fetching data:", error);
+        console.error(
+          "Error fetching data:",
+          error.data || error.message || error,
+        );
       }
     };
 

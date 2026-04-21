@@ -1,10 +1,11 @@
-import React, {useState, useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import { LoadingScreen } from "..";
 import PDFViewer from "./PDFViewer";
-import axios from 'axios'
-import {DownloadWrapper} from './element'
-import Image from 'next/image'
+import axios from "axios";
+import { DownloadWrapper } from "./element";
+import Image from "next/image";
 import { useSharedState } from "../../context/SharedStateContext";
+import { BASE_URL_DEV } from "../../api/saga";
 
 const IndexPage = () => {
   let renderedPdf;
@@ -18,7 +19,7 @@ const IndexPage = () => {
   useEffect(() => {
     const getPDFData = async () => {
       // can be web URL
-      const url = `https://api.gaudt.com/reports/getinsights?city=${
+      const url = `${BASE_URL_DEV}/reports/getinsights?city=${
         sharedValue ?? "Jakarta"
       }`;
 

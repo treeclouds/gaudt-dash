@@ -16,6 +16,8 @@ import Image from "next/image";
 import { useSharedState } from "../../context/SharedStateContext";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
 import { OutlineBoundaryGlobal } from "@/utils/formatter";
+import { VaranasiOverlayMap } from "..";
+import { MapDisclaimer } from "../CrowdFlowRate/element";
 
 // Move transitVehicle outside component to prevent recreation on every render
 const transitVehicle = [
@@ -46,7 +48,7 @@ const RouteDiversionAnalyzer = () => {
   const [currentPolygonPoints, setCurrentPolygonPoints] = useState([]);
   const [currentLinePoints, setCurrentLinePoints] = useState([]);
   const [currentStraightLinePoints, setCurrentStraightLinePoints] = useState(
-    []
+    [],
   );
 
   // Interactive drawing states
@@ -64,7 +66,7 @@ const RouteDiversionAnalyzer = () => {
         drawnPolygons.length +
         drawnPoints.length +
         drawnStraightLines.length ===
-      3
+      9999
     );
   }, [
     drawnCircles,
@@ -102,12 +104,12 @@ const RouteDiversionAnalyzer = () => {
     { label: "Transit", value: "transit" },
   ]);
   const [miniReload, setMiniReload] = useState(false);
-  const [isClick, setIsClick] = useState(false);
+  const [isClick, setIsClick] = useState(true);
   const [origin, setOrigin] = useState(null);
   const [destination, setDestination] = useState(null);
   // Point placement mode
   const [isPlacingPoint, setIsPlacingPoint] = useState(false);
-
+  const [mapReady, setMapReady] = useState(false);
   const getModeIconPath = (mode) => {
     switch (mode) {
       case "BUS":
@@ -139,7 +141,7 @@ const RouteDiversionAnalyzer = () => {
         };
         let payload2 = generateGeoJSONWithBarriers(
           sharedValue,
-          `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`
+          `${startPoint[1]},${startPoint[0]};${endPoint[1]},${endPoint[0]}`,
         );
 
         console.log("Payload for direction API:", payload2);
@@ -252,7 +254,7 @@ const RouteDiversionAnalyzer = () => {
     coordinates,
     type,
     color = "#ff0000",
-    fillColor = "rgba(255, 0, 0, 0.1)"
+    fillColor = "rgba(255, 0, 0, 0.1)",
   ) => {
     const map = mapRef.current?.getMap();
     if (!map) return;
@@ -326,7 +328,7 @@ const RouteDiversionAnalyzer = () => {
     type,
     color,
     fillColor,
-    isSelected = false
+    isSelected = false,
   ) => {
     const map = mapRef.current?.getMap();
     if (!map) return;
@@ -468,14 +470,14 @@ const RouteDiversionAnalyzer = () => {
       map.setPaintProperty(
         shapeId,
         "line-color",
-        isSelected ? "#ff0000" : getShapeColor(shapeId)
+        isSelected ? "#ff0000" : getShapeColor(shapeId),
       );
       map.setPaintProperty(shapeId, "line-width", isSelected ? 4 : 3);
     } else if (layer.type === "circle") {
       map.setPaintProperty(
         shapeId,
         "circle-color",
-        isSelected ? "#ff0000" : getShapeColor(shapeId)
+        isSelected ? "#ff0000" : getShapeColor(shapeId),
       );
       map.setPaintProperty(shapeId, "circle-radius", isSelected ? 8 : 6);
     }
@@ -751,7 +753,7 @@ const RouteDiversionAnalyzer = () => {
   const finishStraightLine = () => {
     if (currentStraightLinePoints.length < 2) {
       alert(
-        "A straight line needs at least 2 points. Click more points on the map."
+        "A straight line needs at least 2 points. Click more points on the map.",
       );
       return;
     }
@@ -809,7 +811,7 @@ const RouteDiversionAnalyzer = () => {
   const deleteSelectedShape = () => {
     if (!selectedShapeId) {
       alert(
-        'Please select a shape first by clicking "Select Shape" and then clicking on a shape.'
+        'Please select a shape first by clicking "Select Shape" and then clicking on a shape.',
       );
       return;
     }
@@ -830,21 +832,21 @@ const RouteDiversionAnalyzer = () => {
       // Remove from state arrays
       if (selectedShapeId.includes("circle")) {
         setDrawnCircles((prev) =>
-          prev.filter((circle) => circle.id !== selectedShapeId)
+          prev.filter((circle) => circle.id !== selectedShapeId),
         );
       } else if (selectedShapeId.includes("square")) {
         setDrawnSquares((prev) =>
-          prev.filter((square) => square.id !== selectedShapeId)
+          prev.filter((square) => square.id !== selectedShapeId),
         );
       } else if (selectedShapeId.includes("polygon")) {
         setDrawnPolygons((prev) =>
-          prev.filter((polygon) => polygon.id !== selectedShapeId)
+          prev.filter((polygon) => polygon.id !== selectedShapeId),
         );
       } else if (selectedShapeId.includes("point")) {
         setDrawnPoints((prev) => prev.filter((p) => p.id !== selectedShapeId));
       } else if (selectedShapeId.includes("straightline")) {
         setDrawnStraightLines((prev) =>
-          prev.filter((line) => line.id !== selectedShapeId)
+          prev.filter((line) => line.id !== selectedShapeId),
         );
       }
 
@@ -985,7 +987,7 @@ const RouteDiversionAnalyzer = () => {
             coordinates,
             drawingType,
             color,
-            fillColor
+            fillColor,
           );
         }
       };
@@ -1026,7 +1028,7 @@ const RouteDiversionAnalyzer = () => {
             coordinates,
             drawingType,
             color,
-            fillColor
+            fillColor,
           );
         }
       };
@@ -1137,7 +1139,7 @@ const RouteDiversionAnalyzer = () => {
         if (displayRoadMode && !isInteractiveDrawing) {
           if (isInsideShape) {
             alert(
-              "You can't click here. This area is covered by an existing shape."
+              "You can't click here. This area is covered by an existing shape.",
             );
             return;
           }
@@ -1230,6 +1232,7 @@ const RouteDiversionAnalyzer = () => {
       };
     }
   }, [
+    mapReady,
     isInteractiveDrawing,
     drawingType,
     dragStart,
@@ -1293,10 +1296,12 @@ const RouteDiversionAnalyzer = () => {
         zoom: viewport.zoom,
         maxZoom: 15,
       }}
-      style={{ height: "94vh", width: "100vw" }}
+      onLoad={() => setMapReady(true)}
+      style={{ height: "87.5vh", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
     >
+      <VaranasiOverlayMap bottom={"10px"} left={"300px"} />
       <OutlineBoundaryGlobal />
       <NavigationControl
         position="bottom-left"
@@ -1392,8 +1397,8 @@ const RouteDiversionAnalyzer = () => {
       <div
         style={{
           position: "absolute",
-          bottom: 10,
-          left: 10,
+          bottom: 40,
+          left: 30,
           zIndex: 1000,
           background: "white",
           padding: "10px",
@@ -1403,16 +1408,75 @@ const RouteDiversionAnalyzer = () => {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          {/* Road Display Button */}
+          <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
+            <div
+              style={{
+                fontSize: "14px",
+                fontWeight: "bold",
+                marginBottom: "2px",
+              }}
+            >
+              Route Selection
+            </div>
+            <div
+              style={{
+                fontSize: "11px",
+                color: "#9ca3af",
+                marginBottom: "8px",
+              }}
+            >
+              Select start and end point to compare routes
+            </div>
+            <button
+              onClick={() => {
+                console.log("Toggling road display mode");
+                setDisplayRoadMode(!displayRoadMode);
+                setIsInteractiveDrawing(false);
+                setDrawingType(null);
+                setSelectionMode(false);
+                setIsDrawingPolygon(false);
+                if (tempPolygonId) cancelPolygon();
+                if (!displayRoadMode) {
+                  setStartPoint(null);
+                  setEndPoint(null);
+                  setClickMode("start");
+                }
+              }}
+              style={{
+                padding: "6px 10px",
+                backgroundColor: displayRoadMode ? "#dc3545" : "#6f42c1",
+                color: "white",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+                fontSize: "12px",
+                width: "100%",
+              }}
+            >
+              🛣️ {displayRoadMode ? "Stop Generate Route" : "Click to Start"}
+            </button>
+          </div>
+
           {/* Draw Shape Buttons */}
           <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
             <div
               style={{
                 fontSize: "14px",
                 fontWeight: "bold",
-                marginBottom: "6px",
+                marginBottom: "2px",
               }}
             >
-              Draw Shape
+              Add Shape
+            </div>
+            <div
+              style={{
+                fontSize: "11px",
+                color: "#9ca3af",
+                marginBottom: "8px",
+              }}
+            >
+              Mark road closures or hazards on the map.
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
               {/* Circle Button */}
@@ -1432,8 +1496,8 @@ const RouteDiversionAnalyzer = () => {
                   backgroundColor: DISABLED_ALL
                     ? "#ccc"
                     : isInteractiveDrawing && drawingType === "circle"
-                    ? "#005a8b"
-                    : "#007cbf",
+                      ? "#005a8b"
+                      : "#007cbf",
                   color: DISABLED_ALL ? "#999" : "white",
                   border: "none",
                   borderRadius: "6px",
@@ -1476,16 +1540,16 @@ const RouteDiversionAnalyzer = () => {
                   backgroundColor: DISABLED_ALL
                     ? "#ccc"
                     : isDrawingPolygon
-                    ? "#ccc"
-                    : "#ff6b35",
+                      ? "#ccc"
+                      : "#ff6b35",
                   color: DISABLED_ALL ? "#999" : "white",
                   border: "none",
                   borderRadius: "6px",
                   cursor: DISABLED_ALL
                     ? "not-allowed"
                     : isDrawingPolygon
-                    ? "not-allowed"
-                    : "pointer",
+                      ? "not-allowed"
+                      : "pointer",
                   fontSize: "11px",
                   flex: "1",
                   minWidth: "60px",
@@ -1521,8 +1585,8 @@ const RouteDiversionAnalyzer = () => {
                   backgroundColor: DISABLED_ALL
                     ? "#ccc"
                     : isPlacingPoint
-                    ? "#e11d48"
-                    : "#ef4444",
+                      ? "#e11d48"
+                      : "#ef4444",
                   color: DISABLED_ALL ? "#999" : "white",
                   border: "none",
                   borderRadius: "6px",
@@ -1563,8 +1627,8 @@ const RouteDiversionAnalyzer = () => {
                   backgroundColor: DISABLED_ALL
                     ? "#ccc"
                     : isDrawingStraightLine
-                    ? "#ccc"
-                    : "#ffa500",
+                      ? "#ccc"
+                      : "#ffa500",
                   color: DISABLED_ALL ? "#999" : "white",
                   border: "none",
                   borderRadius: "6px",
@@ -1666,72 +1730,25 @@ const RouteDiversionAnalyzer = () => {
             )}
           </div>
 
-          {/* Road Display Button */}
-          <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
-            <div
-              style={{
-                fontSize: "14px",
-                fontWeight: "bold",
-                marginBottom: "6px",
-              }}
-            >
-              Route
-            </div>
-            <button
-              onClick={() => {
-                console.log("Toggling road display mode");
-                setDisplayRoadMode(!displayRoadMode);
-                setIsInteractiveDrawing(false);
-                setDrawingType(null);
-                setSelectionMode(false);
-                setIsDrawingPolygon(false);
-                if (tempPolygonId) cancelPolygon();
-                if (!displayRoadMode) {
-                  setStartPoint(null);
-                  setEndPoint(null);
-                  setClickMode("start");
-                }
-              }}
-              style={{
-                padding: "6px 10px",
-                backgroundColor: displayRoadMode ? "#dc3545" : "#6f42c1",
-                color: "white",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-                fontSize: "12px",
-                width: "100%",
-              }}
-            >
-              🛣️{" "}
-              {displayRoadMode
-                ? "Stop Generate diversion"
-                : "Generate diversion"}
-            </button>
-            {displayRoadMode && (
-              <div
-                style={{ fontSize: "11px", color: "#666", marginTop: "4px" }}
-              >
-                Click two points on map to show route
-                <br />
-                Mode:{" "}
-                {clickMode === "start"
-                  ? "Select start point"
-                  : "Select end point"}
-              </div>
-            )}
-          </div>
-
           {/* Edit Shape Buttons */}
           <div style={{ borderBottom: "1px solid #eee", paddingBottom: "8px" }}>
             <div
               style={{
                 fontSize: "14px",
                 fontWeight: "bold",
-                marginBottom: "6px",
+                marginBottom: "2px",
               }}
             >
-              Edit Shape
+              Manage Shape
+            </div>
+            <div
+              style={{
+                fontSize: "11px",
+                color: "#9ca3af",
+                marginBottom: "8px",
+              }}
+            >
+              Select a shape to move or delete it.
             </div>
             <div style={{ display: "flex", gap: "4px" }}>
               <button
@@ -1811,17 +1828,11 @@ const RouteDiversionAnalyzer = () => {
                       ...drawnPoints,
                       ...drawnStraightLines,
                     ].forEach((shape) => {
-                      if (map.getLayer(`${shape.id}-fill`)) {
+                      if (map.getLayer(`${shape.id}-fill`))
                         map.removeLayer(`${shape.id}-fill`);
-                      }
-                      if (map.getLayer(shape.id)) {
-                        map.removeLayer(shape.id);
-                      }
-                      if (map.getSource(shape.id)) {
-                        map.removeSource(shape.id);
-                      }
+                      if (map.getLayer(shape.id)) map.removeLayer(shape.id);
+                      if (map.getSource(shape.id)) map.removeSource(shape.id);
                     });
-
                     if (tempShapeId) removeTempShape(tempShapeId);
                     if (tempPolygonId) cancelPolygon();
                     if (straightLineTempId) cancelStraightLine();
@@ -1850,38 +1861,6 @@ const RouteDiversionAnalyzer = () => {
               >
                 🗑️ Clear All
               </button>
-              {/* <button
-                onClick={() => {
-                  const geoJsonCollection = generateGeoJSONWithBarriers();
-                  console.log("=== GEOJSON FEATURECOLLECTION ===");
-                  console.log(JSON.stringify(geoJsonCollection, null, 2));
-                  console.log(geoJsonCollection);
-                  console.log("=====================================");
-                  console.log("Individual shape data:");
-                  console.log("Circles:", drawnCircles);
-                  console.log("Squares:", drawnSquares);
-                  console.log("Polygons:", drawnPolygons);
-                  console.log("Selected shape:", selectedShapeId);
-                  console.log(
-                    "Total shapes:",
-                    drawnCircles.length +
-                      drawnSquares.length +
-                      drawnPolygons.length
-                  );
-                }}
-                style={{
-                  padding: "6px 8px",
-                  backgroundColor: "#17a2b8",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "4px",
-                  cursor: "pointer",
-                  fontSize: "11px",
-                  flex: "1",
-                }}
-              >
-                📊 Debug
-              </button> */}
             </div>
           </div>
         </div>
@@ -1907,12 +1886,12 @@ const RouteDiversionAnalyzer = () => {
           {isInteractiveDrawing
             ? `Drawing ${drawingType}`
             : isDrawingPolygon
-            ? `Drawing Polygon (${polygonPoints.length} pts)`
-            : displayRoadMode
-            ? "Road Display"
-            : selectionMode
-            ? "Shape Selection"
-            : "None"}
+              ? `Drawing Polygon (${polygonPoints.length} pts)`
+              : displayRoadMode
+                ? "Road Display"
+                : selectionMode
+                  ? "Shape Selection"
+                  : "None"}
           <br />
           {(startPoint || endPoint) && (
             <>
@@ -1974,6 +1953,10 @@ const RouteDiversionAnalyzer = () => {
       </div>
 
       <Summary direction={direction} direction2={direction2} />
+      <MapDisclaimer>
+        Displayed route lines may not precisely align with underlying base map
+        roads due to differences in data sources and resolution.
+      </MapDisclaimer>
     </div>
   );
 };

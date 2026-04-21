@@ -1,8 +1,9 @@
 import axios from "axios";
 
 export const BASE_URL = "https://api.mapbox.com/isochrone/v1";
-export const BASE_URL_DEV = "https://api.gaudt.com";
-export const BASE_URL_DENSITY = "https://api-dev.gaudt.com";
+
+export const BASE_URL_DEV = "https://api.gaudt.org";
+export const BASE_URL_DENSITY = "https://api-dev.gaudt.org";
 // export const BASE_URL_DENSITY = 'http://ec2-13-229-199-247.ap-southeast-1.compute.amazonaws.com'
 
 export async function getDataAffordability() {
@@ -10,19 +11,19 @@ export async function getDataAffordability() {
     axios
       .all([
         axios.get(
-          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw_v2.geojson"
+          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-pusat-rw_v2.geojson",
         ),
         axios.get(
-          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-selatan-rw_v2.geojson"
+          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-selatan-rw_v2.geojson",
         ),
         axios.get(
-          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-barat-rw_v2.geojson"
+          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-barat-rw_v2.geojson",
         ),
         axios.get(
-          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-timur-rw_v2.geojson"
+          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-timur-rw_v2.geojson",
         ),
         axios.get(
-          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-utara-rw_v2.geojson"
+          "https://nksg-public.s3.ap-southeast-1.amazonaws.com/gaudt_jakarta_cust01/hnt_data/jakarta-utara-rw_v2.geojson",
         ),
       ])
       .then(
@@ -36,11 +37,11 @@ export async function getDataAffordability() {
             data2.data.features,
             data3.data.features,
             data4.data.features,
-            data5.data.features
+            data5.data.features,
           );
           console.log("REUSLT", result);
           resolve(result);
-        })
+        }),
       )
       .catch((err) => {
         resolve(err);
@@ -53,7 +54,7 @@ export async function getIsochroneJsonFunction(payload, token) {
     axios
       .get(
         `${BASE_URL}/mapbox/${payload.mode}/${payload.location}?contours_minutes=${payload.time}&polygons=true&denoise=1&access_token=${token}`,
-        {}
+        {},
       )
       .then((res) => {
         resolve(res);
@@ -76,7 +77,7 @@ export async function getPeakTravelTime({
         axios
           .get(
             `${BASE_URL_DEV}/pmvt/cp/getodtrend?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&origin=${origin}&destination=${destination}`,
-            {}
+            {},
           )
           .then((res) => {
             resolve(res);
@@ -91,7 +92,7 @@ export async function getPeakTravelTime({
         axios
           .get(
             `${BASE_URL_DEV}/pmvt/cp/getodtrend?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}`,
-            {}
+            {},
           )
           .then((res) => {
             resolve(res);
@@ -111,14 +112,14 @@ export async function getCountOriginDestination(
   origin,
   destination,
   transport,
-  time
+  time,
 ) {
   try {
     return new Promise(async (resolve) => {
       axios
         .get(
           `${BASE_URL_DEV}/pmvt/cp/getdata?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&origin=${origin}&destination=${destination}`,
-          {}
+          {},
         )
         .then((res) => {
           resolve(res);
@@ -138,7 +139,7 @@ export async function getDataModeSplit(time) {
       axios
         .get(
           `${BASE_URL_DEV}/pmvt/cp/getmodesplit?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00`,
-          {}
+          {},
         )
         .then((res) => {
           resolve(res);
@@ -159,7 +160,7 @@ export async function getTravelTime({ origin, destination, transport, time }) {
         axios
           .get(
             `${BASE_URL_DEV}/pmvt/cp/getodtraveltime?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}&origin=${origin[0]}&destination=${destination[0]}`,
-            {}
+            {},
           )
           .then((res) => {
             resolve(res);
@@ -174,7 +175,7 @@ export async function getTravelTime({ origin, destination, transport, time }) {
         axios
           .get(
             `${BASE_URL_DEV}/pmvt/cp/getodtraveltime?city=Jakarta&starttime=${time[0]}%2B07:00&endtime=${time[1]}%2B07:00&mode=${transport}`,
-            {}
+            {},
           )
           .then((res) => {
             resolve(res);
@@ -196,7 +197,7 @@ export async function getPOIFunction(payload, token) {
     axios
       .get(
         `${BASE_URL_DEV}/hnt/getnearbypois?coordinates=${payload.location}&radius=${payload.radius}&limit=${payload.limit}&dedupe=1&layers=poi_label`,
-        {}
+        {},
       )
       .then((res) => {
         resolve(res);
@@ -225,7 +226,7 @@ export async function getDirectionAPIFunction(start, end, mode) {
     axios
       .get(
         `${BASE_URL_DEV}/nkroute_dev?start=${start}&end=${end}&mode=${mode}`,
-        {}
+        {},
       )
       //  .get("http://api-dev.gaudt.com/nkroute_dev?start=-6.169824990762937,106.90066337585449&end=-6.2774195885844435,106.79861068725587&mode=transit",{})
       .then((res) => {
@@ -237,29 +238,87 @@ export async function getDirectionAPIFunction(start, end, mode) {
   });
 }
 
+const CITY_BBOX = {
+  jakarta: "106.585442,-6.365212,107.368706,-5.946418",
+  newYork: "-74.25909,40.477399,-73.700180,40.917577",
+  singapore: "103.6057,1.1644,104.0858,1.4705",
+  "ind-varanasi": "82.9563,25.2644,83.0741,25.3900",
+};
+
+const CITY_BBOX_GOOGLE = {
+  jakarta: [106.585442, -6.365212, 107.368706, -5.946418],
+  bali: [114.4336, -8.8498, 115.7139, -8.0952],
+  singapore: [103.6057, 1.1644, 104.0858, 1.4705],
+  "ind-varanasi": [82.9563, 25.2644, 83.0741, 25.39],
+  new_york: [-74.2591, 40.4774, -73.7002, 40.9176],
+  london: [-0.5104, 51.2868, 0.334, 51.6919],
+  manchester: [-2.3276, 53.3444, -2.128, 53.5444],
+  hanoi: [105.7334, 20.9, 106.0069, 21.1],
+  manila: [120.95, 14.35, 121.2, 14.77],
+  kuala_lumpur: [101.55, 3.05, 101.85, 3.3],
+  chiyoda: [139.73, 35.67, 139.79, 35.71],
+  tokyo: [139.57, 35.52, 139.92, 35.82],
+  "tnt-pos": [-61.55, 10.55, -61.35, 10.75],
+  global: [103.6057, 1.1644, 104.0858, 1.4705], // fallback singapore
+};
+export async function getGoogleSuggestionFunction(payload, city = "jakarta") {
+  const [minLng, minLat, maxLng, maxLat] =
+    CITY_BBOX_GOOGLE[city] ?? CITY_BBOX_GOOGLE.global;
+
+  const locationRestriction = {
+    rectangle: {
+      low: { latitude: minLat, longitude: minLng },
+      high: { latitude: maxLat, longitude: maxLng },
+    },
+  };
+
+  return new Promise(async (resolve) => {
+    axios
+      .post(
+        `https://places.googleapis.com/v1/places:autocomplete`,
+        {
+          input: payload.name,
+          locationRestriction,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-Goog-Api-Key": process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY,
+          },
+        },
+      )
+      .then((res) => resolve(res))
+      .catch((err) => resolve(err));
+  });
+}
+
+export async function getGooglePlaceDetailFunction(placeId) {
+  return new Promise(async (resolve) => {
+    axios
+      .get(`https://places.googleapis.com/v1/places/${placeId}`, {
+        headers: {
+          "Content-Type": "application/json",
+          "X-Goog-Api-Key": process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY,
+          "X-Goog-FieldMask": "id,displayName,location",
+        },
+      })
+      .then((res) => resolve(res))
+      .catch((err) => resolve(err));
+  });
+}
+
 export async function getDataAccessibilityFunction(payload, city = "jakarta") {
-  let jakarta = "106.585442,-6.365212,107.368706,-5.946418";
-  let newYork = "-74.25909,40.477399,-73.700180,40.917577";
+  const bbox = CITY_BBOX[city] ?? CITY_BBOX.jakarta;
 
   return new Promise(async (resolve) => {
     axios
       .get(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${
-          payload.name
-        }.json?bbox=${city === "jakarta" ? jakarta : newYork}&access_token=${
-          payload.token
-        }`,
-        {}
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${payload.name}.json?bbox=${bbox}&access_token=${payload.token}`,
       )
-      .then((res) => {
-        resolve(res);
-      })
-      .catch((err) => {
-        resolve(err);
-      });
+      .then((res) => resolve(res))
+      .catch((err) => resolve(err));
   });
 }
-
 export async function getReverseGeocodingFunction(payload) {
   try {
     const res = await axios.get(
@@ -268,7 +327,7 @@ export async function getReverseGeocodingFunction(payload) {
         params: {
           access_token: payload.token,
         },
-      }
+      },
     );
     return res;
   } catch (error) {
@@ -291,7 +350,7 @@ export async function getGoodCitySuggestionFunction(payload, city = "jakarta") {
 }
 export async function getNewGoodCitySuggestionFunction(
   city = "new_york",
-  level = "nta"
+  level = "nta",
 ) {
   return new Promise(async (resolve) => {
     axios
@@ -309,7 +368,7 @@ export async function getCoordinateAccessibilityFunction(payload) {
     axios
       .get(
         `https://api.mapbox.com/search/searchbox/v1/retrieve/${payload.metaID}?session_token=${payload.session}&access_token=${payload.token}`,
-        {}
+        {},
       )
       .then((res) => {
         resolve(res);
@@ -337,7 +396,7 @@ export async function getCountHeatMapFunction(mode) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=${mode}&limit=12`
+        `${BASE_URL_DEV}/pmvt/cp/getdata?city=Jakarta&starttime=2023-04-01%2000:00:00%2B07:00&endtime=2023-04-28%2023:59:59%2B07:00&mode=${mode}&limit=12`,
       )
       .then((res) => {
         resolve(res);
@@ -385,7 +444,7 @@ export async function getChoroplethDataFunction(levelType, city = "new_york") {
 
 export async function getChoroplethPointDataFunction(
   levelType,
-  city = "new_york"
+  city = "new_york",
 ) {
   return new Promise(async (resolve) => {
     // Build base URL
@@ -436,9 +495,9 @@ export async function getWalkScoreFunction(lat, lon, address, apiKey) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `https://api.gaudt.com/acc/walkscore?address=${encodeURIComponent(
-          address
-        )}&lat=${lat}&lon=${lon}&transit=1&bike=1&wsapikey=${apiKey}&f=json`
+        `${BASE_URL_DEV}/acc/walkscore?address=${encodeURIComponent(
+          address,
+        )}&lat=${lat}&lon=${lon}&transit=1&bike=1&wsapikey=${apiKey}&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -454,8 +513,8 @@ export async function getSearchResultFunction(address, city = "new_york") {
     axios
       .get(
         `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${encodeURIComponent(
-          address
-        )}&f=json`
+          address,
+        )}&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -496,12 +555,12 @@ export async function getPOICategorySimulationFunction(city = "new_york") {
 
 export async function getSimulationAccesibilityScoreFunction(
   coordinate,
-  city = "new_york"
+  city = "new_york",
 ) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&coordinates=${coordinate}&type=accessibility&f=json`
+        `${BASE_URL_DEV}/goodcity/score?city=${city}&coordinates=${coordinate}&type=accessibility&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -514,12 +573,12 @@ export async function getSimulationAccesibilityScoreFunction(
 
 export async function getVersion2SimulationAccesibilityScoreFunction(
   coordinate,
-  city = "singapore"
+  city = "singapore",
 ) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&coordinates=${coordinate}&radius=400&type=accessibility_${city}&f=json`
+        `${BASE_URL_DEV}/goodcity/score?city=${city}&coordinates=${coordinate}&radius=400&type=accessibility_${city}&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -532,12 +591,12 @@ export async function getVersion2SimulationAccesibilityScoreFunction(
 
 export async function getNewVersion3SimulationAccesibilityScoreFunction(
   coordinate,
-  city = "singapore"
+  city = "singapore",
 ) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/getgapscore?city=${city}&coordinates=${coordinate}&f=json`
+        `${BASE_URL_DEV}/goodcity/getgapscore?city=${city}&coordinates=${coordinate}&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -551,12 +610,12 @@ export async function getNewVersion3SimulationAccesibilityScoreFunction(
 export async function getPOIIconBuildingSimulation(
   coordinate,
   city = "new_york",
-  radius = 800
+  radius = 800,
 ) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?coordinates=${coordinate}&radius=${radius}&type=accessibility&f=json&city=${city}`
+        `${BASE_URL_DEV}/goodcity/score?coordinates=${coordinate}&radius=${radius}&type=accessibility&f=json&city=${city}`,
       )
       .then((res) => {
         resolve(res);
@@ -574,13 +633,13 @@ const type = "restaurant"; // Type of places to search for
 
 export async function getSummaryDetailNewGoodCityFunction(
   location,
-  city = "new_york"
+  city = "new_york",
 ) {
   const encodedLocation = encodeURIComponent(location);
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${encodedLocation}&f=json`
+        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${encodedLocation}&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -673,18 +732,6 @@ export async function getHAZListFunction(location = "tnt-pos") {
   return new Promise(async (resolve) => {
     axios
       .get(`${BASE_URL_DEV}/haz/usecase?city=${location}`)
-      .then((res) => {
-        resolve(res);
-      })
-      .catch((err) => {
-        resolve(err);
-      });
-  });
-}
-export async function getUserIDCacheFunction() {
-  return new Promise(async (resolve) => {
-    axios
-      .get(`${BASE_URL_DENSITY}/pmvt/get_userid_from_cache`, {})
       .then((res) => {
         resolve(res);
       })
@@ -835,7 +882,7 @@ export async function getMultiModalAccessFunctions(payload) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/hnt/getisochrone?mode=${payload.mode}&coordinates=${payload.location}&contours_minutes=${payload.time}&polygons=true&denoise=1`
+        `${BASE_URL_DEV}/hnt/getisochrone?mode=${payload.mode}&coordinates=${payload.location}&contours_minutes=${payload.time}&polygons=true&denoise=1`,
       )
       .then((res) => {
         resolve(res);
@@ -850,7 +897,7 @@ export async function getStoredPOIFunction(payload) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/getstoredpois?city=${payload.city}&radius=${payload.radius}&coordinates=${payload.location}`
+        `${BASE_URL_DEV}/goodcity/getstoredpois?city=${payload.city}&radius=${payload.radius}&coordinates=${payload.location}`,
       )
       .then((res) => {
         resolve(res);
@@ -917,12 +964,12 @@ export async function postRoutePlannerAlternatifeFunctionV3(param) {
 
 export async function getDescriptionAmenitiesAccessFunction(
   city = "singapore",
-  page = "amenities-access"
+  page = "amenities-access",
 ) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/placeholder?dashboard=${page}&city=${city}`
+        `${BASE_URL_DEV}/goodcity/placeholder?dashboard=${page}&city=${city}`,
       )
       .then((res) => {
         resolve(res);
@@ -935,12 +982,12 @@ export async function getDescriptionAmenitiesAccessFunction(
 
 export async function getSimulationVaranasiOnlyScoreFunction(
   location = "id_644",
-  city = "singapore"
+  city = "singapore",
 ) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${location}&f=geojson`
+        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${location}&f=geojson`,
       )
       .then((res) => {
         resolve(res);
@@ -1087,7 +1134,7 @@ export async function getUserFilterParameter(payload) {
         headers: {
           "Content-Type": "multipart/form-data",
         },
-      }
+      },
     );
     return res;
   } catch (err) {
@@ -1112,7 +1159,7 @@ export async function getOutlineVaranasiMapFunction() {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=ind-varanasi&level=outer&f=geojson`
+        `${BASE_URL_DEV}/goodcity/score?city=ind-varanasi&level=outer&f=geojson`,
       )
       .then((res) => {
         resolve(res);

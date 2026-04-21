@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react"
-import WeeklyDatePicker from "../../daterange/weekly"
-import ReactEcharts from "echarts-for-react"
+import { useEffect, useState } from "react";
+import WeeklyDatePicker from "../../daterange/weekly";
+import ReactEcharts from "echarts-for-react";
 
 import {
   Body,
@@ -15,53 +15,55 @@ import {
   Header,
   PesonaContainer,
   ScrollBox,
-} from "./element"
-import Image from "next/image"
-import CardChart from "../../CardChart"
-import { DropDown } from "../../inputs/dropdown"
+} from "./element";
+import Image from "next/image";
+import CardChart from "../../CardChart";
+import { DropDown } from "../../inputs/dropdown";
 import {
   dwellBreakdown,
   dwellMedian,
   listdwellAscDsc,
   listdwellBreakdown,
-} from "./dwellTime"
+} from "./dwellTime";
 import {
   TransferFlowBreakdown,
   TransferFlowMedian,
   listTranferFlowAscDsc,
   listTranferFlowBreakdown,
   listTranferFlowBreakdownSt,
-} from "./TransferFlow"
+} from "./TransferFlow";
 import {
   getDwellTimeBreakdown,
   getDwellTimeMedian,
   getLocations,
   getTFFBreakdown,
   getTFFMedian,
-} from "./getAPI"
-import DateObject from "react-date-object"
+} from "./getAPI";
+import DateObject from "react-date-object";
+import { BASE_URL_DEV } from "@/api/saga";
 
-const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"]
+const listCluster = ["Cluster 1", "Cluster 2", "Cluster 3"];
 const InfrastructurePlanning = () => {
   const defaultValue = [
     new DateObject({ year: 2023, month: 3, day: 1 }), // 1st March 2023
     new DateObject({ year: 2023, month: 3, day: 7 }), // 11th March 2023
-  ]
-  const [selectedWeekly, setSelectedWeekly] = useState(defaultValue)
-  const [cluster, setCluster] = useState()
-  const [dwellBreakdownVal, setdwellBreakdownVal] = useState()
-  const [dwellAscDsc, setdwellAscDsc] = useState()
-  const [TranferFlowBreakdownVal, setTranferFlowBreakdownVal] = useState()
-  const [TranferFlowBreakdownSt, setTranferFlowBreakdownSt] = useState()
-  const [TranferFlowBreakdownAscDsc, setTranferFlowBreakdownAscDsc] = useState()
-  const [dwellMedian, setDwellMedian] = useState()
-  const [dwellBreakdown, setDwellBreakdown] = useState()
-  const [TFFMedian, setTFFMedian] = useState()
-  const [TFFBreakdown, setTFFBreakdown] = useState()
-  const [TFFTransport, setTFFTransport] = useState()
-  const [showDwell, setShowDwell] = useState(false)
-  const [showTFF, setShowTFF] = useState(false)
-  const [boxplotData, setBoxplotData] = useState(false)
+  ];
+  const [selectedWeekly, setSelectedWeekly] = useState(defaultValue);
+  const [cluster, setCluster] = useState();
+  const [dwellBreakdownVal, setdwellBreakdownVal] = useState();
+  const [dwellAscDsc, setdwellAscDsc] = useState();
+  const [TranferFlowBreakdownVal, setTranferFlowBreakdownVal] = useState();
+  const [TranferFlowBreakdownSt, setTranferFlowBreakdownSt] = useState();
+  const [TranferFlowBreakdownAscDsc, setTranferFlowBreakdownAscDsc] =
+    useState();
+  const [dwellMedian, setDwellMedian] = useState();
+  const [dwellBreakdown, setDwellBreakdown] = useState();
+  const [TFFMedian, setTFFMedian] = useState();
+  const [TFFBreakdown, setTFFBreakdown] = useState();
+  const [TFFTransport, setTFFTransport] = useState();
+  const [showDwell, setShowDwell] = useState(false);
+  const [showTFF, setShowTFF] = useState(false);
+  const [boxplotData, setBoxplotData] = useState(false);
 
   useEffect(() => {
     const color = [
@@ -71,12 +73,12 @@ const InfrastructurePlanning = () => {
       "#F79009",
       "#32D583",
       "#388EBC",
-    ]
+    ];
     async function getDwellMedian(time1, time2) {
       try {
-        const data = await getDwellTimeMedian({ time1, time2 })
-        const dwellData = data?.dataset?.source?.slice(1).map((a) => a[1])
-        const dwellName = data?.dataset?.source?.slice(1).map((a) => a[0])
+        const data = await getDwellTimeMedian({ time1, time2 });
+        const dwellData = data?.dataset?.source?.slice(1).map((a) => a[1]);
+        const dwellName = data?.dataset?.source?.slice(1).map((a) => a[0]);
         setDwellMedian({
           tooltip: {
             tringger: "item",
@@ -104,14 +106,14 @@ const InfrastructurePlanning = () => {
                     color: color[i],
                     barBorderRadius: [10, 10, 0, 0],
                   },
-                }
+                };
               }),
               type: "bar",
             },
           ],
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
 
@@ -120,9 +122,9 @@ const InfrastructurePlanning = () => {
         dwellBreakdownVal,
         time1,
         time2,
-      })
-      const dwellData = data?.dataset?.source.slice(1).map((a) => a[1])
-      const dwellName = data?.dataset?.source.slice(1).map((a) => a[0])
+      });
+      const dwellData = data?.dataset?.source.slice(1).map((a) => a[1]);
+      const dwellName = data?.dataset?.source.slice(1).map((a) => a[0]);
 
       setDwellBreakdown({
         tooltip: {
@@ -164,33 +166,33 @@ const InfrastructurePlanning = () => {
             data:
               dwellAscDsc === "Lowest-Highest"
                 ? dwellData.map((a, i) => {
-                  return {
-                    value: a,
-                    itemStyle: {
-                      color: color[0],
-                      barBorderRadius: [10, 10, 0, 0],
-                    },
-                  }
-                })
+                    return {
+                      value: a,
+                      itemStyle: {
+                        color: color[0],
+                        barBorderRadius: [10, 10, 0, 0],
+                      },
+                    };
+                  })
                 : dwellData?.reverse().map((a, i) => {
-                  return {
-                    value: a,
-                    itemStyle: {
-                      color: color[0],
-                      barBorderRadius: [10, 10, 0, 0],
-                    },
-                  }
-                }),
+                    return {
+                      value: a,
+                      itemStyle: {
+                        color: color[0],
+                        barBorderRadius: [10, 10, 0, 0],
+                      },
+                    };
+                  }),
             type: "bar",
           },
         ],
-      })
+      });
     }
 
     async function getTFFsMedian(time1, time2) {
-      const data = await getTFFMedian({ time1, time2 })
-      const dwellData = data?.dataset?.source?.slice(1).map((a) => a[1])
-      const dwellName = data?.dataset?.source?.slice(1).map((a) => a[0])
+      const data = await getTFFMedian({ time1, time2 });
+      const dwellData = data?.dataset?.source?.slice(1).map((a) => a[1]);
+      const dwellName = data?.dataset?.source?.slice(1).map((a) => a[0]);
       setTFFMedian({
         tooltip: {
           tringger: "item",
@@ -218,28 +220,28 @@ const InfrastructurePlanning = () => {
                   color: color[i],
                   barBorderRadius: [10, 10, 0, 0],
                 },
-              }
+              };
             }),
             type: "bar",
           },
         ],
-      })
+      });
     }
 
     async function getTFFsBreakdown(
       TranferFlowBreakdownVal,
       TranferFlowBreakdownSt,
       time1,
-      time2
+      time2,
     ) {
       const data = await getTFFBreakdown({
         TranferFlowBreakdownVal: TranferFlowBreakdownVal,
         TranferFlowBreakdownSt: TranferFlowBreakdownSt,
         time1,
         time2,
-      })
-      const dwellData = data?.dataset?.source?.slice(1).map((a) => a[1])
-      const dwellName = data?.dataset?.source?.slice(1).map((a) => a[0])
+      });
+      const dwellData = data?.dataset?.source?.slice(1).map((a) => a[1]);
+      const dwellName = data?.dataset?.source?.slice(1).map((a) => a[0]);
       setTFFBreakdown({
         dataZoom: [
           {
@@ -280,54 +282,54 @@ const InfrastructurePlanning = () => {
             data:
               TranferFlowBreakdownAscDsc === "Lowest-Highest"
                 ? dwellData.map((a, i) => {
-                  return {
-                    value: a,
-                    itemStyle: {
-                      color: color[0],
-                      barBorderRadius: [10, 10, 0, 0],
-                    },
-                  }
-                })
+                    return {
+                      value: a,
+                      itemStyle: {
+                        color: color[0],
+                        barBorderRadius: [10, 10, 0, 0],
+                      },
+                    };
+                  })
                 : dwellData?.reverse().map((a, i) => {
-                  return {
-                    value: a,
-                    itemStyle: {
-                      color: color[0],
-                      barBorderRadius: [10, 10, 0, 0],
-                    },
-                  }
-                }),
+                    return {
+                      value: a,
+                      itemStyle: {
+                        color: color[0],
+                        barBorderRadius: [10, 10, 0, 0],
+                      },
+                    };
+                  }),
             type: "bar",
           },
         ],
-      })
+      });
     }
 
     async function getLocation() {
       try {
-        const data = await getLocations({ transport: TranferFlowBreakdownVal })
-        setTFFTransport(data?.dataset?.source.slice(1).map((a) => a[1]))
-      } catch (error) { }
+        const data = await getLocations({ transport: TranferFlowBreakdownVal });
+        setTFFTransport(data?.dataset?.source.slice(1).map((a) => a[1]));
+      } catch (error) {}
     }
-    getLocation()
+    getLocation();
 
     async function getBoxPlot(
       TranferFlowBreakdownVal,
       TranferFlowBreakdownSt,
       time1,
-      time2
+      time2,
     ) {
       try {
         const res = await fetch(
-          `https://api.gaudt.com/pmvt/ip/gettransferflow?city=Jakarta&starttime=${time1}%2B07:00&endtime=${time2}%2B07:00&mode=${TranferFlowBreakdownVal}&origin=${TranferFlowBreakdownSt.replace(
+          `${BASE_URL_DEV}/pmvt/ip/gettransferflow?city=Jakarta&starttime=${time1}%2B07:00&endtime=${time2}%2B07:00&mode=${TranferFlowBreakdownVal}&origin=${TranferFlowBreakdownSt.replace(
             " ",
-            "%20"
-          )}&sort=asc`
-        )
-        const data = await res.json()
-        const data2 = data?.dataset?.source?.slice(1)
-        const mode = data2.map((a) => a[0])
-        const value = data2.map((a) => a[1])
+            "%20",
+          )}&sort=asc`,
+        );
+        const data = await res.json();
+        const data2 = data?.dataset?.source?.slice(1);
+        const mode = data2.map((a) => a[0]);
+        const value = data2.map((a) => a[1]);
         setBoxplotData({
           color: ["#625ADF", "#A6F4C5"],
           dataset: [
@@ -340,7 +342,7 @@ const InfrastructurePlanning = () => {
                 type: "boxplot",
                 config: {
                   itemNameFormatter: function (params) {
-                    return mode[params.value]
+                    return mode[params.value];
                   },
                 },
               },
@@ -355,18 +357,17 @@ const InfrastructurePlanning = () => {
             axisPointer: {
               type: "shadow",
             },
-            
-            formatter: function(params) {
+
+            formatter: function (params) {
               return `<b>Train Station</b><br>(Passenger/Hour)<br><br>Max: <b>${parseFloat(params.data[5]).toFixed(2)}</b><br>Top Quartile: <b>${parseFloat(params.data[4]).toFixed(2)}</b><br><br>Median: <b>${parseFloat(params.data[3]).toFixed(2)}</b><br><br>Bot Quartile: <b>${parseFloat(params.data[2]).toFixed(2)}</b><br>Min: <b>${parseFloat(params.data[1]).toFixed(2)}</b>`;
             },
-             
+
             rich: {
               small: {
-                fontSize: 12,  // Set the font size to 12
-                lineHeight: 18  // Set the line height to 18
-              }
-            }
-            
+                fontSize: 12, // Set the font size to 12
+                lineHeight: 18, // Set the line height to 18
+              },
+            },
           },
           grid: {
             left: "10%",
@@ -398,8 +399,8 @@ const InfrastructurePlanning = () => {
               datasetIndex: 1,
               itemStyle: {
                 color: "#6C65D7",
-                borderColor: '#514ABC',
-                borderWidth: 2  // Border line width
+                borderColor: "#514ABC",
+                borderWidth: 2, // Border line width
               },
               encode: {
                 tooltip: ["min", "Q1", "median", "Q3", "max"],
@@ -412,9 +413,9 @@ const InfrastructurePlanning = () => {
               datasetIndex: 2,
             },
           ],
-        })
+        });
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
     }
 
@@ -422,25 +423,25 @@ const InfrastructurePlanning = () => {
       if (selectedWeekly[0] && selectedWeekly[1]) {
         const time1 = selectedWeekly[0]
           .format("YYYY-MM-DD%20HH:mm:ss")
-          .toString()
+          .toString();
         const time2 = selectedWeekly[1]
           .format("YYYY-MM-DD%20HH:mm:ss")
-          .toString()
-        getTFFsMedian(time1, time2)
-        getDwellBreakdown(dwellBreakdownVal, time1, time2)
-        getDwellMedian(time1, time2)
+          .toString();
+        getTFFsMedian(time1, time2);
+        getDwellBreakdown(dwellBreakdownVal, time1, time2);
+        getDwellMedian(time1, time2);
         getTFFsBreakdown(
           TranferFlowBreakdownVal,
           TranferFlowBreakdownSt,
           time1,
-          time2
-        )
+          time2,
+        );
         getBoxPlot(
           TranferFlowBreakdownVal,
           TranferFlowBreakdownSt,
           time1,
-          time2
-        )
+          time2,
+        );
       }
     }
   }, [
@@ -450,10 +451,10 @@ const InfrastructurePlanning = () => {
     TranferFlowBreakdownVal,
     TranferFlowBreakdownSt,
     selectedWeekly,
-  ])
+  ]);
   function getTime() {
-    const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"))
-    return getTime
+    const getTime = selectedWeekly.map((a) => a.format("YYYY-MM-DD HH:mm:ss"));
+    return getTime;
   }
 
   return (
@@ -462,13 +463,13 @@ const InfrastructurePlanning = () => {
         <Filter>
           <div className="t14-medium">Filter</div>
           <div style={{ position: "relative" }}>
-          <WeeklyDatePicker
-                defaultValue={defaultValue}
-                value={selectedWeekly}
-                setValue={setSelectedWeekly}
-                handleApply={getTime}
-                rangeOneWeek={false}
-              />
+            <WeeklyDatePicker
+              defaultValue={defaultValue}
+              value={selectedWeekly}
+              setValue={setSelectedWeekly}
+              handleApply={getTime}
+              rangeOneWeek={false}
+            />
           </div>
         </Filter>
       </FilterComponent>
@@ -713,7 +714,7 @@ const InfrastructurePlanning = () => {
         </Box>
       </Body>
     </Container>
-  )
-}
+  );
+};
 
-export default InfrastructurePlanning
+export default InfrastructurePlanning;

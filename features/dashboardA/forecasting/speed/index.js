@@ -6,6 +6,7 @@ import styles from "./speed.module.css";
 import moment from "moment/moment";
 
 import SwitchButton from "../../../../components/inputs/switchButton";
+import { BASE_URL_DEV } from "@/api/saga";
 
 export const Speed = ({ time, filterName }) => {
   const [poss, setPoss] = useState(0);
@@ -193,33 +194,33 @@ export const Speed = ({ time, filterName }) => {
         const res =
           filter[poss] === filter[0]
             ? await fetch(
-                `https://api.gaudt.com/tcnf/forecastspeed?location=${encodeURIComponent(
-                  filterName[0].value
+                `${BASE_URL_DEV}/tcnf/forecastspeed?location=${encodeURIComponent(
+                  filterName[0].value,
                 )}&direction=all&starttime=${getTime.format(
-                  "YYYY-MM-DD"
+                  "YYYY-MM-DD",
                 )}T00:00:00-04:00&endtime=${getTime.format(
-                  "YYYY-MM-DD"
-                )}T23:59:59-04:00&type=speed&x_axis=hourly`
+                  "YYYY-MM-DD",
+                )}T23:59:59-04:00&type=speed&x_axis=hourly`,
               )
             : filter[poss] === filter[1]
-            ? await fetch(
-                `https://api.gaudt.com/tcnf/forecastspeed?location=${encodeURIComponent(
-                  filterName[0].value
-                )}&direction=all&starttime=${getTime[0].format(
-                  "YYYY-MM-DD"
-                )}&endtime=${getTime[1].format(
-                  "YYYY-MM-DD"
-                )}&type=speed&x_axis=weekly`
-              )
-            : await fetch(
-                `https://api.gaudt.com/tcnf/forecastspeed?location=${encodeURIComponent(
-                  filterName[0].value
-                )}&direction=all&starttime=${getTime[0].format(
-                  "YYYY-MM-DD"
-                )}&endtime=${getTime[1].format(
-                  "YYYY-MM-DD"
-                )}&type=speed&x_axis=monthly`
-              );
+              ? await fetch(
+                  `${BASE_URL_DEV}/tcnf/forecastspeed?location=${encodeURIComponent(
+                    filterName[0].value,
+                  )}&direction=all&starttime=${getTime[0].format(
+                    "YYYY-MM-DD",
+                  )}&endtime=${getTime[1].format(
+                    "YYYY-MM-DD",
+                  )}&type=speed&x_axis=weekly`,
+                )
+              : await fetch(
+                  `${BASE_URL_DEV}/tcnf/forecastspeed?location=${encodeURIComponent(
+                    filterName[0].value,
+                  )}&direction=all&starttime=${getTime[0].format(
+                    "YYYY-MM-DD",
+                  )}&endtime=${getTime[1].format(
+                    "YYYY-MM-DD",
+                  )}&type=speed&x_axis=monthly`,
+                );
 
         const data = await res.json();
         const dataOnly = data;
@@ -265,7 +266,7 @@ export const Speed = ({ time, filterName }) => {
       console.log(timeLabel.length);
       for (var i = 0; i < timeLabel.length; i++) {
         timeLabel[i] = moment(timeLabel[i].toString()).format(
-          "dddd (DD MMM YYYY)"
+          "dddd (DD MMM YYYY)",
         );
       }
     }
@@ -356,7 +357,7 @@ export const Speed = ({ time, filterName }) => {
           data: [
             ...getData[2].Inbound.map((a) => "-").slice(
               0,
-              getData[2].Inbound.length - 1
+              getData[2].Inbound.length - 1,
             ),
             getData[2].Inbound[getData[2].Inbound.length - 1],
             ...getData[5].Inbound_forecast,
@@ -379,7 +380,7 @@ export const Speed = ({ time, filterName }) => {
           data: [
             ...getData[3].Outbound.map((a) => "-").slice(
               0,
-              getData[3].Outbound.length - 1
+              getData[3].Outbound.length - 1,
             ),
             getData[3].Outbound[getData[3].Outbound.length - 1],
             ...getData[6].Outbound_forecast,
@@ -401,7 +402,7 @@ export const Speed = ({ time, filterName }) => {
           data: [
             ...getData[4].Total.map((a) => "-").slice(
               0,
-              getData[4].Total.length - 1
+              getData[4].Total.length - 1,
             ),
             getData[4].Total[getData[4].Total.length - 1],
             ...getData[7].Total_forecast,

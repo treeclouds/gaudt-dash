@@ -54,8 +54,10 @@ import CrowdShockwave from "./CrowdShockwave";
 import CrowdThroughputEfficiency from "./CrowdThroughputEfficiency";
 import DashboardVaranasiOnly from "./DashboardVaranasiOnly";
 import LoginComponent from "./LoginComponent";
+import VaranasiOverlayMap from "./VaranasiOverlayMap";
 
 export {
+  VaranasiOverlayMap,
   LoginComponent,
   DashboardVaranasiOnly,
   CrowdThroughputEfficiency,

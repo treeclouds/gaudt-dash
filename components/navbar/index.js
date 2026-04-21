@@ -14,6 +14,7 @@ import ListItemText from "@mui/material/ListItemText";
 import Select from "@mui/material/Select";
 import { useSharedState } from "../../context/SharedStateContext";
 import { getAllCityListDropDownFunction } from "../../api";
+import { BASE_URL_DEV } from "../../api/saga";
 
 export const Navbar = ({ title, handleDrawerOpen }) => {
   const router = useRouter();
@@ -25,6 +26,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
   const [roleUser, setRoleUser] = useState(null);
   const [userLogin, setUserLogin] = useState(null);
   const [names, setNames] = useState([]);
+  const [userName, setUserName] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState("");
 
   // ✅ Load cookies hanya di client side
@@ -34,7 +36,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
     setStoredDisplay(cookies.get("getUserCountry"));
     setRoleUser(cookies.get("role"));
     setUserLogin(cookies.get("getUserInfo"));
-
+    setUserName(cookies.get("name"));
     // Set selected country setelah cookies loaded
     const stored = cookies.get("getUserCountry");
     if (stored?.city) {
@@ -196,7 +198,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
                   {sortedNames.map((val, index) => (
                     <MenuItem key={index} value={val.value}>
                       <img
-                        src={`https://api.gaudt.com/${val.thumbnail}`}
+                        src={`${BASE_URL_DEV}/${val.thumbnail}`}
                         alt={val.name}
                         style={{ width: 20, height: 20, marginRight: 8 }}
                       />
@@ -211,7 +213,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
           {isLoggedIn && (
             <div className={`${styles.profile}`}>
               <div className={`${styles.nickname}`}>
-                {isSuperAdmin ? "Admin" : "Showcase"}
+                {isSuperAdmin ? "Admin" : userName}
               </div>
             </div>
           )}

@@ -1,87 +1,88 @@
-import { use, useState } from "react"
-import SwitchButton from "../../../components/inputs/switchButton"
-import styles from "./trendCarbonEmission.module.css"
-import ReactEcharts from "echarts-for-react"
-import DailyDatePicker from "../../../components/daterange/daily"
-import { height } from "@mui/system"
-import WeeklyDatePicker from "../../../components/daterange/weekly"
-import YearlyDatePicker from "../../../components/daterange/yearly"
-import { useEffect } from "react"
-import DateObject from "react-date-object"
-import Image from "next/image"
-import moment from "moment"
+import { use, useState } from "react";
+import SwitchButton from "../../../components/inputs/switchButton";
+import styles from "./trendCarbonEmission.module.css";
+import ReactEcharts from "echarts-for-react";
+import DailyDatePicker from "../../../components/daterange/daily";
+import { height } from "@mui/system";
+import WeeklyDatePicker from "../../../components/daterange/weekly";
+import YearlyDatePicker from "../../../components/daterange/yearly";
+import { useEffect } from "react";
+import DateObject from "react-date-object";
+import Image from "next/image";
+import moment from "moment";
+import { BASE_URL_DEV } from "@/api/saga";
 
 const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
-  const listFilter = ["Hourly", "Daily", "Monthly"]
+  const listFilter = ["Hourly", "Daily", "Monthly"];
   // const [comparison, setComparison] = useState()
-  const [filter, setfilter] = useState(0)
-  const [comparison, setComparison] = useState()
+  const [filter, setfilter] = useState(0);
+  const [comparison, setComparison] = useState();
 
   // Use this state to change and get Date Range!
-  const [startDate, setStartDate] = useState("")
-  const [endDate, setEndate] = useState("")
-  const [day1, setDay1] = useState()
-  const [day2, setDay2] = useState()
-  const [selectedWeekly, setSelectedWeekly] = useState()
-  const [selectYear, setSelectedYear] = useState()
-  const [totalData1, setTotalData1] = useState()
-  const [totalData2, setTotalData2] = useState()
-  const [getoption, setgetoption] = useState()
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndate] = useState("");
+  const [day1, setDay1] = useState();
+  const [day2, setDay2] = useState();
+  const [selectedWeekly, setSelectedWeekly] = useState();
+  const [selectYear, setSelectedYear] = useState();
+  const [totalData1, setTotalData1] = useState();
+  const [totalData2, setTotalData2] = useState();
+  const [getoption, setgetoption] = useState();
   const [isCompare, setIsCompare] = useState({
     compare: true,
     showCompareDate: false,
-  })
-  const [line1, setLine1] = useState(true)
-  const [line2, setLine2] = useState(true)
-  const [line3, setLine3] = useState(true)
-  const [line4, setLine4] = useState(true)
+  });
+  const [line1, setLine1] = useState(true);
+  const [line2, setLine2] = useState(true);
+  const [line3, setLine3] = useState(true);
+  const [line4, setLine4] = useState(true);
 
   function convertToAMPM(time) {
-    const hour = parseInt(time, 10)
+    const hour = parseInt(time, 10);
 
-    const formattedHour = hour < 10 ? `0${hour}` : hour.toString()
+    const formattedHour = hour < 10 ? `0${hour}` : hour.toString();
 
     if (hour === 0) {
-      return "12 AM"
+      return "12 AM";
     } else if (hour < 12) {
-      return formattedHour + " AM"
+      return formattedHour + " AM";
     } else if (hour === 12) {
-      return "12 PM"
+      return "12 PM";
     } else {
       return hour - 12 < 10
         ? `0${hour - 12} PM`
-        : (hour - 12).toString() + " PM"
+        : (hour - 12).toString() + " PM";
     }
   }
 
   function handleDailyPicker1() {
-    console.log(day1)
+    console.log(day1);
   }
 
   function handleDailyPicker2() {
-    setIsCompare({ compare: true, showCompareDate: true })
+    setIsCompare({ compare: true, showCompareDate: true });
   }
 
   function handleYear() {
-    console.log("tes")
+    console.log("tes");
   }
 
   useEffect(() => {
     async function getData3(layer) {
       try {
         const data = await fetch(
-          `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
-        )
+          `${BASE_URL_DEV}/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`,
+        );
 
-        const res = await data.json()
+        const res = await data.json();
         const layer1History = res.dataset.source
           .map((a) => a[3])
           .slice(1)
-          .filter((a) => a !== "-")
+          .filter((a) => a !== "-");
         setTotalData1({
           xAxis: res.dataset.source
             .map((a) =>
-              a[0].slice(11, 13) ? convertToAMPM(a[0].slice(11, 13)) : "null"
+              a[0].slice(11, 13) ? convertToAMPM(a[0].slice(11, 13)) : "null",
             )
             .slice(1),
           yAxis1: res.dataset.source
@@ -91,9 +92,9 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           yAxis2: [
             ...layer1History.map((a, i) => {
               if (i < layer1History.length - 1) {
-                return ""
+                return "";
               } else {
-                return a
+                return a;
               }
             }),
             ...res.dataset.source
@@ -101,26 +102,26 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               .slice(1)
               .filter((a) => a !== "-"),
           ],
-        })
+        });
       } catch (error) {
-        console.log("error di forecast", error)
+        console.log("error di forecast", error);
       }
     }
     async function getData4(layer) {
       try {
         const data = await fetch(
-          `https://api.gaudt.com/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`
-        )
+          `${BASE_URL_DEV}/tcnf/livetraffic_forecast?city=Jakarta&location=${layer}&direction=all&type=speed&period=hour`,
+        );
 
-        const res = await data.json()
+        const res = await data.json();
         const layer1History = res.dataset.source
           .map((a) => a[3])
           .slice(1)
-          .filter((a) => a !== "-")
+          .filter((a) => a !== "-");
         setTotalData2({
           xAxis: res.dataset.source
             .map((a) =>
-              a[0].slice(11, 13) ? convertToAMPM(a[0].slice(11, 13)) : "null"
+              a[0].slice(11, 13) ? convertToAMPM(a[0].slice(11, 13)) : "null",
             )
             .slice(1),
           yAxis1: res.dataset.source
@@ -130,9 +131,9 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
           yAxis2: [
             ...layer1History.map((a, i) => {
               if (i < layer1History.length - 1) {
-                return ""
+                return "";
               } else {
-                return a
+                return a;
               }
             }),
             ...res.dataset.source
@@ -140,20 +141,20 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
               .slice(1)
               .filter((a) => a !== "-"),
           ],
-        })
+        });
       } catch (error) {
-        console.log("error di forecast", error)
+        console.log("error di forecast", error);
       }
     }
     if (layer1) {
-      getData3(layer1)
+      getData3(layer1);
     }
     if (layer2) {
-      getData4(layer2)
+      getData4(layer2);
     } else {
-      setTotalData2()
+      setTotalData2();
     }
-  }, [layer1, layer2, filter])
+  }, [layer1, layer2, filter]);
 
   return (
     <div className={`${styles.container}`}>
@@ -240,7 +241,7 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                       line1,
                       line2,
                       line3,
-                      line4
+                      line4,
                     )
                   : option(
                       "tes 1",
@@ -251,7 +252,7 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
                       line1,
                       line2,
                       line3,
-                      line4
+                      line4,
                     )
               }
               style={{ height: "100%" }}
@@ -262,16 +263,16 @@ const ForecastingCarbonEmission = ({ layer1, layer2, isCompareSummary }) => {
         </>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default ForecastingCarbonEmission
+export default ForecastingCarbonEmission;
 
 function Legend({ line, setLine, label, svg }) {
   return (
     <div
       onClick={() => {
-        setLine(!line)
+        setLine(!line);
       }}
       style={{ display: "flex", alignItems: "center" }}
     >
@@ -284,7 +285,7 @@ function Legend({ line, setLine, label, svg }) {
       />
       {label}
     </div>
-  )
+  );
 }
 
 const option = (
@@ -296,7 +297,7 @@ const option = (
   line1,
   line2,
   line3,
-  line4
+  line4,
 ) => {
   const getSeries = [
     layer?.layer2 !== undefined
@@ -415,7 +416,7 @@ const option = (
             },
           },
         ],
-  ]
+  ];
 
   const getLegend = [
     layer?.layer2
@@ -429,7 +430,7 @@ const option = (
           moment(day1).format("dddd, DD MMMM YYYY ") + " History",
           moment(day1).format("dddd, DD MMMM YYYY ") + " Forecasting",
         ],
-  ]
+  ];
 
   const getLegendSelected = [
     layer?.layer2
@@ -443,21 +444,21 @@ const option = (
           [moment(day1).format("dddd, DD MMMM YYYY ") + " History"]: line1,
           [moment(day1).format("dddd, DD MMMM YYYY ") + " Forecasting"]: line2,
         },
-  ]
+  ];
 
   const data = {
     tooltip: {
       trigger: "axis",
       formatter: (a) => {
-        const array1 = a[1]?.seriesName.split(" ")
-        const array2 = a[3]?.seriesName.split(" ")
+        const array1 = a[1]?.seriesName.split(" ");
+        const array2 = a[3]?.seriesName.split(" ");
         if (array2) {
           if (array2[array2.length - 1] === "dashed") {
             return `<b>${a[0].seriesName
               .replace(" History", "")
               .replace(
                 " Forecasting",
-                ""
+                "",
               )}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><Image
               src="/icons/circlepurple.svg"
                 alt="/icons/circlepurple.svg"
@@ -471,7 +472,7 @@ const option = (
                 width={15}
                 height={15}
                 style="margin-right: 5px;"
-                />${layer?.layer2}: CO&#178; ${a[2].value}g</b>`
+                />${layer?.layer2}: CO&#178; ${a[2].value}g</b>`;
           }
         } else if (array1) {
           if (array1[array1.length - 1] === "dashed") {
@@ -479,7 +480,7 @@ const option = (
               .replace(" History", "")
               .replace(
                 " Forecasting",
-                ""
+                "",
               )}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><Image
               src="/icons/circlepurpledashed.svg"
                 alt="/icons/circlepurple.svg"
@@ -493,34 +494,34 @@ const option = (
                 width={15}
                 height={15}
                 style="margin-right: 5px;"
-                />${layer?.layer2}: CO&#178; ${a[1].value}g</b>`
+                />${layer?.layer2}: CO&#178; ${a[1].value}g</b>`;
           } else {
             return `<b>${a[0].seriesName
               .replace(" History", "")
               .replace(
                 " Forecasting",
-                ""
+                "",
               )}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><Image
               src="/icons/circlepurple.svg"
                 alt="/icons/circlepurple.svg"
                 width={15}
                 height={15}
                 style="margin-right: 5px;"
-                />CO&#178; ${a[0].value}g</b>`
+                />CO&#178; ${a[0].value}g</b>`;
           }
         } else {
           return `<b>${a[0].seriesName
             .replace(" History", "")
             .replace(
               " Forecasting",
-              ""
+              "",
             )}</b><br/>(*g per passenger per trip)<br/><br/><b>Selected:<br/><Image
             src="/icons/circlepurple.svg"
               alt="/icons/circlepurple.svg"
               width={15}
               height={15}
               style="margin-right: 5px;"
-              />CO&#178; ${a[0].value}g</b>`
+              />CO&#178; ${a[0].value}g</b>`;
         }
       },
     },
@@ -560,7 +561,7 @@ const option = (
       type: "value",
     },
     series: getSeries[0],
-  }
+  };
 
-  return data
-}
+  return data;
+};
