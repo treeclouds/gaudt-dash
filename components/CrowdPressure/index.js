@@ -27,7 +27,11 @@ import {
   LoadingGeometryLayer,
   RoadGeometryLayerSearchResult,
 } from "../../utils/formatter";
+import useRoadFlyTo from "../../utils/useFlyTo";
+
 const CrowdPressureAnalys = ({ parameterPage }) => {
+  const mapRef = useRef();
+  const { flyToRoad } = useRoadFlyTo(mapRef);
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
   const [isInitialized, setIsInitialized] = useState(false);
@@ -145,6 +149,7 @@ const CrowdPressureAnalys = ({ parameterPage }) => {
       try {
         const result = await getRoadGeometryFunction(selectedRoad);
         setRoadGeometry(result.data);
+        flyToRoad(result.data);
         setIsLoadingGeometry(false);
       } catch (error) {
         console.error("Error fetching road geometry:", error);
@@ -273,6 +278,7 @@ const CrowdPressureAnalys = ({ parameterPage }) => {
         latitude: viewport.latitude || endpoint?.longitude,
         zoom: viewport.zoom,
       }}
+      ref={mapRef}
       style={{ height: "calc(100vh - 196px)", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}

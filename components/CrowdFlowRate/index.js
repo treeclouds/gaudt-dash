@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, use } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { MapDisclaimer, Wrapper } from "./element";
 import DateRangeIcon from "@mui/icons-material/DateRange";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
@@ -26,6 +26,8 @@ import {
 } from "@/utils/formatter";
 import { SearchableDropdownLab } from "..";
 import { LoadingGeometryLayer } from "../../utils/formatter";
+
+import useRoadFlyTo from "../../utils/useFlyTo";
 const CrowdFlowRate = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
@@ -34,7 +36,8 @@ const CrowdFlowRate = ({ parameterPage }) => {
   const [selectedRoad, setSelectedRoad] = useState(null);
   const [roadGeometry, setRoadGeometry] = useState(null);
   const [isLoadingGeometry, setIsLoadingGeometry] = useState(false);
-
+  const mapRef = useRef();
+  const { flyToRoad } = useRoadFlyTo(mapRef);
   const [selectedDays, setSelectedDays] = useState("2025-02-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
   const [isLoading, setIsLoading] = useState(false);
@@ -106,6 +109,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
       try {
         const result = await getRoadGeometryFunction(selectedRoad);
         setRoadGeometry(result.data);
+        flyToRoad(result.data); // Panggil flyTo setelah geometry di-set
         setIsLoadingGeometry(false);
       } catch (error) {
         console.error("Error fetching road geometry:", error);
@@ -268,6 +272,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
         latitude: viewport.latitude || endpoint?.longitude,
         zoom: viewport.zoom,
       }}
+      ref={mapRef}
       style={{ height: "calc(100vh - 196px)", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
