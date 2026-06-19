@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Wrapper } from "./element";
 import DateRangeIcon from "@mui/icons-material/DateRange";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
+import SearchableDropdownLab from "../SearchableDropdownLab";
 import Map, {
   Layer,
   Source,
@@ -14,13 +15,22 @@ import {
   getTravelModeCrowdFlowFunction,
   postCrowdDensityFunction,
   getUserFilterParameter,
+  getRoadGeometryFunction,
 } from "../../api/saga";
 import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { OutlineBoundaryGlobal } from "@/utils/formatter";
 import { MapDisclaimer } from "../CrowdFlowRate/element";
+import {
+  LoadingGeometryLayer,
+  RoadGeometryLayerSearchResult,
+} from "../../utils/formatter";
+import useRoadFlyTo from "../../utils/useFlyTo";
+
 const CrowdDensity = ({ parameterPage }) => {
+  const mapRef = useRef();
+  const { flyToRoad } = useRoadFlyTo(mapRef);
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
   const [isInitialized, setIsInitialized] = useState(false);
@@ -37,6 +47,10 @@ const CrowdDensity = ({ parameterPage }) => {
     low: 1,
     high: 5,
   });
+
+  const [selectedRoad, setSelectedRoad] = useState(null);
+  const [roadGeometry, setRoadGeometry] = useState(null);
+  const [isLoadingGeometry, setIsLoadingGeometry] = useState(false);
 
   const [viewport, setViewport] = useState({
     width: "100%",
@@ -231,7 +245,24 @@ const CrowdDensity = ({ parameterPage }) => {
         .filter(Boolean), // Buang yang null
     };
   };
+  useEffect(() => {
+    if (selectedRoad === null) return;
 
+    const fetchRoadGeometry = async () => {
+      setIsLoadingGeometry(true);
+      setRoadGeometry(null); // clear dulu geometry lama
+      try {
+        const result = await getRoadGeometryFunction(selectedRoad);
+        setRoadGeometry(result.data);
+        flyToRoad(result.data);
+        setIsLoadingGeometry(false);
+      } catch (error) {
+        console.error("Error fetching road geometry:", error);
+        setIsLoadingGeometry(false);
+      }
+    };
+    fetchRoadGeometry();
+  }, [selectedRoad]);
   const commonMapView = (
     <Map
       initialViewState={{
@@ -240,11 +271,16 @@ const CrowdDensity = ({ parameterPage }) => {
         zoom: viewport.zoom,
         maxZoom: 15,
       }}
+      ref={mapRef}
       style={{ height: "calc(100vh - 196px)", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
     >
+      {roadGeometry && (
+        <RoadGeometryLayerSearchResult roadGeometry={roadGeometry} />
+      )}
       <OutlineBoundaryGlobal />
+      {isLoadingGeometry && <LoadingGeometryLayer />}
       {/* 🟢 Density Grid */}
       {densityData && densityData.length > 0 && (
         <Source
@@ -314,6 +350,11 @@ const CrowdDensity = ({ parameterPage }) => {
           onToggle={toggleDay}
           onToggleAll={setSelectedDays}
         /> */}
+        <SearchableDropdownLab
+          selectedValue={selectedRoad}
+          onSelect={setSelectedRoad}
+          placeholder="Select road name"
+        />
         <FilterDropdown
           title={
             <DateRangeIcon
