@@ -239,30 +239,38 @@ const CrowdFlowRate = ({ parameterPage }) => {
   const convertToGeoJSON = (data) => {
     if (!data || !Array.isArray(data)) return null;
 
-    return {
-      type: "FeatureCollection",
-      features: data
-        .filter((item) => item && item.ori_geom) // Filter item yang valid
-        .map((item, index) => {
-          try {
-            return {
-              type: "Feature",
-              id: index,
-              geometry: wellknown.parse(item.ori_geom),
-              properties: {
-                flow_rate_label: item.flow_rate_label || "Unknown",
-                trip_scaled_ratio: parseFloat(item.trip_scaled_ratio) || 0,
-                travel_mode: item.travel_mode || "walking",
-                st_h: item.st_h || "0",
-              },
-            };
-          } catch (error) {
-            console.error("Error parsing geometry:", error, item);
+    const features = data
+      .filter((item) => item && item.ori_geom)
+      .map((item, index) => {
+        try {
+          const parsed = wellknown.parse(item.ori_geom);
+          if (!parsed) {
+            console.warn(
+              "wellknown.parse failed for:",
+              item.ori_geom?.slice(0, 80),
+            );
             return null;
           }
-        })
-        .filter(Boolean), // Buang yang null
-    };
+          return {
+            type: "Feature",
+            id: index,
+            geometry: parsed,
+            properties: {
+              flow_rate_label: item.flow_rate_label || "Unknown",
+              trip_scaled_ratio: parseFloat(item.trip_scaled_ratio) || 0,
+              travel_mode: item.travel_mode || "walking",
+              st_h: item.st_h || "0",
+            },
+          };
+        } catch (error) {
+          console.error("Error parsing geometry:", error, item);
+          return null;
+        }
+      })
+      .filter(Boolean);
+
+    console.log("Valid features:", features.length, "dari total:", data.length);
+    return { type: "FeatureCollection", features };
   };
 
   const commonMapView = (

@@ -5,10 +5,10 @@ export const BASE_URL = "https://api.mapbox.com/isochrone/v1";
 export const BASE_URL_DEV = "https://api.gaudt.org";
 export const BASE_URL_DENSITY = "https://api-dev.gaudt.org";
 // export const BASE_URL_DENSITY = 'http://ec2-13-229-199-247.ap-southeast-1.compute.amazonaws.com'
-export const BASE_URL_CROWD =
-  "https://caiimku6342pzggdv3sizefq6q0ynweu.lambda-url.ap-southeast-1.on.aws";
+// export const BASE_URL_CROWD =
+//   "https://caiimku6342pzggdv3sizefq6q0ynweu.lambda-url.ap-southeast-1.on.aws";
 
-// export const BASE_URL_CROWD = "https://api-dev2.gaudt.org";
+export const BASE_URL_CROWD = "https://api-dev2.gaudt.org";
 
 export async function getDataAffordability() {
   return new Promise(async (resolve) => {
