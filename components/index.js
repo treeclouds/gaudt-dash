@@ -55,8 +55,10 @@ import CrowdThroughputEfficiency from "./CrowdThroughputEfficiency";
 import DashboardVaranasiOnly from "./DashboardVaranasiOnly";
 import LoginComponent from "./LoginComponent";
 import VaranasiOverlayMap from "./VaranasiOverlayMap";
+import SearchableDropdownLab from "./SearchableDropdownLab";
 
 export {
+  SearchableDropdownLab,
   VaranasiOverlayMap,
   LoginComponent,
   DashboardVaranasiOnly,

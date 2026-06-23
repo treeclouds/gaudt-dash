@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {
       "@/*": ["./*"],
@@ -8,6 +9,5 @@
       "@context/*": ["./context/*"],
       "@styles/*": ["./styles/*"]
     }
-  },
-  "exclude": ["node_modules", ".next"]
+  }
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, use } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { MapDisclaimer, Wrapper } from "./element";
 import DateRangeIcon from "@mui/icons-material/DateRange";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
@@ -14,17 +14,30 @@ import {
   getTravelModeCrowdFlowFunction,
   getUserFilterParameter,
   postCrowdFlowRateFunction,
+  getRoadGeometryFunction,
 } from "../../api/saga";
 import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
 import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
-import { OutlineBoundaryGlobal } from "@/utils/formatter";
+import {
+  OutlineBoundaryGlobal,
+  RoadGeometryLayerSearchResult,
+} from "@/utils/formatter";
+import { SearchableDropdownLab } from "..";
+import { LoadingGeometryLayer } from "../../utils/formatter";
+
+import useRoadFlyTo from "../../utils/useFlyTo";
 const CrowdFlowRate = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
   const [isInitialized, setIsInitialized] = useState(false);
 
+  const [selectedRoad, setSelectedRoad] = useState(null);
+  const [roadGeometry, setRoadGeometry] = useState(null);
+  const [isLoadingGeometry, setIsLoadingGeometry] = useState(false);
+  const mapRef = useRef();
+  const { flyToRoad } = useRoadFlyTo(mapRef);
   const [selectedDays, setSelectedDays] = useState("2025-02-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
   const [isLoading, setIsLoading] = useState(false);
@@ -86,6 +99,25 @@ const CrowdFlowRate = ({ parameterPage }) => {
 
     fetchInitialValue();
   }, [userId, parameterPage]); // Added parameterPage to dependencies
+
+  useEffect(() => {
+    if (selectedRoad === null) return;
+
+    const fetchRoadGeometry = async () => {
+      setIsLoadingGeometry(true);
+      setRoadGeometry(null); // clear dulu geometry lama
+      try {
+        const result = await getRoadGeometryFunction(selectedRoad);
+        setRoadGeometry(result.data);
+        flyToRoad(result.data); // Panggil flyTo setelah geometry di-set
+        setIsLoadingGeometry(false);
+      } catch (error) {
+        console.error("Error fetching road geometry:", error);
+        setIsLoadingGeometry(false);
+      }
+    };
+    fetchRoadGeometry();
+  }, [selectedRoad]);
 
   const [viewport, setViewport] = useState({
     width: "100%",
@@ -207,30 +239,38 @@ const CrowdFlowRate = ({ parameterPage }) => {
   const convertToGeoJSON = (data) => {
     if (!data || !Array.isArray(data)) return null;
 
-    return {
-      type: "FeatureCollection",
-      features: data
-        .filter((item) => item && item.ori_geom) // Filter item yang valid
-        .map((item, index) => {
-          try {
-            return {
-              type: "Feature",
-              id: index,
-              geometry: wellknown.parse(item.ori_geom),
-              properties: {
-                flow_rate_label: item.flow_rate_label || "Unknown",
-                trip_scaled_ratio: parseFloat(item.trip_scaled_ratio) || 0,
-                travel_mode: item.travel_mode || "walking",
-                st_h: item.st_h || "0",
-              },
-            };
-          } catch (error) {
-            console.error("Error parsing geometry:", error, item);
+    const features = data
+      .filter((item) => item && item.ori_geom)
+      .map((item, index) => {
+        try {
+          const parsed = wellknown.parse(item.ori_geom);
+          if (!parsed) {
+            console.warn(
+              "wellknown.parse failed for:",
+              item.ori_geom?.slice(0, 80),
+            );
             return null;
           }
-        })
-        .filter(Boolean), // Buang yang null
-    };
+          return {
+            type: "Feature",
+            id: index,
+            geometry: parsed,
+            properties: {
+              flow_rate_label: item.flow_rate_label || "Unknown",
+              trip_scaled_ratio: parseFloat(item.trip_scaled_ratio) || 0,
+              travel_mode: item.travel_mode || "walking",
+              st_h: item.st_h || "0",
+            },
+          };
+        } catch (error) {
+          console.error("Error parsing geometry:", error, item);
+          return null;
+        }
+      })
+      .filter(Boolean);
+
+    console.log("Valid features:", features.length, "dari total:", data.length);
+    return { type: "FeatureCollection", features };
   };
 
   const commonMapView = (
@@ -240,6 +280,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
         latitude: viewport.latitude || endpoint?.longitude,
         zoom: viewport.zoom,
       }}
+      ref={mapRef}
       style={{ height: "calc(100vh - 196px)", width: "100vw" }}
       mapStyle="mapbox://styles/mapbox/streets-v12"
       mapboxAccessToken={token}
@@ -291,7 +332,12 @@ const CrowdFlowRate = ({ parameterPage }) => {
           borderRadius: "5px 5px 0 0",
         }}
       />
+
+      {roadGeometry && (
+        <RoadGeometryLayerSearchResult roadGeometry={roadGeometry} />
+      )}
       <OutlineBoundaryGlobal />
+      {isLoadingGeometry && <LoadingGeometryLayer />}
     </Map>
   );
   return (
@@ -304,6 +350,11 @@ const CrowdFlowRate = ({ parameterPage }) => {
           onToggle={toggleDay}
           onToggleAll={setSelectedDays}
         /> */}
+        <SearchableDropdownLab
+          selectedValue={selectedRoad}
+          onSelect={setSelectedRoad}
+          placeholder="Select road name"
+        />
         <FilterDropdown
           title={
             <DateRangeIcon
