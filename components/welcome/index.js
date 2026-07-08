@@ -16,11 +16,11 @@ const WelcomeHeader = ({ name, onClick, activeMenu, setActiveMenu }) => {
           {activeMenu === "showcase"
             ? "GauDt - Showcase"
             : activeMenu === "explore"
-            ? "GauDt - Explore"
-            : "GauDt - Insight"}
+              ? "GauDt - Explore"
+              : "GauDt - Insight"}
         </title>
       </Head>
-      <p className="h48-medium">Welcome</p>
+      <div className="h48-medium">Welcome</div>
       {role === "superadmin" && (
         <div className="welcome-button-wrapper">
           <div

@@ -202,7 +202,10 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
                         alt={val.name}
                         style={{ width: 20, height: 20, marginRight: 8 }}
                       />
-                      <ListItemText primary={val.name} />
+
+                      <div className={`${styles.navbarstyleText}`}>
+                        {val.name}
+                      </div>
                     </MenuItem>
                   ))}
                 </Select>

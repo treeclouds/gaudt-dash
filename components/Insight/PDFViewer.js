@@ -1,45 +1,74 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import * as PDFJS from "pdfjs-dist/build/pdf";
 
 PDFJS.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS.version}/pdf.worker.min.js`;
 
 const PDFViewer = ({ pdfUrl }) => {
   const pdfContainerRef = useRef(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
+    // guard: jangan render kalau pdfUrl belum ada/invalid
+    if (!pdfUrl) {
+      setError(true);
+      return;
+    }
+
+    let isCancelled = false; // cegah setState setelah unmount
+
     const renderPDF = async () => {
-      const loadingTask = PDFJS.getDocument(pdfUrl);
-      const pdf = await loadingTask?.promise;
+      try {
+        setError(false);
+        const loadingTask = PDFJS.getDocument(pdfUrl);
+        const pdf = await loadingTask.promise;
 
-      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-        const page = await pdf?.getPage(pageNumber);
+        // bersihkan canvas lama sebelum render ulang (kalau pdfUrl berubah)
+        if (pdfContainerRef.current) {
+          pdfContainerRef.current.innerHTML = "";
+        }
 
-        let viewport = page?.getViewport({ scale: 1 }); // Set the initial scale to 1
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+          if (isCancelled) return;
 
-        const canvas = document?.createElement("canvas");
-        pdfContainerRef?.current?.appendChild(canvas);
+          const page = await pdf.getPage(pageNumber);
+          let viewport = page.getViewport({ scale: 1 });
 
-        // Calculate the scale factor to fit the page to 100vw
-        const scale = window?.innerWidth / viewport?.width;
+          const canvas = document.createElement("canvas");
+          pdfContainerRef?.current?.appendChild(canvas);
 
-        // Update the viewport with the calculated scale
-        viewport = page?.getViewport({ scale });
+          const scale = window.innerWidth / viewport.width;
+          viewport = page.getViewport({ scale });
 
-        // Set canvas dimensions to match the PDF page dimensions
-        canvas.width = viewport?.width;
-        canvas.height = viewport?.height;
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
 
-        const renderContext = {
-          canvasContext: canvas.getContext("2d"),
-          viewport,
-        };
+          const renderContext = {
+            canvasContext: canvas.getContext("2d"),
+            viewport,
+          };
 
-        await page.render(renderContext).promise;
+          await page.render(renderContext).promise;
+        }
+      } catch (err) {
+        console.error("Failed to render PDF:", err);
+        if (!isCancelled) setError(true);
       }
     };
 
     renderPDF();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [pdfUrl]);
+
+  if (error) {
+    return (
+      <div className="t20-semibold">
+        PDF Failed to load. Check Internet connection or contact administrator.
+      </div>
+    );
+  }
 
   return <div ref={pdfContainerRef}></div>;
 };
