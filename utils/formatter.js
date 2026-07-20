@@ -161,3 +161,24 @@ export const LoadingGeometryLayer = () => {
     </div>
   );
 };
+
+// Generate semua tanggal dalam 1 bulan tertentu
+export const generateDateOptions = (year, month) => {
+  // month: 1-12
+  const daysInMonth = new Date(year, month, 0).getDate();
+  return Array.from({ length: daysInMonth }, (_, i) => {
+    const day = String(i + 1).padStart(2, "0");
+    const monthStr = String(month).padStart(2, "0");
+    const date = `${year}-${monthStr}-${day}`;
+    return { value: date, label: date };
+  });
+};
+
+// Generate jam 00:00 - 23:00
+export const generateHourOptions = () => {
+  return Array.from({ length: 24 }, (_, i) => {
+    const hour = String(i).padStart(2, "0");
+    const time = `${hour}:00`;
+    return { value: time, label: time };
+  });
+};
