@@ -19,6 +19,9 @@ export const colors = {
   buttonDisabledOpacity: 0.4,
   primaryBg: "#625ADF",
   primaryBorder: "#625ADF",
+  // tambahkan di dalam colors = {...} yang sudah ada, tidak perlu ubah yang lain
+  checkboxSize: "20px",
+  checkboxRadius: "6px",
 };
 
 export const buttonSizes = {
