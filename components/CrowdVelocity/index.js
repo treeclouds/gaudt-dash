@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Wrapper } from "./element";
 import DateRangeIcon from "@mui/icons-material/DateRange";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import Map, {
   Layer,
   Source,
@@ -27,8 +28,13 @@ import { OutlineBoundaryGlobal } from "@/utils/formatter";
 import { MapDisclaimer } from "../CrowdFlowRate/element";
 import {
   LoadingGeometryLayer,
-  RoadGeometryLayerSearchResult,
+  generateDateOptions,
+  generateHourOptions,
 } from "../../utils/formatter";
+
+import SearchDropdownGlobal from "../../components/global/SearchDropdown";
+import { useRoadNameOptions } from "../../hooks/useRoadNameOptions";
+import { MapOverlayDropdown } from "../global/elements";
 const CrowdVelocity = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
@@ -336,58 +342,45 @@ const CrowdVelocity = ({ parameterPage }) => {
     </Map>
   );
 
+  const { options: roadOptions, isLoadingRoad } = useRoadNameOptions();
+  const dateOptions = generateDateOptions(2025, 2); // Februari 2025
+  const hourOptions = generateHourOptions();
   return (
     <>
       <Wrapper>
-        {/* <FilterCheckbox
-          title="Days"
-          items={days}
-          selectedItems={selectedDays}
-          onToggle={toggleDay}
-          onToggleAll={setSelectedDays}
-        /> */}
-        <SearchableDropdownLab
-          selectedValue={selectedRoad}
-          onSelect={setSelectedRoad}
-          placeholder="Select road name"
-        />
-        <FilterDropdown
-          title={
-            <DateRangeIcon
-              style={{
-                verticalAlign: "middle",
-                marginRight: "8px",
-                color: "#6b7280",
-                marginBottom: "2px",
-              }}
-            />
-          }
-          items={days}
+        <MapOverlayDropdown>
+          <SearchDropdownGlobal
+            options={roadOptions}
+            selectedValue={selectedRoad}
+            onSelect={setSelectedRoad}
+            placeholder="Select Road Name"
+          />
+        </MapOverlayDropdown>
+        <SearchDropdownGlobal
+          leadingIcon={<DateRangeIcon />}
+          options={dateOptions}
           selectedValue={selectedDays}
           onSelect={setSelectedDays}
+          searchable={false}
           placeholder="Select date"
         />
 
-        <TimeDropdown
-          value={selectedHours}
-          onChange={setSelectedHours}
-          label="Select Time"
+        <SearchDropdownGlobal
+          leadingIcon={<AccessTimeIcon />} // ganti sesuai icon jam yang kamu punya
+          options={hourOptions}
+          selectedValue={selectedHours}
+          onSelect={setSelectedHours}
+          placeholder="Select time"
+          searchable={false}
         />
-        <FilterDropdown
-          title={
-            <AirportShuttleIcon
-              style={{
-                verticalAlign: "middle",
-                marginRight: "8px",
-                color: "#6b7280",
-                marginBottom: "2px",
-              }}
-            />
-          }
-          items={travelModeOptions}
+
+        <SearchDropdownGlobal
+          leadingIcon={<AirportShuttleIcon />}
+          options={travelModeOptions}
           selectedValue={selectedTravelMode}
           onSelect={setSelectedTravelMode}
           placeholder="Select travel mode"
+          searchable={false}
         />
 
         {/* <FilterCheckbox

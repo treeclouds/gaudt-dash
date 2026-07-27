@@ -18,7 +18,7 @@ export const ContentWrapper = styled.div`
 
 export const CardSectionWrapper = styled.div`
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   column-gap: 1rem;
   row-gap: 1rem;
 `;

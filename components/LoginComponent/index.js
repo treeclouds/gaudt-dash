@@ -8,6 +8,7 @@ import Link from "next/link";
 import axios from "axios";
 import { useSharedState } from "../../context/SharedStateContext";
 import { city } from "@/utils/config";
+import ButtonNK from "@/components/global/ButtonGlobal";
 
 const Login = () => {
   const [location, setLocation] = useState({ latitude: null, longitude: null });
@@ -126,48 +127,51 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError(""); // Clear previous errors
+    setError("");
     setIsLoading(true);
 
-    // Validation
-    if (!email || !password) {
-      setError("Please fill in all fields");
+    try {
+      if (!email || !password) {
+        setError("Please fill in all fields");
+        return;
+      }
+
+      const validCredential = validCredentials.find(
+        (cred) => cred.email === email && cred.password === password,
+      );
+
+      if (validCredential) {
+        let newFormatDetectCity = detectedCity.replace(/\s+/g, "_");
+        const cityToSet =
+          validCredential.defaultCity || newFormatDetectCity || "global";
+
+        setSharedValue(cityToSet);
+        cookies.set("cityUser", cityToSet);
+        cookies.set("name", validCredential.name);
+        cookies.set("role", validCredential.role, {
+          path: "/",
+          expires: new Date(Date.now() + 86400000),
+        });
+        cookies.set("getUserInfo", validCredential.cookieKey, {
+          path: "/",
+          expires: new Date(Date.now() + 86400000),
+        });
+
+        router.push("/home");
+      } else {
+        cookies.remove("getUserInfo");
+        cookies.remove("role");
+        setError("Invalid email or password");
+        setEmail("");
+        setPassword("");
+        setSharedValue("Jakarta");
+      }
+    } catch (err) {
+      console.error("Login error:", err);
+      setError("Something went wrong. Please try again.");
+    } finally {
       setIsLoading(false);
-      return;
     }
-
-    const validCredential = validCredentials.find(
-      (cred) => cred.email === email && cred.password === password,
-    );
-
-    if (validCredential) {
-      let newFormatDetectCity = detectedCity.replace(/\s+/g, "_");
-      const cityToSet =
-        validCredential.defaultCity || newFormatDetectCity || "global";
-
-      setSharedValue(cityToSet);
-      cookies.set("cityUser", cityToSet);
-      cookies.set("name", validCredential.name);
-      cookies.set("role", validCredential.role, {
-        path: "/",
-        expires: new Date(Date.now() + 86400000),
-      });
-      cookies.set("getUserInfo", validCredential.cookieKey, {
-        path: "/",
-        expires: new Date(Date.now() + 86400000),
-      });
-
-      router.push("/home");
-    } else {
-      cookies.remove("getUserInfo");
-      cookies.remove("role");
-      setError("Invalid email or password"); // Better error message
-      setEmail("");
-      setPassword("");
-      setSharedValue("Jakarta");
-    }
-
-    setIsLoading(false);
   };
 
   // NEW: Toggle password visibility
@@ -288,21 +292,11 @@ const Login = () => {
                 </button>
               </div>
             </div>
-
-            {/* IMPROVED: Button with loading state */}
-            <button
-              className="btn custom-purple"
-              type="submit"
-              disabled={isLoading}
-              style={{
-                marginTop: "2rem",
-                marginBottom: "1rem",
-                opacity: isLoading ? 0.7 : 1,
-                cursor: isLoading ? "not-allowed" : "pointer",
-              }}
-            >
+            <br />
+            <ButtonNK variant="primary" type="submit" disabled={isLoading}>
+              {" "}
               {isLoading ? "Logging in..." : "Login"}
-            </button>
+            </ButtonNK>
           </LoginContainer>
         </Wrapper>
       </form>
