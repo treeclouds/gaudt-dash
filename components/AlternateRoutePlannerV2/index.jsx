@@ -566,7 +566,7 @@ const RoadPlanner = () => {
               "line-color": [
                 "match",
                 ["get", "throughput_efficiency_label"],
-                "red",
+                "Overused Road",
                 "#ef4444",
                 "orange",
                 "#f97316",
