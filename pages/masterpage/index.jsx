@@ -5,6 +5,7 @@ import SearchDropdownNK from "../../components/global/SearchDropdown";
 import ButtonNK from "@/components/global/ButtonGlobal";
 import CheckboxNK from "@/components/global/CheckboxGlobal";
 import CheckboxGroupNK from "@/components/global/CheckboxGroupGlobal";
+import RadioGroupNK from "@/components/global/RadioGroupGlobal";
 
 import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from "@mui/icons-material/Search";
@@ -62,6 +63,12 @@ const MasterPage = () => {
   const [agreeTerms, setAgreeTerms] = useState(false);
 
   const [selectedNotifications, setSelectedNotifications] = useState([]);
+  const [selectedPlan, setSelectedPlan] = useState("");
+
+  const planOptions = [
+    { value: "monthly", label: "Monthly" },
+    { value: "yearly", label: "Yearly", description: "Save 20%" },
+  ];
 
   return (
     <PageWrapper>
@@ -174,6 +181,19 @@ const MasterPage = () => {
 
         <p style={{ fontSize: 13, color: "#6b7280" }}>
           Selected: {JSON.stringify(selectedNotifications)}
+        </p>
+      </Section>
+
+      <Section>
+        <RadioGroupNK
+          name="planType"
+          items={planOptions}
+          selectedValue={selectedPlan}
+          onChange={setSelectedPlan}
+        />
+
+        <p style={{ fontSize: 13, color: "#6b7280" }}>
+          Selected: {selectedPlan}
         </p>
       </Section>
     </PageWrapper>

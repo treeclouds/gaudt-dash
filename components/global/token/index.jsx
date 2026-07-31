@@ -22,6 +22,10 @@ export const colors = {
   // tambahkan di dalam colors = {...} yang sudah ada, tidak perlu ubah yang lain
   checkboxSize: "20px",
   checkboxRadius: "6px",
+
+  radioSize: "20px",
+  radioDotSize: "8px",
+  radioFocusGlow: "rgba(98, 90, 223, 0.15)",
 };
 
 export const buttonSizes = {
