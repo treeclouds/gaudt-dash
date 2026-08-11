@@ -31,25 +31,15 @@ import {
 
 const Summary = ({ direction, direction2 }) => {
   const calculateRouteSummary = (routeData) => {
-    if (!routeData || !routeData.features) return null;
+    if (!routeData) return null;
 
-    const features = routeData.features;
-
-    const totalDistance = features.reduce(
-      (sum, feature) => sum + (feature.properties?.length || 0),
-      0,
-    );
-
-    const totalTimeMinutes = features.reduce(
-      (sum, feature) => sum + (feature.properties?.time || 0),
-      0,
-    );
+    const totalDistance = routeData.Total_Kilometers ?? 0;
+    const totalTimeMinutes = routeData.Total_TravelTime ?? 0;
 
     const avgSpeed =
       totalTimeMinutes > 0 ? totalDistance / (totalTimeMinutes / 60) : 0;
 
-    const lastFeature = features[features.length - 1];
-    const arriveTimeUTC = lastFeature?.properties?.arriveTimeUTC || "";
+    const arriveTimeUTC = routeData.EndTimeUTC || "";
 
     let etaTime = "";
     if (arriveTimeUTC) {
@@ -72,8 +62,8 @@ const Summary = ({ direction, direction2 }) => {
     };
   };
 
-  const routeA = calculateRouteSummary(direction);
-  const routeB = calculateRouteSummary(direction2);
+  const routeA = calculateRouteSummary(direction?.features?.[0]?.properties);
+  const routeB = calculateRouteSummary(direction2?.features?.[0]?.properties);
 
   if (!routeA && !routeB) {
     return (
