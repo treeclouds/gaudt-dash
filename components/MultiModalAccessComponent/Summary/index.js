@@ -1,6 +1,8 @@
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { getWalkScoreFunction } from "../../../api/saga";
+import { useSharedState } from "../../../context/SharedStateContext";
+
 import {
   Card,
   ContentWrapper,
@@ -102,6 +104,7 @@ const Summary = ({
     "Fire Station",
   ];
   const [walkScore, setWalkScore] = useState(null);
+  const { sharedValue } = useSharedState();
 
   const dummyObject = [
     {
@@ -278,32 +281,38 @@ const Summary = ({
         type="title"
       />
 
-      <p className="t18-semibold">
-        Walk score<sup style={{ fontSize: "0.6em" }}>TM</sup>
-      </p>
-      <WalkScoreWrapper>
-        <div className="row">
-          <div className="cell">
-            <p className="t14-bold avatar-section">Walk</p>
-            <p className="score-section t18-bold">
-              {walkScore?.walkscore || 0}
-            </p>
-          </div>
-          <div className="cell">
-            <p className="t14-bold avatar-section">Transit</p>
-            <p className="score-section t18-bold">
-              {walkScore?.transit?.score || 0}
-            </p>
-          </div>
-          <div className="cell">
-            <p className="t14-bold avatar-section">Cycle</p>
-            <p className="score-section t18-bold">
-              {walkScore?.bike?.score || 0}
-            </p>
-          </div>
-        </div>
-      </WalkScoreWrapper>
+      {sharedValue !== "ind-varanasi" && (
+        <>
+          <p className="t18-semibold">
+            Walk score<sup style={{ fontSize: "0.6em" }}>TM</sup>
+          </p>
+          <WalkScoreWrapper>
+            <div className="row">
+              <div className="cell">
+                <p className="t14-bold avatar-section">Walk</p>
+                <p className="score-section t18-bold">
+                  {walkScore?.walkscore || 0}
+                </p>
+              </div>
+              <div className="cell">
+                <p className="t14-bold avatar-section">Transit</p>
+                <p className="score-section t18-bold">
+                  {walkScore?.transit?.score || 0}
+                </p>
+              </div>
+              <div className="cell">
+                <p className="t14-bold avatar-section">Cycle</p>
+                <p className="score-section t18-bold">
+                  {walkScore?.bike?.score || 0}
+                </p>
+              </div>
+            </div>
+          </WalkScoreWrapper>
+        </>
+      )}
+
       <hr />
+
       <p className="t14-bold">POIs within 400 m radius</p>
 
       {/* --- real ---- */}
