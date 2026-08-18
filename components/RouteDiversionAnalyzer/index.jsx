@@ -1273,6 +1273,29 @@ const RouteDiversionAnalyzer = () => {
 
   const { sharedValue, cityDetail } = useSharedState();
   useEffect(() => {
+    // reset semua state panel + shape saat pindah negara
+    setDisplayRoadMode(false);
+    setIsInteractiveDrawing(false);
+    setDrawingType(null);
+    setSelectionMode(false);
+    setIsPlacingPoint(false);
+    setIsDrawingPolygon(false);
+    setIsDrawingStraightLine(false);
+    setPolygonPoints([]);
+    setCurrentStraightLinePoints([]);
+    setStartPoint(null);
+    setEndPoint(null);
+    setClickMode("start");
+    setDirection(null);
+    setDirection2(null);
+    setMapDirectionDriving(null);
+    setDrawnCircles([]);
+    setDrawnSquares([]);
+    setDrawnPolygons([]);
+    setDrawnPoints([]);
+    setDrawnStraightLines([]);
+    setSelectedShapeId(null);
+
     if (
       cityDetail &&
       Array.isArray(cityDetail.coordinates) &&
