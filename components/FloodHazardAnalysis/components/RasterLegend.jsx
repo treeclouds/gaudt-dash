@@ -8,6 +8,11 @@ const GRADIENTS = {
     #440154 0%, #31688e 25%, #35b779 70%, #fde725 100%)`,
   plasma: `linear-gradient(to left,
     #0d0887 0%, #7e03a8 25%, #cc4778 50%, #f89540 75%, #f0f921 100%)`,
+  reds: `linear-gradient(to left,
+    #fff5f0 0%, #fcbba1 25%, #fb6a4a 50%, #cb181d 75%, #67000d 100%)`,
+  rdylgn_r: `linear-gradient(to left,
+    #1a9850 0%, #91cf60 25%, #d9ef8b 40%, #fee08b 55%,
+    #fc8d59 75%, #d73027 100%)`,
 };
 
 function formatValue(value) {

@@ -201,7 +201,7 @@ const Accessibility = () => {
         band: 1,
         min: 0.005714,
         max: 0.23238,
-        colormap: "turbo",
+        colormap: "rdylgn_r",
       },
       criteria: [
         {
@@ -228,7 +228,7 @@ const Accessibility = () => {
         band: 1,
         min: 0.09661,
         max: 0.199991,
-        colormap: "turbo",
+        colormap: "reds",
       },
       criteria: [
         {
