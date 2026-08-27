@@ -12,9 +12,9 @@ import {
 export default function FloodRiskInfoPanel({ config }) {
   return (
     <PanelWrapper>
-      <PanelTitle className="h24-bold">{config.title}</PanelTitle>
+      <PanelTitle className="t20-semibold">{config.title}</PanelTitle>
 
-      <PanelIntro className="t14-regular">{config.intro}</PanelIntro>
+      {/* <PanelIntro className="t14-regular">{config.intro}</PanelIntro> */}
 
       <CriteriaTable>
         <thead>

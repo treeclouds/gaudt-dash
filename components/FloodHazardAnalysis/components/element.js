@@ -3,7 +3,6 @@
 import styled from "styled-components";
 
 export const PanelWrapper = styled.div`
-  background: #f7f7f8;
   border-radius: 6px;
   padding: 16px 20px;
   height: 100%;
@@ -18,20 +17,23 @@ export const PanelIntro = styled.p`
   margin: 0;
 `;
 
+// components/elements.js
+
 export const CriteriaTable = styled.table`
   width: 100%;
   border-collapse: collapse;
   margin-top: 16px;
+  border: 1px solid #ddd; // tambah border luar tabel
 `;
 
 export const TableHeaderCell = styled.th`
   text-align: left;
-  border-bottom: 2px solid #ddd;
-  padding: 8px 6px;
+  border: 1px solid #ddd; // ganti dari border-bottom jadi full border
+  padding: 12px;
 `;
 
 export const TableBodyCell = styled.td`
-  border-bottom: 1px solid #eee;
-  padding: 8px 6px;
+  border: 1px solid #ddd; // ganti dari border-bottom jadi full border
+  padding: 12px;
   vertical-align: top;
 `;
