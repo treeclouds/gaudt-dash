@@ -38,15 +38,15 @@ const FloodHazardAnalysis = ({ parameter }) => {
       .then((tilejson) => {
         setCogTiles(tilejson.tiles);
 
-        // if (tilejson.bounds && mapRef.current) {
-        //   mapRef.current.getMap().fitBounds(
-        //     [
-        //       [tilejson.bounds[0], tilejson.bounds[1]],
-        //       [tilejson.bounds[2], tilejson.bounds[3]],
-        //     ],
-        //     { padding: 40 },
-        //   );
-        // }
+        if (tilejson.bounds && mapRef.current) {
+          mapRef.current.getMap().fitBounds(
+            [
+              [tilejson.bounds[0], tilejson.bounds[1]],
+              [tilejson.bounds[2], tilejson.bounds[3]],
+            ],
+            { padding: 40 },
+          );
+        }
       })
       .catch((err) => console.error("Failed to load TiTiler:", err));
   }, [parameter]);
