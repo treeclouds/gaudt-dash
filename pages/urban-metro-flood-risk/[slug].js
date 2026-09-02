@@ -154,7 +154,7 @@ const Accessibility = () => {
       title: "Hazard Index",
       intro: "Hazard Index, consists of 2 factors :",
       raster: {
-        url: "hazardindex_cog_3857.tif",
+        url: "gs://titiler-ni/hazardindex_cog_3857.tif",
         band: 1,
         min: 0.004524,
         max: 0.47097,
@@ -197,7 +197,7 @@ const Accessibility = () => {
       title: "Exposure Index",
       intro: "Exposure Index consists of :",
       raster: {
-        url: "exposureindex_cog_3857.tif",
+        url: "gs://titiler-ni/exposureindex_cog_3857.tif",
         band: 1,
         min: 0.005714,
         max: 0.23238,
@@ -224,7 +224,7 @@ const Accessibility = () => {
       title: "Vulnerability index",
       intro: "Vulnerability Index consists of :",
       raster: {
-        url: "vulnerabilityindex_cog_3857.tif",
+        url: "gs://titiler-ni/vulnerabilityindex_cog_3857.tif",
         band: 1,
         min: 0.09661,
         max: 0.199991,
@@ -265,7 +265,7 @@ const Accessibility = () => {
       title: "Integrated Flood Risk",
       intro: "It combines all 3 indices, Hazard, Exposure and Vulnerability",
       raster: {
-        url: "mcahpreal_cog_3857.tif",
+        url: "gs://titiler-ni/mcahpreal_cog_3857.tif",
         band: 1,
         min: 0.0168,
         max: 0.4371,

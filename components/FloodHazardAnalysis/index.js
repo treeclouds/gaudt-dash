@@ -44,7 +44,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
               [tilejson.bounds[0], tilejson.bounds[1]],
               [tilejson.bounds[2], tilejson.bounds[3]],
             ],
-            { padding: 40 },
+            { padding: 40, maxZoom: 10 },
           );
         }
       })
