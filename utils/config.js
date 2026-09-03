@@ -88,6 +88,15 @@ export const menuList = {
         "Simulate the impact on reachability isochrone, recommends diversion routes based on the barriers due to man-made or natural hazards. Amenities score reduction analyzer for pre- and post-hazard assessment and recovery planning",
       location: "/hazardanalytic/reachability",
     },
+    {
+      id: 16,
+      title: "Urban Metro Flood Risk Assessment",
+      disable: false,
+      logo: "/icons/environmental-icon.svg",
+      logoDisable: "/icons/environmental-icon-disable.svg",
+      description: "Urban Metro Flood Risk Assessment",
+      location: "/urban-metro-flood-risk/hazard-analysis",
+    },
   ],
   people: [
     {

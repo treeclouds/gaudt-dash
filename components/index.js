@@ -56,8 +56,12 @@ import DashboardVaranasiOnly from "./DashboardVaranasiOnly";
 import LoginComponent from "./LoginComponent";
 import VaranasiOverlayMap from "./VaranasiOverlayMap";
 import SearchableDropdownLab from "./SearchableDropdownLab";
+import MenuNavFloodRisk from "./MenuNavFloodRisk";
+import FloodHazardAnalysis from "./FloodHazardAnalysis";
 
 export {
+  FloodHazardAnalysis,
+  MenuNavFloodRisk,
   SearchableDropdownLab,
   VaranasiOverlayMap,
   LoginComponent,
