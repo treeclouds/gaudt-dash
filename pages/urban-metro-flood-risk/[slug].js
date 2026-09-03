@@ -152,7 +152,23 @@ const Accessibility = () => {
       key: "hazard",
       tabLabel: "Hazard analysis",
       title: "Hazard Index",
-      intro: "Hazard Index, consists of 2 factors :",
+      introText: "Hazard Index, consists of 2 factors :",
+      introList: [
+        {
+          label: "Disaster causing factor:",
+          subItems: [
+            "Annual Average Rainfall",
+            "Annual Rainstorm Days",
+            "Maximum Daily Precipitation",
+          ],
+        },
+        {
+          label: "Disaster pregnant environment:",
+          subItems: ["Elevation", "Slope", "River Density", "River Proximity"],
+        },
+      ],
+      weightsText:
+        "To generate this hazard index, weights need to be assigned on each of the criteria. The weights is based on how important or how big the impact of each criteria to the flood.",
       raster: {
         url: "gs://titiler-ni/hazardindex_cog_3857.tif",
         band: 1,
@@ -195,7 +211,15 @@ const Accessibility = () => {
       key: "exposure",
       tabLabel: "Exposure analysis",
       title: "Exposure Index",
-      intro: "Exposure Index consists of :",
+      introText: "Exposure Index consists of :",
+      // flat list -> subItems kosong, cukup 1 level
+      introList: [
+        { label: "Subway density" },
+        { label: "Subway proximity" },
+        { label: "Number of transfer station" },
+      ],
+      weightsText:
+        "To generate this exposure index, weights need to be assigned on each of the criteria. The weights is based on how important or how big the impact of each criteria to the flood.",
       raster: {
         url: "gs://titiler-ni/exposureindex_cog_3857.tif",
         band: 1,
@@ -222,7 +246,16 @@ const Accessibility = () => {
       key: "vulnerability",
       tabLabel: "Vulnerability analysis",
       title: "Vulnerability index",
-      intro: "Vulnerability Index consists of :",
+      introText: "Vulnerability Index consists of :",
+      introList: [
+        { label: "Passenger flow intensity" },
+        { label: "Population density" },
+        { label: "Road network density" },
+        { label: "Road network proximity" },
+        { label: "Station intensity" },
+      ],
+      weightsText:
+        "To generate this vulnerability index, weights need to be assigned on each of the criteria. The weights is based on how important or how big the impact of each criteria to the flood.",
       raster: {
         url: "gs://titiler-ni/vulnerabilityindex_cog_3857.tif",
         band: 1,
@@ -263,7 +296,11 @@ const Accessibility = () => {
       key: "integrated",
       tabLabel: "Integrated flood risk",
       title: "Integrated Flood Risk",
-      intro: "It combines all 3 indices, Hazard, Exposure and Vulnerability",
+      introText:
+        "It combines all 3 indices, Hazard, Exposure and Vulnerability",
+      introList: null, // gak ada list buat integrated
+      weightsText:
+        "To generate this integrated flood risk, weights need to be assigned on each of the criteria. The weights is based on how important or how big the impact of each criteria to the flood.",
       raster: {
         url: "gs://titiler-ni/mcahpreal_cog_3857.tif",
         band: 1,
