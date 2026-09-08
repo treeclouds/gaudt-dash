@@ -75,7 +75,7 @@ const Login = () => {
 
     if (cityComponent) {
       city = cityComponent.long_name;
-      if (city.startsWith("Kota Jakarta")) {
+      if (city.toLowerCase().includes("jakarta")) {
         city = "Jakarta";
       }
     }

@@ -195,6 +195,9 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
                   <Container
                     disabled={val.disable || !isSuperAdmin}
                     key={index}
+                    onClick={(e) =>
+                      val.disable ? null : handleLink(e, val.location)
+                    }
                   >
                     <img
                       src={val.disable ? val.logoDisable : val.logo}
@@ -204,13 +207,7 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
                       src={val.disable ? val.logoDisable : val.logo}
                       alt={val.name}
                     />
-                    <span
-                      onClick={(e) =>
-                        val.disable ? null : handleLink(e, val.location)
-                      }
-                    >
-                      {val.title}
-                    </span>
+                    <span>{val.title}</span>
                   </Container>
                 );
               })}
@@ -224,7 +221,13 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
             <div className={styles.sidebarLinkWrapper}>
               {filteredEconomyDummy?.map((val, index) => {
                 return (
-                  <Container disabled={val.disable} key={index}>
+                  <Container
+                    disabled={val.disable}
+                    key={index}
+                    onClick={(e) =>
+                      val.disable ? null : handleLink(e, val.location)
+                    }
+                  >
                     <img
                       src={val.disable ? val.logoDisable : val.logo}
                       alt={val.name}
@@ -233,13 +236,7 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
                       src={val.disable ? val.logoDisable : val.logo}
                       alt={val.name}
                     />
-                    <span
-                      onClick={(e) =>
-                        val.disable ? null : handleLink(e, val.location)
-                      }
-                    >
-                      {val.title}
-                    </span>
+                    <span>{val.title}</span>
                   </Container>
                 );
               })}
@@ -253,7 +250,13 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
             <div className={styles.sidebarLinkWrapper}>
               {filteredInfraDummy?.map((val, index) => {
                 return (
-                  <Container disabled={val.disable} key={index}>
+                  <Container
+                    disabled={val.disable}
+                    key={index}
+                    onClick={(e) =>
+                      val.disable ? null : handleLink(e, val.location)
+                    }
+                  >
                     <img
                       src={val.disable ? val.logoDisable : val.logo}
                       alt={val.name}
@@ -262,13 +265,7 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
                       src={val.disable ? val.logoDisable : val.logo}
                       alt={val.name}
                     />
-                    <span
-                      onClick={(e) =>
-                        val.disable ? null : handleLink(e, val.location)
-                      }
-                    >
-                      {val.title}
-                    </span>
+                    <span>{val.title}</span>
                   </Container>
                 );
               })}
@@ -282,7 +279,13 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
             <div className={styles.sidebarLinkWrapper}>
               {filteredPeopleDummy?.map((val, index) => {
                 return (
-                  <Container disabled={val.disable} key={index}>
+                  <Container
+                    disabled={val.disable}
+                    key={index}
+                    onClick={(e) =>
+                      val.disable ? null : handleLink(e, val.location)
+                    }
+                  >
                     <img
                       src={val.disable ? val.logoDisable : val.logo}
                       alt={val.name}
@@ -291,13 +294,7 @@ export const Sidebar = ({ drawerOpen, handleDrawerClose }) => {
                       src={val.disable ? val.logoDisable : val.logo}
                       alt={val.name}
                     />
-                    <span
-                      onClick={(e) =>
-                        val.disable ? null : handleLink(e, val.location)
-                      }
-                    >
-                      {val.title}
-                    </span>
+                    <span>{val.title}</span>
                   </Container>
                 );
               })}
