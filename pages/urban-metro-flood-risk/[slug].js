@@ -43,39 +43,16 @@ const Accessibility = () => {
     },
   ];
 
-  // const filteredMenuList = MenuList.filter((menuItem) => {
-  //   if (sharedValue === city.GLOBAL) return true;
-
-  //   const {
-  //     amenities_access,
-  //     amenities_gap_simulator,
-  //     multimodal_access,
-  //     amenities_demand,
-  //     amenities_gap,
-  //   } =
-  //     cityDetail?.section_visibility?.explore_infrastructure
-  //       ?.access_to_amenities?.sub_features || {};
-
-  //   switch (menuItem.name) {
-  //     case "Amenities Access":
-  //       return amenities_access;
-  //     case "Amenities Gap Simulator":
-  //       return amenities_gap_simulator;
-  //     case "Multimodal Access":
-  //       return multimodal_access;
-  //     case "Amenities Demand":
-  //       return amenities_demand;
-  //     case "Amenities Gap":
-  //       return amenities_gap;
-  //     default:
-  //       return true;
-  //   }
-  // });
-
   const [open, setOpen] = useState(false); //klo false div pas klik tombol icon glossary akan hilang
-
+  const {
+    exposure_analysis,
+    hazard_analysis,
+    integrated_flood_risk,
+    vulnerability_analysis,
+  } =
+    cityDetail?.section_visibility?.explore_infrastructure
+      ?.urban_metro_flood_risk?.sub_features || {};
   const menuNavProps = {
-    // MenuList: filteredMenuList,
     MenuList,
     setOpen,
     open,
@@ -144,8 +121,6 @@ const Accessibility = () => {
       return <NotSupportedPage />;
     }
   };
-
-  // data/floodRiskConfigs.js
 
   const renderComponentNew = (slug) => {
     const HAZARD_CONFIG = {
@@ -328,20 +303,28 @@ const Accessibility = () => {
     };
     if (slug === "hazard-analysis") {
       return (
-        <>
+        <FeatureGuard enabled={hazard_analysis}>
           <FloodHazardAnalysis parameter={HAZARD_CONFIG} />
-        </>
+        </FeatureGuard>
       );
     } else if (slug === "exposure-analysis") {
       return (
-        <>
+        <FeatureGuard enabled={exposure_analysis}>
           <FloodHazardAnalysis parameter={EXPOSURE_CONFIG} />
-        </>
+        </FeatureGuard>
       );
     } else if (slug === "vulnerability-analysis") {
-      return <FloodHazardAnalysis parameter={VULNERABILITY_CONFIG} />;
+      return (
+        <FeatureGuard enabled={vulnerability_analysis}>
+          <FloodHazardAnalysis parameter={VULNERABILITY_CONFIG} />
+        </FeatureGuard>
+      );
     } else if (slug === "integrated-flood-risk") {
-      return <FloodHazardAnalysis parameter={INTEGRATED_CONFIG} />;
+      return (
+        <FeatureGuard enabled={integrated_flood_risk}>
+          <FloodHazardAnalysis parameter={INTEGRATED_CONFIG} />
+        </FeatureGuard>
+      );
     } else {
       return <NotSupportedPage />;
     }

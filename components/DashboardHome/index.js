@@ -82,6 +82,13 @@ const DashboardHome = ({ token }) => {
           !cityDetail?.section_visibility?.explore_infrastructure
             ?.hazard_analytics?.enabled,
       };
+    } else if (item.id === 16) {
+      return {
+        ...item,
+        disable:
+          !cityDetail?.section_visibility?.explore_infrastructure
+            ?.urban_metro_flood_risk?.enabled,
+      };
     }
     return item;
   });
