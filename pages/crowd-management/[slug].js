@@ -9,6 +9,7 @@ import {
   CrowdPressure,
   CrowdShockwave,
   CrowdThroughputEfficiency,
+  CrowdReport,
 } from "@/components";
 import { Navbar } from "@/components/navbar";
 import { Sidebar } from "@/components/sidebar";
@@ -46,6 +47,7 @@ const parameterMap = {
   "crowd-pressure-analysis": "crowd_pressure",
   "crowd-shockwave-detection": "crowd_shockwave",
   "throughput-efficiency": "crowd_throughput_efficiency",
+  report: "flow_report",
 };
 const Accessibility = () => {
   const router = useRouter();
@@ -111,6 +113,12 @@ const Accessibility = () => {
       slug: "throughput-efficiency",
       isEnabled: true,
     },
+    {
+      name: "Flow Report",
+      icon: "/icons/housingPrice.svg",
+      slug: "report",
+      isEnabled: true,
+    },
   ];
 
   const filteredMenuList = MenuList.filter((item) => item.isEnabled);
@@ -152,6 +160,7 @@ const Accessibility = () => {
       "throughput-efficiency": (
         <CrowdThroughputEfficiency parameterPage={parameterPage} />
       ),
+      report: <CrowdReport parameterPage={parameterPage} />,
     };
 
     const component = componentMap[slug] || <NotSupportedPage />;

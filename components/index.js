@@ -58,8 +58,10 @@ import VaranasiOverlayMap from "./VaranasiOverlayMap";
 import SearchableDropdownLab from "./SearchableDropdownLab";
 import MenuNavFloodRisk from "./MenuNavFloodRisk";
 import FloodHazardAnalysis from "./FloodHazardAnalysis";
+import CrowdReport from "./CrowdReport";
 
 export {
+  CrowdReport,
   FloodHazardAnalysis,
   MenuNavFloodRisk,
   SearchableDropdownLab,
