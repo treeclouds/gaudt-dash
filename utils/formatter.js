@@ -182,3 +182,13 @@ export const generateHourOptions = () => {
     return { value: time, label: time };
   });
 };
+
+export const transformTravelModes = (apiResponse) => {
+  return apiResponse.travel_mode.map((mode) => ({
+    value: mode,
+    label: mode
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" "), // "transit_walking" → "Transit Walking"
+  }));
+};
