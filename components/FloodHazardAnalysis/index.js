@@ -6,6 +6,7 @@ import {
   postRailRouteFunction,
   postRailStopFunction,
   postRailBufferFunction,
+  postElevationFunction,
 } from "../../api/saga";
 import Map, {
   Layer,
@@ -20,6 +21,7 @@ import FmdGoodIcon from "@mui/icons-material/FmdGood";
 import { useSharedState } from "../../context/SharedStateContext";
 import FloodRiskInfoPanel from "./components/FloodRiskInfoPanel";
 import RasterLegend from "./components/RasterLegend";
+import RailLegend from "./components/RailLegend";
 import ViewToggle from "./components/ViewToggle";
 import GoogleAddressSearch from "../global/GoogleAddressSearch";
 import {
@@ -29,6 +31,9 @@ import {
   RAIL_ROUTE_COLORS,
   DEFAULT_RAIL_COLOR,
   RAIL_LEGEND,
+  SLOPE_CONFIG,
+  colorElevation,
+  colorSlope,
 } from "./constants";
 
 const FloodHazardAnalysis = ({ parameter }) => {
@@ -39,11 +44,15 @@ const FloodHazardAnalysis = ({ parameter }) => {
   const [railRoute, setRailRoute] = useState(null);
   const [railStop, setRailStop] = useState(null);
   const [railBuffer, setRailBuffer] = useState(null);
+  const [elevation, setElevation] = useState(null);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
-  // view switcher: 'hazard' = Image A (hazard boundary), 'railBuffer' = Image B (rail buffer + hazard-colored stops)
+  // view switcher: 'hazard' = Risk Analysis, 'railBuffer' = Data Layers, 'slope' = slope raster, 'elevation' = elevation contours
   const [viewMode, setViewMode] = useState("hazard");
+
+  // rail/transit layers are only shown in the two transit-aware views (Risk Analysis / Data Layers)
+  const showTransit = viewMode === "hazard" || viewMode === "railBuffer";
 
   // address search marker — additional feature, independent of hazard layers
   const [selectedPlace, setSelectedPlace] = useState(null);
@@ -67,17 +76,20 @@ const FloodHazardAnalysis = ({ parameter }) => {
       setRailRoute(null);
       setRailStop(null);
       setRailBuffer(null);
+      setElevation(null);
       // clear address-search marker too (layers are untouched)
       setSelectedPlace(null);
       setShowTooltip(false);
       setSelectedRailStop(null);
 
-      const [boundary, route, stop, buffer] = await Promise.allSettled([
-        postHazardBoundaryFunction(payload),
-        postRailRouteFunction(payload),
-        postRailStopFunction(payload),
-        postRailBufferFunction(payload2),
-      ]);
+      const [boundary, route, stop, buffer, elevation] =
+        await Promise.allSettled([
+          postHazardBoundaryFunction(payload),
+          postRailRouteFunction(payload),
+          postRailStopFunction(payload),
+          postRailBufferFunction(payload2),
+          postElevationFunction(payload),
+        ]);
 
       if (ignore) return;
 
@@ -111,6 +123,13 @@ const FloodHazardAnalysis = ({ parameter }) => {
       } else {
         console.error("Error fetching rail buffer:", buffer.reason);
         newErrors.railBuffer = buffer.reason;
+      }
+
+      if (elevation.status === "fulfilled") {
+        setElevation(elevation.value?.data ?? null);
+      } else {
+        console.error("Error fetching elevation:", elevation.reason);
+        newErrors.elevation = elevation.reason;
       }
 
       setErrors(newErrors);
@@ -185,6 +204,16 @@ const FloodHazardAnalysis = ({ parameter }) => {
     });
   }, [selectedRailStop]);
 
+  const slopeTilejsonUrl = useMemo(() => {
+    const params = new URLSearchParams({
+      url: SLOPE_CONFIG.url,
+      bidx: String(SLOPE_CONFIG.band),
+      rescale: `${SLOPE_CONFIG.min},${SLOPE_CONFIG.max}`,
+      colormap_name: SLOPE_CONFIG.colormap,
+    });
+    return `${TITILER_BASE_URL}/cog/WebMercatorQuad/tilejson.json?${params}`;
+  }, []);
+
   const commonMapView = (
     <Map
       initialViewState={{
@@ -254,13 +283,14 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {/* Rail route — black in Image A, colored by route_long in Image B */}
+      {/* Rail route — black in Risk Analysis, colored by route_long in Data Layers */}
       {railRoute && (
         <Source id="rail-route" type="geojson" data={railRoute}>
           <Layer
             id="rail-route-line"
             type="line"
             layout={{
+              visibility: showTransit ? "visible" : "none",
               "line-join": "round",
               "line-cap": "round",
             }}
@@ -280,7 +310,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {/* Rail buffer — dashed colored zones per route_id (Image B only) */}
+      {/* Rail buffer — dashed colored zones per route_id (Data Layers only) */}
       {viewMode === "railBuffer" && railBuffer && (
         <Source id="rail-buffer" type="geojson" data={railBuffer}>
           <Layer
@@ -321,12 +351,15 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {/* Rail stop — black in Image A, hazard-colored in Image B */}
+      {/* Rail stop — black in Risk Analysis, hazard-colored in Data Layers */}
       {railStop && (
         <Source id="rail-stop" type="geojson" data={railStop}>
           <Layer
             id="rail-stop-circle"
             type="circle"
+            layout={{
+              visibility: showTransit ? "visible" : "none",
+            }}
             paint={
               viewMode === "hazard"
                 ? {
@@ -354,29 +387,96 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
+      {/* Slope — raster COG via TiTiler (Slope view only) */}
+      {viewMode === "slope" && (
+        <Source id="slope-raster" type="raster" url={slopeTilejsonUrl}>
+          <Layer
+            id="slope-raster-layer"
+            type="raster"
+            paint={{ "raster-opacity": 0.9 }}
+          />
+        </Source>
+      )}
+
+      {/* Elevation — contour lines colored by ELEV (Elevation view only) */}
+      {elevation && (
+        <Source id="elevation" type="geojson" data={elevation}>
+          <Layer
+            id="elevation-contour"
+            type="line"
+            layout={{
+              visibility: viewMode === "elevation" ? "visible" : "none",
+              "line-join": "round",
+              "line-cap": "round",
+            }}
+            paint={{
+              "line-color": [
+                "interpolate",
+                ["linear"],
+                ["get", "ELEV"],
+                ...colorElevation.flatMap(({ value, color }) => [
+                  value,
+                  color,
+                ]),
+              ],
+              "line-width": 1,
+            }}
+          />
+        </Source>
+      )}
+
       {viewMode === "hazard" && hazardBoundary && (
         <RasterLegend colorScale={colorHazard} title={parameter?.title} />
       )}
 
-      {/* Rail-stop click marker (moves on each click) */}
-      {selectedRailStop && (
-        <Marker
-          longitude={selectedRailStop.lng}
-          latitude={selectedRailStop.lat}
-          anchor="bottom"
-        >
-          <FmdGoodIcon
-            style={{
-              color: "#059669",
-              fontSize: 32,
-              filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.3))",
-            }}
-          />
-        </Marker>
+      {/* Transit line color legend — Data Layers view only */}
+      {viewMode === "railBuffer" && (
+        <RailLegend items={RAIL_LEGEND} title="Transit Lines" />
+      )}
+
+      {/* Slope legend — matches the terrain_r colormap of the raster */}
+      {viewMode === "slope" && (
+        <RasterLegend colorScale={colorSlope} title="Slope (°)" />
+      )}
+
+      {/* Elevation legend — matches the contour line color ramp */}
+      {viewMode === "elevation" && (
+        <RasterLegend colorScale={colorElevation} title="Elevation (m)" />
+      )}
+
+      {/* Rail-stop click marker + name popup (moves on each click) */}
+      {showTransit && selectedRailStop && (
+        <>
+          <Marker
+            longitude={selectedRailStop.lng}
+            latitude={selectedRailStop.lat}
+            anchor="bottom"
+          >
+            <FmdGoodIcon
+              style={{
+                color: "#059669",
+                fontSize: 32,
+                filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.3))",
+              }}
+            />
+          </Marker>
+          <Popup
+            longitude={selectedRailStop.lng}
+            latitude={selectedRailStop.lat}
+            anchor="bottom"
+            offset={[0, -36]}
+            closeButton={false}
+            closeOnClick={false}
+          >
+            <div style={{ fontSize: 12, maxWidth: 220, color: "#222" }}>
+              {selectedRailStop.stop_name}
+            </div>
+          </Popup>
+        </>
       )}
 
       {/* Radius circle around the clicked rail stop */}
-      {selectedStopCircle && (
+      {showTransit && selectedStopCircle && (
         <Source id="rail-stop-radius" type="geojson" data={selectedStopCircle}>
           <Layer
             id="rail-stop-radius-fill"
@@ -455,42 +555,35 @@ const FloodHazardAnalysis = ({ parameter }) => {
           commonMapView
         )}
 
-        {/* Address search overlay — top-left, clears on city switch */}
+        {/* Top-left overlay: address search + view toggle side by side */}
         {sharedValue && (
           <div
             style={{
               position: "absolute",
               top: 10,
               left: 10,
-              width: 320,
               zIndex: 20,
+              display: "flex",
+              alignItems: "flex-start",
+              gap: 10,
             }}
           >
-            <GoogleAddressSearch
-              key={sharedValue}
-              placeholder="Search address..."
-              city={sharedValue}
-              onSelect={handlePlaceSelect}
-            />
-          </div>
-        )}
-
-        {/* A/B view toggle — below the address search */}
-        {sharedValue && (
-          <div
-            style={{
-              position: "absolute",
-              top: 66,
-              left: 10,
-              zIndex: 20,
-            }}
-          >
+            <div style={{ width: 320 }}>
+              <GoogleAddressSearch
+                key={sharedValue}
+                placeholder="Search address..."
+                city={sharedValue}
+                onSelect={handlePlaceSelect}
+              />
+            </div>
             <ViewToggle
               value={viewMode}
               onChange={setViewMode}
               options={[
-                { value: "hazard", label: "Hazard View" },
-                { value: "railBuffer", label: "Rail Buffer" },
+                { value: "hazard", label: "Risk Analysis" },
+                { value: "railBuffer", label: "Data Layers" },
+                { value: "slope", label: "Slope" },
+                { value: "elevation", label: "Elevation" },
               ]}
             />
           </div>

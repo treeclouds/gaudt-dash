@@ -1251,3 +1251,16 @@ export async function postRailBufferFunction(param) {
       });
   });
 }
+
+export async function postElevationFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/haz/elevation`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

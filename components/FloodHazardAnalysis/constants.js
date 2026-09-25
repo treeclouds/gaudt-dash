@@ -55,3 +55,43 @@ export const DEFAULT_RAIL_COLOR = "#1a1a1a";
 export const RAIL_LEGEND = Object.entries(RAIL_ROUTE_COLORS).map(
   ([name, color]) => ({ name, color }),
 );
+
+// Slope raster (titiler COG) — served via TITILER_BASE_URL as a TileJSON raster source.
+export const SLOPE_CONFIG = {
+  label: "Slope",
+  color: "#1b8a3a",
+  url: "gs://titiler-ni/slope2_cog_3857.tif",
+  band: 1,
+  min: 0.3177362,
+  max: 26.57758,
+  colormap: "terrain_r",
+};
+
+// Elevation contour color ramp — hypsometric tint (low = green → high = white/brown).
+// Used to color elevation contour lines by the `ELEV` property and drive the elevation legend.
+export const colorElevation = [
+  { value: -110, color: "#1a6b4a" },
+  { value: 0, color: "#3d9e5f" },
+  { value: 50, color: "#a8c26e" },
+  { value: 100, color: "#e0d68a" },
+  { value: 200, color: "#b98a4a" },
+  { value: 300, color: "#8a5a3a" },
+  { value: 400, color: "#ffffff" },
+];
+
+// Matches matplotlib's `terrain` colormap reversed (`terrain_r`), which is what the
+// TiTiler slope raster is styled with. Normalized position → hex color.
+const TERRAIN_R_STOPS = [
+  { pos: 0.0, color: "#ffffff" },
+  { pos: 0.25, color: "#805c54" },
+  { pos: 0.5, color: "#ffff99" },
+  { pos: 0.75, color: "#00cc66" },
+  { pos: 0.85, color: "#0099ff" },
+  { pos: 1.0, color: "#333399" },
+];
+
+// Slope legend ramp — same colors as the raster, mapped onto SLOPE_CONFIG.min → max.
+export const colorSlope = TERRAIN_R_STOPS.map(({ pos, color }) => ({
+  value: SLOPE_CONFIG.min + pos * (SLOPE_CONFIG.max - SLOPE_CONFIG.min),
+  color,
+}));

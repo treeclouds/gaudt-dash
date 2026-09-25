@@ -3,6 +3,8 @@
 // (same source the map fill layer uses, so legend and map always match).
 
 function formatValue(value) {
+  if (value === 0) return "0";
+  if (Number.isInteger(value)) return String(value);
   if (Math.abs(value) < 0.001) return value.toExponential(2);
   return Number(value).toFixed(3);
 }
@@ -31,11 +33,13 @@ export default function RasterLegend({ colorScale = [], title }) {
         borderRadius: 6,
         fontFamily: "sans-serif",
         fontSize: 12,
-        width: 320,
+        width: "clamp(300px, 42%, 640px)",
         zIndex: 10,
       }}
     >
-      {title && <div style={{ fontWeight: "bold", marginBottom: 8 }}>{title}</div>}
+      {title && (
+        <div style={{ fontWeight: "bold", marginBottom: 8 }}>{title}</div>
+      )}
 
       {/* gradient bar — left = lowest hazard, right = highest */}
       <div
