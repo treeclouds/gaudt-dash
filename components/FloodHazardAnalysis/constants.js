@@ -51,6 +51,21 @@ export const RAIL_ROUTE_COLORS = {
   "LRT Shah Alam Line": "#DFE67E",
 };
 
+// Short-name → RAIL_ROUTE_COLORS key. Needed because the BE sometimes ships
+// `route_long` as a short token ("MRT") instead of the full name ("MRT Kajang
+// Line"). Keeping this in one place means both the info panel and the rail
+// route layer stay in sync without each having its own lookup logic.
+export const ROUTE_NAME_ALIASES = {
+  MRT: "MRT Kajang Line",
+  PYL: "MRT Putrajaya Line",
+  SA: "LRT Shah Alam Line",
+  KJ: "LRT Kelana Jaya Line",
+  MR: "KL Monorail Line",
+  PH: "LRT Sri Petaling Line",
+  AG: "LRT Ampang Line",
+  BRT: "BRT Sunway Line",
+};
+
 export const DEFAULT_RAIL_COLOR = "#1a1a1a";
 export const RAIL_LEGEND = Object.entries(RAIL_ROUTE_COLORS).map(
   ([name, color]) => ({ name, color }),

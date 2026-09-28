@@ -125,7 +125,7 @@ export const RoadGeometryLayerSearchResult = ({ roadGeometry }) => {
   );
 };
 
-export const LoadingGeometryLayer = () => {
+export const LoadingGeometryLayer = ({ text = "Loading road geometry" }) => {
   return (
     <div
       style={{
@@ -156,7 +156,7 @@ export const LoadingGeometryLayer = () => {
           animation: "spin 0.7s linear infinite",
         }}
       />
-      Loading road geometry...
+      {text}
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );

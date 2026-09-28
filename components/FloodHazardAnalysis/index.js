@@ -7,6 +7,9 @@ import {
   postRailStopFunction,
   postRailBufferFunction,
   postElevationFunction,
+  postStationProfileFunction,
+  postHazardStatsFunction,
+  postHazardStationLevelsFunction,
 } from "../../api/saga";
 import Map, {
   Layer,
@@ -24,6 +27,7 @@ import RasterLegend from "./components/RasterLegend";
 import RailLegend from "./components/RailLegend";
 import ViewToggle from "./components/ViewToggle";
 import GoogleAddressSearch from "../global/GoogleAddressSearch";
+import { LoadingGeometryLayer } from "../../utils/formatter";
 import {
   colorHazard,
   ROUTE_COLORS,
@@ -58,6 +62,9 @@ const FloodHazardAnalysis = ({ parameter }) => {
   const [selectedPlace, setSelectedPlace] = useState(null);
   const [showTooltip, setShowTooltip] = useState(false);
 
+  //dataSummary
+  const [dataSummary, setDataSummary] = useState({});
+
   // rail-stop click marker — one at a time, moves on each click
   const [selectedRailStop, setSelectedRailStop] = useState(null);
 
@@ -71,25 +78,32 @@ const FloodHazardAnalysis = ({ parameter }) => {
     const fetchAll = async () => {
       setLoading(true);
       setErrors({});
-      // kosongkan data kota sebelumnya supaya tidak tampil data lama
       setHazardBoundary(null);
       setRailRoute(null);
       setRailStop(null);
       setRailBuffer(null);
       setElevation(null);
-      // clear address-search marker too (layers are untouched)
       setSelectedPlace(null);
       setShowTooltip(false);
       setSelectedRailStop(null);
 
-      const [boundary, route, stop, buffer, elevation] =
-        await Promise.allSettled([
-          postHazardBoundaryFunction(payload),
-          postRailRouteFunction(payload),
-          postRailStopFunction(payload),
-          postRailBufferFunction(payload2),
-          postElevationFunction(payload),
-        ]);
+      const [
+        boundary,
+        route,
+        stop,
+        buffer,
+        elevation,
+        hazardStats,
+        hazardStationLevels,
+      ] = await Promise.allSettled([
+        postHazardBoundaryFunction(payload),
+        postRailRouteFunction(payload),
+        postRailStopFunction(payload),
+        postRailBufferFunction(payload2),
+        postElevationFunction(payload),
+        postHazardStatsFunction(payload),
+        postHazardStationLevelsFunction(payload),
+      ]);
 
       if (ignore) return;
 
@@ -100,6 +114,28 @@ const FloodHazardAnalysis = ({ parameter }) => {
       } else {
         console.error("Error fetching hazard boundary:", boundary.reason);
         newErrors.hazardBoundary = boundary.reason;
+      }
+      if (hazardStats.status === "fulfilled") {
+        setDataSummary((prevSummary) => ({
+          ...prevSummary,
+          hazardStats: hazardStats.value?.data ?? null,
+        }));
+      } else {
+        console.error("Error fetching hazard stats:", hazardStats.reason);
+        newErrors.hazardStats = hazardStats.reason;
+      }
+
+      if (hazardStationLevels.status === "fulfilled") {
+        setDataSummary((prevSummary) => ({
+          ...prevSummary,
+          hazardStationLevels: hazardStationLevels.value?.data ?? null,
+        }));
+      } else {
+        console.error(
+          "Error fetching hazard station levels:",
+          hazardStationLevels.reason,
+        );
+        newErrors.hazardStationLevels = hazardStationLevels.reason;
       }
 
       if (route.status === "fulfilled") {
@@ -176,14 +212,80 @@ const FloodHazardAnalysis = ({ parameter }) => {
     setShowTooltip(false);
   };
 
-  const handleRailStopClick = (event) => {
-    const feature = event.features && event.features[0];
+  const handleRailStopClick = async (event) => {
+    const feature = event.features?.[0];
     if (!feature) return;
+
     const [lng, lat] = feature.geometry.coordinates;
-    console.log(feature.properties?.stop_name, { lat, lng });
-    setSelectedRailStop({ lng, lat, stop_name: feature.properties?.stop_name });
+
+    setSelectedRailStop({
+      lng,
+      lat,
+      stop_name: feature.properties?.stop_name,
+    });
+
+    try {
+      const result = await postStationProfileFunction({
+        lat,
+        lng,
+        distance: 400,
+        city: sharedValue,
+      });
+
+      if (result?.data) {
+        setDataSummary((prevSummary) => ({
+          ...prevSummary,
+          stationProfileData: {
+            ...result.data,
+            stop_name: feature.properties?.stop_name,
+          },
+        }));
+      }
+    } catch (error) {
+      console.error("Failed to fetch station profile:", error);
+    }
   };
 
+  // Called when the user clicks "Highest hazard" or "Lowest hazard" in the
+  // info panel. BE gives us lat/lng directly (no coord lookup needed), so we
+  // just set the marker, fly the map, and fetch the station profile — same
+  // flow as clicking a stop on the map.
+  const handleSelectStation = async (station) => {
+    if (!station) return;
+
+    const { lat, lng, stop_name } = station;
+
+    setSelectedRailStop({ lng, lat, stop_name });
+
+    if (mapRef.current?.flyTo) {
+      mapRef.current.flyTo({
+        center: [lng, lat],
+        zoom: 14,
+        duration: 800,
+      });
+    }
+
+    try {
+      const result = await postStationProfileFunction({
+        lat,
+        lng,
+        distance: 400,
+        city: sharedValue,
+      });
+
+      if (result?.data) {
+        setDataSummary((prevSummary) => ({
+          ...prevSummary,
+          stationProfileData: {
+            ...result.data,
+            stop_name,
+          },
+        }));
+      }
+    } catch (error) {
+      console.error("Failed to fetch station profile:", error);
+    }
+  };
   const handleRailStopEnter = (event) => {
     if (event.features?.length) {
       const canvas = mapRef.current?.getCanvas();
@@ -414,10 +516,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
                 "interpolate",
                 ["linear"],
                 ["get", "ELEV"],
-                ...colorElevation.flatMap(({ value, color }) => [
-                  value,
-                  color,
-                ]),
+                ...colorElevation.flatMap(({ value, color }) => [value, color]),
               ],
               "line-width": 1,
             }}
@@ -549,6 +648,24 @@ const FloodHazardAnalysis = ({ parameter }) => {
       }}
     >
       <div style={{ position: "relative", flex: "1 1 65%" }}>
+        {loading && (
+          <div
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: "rgba(255, 255, 255, 0.8)",
+              zIndex: 100,
+            }}
+          >
+            <LoadingGeometryLayer text="Loading..." />
+          </div>
+        )}
         {miniReload ? (
           <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
         ) : (
@@ -591,8 +708,20 @@ const FloodHazardAnalysis = ({ parameter }) => {
       </div>
 
       {parameter && (
-        <div style={{ flex: "1 1 35%", overflowY: "auto" }}>
-          <FloodRiskInfoPanel config={parameter} />
+        <div
+          style={{
+            height: "100%",
+            minHeight: 0, // lets the inner PanelWrapper shrink + scroll
+            overflowY: "auto",
+            overflowX: "hidden",
+          }}
+        >
+          <FloodRiskInfoPanel
+            dataSummary={dataSummary}
+            config={parameter}
+            railRoute={railRoute}
+            onSelectStation={handleSelectStation}
+          />
         </div>
       )}
     </div>

@@ -6,7 +6,7 @@ const Wrapper = styled.div`
   background: #fff;
   border: 1px solid ${colors.borderDefault};
   border-radius: 8px;
-  padding: 4px;
+  padding: 7px;
   box-shadow: ${colors.panelShadow};
 `;
 
