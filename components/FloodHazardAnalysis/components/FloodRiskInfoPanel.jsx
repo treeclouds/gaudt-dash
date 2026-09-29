@@ -41,6 +41,12 @@ import {
   ProfileLabel,
   ProfileValue,
   EmptyText,
+  WeatherGrid,
+  WeatherCell,
+  WeatherBarTrack,
+  WeatherBarFill,
+  WeatherValue,
+  WeatherLabel,
   LevelRow,
   LevelSwatch,
   LevelInfo,
@@ -80,6 +86,31 @@ const PROFILE_INFO =
 
 const LEVELS_INFO =
   "Hazard index is split into 5 equal-width bins (0.1 wide) between the city min (0.001) and max (0.501). The very high bucket also lists which transit lines contribute the most at-risk stations, plus the single highest and lowest scoring stops.";
+
+const WEATHER_INFO =
+  "Long-term annual weather summary used to characterise the flood-prone climate of this city. Average rainfall, total rainy days, and peak single-event precipitation are aggregated from historical observations.";
+
+// Annual weather metrics — order, label, colour, and unit suffix. Values come
+// from /haz/floodrain as strings; the panel parses them to numbers for the
+// bar fill and back to a fixed 3-decimal string for the headline number.
+// Max value drives the bar normalisation (so the tallest bar is always 100%).
+const WEATHER_METRICS = [
+  {
+    key: "average_rainfall",
+    label: "Average Rainfall (mm)",
+    color: "#3a8137", // green
+  },
+  {
+    key: "number_of_rainfall_days",
+    label: "Number of Rainfall Days",
+    color: "#d97706", // orange
+  },
+  {
+    key: "max_precipitation",
+    label: "Max Precipitation (mm)",
+    color: "#2f54eb", // blue
+  },
+];
 
 // The 5 hazard levels. Colours mirror `colorHazard` in constants.js so the
 // legend gradient and the panel swatches stay visually consistent. Ranges are
@@ -201,7 +232,11 @@ export default function FloodRiskInfoPanel({
   const hazardStats = dataSummary?.hazardStats;
   const hazardStationLevels = dataSummary?.hazardStationLevels;
   const stationProfile = dataSummary?.stationProfileData;
-
+  // BE returns [{ average_rainfall, number_of_rainfall_days, max_precipitation }]
+  // (single-element array). All three values arrive as strings.
+  const floodRainRecord = Array.isArray(dataSummary?.floodRain)
+    ? dataSummary.floodRain[0]
+    : null;
   const lineScores = Array.isArray(hazardStationLevels?.line_scores)
     ? [...hazardStationLevels.line_scores].sort((a, b) => b.avg - a.avg)
     : [];
@@ -263,6 +298,121 @@ export default function FloodRiskInfoPanel({
           </StatGrid>
         </InfoSection>
       )}
+
+      {/* Station Profile — always visible, empty state when no stop is clicked */}
+      <InfoSection title="Station Profile" infoText={PROFILE_INFO}>
+        <StationProfileHeader>
+          <StationProfileName>
+            {stationProfile?.stop_name ?? "Click a rail stop on the map"}
+          </StationProfileName>
+          {stationProfile?.hazard_level && (
+            <HazardBadge>
+              {String(stationProfile.hazard_level).replace("_", " ")}
+            </HazardBadge>
+          )}
+        </StationProfileHeader>
+
+        {!stationProfile ? (
+          <ProfileGrid>
+            <ProfileItem>
+              <ProfileLabel>Hazard</ProfileLabel>
+              <ProfileValue>—</ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Integrated</ProfileLabel>
+              <ProfileValue>—</ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Exposure</ProfileLabel>
+              <ProfileValue>—</ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Vulnerability</ProfileLabel>
+              <ProfileValue>—</ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Elevation</ProfileLabel>
+              <ProfileValue>—</ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Slope</ProfileLabel>
+              <ProfileValue>—</ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Population</ProfileLabel>
+              <ProfileValue>—</ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Town</ProfileLabel>
+              <ProfileValue>—</ProfileValue>
+            </ProfileItem>
+          </ProfileGrid>
+        ) : (
+          <ProfileGrid>
+            <ProfileItem>
+              <ProfileLabel>Hazard</ProfileLabel>
+              <ProfileValue>{fmt3(stationProfile.hazard)}</ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Integrated</ProfileLabel>
+              <ProfileValue>
+                {fmt3(stationProfile.integrated)}
+                {stationProfile.integrated_level
+                  ? ` · ${stationProfile.integrated_level}`
+                  : ""}
+              </ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Exposure</ProfileLabel>
+              <ProfileValue>
+                {stationProfile.exposure == null
+                  ? "—"
+                  : `${fmt3(stationProfile.exposure)}${
+                      stationProfile.exposure_level
+                        ? ` · ${stationProfile.exposure_level}`
+                        : ""
+                    }`}
+              </ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Vulnerability</ProfileLabel>
+              <ProfileValue>
+                {stationProfile.vulnerability == null
+                  ? "—"
+                  : `${fmt3(stationProfile.vulnerability)}${
+                      stationProfile.vulnerability_level
+                        ? ` · ${stationProfile.vulnerability_level}`
+                        : ""
+                    }`}
+              </ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Elevation</ProfileLabel>
+              <ProfileValue>
+                {typeof stationProfile.elevation === "number"
+                  ? `${stationProfile.elevation} m`
+                  : "—"}
+              </ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Slope</ProfileLabel>
+              <ProfileValue>
+                {typeof stationProfile.slope === "number"
+                  ? `${stationProfile.slope}°`
+                  : "—"}
+              </ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Population</ProfileLabel>
+              <ProfileValue>{fmtNum(stationProfile.population)}</ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Town</ProfileLabel>
+              <ProfileValue>{stationProfile.town_name ?? "—"}</ProfileValue>
+            </ProfileItem>
+          </ProfileGrid>
+        )}
+      </InfoSection>
 
       {/* Score by Line */}
       <InfoSection title="Score by Line" infoText={SCORE_BY_LINE_INFO}>
@@ -433,83 +583,43 @@ export default function FloodRiskInfoPanel({
         </InfoSection>
       )}
 
-      {/* Station Profile — shown after clicking a rail stop */}
-      {stationProfile && (
-        <InfoSection title="Station Profile" infoText={PROFILE_INFO}>
-          <StationProfileHeader>
-            <StationProfileName>
-              {stationProfile.stop_name ?? "Unknown stop"}
-            </StationProfileName>
-            {stationProfile.hazard_level && (
-              <HazardBadge>
-                {String(stationProfile.hazard_level).replace("_", " ")}
-              </HazardBadge>
-            )}
-          </StationProfileHeader>
+      {/* Annual Weather Criteria — last section, driven by /haz/floodrain */}
+      {floodRainRecord && (
+        <InfoSection title="Annual Weather Criteria" infoText={WEATHER_INFO}>
+          {(() => {
+            // Parse + collect max for bar normalisation. Values arrive as
+            // strings from the BE — parseFloat, not Number, to keep NaN out
+            // for empty fields rather than falling through to 0.
+            const parsed = WEATHER_METRICS.map((m) => ({
+              ...m,
+              value: parseFloat(floodRainRecord[m.key]),
+            })).filter((m) => Number.isFinite(m.value));
+            const maxValue = parsed.reduce(
+              (acc, m) => (m.value > acc ? m.value : acc),
+              0,
+            );
 
-          <ProfileGrid>
-            <ProfileItem>
-              <ProfileLabel>Hazard</ProfileLabel>
-              <ProfileValue>{fmt3(stationProfile.hazard)}</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Integrated</ProfileLabel>
-              <ProfileValue>
-                {fmt3(stationProfile.integrated)}
-                {stationProfile.integrated_level
-                  ? ` · ${stationProfile.integrated_level}`
-                  : ""}
-              </ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Exposure</ProfileLabel>
-              <ProfileValue>
-                {stationProfile.exposure == null
-                  ? "—"
-                  : `${fmt3(stationProfile.exposure)}${
-                      stationProfile.exposure_level
-                        ? ` · ${stationProfile.exposure_level}`
-                        : ""
-                    }`}
-              </ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Vulnerability</ProfileLabel>
-              <ProfileValue>
-                {stationProfile.vulnerability == null
-                  ? "—"
-                  : `${fmt3(stationProfile.vulnerability)}${
-                      stationProfile.vulnerability_level
-                        ? ` · ${stationProfile.vulnerability_level}`
-                        : ""
-                    }`}
-              </ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Elevation</ProfileLabel>
-              <ProfileValue>
-                {typeof stationProfile.elevation === "number"
-                  ? `${stationProfile.elevation} m`
-                  : "—"}
-              </ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Slope</ProfileLabel>
-              <ProfileValue>
-                {typeof stationProfile.slope === "number"
-                  ? `${stationProfile.slope}°`
-                  : "—"}
-              </ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Population</ProfileLabel>
-              <ProfileValue>{fmtNum(stationProfile.population)}</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Town</ProfileLabel>
-              <ProfileValue>{stationProfile.town_name ?? "—"}</ProfileValue>
-            </ProfileItem>
-          </ProfileGrid>
+            if (parsed.length === 0 || maxValue <= 0) {
+              return <EmptyText>No weather data available.</EmptyText>;
+            }
+
+            return (
+              <WeatherGrid>
+                {parsed.map((m) => (
+                  <WeatherCell key={m.key}>
+                    <WeatherBarTrack>
+                      <WeatherBarFill
+                        $pct={(m.value / maxValue) * 100}
+                        $color={m.color}
+                      />
+                    </WeatherBarTrack>
+                    <WeatherValue>{m.value.toFixed(3)}</WeatherValue>
+                    <WeatherLabel>{m.label}</WeatherLabel>
+                  </WeatherCell>
+                ))}
+              </WeatherGrid>
+            );
+          })()}
         </InfoSection>
       )}
     </PanelWrapper>

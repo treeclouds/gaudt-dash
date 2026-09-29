@@ -363,6 +363,61 @@ export const EmptyText = styled.p`
   padding: 4px 0;
 `;
 
+// === Annual Weather Criteria — 3 vertical bar stats ===
+// Each metric gets a track + fill (proportional to the group max), a big number
+// underneath, and a label. Heights in the screenshot: track 90px, fill ~70% of max.
+export const WeatherGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+`;
+
+export const WeatherCell = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+`;
+
+export const WeatherBarTrack = styled.div`
+  position: relative;
+  width: 32px;
+  height: 90px;
+  border-radius: 4px;
+  background: #f2f4f7;
+  overflow: hidden;
+`;
+
+export const WeatherBarFill = styled.div`
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: ${(p) => (typeof p.$pct === "number" ? `${p.$pct}%` : "0%")};
+  background: ${(p) => p.$color};
+  border-radius: 4px 4px 0 0;
+`;
+
+export const WeatherValue = styled.span`
+  font-family: Inter;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 20px;
+  text-align: center;
+`;
+
+export const WeatherLabel = styled.span`
+  font-family: Inter;
+  font-size: 11px;
+  font-weight: 500;
+  color: #475467;
+  line-height: 16px;
+  text-align: center;
+`;
+
 // === Hazard Score Levels — 5-level legend rows ===
 // Each row: vertical colour bar on the left + name/range/description on the right.
 export const LevelRow = styled.div`

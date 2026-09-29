@@ -1303,3 +1303,16 @@ export async function postHazardStationLevelsFunction(param) {
       });
   });
 }
+
+export async function postFloodRainFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/haz/floodrain`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

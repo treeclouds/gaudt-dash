@@ -10,6 +10,7 @@ import {
   postStationProfileFunction,
   postHazardStatsFunction,
   postHazardStationLevelsFunction,
+  postFloodRainFunction,
 } from "../../api/saga";
 import Map, {
   Layer,
@@ -95,6 +96,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
         elevation,
         hazardStats,
         hazardStationLevels,
+        floodRain,
       ] = await Promise.allSettled([
         postHazardBoundaryFunction(payload),
         postRailRouteFunction(payload),
@@ -103,6 +105,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
         postElevationFunction(payload),
         postHazardStatsFunction(payload),
         postHazardStationLevelsFunction(payload),
+        postFloodRainFunction(payload),
       ]);
 
       if (ignore) return;
@@ -144,6 +147,15 @@ const FloodHazardAnalysis = ({ parameter }) => {
       } else {
         console.error("Error fetching rail route:", route.reason);
         newErrors.railRoute = route.reason;
+      }
+      if (floodRain.status === "fulfilled") {
+        setDataSummary((prevSummary) => ({
+          ...prevSummary,
+          floodRain: floodRain.value?.data ?? null,
+        }));
+      } else {
+        console.error("Error fetching flood rain:", floodRain.reason);
+        newErrors.floodRain = floodRain.reason;
       }
 
       if (stop.status === "fulfilled") {
