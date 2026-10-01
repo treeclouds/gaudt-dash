@@ -1316,3 +1316,41 @@ export async function postFloodRainFunction(param) {
       });
   });
 }
+
+export async function postRidershipFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/haz/ridership`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+export async function postExposureStatsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/haz/exposure_stats`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postExposureStationLevelsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/haz/exposure_station_levels`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

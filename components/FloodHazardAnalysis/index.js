@@ -719,23 +719,20 @@ const FloodHazardAnalysis = ({ parameter }) => {
         )}
       </div>
 
-      {parameter && (
-        <div
-          style={{
-            height: "100%",
-            minHeight: 0, // lets the inner PanelWrapper shrink + scroll
-            overflowY: "auto",
-            overflowX: "hidden",
-          }}
-        >
-          <FloodRiskInfoPanel
-            dataSummary={dataSummary}
-            config={parameter}
-            railRoute={railRoute}
-            onSelectStation={handleSelectStation}
-          />
-        </div>
-      )}
+      <div
+        style={{
+          height: "100%",
+          minHeight: 0, // lets the inner PanelWrapper shrink + scroll
+          overflowY: "auto",
+          overflowX: "hidden",
+        }}
+      >
+        <FloodRiskInfoPanel
+          dataSummary={dataSummary}
+          railRoute={railRoute}
+          onSelectStation={handleSelectStation}
+        />
+      </div>
     </div>
   );
 };

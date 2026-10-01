@@ -59,8 +59,10 @@ import SearchableDropdownLab from "./SearchableDropdownLab";
 import MenuNavFloodRisk from "./MenuNavFloodRisk";
 import FloodHazardAnalysis from "./FloodHazardAnalysis";
 import CrowdReport from "./CrowdReport";
+import FloodExposureAnalysis from "./FloodExposureAnalysis";
 
 export {
+  FloodExposureAnalysis,
   CrowdReport,
   FloodHazardAnalysis,
   MenuNavFloodRisk,

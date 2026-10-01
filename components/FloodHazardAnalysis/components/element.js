@@ -194,65 +194,6 @@ export const LineScore = styled.span`
   text-align: right;
 `;
 
-// === Top 5 stations row ===
-export const StationRow = styled.div`
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) 56px;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  background: #f9fafb;
-  border-radius: 6px;
-  font-family: Inter;
-`;
-
-export const StationRank = styled.span`
-  font-family: Inter;
-  font-size: 12px;
-  font-weight: 500;
-  color: #6b7280;
-  line-height: 18px;
-`;
-
-export const StationInfo = styled.span`
-  font-family: Inter;
-  font-size: 12px;
-  line-height: 18px;
-  color: #1e293b;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-`;
-
-export const StationName = styled.span`
-  font-weight: 600;
-  color: #1e293b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-`;
-
-export const StationLine = styled.span`
-  font-family: Inter;
-  font-size: 11px;
-  font-weight: 400;
-  color: #6b7280;
-  line-height: 16px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-`;
-
-export const StationScore = styled.span`
-  font-family: Inter;
-  font-size: 12px;
-  font-weight: 700;
-  color: #b42318;
-  line-height: 18px;
-  text-align: right;
-`;
-
 // === Hazard Index Statistics — Min / Average / Max (3-up, so Max stays visible) ===
 export const StatsList = styled.div`
   display: grid;
@@ -418,68 +359,6 @@ export const WeatherLabel = styled.span`
   text-align: center;
 `;
 
-// === Hazard Score Levels — 5-level legend rows ===
-// Each row: vertical colour bar on the left + name/range/description on the right.
-export const LevelRow = styled.div`
-  display: grid;
-  grid-template-columns: 4px 1fr;
-  gap: 12px;
-  align-items: stretch;
-  font-family: Inter;
-  padding: 6px 0;
-  &:not(:last-child) {
-    border-bottom: 1px dashed #eaecf0;
-  }
-`;
-
-export const LevelSwatch = styled.span`
-  display: block;
-  width: 4px;
-  min-height: 36px;
-  border-radius: 2px;
-  background: ${(p) => p.$color};
-`;
-
-export const LevelInfo = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-`;
-
-export const LevelNameRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-`;
-
-export const LevelName = styled.span`
-  font-family: Inter;
-  font-size: 13px;
-  font-weight: 600;
-  color: #1e293b;
-  line-height: 18px;
-`;
-
-export const LevelRange = styled.span`
-  font-family: Inter;
-  font-size: 11px;
-  font-weight: 500;
-  color: #6b7280;
-  line-height: 16px;
-  text-align: right;
-  white-space: nowrap;
-`;
-
-export const LevelDesc = styled.span`
-  font-family: Inter;
-  font-size: 11px;
-  font-weight: 400;
-  color: #6b7280;
-  line-height: 16px;
-`;
-
 // === Very high headline banner ===
 export const VeryHighBanner = styled.div`
   background: #fee4e2;
@@ -535,22 +414,45 @@ export const BreakdownCount = styled.span`
 `;
 
 // === Highest + lowest station block ===
+// Side-by-side grid (Highest | Lowest). Each row is a real <button> so the
+// click-to-fly feature has clear keyboard / a11y semantics + a hover state
+// that signals interactivity without looking like a primary CTA.
 export const ExtremesSection = styled.div`
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
   border-top: 1px solid #eaecf0;
   padding-top: 10px;
   margin-top: 2px;
 `;
 
-export const ExtremeRow = styled.div`
+export const ExtremeRow = styled.button`
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+  padding: 8px 10px;
+  background: #ffffff;
+  border: 1px solid #eaecf0;
+  border-radius: 6px;
+  text-align: left;
+  font-family: Inter;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease;
+
+  &:hover,
+  &:focus-visible {
+    background: #f2f4f7;
+    border-color: #d0d5dd;
+    outline: none;
+  }
 `;
 
 export const ExtremeLabel = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-family: Inter;
   font-size: 10px;
   font-weight: 600;
@@ -569,11 +471,212 @@ export const ExtremeValue = styled.span`
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 
   strong {
     color: #3b82f6;
     font-weight: 700;
   }
+`;
+
+// === Top 5 tabs (Station / Line) ===
+// Two-tab segmented switch sitting above the Top 5 table. Active tab gets a
+// blue accent underline + bolder text. Width is fluid (`flex: 1` per tab) so
+// both tabs split the available row evenly regardless of panel width.
+export const Tabs = styled.div`
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid #eaecf0;
+  margin-bottom: 4px;
+`;
+
+export const Tab = styled.button`
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  font-family: Inter;
+  font-size: 12px;
+  font-weight: ${(p) => (p.$active ? 700 : 500)};
+  color: ${(p) => (p.$active ? "#3b82f6" : "#6b7280")};
+  cursor: pointer;
+  border-bottom: 2px solid ${(p) => (p.$active ? "#3b82f6" : "transparent")};
+  margin-bottom: -1px;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+
+  &:hover {
+    color: ${(p) => (p.$active ? "#3b82f6" : "#1e293b")};
+  }
+`;
+
+// === Top 5 compact table (panel-scoped, lighter than the legacy CriteriaTable) ===
+// 100% width with collapsed borders so the row dividers sit flush. Header gets
+// the same muted uppercase treatment as `StatsLabel` so the table reads as
+// "tabular meta" not "spreadsheet". Rows pad tight (8px) so 5 fits comfortably.
+export const PanelTable = styled.table`
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Inter;
+  table-layout: fixed;
+`;
+
+export const PanelTh = styled.th`
+  font-family: Inter;
+  font-size: 11px;
+  font-weight: 600;
+  color: #475467;
+  line-height: 14px;
+  text-align: left;
+  padding: 8px 8px;
+  background: #f9fafb;
+  border-bottom: 1px solid #eaecf0;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+`;
+
+export const PanelTd = styled.td`
+  font-family: Inter;
+  font-size: 12px;
+  font-weight: 400;
+  color: #1e293b;
+  line-height: 18px;
+  padding: 8px 8px;
+  border-bottom: 1px solid #f2f4f7;
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
+
+export const PanelTableRank = styled.span`
+  font-family: Inter;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  line-height: 18px;
+`;
+
+export const PanelTableValue = styled.span`
+  font-family: Inter;
+  font-size: 12px;
+  font-weight: 700;
+  color: #b42318;
+  line-height: 18px;
+  text-align: right;
+  display: block;
+`;
+
+// Cell that ellipsises overflow. Used for Name + Station columns where the
+// line name (e.g. "LRT Kelana Jaya Line") can outgrow the column.
+export const EllipsisCell = styled.span`
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
+
+// === Clickable table row — used by Top 5 station rows so a click flies the
+// map to that stop (same handler as Highest hazard / Lowest hazard).
+// Background is applied to the descendant <td>s because tr itself doesn't
+// paint — PanelTd is transparent so the row's hover colour shows through.
+// Keyboard a11y is handled at the call site via tabIndex / role / onKeyDown.
+export const ClickableRow = styled.tr`
+  cursor: pointer;
+
+  &:hover td,
+  &:focus-visible td {
+    background: #f9fafb;
+  }
+`;
+
+// === 5-level legend rendered inside the Hazard Score Levels tooltip ===
+// Compact variant of LevelRow — denser type, no dividers, swatch half the size.
+// Width is fixed (280px) so the tooltip popup doesn't reflow when the panel
+// resizes. JSX in tooltip title is supported by MUI Tooltip.
+export const TooltipLegendContainer = styled.div`
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: Inter;
+`;
+
+export const TooltipLegendIntro = styled.p`
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: #475467;
+  line-height: 15px;
+`;
+
+export const TooltipLegend = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+`;
+
+export const TooltipLegendRow = styled.div`
+  display: grid;
+  grid-template-columns: 4px 1fr;
+  gap: 8px;
+  align-items: stretch;
+  padding: 3px 0;
+  border-top: 1px dashed #eaecf0;
+
+  &:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+`;
+
+export const TooltipLegendSwatch = styled.span`
+  display: block;
+  width: 4px;
+  min-height: 22px;
+  border-radius: 1px;
+  background: ${(p) => p.$color};
+`;
+
+export const TooltipLegendBody = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+`;
+
+export const TooltipLegendNameRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+`;
+
+export const TooltipLegendNameText = styled.span`
+  font-family: Inter;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 16px;
+`;
+
+export const TooltipLegendRange = styled.span`
+  font-family: Inter;
+  font-size: 10px;
+  font-weight: 500;
+  color: #6b7280;
+  line-height: 14px;
+  text-align: right;
+  white-space: nowrap;
+`;
+
+export const TooltipLegendDesc = styled.span`
+  font-family: Inter;
+  font-size: 10px;
+  font-weight: 400;
+  color: #6b7280;
+  line-height: 14px;
 `;
 
 // === Intro list (kept for backward compat / future reuse) ===

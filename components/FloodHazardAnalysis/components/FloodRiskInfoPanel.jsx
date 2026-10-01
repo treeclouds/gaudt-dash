@@ -1,5 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import { CustomTooltip } from "../../../utils/formatter";
 import {
   RAIL_ROUTE_COLORS,
@@ -23,12 +24,6 @@ import {
   LineBarTrack,
   LineBarFill,
   LineScore,
-  StationRow,
-  StationRank,
-  StationInfo,
-  StationName,
-  StationLine,
-  StationScore,
   StatsList,
   StatsRow,
   StatsLabel,
@@ -47,13 +42,6 @@ import {
   WeatherBarFill,
   WeatherValue,
   WeatherLabel,
-  LevelRow,
-  LevelSwatch,
-  LevelInfo,
-  LevelNameRow,
-  LevelName,
-  LevelRange,
-  LevelDesc,
   VeryHighBanner,
   BreakdownList,
   BreakdownRow,
@@ -63,6 +51,25 @@ import {
   ExtremeRow,
   ExtremeLabel,
   ExtremeValue,
+  Tabs,
+  Tab,
+  PanelTable,
+  PanelTh,
+  PanelTd,
+  PanelTableRank,
+  PanelTableValue,
+  EllipsisCell,
+  ClickableRow,
+  TooltipLegendContainer,
+  TooltipLegendIntro,
+  TooltipLegend,
+  TooltipLegendRow,
+  TooltipLegendSwatch,
+  TooltipLegendBody,
+  TooltipLegendNameRow,
+  TooltipLegendNameText,
+  TooltipLegendRange,
+  TooltipLegendDesc,
 } from "./element";
 
 // format helper — hazard scores are 0..0.5 in the BE, render with 3 decimals
@@ -76,16 +83,10 @@ const SCORE_BY_LINE_INFO =
   "Average hazard score per transit line, sorted descending. Bar length is proportional to the highest-scoring line.";
 
 const TOP5_INFO =
-  "Five stations with the highest hazard score (very_high level). Click a stop on the map for the full profile.";
-
-const STATS_INFO =
-  "Minimum, average, and maximum hazard index across all stations.";
+  "Top stations and lines ranked by hazard. The Station tab lists the 5 highest-scoring stops (very_high level). The Line tab breaks down how many very_high stations sit on each transit line.";
 
 const PROFILE_INFO =
   "Hazard breakdown for the clicked station within the buffer radius. Exposure and vulnerability fields apply to integrated views only.";
-
-const LEVELS_INFO =
-  "Hazard index is split into 5 equal-width bins (0.1 wide) between the city min (0.001) and max (0.501). The very high bucket also lists which transit lines contribute the most at-risk stations, plus the single highest and lowest scoring stops.";
 
 const WEATHER_INFO =
   "Long-term annual weather summary used to characterise the flood-prone climate of this city. Average rainfall, total rainy days, and peak single-event precipitation are aggregated from historical observations.";
@@ -153,6 +154,34 @@ const HAZARD_LEVELS = [
     description: "Lowest flood hazard — areas least likely to flood",
   },
 ];
+
+// Tooltip body for the Hazard Score Levels section. The 5-level legend used
+// to render inline in the section body (taking ~150px of vertical space);
+// now it lives behind the info icon. MUI's Tooltip accepts JSX in `title`,
+// so we render the same HAZARD_LEVELS rows in a compact tooltip variant.
+// Defined after HAZARD_LEVELS to avoid a TDZ ReferenceError on module load.
+const HAZARD_LEVELS_TOOLTIP = (
+  <TooltipLegendContainer>
+    <TooltipLegendIntro>
+      Hazard index is split into 5 equal-width bins from Very High (most
+      at-risk) to Very Low. Hover any level to read its description.
+    </TooltipLegendIntro>
+    <TooltipLegend>
+      {HAZARD_LEVELS.map((level) => (
+        <TooltipLegendRow key={level.key}>
+          <TooltipLegendSwatch $color={level.color} />
+          <TooltipLegendBody>
+            <TooltipLegendNameRow>
+              <TooltipLegendNameText>{level.name}</TooltipLegendNameText>
+              <TooltipLegendRange>{level.range}</TooltipLegendRange>
+            </TooltipLegendNameRow>
+            <TooltipLegendDesc>{level.description}</TooltipLegendDesc>
+          </TooltipLegendBody>
+        </TooltipLegendRow>
+      ))}
+    </TooltipLegend>
+  </TooltipLegendContainer>
+);
 
 function buildRouteIdToName(railRoute) {
   const map = {};
@@ -229,6 +258,10 @@ export default function FloodRiskInfoPanel({
   onSelectStation,
 }) {
   const idToName = useMemo(() => buildRouteIdToName(railRoute), [railRoute]);
+  // Top 5 toggle — "station" shows the per-station table; "line" pivots to the
+  // per-line very_high breakdown. Default to station since that's the more
+  // common view (and matches the section title).
+  const [top5Tab, setTop5Tab] = useState("station");
   const hazardStats = dataSummary?.hazardStats;
   const hazardStationLevels = dataSummary?.hazardStationLevels;
   const stationProfile = dataSummary?.stationProfileData;
@@ -247,12 +280,11 @@ export default function FloodRiskInfoPanel({
         .slice(0, 5)
     : [];
 
-  // sum of high + very_high counts — the "Stations at High / Very High risk"
-  // number in the top-right card. The BE may not always include both buckets,
-  // so default each to 0 to avoid NaN — not masking, just respecting absence.
-  const highCount =
-    (hazardStationLevels?.levels?.high?.count ?? 0) +
-    (hazardStationLevels?.levels?.very_high?.count ?? 0);
+  // Per-level station counts. Each card in the Hazard Index section reads from
+  // its own bucket — we no longer combine high + very_high into one number.
+  // Defaults to 0 when the BE omits a bucket so we never render "NaN".
+  const highOnlyCount = hazardStationLevels?.levels?.high?.count ?? 0;
+  const veryHighCount = hazardStationLevels?.levels?.very_high?.count ?? 0;
 
   const veryHighByLine = Array.isArray(
     hazardStationLevels?.levels?.very_high?.lines,
@@ -264,13 +296,13 @@ export default function FloodRiskInfoPanel({
 
   const highestStation = hazardStationLevels?.highest ?? null;
   const lowestStation = hazardStationLevels?.lowest ?? null;
-  const veryHighCount = hazardStationLevels?.levels?.very_high?.count ?? 0;
 
   const maxLineAvg = lineScores.reduce((m, l) => (l.avg > m ? l.avg : m), 0);
 
   const hasAnyData =
     hazardStats || lineScores.length || topRisky.length || stationProfile;
 
+  console.log("floodRainRecord", floodRainRecord);
   return (
     <PanelWrapper>
       {!hasAnyData && (
@@ -279,21 +311,42 @@ export default function FloodRiskInfoPanel({
         </EmptyText>
       )}
 
-      {/* Hazard Index — avg + high/very-high count */}
+      {/* Hazard Index — 5 cards: Min / Avg / Max (3-up) + High / Very High (2-up) */}
       {hazardStats && (
         <InfoSection
           title="Hazard Index"
           infoText={HAZARD_INFO}
           titleColor="blue"
         >
+          {/* Row 1 — score spread (reuses the 3-up StatsList from the now-removed
+              Statistics section so the headline numbers stay visible without
+              scrolling). Uppercased labels match the old StatsList styling. */}
+          <StatsList>
+            <StatsRow>
+              <StatsLabel>Min</StatsLabel>
+              <StatsValue>{fmt3(hazardStats.min)}</StatsValue>
+            </StatsRow>
+            <StatsRow>
+              <StatsLabel>Average</StatsLabel>
+              <StatsValue>{fmt3(hazardStats.avg)}</StatsValue>
+            </StatsRow>
+            <StatsRow>
+              <StatsLabel>Max</StatsLabel>
+              <StatsValue>{fmt3(hazardStats.max)}</StatsValue>
+            </StatsRow>
+          </StatsList>
+
+          {/* Row 2 — at-risk station counts, one card per bucket so the user
+              sees exactly how many stations sit at each level instead of a
+              single rolled-up number. */}
           <StatGrid>
             <StatCard>
-              <StatLabel>Average Hazard Index</StatLabel>
-              <StatValue>{fmt3(hazardStats.avg)}</StatValue>
+              <StatLabel>Stations at High risk</StatLabel>
+              <StatValue>{highOnlyCount}</StatValue>
             </StatCard>
             <StatCard>
-              <StatLabel>Stations at High / Very High risk</StatLabel>
-              <StatValue>{highCount}</StatValue>
+              <StatLabel>Stations at Very High risk</StatLabel>
+              <StatValue>{veryHighCount}</StatValue>
             </StatCard>
           </StatGrid>
         </InfoSection>
@@ -438,59 +491,23 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      {/* Hazard Score Levels — 5-level legend + per-line very_high breakdown + extremes */}
-      <InfoSection title="Hazard Score Levels" infoText={LEVELS_INFO}>
-        {/* 5 levels with colour swatch + range + description */}
-        {HAZARD_LEVELS.map((level) => (
-          <LevelRow key={level.key}>
-            <LevelSwatch $color={level.color} />
-            <LevelInfo>
-              <LevelNameRow>
-                <LevelName>{level.name}</LevelName>
-                <LevelRange>{level.range}</LevelRange>
-              </LevelNameRow>
-              <LevelDesc>{level.description}</LevelDesc>
-            </LevelInfo>
-          </LevelRow>
-        ))}
+      {/* Hazard Score Levels — 5-level legend moved to tooltip; body keeps
+          the per-line breakdown + highest/lowest stops. The "X stations are
+          in the very high hazard level" headline moved into the Line tab
+          below. */}
+      <InfoSection title="Hazard Score Levels" infoText={HAZARD_LEVELS_TOOLTIP}>
+        {/* Per-line breakdown of very_high stations (sorted desc by count).
+            The "X stations are in the very high hazard level" headline used
+            to live here — it moved into the Line tab of the section below. */}
 
-        {/* Headline: "23 stations are in the very high hazard level." */}
-        {veryHighCount > 0 && (
-          <VeryHighBanner>
-            <strong>{veryHighCount}</strong> stations are in the very high
-            hazard level.
-          </VeryHighBanner>
-        )}
-
-        {/* Per-line breakdown of very_high stations (sorted desc by count) */}
-        {veryHighByLine.length > 0 && (
-          <BreakdownList>
-            {veryHighByLine.map((line) => (
-              <BreakdownRow key={line.route_id}>
-                <BreakdownName>
-                  {nameForRouteId(line.route_id, idToName)}
-                </BreakdownName>
-                <BreakdownCount>{line.count} stations</BreakdownCount>
-              </BreakdownRow>
-            ))}
-          </BreakdownList>
-        )}
-
-        {/* Highest + lowest hazard stations, separated by a divider.
-            Both come from the BE with lat/lng, so the parent can fly the
-            map to them when the user clicks a row. */}
+        {/* Highest + lowest hazard stations, side-by-side. Both come from
+            the BE with lat/lng, so the parent flies the map to the chosen
+            stop. Rendered as styled <button> (see element.js) so hover state
+            + a11y work out of the box. */}
         {(highestStation || lowestStation) && (
           <ExtremesSection>
             {highestStation && (
               <ExtremeRow
-                as="button"
-                style={{
-                  border: "none",
-                  background: "transparent",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  padding: 0,
-                }}
                 onClick={() =>
                   onSelectStation?.({
                     lat: highestStation.lat,
@@ -501,8 +518,12 @@ export default function FloodRiskInfoPanel({
                   })
                 }
                 title="Click to locate on map"
+                aria-label={`Locate highest hazard station ${highestStation.stop_name} on map`}
               >
-                <ExtremeLabel>Highest hazard</ExtremeLabel>
+                <ExtremeLabel>
+                  <PlaceOutlinedIcon sx={{ fontSize: 12 }} />
+                  Highest hazard
+                </ExtremeLabel>
                 <ExtremeValue>
                   {highestStation.stop_name} (
                   {nameForRouteId(highestStation.route_id, idToName)}) —{" "}
@@ -512,14 +533,6 @@ export default function FloodRiskInfoPanel({
             )}
             {lowestStation && (
               <ExtremeRow
-                as="button"
-                style={{
-                  border: "none",
-                  background: "transparent",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  padding: 0,
-                }}
                 onClick={() =>
                   onSelectStation?.({
                     lat: lowestStation.lat,
@@ -530,8 +543,12 @@ export default function FloodRiskInfoPanel({
                   })
                 }
                 title="Click to locate on map"
+                aria-label={`Locate lowest hazard station ${lowestStation.stop_name} on map`}
               >
-                <ExtremeLabel>Lowest hazard</ExtremeLabel>
+                <ExtremeLabel>
+                  <PlaceOutlinedIcon sx={{ fontSize: 12 }} />
+                  Lowest hazard
+                </ExtremeLabel>
                 <ExtremeValue>
                   {lowestStation.stop_name} (
                   {nameForRouteId(lowestStation.route_id, idToName)}) —{" "}
@@ -543,45 +560,148 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      {/* Top 5 High / Very High Stations */}
-      <InfoSection title="Top 5 High / Very High Stations" infoText={TOP5_INFO}>
-        {topRisky.length === 0 ? (
+      {/* Top 5 Station & Lines — Station / Line tabs */}
+      <InfoSection title="Top 5 Station & Lines" infoText={TOP5_INFO}>
+        {topRisky.length === 0 && veryHighByLine.length === 0 ? (
           <EmptyText>No high-risk stations.</EmptyText>
         ) : (
-          topRisky.map((s, i) => (
-            <StationRow key={`${s.route_id}-${s.stop_id}-${i}`}>
-              <StationRank>{i + 1}</StationRank>
-              <StationInfo>
-                <StationName title={s.stop_name}>{s.stop_name}</StationName>
-                <StationLine>
-                  ({nameForRouteId(s.route_id, idToName)})
-                </StationLine>
-              </StationInfo>
-              <StationScore>{fmt3(s.value)}</StationScore>
-            </StationRow>
-          ))
+          <>
+            <Tabs role="tablist" aria-label="Top 5 view toggle">
+              <Tab
+                type="button"
+                role="tab"
+                aria-selected={top5Tab === "station"}
+                $active={top5Tab === "station"}
+                onClick={() => setTop5Tab("station")}
+              >
+                Station
+              </Tab>
+              <Tab
+                type="button"
+                role="tab"
+                aria-selected={top5Tab === "line"}
+                $active={top5Tab === "line"}
+                onClick={() => setTop5Tab("line")}
+              >
+                Line
+              </Tab>
+            </Tabs>
+
+            {top5Tab === "station" ? (
+              topRisky.length === 0 ? (
+                <EmptyText>No high-risk stations.</EmptyText>
+              ) : (
+                <PanelTable>
+                  <colgroup>
+                    <col style={{ width: "28px" }} />
+                    <col />
+                    <col />
+                    <col style={{ width: "56px" }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <PanelTh>#</PanelTh>
+                      <PanelTh>Name</PanelTh>
+                      <PanelTh>Station</PanelTh>
+                      <PanelTh style={{ textAlign: "right" }}>Value</PanelTh>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {topRisky.map((s, i) => {
+                      const lineName = nameForRouteId(s.route_id, idToName);
+                      // Same payload as the Highest/Lowest hazard buttons —
+                      // BE gives us lat/lng on every top_risky entry so a
+                      // click flies the map to the picked stop and fetches
+                      // its station profile.
+                      const handleSelect = () =>
+                        onSelectStation?.({
+                          lat: s.lat,
+                          lng: s.lng,
+                          stop_name: s.stop_name,
+                          route_id: s.route_id,
+                          stop_id: s.stop_id,
+                        });
+                      return (
+                        <ClickableRow
+                          key={`${s.route_id}-${s.stop_id}-${i}`}
+                          onClick={handleSelect}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              handleSelect();
+                            }
+                          }}
+                          tabIndex={0}
+                          role="button"
+                          aria-label={`Locate ${s.stop_name} on map`}
+                          title="Click to locate on map"
+                        >
+                          <PanelTd>
+                            <PanelTableRank>{i + 1}</PanelTableRank>
+                          </PanelTd>
+                          <PanelTd>
+                            <EllipsisCell title={s.stop_name}>
+                              {s.stop_name}
+                            </EllipsisCell>
+                          </PanelTd>
+                          <PanelTd>
+                            <EllipsisCell title={lineName}>
+                              {lineName}
+                            </EllipsisCell>
+                          </PanelTd>
+                          <PanelTd>
+                            <PanelTableValue>{fmt3(s.value)}</PanelTableValue>
+                          </PanelTd>
+                        </ClickableRow>
+                      );
+                    })}
+                  </tbody>
+                </PanelTable>
+              )
+            ) : veryHighByLine.length === 0 ? (
+              <EmptyText>No line breakdown available.</EmptyText>
+            ) : (
+              <>
+                {veryHighCount > 0 && (
+                  <VeryHighBanner>
+                    <strong>{veryHighCount}</strong> stations are in the very
+                    high hazard level.
+                  </VeryHighBanner>
+                )}
+                <PanelTable>
+                  <colgroup>
+                    <col />
+                    <col style={{ width: "96px" }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <PanelTh>Line</PanelTh>
+                      <PanelTh style={{ textAlign: "right" }}>Stations</PanelTh>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {veryHighByLine.map((line) => {
+                      const lineName = nameForRouteId(line.route_id, idToName);
+                      return (
+                        <tr key={line.route_id}>
+                          <PanelTd>
+                            <EllipsisCell title={lineName}>
+                              {lineName}
+                            </EllipsisCell>
+                          </PanelTd>
+                          <PanelTd>
+                            <PanelTableValue>{line.count}</PanelTableValue>
+                          </PanelTd>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </PanelTable>
+              </>
+            )}
+          </>
         )}
       </InfoSection>
-
-      {/* Hazard Index Statistics — min/avg/max */}
-      {hazardStats && (
-        <InfoSection title="Hazard Index Statistics" infoText={STATS_INFO}>
-          <StatsList>
-            <StatsRow>
-              <StatsLabel>Min</StatsLabel>
-              <StatsValue>{fmt3(hazardStats.min)}</StatsValue>
-            </StatsRow>
-            <StatsRow>
-              <StatsLabel>Average</StatsLabel>
-              <StatsValue>{fmt3(hazardStats.avg)}</StatsValue>
-            </StatsRow>
-            <StatsRow>
-              <StatsLabel>Max</StatsLabel>
-              <StatsValue>{fmt3(hazardStats.max)}</StatsValue>
-            </StatsRow>
-          </StatsList>
-        </InfoSection>
-      )}
 
       {/* Annual Weather Criteria — last section, driven by /haz/floodrain */}
       {floodRainRecord && (
@@ -613,7 +733,7 @@ export default function FloodRiskInfoPanel({
                         $color={m.color}
                       />
                     </WeatherBarTrack>
-                    <WeatherValue>{m.value.toFixed(3)}</WeatherValue>
+                    <WeatherValue>{m.value}</WeatherValue>
                     <WeatherLabel>{m.label}</WeatherLabel>
                   </WeatherCell>
                 ))}
