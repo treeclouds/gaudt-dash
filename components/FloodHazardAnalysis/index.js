@@ -59,6 +59,10 @@ const FloodHazardAnalysis = ({ parameter }) => {
   // rail/transit layers are only shown in the two transit-aware views (Risk Analysis / Data Layers)
   const showTransit = viewMode === "hazard" || viewMode === "railBuffer";
 
+  // Hazard boundary fill/line + RasterLegend share one toggle — default on
+  // since the hazard choropleth is the headline layer in Risk Analysis.
+  const [hazardBoundaryVisible, setHazardBoundaryVisible] = useState(true);
+
   // address search marker — additional feature, independent of hazard layers
   const [selectedPlace, setSelectedPlace] = useState(null);
   const [showTooltip, setShowTooltip] = useState(false);
@@ -336,8 +340,19 @@ const FloodHazardAnalysis = ({ parameter }) => {
         zoom: viewport.zoom,
       }}
       ref={mapRef}
-      mapStyle="mapbox://styles/mapbox/streets-v12"
+      // Greyscale land + blue water. light-v11 already has muted land palette,
+      // so we only need to override the water layers to get the desired contrast.
+      // Per-layer paint overrides live in onLoad so they survive style re-loads.
+      mapStyle="mapbox://styles/mapbox/light-v11"
       mapboxAccessToken={token}
+      onLoad={(e) => {
+        const map = e.target;
+        map.setPaintProperty("water", "fill-color", "#4a90d9");
+        map.setPaintProperty("waterway", "line-color", "#4a90d9");
+        // waterway-label text is blue in light-v11 — unreadable on the now-blue
+        // water polygons. Force white so river/creek labels stay legible.
+        map.setPaintProperty("waterway-label", "text-color", "#ffffff");
+      }}
       onClick={handleRailStopClick}
       onMouseEnter={handleRailStopEnter}
       onMouseLeave={handleRailStopLeave}
@@ -363,14 +378,19 @@ const FloodHazardAnalysis = ({ parameter }) => {
         }}
       />
 
-      {/* Hazard boundary — orange/brown choropleth colored by `hazard` score (bottom-most layer) */}
+      {/* Hazard boundary — orange/brown choropleth colored by `hazard` score (bottom-most layer).
+          Visibility is gated by `hazardBoundaryVisible` so the Map Layers toggle
+          in the panel can fade both fill + line together. */}
       {hazardBoundary && (
         <Source id="hazard-boundary" type="geojson" data={hazardBoundary}>
           <Layer
             id="hazard-boundary-fill"
             type="fill"
             layout={{
-              visibility: viewMode === "hazard" ? "visible" : "none",
+              visibility:
+                viewMode === "hazard" && hazardBoundaryVisible
+                  ? "visible"
+                  : "none",
             }}
             paint={{
               "fill-color": [
@@ -386,7 +406,10 @@ const FloodHazardAnalysis = ({ parameter }) => {
             id="hazard-boundary-line"
             type="line"
             layout={{
-              visibility: viewMode === "hazard" ? "visible" : "none",
+              visibility:
+                viewMode === "hazard" && hazardBoundaryVisible
+                  ? "visible"
+                  : "none",
             }}
             paint={{
               "line-color": "#b30000",
@@ -536,7 +559,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {viewMode === "hazard" && hazardBoundary && (
+      {viewMode === "hazard" && hazardBoundaryVisible && hazardBoundary && (
         <RasterLegend colorScale={colorHazard} title={parameter?.title} />
       )}
 
@@ -731,6 +754,11 @@ const FloodHazardAnalysis = ({ parameter }) => {
           dataSummary={dataSummary}
           railRoute={railRoute}
           onSelectStation={handleSelectStation}
+          viewMode={viewMode}
+          hazardBoundaryVisible={hazardBoundaryVisible}
+          onToggleHazardBoundary={() =>
+            setHazardBoundaryVisible((v) => !v)
+          }
         />
       </div>
     </div>

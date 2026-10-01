@@ -679,6 +679,53 @@ export const TooltipLegendDesc = styled.span`
   line-height: 14px;
 `;
 
+// === Map Layers section ===
+// A toggleable list of map overlays shown at the top of FloodRiskInfoPanel.
+// Each row holds an MUI Switch on the right, a label, and an optional
+// gradient swatch that previews the layer's colour ramp. The swatch is a
+// small inline span with a `linear-gradient(to right, ...)` background —
+// no extra component needed.
+export const LayerRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  font-family: Inter;
+
+  &:not(:last-child) {
+    border-bottom: 1px solid #f2f4f7;
+  }
+`;
+
+export const LayerLabelGroup = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+`;
+
+export const LayerLabel = styled.span`
+  font-family: Inter;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e293b;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
+
+export const LayerSwatch = styled.span`
+  display: block;
+  width: 80px;
+  height: 8px;
+  border-radius: 4px;
+  border: 1px solid #eaecf0;
+  background: ${(p) => p.$gradient};
+  flex-shrink: 0;
+`;
+
 // === Intro list (kept for backward compat / future reuse) ===
 export const IntroText = styled.p`
   margin: 0 0 8px 0;

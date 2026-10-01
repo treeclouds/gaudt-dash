@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
+import Switch from "@mui/material/Switch";
 import { CustomTooltip } from "../../../utils/formatter";
 import {
   RAIL_ROUTE_COLORS,
   ROUTE_NAME_ALIASES,
   DEFAULT_RAIL_COLOR,
+  colorHazard,
 } from "../constants";
 import {
   PanelWrapper,
@@ -70,6 +72,10 @@ import {
   TooltipLegendNameText,
   TooltipLegendRange,
   TooltipLegendDesc,
+  LayerRow,
+  LayerLabelGroup,
+  LayerLabel,
+  LayerSwatch,
 } from "./element";
 
 // format helper — hazard scores are 0..0.5 in the BE, render with 3 decimals
@@ -90,6 +96,9 @@ const PROFILE_INFO =
 
 const WEATHER_INFO =
   "Long-term annual weather summary used to characterise the flood-prone climate of this city. Average rainfall, total rainy days, and peak single-event precipitation are aggregated from historical observations.";
+
+const MAP_LAYERS_INFO =
+  "Toggle the raster overlays rendered on the map. Turning a layer off hides both the layer and its gradient legend so they stay in sync. The Hazard Boundary layer only applies to the Risk Analysis view.";
 
 // Annual weather metrics — order, label, colour, and unit suffix. Values come
 // from /haz/floodrain as strings; the panel parses them to numbers for the
@@ -256,7 +265,17 @@ export default function FloodRiskInfoPanel({
   dataSummary,
   railRoute,
   onSelectStation,
+  viewMode,
+  hazardBoundaryVisible = true,
+  onToggleHazardBoundary,
 }) {
+  // Build a CSS linear-gradient string from the shared `colorHazard` stops so
+  // the swatch inside the Map Layers section previews the exact gradient the
+  // RasterLegend renders on the map. Built once at mount (stops are static).
+  const hazardGradient = useMemo(() => {
+    const stops = colorHazard.map((s) => s.color).join(", ");
+    return `linear-gradient(to right, ${stops})`;
+  }, []);
   const idToName = useMemo(() => buildRouteIdToName(railRoute), [railRoute]);
   // Top 5 toggle — "station" shows the per-station table; "line" pivots to the
   // per-line very_high breakdown. Default to station since that's the more
@@ -311,6 +330,28 @@ export default function FloodRiskInfoPanel({
         </EmptyText>
       )}
 
+      {/* Map Layers — toggle raster overlays on/off. Gated to Risk Analysis
+          view because the hazard boundary choropleth is only rendered there;
+          showing the section elsewhere would be confusing (toggle that does
+          nothing). Sits at the top so the user can decide what data to look
+          at before scrolling into the analysis. */}
+      {viewMode === "hazard" && (
+        <InfoSection title="Map Layers" infoText={MAP_LAYERS_INFO}>
+          <LayerRow>
+            <LayerLabelGroup>
+              <LayerLabel>Hazard Boundary</LayerLabel>
+              <LayerSwatch $gradient={hazardGradient} aria-hidden="true" />
+            </LayerLabelGroup>
+            <Switch
+              checked={hazardBoundaryVisible}
+              onChange={onToggleHazardBoundary}
+              inputProps={{ "aria-label": "Toggle Hazard Boundary layer" }}
+              size="small"
+            />
+          </LayerRow>
+        </InfoSection>
+      )}
+
       {/* Hazard Index — 5 cards: Min / Avg / Max (3-up) + High / Very High (2-up) */}
       {hazardStats && (
         <InfoSection
@@ -352,7 +393,11 @@ export default function FloodRiskInfoPanel({
         </InfoSection>
       )}
 
-      {/* Station Profile — always visible, empty state when no stop is clicked */}
+      {/* Station Profile — always visible, empty state when no stop is clicked.
+          Hazard view only shows hazard-relevant fields (Hazard + Elevation +
+          Slope). Integrated / Exposure / Vulnerability / Population / Town are
+          exposure-view concepts and are kept off this page so the panel doesn't
+          show — for fields the BE doesn't return on /haz/station_profile. */}
       <InfoSection title="Station Profile" infoText={PROFILE_INFO}>
         <StationProfileHeader>
           <StationProfileName>
@@ -372,31 +417,11 @@ export default function FloodRiskInfoPanel({
               <ProfileValue>—</ProfileValue>
             </ProfileItem>
             <ProfileItem>
-              <ProfileLabel>Integrated</ProfileLabel>
-              <ProfileValue>—</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Exposure</ProfileLabel>
-              <ProfileValue>—</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Vulnerability</ProfileLabel>
-              <ProfileValue>—</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
               <ProfileLabel>Elevation</ProfileLabel>
               <ProfileValue>—</ProfileValue>
             </ProfileItem>
             <ProfileItem>
               <ProfileLabel>Slope</ProfileLabel>
-              <ProfileValue>—</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Population</ProfileLabel>
-              <ProfileValue>—</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Town</ProfileLabel>
               <ProfileValue>—</ProfileValue>
             </ProfileItem>
           </ProfileGrid>
@@ -405,39 +430,6 @@ export default function FloodRiskInfoPanel({
             <ProfileItem>
               <ProfileLabel>Hazard</ProfileLabel>
               <ProfileValue>{fmt3(stationProfile.hazard)}</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Integrated</ProfileLabel>
-              <ProfileValue>
-                {fmt3(stationProfile.integrated)}
-                {stationProfile.integrated_level
-                  ? ` · ${stationProfile.integrated_level}`
-                  : ""}
-              </ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Exposure</ProfileLabel>
-              <ProfileValue>
-                {stationProfile.exposure == null
-                  ? "—"
-                  : `${fmt3(stationProfile.exposure)}${
-                      stationProfile.exposure_level
-                        ? ` · ${stationProfile.exposure_level}`
-                        : ""
-                    }`}
-              </ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Vulnerability</ProfileLabel>
-              <ProfileValue>
-                {stationProfile.vulnerability == null
-                  ? "—"
-                  : `${fmt3(stationProfile.vulnerability)}${
-                      stationProfile.vulnerability_level
-                        ? ` · ${stationProfile.vulnerability_level}`
-                        : ""
-                    }`}
-              </ProfileValue>
             </ProfileItem>
             <ProfileItem>
               <ProfileLabel>Elevation</ProfileLabel>
@@ -454,14 +446,6 @@ export default function FloodRiskInfoPanel({
                   ? `${stationProfile.slope}°`
                   : "—"}
               </ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Population</ProfileLabel>
-              <ProfileValue>{fmtNum(stationProfile.population)}</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Town</ProfileLabel>
-              <ProfileValue>{stationProfile.town_name ?? "—"}</ProfileValue>
             </ProfileItem>
           </ProfileGrid>
         )}
