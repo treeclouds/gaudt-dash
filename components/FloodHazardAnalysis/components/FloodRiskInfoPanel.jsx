@@ -45,10 +45,6 @@ import {
   WeatherValue,
   WeatherLabel,
   VeryHighBanner,
-  BreakdownList,
-  BreakdownRow,
-  BreakdownName,
-  BreakdownCount,
   ExtremesSection,
   ExtremeRow,
   ExtremeLabel,
@@ -80,7 +76,6 @@ import {
 
 // format helper — hazard scores are 0..0.5 in the BE, render with 3 decimals
 const fmt3 = (n) => (typeof n === "number" ? n.toFixed(3) : n);
-const fmtNum = (n) => (typeof n === "number" ? n.toLocaleString() : "—");
 
 const HAZARD_INFO =
   "Hazard Index shows how likely an area is to experience flooding and how severe the flooding could be. It considers factors such as rainfall, land elevation, and nearby rivers to help identify areas that may be at greater flood risk.";
@@ -321,7 +316,6 @@ export default function FloodRiskInfoPanel({
   const hasAnyData =
     hazardStats || lineScores.length || topRisky.length || stationProfile;
 
-  console.log("floodRainRecord", floodRainRecord);
   return (
     <PanelWrapper>
       {!hasAnyData && (

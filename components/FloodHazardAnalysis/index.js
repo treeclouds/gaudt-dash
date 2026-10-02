@@ -147,7 +147,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
       if (route.status === "fulfilled") {
         setRailRoute(route.value?.data ?? null);
-        console.log("Rail route fetched successfully:", route.value?.data);
       } else {
         console.error("Error fetching rail route:", route.reason);
         newErrors.railRoute = route.reason;
@@ -171,7 +170,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
       if (buffer.status === "fulfilled") {
         setRailBuffer(buffer.value?.data ?? null);
-        console.log("Rail buffer fetched successfully:", buffer.value?.data);
       } else {
         console.error("Error fetching rail buffer:", buffer.reason);
         newErrors.railBuffer = buffer.reason;

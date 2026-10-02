@@ -101,7 +101,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
       if (route.status === "fulfilled") {
         setRailRoute(route.value?.data ?? null);
-        console.log("Rail route fetched successfully:", route.value?.data);
       } else {
         console.error("Error fetching rail route:", route.reason);
       }
@@ -110,10 +109,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
           ...prevSummary,
           ridershipData: ridership.value?.data ?? null,
         }));
-        console.log(
-          "Ridership data fetched successfully:",
-          ridership.value?.data,
-        );
       } else {
         console.error("Error fetching ridership data:", ridership.reason);
       }
@@ -123,10 +118,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
           ...prevSummary,
           exposureStats: exposureStats.value?.data ?? null,
         }));
-        console.log(
-          "Exposure stats fetched successfully:",
-          exposureStats.value?.data,
-        );
       } else {
         console.error("Error fetching exposure stats:", exposureStats.reason);
       }
@@ -136,10 +127,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
           ...prevSummary,
           exposureStationLevels: exposureStationLevels.value?.data ?? null,
         }));
-        console.log(
-          "Exposure station levels fetched successfully:",
-          exposureStationLevels.value?.data,
-        );
       } else {
         console.error(
           "Error fetching exposure station levels:",

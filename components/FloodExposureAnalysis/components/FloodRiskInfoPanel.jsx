@@ -429,7 +429,6 @@ export default function FloodRiskInfoPanel({
     stationProfile ||
     (Array.isArray(ridershipData) && ridershipData.length);
 
-  console.log("floodRainRecord", floodRainRecord);
   return (
     <PanelWrapper>
       {!hasAnyData && (
@@ -587,6 +586,74 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
+      {/* Exposure Score Levels — 5-level legend moved to tooltip; body keeps
+          the highest/lowest stops. The "X stations are in the very high
+          exposure level" headline lives inside the Top 5 Line tab below.
+          Sits directly below Station Profile. */}
+      <InfoSection
+        title="Exposure Score Levels"
+        infoText={EXPOSURE_LEVELS_TOOLTIP}
+      >
+        {/* Highest + lowest exposure stations, side-by-side. Both come from
+            the BE with lat/lng, so the parent flies the map to the chosen
+            stop. Rendered as styled <button> (see element.js) so hover state
+            + a11y work out of the box. */}
+        {(highestStation || lowestStation) && (
+          <ExtremesSection>
+            {highestStation && (
+              <ExtremeRow
+                onClick={() =>
+                  onSelectStation?.({
+                    lat: highestStation.lat,
+                    lng: highestStation.lng,
+                    stop_name: highestStation.stop_name,
+                    route_id: highestStation.route_id,
+                    stop_id: highestStation.stop_id,
+                  })
+                }
+                title="Click to locate on map"
+                aria-label={`Locate highest exposure station ${highestStation.stop_name} on map`}
+              >
+                <ExtremeLabel>
+                  <PlaceOutlinedIcon sx={{ fontSize: 12 }} />
+                  Highest exposure
+                </ExtremeLabel>
+                <ExtremeValue>
+                  {highestStation.stop_name} (
+                  {nameForRouteId(highestStation.route_id, idToName)}) —{" "}
+                  <strong>{fmt3(highestStation.value)}</strong>
+                </ExtremeValue>
+              </ExtremeRow>
+            )}
+            {lowestStation && (
+              <ExtremeRow
+                onClick={() =>
+                  onSelectStation?.({
+                    lat: lowestStation.lat,
+                    lng: lowestStation.lng,
+                    stop_name: lowestStation.stop_name,
+                    route_id: lowestStation.route_id,
+                    stop_id: lowestStation.stop_id,
+                  })
+                }
+                title="Click to locate on map"
+                aria-label={`Locate lowest exposure station ${lowestStation.stop_name} on map`}
+              >
+                <ExtremeLabel>
+                  <PlaceOutlinedIcon sx={{ fontSize: 12 }} />
+                  Lowest exposure
+                </ExtremeLabel>
+                <ExtremeValue>
+                  {lowestStation.stop_name} (
+                  {nameForRouteId(lowestStation.route_id, idToName)}) —{" "}
+                  <strong>{fmt3(lowestStation.value)}</strong>
+                </ExtremeValue>
+              </ExtremeRow>
+            )}
+          </ExtremesSection>
+        )}
+      </InfoSection>
+
       {/* Score by Line */}
       <InfoSection title="Score by Line" infoText={SCORE_BY_LINE_INFO}>
         {lineScores.length === 0 ? (
@@ -656,139 +723,6 @@ export default function FloodRiskInfoPanel({
           </PanelTable>
         </InfoSection>
       )}
-
-      {/* Total Transfer Stations — bar chart of total_transfer per line, fed
-          by /haz/ridership. Mirrors the Annual Weather Criteria layout
-          (track → fill → number → label per cell) but uses each line's
-          RAIL_ROUTE_COLORS swatch via the same colorForRouteId lookup as
-          Score by Line so the chart stays in sync with the map. Bar height
-          is proportional to the max across all lines so the tallest bar is
-          always full. Sits right after Ridership by Line since they share
-          the same payload. */}
-      {Array.isArray(ridershipData) && ridershipData.length > 0 && (
-        <InfoSection title="Total Transfer Stations" infoText={TRANSFER_INFO}>
-          <TransferHeading>Total Transfer Stations by Line</TransferHeading>
-
-          {(() => {
-            // Bar normalisation needs the max across all lines. Computed
-            // here (not at module scope) so it stays in sync with whatever
-            // ridershipData the BE returns for the active city.
-            const maxTransfer = ridershipData.reduce(
-              (m, r) =>
-                typeof r.total_transfer === "number" && r.total_transfer > m
-                  ? r.total_transfer
-                  : m,
-              0,
-            );
-            return (
-              <TransferGrid>
-                {ridershipData.map((row) => {
-                  const color = colorForRouteId(row.route_id, idToName);
-                  const transfer =
-                    typeof row.total_transfer === "number"
-                      ? row.total_transfer
-                      : 0;
-                  const pct =
-                    maxTransfer > 0 ? (transfer / maxTransfer) * 100 : 0;
-                  return (
-                    <TransferCell key={row.route_id}>
-                      <TransferBarTrack>
-                        <TransferBarFill $pct={pct} $color={color} />
-                      </TransferBarTrack>
-                      <TransferValue>{transfer}</TransferValue>
-                      <TransferCode>{row.route_id}</TransferCode>
-                    </TransferCell>
-                  );
-                })}
-              </TransferGrid>
-            );
-          })()}
-
-          <TransferLegend>
-            {ridershipData.map((row) => {
-              const color = colorForRouteId(row.route_id, idToName);
-              const name = nameForRouteId(row.route_id, idToName);
-              return (
-                <TransferLegendItem key={`legend-${row.route_id}`}>
-                  <TransferLegendSwatch $color={color} />
-                  <TransferLegendName title={name}>{name}</TransferLegendName>
-                </TransferLegendItem>
-              );
-            })}
-          </TransferLegend>
-
-          <TransferNote>
-            Number of transfer stations per rail line.
-          </TransferNote>
-        </InfoSection>
-      )}
-
-      {/* Exposure Score Levels — 5-level legend moved to tooltip; body keeps
-          the highest/lowest stops. The "X stations are in the very high
-          exposure level" headline lives inside the Top 5 Line tab below. */}
-      <InfoSection
-        title="Exposure Score Levels"
-        infoText={EXPOSURE_LEVELS_TOOLTIP}
-      >
-        {/* Highest + lowest exposure stations, side-by-side. Both come from
-            the BE with lat/lng, so the parent flies the map to the chosen
-            stop. Rendered as styled <button> (see element.js) so hover state
-            + a11y work out of the box. */}
-        {(highestStation || lowestStation) && (
-          <ExtremesSection>
-            {highestStation && (
-              <ExtremeRow
-                onClick={() =>
-                  onSelectStation?.({
-                    lat: highestStation.lat,
-                    lng: highestStation.lng,
-                    stop_name: highestStation.stop_name,
-                    route_id: highestStation.route_id,
-                    stop_id: highestStation.stop_id,
-                  })
-                }
-                title="Click to locate on map"
-                aria-label={`Locate highest exposure station ${highestStation.stop_name} on map`}
-              >
-                <ExtremeLabel>
-                  <PlaceOutlinedIcon sx={{ fontSize: 12 }} />
-                  Highest exposure
-                </ExtremeLabel>
-                <ExtremeValue>
-                  {highestStation.stop_name} (
-                  {nameForRouteId(highestStation.route_id, idToName)}) —{" "}
-                  <strong>{fmt3(highestStation.value)}</strong>
-                </ExtremeValue>
-              </ExtremeRow>
-            )}
-            {lowestStation && (
-              <ExtremeRow
-                onClick={() =>
-                  onSelectStation?.({
-                    lat: lowestStation.lat,
-                    lng: lowestStation.lng,
-                    stop_name: lowestStation.stop_name,
-                    route_id: lowestStation.route_id,
-                    stop_id: lowestStation.stop_id,
-                  })
-                }
-                title="Click to locate on map"
-                aria-label={`Locate lowest exposure station ${lowestStation.stop_name} on map`}
-              >
-                <ExtremeLabel>
-                  <PlaceOutlinedIcon sx={{ fontSize: 12 }} />
-                  Lowest exposure
-                </ExtremeLabel>
-                <ExtremeValue>
-                  {lowestStation.stop_name} (
-                  {nameForRouteId(lowestStation.route_id, idToName)}) —{" "}
-                  <strong>{fmt3(lowestStation.value)}</strong>
-                </ExtremeValue>
-              </ExtremeRow>
-            )}
-          </ExtremesSection>
-        )}
-      </InfoSection>
 
       {/* Top 5 Station & Lines — Station / Line tabs */}
       <InfoSection title="Top 5 Station & Lines" infoText={TOP5_INFO}>
@@ -932,7 +866,7 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      {/* Annual Weather Criteria — last section, driven by /haz/floodrain */}
+      {/* Annual Weather Criteria — driven by /haz/floodrain */}
       {floodRainRecord && (
         <InfoSection title="Annual Weather Criteria" infoText={WEATHER_INFO}>
           {(() => {
@@ -969,6 +903,71 @@ export default function FloodRiskInfoPanel({
               </WeatherGrid>
             );
           })()}
+        </InfoSection>
+      )}
+
+      {/* Total Transfer Stations — bar chart of total_transfer per line, fed
+          by /haz/ridership. Mirrors the Annual Weather Criteria layout
+          (track → fill → number → label per cell) but uses each line's
+          RAIL_ROUTE_COLORS swatch via the same colorForRouteId lookup as
+          Score by Line so the chart stays in sync with the map. Bar height
+          is proportional to the max across all lines so the tallest bar is
+          always full. Last section in the panel. */}
+      {Array.isArray(ridershipData) && ridershipData.length > 0 && (
+        <InfoSection title="Total Transfer Stations" infoText={TRANSFER_INFO}>
+          <TransferHeading>Total Transfer Stations by Line</TransferHeading>
+
+          {(() => {
+            // Bar normalisation needs the max across all lines. Computed
+            // here (not at module scope) so it stays in sync with whatever
+            // ridershipData the BE returns for the active city.
+            const maxTransfer = ridershipData.reduce(
+              (m, r) =>
+                typeof r.total_transfer === "number" && r.total_transfer > m
+                  ? r.total_transfer
+                  : m,
+              0,
+            );
+            return (
+              <TransferGrid>
+                {ridershipData.map((row) => {
+                  const color = colorForRouteId(row.route_id, idToName);
+                  const transfer =
+                    typeof row.total_transfer === "number"
+                      ? row.total_transfer
+                      : 0;
+                  const pct =
+                    maxTransfer > 0 ? (transfer / maxTransfer) * 100 : 0;
+                  return (
+                    <TransferCell key={row.route_id}>
+                      <TransferBarTrack>
+                        <TransferBarFill $pct={pct} $color={color} />
+                      </TransferBarTrack>
+                      <TransferValue>{transfer}</TransferValue>
+                      <TransferCode>{row.route_id}</TransferCode>
+                    </TransferCell>
+                  );
+                })}
+              </TransferGrid>
+            );
+          })()}
+
+          <TransferLegend>
+            {ridershipData.map((row) => {
+              const color = colorForRouteId(row.route_id, idToName);
+              const name = nameForRouteId(row.route_id, idToName);
+              return (
+                <TransferLegendItem key={`legend-${row.route_id}`}>
+                  <TransferLegendSwatch $color={color} />
+                  <TransferLegendName title={name}>{name}</TransferLegendName>
+                </TransferLegendItem>
+              );
+            })}
+          </TransferLegend>
+
+          <TransferNote>
+            Number of transfer stations per rail line.
+          </TransferNote>
         </InfoSection>
       )}
     </PanelWrapper>
