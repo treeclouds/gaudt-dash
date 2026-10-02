@@ -1354,3 +1354,40 @@ export async function postExposureStationLevelsFunction(param) {
       });
   });
 }
+export async function postPopulationFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/haz/population`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postVulnerabilityStatsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/haz/vulnerability_stats`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+export async function postVulnerabilityStationLevelsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DEV}/haz/vulnerability_station_levels`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

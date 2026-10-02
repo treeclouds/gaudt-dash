@@ -372,7 +372,6 @@ export default function FloodRiskInfoPanel({
   const ridershipData = dataSummary?.ridershipData;
   const exposureStats = dataSummary?.exposureStats;
 
-  console.log("FloodRiskInfoPanel ridershipData", ridershipData);
   const floodRainRecord = Array.isArray(dataSummary?.floodRain)
     ? dataSummary.floodRain[0]
     : null;
@@ -646,9 +645,7 @@ export default function FloodRiskInfoPanel({
                     </EllipsisCell>
                   </PanelTd>
                   <PanelTd>
-                    <PanelTableValue>
-                      {fmtNum(row.ridership)}
-                    </PanelTableValue>
+                    <PanelTableValue>{fmtNum(row.ridership)}</PanelTableValue>
                   </PanelTd>
                   <PanelTd>
                     <PanelTableValue>{row.total_transfer}</PanelTableValue>
@@ -678,8 +675,7 @@ export default function FloodRiskInfoPanel({
             // ridershipData the BE returns for the active city.
             const maxTransfer = ridershipData.reduce(
               (m, r) =>
-                typeof r.total_transfer === "number" &&
-                r.total_transfer > m
+                typeof r.total_transfer === "number" && r.total_transfer > m
                   ? r.total_transfer
                   : m,
               0,
@@ -721,14 +717,19 @@ export default function FloodRiskInfoPanel({
             })}
           </TransferLegend>
 
-          <TransferNote>Number of transfer stations per rail line.</TransferNote>
+          <TransferNote>
+            Number of transfer stations per rail line.
+          </TransferNote>
         </InfoSection>
       )}
 
       {/* Exposure Score Levels — 5-level legend moved to tooltip; body keeps
           the highest/lowest stops. The "X stations are in the very high
           exposure level" headline lives inside the Top 5 Line tab below. */}
-      <InfoSection title="Exposure Score Levels" infoText={EXPOSURE_LEVELS_TOOLTIP}>
+      <InfoSection
+        title="Exposure Score Levels"
+        infoText={EXPOSURE_LEVELS_TOOLTIP}
+      >
         {/* Highest + lowest exposure stations, side-by-side. Both come from
             the BE with lat/lng, so the parent flies the map to the chosen
             stop. Rendered as styled <button> (see element.js) so hover state

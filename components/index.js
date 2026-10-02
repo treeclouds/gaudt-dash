@@ -60,8 +60,10 @@ import MenuNavFloodRisk from "./MenuNavFloodRisk";
 import FloodHazardAnalysis from "./FloodHazardAnalysis";
 import CrowdReport from "./CrowdReport";
 import FloodExposureAnalysis from "./FloodExposureAnalysis";
+import FloodVulnerabilityAnalysis from "./FloodVulnerabilityAnalysis";
 
 export {
+  FloodVulnerabilityAnalysis,
   FloodExposureAnalysis,
   CrowdReport,
   FloodHazardAnalysis,
