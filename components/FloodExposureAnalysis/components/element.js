@@ -251,12 +251,34 @@ export const StationProfileName = styled.span`
   line-height: 20px;
 `;
 
+// Per-level badge palette — keys match the EXPOSURE_LEVELS bucket names from
+// FloodRiskInfoPanel. Kept next to the styled definition so the badge colour
+// always tracks the level name (no separate source-of-truth to drift). tints
+// are 10–12% alpha so the badge reads as a soft chip, not a solid block.
+const LEVEL_BG = {
+  very_high: "#fbe5d6",
+  high: "#fde2dd",
+  medium: "#fde6d4",
+  low: "#dceaf6",
+  very_low: "#cfe1f0",
+};
+const LEVEL_TEXT = {
+  very_high: "#993404",
+  high: "#d7301f",
+  medium: "#b45309",
+  low: "#1d6aa6",
+  very_low: "#21618b",
+};
+
+// HazardBadge on the exposure page reads `$level` and renders the matching
+// chip colour. Falls back to the original hazard-red when `$level` is missing
+// so a level-less badge still renders, just without semantic colour.
 export const HazardBadge = styled.span`
   display: inline-block;
   padding: 2px 8px;
   border-radius: 10px;
-  background: #fee4e2;
-  color: #b42318;
+  background: ${(p) => LEVEL_BG[p.$level] ?? "#fee4e2"};
+  color: ${(p) => LEVEL_TEXT[p.$level] ?? "#b42318"};
   font-family: Inter;
   font-size: 11px;
   font-weight: 600;

@@ -26,7 +26,6 @@ import ViewToggle from "./components/ViewToggle";
 import GoogleAddressSearch from "../global/GoogleAddressSearch";
 import { LoadingGeometryLayer } from "../../utils/formatter";
 import {
-  colorHazard,
   RAIL_ROUTE_COLORS,
   DEFAULT_RAIL_COLOR,
   colorExposure,
@@ -45,16 +44,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
   const showTransit = viewMode === "hazard" || viewMode === "railBuffer";
 
-  // exposure raster toggle — defaults to ON so the map looks identical to the
-  // pre-toggle state. Wiring is in two places:
-  //   1. <Layer layout.visibility> flips the raster on/off without unloading
-  //      tiles (Mapbox keeps the Source warm, so re-enabling is instant).
-  //   2. <RasterLegend> is unmounted when off so the gradient doesn't claim
-  //      "what's on the map" while nothing is.
-  // The toggle itself lives in FloodRiskInfoPanel's "Map Layers" section.
   const [exposureVisible, setExposureVisible] = useState(true);
 
-  // address search marker — additional feature, independent of hazard layers
   const [selectedPlace, setSelectedPlace] = useState(null);
   const [showTooltip, setShowTooltip] = useState(false);
 
@@ -231,6 +222,10 @@ const FloodHazardAnalysis = ({ parameter }) => {
           stationProfileData: {
             ...result.data,
             stop_name: feature.properties?.stop_name,
+            // Inject route_id from the clicked rail-stop feature — the
+            // /haz/station_profile response doesn't include it, and the
+            // panel needs it to look up `total_transfer` in ridershipData.
+            route_id: feature.properties?.route_id,
           },
         }));
       }
@@ -239,14 +234,10 @@ const FloodHazardAnalysis = ({ parameter }) => {
     }
   };
 
-  // Called when the user clicks "Highest hazard" or "Lowest hazard" in the
-  // info panel. BE gives us lat/lng directly (no coord lookup needed), so we
-  // just set the marker, fly the map, and fetch the station profile — same
-  // flow as clicking a stop on the map.
   const handleSelectStation = async (station) => {
     if (!station) return;
 
-    const { lat, lng, stop_name } = station;
+    const { lat, lng, stop_name, route_id } = station;
 
     setSelectedRailStop({ lng, lat, stop_name });
 
@@ -272,6 +263,10 @@ const FloodHazardAnalysis = ({ parameter }) => {
           stationProfileData: {
             ...result.data,
             stop_name,
+            // Highest / Lowest / Top 5 rows all ship route_id in the
+            // payload — forward it so the panel's ridershipData lookup
+            // has a key to match against.
+            route_id,
           },
         }));
       }
@@ -307,8 +302,14 @@ const FloodHazardAnalysis = ({ parameter }) => {
         zoom: viewport.zoom,
       }}
       ref={mapRef}
-      mapStyle="mapbox://styles/mapbox/streets-v12"
+      mapStyle="mapbox://styles/mapbox/light-v11"
       mapboxAccessToken={token}
+      onLoad={(e) => {
+        const map = e.target;
+        map.setPaintProperty("water", "fill-color", "#4a90d9");
+        map.setPaintProperty("waterway", "line-color", "#4a90d9");
+        map.setPaintProperty("waterway-label", "text-color", "#ffffff");
+      }}
       onClick={handleRailStopClick}
       onMouseEnter={handleRailStopEnter}
       onMouseLeave={handleRailStopLeave}
@@ -376,7 +377,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {/* Rail stop — black in Risk Analysis, hazard-colored in Data Layers */}
       {railStop && (
         <Source id="rail-stop" type="geojson" data={railStop}>
           <Layer
@@ -398,8 +398,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
                     "circle-color": [
                       "interpolate",
                       ["linear"],
-                      ["get", "hazard"],
-                      ...colorHazard.flatMap(({ value, color }) => [
+                      ["get", "exposure"],
+                      ...colorExposure.flatMap(({ value, color }) => [
                         value,
                         color,
                       ]),

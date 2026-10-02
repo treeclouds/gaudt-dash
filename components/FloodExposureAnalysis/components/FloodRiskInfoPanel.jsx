@@ -404,6 +404,22 @@ export default function FloodRiskInfoPanel({
   const highestStation = exposureStationLevels?.highest ?? null;
   const lowestStation = exposureStationLevels?.lowest ?? null;
 
+  // Look up the clicked stop's line in ridershipData so the Station Profile
+  // row can show "Total Transfer Stations (LRT Sri Petaling Line)" — the
+  // route_name in parens tells the user which line's transfer count they're
+  // seeing, not just the bare number. Falls back to a generic label when
+  // the line isn't in ridershipData (e.g. SA / BRT missing from the BE).
+  const transferLineRow = Array.isArray(ridershipData)
+    ? ridershipData.find((r) => r.route_id === stationProfile?.route_id)
+    : null;
+  const transferLineLabel = transferLineRow?.route_name
+    ? `Total Transfer Stations (${transferLineRow.route_name})`
+    : "Total Transfer Stations";
+  const transferLineValue =
+    transferLineRow && typeof transferLineRow.total_transfer === "number"
+      ? transferLineRow.total_transfer
+      : "—";
+
   const maxLineAvg = lineScores.reduce((m, l) => (l.avg > m ? l.avg : m), 0);
 
   const hasAnyData =
@@ -521,15 +537,24 @@ export default function FloodRiskInfoPanel({
         </InfoSection>
       )}
 
-      {/* Station Profile — always visible, empty state when no stop is clicked */}
+      {/* Station Profile — exposure view only shows the two numbers the user
+          actually reads on this page: the exposure index score and the total
+          transfer-station count for the selected stop's line (from
+          postRidershipFunction / ridershipData). Level name is no longer
+          appended to the Exposure row — the badge in the header carries it. */}
       <InfoSection title="Station Profile" infoText={PROFILE_INFO}>
         <StationProfileHeader>
           <StationProfileName>
             {stationProfile?.stop_name ?? "Click a rail stop on the map"}
           </StationProfileName>
-          {stationProfile?.hazard_level && (
-            <HazardBadge>
-              {String(stationProfile.hazard_level).replace("_", " ")}
+          {/* Badge tracks the exposure level on this page (not hazard_level —
+              the BE returns both keys on /haz/station_profile and the user-
+              visible headline on this view is exposure). e.g. a stop with
+              hazard 0.413 (high) but exposure 0.073 (low) shows "low".
+              `$level` keys HazardBadge into the per-level diverging palette. */}
+          {stationProfile?.exposure_level && (
+            <HazardBadge $level={stationProfile.exposure_level}>
+              {String(stationProfile.exposure_level).replace("_", " ")}
             </HazardBadge>
           )}
         </StationProfileHeader>
@@ -537,100 +562,27 @@ export default function FloodRiskInfoPanel({
         {!stationProfile ? (
           <ProfileGrid>
             <ProfileItem>
-              <ProfileLabel>Hazard</ProfileLabel>
-              <ProfileValue>—</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Integrated</ProfileLabel>
-              <ProfileValue>—</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
               <ProfileLabel>Exposure</ProfileLabel>
               <ProfileValue>—</ProfileValue>
             </ProfileItem>
             <ProfileItem>
-              <ProfileLabel>Vulnerability</ProfileLabel>
-              <ProfileValue>—</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Elevation</ProfileLabel>
-              <ProfileValue>—</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Slope</ProfileLabel>
-              <ProfileValue>—</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Population</ProfileLabel>
-              <ProfileValue>—</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Town</ProfileLabel>
+              <ProfileLabel>{transferLineLabel}</ProfileLabel>
               <ProfileValue>—</ProfileValue>
             </ProfileItem>
           </ProfileGrid>
         ) : (
           <ProfileGrid>
             <ProfileItem>
-              <ProfileLabel>Hazard</ProfileLabel>
-              <ProfileValue>{fmt3(stationProfile.hazard)}</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Integrated</ProfileLabel>
-              <ProfileValue>
-                {fmt3(stationProfile.integrated)}
-                {stationProfile.integrated_level
-                  ? ` · ${stationProfile.integrated_level}`
-                  : ""}
-              </ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
               <ProfileLabel>Exposure</ProfileLabel>
               <ProfileValue>
                 {stationProfile.exposure == null
                   ? "—"
-                  : `${fmt3(stationProfile.exposure)}${
-                      stationProfile.exposure_level
-                        ? ` · ${stationProfile.exposure_level}`
-                        : ""
-                    }`}
+                  : fmt3(stationProfile.exposure)}
               </ProfileValue>
             </ProfileItem>
             <ProfileItem>
-              <ProfileLabel>Vulnerability</ProfileLabel>
-              <ProfileValue>
-                {stationProfile.vulnerability == null
-                  ? "—"
-                  : `${fmt3(stationProfile.vulnerability)}${
-                      stationProfile.vulnerability_level
-                        ? ` · ${stationProfile.vulnerability_level}`
-                        : ""
-                    }`}
-              </ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Elevation</ProfileLabel>
-              <ProfileValue>
-                {typeof stationProfile.elevation === "number"
-                  ? `${stationProfile.elevation} m`
-                  : "—"}
-              </ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Slope</ProfileLabel>
-              <ProfileValue>
-                {typeof stationProfile.slope === "number"
-                  ? `${stationProfile.slope}°`
-                  : "—"}
-              </ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Population</ProfileLabel>
-              <ProfileValue>{fmtNum(stationProfile.population)}</ProfileValue>
-            </ProfileItem>
-            <ProfileItem>
-              <ProfileLabel>Town</ProfileLabel>
-              <ProfileValue>{stationProfile.town_name ?? "—"}</ProfileValue>
+              <ProfileLabel>{transferLineLabel}</ProfileLabel>
+              <ProfileValue>{transferLineValue}</ProfileValue>
             </ProfileItem>
           </ProfileGrid>
         )}
