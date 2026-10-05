@@ -41,53 +41,26 @@ const FloodIntegratedRiskAnalysis = () => {
   const [railBuffer, setRailBuffer] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // view switcher: 'hazard' = Risk Analysis (Integrated Flood Risk raster +
-  // rail network), 'railBuffer' = Data Layers (integrated-risk rail network
-  // only — the raster is off and the stops carry the values)
   const [viewMode, setViewMode] = useState("hazard");
 
-  // Transit renders in both views, but means something different in each: in
-  // Risk Analysis it's a plain black network over the Integrated Flood Risk
-  // raster; in Data Layers the routes take their per-line colours and every
-  // stop is filled from the integrated ramp, so the network reads as an
-  // integrated-risk scatter over the plain basemap.
   const showTransit = viewMode === "hazard" || viewMode === "railBuffer";
 
-  // Map Layers — the Integrated Flood Risk raster is the page's one overlay.
-  // The flag persists across view switches, and the raster is hidden via
-  // layout visibility rather than by unmounting its Source, so the TileJSON
-  // isn't refetched on every switch.
   const [integratedVisible, setIntegratedVisible] = useState(true);
 
   const showIntegratedRaster = viewMode === "hazard" && integratedVisible;
 
-  // One ramp is on screen in both views: the raster in Risk Analysis, the
-  // rail-stop dots in Data Layers. The legend therefore only disappears when
-  // neither is carrying a value — i.e. Risk Analysis with the raster toggled
-  // off, where the stops are flat black.
   const showIntegratedLegend = viewMode === "railBuffer" || integratedVisible;
 
   const [selectedPlace, setSelectedPlace] = useState(null);
   const [showTooltip, setShowTooltip] = useState(false);
 
-  //dataSummary
   const [dataSummary, setDataSummary] = useState({});
 
-  // rail-stop click marker — one at a time, moves on each click
   const [selectedRailStop, setSelectedRailStop] = useState(null);
 
-  // Station-profile fetch state. /haz/station_profile is ~1s on its own, but
-  // the BE serialises requests, so a click that lands while the mount batch is
-  // still in flight waits seconds behind it. The panel needs to say so instead
-  // of silently keeping the previously clicked stop on screen.
   const [profileLoading, setProfileLoading] = useState(false);
-  // Holds the AbortController of the in-flight profile request so a newer click
-  // can cancel it (last click wins).
   const profileAbortRef = useRef(null);
 
-  // Integrated Flood Risk raster tilejson URL — built once at mount (config is
-  // static). Same builder shape as the SLOPE_CONFIG / EXPOSURE blocks so
-  // the only thing that changes between pages is the CONFIG object.
   const integratedTilejsonUrl = useMemo(() => {
     const p = new URLSearchParams({
       url: INTEGRATED_CONFIG.url,
@@ -103,7 +76,7 @@ const FloodIntegratedRiskAnalysis = () => {
 
     let ignore = false;
     const payload = { city: sharedValue };
-    const payload2 = { city: sharedValue, distance: 1000 }; // buffer distance in meters
+    const payload2 = { city: sharedValue, distance: 1000 };
 
     const fetchAll = async () => {
       setLoading(true);
@@ -132,50 +105,29 @@ const FloodIntegratedRiskAnalysis = () => {
 
       if (route.status === "fulfilled") {
         setRailRoute(route.value?.data ?? null);
-      } else {
-        console.error("Error fetching rail route:", route.reason);
       }
 
       if (stop.status === "fulfilled") {
         setRailStop(stop.value?.data ?? null);
-      } else {
-        console.error("Error fetching rail stop:", stop.reason);
       }
 
       if (buffer.status === "fulfilled") {
         setRailBuffer(buffer.value?.data ?? null);
-      } else {
-        console.error("Error fetching rail buffer:", buffer.reason);
       }
 
-      // Integrated Flood Risk index — the page's own headline numbers, feeding
-      // the panel box that used to read the vulnerability stats.
       if (integratedStats.status === "fulfilled") {
         setDataSummary((prevSummary) => ({
           ...prevSummary,
           integratedStats: integratedStats.value?.data ?? null,
         }));
-      } else {
-        console.error(
-          "Error fetching integrated stats:",
-          integratedStats.reason,
-        );
       }
 
-      // Integrated station levels — payload shape is identical to the
-      // vulnerability one it replaced, and it is now the sole source for the
-      // panel's risk-count cards, Score Levels, Score by Line and Top 5.
       if (integratedStationLevels.status === "fulfilled") {
         setDataSummary((prevSummary) => ({
           ...prevSummary,
           integratedStationLevels:
             integratedStationLevels.value?.data ?? null,
         }));
-      } else {
-        console.error(
-          "Error fetching integrated station levels:",
-          integratedStationLevels.reason,
-        );
       }
 
       setLoading(false);
@@ -221,14 +173,6 @@ const FloodIntegratedRiskAnalysis = () => {
     setShowTooltip(false);
   };
 
-  // Single entry point for every station-profile fetch — the map click and the
-  // Highest / Lowest / Top-5 cards in the panel both come through here.
-  //
-  // The BE serves one request at a time, so a profile call started while
-  // another is in flight queues behind it. Cancelling the previous request on
-  // every new click means last click wins: a stale response can never overwrite
-  // the panel, and an old request finishing late can't clear the spinner for
-  // the stop the user actually just clicked.
   const loadStationProfile = async ({ lat, lng, stop_name, route_id }) => {
     if (profileAbortRef.current) profileAbortRef.current.abort();
 
@@ -251,11 +195,7 @@ const FloodIntegratedRiskAnalysis = () => {
           stationProfileData: { ...result.data, stop_name, route_id },
         }));
       }
-    } catch (error) {
-      // An abort surfaces here as a cancellation — not worth logging.
-      if (!controller.signal.aborted) {
-        console.error("Failed to fetch station profile:", error);
-      }
+    } catch {
     } finally {
       if (profileAbortRef.current === controller) {
         profileAbortRef.current = null;
@@ -273,10 +213,6 @@ const FloodIntegratedRiskAnalysis = () => {
 
     setSelectedRailStop({ lng, lat, stop_name });
 
-    // route_id is injected here because /haz/station_profile doesn't return it.
-    // Nothing in the panel reads it since the ridership section was removed
-    // (2026-10-05) — it is carried through on stationProfileData only as the
-    // clicked stop's line, so a future per-station line display has it to hand.
     loadStationProfile({
       lat,
       lng,
@@ -323,8 +259,6 @@ const FloodIntegratedRiskAnalysis = () => {
     });
   }, [selectedRailStop]);
 
-  // Swatch preview for the Map Layers row — shows the ramp the map is actually
-  // painting. Built once (the stops are static).
   const integratedGradient = useMemo(
     () =>
       `linear-gradient(to right, ${colorIntegrated
@@ -333,9 +267,6 @@ const FloodIntegratedRiskAnalysis = () => {
     [],
   );
 
-  // The Map Layers row is the Integrated Flood Risk raster on/off. Resolved
-  // here rather than in the panel so the panel stays a dumb renderer and the
-  // row can never show a ramp the map isn't painting.
   const layerToggle = {
     label: INTEGRATED_CONFIG.label,
     gradient: integratedGradient,
@@ -384,10 +315,6 @@ const FloodIntegratedRiskAnalysis = () => {
         }}
       />
 
-      {/* Integrated Flood Risk raster — the Risk Analysis base layer. Same
-          turbo colormap as the exposure page, rescaled to
-          INTEGRATED_CONFIG.min/max (0.0168 – 0.4371). Hidden in Data Layers,
-          which paints the values onto the stops instead. */}
       <Source
         id="integrated-raster"
         type="raster"
@@ -407,8 +334,6 @@ const FloodIntegratedRiskAnalysis = () => {
         />
       </Source>
 
-      {/* Rail route — black in Risk Analysis, coloured per line (route_long)
-          in Data Layers, where it carries the integrated-risk stops. */}
       {railRoute && (
         <Source id="rail-route" type="geojson" data={railRoute}>
           <Layer
@@ -435,14 +360,6 @@ const FloodIntegratedRiskAnalysis = () => {
         </Source>
       )}
 
-      {/* Rail buffer — the 1000 m corridor around each route, from
-          /haz/rail_buffer (`{city, distance}`). Drawn as a dashed outline with
-          `fill-opacity: 0` so it frames the network without hiding the stops
-          or the raster under it. Data Layers only, same as the other flood
-          pages. The outline takes the line's OWN colour (matched on
-          `route_long` against RAIL_ROUTE_COLORS) so a corridor reads as the
-          same line as the route inside it — NB the hazard page instead assigns
-          arbitrary colours from ROUTE_COLORS by index. */}
       {viewMode === "railBuffer" && railBuffer && (
         <Source id="rail-buffer" type="geojson" data={railBuffer}>
           <Layer
@@ -475,13 +392,6 @@ const FloodIntegratedRiskAnalysis = () => {
         </Source>
       )}
 
-      {/* Rail stops — flat black in Risk Analysis; in Data Layers each stop is
-          filled from its OWN `integrated` value on the same `colorIntegrated`
-          ramp the raster and the legend use, so the dots read as an
-          integrated-risk scatter and a dot's hue means the same thing as the
-          raster pixel under it. NB: the BE only sends `integrated` on a subset
-          of stops (169 of 187 in KL) — the rest render with no fill. That is a
-          data gap, not a frontend fallback to paper over. */}
       {railStop && (
         <Source id="rail-stop" type="geojson" data={railStop}>
           <Layer
@@ -517,17 +427,12 @@ const FloodIntegratedRiskAnalysis = () => {
         </Source>
       )}
 
-      {/* One legend, one ramp: the Integrated Flood Risk scale. It describes
-          the raster in Risk Analysis and the rail-stop dots in Data Layers —
-          both are painted from `colorIntegrated`, so a single bar covers both.
-          Hidden only when nothing on screen carries the value. */}
       <RasterLegend
         colorScale={showIntegratedLegend ? colorIntegrated : null}
         title={INTEGRATED_CONFIG.label}
         labelMode="ends"
       />
 
-      {/* Rail-stop click marker + name popup (moves on each click) */}
       {showTransit && selectedRailStop && (
         <>
           <Marker
@@ -558,7 +463,6 @@ const FloodIntegratedRiskAnalysis = () => {
         </>
       )}
 
-      {/* Radius circle around the clicked rail stop */}
       {showTransit && selectedStopCircle && (
         <Source id="rail-stop-radius" type="geojson" data={selectedStopCircle}>
           <Layer
@@ -581,7 +485,6 @@ const FloodIntegratedRiskAnalysis = () => {
         </Source>
       )}
 
-      {/* Address-search marker (independent of map layers) */}
       {selectedPlace && (
         <>
           <Marker
@@ -627,8 +530,8 @@ const FloodIntegratedRiskAnalysis = () => {
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "65% 35%", // 2 kolom: map 65%, panel 35%
-        height: "calc(100vh - 116px)", // height di-set SEKALI di parent grid
+        gridTemplateColumns: "65% 35%",
+        height: "calc(100vh - 116px)",
       }}
     >
       <div style={{ position: "relative", flex: "1 1 65%" }}>
@@ -656,7 +559,6 @@ const FloodIntegratedRiskAnalysis = () => {
           commonMapView
         )}
 
-        {/* Top-left overlay: address search + view toggle side by side */}
         {sharedValue && (
           <div
             style={{
@@ -692,7 +594,7 @@ const FloodIntegratedRiskAnalysis = () => {
       <div
         style={{
           height: "100%",
-          minHeight: 0, // lets the inner PanelWrapper shrink + scroll
+          minHeight: 0,
           overflowY: "auto",
           overflowX: "hidden",
         }}

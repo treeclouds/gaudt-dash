@@ -41,7 +41,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
   const [railBuffer, setRailBuffer] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // view switcher: 'hazard' = Risk Analysis, 'railBuffer' = Data Layers
   const [viewMode, setViewMode] = useState("hazard");
 
   const showTransit = viewMode === "hazard" || viewMode === "railBuffer";
@@ -51,19 +50,11 @@ const FloodHazardAnalysis = ({ parameter }) => {
   const [selectedPlace, setSelectedPlace] = useState(null);
   const [showTooltip, setShowTooltip] = useState(false);
 
-  //dataSummary
   const [dataSummary, setDataSummary] = useState({});
 
-  // rail-stop click marker — one at a time, moves on each click
   const [selectedRailStop, setSelectedRailStop] = useState(null);
 
-  // Station-profile fetch state. /haz/station_profile is ~1s on its own, but
-  // the BE serialises requests, so a click that lands while the mount batch is
-  // still in flight waits seconds behind it. The panel needs to say so instead
-  // of silently keeping the previously clicked stop on screen.
   const [profileLoading, setProfileLoading] = useState(false);
-  // Holds the AbortController of the in-flight profile request so a newer click
-  // can cancel it (last click wins).
   const profileAbortRef = useRef(null);
   const EXPOSURE = {
     label: "Exposure Index",
@@ -81,7 +72,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
       rescale: `${EXPOSURE.min},${EXPOSURE.max}`,
       colormap_name: EXPOSURE.colormap,
     });
-    // versi TiTiler lama: /cog/tilejson.json
     return `${TITILER_BASE_URL}/cog/WebMercatorQuad/tilejson.json?${p}`;
   }, []);
 
@@ -90,7 +80,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
     let ignore = false;
     const payload = { city: sharedValue };
-    const payload2 = { city: sharedValue, distance: 1000 }; // buffer distance in meters
+    const payload2 = { city: sharedValue, distance: 1000 };
 
     const fetchAll = async () => {
       setLoading(true);
@@ -209,14 +199,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
     setShowTooltip(false);
   };
 
-  // Single entry point for every station-profile fetch — the map click and the
-  // Highest / Lowest / Top-5 cards in the panel both come through here.
-  //
-  // The BE serves one request at a time, so a profile call started while
-  // another is in flight queues behind it. Cancelling the previous request on
-  // every new click means last click wins: a stale response can never overwrite
-  // the panel, and an old request finishing late can't clear the spinner for
-  // the stop the user actually just clicked.
   const loadStationProfile = async ({ lat, lng, stop_name, route_id }) => {
     if (profileAbortRef.current) profileAbortRef.current.abort();
 
@@ -240,7 +222,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         }));
       }
     } catch (error) {
-      // An abort surfaces here as a cancellation — not worth logging.
       if (!controller.signal.aborted) {
         console.error("Failed to fetch station profile:", error);
       }
@@ -261,8 +242,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
     setSelectedRailStop({ lng, lat, stop_name });
 
-    // route_id is injected here: /haz/station_profile doesn't return it, and
-    // the panel needs it to look up total_transfer / ridership.
     loadStationProfile({
       lat,
       lng,
@@ -358,13 +337,12 @@ const FloodHazardAnalysis = ({ parameter }) => {
           }}
           paint={{
             "raster-opacity": 0.8,
-            "raster-resampling": "nearest", // ← ini yang bikin kotak solid
-            "raster-fade-duration": 0, // opsional: tile langsung muncul tanpa fade
+            "raster-resampling": "nearest",
+            "raster-fade-duration": 0,
           }}
         />
       </Source>
 
-      {/* Rail route — black in Risk Analysis, colored by route_long in Data Layers */}
       {railRoute && (
         <Source id="rail-route" type="geojson" data={railRoute}>
           <Layer
@@ -391,13 +369,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {/* Rail buffer — the 1000 m corridor around each route, from
-          /haz/rail_buffer (`{city, distance}`, distance in metres). Drawn as a
-          dashed outline with `fill-opacity: 0` so it frames the network without
-          hiding the choropleth or the stops underneath. Data Layers only, same
-          as the other flood pages. The outline takes the line's OWN colour
-          (matched on `route_long` against RAIL_ROUTE_COLORS) so a corridor
-          reads as the same line as the route inside it. */}
       {viewMode === "railBuffer" && railBuffer && (
         <Source id="rail-buffer" type="geojson" data={railBuffer}>
           <Layer
@@ -469,7 +440,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         <RasterLegend colorScale={colorExposure} title="Exposure Index" />
       )}
 
-      {/* Rail-stop click marker + name popup (moves on each click) */}
       {showTransit && selectedRailStop && (
         <>
           <Marker
@@ -500,7 +470,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </>
       )}
 
-      {/* Radius circle around the clicked rail stop */}
       {showTransit && selectedStopCircle && (
         <Source id="rail-stop-radius" type="geojson" data={selectedStopCircle}>
           <Layer
@@ -523,7 +492,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {/* Address-search marker (independent of hazard layers) */}
       {selectedPlace && (
         <>
           <Marker
@@ -569,8 +537,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "65% 35%", // 2 kolom: map 65%, panel 35%
-        height: "calc(100vh - 116px)", // height di-set SEKALI di parent grid
+        gridTemplateColumns: "65% 35%",
+        height: "calc(100vh - 116px)",
       }}
     >
       <div style={{ position: "relative", flex: "1 1 65%" }}>
@@ -598,7 +566,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
           commonMapView
         )}
 
-        {/* Top-left overlay: address search + view toggle side by side */}
         {sharedValue && (
           <div
             style={{
@@ -634,7 +601,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
       <div
         style={{
           height: "100%",
-          minHeight: 0, // lets the inner PanelWrapper shrink + scroll
+          minHeight: 0,
           overflowY: "auto",
           overflowX: "hidden",
         }}

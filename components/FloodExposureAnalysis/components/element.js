@@ -1,18 +1,11 @@
-// components/elements.js
-
 import styled, { keyframes } from "styled-components";
 
-// === Outer panel container ===
-// The parent grid supplies a fixed height (`calc(100vh - 116px)`), so this
-// wrapper fills it and is the single scroll surface for the whole right
-// column. Inner sections never cap their own height — that was cutting text
-// inside each accordion and is intentionally not done here.
 export const PanelWrapper = styled.div`
   background: #ffffff;
   border-radius: 6px;
   padding: 14px 16px;
   height: 100%;
-  min-height: 0; // required for the outer grid item to actually constrain height
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -27,7 +20,6 @@ export const PanelWrapper = styled.div`
     Roboto,
     sans-serif;
 
-  // subtle scrollbar
   &::-webkit-scrollbar {
     width: 8px;
   }
@@ -43,26 +35,12 @@ export const PanelWrapper = styled.div`
   }
 `;
 
-// === Panel-level title (e.g. panel header bar) ===
-export const PanelTitle = styled.h2`
-  color: #101828;
-  margin: 0;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #eaecf0;
-  font-family: Inter;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 24px;
-`;
-
-// === Section card wrapper (white card, subtle border) ===
 export const Section = styled.section`
   background: #ffffff;
   border: 1px solid #eaecf0;
   border-radius: 8px;
 `;
 
-// === Static section title bar — no collapse, just a header row ===
 export const SectionTitleBar = styled.div`
   width: 100%;
   display: flex;
@@ -95,9 +73,6 @@ export const SectionTitleBlue = styled.span`
   gap: 6px;
 `;
 
-// === Section body — content area below the title bar ===
-// No max-height / overflow here on purpose: the *whole* panel is the scroll
-// surface so long lists push the scroll position, not an internal scroll.
 export const SectionBody = styled.div`
   padding: 12px 14px;
   display: flex;
@@ -105,7 +80,6 @@ export const SectionBody = styled.div`
   gap: 10px;
 `;
 
-// === Hazard Index top stats — two side-by-side cards ===
 export const StatGrid = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -138,7 +112,6 @@ export const StatValue = styled.span`
   line-height: 28px;
 `;
 
-// === Score by Line row ===
 export const LineRow = styled.div`
   display: grid;
   grid-template-columns: 14px minmax(0, 1fr) 110px 50px;
@@ -194,7 +167,6 @@ export const LineScore = styled.span`
   text-align: right;
 `;
 
-// === Hazard Index Statistics — Min / Average / Max (3-up, so Max stays visible) ===
 export const StatsList = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -235,7 +207,6 @@ export const StatsValue = styled.span`
   line-height: 20px;
 `;
 
-// === Station Profile (shown after clicking a rail stop) ===
 export const StationProfileHeader = styled.div`
   display: flex;
   align-items: baseline;
@@ -251,10 +222,6 @@ export const StationProfileName = styled.span`
   line-height: 20px;
 `;
 
-// Per-level badge palette — keys match the EXPOSURE_LEVELS bucket names from
-// FloodRiskInfoPanel. Kept next to the styled definition so the badge colour
-// always tracks the level name (no separate source-of-truth to drift). tints
-// are 10–12% alpha so the badge reads as a soft chip, not a solid block.
 const LEVEL_BG = {
   very_high: "#fbe5d6",
   high: "#fde2dd",
@@ -270,9 +237,6 @@ const LEVEL_TEXT = {
   very_low: "#21618b",
 };
 
-// HazardBadge on the exposure page reads `$level` and renders the matching
-// chip colour. Falls back to the original hazard-red when `$level` is missing
-// so a level-less badge still renders, just without semantic colour.
 export const HazardBadge = styled.span`
   display: inline-block;
   padding: 2px 8px;
@@ -294,12 +258,6 @@ export const ProfileGrid = styled.div`
   transition: opacity 120ms ease;
 `;
 
-// === Station Profile — fetch feedback ===
-// /haz/station_profile is the slowest request on the page (the BE handles one
-// request at a time), so the section has to say it is working instead of
-// silently leaving the previously clicked stop on screen. `$loading` dims the
-// value grid rather than unmounting it, so the section never changes height
-// and the panel doesn't jump while the user is clicking around the map.
 export const ProfileLoadingChip = styled.span`
   display: inline-flex;
   align-items: center;
@@ -355,7 +313,6 @@ export const ProfileValue = styled.span`
   line-height: 18px;
 `;
 
-// === Empty / placeholder copy ===
 export const EmptyText = styled.p`
   font-family: Inter;
   font-size: 12px;
@@ -364,9 +321,6 @@ export const EmptyText = styled.p`
   padding: 4px 0;
 `;
 
-// === Annual Weather Criteria — 3 vertical bar stats ===
-// Each metric gets a track + fill (proportional to the group max), a big number
-// underneath, and a label. Heights in the screenshot: track 90px, fill ~70% of max.
 export const WeatherGrid = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -419,7 +373,6 @@ export const WeatherLabel = styled.span`
   text-align: center;
 `;
 
-// === Very high headline banner ===
 export const VeryHighBanner = styled.div`
   background: #fee4e2;
   color: #b42318;
@@ -436,47 +389,6 @@ export const VeryHighBanner = styled.div`
   }
 `;
 
-// === Per-line breakdown list ===
-export const BreakdownList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-`;
-
-export const BreakdownRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  background: #f9fafb;
-  border-radius: 6px;
-  font-family: Inter;
-`;
-
-export const BreakdownName = styled.span`
-  color: #1e293b;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-`;
-
-export const BreakdownCount = styled.span`
-  color: #6b7280;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 18px;
-  white-space: nowrap;
-`;
-
-// === Highest + lowest station block ===
-// Side-by-side grid (Highest | Lowest). Each row is a real <button> so the
-// click-to-fly feature has clear keyboard / a11y semantics + a hover state
-// that signals interactivity without looking like a primary CTA.
 export const ExtremesSection = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -539,10 +451,6 @@ export const ExtremeValue = styled.span`
   }
 `;
 
-// === Top 5 tabs (Station / Line) ===
-// Two-tab segmented switch sitting above the Top 5 table. Active tab gets a
-// blue accent underline + bolder text. Width is fluid (`flex: 1` per tab) so
-// both tabs split the available row evenly regardless of panel width.
 export const Tabs = styled.div`
   display: flex;
   gap: 4px;
@@ -571,10 +479,6 @@ export const Tab = styled.button`
   }
 `;
 
-// === Top 5 compact table (panel-scoped, lighter than the legacy CriteriaTable) ===
-// 100% width with collapsed borders so the row dividers sit flush. Header gets
-// the same muted uppercase treatment as `StatsLabel` so the table reads as
-// "tabular meta" not "spreadsheet". Rows pad tight (8px) so 5 fits comfortably.
 export const PanelTable = styled.table`
   width: 100%;
   border-collapse: collapse;
@@ -628,8 +532,6 @@ export const PanelTableValue = styled.span`
   display: block;
 `;
 
-// Cell that ellipsises overflow. Used for Name + Station columns where the
-// line name (e.g. "LRT Kelana Jaya Line") can outgrow the column.
 export const EllipsisCell = styled.span`
   display: block;
   white-space: nowrap;
@@ -637,11 +539,6 @@ export const EllipsisCell = styled.span`
   text-overflow: ellipsis;
 `;
 
-// === Clickable table row — used by Top 5 station rows so a click flies the
-// map to that stop (same handler as Highest/Lowest). Background is applied
-// to the descendant <td>s because tr itself doesn't paint — PanelTd is
-// transparent so the row's hover colour shows through. Keyboard a11y is
-// handled at the call site via tabIndex / role / onKeyDown. ===
 export const ClickableRow = styled.tr`
   cursor: pointer;
 
@@ -651,10 +548,6 @@ export const ClickableRow = styled.tr`
   }
 `;
 
-// === 5-level legend rendered inside the Hazard Score Levels tooltip ===
-// Compact variant of LevelRow — denser type, no dividers, swatch half the size.
-// Width is fixed (280px) so the tooltip popup doesn't reflow when the panel
-// resizes. JSX in tooltip title is supported by MUI Tooltip.
 export const TooltipLegendContainer = styled.div`
   width: 280px;
   display: flex;
@@ -663,17 +556,6 @@ export const TooltipLegendContainer = styled.div`
   font-family: Inter;
 `;
 
-export const TooltipLegendIntro = styled.p`
-  margin: 0;
-  font-size: 11px;
-  font-weight: 400;
-  color: #475467;
-  line-height: 15px;
-`;
-
-// Tooltip heading — bold title at the top of the 5-level legend tooltip
-// (e.g. "Exposure Index Level"). Sits above the level rows so the tooltip
-// reads like a mini dropdown legend.
 export const TooltipLegendTitle = styled.p`
   margin: 0;
   font-family: Inter;
@@ -751,50 +633,6 @@ export const TooltipLegendDesc = styled.span`
   line-height: 14px;
 `;
 
-// === Intro list (kept for backward compat / future reuse) ===
-export const IntroText = styled.p`
-  margin: 0 0 8px 0;
-`;
-
-export const IntroList = styled.ol`
-  margin: 0 0 16px 0;
-  padding-left: 20px;
-`;
-
-export const IntroSubList = styled.ol`
-  margin: 4px 0 8px 0;
-  padding-left: 20px;
-  list-style-type: lower-alpha;
-`;
-
-export const WeightsText = styled.p`
-  margin: 0 0 16px 0;
-`;
-
-export const CriteriaTable = styled.table`
-  width: 100%;
-  border-collapse: collapse;
-  border: 1px solid #ddd;
-`;
-
-export const TableHeaderCell = styled.th`
-  text-align: left;
-  border: 1px solid #ddd;
-  padding: 12px;
-`;
-
-export const TableBodyCell = styled.td`
-  border: 1px solid #ddd;
-  padding: 12px;
-  vertical-align: top;
-`;
-
-// === Map Layers section ===
-// A toggleable list of map overlays shown at the top of FloodRiskInfoPanel.
-// Each row holds an MUI Switch on the left, a label, and an optional
-// gradient swatch that previews the layer's colour ramp. The swatch is a
-// small inline span with a `linear-gradient(to right, ...)` background —
-// no extra component needed.
 export const LayerRow = styled.div`
   display: flex;
   align-items: center;
@@ -836,14 +674,6 @@ export const LayerSwatch = styled.span`
   flex-shrink: 0;
 `;
 
-// === Total Transfer Stations — per-line bar chart ===
-// Same layout as Annual Weather Criteria (track + bottom-anchored coloured
-// fill + value + label per cell) but with bigger bars (180px tall vs 90px)
-// to match the reference layout, where transfer counts are the centerpiece.
-// Fill colour comes from $color (RAIL_ROUTE_COLORS keyed via the same
-// idToName lookup used elsewhere) so the chart stays in sync with the rail
-// network colours on the map. Bar height is normalised to the max across
-// lines so the tallest bar is always full and the rest scale proportionally.
 export const TransferHeading = styled.p`
   margin: 0;
   font-family: Inter;
@@ -905,9 +735,6 @@ export const TransferCode = styled.span`
   text-align: center;
 `;
 
-// Legend row below the chart — 3-column grid (3×2 fits 6 lines cleanly),
-// each item is a colour swatch + the line's full name. Same colour the
-// bar fill uses so the chart is self-documenting without a colour key.
 export const TransferLegend = styled.div`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -943,8 +770,6 @@ export const TransferLegendName = styled.span`
   min-width: 0;
 `;
 
-// Italic descriptor under the legend — matches the screenshot's "Number of
-// transfer stations per rail line." caption.
 export const TransferNote = styled.p`
   margin: 4px 0 0 0;
   font-family: Inter;

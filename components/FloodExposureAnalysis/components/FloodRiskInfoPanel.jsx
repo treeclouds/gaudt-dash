@@ -60,7 +60,6 @@ import {
   PanelTableValue,
   EllipsisCell,
   TooltipLegendContainer,
-  TooltipLegendIntro,
   TooltipLegend,
   TooltipLegendRow,
   TooltipLegendSwatch,
@@ -89,7 +88,6 @@ import {
   TransferNote,
 } from "./element";
 
-// format helper — exposure scores are 0..0.3 in the BE, render with 3 decimals
 const fmt3 = (n) => (typeof n === "number" ? n.toFixed(3) : n);
 const fmtNum = (n) => (typeof n === "number" ? n.toLocaleString() : "—");
 
@@ -120,104 +118,24 @@ const RIDERSHIP_INFO =
 const TRANSFER_INFO =
   "Per-line count of transfer stations (stops that connect to another line). Bar height is normalised to the line with the most transfers; the legend underneath maps each colour back to its line name.";
 
-// Annual weather metrics — order, label, colour, and unit suffix. Values come
-// from /haz/floodrain as strings; the panel parses them to numbers for the
-// bar fill and back to a fixed 3-decimal string for the headline number.
-// Max value drives the bar normalisation (so the tallest bar is always 100%).
 const WEATHER_METRICS = [
   {
     key: "average_rainfall",
     label: "Average Rainfall (mm)",
-    color: "#3a8137", // green
+    color: "#3a8137",
   },
   {
     key: "number_of_rainfall_days",
     label: "Number of Rainfall Days",
-    color: "#d97706", // orange
+    color: "#d97706",
   },
   {
     key: "max_precipitation",
     label: "Max Precipitation (mm)",
-    color: "#2f54eb", // blue
+    color: "#2f54eb",
   },
 ];
 
-// The 5 hazard levels. Colours mirror `colorHazard` in constants.js so the
-// legend gradient and the panel swatches stay visually consistent. Ranges are
-// 0.1-wide bins spanning min(0.001) → max(0.501) — matches the BE grouping
-// shown in the design wireframe (very_high 0.401–0.501, …, very_low 0.001–0.101).
-const HAZARD_LEVELS = [
-  {
-    key: "very_high",
-    name: "Very High",
-    range: "0.401 – 0.501",
-    color: "#993404",
-    description: "Highest flood hazard — areas most likely to flood",
-  },
-  {
-    key: "high",
-    name: "High",
-    range: "0.301 – 0.401",
-    color: "#d95f0e",
-    description: "High flood hazard",
-  },
-  {
-    key: "medium",
-    name: "Medium",
-    range: "0.201 – 0.301",
-    color: "#fd8d3c",
-    description: "Moderate flood hazard",
-  },
-  {
-    key: "low",
-    name: "Low",
-    range: "0.101 – 0.201",
-    color: "#fec44f",
-    description: "Low flood hazard",
-  },
-  {
-    key: "very_low",
-    name: "Very Low",
-    range: "0.001 – 0.101",
-    color: "#fff7bc",
-    description: "Lowest flood hazard — areas least likely to flood",
-  },
-];
-
-// Tooltip body for the Hazard Score Levels section. The 5-level legend used
-// to render inline in the section body (taking ~150px of vertical space);
-// now it lives behind the info icon. MUI's Tooltip accepts JSX in `title`,
-// so we render the same HAZARD_LEVELS rows in a compact tooltip variant.
-// Defined after HAZARD_LEVELS to avoid a TDZ ReferenceError on module load.
-const HAZARD_LEVELS_TOOLTIP = (
-  <TooltipLegendContainer>
-    <TooltipLegendIntro>
-      Hazard index is split into 5 equal-width bins from Very High (most
-      at-risk) to Very Low. Hover any level to read its description.
-    </TooltipLegendIntro>
-    <TooltipLegend>
-      {HAZARD_LEVELS.map((level) => (
-        <TooltipLegendRow key={level.key}>
-          <TooltipLegendSwatch $color={level.color} />
-          <TooltipLegendBody>
-            <TooltipLegendNameRow>
-              <TooltipLegendNameText>{level.name}</TooltipLegendNameText>
-              <TooltipLegendRange>{level.range}</TooltipLegendRange>
-            </TooltipLegendNameRow>
-            <TooltipLegendDesc>{level.description}</TooltipLegendDesc>
-          </TooltipLegendBody>
-        </TooltipLegendRow>
-      ))}
-    </TooltipLegend>
-  </TooltipLegendContainer>
-);
-
-// The 5 exposure levels. Ranges are 0.06-wide bins spanning 0.000 → 0.300,
-// matching the exposure raster's rescale in `index.js` (min=0, max=0.3).
-// Colours come from the reference screenshot: dark→light warm at the high
-// end (very_high brown → high red → medium orange) then cool blue at the
-// low end (low light blue → very_low deeper blue) so the ramp reads as a
-// diverging palette instead of a single-hue scale.
 const EXPOSURE_LEVELS = [
   {
     key: "very_high",
@@ -256,10 +174,6 @@ const EXPOSURE_LEVELS = [
   },
 ];
 
-// Tooltip body for the Exposure Score Levels section. Same compact layout as
-// HAZARD_LEVELS_TOOLTIP, but the top of the tooltip is the bold "Exposure
-// Index Level" title (from the reference screenshot) instead of a paragraph
-// intro. Defined after EXPOSURE_LEVELS to avoid a TDZ ReferenceError.
 const EXPOSURE_LEVELS_TOOLTIP = (
   <TooltipLegendContainer>
     <TooltipLegendTitle>Exposure Index Level</TooltipLegendTitle>
@@ -293,12 +207,6 @@ function buildRouteIdToName(railRoute) {
 }
 
 const colorForRouteId = (routeId, idToName) => {
-  // Resolve the long name in three steps:
-  //   1. Map route_id to the GeoJSON's route_long via idToName
-  //   2. If that doesn't match RAIL_ROUTE_COLORS directly, try the alias map
-  //   3. As a last resort, alias the routeId itself (covers the case where
-  //      railRoute hasn't loaded yet but the BE has already given us a known
-  //      route_id like "MRT").
   const fromGeo = idToName[routeId];
   const candidates = [
     fromGeo,
@@ -320,9 +228,6 @@ const nameForRouteId = (routeId, idToName) => {
     routeId
   );
 };
-
-// Static section card — no collapse, just a title bar + always-visible body.
-// The whole panel scrolls; nothing inside should clip.
 
 function InfoSection({ title, infoText, titleColor = "default", children }) {
   const TitleTag = titleColor === "blue" ? SectionTitleBlue : SectionTitle;
@@ -358,17 +263,11 @@ export default function FloodRiskInfoPanel({
   profileLoading = false,
   pendingStopName = null,
 }) {
-  // Build a CSS linear-gradient string from the 7-stop turbo scale. Used by
-  // LayerSwatch so the panel previews exactly the same gradient that
-  // RasterLegend renders on the map. Built once at mount (stops are static).
   const exposureGradient = useMemo(() => {
     const stops = colorExposure.map((s) => s.color).join(", ");
     return `linear-gradient(to right, ${stops})`;
   }, []);
   const idToName = useMemo(() => buildRouteIdToName(railRoute), [railRoute]);
-  // Top 5 toggle — "station" shows the per-station table; "line" pivots to the
-  // per-line very_high breakdown. Default to station since that's the more
-  // common view (and matches the section title).
   const [top5Tab, setTop5Tab] = useState("station");
   const hazardStats = dataSummary?.hazardStats;
   const exposureStationLevels = dataSummary?.exposureStationLevels;
@@ -389,10 +288,6 @@ export default function FloodRiskInfoPanel({
         .slice(0, 5)
     : [];
 
-  // Per-level station counts. Each card in the Exposure Index section reads
-  // from its own bucket — we no longer combine high + very_high into one
-  // number. Defaults to 0 when the BE omits a bucket so we never render
-  // "NaN".
   const highOnlyCount = exposureStationLevels?.levels?.high?.count ?? 0;
   const veryHighCount = exposureStationLevels?.levels?.very_high?.count ?? 0;
 
@@ -407,11 +302,6 @@ export default function FloodRiskInfoPanel({
   const highestStation = exposureStationLevels?.highest ?? null;
   const lowestStation = exposureStationLevels?.lowest ?? null;
 
-  // Look up the clicked stop's line in ridershipData so the Station Profile
-  // row can show "Total Transfer Stations (LRT Sri Petaling Line)" — the
-  // route_name in parens tells the user which line's transfer count they're
-  // seeing, not just the bare number. Falls back to a generic label when
-  // the line isn't in ridershipData (e.g. SA / BRT missing from the BE).
   const transferLineRow = Array.isArray(ridershipData)
     ? ridershipData.find((r) => r.route_id === stationProfile?.route_id)
     : null;
@@ -441,8 +331,6 @@ export default function FloodRiskInfoPanel({
         </EmptyText>
       )}
 
-      {/* Map Layers — toggle raster overlays on/off. Sits at the top so the user
-          can decide what data to look at before scrolling into the analysis. */}
       <InfoSection title="Map Layers" infoText={MAP_LAYERS_INFO}>
         <LayerRow>
           <LayerLabelGroup>
@@ -458,12 +346,6 @@ export default function FloodRiskInfoPanel({
         </LayerRow>
       </InfoSection>
 
-      {/* Exposure Index — mirrors Hazard Index: 3-up score spread (Min/Avg/Max)
-          + 2-up at-risk station counts (High / Very High). Reuses the same
-          highOnlyCount / veryHighCount vars derived from exposureStationLevels
-          so the numbers stay consistent with the Score by Line + Top 5
-          sections below. Hidden until postExposureStatsFunction + the per-level
-          breakdown land. */}
       {exposureStats && (
         <InfoSection
           title="Exposure Index"
@@ -498,16 +380,12 @@ export default function FloodRiskInfoPanel({
         </InfoSection>
       )}
 
-      {/* Hazard Index — 5 cards: Min / Avg / Max (3-up) + High / Very High (2-up) */}
       {hazardStats && (
         <InfoSection
           title="Hazard Index"
           infoText={HAZARD_INFO}
           titleColor="blue"
         >
-          {/* Row 1 — score spread (reuses the 3-up StatsList from the now-removed
-              Statistics section so the headline numbers stay visible without
-              scrolling). Uppercased labels match the old StatsList styling. */}
           <StatsList>
             <StatsRow>
               <StatsLabel>Min</StatsLabel>
@@ -523,9 +401,6 @@ export default function FloodRiskInfoPanel({
             </StatsRow>
           </StatsList>
 
-          {/* Row 2 — at-risk station counts, one card per bucket so the user
-              sees exactly how many stations sit at each level instead of a
-              single rolled-up number. */}
           <StatGrid>
             <StatCard>
               <StatLabel>Stations at High risk</StatLabel>
@@ -539,28 +414,13 @@ export default function FloodRiskInfoPanel({
         </InfoSection>
       )}
 
-      {/* Station Profile — exposure view only shows the two numbers the user
-          actually reads on this page: the exposure index score and the total
-          transfer-station count for the selected stop's line (from
-          postRidershipFunction / ridershipData). Level name is no longer
-          appended to the Exposure row — the badge in the header carries it. */}
       <InfoSection title="Station Profile" infoText={PROFILE_INFO}>
         <StationProfileHeader>
-          {/* While the fetch is in flight, show the stop the user just clicked
-              — stationProfile.stop_name is still the *previous* stop until the
-              response lands, so without this the panel looks frozen. */}
           <StationProfileName>
             {profileLoading && pendingStopName
               ? pendingStopName
               : (stationProfile?.stop_name ?? "Click a rail stop on the map")}
           </StationProfileName>
-          {/* The badge carries the level of the loaded stop, so it is swapped
-              for a spinner while a new one is fetched rather than left showing
-              a stale level. It tracks the exposure level on this page (not
-              hazard_level — the BE returns both keys on /haz/station_profile
-              and the user-visible headline on this view is exposure). e.g. a
-              stop with hazard 0.413 (high) but exposure 0.073 (low) shows
-              "low". `$level` keys HazardBadge into the per-level palette. */}
           {profileLoading ? (
             <ProfileLoadingChip role="status" aria-live="polite">
               <ProfileSpinner />
@@ -604,18 +464,10 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      {/* Exposure Score Levels — 5-level legend moved to tooltip; body keeps
-          the highest/lowest stops. The "X stations are in the very high
-          exposure level" headline lives inside the Top 5 Line tab below.
-          Sits directly below Station Profile. */}
       <InfoSection
         title="Exposure Score Levels"
         infoText={EXPOSURE_LEVELS_TOOLTIP}
       >
-        {/* Highest + lowest exposure stations, side-by-side. Both come from
-            the BE with lat/lng, so the parent flies the map to the chosen
-            stop. Rendered as styled <button> (see element.js) so hover state
-            + a11y work out of the box. */}
         {(highestStation || lowestStation) && (
           <ExtremesSection>
             {highestStation && (
@@ -672,7 +524,6 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      {/* Score by Line */}
       <InfoSection title="Score by Line" infoText={SCORE_BY_LINE_INFO}>
         {lineScores.length === 0 ? (
           <EmptyText>No line scores available.</EmptyText>
@@ -696,9 +547,6 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      {/* Ridership by Line — per-line ridership + short-id table from
-          /haz/ridership (dataSummary.ridershipData). Sorted desc by ridership
-          on the BE side, so we preserve that order here. */}
       {Array.isArray(ridershipData) && ridershipData.length > 0 && (
         <InfoSection title="Ridership by Line" infoText={RIDERSHIP_INFO}>
           <PanelTable>
@@ -742,7 +590,6 @@ export default function FloodRiskInfoPanel({
         </InfoSection>
       )}
 
-      {/* Top 5 Station & Lines — Station / Line tabs */}
       <InfoSection title="Top 5 Station & Lines" infoText={TOP5_INFO}>
         {topRisky.length === 0 && veryHighByLine.length === 0 ? (
           <EmptyText>No high-risk stations.</EmptyText>
@@ -791,9 +638,6 @@ export default function FloodRiskInfoPanel({
                   <tbody>
                     {topRisky.map((s, i) => {
                       const lineName = nameForRouteId(s.route_id, idToName);
-                      // Same payload as the Highest/Lowest buttons — BE gives
-                      // us lat/lng on every top_risky entry so a click flies
-                      // the map to the picked stop and fetches its profile.
                       const handleSelect = () =>
                         onSelectStation?.({
                           lat: s.lat,
@@ -884,13 +728,9 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      {/* Annual Weather Criteria — driven by /haz/floodrain */}
       {floodRainRecord && (
         <InfoSection title="Annual Weather Criteria" infoText={WEATHER_INFO}>
           {(() => {
-            // Parse + collect max for bar normalisation. Values arrive as
-            // strings from the BE — parseFloat, not Number, to keep NaN out
-            // for empty fields rather than falling through to 0.
             const parsed = WEATHER_METRICS.map((m) => ({
               ...m,
               value: parseFloat(floodRainRecord[m.key]),
@@ -924,21 +764,11 @@ export default function FloodRiskInfoPanel({
         </InfoSection>
       )}
 
-      {/* Total Transfer Stations — bar chart of total_transfer per line, fed
-          by /haz/ridership. Mirrors the Annual Weather Criteria layout
-          (track → fill → number → label per cell) but uses each line's
-          RAIL_ROUTE_COLORS swatch via the same colorForRouteId lookup as
-          Score by Line so the chart stays in sync with the map. Bar height
-          is proportional to the max across all lines so the tallest bar is
-          always full. Last section in the panel. */}
       {Array.isArray(ridershipData) && ridershipData.length > 0 && (
         <InfoSection title="Total Transfer Stations" infoText={TRANSFER_INFO}>
           <TransferHeading>Total Transfer Stations by Line</TransferHeading>
 
           {(() => {
-            // Bar normalisation needs the max across all lines. Computed
-            // here (not at module scope) so it stays in sync with whatever
-            // ridershipData the BE returns for the active city.
             const maxTransfer = ridershipData.reduce(
               (m, r) =>
                 typeof r.total_transfer === "number" && r.total_transfer > m

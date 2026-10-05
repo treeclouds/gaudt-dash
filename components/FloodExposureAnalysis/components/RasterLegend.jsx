@@ -1,7 +1,3 @@
-// components/RasterLegend.jsx
-// Hazard boundary legend — driven by the shared `colorHazard` color scale
-// (same source the map fill layer uses, so legend and map always match).
-
 function formatValue(value) {
   if (value === 0) return "0";
   if (Number.isInteger(value)) return String(value);
@@ -41,7 +37,6 @@ export default function RasterLegend({ colorScale = [], title }) {
         <div style={{ fontWeight: "bold", marginBottom: 8 }}>{title}</div>
       )}
 
-      {/* gradient bar — left = lowest hazard, right = highest */}
       <div
         style={{
           width: "100%",
@@ -52,7 +47,6 @@ export default function RasterLegend({ colorScale = [], title }) {
         }}
       />
 
-      {/* value labels positioned proportionally along the bar */}
       <div style={{ position: "relative", height: 16, marginTop: 4 }}>
         {colorScale.map(({ value }) => {
           const left = ((value - min) / span) * 100;
