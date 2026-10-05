@@ -73,6 +73,15 @@ const FloodHazardAnalysis = ({ parameter }) => {
   // rail-stop click marker — one at a time, moves on each click
   const [selectedRailStop, setSelectedRailStop] = useState(null);
 
+  // Station-profile fetch state. /haz/station_profile is ~1s on its own, but
+  // the BE serialises requests, so a click that lands while the mount batch is
+  // still in flight waits seconds behind it. The panel needs to say so instead
+  // of silently keeping the previously clicked stop on screen.
+  const [profileLoading, setProfileLoading] = useState(false);
+  // Holds the AbortController of the in-flight profile request so a newer click
+  // can cancel it (last click wins).
+  const profileAbortRef = useRef(null);
+
   useEffect(() => {
     if (!sharedValue) return;
 
@@ -226,45 +235,66 @@ const FloodHazardAnalysis = ({ parameter }) => {
     setShowTooltip(false);
   };
 
-  const handleRailStopClick = async (event) => {
-    const feature = event.features?.[0];
-    if (!feature) return;
+  // Single entry point for every station-profile fetch — the map click and the
+  // Highest / Lowest cards in the panel both come through here.
+  //
+  // The BE serves one request at a time, so a profile call started while
+  // another is in flight queues behind it. Cancelling the previous request on
+  // every new click means last click wins: a stale response can never overwrite
+  // the panel, and an old request finishing late can't clear the spinner for
+  // the stop the user actually just clicked.
+  const loadStationProfile = async ({ lat, lng, stop_name, route_id }) => {
+    if (profileAbortRef.current) profileAbortRef.current.abort();
 
-    const [lng, lat] = feature.geometry.coordinates;
+    const controller = new AbortController();
+    profileAbortRef.current = controller;
 
-    setSelectedRailStop({
-      lng,
-      lat,
-      stop_name: feature.properties?.stop_name,
-    });
+    setProfileLoading(true);
 
     try {
-      const result = await postStationProfileFunction({
-        lat,
-        lng,
-        distance: 400,
-        city: sharedValue,
-      });
+      const result = await postStationProfileFunction(
+        { lat, lng, distance: 400, city: sharedValue },
+        controller.signal,
+      );
+
+      if (controller.signal.aborted) return;
 
       if (result?.data) {
         setDataSummary((prevSummary) => ({
           ...prevSummary,
-          stationProfileData: {
-            ...result.data,
-            stop_name: feature.properties?.stop_name,
-          },
+          stationProfileData: { ...result.data, stop_name, route_id },
         }));
       }
     } catch (error) {
-      console.error("Failed to fetch station profile:", error);
+      // An abort surfaces here as a cancellation — not worth logging.
+      if (!controller.signal.aborted) {
+        console.error("Failed to fetch station profile:", error);
+      }
+    } finally {
+      if (profileAbortRef.current === controller) {
+        profileAbortRef.current = null;
+        setProfileLoading(false);
+      }
     }
+  };
+
+  const handleRailStopClick = (event) => {
+    const feature = event.features?.[0];
+    if (!feature) return;
+
+    const [lng, lat] = feature.geometry.coordinates;
+    const stop_name = feature.properties?.stop_name;
+
+    setSelectedRailStop({ lng, lat, stop_name });
+
+    loadStationProfile({ lat, lng, stop_name });
   };
 
   // Called when the user clicks "Highest hazard" or "Lowest hazard" in the
   // info panel. BE gives us lat/lng directly (no coord lookup needed), so we
   // just set the marker, fly the map, and fetch the station profile — same
   // flow as clicking a stop on the map.
-  const handleSelectStation = async (station) => {
+  const handleSelectStation = (station) => {
     if (!station) return;
 
     const { lat, lng, stop_name } = station;
@@ -279,26 +309,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
       });
     }
 
-    try {
-      const result = await postStationProfileFunction({
-        lat,
-        lng,
-        distance: 400,
-        city: sharedValue,
-      });
-
-      if (result?.data) {
-        setDataSummary((prevSummary) => ({
-          ...prevSummary,
-          stationProfileData: {
-            ...result.data,
-            stop_name,
-          },
-        }));
-      }
-    } catch (error) {
-      console.error("Failed to fetch station profile:", error);
-    }
+    loadStationProfile({ lat, lng, stop_name });
   };
   const handleRailStopEnter = (event) => {
     if (event.features?.length) {
@@ -757,6 +768,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
           onToggleHazardBoundary={() =>
             setHazardBoundaryVisible((v) => !v)
           }
+          profileLoading={profileLoading}
+          pendingStopName={selectedRailStop?.stop_name ?? null}
         />
       </div>
     </div>

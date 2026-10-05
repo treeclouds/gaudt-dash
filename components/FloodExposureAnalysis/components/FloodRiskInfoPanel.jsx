@@ -37,6 +37,8 @@ import {
   ProfileItem,
   ProfileLabel,
   ProfileValue,
+  ProfileLoadingChip,
+  ProfileSpinner,
   EmptyText,
   WeatherGrid,
   WeatherCell,
@@ -353,6 +355,8 @@ export default function FloodRiskInfoPanel({
   onSelectStation,
   exposureVisible = true,
   onToggleExposure,
+  profileLoading = false,
+  pendingStopName = null,
 }) {
   // Build a CSS linear-gradient string from the 7-stop turbo scale. Used by
   // LayerSwatch so the panel previews exactly the same gradient that
@@ -542,23 +546,37 @@ export default function FloodRiskInfoPanel({
           appended to the Exposure row — the badge in the header carries it. */}
       <InfoSection title="Station Profile" infoText={PROFILE_INFO}>
         <StationProfileHeader>
+          {/* While the fetch is in flight, show the stop the user just clicked
+              — stationProfile.stop_name is still the *previous* stop until the
+              response lands, so without this the panel looks frozen. */}
           <StationProfileName>
-            {stationProfile?.stop_name ?? "Click a rail stop on the map"}
+            {profileLoading && pendingStopName
+              ? pendingStopName
+              : (stationProfile?.stop_name ?? "Click a rail stop on the map")}
           </StationProfileName>
-          {/* Badge tracks the exposure level on this page (not hazard_level —
-              the BE returns both keys on /haz/station_profile and the user-
-              visible headline on this view is exposure). e.g. a stop with
-              hazard 0.413 (high) but exposure 0.073 (low) shows "low".
-              `$level` keys HazardBadge into the per-level diverging palette. */}
-          {stationProfile?.exposure_level && (
-            <HazardBadge $level={stationProfile.exposure_level}>
-              {String(stationProfile.exposure_level).replace("_", " ")}
-            </HazardBadge>
+          {/* The badge carries the level of the loaded stop, so it is swapped
+              for a spinner while a new one is fetched rather than left showing
+              a stale level. It tracks the exposure level on this page (not
+              hazard_level — the BE returns both keys on /haz/station_profile
+              and the user-visible headline on this view is exposure). e.g. a
+              stop with hazard 0.413 (high) but exposure 0.073 (low) shows
+              "low". `$level` keys HazardBadge into the per-level palette. */}
+          {profileLoading ? (
+            <ProfileLoadingChip role="status" aria-live="polite">
+              <ProfileSpinner />
+              Loading…
+            </ProfileLoadingChip>
+          ) : (
+            stationProfile?.exposure_level && (
+              <HazardBadge $level={stationProfile.exposure_level}>
+                {String(stationProfile.exposure_level).replace("_", " ")}
+              </HazardBadge>
+            )
           )}
         </StationProfileHeader>
 
         {!stationProfile ? (
-          <ProfileGrid>
+          <ProfileGrid $loading={profileLoading}>
             <ProfileItem>
               <ProfileLabel>Exposure</ProfileLabel>
               <ProfileValue>—</ProfileValue>
@@ -569,7 +587,7 @@ export default function FloodRiskInfoPanel({
             </ProfileItem>
           </ProfileGrid>
         ) : (
-          <ProfileGrid>
+          <ProfileGrid $loading={profileLoading}>
             <ProfileItem>
               <ProfileLabel>Exposure</ProfileLabel>
               <ProfileValue>

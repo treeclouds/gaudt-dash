@@ -4,6 +4,7 @@ import {
   TITILER_BASE_URL,
   postRailRouteFunction,
   postRailStopFunction,
+  postRailBufferFunction,
   postStationProfileFunction,
   postRidershipFunction,
   postExposureStatsFunction,
@@ -37,6 +38,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
   const [railRoute, setRailRoute] = useState(null);
   const [railStop, setRailStop] = useState(null);
+  const [railBuffer, setRailBuffer] = useState(null);
   const [loading, setLoading] = useState(false);
 
   // view switcher: 'hazard' = Risk Analysis, 'railBuffer' = Data Layers
@@ -54,6 +56,15 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
   // rail-stop click marker — one at a time, moves on each click
   const [selectedRailStop, setSelectedRailStop] = useState(null);
+
+  // Station-profile fetch state. /haz/station_profile is ~1s on its own, but
+  // the BE serialises requests, so a click that lands while the mount batch is
+  // still in flight waits seconds behind it. The panel needs to say so instead
+  // of silently keeping the previously clicked stop on screen.
+  const [profileLoading, setProfileLoading] = useState(false);
+  // Holds the AbortController of the in-flight profile request so a newer click
+  // can cancel it (last click wins).
+  const profileAbortRef = useRef(null);
   const EXPOSURE = {
     label: "Exposure Index",
     url: "gs://titiler-ni/exposureindex_cog_3857.tif",
@@ -79,23 +90,32 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
     let ignore = false;
     const payload = { city: sharedValue };
+    const payload2 = { city: sharedValue, distance: 1000 }; // buffer distance in meters
 
     const fetchAll = async () => {
       setLoading(true);
       setRailRoute(null);
       setRailStop(null);
+      setRailBuffer(null);
       setSelectedPlace(null);
       setShowTooltip(false);
       setSelectedRailStop(null);
 
-      const [route, stop, ridership, exposureStats, exposureStationLevels] =
-        await Promise.allSettled([
-          postRailRouteFunction(payload),
-          postRailStopFunction(payload),
-          postRidershipFunction(payload),
-          postExposureStatsFunction(payload),
-          postExposureStationLevelsFunction(payload),
-        ]);
+      const [
+        route,
+        stop,
+        buffer,
+        ridership,
+        exposureStats,
+        exposureStationLevels,
+      ] = await Promise.allSettled([
+        postRailRouteFunction(payload),
+        postRailStopFunction(payload),
+        postRailBufferFunction(payload2),
+        postRidershipFunction(payload),
+        postExposureStatsFunction(payload),
+        postExposureStationLevelsFunction(payload),
+      ]);
 
       if (ignore) return;
 
@@ -138,6 +158,12 @@ const FloodHazardAnalysis = ({ parameter }) => {
         setRailStop(stop.value?.data ?? null);
       } else {
         console.error("Error fetching rail stop:", stop.reason);
+      }
+
+      if (buffer.status === "fulfilled") {
+        setRailBuffer(buffer.value?.data ?? null);
+      } else {
+        console.error("Error fetching rail buffer:", buffer.reason);
       }
 
       setLoading(false);
@@ -183,45 +209,69 @@ const FloodHazardAnalysis = ({ parameter }) => {
     setShowTooltip(false);
   };
 
-  const handleRailStopClick = async (event) => {
-    const feature = event.features?.[0];
-    if (!feature) return;
+  // Single entry point for every station-profile fetch — the map click and the
+  // Highest / Lowest / Top-5 cards in the panel both come through here.
+  //
+  // The BE serves one request at a time, so a profile call started while
+  // another is in flight queues behind it. Cancelling the previous request on
+  // every new click means last click wins: a stale response can never overwrite
+  // the panel, and an old request finishing late can't clear the spinner for
+  // the stop the user actually just clicked.
+  const loadStationProfile = async ({ lat, lng, stop_name, route_id }) => {
+    if (profileAbortRef.current) profileAbortRef.current.abort();
 
-    const [lng, lat] = feature.geometry.coordinates;
+    const controller = new AbortController();
+    profileAbortRef.current = controller;
 
-    setSelectedRailStop({
-      lng,
-      lat,
-      stop_name: feature.properties?.stop_name,
-    });
+    setProfileLoading(true);
 
     try {
-      const result = await postStationProfileFunction({
-        lat,
-        lng,
-        distance: 400,
-        city: sharedValue,
-      });
+      const result = await postStationProfileFunction(
+        { lat, lng, distance: 400, city: sharedValue },
+        controller.signal,
+      );
+
+      if (controller.signal.aborted) return;
 
       if (result?.data) {
         setDataSummary((prevSummary) => ({
           ...prevSummary,
-          stationProfileData: {
-            ...result.data,
-            stop_name: feature.properties?.stop_name,
-            // Inject route_id from the clicked rail-stop feature — the
-            // /haz/station_profile response doesn't include it, and the
-            // panel needs it to look up `total_transfer` in ridershipData.
-            route_id: feature.properties?.route_id,
-          },
+          stationProfileData: { ...result.data, stop_name, route_id },
         }));
       }
     } catch (error) {
-      console.error("Failed to fetch station profile:", error);
+      // An abort surfaces here as a cancellation — not worth logging.
+      if (!controller.signal.aborted) {
+        console.error("Failed to fetch station profile:", error);
+      }
+    } finally {
+      if (profileAbortRef.current === controller) {
+        profileAbortRef.current = null;
+        setProfileLoading(false);
+      }
     }
   };
 
-  const handleSelectStation = async (station) => {
+  const handleRailStopClick = (event) => {
+    const feature = event.features?.[0];
+    if (!feature) return;
+
+    const [lng, lat] = feature.geometry.coordinates;
+    const stop_name = feature.properties?.stop_name;
+
+    setSelectedRailStop({ lng, lat, stop_name });
+
+    // route_id is injected here: /haz/station_profile doesn't return it, and
+    // the panel needs it to look up total_transfer / ridership.
+    loadStationProfile({
+      lat,
+      lng,
+      stop_name,
+      route_id: feature.properties?.route_id,
+    });
+  };
+
+  const handleSelectStation = (station) => {
     if (!station) return;
 
     const { lat, lng, stop_name, route_id } = station;
@@ -236,30 +286,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
       });
     }
 
-    try {
-      const result = await postStationProfileFunction({
-        lat,
-        lng,
-        distance: 400,
-        city: sharedValue,
-      });
-
-      if (result?.data) {
-        setDataSummary((prevSummary) => ({
-          ...prevSummary,
-          stationProfileData: {
-            ...result.data,
-            stop_name,
-            // Highest / Lowest / Top 5 rows all ship route_id in the
-            // payload — forward it so the panel's ridershipData lookup
-            // has a key to match against.
-            route_id,
-          },
-        }));
-      }
-    } catch (error) {
-      console.error("Failed to fetch station profile:", error);
-    }
+    loadStationProfile({ lat, lng, stop_name, route_id });
   };
   const handleRailStopEnter = (event) => {
     if (event.features?.length) {
@@ -359,6 +386,45 @@ const FloodHazardAnalysis = ({ parameter }) => {
                       DEFAULT_RAIL_COLOR,
                     ],
               "line-width": viewMode === "hazard" ? 2 : 7,
+            }}
+          />
+        </Source>
+      )}
+
+      {/* Rail buffer — the 1000 m corridor around each route, from
+          /haz/rail_buffer (`{city, distance}`, distance in metres). Drawn as a
+          dashed outline with `fill-opacity: 0` so it frames the network without
+          hiding the choropleth or the stops underneath. Data Layers only, same
+          as the other flood pages. The outline takes the line's OWN colour
+          (matched on `route_long` against RAIL_ROUTE_COLORS) so a corridor
+          reads as the same line as the route inside it. */}
+      {viewMode === "railBuffer" && railBuffer && (
+        <Source id="rail-buffer" type="geojson" data={railBuffer}>
+          <Layer
+            id="rail-buffer-fill"
+            type="fill"
+            paint={{
+              "fill-color": [
+                "match",
+                ["get", "route_long"],
+                ...Object.entries(RAIL_ROUTE_COLORS).flat(),
+                DEFAULT_RAIL_COLOR,
+              ],
+              "fill-opacity": 0,
+            }}
+          />
+          <Layer
+            id="rail-buffer-line"
+            type="line"
+            paint={{
+              "line-color": [
+                "match",
+                ["get", "route_long"],
+                ...Object.entries(RAIL_ROUTE_COLORS).flat(),
+                DEFAULT_RAIL_COLOR,
+              ],
+              "line-width": 2,
+              "line-dasharray": [3, 3],
             }}
           />
         </Source>
@@ -579,6 +645,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
           onSelectStation={handleSelectStation}
           exposureVisible={exposureVisible}
           onToggleExposure={() => setExposureVisible((v) => !v)}
+          profileLoading={profileLoading}
+          pendingStopName={selectedRailStop?.stop_name ?? null}
         />
       </div>
     </div>

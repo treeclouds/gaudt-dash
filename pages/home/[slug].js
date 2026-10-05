@@ -19,15 +19,24 @@ export const Wrapper = styled.div`
   }
 `;
 
-const Home = () => {
-  const cookies = new Cookies();
+export async function getServerSideProps(ctx) {
+  const cookies = new Cookies(ctx.req.headers.cookie || "");
+
+  return {
+    props: {
+      role: cookies.get("role") ?? null,
+      token: cookies.get("getUserInfo") ?? null,
+    },
+  };
+}
+
+const Home = ({ role, token }) => {
   const router = useRouter();
-  const token = cookies.get("getUserInfo");
   const menu = router.query.slug;
 
   return (
     <Layout>
-      <WelcomeHeader name="Danelas" menu={menu} />
+      <WelcomeHeader name="Danelas" menu={menu} role={role} />
       <Wrapper>
         <div className={menu === "explore" ? "appear" : "hide"}>
           <DashboardHome token={token} />;

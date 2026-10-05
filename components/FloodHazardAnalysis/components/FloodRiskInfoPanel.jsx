@@ -37,6 +37,8 @@ import {
   ProfileItem,
   ProfileLabel,
   ProfileValue,
+  ProfileLoadingChip,
+  ProfileSpinner,
   EmptyText,
   WeatherGrid,
   WeatherCell,
@@ -263,6 +265,8 @@ export default function FloodRiskInfoPanel({
   viewMode,
   hazardBoundaryVisible = true,
   onToggleHazardBoundary,
+  profileLoading = false,
+  pendingStopName = null,
 }) {
   // Build a CSS linear-gradient string from the shared `colorHazard` stops so
   // the swatch inside the Map Layers section previews the exact gradient the
@@ -394,18 +398,33 @@ export default function FloodRiskInfoPanel({
           show — for fields the BE doesn't return on /haz/station_profile. */}
       <InfoSection title="Station Profile" infoText={PROFILE_INFO}>
         <StationProfileHeader>
+          {/* While the fetch is in flight, show the stop the user just clicked
+              — stationProfile.stop_name is still the *previous* stop until the
+              response lands, so without this the panel looks frozen. */}
           <StationProfileName>
-            {stationProfile?.stop_name ?? "Click a rail stop on the map"}
+            {profileLoading && pendingStopName
+              ? pendingStopName
+              : (stationProfile?.stop_name ?? "Click a rail stop on the map")}
           </StationProfileName>
-          {stationProfile?.hazard_level && (
-            <HazardBadge>
-              {String(stationProfile.hazard_level).replace("_", " ")}
-            </HazardBadge>
+          {/* The badge carries the level of the loaded stop, so it is swapped
+              for a spinner while a new one is fetched rather than left showing
+              a stale level. */}
+          {profileLoading ? (
+            <ProfileLoadingChip role="status" aria-live="polite">
+              <ProfileSpinner />
+              Loading…
+            </ProfileLoadingChip>
+          ) : (
+            stationProfile?.hazard_level && (
+              <HazardBadge>
+                {String(stationProfile.hazard_level).replace("_", " ")}
+              </HazardBadge>
+            )
           )}
         </StationProfileHeader>
 
         {!stationProfile ? (
-          <ProfileGrid>
+          <ProfileGrid $loading={profileLoading}>
             <ProfileItem>
               <ProfileLabel>Hazard</ProfileLabel>
               <ProfileValue>—</ProfileValue>
@@ -420,7 +439,7 @@ export default function FloodRiskInfoPanel({
             </ProfileItem>
           </ProfileGrid>
         ) : (
-          <ProfileGrid>
+          <ProfileGrid $loading={profileLoading}>
             <ProfileItem>
               <ProfileLabel>Hazard</ProfileLabel>
               <ProfileValue>{fmt3(stationProfile.hazard)}</ProfileValue>

@@ -6,6 +6,7 @@ import {
   FloodHazardAnalysis,
   FloodExposureAnalysis,
   FloodVulnerabilityAnalysis,
+  FloodIntegratedRiskAnalysis,
 } from "@/components";
 import { Navbar } from "@/components/navbar";
 import { Sidebar } from "@/components/sidebar";
@@ -90,7 +91,7 @@ const Accessibility = () => {
     } else if (slug === "integrated-flood-risk") {
       return (
         <FeatureGuard enabled={integrated_flood_risk}>
-          <p>NOT YET IMPLEMENTED</p>
+          <FloodIntegratedRiskAnalysis />
         </FeatureGuard>
       );
     } else {

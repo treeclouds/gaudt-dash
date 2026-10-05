@@ -61,8 +61,10 @@ import FloodHazardAnalysis from "./FloodHazardAnalysis";
 import CrowdReport from "./CrowdReport";
 import FloodExposureAnalysis from "./FloodExposureAnalysis";
 import FloodVulnerabilityAnalysis from "./FloodVulnerabilityAnalysis";
+import FloodIntegratedRiskAnalysis from "./FloodIntegratedRiskAnalysis";
 
 export {
+  FloodIntegratedRiskAnalysis,
   FloodVulnerabilityAnalysis,
   FloodExposureAnalysis,
   CrowdReport,
