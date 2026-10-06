@@ -267,6 +267,23 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
     loadStationProfile({ lat, lng, stop_name, route_id });
   };
+
+  const handleResetStation = () => {
+    if (profileAbortRef.current) {
+      profileAbortRef.current.abort();
+      profileAbortRef.current = null;
+    }
+
+    setProfileLoading(false);
+    setSelectedRailStop(null);
+    setDataSummary((prevSummary) => {
+      if (!("stationProfileData" in prevSummary)) return prevSummary;
+      const nextSummary = { ...prevSummary };
+      delete nextSummary.stationProfileData;
+      return nextSummary;
+    });
+  };
+
   const handleRailStopEnter = (event) => {
     if (event.features?.length) {
       const canvas = mapRef.current?.getCanvas();
@@ -436,9 +453,12 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {exposureVisible && (
-        <RasterLegend colorScale={colorExposure} title="Exposure Index" />
-      )}
+      <RasterLegend
+        colorScale={colorExposure}
+        title="Exposure Index"
+        checked={exposureVisible}
+        onToggle={() => setExposureVisible((v) => !v)}
+      />
 
       {showTransit && selectedRailStop && (
         <>
@@ -537,11 +557,11 @@ const FloodHazardAnalysis = ({ parameter }) => {
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "65% 35%",
+        gridTemplateColumns: "72% 28%",
         height: "calc(100vh - 116px)",
       }}
     >
-      <div style={{ position: "relative", flex: "1 1 65%" }}>
+      <div style={{ position: "relative", flex: "1 1 72%" }}>
         {loading && (
           <div
             style={{
@@ -610,8 +630,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
           dataSummary={dataSummary}
           railRoute={railRoute}
           onSelectStation={handleSelectStation}
-          exposureVisible={exposureVisible}
-          onToggleExposure={() => setExposureVisible((v) => !v)}
+          onResetStation={handleResetStation}
           profileLoading={profileLoading}
           pendingStopName={selectedRailStop?.stop_name ?? null}
         />

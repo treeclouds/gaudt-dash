@@ -1,14 +1,11 @@
-// Hazard boundary color scale — matches the legend gradient (light yellow → dark red/brown)
-// Exported as an array so it can be reused for legends, descriptions, or other pages later.
 export const colorHazard = [
-  { value: 0.001, color: "#fff7bc" }, // very light yellow
-  { value: 0.125, color: "#fec44f" }, // yellow-orange
-  { value: 0.25, color: "#fd8d3c" }, // orange
-  { value: 0.375, color: "#d95f0e" }, // red-orange
-  { value: 0.501, color: "#993404" }, // dark brown/red
+  { value: 0.001, color: "#fff7bc" },
+  { value: 0.125, color: "#fec44f" },
+  { value: 0.25, color: "#fd8d3c" },
+  { value: 0.375, color: "#d95f0e" },
+  { value: 0.501, color: "#993404" },
 ];
 
-// Categorical palette for rail buffer zones per route_id
 export const ROUTE_COLORS = [
   "#e6194b",
   "#3cb44b",
@@ -28,10 +25,6 @@ export const ROUTE_COLORS = [
   "#aaffc3",
 ];
 
-/**
- * Build a Mapbox `match` expression array for a categorical property.
- * Usage: ["match", ["get", prop], ...buildCategoricalMatch(features, prop, palette), defaultColor]
- */
 export function buildCategoricalMatch(features, prop, palette = ROUTE_COLORS) {
   if (!features?.length) return [];
   const unique = [
@@ -51,10 +44,6 @@ export const RAIL_ROUTE_COLORS = {
   "LRT Shah Alam Line": "#DFE67E",
 };
 
-// Short-name → RAIL_ROUTE_COLORS key. Needed because the BE sometimes ships
-// `route_long` as a short token ("MRT") instead of the full name ("MRT Kajang
-// Line"). Keeping this in one place means both the info panel and the rail
-// route layer stay in sync without each having its own lookup logic.
 export const ROUTE_NAME_ALIASES = {
   MRT: "MRT Kajang Line",
   PYL: "MRT Putrajaya Line",
@@ -71,7 +60,6 @@ export const RAIL_LEGEND = Object.entries(RAIL_ROUTE_COLORS).map(
   ([name, color]) => ({ name, color }),
 );
 
-// Slope raster (titiler COG) — served via TITILER_BASE_URL as a TileJSON raster source.
 export const SLOPE_CONFIG = {
   label: "Slope",
   color: "#1b8a3a",
@@ -82,8 +70,6 @@ export const SLOPE_CONFIG = {
   colormap: "terrain_r",
 };
 
-// Elevation contour color ramp — hypsometric tint (low = green → high = white/brown).
-// Used to color elevation contour lines by the `ELEV` property and drive the elevation legend.
 export const colorElevation = [
   { value: -110, color: "#1a6b4a" },
   { value: 0, color: "#3d9e5f" },
@@ -94,8 +80,6 @@ export const colorElevation = [
   { value: 400, color: "#ffffff" },
 ];
 
-// Matches matplotlib's `terrain` colormap reversed (`terrain_r`), which is what the
-// TiTiler slope raster is styled with. Normalized position → hex color.
 const TERRAIN_R_STOPS = [
   { pos: 0.0, color: "#ffffff" },
   { pos: 0.25, color: "#805c54" },
@@ -105,7 +89,6 @@ const TERRAIN_R_STOPS = [
   { pos: 1.0, color: "#333399" },
 ];
 
-// Slope legend ramp — same colors as the raster, mapped onto SLOPE_CONFIG.min → max.
 export const colorSlope = TERRAIN_R_STOPS.map(({ pos, color }) => ({
   value: SLOPE_CONFIG.min + pos * (SLOPE_CONFIG.max - SLOPE_CONFIG.min),
   color,

@@ -51,35 +51,21 @@ const FloodHazardAnalysis = ({ parameter }) => {
   const [railBuffer, setRailBuffer] = useState(null);
   const [elevation, setElevation] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState({});
 
-  // view switcher: 'hazard' = Risk Analysis, 'railBuffer' = Data Layers, 'slope' = slope raster, 'elevation' = elevation contours
   const [viewMode, setViewMode] = useState("hazard");
 
-  // rail/transit layers are only shown in the two transit-aware views (Risk Analysis / Data Layers)
   const showTransit = viewMode === "hazard" || viewMode === "railBuffer";
 
-  // Hazard boundary fill/line + RasterLegend share one toggle — default on
-  // since the hazard choropleth is the headline layer in Risk Analysis.
   const [hazardBoundaryVisible, setHazardBoundaryVisible] = useState(true);
 
-  // address search marker — additional feature, independent of hazard layers
   const [selectedPlace, setSelectedPlace] = useState(null);
   const [showTooltip, setShowTooltip] = useState(false);
 
-  //dataSummary
   const [dataSummary, setDataSummary] = useState({});
 
-  // rail-stop click marker — one at a time, moves on each click
   const [selectedRailStop, setSelectedRailStop] = useState(null);
 
-  // Station-profile fetch state. /haz/station_profile is ~1s on its own, but
-  // the BE serialises requests, so a click that lands while the mount batch is
-  // still in flight waits seconds behind it. The panel needs to say so instead
-  // of silently keeping the previously clicked stop on screen.
   const [profileLoading, setProfileLoading] = useState(false);
-  // Holds the AbortController of the in-flight profile request so a newer click
-  // can cancel it (last click wins).
   const profileAbortRef = useRef(null);
 
   useEffect(() => {
@@ -87,11 +73,10 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
     let ignore = false;
     const payload = { city: sharedValue };
-    const payload2 = { city: sharedValue, distance: 1000 }; // buffer distance in meters
+    const payload2 = { city: sharedValue, distance: 1000 };
 
     const fetchAll = async () => {
       setLoading(true);
-      setErrors({});
       setHazardBoundary(null);
       setRailRoute(null);
       setRailStop(null);
@@ -123,13 +108,10 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
       if (ignore) return;
 
-      const newErrors = {};
-
       if (boundary.status === "fulfilled") {
         setHazardBoundary(boundary.value?.data ?? null);
       } else {
         console.error("Error fetching hazard boundary:", boundary.reason);
-        newErrors.hazardBoundary = boundary.reason;
       }
       if (hazardStats.status === "fulfilled") {
         setDataSummary((prevSummary) => ({
@@ -138,7 +120,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         }));
       } else {
         console.error("Error fetching hazard stats:", hazardStats.reason);
-        newErrors.hazardStats = hazardStats.reason;
       }
 
       if (hazardStationLevels.status === "fulfilled") {
@@ -151,14 +132,12 @@ const FloodHazardAnalysis = ({ parameter }) => {
           "Error fetching hazard station levels:",
           hazardStationLevels.reason,
         );
-        newErrors.hazardStationLevels = hazardStationLevels.reason;
       }
 
       if (route.status === "fulfilled") {
         setRailRoute(route.value?.data ?? null);
       } else {
         console.error("Error fetching rail route:", route.reason);
-        newErrors.railRoute = route.reason;
       }
       if (floodRain.status === "fulfilled") {
         setDataSummary((prevSummary) => ({
@@ -167,31 +146,26 @@ const FloodHazardAnalysis = ({ parameter }) => {
         }));
       } else {
         console.error("Error fetching flood rain:", floodRain.reason);
-        newErrors.floodRain = floodRain.reason;
       }
 
       if (stop.status === "fulfilled") {
         setRailStop(stop.value?.data ?? null);
       } else {
         console.error("Error fetching rail stop:", stop.reason);
-        newErrors.railStop = stop.reason;
       }
 
       if (buffer.status === "fulfilled") {
         setRailBuffer(buffer.value?.data ?? null);
       } else {
         console.error("Error fetching rail buffer:", buffer.reason);
-        newErrors.railBuffer = buffer.reason;
       }
 
       if (elevation.status === "fulfilled") {
         setElevation(elevation.value?.data ?? null);
       } else {
         console.error("Error fetching elevation:", elevation.reason);
-        newErrors.elevation = elevation.reason;
       }
 
-      setErrors(newErrors);
       setLoading(false);
     };
 
@@ -235,14 +209,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
     setShowTooltip(false);
   };
 
-  // Single entry point for every station-profile fetch — the map click and the
-  // Highest / Lowest cards in the panel both come through here.
-  //
-  // The BE serves one request at a time, so a profile call started while
-  // another is in flight queues behind it. Cancelling the previous request on
-  // every new click means last click wins: a stale response can never overwrite
-  // the panel, and an old request finishing late can't clear the spinner for
-  // the stop the user actually just clicked.
   const loadStationProfile = async ({ lat, lng, stop_name, route_id }) => {
     if (profileAbortRef.current) profileAbortRef.current.abort();
 
@@ -266,7 +232,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         }));
       }
     } catch (error) {
-      // An abort surfaces here as a cancellation — not worth logging.
       if (!controller.signal.aborted) {
         console.error("Failed to fetch station profile:", error);
       }
@@ -290,10 +255,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
     loadStationProfile({ lat, lng, stop_name });
   };
 
-  // Called when the user clicks "Highest hazard" or "Lowest hazard" in the
-  // info panel. BE gives us lat/lng directly (no coord lookup needed), so we
-  // just set the marker, fly the map, and fetch the station profile — same
-  // flow as clicking a stop on the map.
   const handleSelectStation = (station) => {
     if (!station) return;
 
@@ -311,6 +272,23 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
     loadStationProfile({ lat, lng, stop_name });
   };
+
+  const handleResetStation = () => {
+    if (profileAbortRef.current) {
+      profileAbortRef.current.abort();
+      profileAbortRef.current = null;
+    }
+
+    setProfileLoading(false);
+    setSelectedRailStop(null);
+    setDataSummary((prevSummary) => {
+      if (!("stationProfileData" in prevSummary)) return prevSummary;
+      const nextSummary = { ...prevSummary };
+      delete nextSummary.stationProfileData;
+      return nextSummary;
+    });
+  };
+
   const handleRailStopEnter = (event) => {
     if (event.features?.length) {
       const canvas = mapRef.current?.getCanvas();
@@ -349,17 +327,12 @@ const FloodHazardAnalysis = ({ parameter }) => {
         zoom: viewport.zoom,
       }}
       ref={mapRef}
-      // Greyscale land + blue water. light-v11 already has muted land palette,
-      // so we only need to override the water layers to get the desired contrast.
-      // Per-layer paint overrides live in onLoad so they survive style re-loads.
       mapStyle="mapbox://styles/mapbox/light-v11"
       mapboxAccessToken={token}
       onLoad={(e) => {
         const map = e.target;
         map.setPaintProperty("water", "fill-color", "#4a90d9");
         map.setPaintProperty("waterway", "line-color", "#4a90d9");
-        // waterway-label text is blue in light-v11 — unreadable on the now-blue
-        // water polygons. Force white so river/creek labels stay legible.
         map.setPaintProperty("waterway-label", "text-color", "#ffffff");
       }}
       onClick={handleRailStopClick}
@@ -387,9 +360,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         }}
       />
 
-      {/* Hazard boundary — orange/brown choropleth colored by `hazard` score (bottom-most layer).
-          Visibility is gated by `hazardBoundaryVisible` so the Map Layers toggle
-          in the panel can fade both fill + line together. */}
       {hazardBoundary && (
         <Source id="hazard-boundary" type="geojson" data={hazardBoundary}>
           <Layer
@@ -429,7 +399,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {/* Rail route — black in Risk Analysis, colored by route_long in Data Layers */}
       {railRoute && (
         <Source id="rail-route" type="geojson" data={railRoute}>
           <Layer
@@ -456,7 +425,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {/* Rail buffer — dashed colored zones per route_id (Data Layers only) */}
       {viewMode === "railBuffer" && railBuffer && (
         <Source id="rail-buffer" type="geojson" data={railBuffer}>
           <Layer
@@ -497,7 +465,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {/* Rail stop — black in Risk Analysis, hazard-colored in Data Layers */}
       {railStop && (
         <Source id="rail-stop" type="geojson" data={railStop}>
           <Layer
@@ -533,7 +500,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {/* Slope — raster COG via TiTiler (Slope view only) */}
       {viewMode === "slope" && (
         <Source id="slope-raster" type="raster" url={slopeTilejsonUrl}>
           <Layer
@@ -544,7 +510,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {/* Elevation — contour lines colored by ELEV (Elevation view only) */}
       {elevation && (
         <Source id="elevation" type="geojson" data={elevation}>
           <Layer
@@ -568,26 +533,27 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {viewMode === "hazard" && hazardBoundaryVisible && hazardBoundary && (
-        <RasterLegend colorScale={colorHazard} title={parameter?.title} />
+      {viewMode === "hazard" && hazardBoundary && (
+        <RasterLegend
+          colorScale={colorHazard}
+          title={parameter?.title}
+          checked={hazardBoundaryVisible}
+          onToggle={() => setHazardBoundaryVisible((v) => !v)}
+        />
       )}
 
-      {/* Transit line color legend — Data Layers view only */}
       {viewMode === "railBuffer" && (
         <RailLegend items={RAIL_LEGEND} title="Transit Lines" />
       )}
 
-      {/* Slope legend — matches the terrain_r colormap of the raster */}
       {viewMode === "slope" && (
         <RasterLegend colorScale={colorSlope} title="Slope (°)" />
       )}
 
-      {/* Elevation legend — matches the contour line color ramp */}
       {viewMode === "elevation" && (
         <RasterLegend colorScale={colorElevation} title="Elevation (m)" />
       )}
 
-      {/* Rail-stop click marker + name popup (moves on each click) */}
       {showTransit && selectedRailStop && (
         <>
           <Marker
@@ -618,7 +584,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </>
       )}
 
-      {/* Radius circle around the clicked rail stop */}
       {showTransit && selectedStopCircle && (
         <Source id="rail-stop-radius" type="geojson" data={selectedStopCircle}>
           <Layer
@@ -641,7 +606,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {/* Address-search marker (independent of hazard layers) */}
       {selectedPlace && (
         <>
           <Marker
@@ -687,11 +651,11 @@ const FloodHazardAnalysis = ({ parameter }) => {
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "65% 35%", // 2 kolom: map 65%, panel 35%
-        height: "calc(100vh - 116px)", // height di-set SEKALI di parent grid
+        gridTemplateColumns: "72% 28%",
+        height: "calc(100vh - 116px)",
       }}
     >
-      <div style={{ position: "relative", flex: "1 1 65%" }}>
+      <div style={{ position: "relative", flex: "1 1 72%" }}>
         {loading && (
           <div
             style={{
@@ -716,7 +680,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
           commonMapView
         )}
 
-        {/* Top-left overlay: address search + view toggle side by side */}
         {sharedValue && (
           <div
             style={{
@@ -754,7 +717,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
       <div
         style={{
           height: "100%",
-          minHeight: 0, // lets the inner PanelWrapper shrink + scroll
+          minHeight: 0,
           overflowY: "auto",
           overflowX: "hidden",
         }}
@@ -763,11 +726,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
           dataSummary={dataSummary}
           railRoute={railRoute}
           onSelectStation={handleSelectStation}
-          viewMode={viewMode}
-          hazardBoundaryVisible={hazardBoundaryVisible}
-          onToggleHazardBoundary={() =>
-            setHazardBoundaryVisible((v) => !v)
-          }
+          onResetStation={handleResetStation}
           profileLoading={profileLoading}
           pendingStopName={selectedRailStop?.stop_name ?? null}
         />

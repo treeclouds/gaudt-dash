@@ -1,6 +1,4 @@
-// components/RasterLegend.jsx
-// Hazard boundary legend — driven by the shared `colorHazard` color scale
-// (same source the map fill layer uses, so legend and map always match).
+import Switch from "@mui/material/Switch";
 
 function formatValue(value) {
   if (value === 0) return "0";
@@ -9,7 +7,12 @@ function formatValue(value) {
   return Number(value).toFixed(3);
 }
 
-export default function RasterLegend({ colorScale = [], title }) {
+export default function RasterLegend({
+  colorScale = [],
+  title,
+  checked,
+  onToggle,
+}) {
   if (!colorScale.length) return null;
 
   const values = colorScale.map((s) => s.value);
@@ -37,11 +40,34 @@ export default function RasterLegend({ colorScale = [], title }) {
         zIndex: 10,
       }}
     >
-      {title && (
-        <div style={{ fontWeight: "bold", marginBottom: 8 }}>{title}</div>
+      {(title || onToggle) && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+            marginBottom: 8,
+          }}
+        >
+          {title ? (
+            <div style={{ fontWeight: "bold" }}>{title}</div>
+          ) : (
+            <span />
+          )}
+          {onToggle && (
+            <Switch
+              checked={Boolean(checked)}
+              onChange={onToggle}
+              size="small"
+              inputProps={{
+                "aria-label": `Toggle ${title ?? "layer"} layer`,
+              }}
+            />
+          )}
+        </div>
       )}
 
-      {/* gradient bar — left = lowest hazard, right = highest */}
       <div
         style={{
           width: "100%",
@@ -52,7 +78,6 @@ export default function RasterLegend({ colorScale = [], title }) {
         }}
       />
 
-      {/* value labels positioned proportionally along the bar */}
       <div style={{ position: "relative", height: 16, marginTop: 4 }}>
         {colorScale.map(({ value }) => {
           const left = ((value - min) / span) * 100;

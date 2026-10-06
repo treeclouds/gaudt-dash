@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
-import Switch from "@mui/material/Switch";
 import { CustomTooltip } from "../../../utils/formatter";
 import {
   RAIL_ROUTE_COLORS,
@@ -32,10 +31,8 @@ import {
   StatsRow,
   StatsLabel,
   StatsValue,
-  LayerRow,
-  LayerLabelGroup,
-  LayerLabel,
-  LayerSwatch,
+  SectionAction,
+  ResetButton,
   LineRow,
   LineSwatch,
   LineName,
@@ -88,8 +85,6 @@ const SCORE_BY_LINE_INFO =
 const TOP5_INFO =
   "Top stations and lines ranked by integrated flood risk. The Station tab lists the 5 highest-scoring stops (very_high level). The Line tab breaks down how many very_high stations sit on each transit line.";
 
-const MAP_LAYERS_INFO =
-  "Toggles the Integrated Flood Risk raster. In Risk Analysis it draws over the map; in Data Layers the same values are carried by the rail-stop dots, so the raster stays off and the switch has no effect there.";
 
 const INTEGRATED_FLOOD_RISK_INFO =
   "It considers Hazard, Exposure, and Vulnerability together to provide a more reliable overall assessment of flood risk.";
@@ -175,7 +170,13 @@ const nameForRouteId = (routeId, idToName) => {
   );
 };
 
-function InfoSection({ title, infoText, titleColor = "default", children }) {
+function InfoSection({
+  title,
+  infoText,
+  titleColor = "default",
+  action,
+  children,
+}) {
   return (
     <Section>
       <SectionTitleBar>
@@ -193,6 +194,7 @@ function InfoSection({ title, infoText, titleColor = "default", children }) {
             </CustomTooltip>
           )}
         </SectionTitle>
+        {action ? <SectionAction>{action}</SectionAction> : null}
       </SectionTitleBar>
       <SectionBody>{children}</SectionBody>
     </Section>
@@ -203,7 +205,7 @@ export default function FloodRiskInfoPanel({
   dataSummary,
   railRoute,
   onSelectStation,
-  layerToggle,
+  onResetStation,
   profileLoading = false,
   pendingStopName = null,
 }) {
@@ -212,6 +214,7 @@ export default function FloodRiskInfoPanel({
   const [top5Tab, setTop5Tab] = useState("station");
 
   const stationProfile = dataSummary?.stationProfileData;
+  const canResetStation = Boolean(stationProfile) || profileLoading;
 
   const integratedStats = dataSummary?.integratedStats;
 
@@ -279,20 +282,6 @@ export default function FloodRiskInfoPanel({
         </EmptyText>
       )}
 
-      <InfoSection title="Map Layers" infoText={MAP_LAYERS_INFO}>
-        <LayerRow>
-          <LayerLabelGroup>
-            <LayerLabel>{layerToggle.label}</LayerLabel>
-            <LayerSwatch $gradient={layerToggle.gradient} aria-hidden="true" />
-          </LayerLabelGroup>
-          <Switch
-            checked={layerToggle.checked}
-            onChange={layerToggle.onChange}
-            inputProps={{ "aria-label": `Toggle ${layerToggle.label} layer` }}
-            size="small"
-          />
-        </LayerRow>
-      </InfoSection>
 
       {integratedStats && (
         <InfoSection
@@ -328,7 +317,20 @@ export default function FloodRiskInfoPanel({
         </InfoSection>
       )}
 
-      <InfoSection title="Station Profile" infoText={PROFILE_INFO}>
+      <InfoSection
+        title="Station Profile"
+        infoText={PROFILE_INFO}
+        action={
+          <ResetButton
+            type="button"
+            onClick={() => onResetStation?.()}
+            disabled={!canResetStation}
+            title="Clear the selected station"
+          >
+            Reset
+          </ResetButton>
+        }
+      >
         <StationProfileHeader>
           <StationProfileName>
             {profileLoading && pendingStopName

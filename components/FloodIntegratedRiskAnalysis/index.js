@@ -49,7 +49,6 @@ const FloodIntegratedRiskAnalysis = () => {
 
   const showIntegratedRaster = viewMode === "hazard" && integratedVisible;
 
-  const showIntegratedLegend = viewMode === "railBuffer" || integratedVisible;
 
   const [selectedPlace, setSelectedPlace] = useState(null);
   const [showTooltip, setShowTooltip] = useState(false);
@@ -239,6 +238,22 @@ const FloodIntegratedRiskAnalysis = () => {
     loadStationProfile({ lat, lng, stop_name, route_id });
   };
 
+  const handleResetStation = () => {
+    if (profileAbortRef.current) {
+      profileAbortRef.current.abort();
+      profileAbortRef.current = null;
+    }
+
+    setProfileLoading(false);
+    setSelectedRailStop(null);
+    setDataSummary((prevSummary) => {
+      if (!("stationProfileData" in prevSummary)) return prevSummary;
+      const nextSummary = { ...prevSummary };
+      delete nextSummary.stationProfileData;
+      return nextSummary;
+    });
+  };
+
   const handleRailStopEnter = (event) => {
     if (event.features?.length) {
       const canvas = mapRef.current?.getCanvas();
@@ -259,20 +274,6 @@ const FloodIntegratedRiskAnalysis = () => {
     });
   }, [selectedRailStop]);
 
-  const integratedGradient = useMemo(
-    () =>
-      `linear-gradient(to right, ${colorIntegrated
-        .map((s) => s.color)
-        .join(", ")})`,
-    [],
-  );
-
-  const layerToggle = {
-    label: INTEGRATED_CONFIG.label,
-    gradient: integratedGradient,
-    checked: integratedVisible,
-    onChange: () => setIntegratedVisible((v) => !v),
-  };
 
   const commonMapView = (
     <Map
@@ -428,9 +429,11 @@ const FloodIntegratedRiskAnalysis = () => {
       )}
 
       <RasterLegend
-        colorScale={showIntegratedLegend ? colorIntegrated : null}
+        colorScale={colorIntegrated}
         title={INTEGRATED_CONFIG.label}
         labelMode="ends"
+        checked={integratedVisible}
+        onToggle={() => setIntegratedVisible((v) => !v)}
       />
 
       {showTransit && selectedRailStop && (
@@ -530,11 +533,11 @@ const FloodIntegratedRiskAnalysis = () => {
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "65% 35%",
+        gridTemplateColumns: "72% 28%",
         height: "calc(100vh - 116px)",
       }}
     >
-      <div style={{ position: "relative", flex: "1 1 65%" }}>
+      <div style={{ position: "relative", flex: "1 1 72%" }}>
         {loading && (
           <div
             style={{
@@ -603,7 +606,7 @@ const FloodIntegratedRiskAnalysis = () => {
           dataSummary={dataSummary}
           railRoute={railRoute}
           onSelectStation={handleSelectStation}
-          layerToggle={layerToggle}
+          onResetStation={handleResetStation}
           profileLoading={profileLoading}
           pendingStopName={selectedRailStop?.stop_name ?? null}
         />

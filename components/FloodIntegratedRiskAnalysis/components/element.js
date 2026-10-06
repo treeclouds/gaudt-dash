@@ -328,7 +328,7 @@ export const VeryHighBanner = styled.div`
 
 export const ExtremesSection = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   border-top: 1px solid #eaecf0;
   padding-top: 10px;
@@ -574,43 +574,40 @@ export const TooltipLegendDesc = styled.span`
   line-height: 14px;
 `;
 
-export const LayerRow = styled.div`
+export const SectionAction = styled.div`
+  margin-left: auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 6px 0;
-  font-family: Inter;
+  gap: 6px;
+`;
 
-  &:not(:last-child) {
-    border-bottom: 1px solid #f2f4f7;
+export const ResetButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #475467;
+  font-family: Inter;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease;
+
+  &:hover,
+  &:focus-visible {
+    background: #f2f4f7;
+    border-color: #98a2b3;
+    outline: none;
   }
-`;
 
-export const LayerLabelGroup = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-`;
-
-export const LayerLabel = styled.span`
-  font-family: Inter;
-  font-size: 13px;
-  font-weight: 500;
-  color: #1e293b;
-  line-height: 18px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-`;
-
-export const LayerSwatch = styled.span`
-  display: block;
-  width: 80px;
-  height: 8px;
-  border-radius: 4px;
-  border: 1px solid #eaecf0;
-  background: ${(p) => p.$gradient};
-  flex-shrink: 0;
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
 `;

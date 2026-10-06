@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
-import Switch from "@mui/material/Switch";
 import { CustomTooltip } from "../../../utils/formatter";
 import {
   RAIL_ROUTE_COLORS,
@@ -51,6 +50,7 @@ import {
   ExtremeRow,
   ExtremeLabel,
   ExtremeValue,
+  ExtremeLineName,
   Tabs,
   Tab,
   PanelTable,
@@ -68,10 +68,8 @@ import {
   TooltipLegendNameText,
   TooltipLegendRange,
   TooltipLegendDesc,
-  LayerRow,
-  LayerLabelGroup,
-  LayerLabel,
-  LayerSwatch,
+  SectionAction,
+  ResetButton,
   ClickableRow,
   TooltipLegendTitle,
   TransferHeading,
@@ -109,8 +107,6 @@ const PROFILE_INFO =
 const WEATHER_INFO =
   "Long-term annual weather summary used to characterise the flood-prone climate of this city. Average rainfall, total rainy days, and peak single-event precipitation are aggregated from historical observations.";
 
-const MAP_LAYERS_INFO =
-  "Toggle the raster overlays rendered on the map. Turning a layer off hides both the layer and its gradient legend so they stay in sync.";
 
 const RIDERSHIP_INFO =
   "Annual ridership per transit line. Rows come pre-sorted from the BE (highest first). route_id is the short token the BE uses; route_name is the human-readable name. total_transfer is the count of stations on the line that act as transfer points to other lines.";
@@ -229,7 +225,13 @@ const nameForRouteId = (routeId, idToName) => {
   );
 };
 
-function InfoSection({ title, infoText, titleColor = "default", children }) {
+function InfoSection({
+  title,
+  infoText,
+  titleColor = "default",
+  action,
+  children,
+}) {
   const TitleTag = titleColor === "blue" ? SectionTitleBlue : SectionTitle;
   return (
     <Section>
@@ -248,6 +250,7 @@ function InfoSection({ title, infoText, titleColor = "default", children }) {
             </CustomTooltip>
           )}
         </TitleTag>
+        {action ? <SectionAction>{action}</SectionAction> : null}
       </SectionTitleBar>
       <SectionBody>{children}</SectionBody>
     </Section>
@@ -258,20 +261,16 @@ export default function FloodRiskInfoPanel({
   dataSummary,
   railRoute,
   onSelectStation,
-  exposureVisible = true,
-  onToggleExposure,
+  onResetStation,
   profileLoading = false,
   pendingStopName = null,
 }) {
-  const exposureGradient = useMemo(() => {
-    const stops = colorExposure.map((s) => s.color).join(", ");
-    return `linear-gradient(to right, ${stops})`;
-  }, []);
   const idToName = useMemo(() => buildRouteIdToName(railRoute), [railRoute]);
   const [top5Tab, setTop5Tab] = useState("station");
   const hazardStats = dataSummary?.hazardStats;
   const exposureStationLevels = dataSummary?.exposureStationLevels;
   const stationProfile = dataSummary?.stationProfileData;
+  const canResetStation = Boolean(stationProfile) || profileLoading;
   const ridershipData = dataSummary?.ridershipData;
   const exposureStats = dataSummary?.exposureStats;
 
@@ -331,20 +330,6 @@ export default function FloodRiskInfoPanel({
         </EmptyText>
       )}
 
-      <InfoSection title="Map Layers" infoText={MAP_LAYERS_INFO}>
-        <LayerRow>
-          <LayerLabelGroup>
-            <LayerLabel>Exposure Index</LayerLabel>
-            <LayerSwatch $gradient={exposureGradient} aria-hidden="true" />
-          </LayerLabelGroup>
-          <Switch
-            checked={exposureVisible}
-            onChange={onToggleExposure}
-            inputProps={{ "aria-label": "Toggle Exposure Index layer" }}
-            size="small"
-          />
-        </LayerRow>
-      </InfoSection>
 
       {exposureStats && (
         <InfoSection
@@ -414,7 +399,20 @@ export default function FloodRiskInfoPanel({
         </InfoSection>
       )}
 
-      <InfoSection title="Station Profile" infoText={PROFILE_INFO}>
+      <InfoSection
+        title="Station Profile"
+        infoText={PROFILE_INFO}
+        action={
+          <ResetButton
+            type="button"
+            onClick={() => onResetStation?.()}
+            disabled={!canResetStation}
+            title="Clear the selected station"
+          >
+            Reset
+          </ResetButton>
+        }
+      >
         <StationProfileHeader>
           <StationProfileName>
             {profileLoading && pendingStopName
@@ -489,8 +487,11 @@ export default function FloodRiskInfoPanel({
                   Highest exposure
                 </ExtremeLabel>
                 <ExtremeValue>
-                  {highestStation.stop_name} (
-                  {nameForRouteId(highestStation.route_id, idToName)}) —{" "}
+                  {highestStation.stop_name}{" "}
+                  <ExtremeLineName>
+                    ({nameForRouteId(highestStation.route_id, idToName)})
+                  </ExtremeLineName>
+                  {" — "}
                   <strong>{fmt3(highestStation.value)}</strong>
                 </ExtremeValue>
               </ExtremeRow>
@@ -514,8 +515,11 @@ export default function FloodRiskInfoPanel({
                   Lowest exposure
                 </ExtremeLabel>
                 <ExtremeValue>
-                  {lowestStation.stop_name} (
-                  {nameForRouteId(lowestStation.route_id, idToName)}) —{" "}
+                  {lowestStation.stop_name}{" "}
+                  <ExtremeLineName>
+                    ({nameForRouteId(lowestStation.route_id, idToName)})
+                  </ExtremeLineName>
+                  {" — "}
                   <strong>{fmt3(lowestStation.value)}</strong>
                 </ExtremeValue>
               </ExtremeRow>

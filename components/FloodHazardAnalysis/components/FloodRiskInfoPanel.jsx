@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
-import Switch from "@mui/material/Switch";
 import { CustomTooltip } from "../../../utils/formatter";
 import {
   RAIL_ROUTE_COLORS,
@@ -51,6 +50,7 @@ import {
   ExtremeRow,
   ExtremeLabel,
   ExtremeValue,
+  ExtremeLineName,
   Tabs,
   Tab,
   PanelTable,
@@ -70,13 +70,10 @@ import {
   TooltipLegendNameText,
   TooltipLegendRange,
   TooltipLegendDesc,
-  LayerRow,
-  LayerLabelGroup,
-  LayerLabel,
-  LayerSwatch,
+  SectionAction,
+  ResetButton,
 } from "./element";
 
-// format helper — hazard scores are 0..0.5 in the BE, render with 3 decimals
 const fmt3 = (n) => (typeof n === "number" ? n.toFixed(3) : n);
 
 const HAZARD_INFO =
@@ -94,35 +91,25 @@ const PROFILE_INFO =
 const WEATHER_INFO =
   "Long-term annual weather summary used to characterise the flood-prone climate of this city. Average rainfall, total rainy days, and peak single-event precipitation are aggregated from historical observations.";
 
-const MAP_LAYERS_INFO =
-  "Toggle the raster overlays rendered on the map. Turning a layer off hides both the layer and its gradient legend so they stay in sync. The Hazard Boundary layer only applies to the Risk Analysis view.";
 
-// Annual weather metrics — order, label, colour, and unit suffix. Values come
-// from /haz/floodrain as strings; the panel parses them to numbers for the
-// bar fill and back to a fixed 3-decimal string for the headline number.
-// Max value drives the bar normalisation (so the tallest bar is always 100%).
 const WEATHER_METRICS = [
   {
     key: "average_rainfall",
     label: "Average Rainfall (mm)",
-    color: "#3a8137", // green
+    color: "#3a8137",
   },
   {
     key: "number_of_rainfall_days",
     label: "Number of Rainfall Days",
-    color: "#d97706", // orange
+    color: "#d97706",
   },
   {
     key: "max_precipitation",
     label: "Max Precipitation (mm)",
-    color: "#2f54eb", // blue
+    color: "#2f54eb",
   },
 ];
 
-// The 5 hazard levels. Colours mirror `colorHazard` in constants.js so the
-// legend gradient and the panel swatches stay visually consistent. Ranges are
-// 0.1-wide bins spanning min(0.001) → max(0.501) — matches the BE grouping
-// shown in the design wireframe (very_high 0.401–0.501, …, very_low 0.001–0.101).
 const HAZARD_LEVELS = [
   {
     key: "very_high",
@@ -161,11 +148,6 @@ const HAZARD_LEVELS = [
   },
 ];
 
-// Tooltip body for the Hazard Score Levels section. The 5-level legend used
-// to render inline in the section body (taking ~150px of vertical space);
-// now it lives behind the info icon. MUI's Tooltip accepts JSX in `title`,
-// so we render the same HAZARD_LEVELS rows in a compact tooltip variant.
-// Defined after HAZARD_LEVELS to avoid a TDZ ReferenceError on module load.
 const HAZARD_LEVELS_TOOLTIP = (
   <TooltipLegendContainer>
     <TooltipLegendIntro>
@@ -202,12 +184,6 @@ function buildRouteIdToName(railRoute) {
 }
 
 const colorForRouteId = (routeId, idToName) => {
-  // Resolve the long name in three steps:
-  //   1. Map route_id to the GeoJSON's route_long via idToName
-  //   2. If that doesn't match RAIL_ROUTE_COLORS directly, try the alias map
-  //   3. As a last resort, alias the routeId itself (covers the case where
-  //      railRoute hasn't loaded yet but the BE has already given us a known
-  //      route_id like "MRT").
   const fromGeo = idToName[routeId];
   const candidates = [
     fromGeo,
@@ -230,10 +206,13 @@ const nameForRouteId = (routeId, idToName) => {
   );
 };
 
-// Static section card — no collapse, just a title bar + always-visible body.
-// The whole panel scrolls; nothing inside should clip.
-
-function InfoSection({ title, infoText, titleColor = "default", children }) {
+function InfoSection({
+  title,
+  infoText,
+  titleColor = "default",
+  action,
+  children,
+}) {
   const TitleTag = titleColor === "blue" ? SectionTitleBlue : SectionTitle;
   return (
     <Section>
@@ -252,6 +231,7 @@ function InfoSection({ title, infoText, titleColor = "default", children }) {
             </CustomTooltip>
           )}
         </TitleTag>
+        {action ? <SectionAction>{action}</SectionAction> : null}
       </SectionTitleBar>
       <SectionBody>{children}</SectionBody>
     </Section>
@@ -262,29 +242,16 @@ export default function FloodRiskInfoPanel({
   dataSummary,
   railRoute,
   onSelectStation,
-  viewMode,
-  hazardBoundaryVisible = true,
-  onToggleHazardBoundary,
+  onResetStation,
   profileLoading = false,
   pendingStopName = null,
 }) {
-  // Build a CSS linear-gradient string from the shared `colorHazard` stops so
-  // the swatch inside the Map Layers section previews the exact gradient the
-  // RasterLegend renders on the map. Built once at mount (stops are static).
-  const hazardGradient = useMemo(() => {
-    const stops = colorHazard.map((s) => s.color).join(", ");
-    return `linear-gradient(to right, ${stops})`;
-  }, []);
   const idToName = useMemo(() => buildRouteIdToName(railRoute), [railRoute]);
-  // Top 5 toggle — "station" shows the per-station table; "line" pivots to the
-  // per-line very_high breakdown. Default to station since that's the more
-  // common view (and matches the section title).
   const [top5Tab, setTop5Tab] = useState("station");
   const hazardStats = dataSummary?.hazardStats;
   const hazardStationLevels = dataSummary?.hazardStationLevels;
   const stationProfile = dataSummary?.stationProfileData;
-  // BE returns [{ average_rainfall, number_of_rainfall_days, max_precipitation }]
-  // (single-element array). All three values arrive as strings.
+  const canResetStation = Boolean(stationProfile) || profileLoading;
   const floodRainRecord = Array.isArray(dataSummary?.floodRain)
     ? dataSummary.floodRain[0]
     : null;
@@ -298,9 +265,6 @@ export default function FloodRiskInfoPanel({
         .slice(0, 5)
     : [];
 
-  // Per-level station counts. Each card in the Hazard Index section reads from
-  // its own bucket — we no longer combine high + very_high into one number.
-  // Defaults to 0 when the BE omits a bucket so we never render "NaN".
   const highOnlyCount = hazardStationLevels?.levels?.high?.count ?? 0;
   const veryHighCount = hazardStationLevels?.levels?.very_high?.count ?? 0;
 
@@ -328,38 +292,13 @@ export default function FloodRiskInfoPanel({
         </EmptyText>
       )}
 
-      {/* Map Layers — toggle raster overlays on/off. Gated to Risk Analysis
-          view because the hazard boundary choropleth is only rendered there;
-          showing the section elsewhere would be confusing (toggle that does
-          nothing). Sits at the top so the user can decide what data to look
-          at before scrolling into the analysis. */}
-      {viewMode === "hazard" && (
-        <InfoSection title="Map Layers" infoText={MAP_LAYERS_INFO}>
-          <LayerRow>
-            <LayerLabelGroup>
-              <LayerLabel>Hazard Boundary</LayerLabel>
-              <LayerSwatch $gradient={hazardGradient} aria-hidden="true" />
-            </LayerLabelGroup>
-            <Switch
-              checked={hazardBoundaryVisible}
-              onChange={onToggleHazardBoundary}
-              inputProps={{ "aria-label": "Toggle Hazard Boundary layer" }}
-              size="small"
-            />
-          </LayerRow>
-        </InfoSection>
-      )}
 
-      {/* Hazard Index — 5 cards: Min / Avg / Max (3-up) + High / Very High (2-up) */}
       {hazardStats && (
         <InfoSection
           title="Hazard Index"
           infoText={HAZARD_INFO}
           titleColor="blue"
         >
-          {/* Row 1 — score spread (reuses the 3-up StatsList from the now-removed
-              Statistics section so the headline numbers stay visible without
-              scrolling). Uppercased labels match the old StatsList styling. */}
           <StatsList>
             <StatsRow>
               <StatsLabel>Min</StatsLabel>
@@ -375,9 +314,6 @@ export default function FloodRiskInfoPanel({
             </StatsRow>
           </StatsList>
 
-          {/* Row 2 — at-risk station counts, one card per bucket so the user
-              sees exactly how many stations sit at each level instead of a
-              single rolled-up number. */}
           <StatGrid>
             <StatCard>
               <StatLabel>Stations at High risk</StatLabel>
@@ -391,24 +327,26 @@ export default function FloodRiskInfoPanel({
         </InfoSection>
       )}
 
-      {/* Station Profile — always visible, empty state when no stop is clicked.
-          Hazard view only shows hazard-relevant fields (Hazard + Elevation +
-          Slope). Integrated / Exposure / Vulnerability / Population / Town are
-          exposure-view concepts and are kept off this page so the panel doesn't
-          show — for fields the BE doesn't return on /haz/station_profile. */}
-      <InfoSection title="Station Profile" infoText={PROFILE_INFO}>
+      <InfoSection
+        title="Station Profile"
+        infoText={PROFILE_INFO}
+        action={
+          <ResetButton
+            type="button"
+            onClick={() => onResetStation?.()}
+            disabled={!canResetStation}
+            title="Clear the selected station"
+          >
+            Reset
+          </ResetButton>
+        }
+      >
         <StationProfileHeader>
-          {/* While the fetch is in flight, show the stop the user just clicked
-              — stationProfile.stop_name is still the *previous* stop until the
-              response lands, so without this the panel looks frozen. */}
           <StationProfileName>
             {profileLoading && pendingStopName
               ? pendingStopName
               : (stationProfile?.stop_name ?? "Click a rail stop on the map")}
           </StationProfileName>
-          {/* The badge carries the level of the loaded stop, so it is swapped
-              for a spinner while a new one is fetched rather than left showing
-              a stale level. */}
           {profileLoading ? (
             <ProfileLoadingChip role="status" aria-live="polite">
               <ProfileSpinner />
@@ -464,7 +402,6 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      {/* Score by Line */}
       <InfoSection title="Score by Line" infoText={SCORE_BY_LINE_INFO}>
         {lineScores.length === 0 ? (
           <EmptyText>No line scores available.</EmptyText>
@@ -488,19 +425,8 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      {/* Hazard Score Levels — 5-level legend moved to tooltip; body keeps
-          the per-line breakdown + highest/lowest stops. The "X stations are
-          in the very high hazard level" headline moved into the Line tab
-          below. */}
       <InfoSection title="Hazard Score Levels" infoText={HAZARD_LEVELS_TOOLTIP}>
-        {/* Per-line breakdown of very_high stations (sorted desc by count).
-            The "X stations are in the very high hazard level" headline used
-            to live here — it moved into the Line tab of the section below. */}
 
-        {/* Highest + lowest hazard stations, side-by-side. Both come from
-            the BE with lat/lng, so the parent flies the map to the chosen
-            stop. Rendered as styled <button> (see element.js) so hover state
-            + a11y work out of the box. */}
         {(highestStation || lowestStation) && (
           <ExtremesSection>
             {highestStation && (
@@ -522,8 +448,11 @@ export default function FloodRiskInfoPanel({
                   Highest hazard
                 </ExtremeLabel>
                 <ExtremeValue>
-                  {highestStation.stop_name} (
-                  {nameForRouteId(highestStation.route_id, idToName)}) —{" "}
+                  {highestStation.stop_name}{" "}
+                  <ExtremeLineName>
+                    ({nameForRouteId(highestStation.route_id, idToName)})
+                  </ExtremeLineName>
+                  {" — "}
                   <strong>{fmt3(highestStation.value)}</strong>
                 </ExtremeValue>
               </ExtremeRow>
@@ -547,8 +476,11 @@ export default function FloodRiskInfoPanel({
                   Lowest hazard
                 </ExtremeLabel>
                 <ExtremeValue>
-                  {lowestStation.stop_name} (
-                  {nameForRouteId(lowestStation.route_id, idToName)}) —{" "}
+                  {lowestStation.stop_name}{" "}
+                  <ExtremeLineName>
+                    ({nameForRouteId(lowestStation.route_id, idToName)})
+                  </ExtremeLineName>
+                  {" — "}
                   <strong>{fmt3(lowestStation.value)}</strong>
                 </ExtremeValue>
               </ExtremeRow>
@@ -557,7 +489,6 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      {/* Top 5 Station & Lines — Station / Line tabs */}
       <InfoSection title="Top 5 Station & Lines" infoText={TOP5_INFO}>
         {topRisky.length === 0 && veryHighByLine.length === 0 ? (
           <EmptyText>No high-risk stations.</EmptyText>
@@ -606,10 +537,6 @@ export default function FloodRiskInfoPanel({
                   <tbody>
                     {topRisky.map((s, i) => {
                       const lineName = nameForRouteId(s.route_id, idToName);
-                      // Same payload as the Highest/Lowest hazard buttons —
-                      // BE gives us lat/lng on every top_risky entry so a
-                      // click flies the map to the picked stop and fetches
-                      // its station profile.
                       const handleSelect = () =>
                         onSelectStation?.({
                           lat: s.lat,
@@ -700,13 +627,9 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      {/* Annual Weather Criteria — last section, driven by /haz/floodrain */}
       {floodRainRecord && (
         <InfoSection title="Annual Weather Criteria" infoText={WEATHER_INFO}>
           {(() => {
-            // Parse + collect max for bar normalisation. Values arrive as
-            // strings from the BE — parseFloat, not Number, to keep NaN out
-            // for empty fields rather than falling through to 0.
             const parsed = WEATHER_METRICS.map((m) => ({
               ...m,
               value: parseFloat(floodRainRecord[m.key]),

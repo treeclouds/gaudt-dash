@@ -1,9 +1,3 @@
-// components/RailLegend.jsx
-// Transit line color legend — shown in Rail Buffer view (Image B).
-// Displays each transit line's official color next to its name so users
-// can identify which color belongs to which route.
-// Uses inline styles to match RasterLegend's pattern (same bottom-right slot).
-
 export default function RailLegend({ items = [], title = "Transit Lines" }) {
   if (!items.length) return null;
 
