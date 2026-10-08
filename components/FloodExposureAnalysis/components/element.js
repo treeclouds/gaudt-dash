@@ -529,8 +529,8 @@ export const PanelTableRank = styled.span`
 export const PanelTableValue = styled.span`
   font-family: Inter;
   font-size: 12px;
-  font-weight: 700;
-  color: #b42318;
+  font-weight: ${(p) => (p.$plain ? 400 : 700)};
+  color: ${(p) => (p.$plain ? "#1e293b" : "#b42318")};
   line-height: 18px;
   text-align: right;
   display: block;

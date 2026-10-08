@@ -402,29 +402,6 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      <InfoSection title="Score by Line" infoText={SCORE_BY_LINE_INFO}>
-        {lineScores.length === 0 ? (
-          <EmptyText>No line scores available.</EmptyText>
-        ) : (
-          lineScores.map((line) => {
-            const color = colorForRouteId(line.route_id, idToName);
-            const name = nameForRouteId(line.route_id, idToName);
-            const pct =
-              maxLineAvg > 0 ? Math.max(2, (line.avg / maxLineAvg) * 100) : 0;
-            return (
-              <LineRow key={line.route_id}>
-                <LineSwatch $color={color} />
-                <LineName title={name}>{name}</LineName>
-                <LineBarTrack>
-                  <LineBarFill $color={color} $pct={pct} />
-                </LineBarTrack>
-                <LineScore>{fmt3(line.avg)}</LineScore>
-              </LineRow>
-            );
-          })
-        )}
-      </InfoSection>
-
       <InfoSection title="Hazard Score Levels" infoText={HAZARD_LEVELS_TOOLTIP}>
 
         {(highestStation || lowestStation) && (
@@ -624,6 +601,29 @@ export default function FloodRiskInfoPanel({
               </>
             )}
           </>
+        )}
+      </InfoSection>
+
+      <InfoSection title="Score by Line" infoText={SCORE_BY_LINE_INFO}>
+        {lineScores.length === 0 ? (
+          <EmptyText>No line scores available.</EmptyText>
+        ) : (
+          lineScores.map((line) => {
+            const color = colorForRouteId(line.route_id, idToName);
+            const name = nameForRouteId(line.route_id, idToName);
+            const pct =
+              maxLineAvg > 0 ? Math.max(2, (line.avg / maxLineAvg) * 100) : 0;
+            return (
+              <LineRow key={line.route_id}>
+                <LineSwatch $color={color} />
+                <LineName title={name}>{name}</LineName>
+                <LineBarTrack>
+                  <LineBarFill $color={color} $pct={pct} />
+                </LineBarTrack>
+                <LineScore>{fmt3(line.avg)}</LineScore>
+              </LineRow>
+            );
+          })
         )}
       </InfoSection>
 

@@ -528,72 +528,6 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      <InfoSection title="Score by Line" infoText={SCORE_BY_LINE_INFO}>
-        {lineScores.length === 0 ? (
-          <EmptyText>No line scores available.</EmptyText>
-        ) : (
-          lineScores.map((line) => {
-            const color = colorForRouteId(line.route_id, idToName);
-            const name = nameForRouteId(line.route_id, idToName);
-            const pct =
-              maxLineAvg > 0 ? Math.max(2, (line.avg / maxLineAvg) * 100) : 0;
-            return (
-              <LineRow key={line.route_id}>
-                <LineSwatch $color={color} />
-                <LineName title={name}>{name}</LineName>
-                <LineBarTrack>
-                  <LineBarFill $color={color} $pct={pct} />
-                </LineBarTrack>
-                <LineScore>{fmt3(line.avg)}</LineScore>
-              </LineRow>
-            );
-          })
-        )}
-      </InfoSection>
-
-      {Array.isArray(ridershipData) && ridershipData.length > 0 && (
-        <InfoSection title="Ridership by Line" infoText={RIDERSHIP_INFO}>
-          <PanelTable>
-            <colgroup>
-              <col style={{ width: "64px" }} />
-              <col />
-              <col style={{ width: "110px" }} />
-              <col style={{ width: "76px" }} />
-            </colgroup>
-            <thead>
-              <tr>
-                <PanelTh>route_id</PanelTh>
-                <PanelTh>route_name</PanelTh>
-                <PanelTh style={{ textAlign: "right" }}>ridership</PanelTh>
-                <PanelTh style={{ textAlign: "right" }}>transfer</PanelTh>
-              </tr>
-            </thead>
-            <tbody>
-              {ridershipData.map((row, i) => (
-                <tr key={`${row.route_id}-${i}`}>
-                  <PanelTd>
-                    <EllipsisCell title={row.route_id}>
-                      {row.route_id}
-                    </EllipsisCell>
-                  </PanelTd>
-                  <PanelTd>
-                    <EllipsisCell title={row.route_name}>
-                      {row.route_name}
-                    </EllipsisCell>
-                  </PanelTd>
-                  <PanelTd>
-                    <PanelTableValue>{fmtNum(row.ridership)}</PanelTableValue>
-                  </PanelTd>
-                  <PanelTd>
-                    <PanelTableValue>{row.total_transfer}</PanelTableValue>
-                  </PanelTd>
-                </tr>
-              ))}
-            </tbody>
-          </PanelTable>
-        </InfoSection>
-      )}
-
       <InfoSection title="Top 5 Station & Lines" infoText={TOP5_INFO}>
         {topRisky.length === 0 && veryHighByLine.length === 0 ? (
           <EmptyText>No high-risk stations.</EmptyText>
@@ -731,6 +665,72 @@ export default function FloodRiskInfoPanel({
           </>
         )}
       </InfoSection>
+
+      <InfoSection title="Score by Line" infoText={SCORE_BY_LINE_INFO}>
+        {lineScores.length === 0 ? (
+          <EmptyText>No line scores available.</EmptyText>
+        ) : (
+          lineScores.map((line) => {
+            const color = colorForRouteId(line.route_id, idToName);
+            const name = nameForRouteId(line.route_id, idToName);
+            const pct =
+              maxLineAvg > 0 ? Math.max(2, (line.avg / maxLineAvg) * 100) : 0;
+            return (
+              <LineRow key={line.route_id}>
+                <LineSwatch $color={color} />
+                <LineName title={name}>{name}</LineName>
+                <LineBarTrack>
+                  <LineBarFill $color={color} $pct={pct} />
+                </LineBarTrack>
+                <LineScore>{fmt3(line.avg)}</LineScore>
+              </LineRow>
+            );
+          })
+        )}
+      </InfoSection>
+
+      {Array.isArray(ridershipData) && ridershipData.length > 0 && (
+        <InfoSection title="Ridership by Line" infoText={RIDERSHIP_INFO}>
+          <PanelTable>
+            <colgroup>
+              <col style={{ width: "64px" }} />
+              <col />
+              <col style={{ width: "110px" }} />
+              <col style={{ width: "76px" }} />
+            </colgroup>
+            <thead>
+              <tr>
+                <PanelTh>ID</PanelTh>
+                <PanelTh>Route Name</PanelTh>
+                <PanelTh style={{ textAlign: "right" }}>ridership</PanelTh>
+                <PanelTh style={{ textAlign: "right" }}>transfer</PanelTh>
+              </tr>
+            </thead>
+            <tbody>
+              {ridershipData.map((row, i) => (
+                <tr key={`${row.route_id}-${i}`}>
+                  <PanelTd>
+                    <EllipsisCell title={row.route_id}>
+                      {row.route_id}
+                    </EllipsisCell>
+                  </PanelTd>
+                  <PanelTd>
+                    <EllipsisCell title={row.route_name}>
+                      {row.route_name}
+                    </EllipsisCell>
+                  </PanelTd>
+                  <PanelTd>
+                    <PanelTableValue $plain>{fmtNum(row.ridership)}</PanelTableValue>
+                  </PanelTd>
+                  <PanelTd>
+                    <PanelTableValue $plain>{row.total_transfer}</PanelTableValue>
+                  </PanelTd>
+                </tr>
+              ))}
+            </tbody>
+          </PanelTable>
+        </InfoSection>
+      )}
 
       {floodRainRecord && (
         <InfoSection title="Annual Weather Criteria" infoText={WEATHER_INFO}>

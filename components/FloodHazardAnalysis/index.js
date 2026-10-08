@@ -75,6 +75,21 @@ const FloodHazardAnalysis = ({ parameter }) => {
     const payload = { city: sharedValue };
     const payload2 = { city: sharedValue, distance: 1000 };
 
+    // These run mostly in parallel, but one of them dominates the load:
+    // /haz/elevation returns a ~21 MB contour GeoJSON and takes 13-16s on its own,
+    // longer than everything else combined. So: fire the map layers first
+    // (matching their paint order in the JSX), then the panel data, then the
+    // layers the default view cannot show. Each piece of state is written the
+    // moment its own request resolves, rather than waiting for the slowest one.
+    const track = (request, onData, label) =>
+      request.then(
+        (res) => {
+          if (ignore) return;
+          onData(res?.data ?? null);
+        },
+        (err) => console.error(`Error fetching ${label}:`, err),
+      );
+
     const fetchAll = async () => {
       setLoading(true);
       setHazardBoundary(null);
@@ -86,87 +101,74 @@ const FloodHazardAnalysis = ({ parameter }) => {
       setShowTooltip(false);
       setSelectedRailStop(null);
 
-      const [
-        boundary,
-        route,
-        stop,
-        buffer,
-        elevation,
+      const boundary = track(
+        postHazardBoundaryFunction(payload),
+        setHazardBoundary,
+        "hazard boundary",
+      );
+      const route = track(
+        postRailRouteFunction(payload),
+        setRailRoute,
+        "rail route",
+      );
+      const stop = track(
+        postRailStopFunction(payload),
+        setRailStop,
+        "rail stop",
+      );
+      const hazardStats = track(
+        postHazardStatsFunction(payload),
+        (value) =>
+          setDataSummary((prevSummary) => ({
+            ...prevSummary,
+            hazardStats: value,
+          })),
+        "hazard stats",
+      );
+      const hazardStationLevels = track(
+        postHazardStationLevelsFunction(payload),
+        (value) =>
+          setDataSummary((prevSummary) => ({
+            ...prevSummary,
+            hazardStationLevels: value,
+          })),
+        "hazard station levels",
+      );
+      // Unreachable from the default "Risk Analysis" view: `rail_buffer` is gated
+      // on viewMode === "railBuffer", `elevation` on viewMode === "elevation", and
+      // `floodrain` is panel-only. Fired last so they cannot delay the map.
+      const buffer = track(
+        postRailBufferFunction(payload2),
+        setRailBuffer,
+        "rail buffer",
+      );
+      const elevation = track(
+        postElevationFunction(payload),
+        setElevation,
+        "elevation",
+      );
+      const floodRain = track(
+        postFloodRainFunction(payload),
+        (value) =>
+          setDataSummary((prevSummary) => ({
+            ...prevSummary,
+            floodRain: value,
+          })),
+        "flood rain",
+      );
+
+      // Only the three map layers gate the overlay; the panel fills in behind it.
+      await Promise.allSettled([boundary, route, stop]);
+      if (ignore) return;
+      setLoading(false);
+
+      await Promise.allSettled([
         hazardStats,
         hazardStationLevels,
+        buffer,
+        elevation,
         floodRain,
-      ] = await Promise.allSettled([
-        postHazardBoundaryFunction(payload),
-        postRailRouteFunction(payload),
-        postRailStopFunction(payload),
-        postRailBufferFunction(payload2),
-        postElevationFunction(payload),
-        postHazardStatsFunction(payload),
-        postHazardStationLevelsFunction(payload),
-        postFloodRainFunction(payload),
       ]);
-
-      if (ignore) return;
-
-      if (boundary.status === "fulfilled") {
-        setHazardBoundary(boundary.value?.data ?? null);
-      } else {
-        console.error("Error fetching hazard boundary:", boundary.reason);
-      }
-      if (hazardStats.status === "fulfilled") {
-        setDataSummary((prevSummary) => ({
-          ...prevSummary,
-          hazardStats: hazardStats.value?.data ?? null,
-        }));
-      } else {
-        console.error("Error fetching hazard stats:", hazardStats.reason);
-      }
-
-      if (hazardStationLevels.status === "fulfilled") {
-        setDataSummary((prevSummary) => ({
-          ...prevSummary,
-          hazardStationLevels: hazardStationLevels.value?.data ?? null,
-        }));
-      } else {
-        console.error(
-          "Error fetching hazard station levels:",
-          hazardStationLevels.reason,
-        );
-      }
-
-      if (route.status === "fulfilled") {
-        setRailRoute(route.value?.data ?? null);
-      } else {
-        console.error("Error fetching rail route:", route.reason);
-      }
-      if (floodRain.status === "fulfilled") {
-        setDataSummary((prevSummary) => ({
-          ...prevSummary,
-          floodRain: floodRain.value?.data ?? null,
-        }));
-      } else {
-        console.error("Error fetching flood rain:", floodRain.reason);
-      }
-
-      if (stop.status === "fulfilled") {
-        setRailStop(stop.value?.data ?? null);
-      } else {
-        console.error("Error fetching rail stop:", stop.reason);
-      }
-
-      if (buffer.status === "fulfilled") {
-        setRailBuffer(buffer.value?.data ?? null);
-      } else {
-        console.error("Error fetching rail buffer:", buffer.reason);
-      }
-
-      if (elevation.status === "fulfilled") {
-        setElevation(elevation.value?.data ?? null);
-      } else {
-        console.error("Error fetching elevation:", elevation.reason);
-      }
-
-      setLoading(false);
     };
 
     fetchAll();
