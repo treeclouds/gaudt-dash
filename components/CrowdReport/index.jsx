@@ -1,5 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { Wrapper, Page, SectionTitle, StatGrid, ChartRow } from "./element";
+import {
+  Wrapper,
+  PageTitle,
+  SectionTitle,
+  ReportSidebar,
+  StatStack,
+  MapContainer,
+} from "./element";
 import DateRangeIcon from "@mui/icons-material/DateRange";
 import { generateDateOptions } from "../../utils/formatter";
 import SearchDropdownGlobal from "../global/SearchDropdown";
@@ -8,53 +15,18 @@ import FlowStatCard from "./components/FlowStatCard";
 import FlowBoxplot from "./components/FlowBoxplot";
 import FlowLineChart from "./components/FlowLineChart";
 import GraphAccordion from "./components/GraphAccordion";
-import { getTravelModeCrowdFlowFunction } from "../../api/saga";
+import FlowReportMap from "./components/FlowReportMap";
+import CriticalRoadRanking from "./components/CriticalRoadRanking";
+import {
+  getTravelModeCrowdFlowFunction,
+  postAverageMetricsFunction,
+  postSpeedDistributionFunction,
+} from "../../api/saga";
 import { useSharedState } from "../../context/SharedStateContext";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
 import { transformTravelModes } from "../../utils/formatter";
 
 // === Dummy data for client demo ===
-// Stat cards — match the reference design (Avg Speed / Distance / Duration).
-const DUMMY_STATS = [
-  {
-    label: "Average Speed",
-    value: "48.41",
-    unit: "km/h",
-    subtitle: "Median 49.79 km/h",
-    accent: "#3b82f6",
-  },
-  {
-    label: "Average Distance",
-    value: "8.2",
-    unit: "km",
-    subtitle: "Median 7.9 km",
-    accent: "#22c55e",
-  },
-  {
-    label: "Average Duration",
-    value: "10.2",
-    unit: "min",
-    subtitle: "Median 9.8 min",
-    accent: "#f97316",
-  },
-];
-
-// Boxplot — 5-number summary [min, Q1, median, Q3, max] in km/h.
-const DUMMY_SPEED_BOXPLOT = [
-  { name: "Overall", values: [4.12, 33.98, 49.79, 63.87, 100.55] },
-  { name: "Peak Hour", values: [3.21, 22.14, 32.5, 45.8, 78.4] },
-  { name: "Off-Peak", values: [8.5, 45.2, 58.9, 72.1, 95.3] },
-];
-
-// Distance boxplot — 5-number summary [min, Q1, median, Q3, max] in km.
-const DUMMY_DISTANCE_BOXPLOT = [
-  { name: "Overall", values: [0.2, 2.8, 5.5, 8.9, 25.3] },
-  { name: "Peak Hour", values: [0.15, 2.1, 4.2, 7.1, 22.5] },
-  { name: "Off-Peak", values: [0.3, 3.5, 6.8, 10.2, 28.1] },
-];
-
-// Pie / donut — shape must match GraphAccordion's expectation:
-// { flow_rate_label, percentage_count, total_count }[]
 const DUMMY_PIE = [
   {
     flow_rate_label: "Normal Flow",
@@ -74,8 +46,6 @@ const DUMMY_PIE = [
   },
 ];
 
-// Line chart — { "YYYY-MM-DD": { "Normal Flow": n, ... } }
-// 14 days with a gentle weekday/weekend dip pattern.
 const DUMMY_LINE = {
   "2026-03-01": {
     "Normal Flow": 320,
@@ -163,49 +133,108 @@ const DUMMY_LINE = {
   },
 };
 
+const DUMMY_ROADS = [
+  { id: "road-1", name: "Aditya Nagar Road", rank: 1, metric: 1240, metricLabel: "veh/hr" },
+  { id: "road-2", name: "Akshimanpuram", rank: 2, metric: 1185, metricLabel: "veh/hr" },
+  { id: "road-3", name: "Ashok Marg", rank: 3, metric: 1120, metricLabel: "veh/hr" },
+  { id: "road-4", name: "Asti Road", rank: 4, metric: 1050, metricLabel: "veh/hr" },
+  { id: "road-5", name: "Azamgarh Road", rank: 5, metric: 980, metricLabel: "veh/hr" },
+  { id: "road-6", name: "BHU Road", rank: 6, metric: 920, metricLabel: "veh/hr" },
+  { id: "road-7", name: "Badi Gaibi Road", rank: 7, metric: 875, metricLabel: "veh/hr" },
+  { id: "road-8", name: "Chaukhamba Road", rank: 8, metric: 840, metricLabel: "veh/hr" },
+  { id: "road-9", name: "Durgakund Road", rank: 9, metric: 790, metricLabel: "veh/hr" },
+  { id: "road-10", name: "Godowlia Crossing", rank: 10, metric: 760, metricLabel: "veh/hr" },
+  { id: "road-11", name: "Harishchandra Ghat Road", rank: 11, metric: 720, metricLabel: "veh/hr" },
+  { id: "road-12", name: "Jagatganj Road", rank: 12, metric: 690, metricLabel: "veh/hr" },
+  { id: "road-13", name: "Kamachha Road", rank: 13, metric: 650, metricLabel: "veh/hr" },
+  { id: "road-14", name: "Lahurabir Road", rank: 14, metric: 610, metricLabel: "veh/hr" },
+  { id: "road-15", name: "Mahmoorganj Road", rank: 15, metric: 580, metricLabel: "veh/hr" },
+];
+
 const CrowdFlowRate = ({ parameterPage }) => {
   const [selectedFirstDate, setSelectedFirstDate] = useState("2025-02-01");
   const [selectedSecondDate, setSelectedSecondDate] = useState("2025-02-01");
   const { sharedValue } = useSharedState();
   const [travelModeOptions, setTravelModeOptions] = useState([]);
   const [selectedTravelMode, setSelectedTravelMode] = useState("walking");
-  // GraphAccordion state — kept local for the demo.
+  const [selectedRoad, setSelectedRoad] = useState(null);
   const [thresholds, setThresholds] = useState({
     normal: "100",
     moderate: "300",
     high: "500",
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [metrics, setMetrics] = useState(null);
+  const [metricsLoading, setMetricsLoading] = useState(false);
+  const [speedDistribution, setSpeedDistribution] = useState(null);
+  const [speedDistributionLoading, setSpeedDistributionLoading] =
+    useState(false);
 
-  const dateOptions = generateDateOptions(2025, 2); // Februari 2025
+  const dateOptions = generateDateOptions(2025, 2);
 
-  const handleLogDates = () => {
-    console.log("First date:", selectedFirstDate);
-    console.log("Second date:", selectedSecondDate);
-  };
-
-  // Simulate a "generate" run so the Generate button shows its loading
-  // state and returns to normal — gives the client a real-feel demo.
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     setIsLoading(true);
-    setTimeout(() => setIsLoading(false), 800);
+    setMetricsLoading(true);
+    setSpeedDistributionLoading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("start_date", selectedFirstDate);
+      formData.append("end_date", selectedSecondDate);
+      formData.append("travel_mode", selectedTravelMode);
+
+      const [metricsRes, speedRes] = await Promise.all([
+        postAverageMetricsFunction(formData),
+        postSpeedDistributionFunction(formData),
+      ]);
+
+      if (metricsRes?.data) {
+        setMetrics(metricsRes.data);
+      }
+      if (speedRes?.data?.speed_distribution) {
+        const raw = speedRes.data.speed_distribution;
+        const transformed = Object.entries(raw)
+          .map(([name, stats]) => ({
+            name,
+            values: [stats.min, stats.q1, stats.q2, stats.q3, stats.max],
+          }))
+          .sort((a, b) => {
+            const aLow = parseInt(a.name.split("-")[0], 10);
+            const bLow = parseInt(b.name.split("-")[0], 10);
+            return aLow - bLow;
+          });
+        setSpeedDistribution(transformed);
+      }
+    } catch (error) {
+      console.error("Error fetching report data:", error);
+    } finally {
+      setMetricsLoading(false);
+      setSpeedDistributionLoading(false);
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
     const fetchTravelModes = async () => {
       try {
-        const result = await getTravelModeCrowdFlowFunction(); // Your API endpoint
-
+        const result = await getTravelModeCrowdFlowFunction();
         const transformed = transformTravelModes(result.data);
-        console.log("Transformed travel modes:", transformed);
         setTravelModeOptions(transformed);
       } catch (error) {
         console.error("Error fetching travel modes:", error);
       }
     };
-
     fetchTravelModes();
   }, [sharedValue]);
+
+  // Lock page scroll — only sidebar should scroll
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, []);
 
   return (
     <>
@@ -234,45 +263,86 @@ const CrowdFlowRate = ({ parameterPage }) => {
           placeholder="Select travel mode"
           searchable={false}
         />
-        <ButtonNK variant="primary" onClick={handleLogDates}>
+        <ButtonNK variant="primary" onClick={handleGenerate}>
           Submit
         </ButtonNK>
       </Wrapper>
 
-      <Page>
-        {/* === Stat cards === */}
-        <StatGrid>
-          {DUMMY_STATS.map((stat) => (
-            <FlowStatCard
-              key={stat.label}
-              label={stat.label}
-              value={stat.value}
-              unit={stat.unit}
-              subtitle={stat.subtitle}
-              accent={stat.accent}
-            />
-          ))}
-        </StatGrid>
+      {/* === Full-width map (like CrowdFlowRate) === */}
+      <MapContainer>
+        <FlowReportMap />
+      </MapContainer>
 
-        {/* === Speed + Distance distribution boxplots side-by-side === */}
-        <ChartRow>
-          <FlowBoxplot
-            data={DUMMY_SPEED_BOXPLOT}
-            title="Speed Distribution"
-            subtitle="Boxplot of vehicle speeds (km/h)"
+      {/* === Fixed right sidebar (like CrowdFlowRate Summary) === */}
+      <ReportSidebar>
+        <PageTitle>Flow Report</PageTitle>
+
+        <StatStack>
+          <FlowStatCard
+            label="Average Speed"
+            value={
+              metrics && !metricsLoading
+                ? Number(metrics.avg_speed_kmph).toFixed(2)
+                : "----"
+            }
             unit="km/h"
-            color="#3b82f6"
+            subtitle={
+              metrics && !metricsLoading
+                ? `Travel mode: ${metrics.travel_mode || selectedTravelMode}`
+                : "Select dates & mode, then Submit"
+            }
+            accent="#3b82f6"
+            isLoading={metricsLoading}
           />
-          <FlowBoxplot
-            data={DUMMY_DISTANCE_BOXPLOT}
-            title="Distance Distribution"
-            subtitle="Boxplot of trip distances (km)"
+          <FlowStatCard
+            label="Average Distance"
+            value={
+              metrics && !metricsLoading
+                ? Number(metrics.avg_distance_km).toFixed(2)
+                : "----"
+            }
             unit="km"
-            color="#22c55e"
+            subtitle={
+              metrics && !metricsLoading
+                ? `${metrics.start_date} → ${metrics.end_date}`
+                : "Select dates & mode, then Submit"
+            }
+            accent="#22c55e"
+            isLoading={metricsLoading}
           />
-        </ChartRow>
+          <FlowStatCard
+            label="Average Duration"
+            value={
+              metrics && !metricsLoading
+                ? Number(metrics.avg_duration_min).toFixed(1)
+                : "----"
+            }
+            unit="min"
+            subtitle={
+              metrics && !metricsLoading
+                ? `Range: ${metrics.start_date} to ${metrics.end_date}`
+                : "Select dates & mode, then Submit"
+            }
+            accent="#f97316"
+            isLoading={metricsLoading}
+          />
+        </StatStack>
 
-        {/* === Crowd Flow Rate section === */}
+        <FlowBoxplot
+          data={speedDistribution}
+          title="Speed Distribution"
+          subtitle="Boxplot of vehicle speeds (km/h)"
+          unit="km/h"
+          color="#3b82f6"
+          isLoading={speedDistributionLoading}
+        />
+
+        <CriticalRoadRanking
+          roads={DUMMY_ROADS}
+          selectedRoad={selectedRoad}
+          onSelect={setSelectedRoad}
+        />
+
         <SectionTitle>Crowd Flow Rate</SectionTitle>
 
         <GraphAccordion
@@ -283,9 +353,9 @@ const CrowdFlowRate = ({ parameterPage }) => {
           isLoading={isLoading}
         />
 
-        {/* === Flow over time line chart === */}
         <FlowLineChart data={DUMMY_LINE} />
-      </Page>
+      </ReportSidebar>
+
     </>
   );
 };

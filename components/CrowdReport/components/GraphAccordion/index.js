@@ -24,6 +24,7 @@ import {
 } from "./element";
 import { Refresh } from "@mui/icons-material";
 import ReactEcharts from "echarts-for-react";
+
 const GraphAccordion = ({
   setThresholds,
   thresholds,
@@ -33,6 +34,7 @@ const GraphAccordion = ({
 }) => {
   const [isOpen, setIsOpen] = useState(true);
   const errorMessage = "No data available for the selected timestamp.";
+
   const getEmptyOption = () => ({
     title: {
       text: "Distribution of Crowd Flow",
@@ -79,11 +81,11 @@ const GraphAccordion = ({
   const [chartOption, setChartOption] = useState(getEmptyOption);
 
   const colorMap = {
-    "Normal Flow": "#22c55e", // Hijau (exact dari legend)
-    "Medium Flow": "#eab308", // Kuning (exact dari legend)
-    "Moderate Flow": "#eab308", // Sama dengan Medium (kalau backend return "Moderate")
-    "High Flow": "#f97316", // Orange (exact dari legend)
-    "Critical Flow": "#ef4444", // Merah (exact dari legend)
+    "Normal Flow": "#22c55e",
+    "Medium Flow": "#eab308",
+    "Moderate Flow": "#eab308",
+    "High Flow": "#f97316",
+    "Critical Flow": "#ef4444",
   };
 
   const getOption = (data) => ({
@@ -97,9 +99,7 @@ const GraphAccordion = ({
         color: "#1f2937",
       },
     },
-    graphic: {
-      elements: [],
-    },
+    graphic: { elements: [] },
     tooltip: {
       trigger: "item",
       formatter: (params) => {
@@ -140,9 +140,9 @@ const GraphAccordion = ({
           formatter: "{d}%",
           fontSize: 14,
           fontWeight: "bold",
-          color: "#fff", // 👈 Tetap putih
-          textBorderColor: "rgba(0,0,0,0.5)", // 👈 Tambah border hitam transparan
-          textBorderWidth: 4, // 👈 Ketebalan border
+          color: "#fff",
+          textBorderColor: "rgba(0,0,0,0.5)",
+          textBorderWidth: 4,
         },
         emphasis: {
           label: {
@@ -156,10 +156,8 @@ const GraphAccordion = ({
             shadowColor: "rgba(0, 0, 0, 0.3)",
           },
         },
-        labelLine: {
-          show: false,
-        },
-        data: data,
+        labelLine: { show: false },
+        data,
       },
     ],
   });
@@ -173,7 +171,6 @@ const GraphAccordion = ({
   const handleChange = (setter) => (e) => {
     const raw = e.target.value.replace(/,/g, "");
     if (raw === "" || /^\d+$/.test(raw)) {
-      // simpan raw number tanpa format ke state
       setter(raw);
     }
   };
@@ -182,16 +179,13 @@ const GraphAccordion = ({
     const normal = parseFloat(thresholds.normal) || 0;
     const moderate = parseFloat(thresholds.moderate) || 0;
     const high = parseFloat(thresholds.high) || 0;
-
-    // Check if: normal < moderate < high
     return normal < moderate && moderate < high;
   };
+
   const isButtonDisabled = isLoading || !isThresholdsValid();
 
-  // Update option when data changes
   useEffect(() => {
     if (echartData && echartData.length > 0) {
-      // Transform data
       const chartData = echartData.map((item) => ({
         value: parseFloat(item.percentage_count).toFixed(2),
         name: item.flow_rate_label,
@@ -200,16 +194,16 @@ const GraphAccordion = ({
           color: colorMap[item.flow_rate_label] || "#6B7280",
         },
       }));
-
       setChartOption(getOption(chartData));
     } else {
       setChartOption(getEmptyOption());
     }
   }, [echartData]);
+
   return (
     <AccordionWrapper>
       <AccordionHeader onClick={() => setIsOpen(!isOpen)}>
-        <AccordionTitle>Flow Rate Graph </AccordionTitle>
+        <AccordionTitle>Flow Rate Graph</AccordionTitle>
         <AccordionIcon $isOpen={isOpen}>
           <ExpandMore />
         </AccordionIcon>
@@ -231,7 +225,7 @@ const GraphAccordion = ({
             </ThresholdItem>
 
             <ThresholdItem>
-              <ThresholdLabel>Moderate Flow </ThresholdLabel>
+              <ThresholdLabel>Moderate Flow</ThresholdLabel>
               <ThresholdInput
                 type="text"
                 value={formatNumber(thresholds.moderate)}
@@ -243,7 +237,7 @@ const GraphAccordion = ({
             </ThresholdItem>
 
             <ThresholdItem>
-              <ThresholdLabel>High Flow </ThresholdLabel>
+              <ThresholdLabel>High Flow</ThresholdLabel>
               <ThresholdInput
                 type="text"
                 value={formatNumber(thresholds.high)}
@@ -270,7 +264,8 @@ const GraphAccordion = ({
               )}
             </GenerateButton>
           </ButtonContainer>
-          {echartData?.length === 0 ? (
+
+          {echartData?.length === 0 && (
             <div
               style={{
                 width: "100%",
@@ -289,7 +284,7 @@ const GraphAccordion = ({
               <span style={{ fontSize: "18px" }}>⚠️</span>
               {errorMessage}
             </div>
-          ) : null}
+          )}
 
           <ChartContainer>
             <div
@@ -313,7 +308,6 @@ const GraphAccordion = ({
             </div>
           </ChartContainer>
 
-          {/* Legend */}
           <LegendContainer>
             <LegendTitle>Legend</LegendTitle>
             <LegendItems>

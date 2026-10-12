@@ -24,15 +24,16 @@ const FlowStatCard = ({
   unit,
   subtitle,
   accent = "#3b82f6",
+  isLoading = false,
 }) => {
   return (
     <StatCard $accent={accent}>
       <StatLabel>{label}</StatLabel>
       <StatValueRow>
-        <StatValue>{value}</StatValue>
-        {unit && <StatUnit>{unit}</StatUnit>}
+        <StatValue>{isLoading ? "—" : value}</StatValue>
+        {!isLoading && unit && <StatUnit>{unit}</StatUnit>}
       </StatValueRow>
-      {subtitle && <StatSubtitle>{subtitle}</StatSubtitle>}
+      {subtitle && <StatSubtitle>{isLoading ? "Loading…" : subtitle}</StatSubtitle>}
     </StatCard>
   );
 };

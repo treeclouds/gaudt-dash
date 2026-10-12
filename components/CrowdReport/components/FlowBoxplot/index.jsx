@@ -1,5 +1,6 @@
 import React from "react";
 import ReactEcharts from "echarts-for-react";
+import BarChartIcon from "@mui/icons-material/BarChart";
 import {
   ChartCard,
   ChartCardHeader,
@@ -22,6 +23,7 @@ import {
  *  - subtitle: card subtitle (default "Boxplot of vehicle speeds (km/h)")
  *  - unit:     value unit shown in tooltip + y-axis (default "km/h")
  *  - color:    accent colour for the box fill/border (default "#3b82f6")
+ *  - isLoading: boolean — shows placeholder when true or no data
  */
 const FlowBoxplot = ({
   data,
@@ -29,11 +31,12 @@ const FlowBoxplot = ({
   subtitle = "Boxplot of vehicle speeds (km/h)",
   unit = "km/h",
   color = "#3b82f6",
+  isLoading = false,
 }) => {
-  if (!data || data.length === 0) return null;
+  const hasData = Array.isArray(data) && data.length > 0;
 
-  const categories = data.map((d) => d.name);
-  const values = data.map((d) => d.values);
+  const categories = hasData ? data.map((d) => d.name) : [];
+  const values = hasData ? data.map((d) => d.values) : [];
 
   const option = {
     color: color,
@@ -56,7 +59,7 @@ const FlowBoxplot = ({
       left: "5%",
       right: "5%",
       bottom: "10%",
-      top: "8%",
+      top: "14%",
       containLabel: true,
     },
     xAxis: {
@@ -70,6 +73,8 @@ const FlowBoxplot = ({
     yAxis: {
       type: "value",
       name: unit,
+      nameLocation: "end",
+      nameGap: 10,
       nameTextStyle: { color: "#9ca3af", fontSize: 11 },
       axisLine: { show: false },
       axisTick: { show: false },
@@ -97,12 +102,35 @@ const FlowBoxplot = ({
         <ChartCardSubtitle>{subtitle}</ChartCardSubtitle>
       </ChartCardHeader>
       <ChartCardBody>
-        <ReactEcharts
-          option={option}
-          notMerge
-          style={{ height: "260px", width: "100%" }}
-          opts={{ renderer: "canvas" }}
-        />
+        {isLoading || !hasData ? (
+          <div
+            style={{
+              height: "260px",
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#9ca3af",
+              fontSize: "0.875rem",
+              flexDirection: "column",
+              gap: "0.5rem",
+            }}
+          >
+            <BarChartIcon sx={{ fontSize: 28, opacity: 0.35 }} />
+            <span>
+              {isLoading
+                ? "Loading speed distribution…"
+                : "Select dates & mode, then Submit"}
+            </span>
+          </div>
+        ) : (
+          <ReactEcharts
+            option={option}
+            notMerge
+            style={{ height: "260px", width: "100%" }}
+            opts={{ renderer: "canvas" }}
+          />
+        )}
       </ChartCardBody>
     </ChartCard>
   );

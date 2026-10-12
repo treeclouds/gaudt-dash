@@ -1417,3 +1417,31 @@ export async function postIntegratedStationLevelsFunction(param) {
       });
   });
 }
+
+//FOR REPORT CROWD FLOW
+
+export async function postAverageMetricsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/report/average_metrics`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postSpeedDistributionFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY}/report/speed_distribution`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
