@@ -222,12 +222,33 @@ export const StationProfileName = styled.span`
   line-height: 20px;
 `;
 
+export const StationProfileDistance = styled.span`
+  font-size: 11px;
+  font-weight: 500;
+  color: #9ca3af;
+`;
+
+const LEVEL_BG = {
+  very_high: "#fbe5d6",
+  high: "#fde2dd",
+  medium: "#fde6d4",
+  low: "#dceaf6",
+  very_low: "#cfe1f0",
+};
+const LEVEL_TEXT = {
+  very_high: "#993404",
+  high: "#d7301f",
+  medium: "#b45309",
+  low: "#1d6aa6",
+  very_low: "#21618b",
+};
+
 export const HazardBadge = styled.span`
   display: inline-block;
   padding: 2px 8px;
   border-radius: 10px;
-  background: #fee4e2;
-  color: #b42318;
+  background: ${(p) => LEVEL_BG[p.$level] ?? "#eff4ff"};
+  color: ${(p) => LEVEL_TEXT[p.$level] ?? "#2563eb"};
   font-family: Inter;
   font-size: 11px;
   font-weight: 600;

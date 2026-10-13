@@ -13,6 +13,7 @@ import {
   SectionTitleBar,
   SectionTitle,
   SectionBody,
+  StationProfileDistance,
   StationProfileHeader,
   StationProfileName,
   HazardBadge,
@@ -67,6 +68,7 @@ import {
 } from "./element";
 
 const fmt3 = (n) => (typeof n === "number" ? n.toFixed(3) : n);
+const fmtScore = (n) => (typeof n === "number" ? n.toFixed(3) : "—");
 
 const formatLevel = (level) =>
   typeof level === "string" && level
@@ -77,7 +79,7 @@ const formatLevel = (level) =>
     : "—";
 
 const PROFILE_INFO =
-  "The clicked station's risk levels: the integrated flood risk level (also shown on the badge) plus the three component indices it is built from — hazard, exposure and vulnerability. All four come from the single /haz/station_profile call made on click. A dash means the backend returned no value for that index at this stop.";
+  "The clicked station's risk profile, sampled within the buffer radius shown next to the station name. The badge shows the overall integrated flood risk level; each pair of boxes gives the raw score and the level derived from it, for the integrated index and its three components — hazard, exposure and vulnerability. All values come from the single /haz/station_profile call made on click. A dash means the backend returned no value for that index at this stop.";
 
 const SCORE_BY_LINE_INFO =
   "Average integrated flood risk score per transit line, sorted descending. Bar length is proportional to the highest-scoring line.";
@@ -336,6 +338,12 @@ export default function FloodRiskInfoPanel({
             {profileLoading && pendingStopName
               ? pendingStopName
               : (stationProfile?.stop_name ?? "Click a rail stop on the map")}
+            {!profileLoading && typeof stationProfile?.distance === "number" ? (
+              <StationProfileDistance>
+                {" - "}
+                {stationProfile.distance}m
+              </StationProfileDistance>
+            ) : null}
           </StationProfileName>
 
           {profileLoading ? (
@@ -344,20 +352,19 @@ export default function FloodRiskInfoPanel({
               Loading…
             </ProfileLoadingChip>
           ) : (
-            stationProfile?.integrated_level && (
-              <HazardBadge $level={stationProfile.integrated_level}>
-                {String(stationProfile.integrated_level).replace(/_/g, " ")}
-              </HazardBadge>
-            )
+            <HazardBadge $level={stationProfile?.integrated_level}>
+              Integrated Risk ·{" "}
+              {stationProfile?.integrated_level
+                ? String(stationProfile.integrated_level).replace(/_/g, " ")
+                : "—"}
+            </HazardBadge>
           )}
         </StationProfileHeader>
 
         <ProfileGrid $loading={profileLoading}>
           <ProfileItem>
-            <ProfileLabel>Integrated flood risk level</ProfileLabel>
-            <ProfileValue>
-              {formatLevel(stationProfile?.integrated_level)}
-            </ProfileValue>
+            <ProfileLabel>Hazard score</ProfileLabel>
+            <ProfileValue>{fmtScore(stationProfile?.hazard)}</ProfileValue>
           </ProfileItem>
 
           <ProfileItem>
@@ -368,10 +375,32 @@ export default function FloodRiskInfoPanel({
           </ProfileItem>
 
           <ProfileItem>
+            <ProfileLabel>Integrated score</ProfileLabel>
+            <ProfileValue>{fmtScore(stationProfile?.integrated)}</ProfileValue>
+          </ProfileItem>
+
+          <ProfileItem>
+            <ProfileLabel>Integrated risk level</ProfileLabel>
+            <ProfileValue>
+              {formatLevel(stationProfile?.integrated_level)}
+            </ProfileValue>
+          </ProfileItem>
+
+          <ProfileItem>
+            <ProfileLabel>Exposure score</ProfileLabel>
+            <ProfileValue>{fmtScore(stationProfile?.exposure)}</ProfileValue>
+          </ProfileItem>
+
+          <ProfileItem>
             <ProfileLabel>Exposure risk level</ProfileLabel>
             <ProfileValue>
               {formatLevel(stationProfile?.exposure_level)}
             </ProfileValue>
+          </ProfileItem>
+
+          <ProfileItem>
+            <ProfileLabel>Vulnerability score</ProfileLabel>
+            <ProfileValue>{fmtScore(stationProfile?.vulnerability)}</ProfileValue>
           </ProfileItem>
 
           <ProfileItem>

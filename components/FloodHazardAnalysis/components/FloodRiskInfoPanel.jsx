@@ -29,6 +29,7 @@ import {
   StatsRow,
   StatsLabel,
   StatsValue,
+  StationProfileDistance,
   StationProfileHeader,
   StationProfileName,
   HazardBadge,
@@ -86,7 +87,7 @@ const TOP5_INFO =
   "Top stations and lines ranked by hazard. The Station tab lists the 5 highest-scoring stops (very_high level). The Line tab breaks down how many very_high stations sit on each transit line.";
 
 const PROFILE_INFO =
-  "Hazard breakdown for the clicked station within the buffer radius. Exposure and vulnerability fields apply to integrated views only.";
+  "Hazard breakdown for the clicked station within the buffer radius. The badge shows the station's hazard level; the box shows the raw hazard score that level is derived from. Exposure and vulnerability fields apply to integrated views only.";
 
 const WEATHER_INFO =
   "Long-term annual weather summary used to characterise the flood-prone climate of this city. Average rainfall, total rainy days, and peak single-event precipitation are aggregated from historical observations.";
@@ -346,6 +347,12 @@ export default function FloodRiskInfoPanel({
             {profileLoading && pendingStopName
               ? pendingStopName
               : (stationProfile?.stop_name ?? "Click a rail stop on the map")}
+            {!profileLoading && typeof stationProfile?.distance === "number" ? (
+              <StationProfileDistance>
+                {" - "}
+                {stationProfile.distance}m
+              </StationProfileDistance>
+            ) : null}
           </StationProfileName>
           {profileLoading ? (
             <ProfileLoadingChip role="status" aria-live="polite">
@@ -353,18 +360,19 @@ export default function FloodRiskInfoPanel({
               Loading…
             </ProfileLoadingChip>
           ) : (
-            stationProfile?.hazard_level && (
-              <HazardBadge>
-                {String(stationProfile.hazard_level).replace("_", " ")}
-              </HazardBadge>
-            )
+            <HazardBadge $level={stationProfile?.hazard_level}>
+              Hazard ·{" "}
+              {stationProfile?.hazard_level
+                ? String(stationProfile.hazard_level).replace(/_/g, " ")
+                : "—"}
+            </HazardBadge>
           )}
         </StationProfileHeader>
 
         {!stationProfile ? (
           <ProfileGrid $loading={profileLoading}>
             <ProfileItem>
-              <ProfileLabel>Hazard</ProfileLabel>
+              <ProfileLabel>Hazard Score</ProfileLabel>
               <ProfileValue>—</ProfileValue>
             </ProfileItem>
             <ProfileItem>
@@ -379,8 +387,12 @@ export default function FloodRiskInfoPanel({
         ) : (
           <ProfileGrid $loading={profileLoading}>
             <ProfileItem>
-              <ProfileLabel>Hazard</ProfileLabel>
-              <ProfileValue>{fmt3(stationProfile.hazard)}</ProfileValue>
+              <ProfileLabel>Hazard Score</ProfileLabel>
+              <ProfileValue>
+                {typeof stationProfile.hazard === "number"
+                  ? fmt3(stationProfile.hazard)
+                  : "—"}
+              </ProfileValue>
             </ProfileItem>
             <ProfileItem>
               <ProfileLabel>Elevation</ProfileLabel>
