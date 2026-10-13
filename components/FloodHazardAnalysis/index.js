@@ -27,6 +27,7 @@ import FloodRiskInfoPanel from "./components/FloodRiskInfoPanel";
 import RasterLegend from "./components/RasterLegend";
 import RailLegend from "./components/RailLegend";
 import ViewToggle from "./components/ViewToggle";
+import DataLayerToggles from "./components/DataLayerToggles";
 import GoogleAddressSearch from "../global/GoogleAddressSearch";
 import { LoadingGeometryLayer } from "../../utils/formatter";
 import {
@@ -57,6 +58,15 @@ const FloodHazardAnalysis = ({ parameter }) => {
   const showTransit = viewMode === "hazard" || viewMode === "railBuffer";
 
   const [hazardBoundaryVisible, setHazardBoundaryVisible] = useState(true);
+
+  const [railLineVisible, setRailLineVisible] = useState(true);
+  const [railStopVisible, setRailStopVisible] = useState(true);
+  const [railBufferVisible, setRailBufferVisible] = useState(true);
+
+  // These toggles exist only in the Data Layers view — Risk Analysis keeps its current look.
+  const showRailLine = showTransit && (viewMode === "hazard" || railLineVisible);
+  const showRailStop = showTransit && (viewMode === "hazard" || railStopVisible);
+  const showRailBuffer = viewMode === "railBuffer" && railBufferVisible;
 
   const [selectedPlace, setSelectedPlace] = useState(null);
   const [showTooltip, setShowTooltip] = useState(false);
@@ -362,6 +372,40 @@ const FloodHazardAnalysis = ({ parameter }) => {
         }}
       />
 
+      {viewMode === "railBuffer" && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: 40,
+            left: "calc(1vw + 55px)",
+            zIndex: 10,
+          }}
+        >
+          <DataLayerToggles
+            layers={[
+              {
+                id: "rail-line",
+                label: "Rail Line",
+                checked: railLineVisible,
+                onChange: () => setRailLineVisible((v) => !v),
+              },
+              {
+                id: "rail-stop",
+                label: "Rail Stop",
+                checked: railStopVisible,
+                onChange: () => setRailStopVisible((v) => !v),
+              },
+              {
+                id: "rail-buffer",
+                label: "Rail Buffer",
+                checked: railBufferVisible,
+                onChange: () => setRailBufferVisible((v) => !v),
+              },
+            ]}
+          />
+        </div>
+      )}
+
       {hazardBoundary && (
         <Source id="hazard-boundary" type="geojson" data={hazardBoundary}>
           <Layer
@@ -407,7 +451,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
             id="rail-route-line"
             type="line"
             layout={{
-              visibility: showTransit ? "visible" : "none",
+              visibility: showRailLine ? "visible" : "none",
               "line-join": "round",
               "line-cap": "round",
             }}
@@ -427,11 +471,14 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {viewMode === "railBuffer" && railBuffer && (
+      {railBuffer && (
         <Source id="rail-buffer" type="geojson" data={railBuffer}>
           <Layer
             id="rail-buffer-fill"
             type="fill"
+            layout={{
+              visibility: showRailBuffer ? "visible" : "none",
+            }}
             paint={{
               "fill-color": [
                 "match",
@@ -449,6 +496,9 @@ const FloodHazardAnalysis = ({ parameter }) => {
           <Layer
             id="rail-buffer-line"
             type="line"
+            layout={{
+              visibility: showRailBuffer ? "visible" : "none",
+            }}
             paint={{
               "line-color": [
                 "match",
@@ -473,7 +523,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
             id="rail-stop-circle"
             type="circle"
             layout={{
-              visibility: showTransit ? "visible" : "none",
+              visibility: showRailStop ? "visible" : "none",
             }}
             paint={
               viewMode === "hazard"

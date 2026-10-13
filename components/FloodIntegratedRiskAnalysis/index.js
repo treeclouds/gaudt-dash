@@ -23,6 +23,7 @@ import { useSharedState } from "../../context/SharedStateContext";
 import FloodRiskInfoPanel from "./components/FloodRiskInfoPanel";
 import RasterLegend from "./components/RasterLegend";
 import ViewToggle from "./components/ViewToggle";
+import DataLayerToggles from "./components/DataLayerToggles";
 import GoogleAddressSearch from "../global/GoogleAddressSearch";
 import { LoadingGeometryLayer } from "../../utils/formatter";
 import {
@@ -48,6 +49,15 @@ const FloodIntegratedRiskAnalysis = () => {
   const [integratedVisible, setIntegratedVisible] = useState(true);
 
   const showIntegratedRaster = viewMode === "hazard" && integratedVisible;
+
+  const [railLineVisible, setRailLineVisible] = useState(true);
+  const [railStopVisible, setRailStopVisible] = useState(true);
+  const [railBufferVisible, setRailBufferVisible] = useState(true);
+
+  // These toggles exist only in the Data Layers view — Risk Analysis keeps its current look.
+  const showRailLine = showTransit && (viewMode === "hazard" || railLineVisible);
+  const showRailStop = showTransit && (viewMode === "hazard" || railStopVisible);
+  const showRailBuffer = viewMode === "railBuffer" && railBufferVisible;
 
 
   const [selectedPlace, setSelectedPlace] = useState(null);
@@ -316,6 +326,40 @@ const FloodIntegratedRiskAnalysis = () => {
         }}
       />
 
+      {viewMode === "railBuffer" && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: 40,
+            left: "calc(1vw + 55px)",
+            zIndex: 10,
+          }}
+        >
+          <DataLayerToggles
+            layers={[
+              {
+                id: "rail-line",
+                label: "Rail Line",
+                checked: railLineVisible,
+                onChange: () => setRailLineVisible((v) => !v),
+              },
+              {
+                id: "rail-stop",
+                label: "Rail Stop",
+                checked: railStopVisible,
+                onChange: () => setRailStopVisible((v) => !v),
+              },
+              {
+                id: "rail-buffer",
+                label: "Rail Buffer",
+                checked: railBufferVisible,
+                onChange: () => setRailBufferVisible((v) => !v),
+              },
+            ]}
+          />
+        </div>
+      )}
+
       <Source
         id="integrated-raster"
         type="raster"
@@ -341,7 +385,7 @@ const FloodIntegratedRiskAnalysis = () => {
             id="rail-route-line"
             type="line"
             layout={{
-              visibility: showTransit ? "visible" : "none",
+              visibility: showRailLine ? "visible" : "none",
               "line-join": "round",
               "line-cap": "round",
             }}
@@ -361,11 +405,14 @@ const FloodIntegratedRiskAnalysis = () => {
         </Source>
       )}
 
-      {viewMode === "railBuffer" && railBuffer && (
+      {railBuffer && (
         <Source id="rail-buffer" type="geojson" data={railBuffer}>
           <Layer
             id="rail-buffer-fill"
             type="fill"
+            layout={{
+              visibility: showRailBuffer ? "visible" : "none",
+            }}
             paint={{
               "fill-color": [
                 "match",
@@ -379,6 +426,9 @@ const FloodIntegratedRiskAnalysis = () => {
           <Layer
             id="rail-buffer-line"
             type="line"
+            layout={{
+              visibility: showRailBuffer ? "visible" : "none",
+            }}
             paint={{
               "line-color": [
                 "match",
@@ -399,7 +449,7 @@ const FloodIntegratedRiskAnalysis = () => {
             id="rail-stop-circle"
             type="circle"
             layout={{
-              visibility: showTransit ? "visible" : "none",
+              visibility: showRailStop ? "visible" : "none",
             }}
             paint={
               viewMode === "hazard"
@@ -433,7 +483,13 @@ const FloodIntegratedRiskAnalysis = () => {
         title={INTEGRATED_CONFIG.label}
         labelMode="ends"
         checked={integratedVisible}
-        onToggle={() => setIntegratedVisible((v) => !v)}
+        // The integrated raster only renders in Risk Analysis, so its toggle is meaningless
+        // in Data Layers — RasterLegend hides the Switch entirely when onToggle is absent.
+        onToggle={
+          viewMode === "hazard"
+            ? () => setIntegratedVisible((v) => !v)
+            : undefined
+        }
       />
 
       {showTransit && selectedRailStop && (
