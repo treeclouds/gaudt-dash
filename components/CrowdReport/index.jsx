@@ -2,9 +2,8 @@ import React, { useState, useEffect } from "react";
 import {
   Wrapper,
   PageTitle,
-  SectionTitle,
   ReportSidebar,
-  StatStack,
+  StatPanel,
   MapContainer,
 } from "./element";
 import DateRangeIcon from "@mui/icons-material/DateRange";
@@ -15,6 +14,8 @@ import FlowStatCard from "./components/FlowStatCard";
 import FlowBoxplot from "./components/FlowBoxplot";
 import FlowLineChart from "./components/FlowLineChart";
 import GraphAccordion from "./components/GraphAccordion";
+import CrowdPressureGraph from "./components/CrowdPressureGraph";
+import ThroughputGraph from "./components/ThroughputGraph";
 import FlowReportMap from "./components/FlowReportMap";
 import CriticalRoadRanking from "./components/CriticalRoadRanking";
 import {
@@ -43,6 +44,52 @@ const DUMMY_PIE = [
     flow_rate_label: "Critical Flow",
     percentage_count: 7.6,
     total_count: 7600,
+  },
+];
+
+const DUMMY_PRESSURE = [
+  {
+    flow_rate_label: "No Risk Pressure",
+    percentage_count: 22.46,
+    total_count: 1975,
+  },
+  {
+    flow_rate_label: "Low Risk Pressure",
+    percentage_count: 5.32,
+    total_count: 468,
+  },
+  {
+    flow_rate_label: "Medium Risk Pressure",
+    percentage_count: 63.71,
+    total_count: 5602,
+  },
+  {
+    flow_rate_label: "Medium-High Risk Pressure",
+    percentage_count: 8.18,
+    total_count: 719,
+  },
+  {
+    flow_rate_label: "High Risk Pressure",
+    percentage_count: 0.33,
+    total_count: 29,
+  },
+];
+
+const DUMMY_THROUGHPUT = [
+  {
+    flow_rate_label: "Underused Road",
+    percentage_count: 56.56,
+    total_count: 4973,
+  },
+  {
+    flow_rate_label: "Overused Road",
+    percentage_count: 40.15,
+    total_count: 3531,
+  },
+  {
+    flow_rate_label: "Optimum Road",
+    percentage_count: 3.29,
+    total_count: 289,
   },
 ];
 
@@ -277,7 +324,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
       <ReportSidebar>
         <PageTitle>Flow Report</PageTitle>
 
-        <StatStack>
+        <StatPanel>
           <FlowStatCard
             label="Average Speed"
             value={
@@ -286,12 +333,6 @@ const CrowdFlowRate = ({ parameterPage }) => {
                 : "----"
             }
             unit="km/h"
-            subtitle={
-              metrics && !metricsLoading
-                ? `Travel mode: ${metrics.travel_mode || selectedTravelMode}`
-                : "Select dates & mode, then Submit"
-            }
-            accent="#3b82f6"
             isLoading={metricsLoading}
           />
           <FlowStatCard
@@ -302,12 +343,6 @@ const CrowdFlowRate = ({ parameterPage }) => {
                 : "----"
             }
             unit="km"
-            subtitle={
-              metrics && !metricsLoading
-                ? `${metrics.start_date} → ${metrics.end_date}`
-                : "Select dates & mode, then Submit"
-            }
-            accent="#22c55e"
             isLoading={metricsLoading}
           />
           <FlowStatCard
@@ -318,15 +353,9 @@ const CrowdFlowRate = ({ parameterPage }) => {
                 : "----"
             }
             unit="min"
-            subtitle={
-              metrics && !metricsLoading
-                ? `Range: ${metrics.start_date} to ${metrics.end_date}`
-                : "Select dates & mode, then Submit"
-            }
-            accent="#f97316"
             isLoading={metricsLoading}
           />
-        </StatStack>
+        </StatPanel>
 
         <FlowBoxplot
           data={speedDistribution}
@@ -343,9 +372,8 @@ const CrowdFlowRate = ({ parameterPage }) => {
           onSelect={setSelectedRoad}
         />
 
-        <SectionTitle>Crowd Flow Rate</SectionTitle>
-
         <GraphAccordion
+          title="Crowd Flow Rate"
           thresholds={thresholds}
           setThresholds={setThresholds}
           onGenerate={handleGenerate}
@@ -354,6 +382,10 @@ const CrowdFlowRate = ({ parameterPage }) => {
         />
 
         <FlowLineChart data={DUMMY_LINE} />
+
+        <CrowdPressureGraph echartData={DUMMY_PRESSURE} />
+
+        <ThroughputGraph echartData={DUMMY_THROUGHPUT} />
       </ReportSidebar>
 
     </>

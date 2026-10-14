@@ -31,6 +31,7 @@ const GraphAccordion = ({
   onGenerate,
   echartData,
   isLoading,
+  title = "Flow Rate Graph",
 }) => {
   const [isOpen, setIsOpen] = useState(true);
   const errorMessage = "No data available for the selected timestamp.";
@@ -203,7 +204,7 @@ const GraphAccordion = ({
   return (
     <AccordionWrapper>
       <AccordionHeader onClick={() => setIsOpen(!isOpen)}>
-        <AccordionTitle>Flow Rate Graph</AccordionTitle>
+        <AccordionTitle>{title}</AccordionTitle>
         <AccordionIcon $isOpen={isOpen}>
           <ExpandMore />
         </AccordionIcon>

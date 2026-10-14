@@ -14,8 +14,9 @@ export const RankingCard = styled.div`
 
 export const RankingTitle = styled.h3`
   color: #1e293b;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   margin: 0;
 `;
 

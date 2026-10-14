@@ -28,54 +28,58 @@ export const Page = styled.div`
   gap: 0.75rem;
 `;
 
+// === Section title (same scale as every card title for alignment) ===
 export const SectionTitle = styled.h2`
   color: #1e293b;
-  font-size: 1.125rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  margin: 0.25rem 0 0;
+  letter-spacing: -0.01em;
+  margin: 0;
 `;
 
-// === Stat cards ===
-export const StatCard = styled.div`
+// === Combined stats panel (one card, hairline-separated rows) ===
+export const StatPanel = styled.div`
   background: white;
   border-radius: 0.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  padding: 0.625rem 0.875rem;
-  border-top: 3px solid ${(props) => props.$accent || "#3b82f6"};
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  overflow: hidden;
 `;
 
-export const StatLabel = styled.span`
+export const StatRow = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6875rem 1.25rem;
+
+  & + & {
+    border-top: 1px solid #f3f4f6;
+  }
+`;
+
+export const StatRowLabel = styled.span`
   color: #6b7280;
   font-size: 0.8125rem;
   font-weight: 500;
 `;
 
-export const StatValueRow = styled.div`
+export const StatRowValue = styled.span`
   display: flex;
   align-items: baseline;
-  gap: 0.375rem;
+  gap: 0.25rem;
 `;
 
-export const StatValue = styled.span`
-  color: #1e293b;
-  font-size: 1.625rem;
+export const StatRowNumber = styled.span`
+  color: #111827;
+  font-size: 1.0625rem;
   font-weight: 700;
-  line-height: 1.1;
+  letter-spacing: -0.01em;
 `;
 
-export const StatUnit = styled.span`
-  color: #6b7280;
-  font-size: 0.875rem;
-  font-weight: 500;
-`;
-
-export const StatSubtitle = styled.span`
+export const StatRowUnit = styled.span`
   color: #9ca3af;
   font-size: 0.75rem;
-  font-weight: 400;
+  font-weight: 500;
 `;
 
 // === Generic chart card ===
@@ -97,8 +101,9 @@ export const ChartCardHeader = styled.div`
 
 export const ChartCardTitle = styled.h3`
   color: #1e293b;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   margin: 0;
 `;
 
@@ -115,10 +120,13 @@ export const ChartCardBody = styled.div`
 
 // === Page title ===
 export const PageTitle = styled.h1`
-  color: #1e293b;
-  font-size: 1.25rem;
+  color: #111827;
+  font-size: 1.125rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   margin: 0;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid #e5e7eb;
 `;
 
 // === Fixed right sidebar (like CrowdFlowRate Summary) ===
@@ -138,6 +146,14 @@ export const ReportSidebar = styled.div`
   flex-direction: column;
   gap: 0.5rem;
 
+  /* Cards must keep their natural height. Without this, any child that sets
+     overflow:hidden gets its automatic minimum size reset to 0 and is
+     squashed to nothing by the flex column (the stats panel and the flow
+     rate accordion were both disappearing this way). */
+  & > * {
+    flex-shrink: 0;
+  }
+
   &::-webkit-scrollbar {
     width: 6px;
   }
@@ -149,13 +165,6 @@ export const ReportSidebar = styled.div`
     background: #d1d5db;
     border-radius: 3px;
   }
-`;
-
-// === Stat stack (vertical, inside sidebar) ===
-export const StatStack = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
 `;
 
 // === Map container (full viewport width below filter bar) ===

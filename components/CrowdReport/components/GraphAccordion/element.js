@@ -18,17 +18,18 @@ export const AccordionHeader = styled.button`
   border: none;
   cursor: pointer;
   transition: background-color 0.2s;
-  background-color: #f9fafb;
+  background-color: #ffffff;
 
   &:hover {
-    background-color: #f3f4f6;
+    background-color: #f9fafb;
   }
 `;
 
 export const AccordionTitle = styled.span`
-  color: #374151;
+  color: #1e293b;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
 `;
 
 export const AccordionIcon = styled.div`
