@@ -1,7 +1,7 @@
 import "mapbox-gl/dist/mapbox-gl.css";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import Map, { Layer, Source } from "react-map-gl";
-import { BASE_URL_DEV, getChoroplethDataFunction } from "../../api/saga";
+import { getChoroplethDataFunction, getLocationBoundaryFunction } from "../../api/saga";
 import Legend from "./Legend";
 import SummarySingapore from "./SummarySingapore";
 import { circle as turfCircle, center as turfCenter } from "@turf/turf";
@@ -516,33 +516,33 @@ const AccessibilityMenu = () => {
     </Map>
   );
 
-  const fetchDataAndSetPolygon = async (url, setPolygon) => {
+  const buildPolygon = (data) => ({
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        geometry: {
+          type: data.geometry.type,
+          coordinates: data.geometry.coordinates,
+        },
+        properties: {
+          id: 1,
+          name: "Square",
+        },
+      },
+    ],
+  });
+
+  const fetchDataAndSetPolygon = async (locationName, setPolygon) => {
     try {
-      const newUrl = new URL(url);
-      newUrl.searchParams.delete("level");
+      const result = await getLocationBoundaryFunction(
+        sharedValue || "new_york",
+        locationName,
+      );
 
-      const response = await fetch(newUrl.toString());
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      const data = await response.json();
+      if (!result?.data?.geometry) return;
 
-      setPolygon({
-        type: "FeatureCollection",
-        features: [
-          {
-            type: "Feature",
-            geometry: {
-              type: data.geometry.type,
-              coordinates: data.geometry.coordinates,
-            },
-            properties: {
-              id: 1,
-              name: "Square",
-            },
-          },
-        ],
-      });
+      setPolygon(buildPolygon(result.data));
     } catch (error) {
       console.error("There was a problem with the fetch operation:", error);
     }
@@ -554,18 +554,7 @@ const AccessibilityMenu = () => {
       return;
     }
 
-    const encodedName = encodeURIComponent(globalAreaA?.name);
-
-    let levelParam = "";
-    if (sharedValue === "new_york") {
-      levelParam = "&level=nta";
-    }
-
-    const url = `${BASE_URL_DEV}/goodcity/score?city=${
-      sharedValue || "new_york"
-    }&location=${encodedName}${levelParam}&f=geojson`;
-
-    fetchDataAndSetPolygon(url, setPolygonStart);
+    fetchDataAndSetPolygon(globalAreaA?.name, setPolygonStart);
   }, [globalAreaA, sharedValue]);
 
   useEffect(() => {
@@ -574,49 +563,23 @@ const AccessibilityMenu = () => {
       return;
     }
 
-    const encodedName = encodeURIComponent(globalAreaB?.name);
-
-    let levelParam = "";
-    if (sharedValue === "new_york") {
-      levelParam = "&level=nta";
-    }
-
-    const url = `${BASE_URL_DEV}/goodcity/score?city=${
-      sharedValue || "new_york"
-    }&location=${encodedName}${levelParam}&f=geojson`;
-
-    fetchDataAndSetPolygon(url, setPolygonEnd);
+    fetchDataAndSetPolygon(globalAreaB?.name, setPolygonEnd);
   }, [globalAreaB, sharedValue]);
 
   const fetchAndSetDefault = async (name, setPolygon, setGlobalArea) => {
     try {
-      const encoded = encodeURIComponent(name);
-      const levelParam = sharedValue === "new_york" ? "&level=nta" : "";
-      const url = `${BASE_URL_DEV}/goodcity/score?city=${sharedValue || "new_york"}&location=${encoded}${levelParam}&f=geojson`;
+      const result = await getLocationBoundaryFunction(
+        sharedValue || "new_york",
+        name,
+      );
 
-      const newUrl = new URL(url);
-      newUrl.searchParams.delete("level");
-
-      const response = await fetch(newUrl.toString());
-      const data = await response.json();
+      if (!result?.data?.geometry) return;
 
       // Mimic setPolygonStart/End dari click behavior
-      setPolygon({
-        type: "FeatureCollection",
-        features: [
-          {
-            type: "Feature",
-            geometry: {
-              type: data.geometry.type,
-              coordinates: data.geometry.coordinates,
-            },
-            properties: { id: 1, name: "Square" },
-          },
-        ],
-      });
+      setPolygon(buildPolygon(result.data));
 
       // Mimic setGlobalAreaA/B dari click behavior (full properties untuk SummarySingapore)
-      setGlobalArea({ ...data.properties, name });
+      setGlobalArea({ ...result.data.properties, name });
     } catch (error) {
       console.error("Error setting default area:", error);
     }

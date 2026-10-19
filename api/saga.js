@@ -7,6 +7,7 @@ export const TITILER_BASE_URL =
 
 export const BASE_URL_DEV = "https://api.gaudt.org";
 export const BASE_URL_DENSITY = "https://api-dev.gaudt.org";
+export const BASE_URL_NEW = "https://api2.gaudt.org";
 // export const BASE_URL_DENSITY = 'http://ec2-13-229-199-247.ap-southeast-1.compute.amazonaws.com'
 // export const BASE_URL_CROWD =
 //   "https://caiimku6342pzggdv3sizefq6q0ynweu.lambda-url.ap-southeast-1.on.aws";
@@ -346,7 +347,7 @@ export async function getReverseGeocodingFunction(payload) {
 export async function getGoodCitySuggestionFunction(payload, city = "jakarta") {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/locations?city=new_york&level=nta`, {})
+      .get(`${BASE_URL_NEW}/goodcity/locations?city=new_york&level=nta`, {})
       .then((res) => {
         resolve(res);
       })
@@ -361,7 +362,7 @@ export async function getNewGoodCitySuggestionFunction(
 ) {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/locations?city=${city}&level=${level}`, {})
+      .get(`${BASE_URL_NEW}/goodcity/locations?city=${city}&level=${level}`, {})
       .then((res) => {
         resolve(res);
       })
@@ -432,12 +433,29 @@ export async function getGlossaryList(mode = "reports") {
 export async function getChoroplethDataFunction(levelType, city = "new_york") {
   return new Promise(async (resolve) => {
     // Build base URL
-    let url = `${BASE_URL_DEV}/goodcity/score?city=${city}&f=geojson`;
+    let url = `${BASE_URL_NEW}/goodcity/score?city=${city}&f=geojson`;
 
     // Only append `level` if city is NOT kuala_lumpur
     if (levelType !== "no_level_required") {
       url += `&level=${levelType}`;
     }
+    axios
+      .get(url)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getLocationBoundaryFunction(city = "new_york", location) {
+  return new Promise(async (resolve) => {
+    const url = `${BASE_URL_NEW}/goodcity/score?city=${city}&location=${encodeURIComponent(
+      location,
+    )}&f=geojson`;
+
     axios
       .get(url)
       .then((res) => {
@@ -455,7 +473,7 @@ export async function getChoroplethPointDataFunction(
 ) {
   return new Promise(async (resolve) => {
     // Build base URL
-    let url = `${BASE_URL_DEV}/goodcity/score?city=${city}&type=point&f=geojson`;
+    let url = `${BASE_URL_NEW}/goodcity/score?city=${city}&type=point&f=geojson`;
 
     // Only append `level` if city is NOT kuala_lumpur
     if (city !== "kuala_lumpur") {
@@ -519,7 +537,7 @@ export async function getSearchResultFunction(address, city = "new_york") {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${encodeURIComponent(
+        `${BASE_URL_NEW}/goodcity/score?city=${city}&location=${encodeURIComponent(
           address,
         )}&f=json`,
       )
@@ -550,7 +568,7 @@ export async function getPOIGoogleMap(payload, apiKey) {
 export async function getPOICategorySimulationFunction(city = "new_york") {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/poicategories?city=${city}`)
+      .get(`${BASE_URL_NEW}/goodcity/poicategories?city=${city}`)
       .then((res) => {
         resolve(res);
       })
@@ -567,7 +585,7 @@ export async function getSimulationAccesibilityScoreFunction(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&coordinates=${coordinate}&type=accessibility&f=json`,
+        `${BASE_URL_NEW}/goodcity/score?city=${city}&coordinates=${coordinate}&type=accessibility&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -585,7 +603,7 @@ export async function getVersion2SimulationAccesibilityScoreFunction(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&coordinates=${coordinate}&radius=400&type=accessibility_${city}&f=json`,
+        `${BASE_URL_NEW}/goodcity/score?city=${city}&coordinates=${coordinate}&radius=400&type=accessibility_${city}&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -603,7 +621,7 @@ export async function getNewVersion3SimulationAccesibilityScoreFunction(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/getgapscore?city=${city}&coordinates=${coordinate}&f=json`,
+        `${BASE_URL_NEW}/goodcity/getgapscore?city=${city}&coordinates=${coordinate}&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -622,7 +640,7 @@ export async function getPOIIconBuildingSimulation(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?coordinates=${coordinate}&radius=${radius}&type=accessibility&f=json&city=${city}`,
+        `${BASE_URL_NEW}/goodcity/score?coordinates=${coordinate}&radius=${radius}&type=accessibility&f=json&city=${city}`,
       )
       .then((res) => {
         resolve(res);
@@ -646,7 +664,7 @@ export async function getSummaryDetailNewGoodCityFunction(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${encodedLocation}&f=json`,
+        `${BASE_URL_NEW}/goodcity/score?city=${city}&location=${encodedLocation}&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -660,7 +678,7 @@ export async function getSummaryDetailNewGoodCityFunction(
 export async function postSimulationFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/goodcity/getgapscore`, param)
+      .post(`${BASE_URL_NEW}/goodcity/getgapscore`, param)
       .then((res) => {
         resolve(res);
       })
@@ -673,7 +691,7 @@ export async function postSimulationFunction(param) {
 export async function postVaranasiSimulation(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/goodcity/simscore_v2 `, param)
+      .post(`${BASE_URL_NEW}/goodcity/simscore_v2`, param)
       .then((res) => {
         resolve(res);
       })
@@ -824,7 +842,7 @@ export async function getAnalyzeButtonFunction(payload) {
 export async function getAmenitiesdemandFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DENSITY}/goodcity/getamenitiesdemand`, payload, {
+      .post(`${BASE_URL_NEW}/goodcity/getamenitiesdemand`, payload, {
         headers: {
           "Content-Type": "multipart/form-data", // Let Axios set the boundary
         },
@@ -841,7 +859,7 @@ export async function getAmenitiesdemandFunction(payload) {
 export async function getAmenitiesSubCategoryFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DENSITY}/goodcity/getamenities_subcategory`, payload, {
+      .post(`${BASE_URL_NEW}/goodcity/getamenities_subcategory`, payload, {
         headers: {
           "Content-Type": "multipart/form-data", // Let Axios set the boundary
         },
@@ -858,7 +876,7 @@ export async function getAmenitiesSubCategoryFunction(payload) {
 export async function getAmenitiesGapFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DENSITY}/goodcity/getdemandgap`, payload, {
+      .post(`${BASE_URL_NEW}/goodcity/getdemandgap`, payload, {
         headers: {
           "Content-Type": "multipart/form-data", // Let Axios set the boundary
         },
@@ -904,7 +922,7 @@ export async function getStoredPOIFunction(payload) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/getstoredpois?city=${payload.city}&radius=${payload.radius}&coordinates=${payload.location}`,
+        `${BASE_URL_NEW}/goodcity/getstoredpois?city=${payload.city}&radius=${payload.radius}&coordinates=${payload.location}`,
       )
       .then((res) => {
         resolve(res);
@@ -918,7 +936,7 @@ export async function getStoredPOIFunction(payload) {
 export async function getUserGuideFunction(city, dashboard, f = "pdf") {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/userguide`, {
+      .get(`${BASE_URL_NEW}/goodcity/userguide`, {
         params: { city, dashboard, f },
       })
       .then((res) => {
@@ -976,7 +994,7 @@ export async function getDescriptionAmenitiesAccessFunction(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/placeholder?dashboard=${page}&city=${city}`,
+        `${BASE_URL_NEW}/goodcity/placeholder?dashboard=${page}&city=${city}`,
       )
       .then((res) => {
         resolve(res);
@@ -994,7 +1012,7 @@ export async function getSimulationVaranasiOnlyScoreFunction(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${location}&f=geojson`,
+        `${BASE_URL_NEW}/goodcity/score?city=${city}&location=${location}&f=geojson`,
       )
       .then((res) => {
         resolve(res);
@@ -1190,7 +1208,7 @@ export async function getOutlineVaranasiMapFunction() {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=ind-varanasi&level=outer&f=geojson`,
+        `${BASE_URL_NEW}/goodcity/score?city=ind-varanasi&level=outer&f=geojson`,
       )
       .then((res) => {
         resolve(res);

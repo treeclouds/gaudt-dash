@@ -23,14 +23,14 @@ const Summary = ({ setFinalDemandParameter }) => {
       try {
         if (sharedValue) {
           const result = await getPOICategorySimulationFunction(
-            sharedValue || "singapore"
+            sharedValue || "singapore",
           );
           if (result) {
             const filteredData =
               sharedValue === "new_york"
                 ? result.data.filter(
                     (item) =>
-                      item.category !== "food" && item.category !== "retail"
+                      item.category !== "food" && item.category !== "retail",
                   )
                 : result.data;
 
@@ -45,6 +45,16 @@ const Summary = ({ setFinalDemandParameter }) => {
           const result = await getAmenitiesSubCategoryFunction(formData);
           if (result) {
             setSubList(result.data);
+
+            if (result?.data?.length > 0) {
+              const firstSub = result.data[0].value;
+              const newFormData = new FormData();
+              newFormData.append("subcategory", firstSub);
+              newFormData.append("category", categorySelected);
+              newFormData.append("country", sharedValue);
+              setSubSelected(firstSub);
+              setFinalDemandParameter(newFormData);
+            }
           }
         }
       } catch (error) {
@@ -112,7 +122,7 @@ const Summary = ({ setFinalDemandParameter }) => {
             style={{ background: "white", border: "1px solid" }}
           >
             {categoryList?.map((val) => (
-              <MenuItem key={val.description} value={val.category}>
+              <MenuItem key={val.category} value={val.category}>
                 {val.title}
               </MenuItem>
             ))}
@@ -127,7 +137,7 @@ const Summary = ({ setFinalDemandParameter }) => {
             style={{ background: "white", border: "1px solid" }}
           >
             {subList?.map((val) => (
-              <MenuItem key={val.description} value={val.value}>
+              <MenuItem key={val.value} value={val.value}>
                 {formatValValue(val.value)}
               </MenuItem>
             ))}
