@@ -9,10 +9,21 @@ const TURBO_HEX = [
 ];
 const TURBO_POSITIONS = [0, 0.167, 0.333, 0.5, 0.667, 0.833, 1];
 
-const INTEGRATED_MIN = 0.0168;
-const INTEGRATED_MAX = 0.4371;
+const INTEGRATED_MIN = 0.49187866;
+const INTEGRATED_MAX = 0.81515795;
 export const colorIntegrated = TURBO_POSITIONS.map((pos, i) => ({
   value: INTEGRATED_MIN + pos * (INTEGRATED_MAX - INTEGRATED_MIN),
+  color: TURBO_HEX[i],
+}));
+
+// Station dots are a different dataset from the raster: the `integrated` scores returned by
+// /haz/railstop for Kuala Lumpur span 0.06737–0.68515. Sharing the raster domain (0.4919+) would
+// clamp 170 of 172 dots to the first stop, so the dots keep their own range, rounded outward.
+// The legend stays on the raster range above.
+const INTEGRATED_DOT_MIN = 0.0673;
+const INTEGRATED_DOT_MAX = 0.6852;
+export const colorIntegratedDots = TURBO_POSITIONS.map((pos, i) => ({
+  value: INTEGRATED_DOT_MIN + pos * (INTEGRATED_DOT_MAX - INTEGRATED_DOT_MIN),
   color: TURBO_HEX[i],
 }));
 

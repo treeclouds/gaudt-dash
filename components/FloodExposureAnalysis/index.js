@@ -70,8 +70,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
     label: "Exposure Index",
     url: "gs://titiler-ni/exposureindex_cog_3857.tif",
     band: 1,
-    min: 0,
-    max: 0.3,
+    min: 0.069908,
+    max: 0.90065,
     colormap: "turbo",
   };
 
