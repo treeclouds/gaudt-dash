@@ -149,7 +149,7 @@ export const ReportSidebar = styled.div`
   /* Cards must keep their natural height. Without this, any child that sets
      overflow:hidden gets its automatic minimum size reset to 0 and is
      squashed to nothing by the flex column (the stats panel and the flow
-     rate accordion were both disappearing this way). */
+     rate card were both disappearing this way). */
   & > * {
     flex-shrink: 0;
   }

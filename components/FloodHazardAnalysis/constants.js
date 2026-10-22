@@ -1,10 +1,12 @@
-export const colorHazard = [
-  { value: 0.001, color: "#fff7bc" },
-  { value: 0.125, color: "#fec44f" },
-  { value: 0.25, color: "#fd8d3c" },
-  { value: 0.375, color: "#d95f0e" },
-  { value: 0.501, color: "#993404" },
-];
+// Hazard index domain — matches /haz/hazard_stats and the hazard_boundary grid for Kuala Lumpur.
+const HAZARD_MIN = 0.739225;
+const HAZARD_MAX = 0.985841;
+const YLORBR_HEX = ["#fff7bc", "#fec44f", "#fd8d3c", "#d95f0e", "#993404"];
+
+export const colorHazard = YLORBR_HEX.map((color, i) => ({
+  value: HAZARD_MIN + (i / (YLORBR_HEX.length - 1)) * (HAZARD_MAX - HAZARD_MIN),
+  color,
+}));
 
 export const ROUTE_COLORS = [
   "#e6194b",

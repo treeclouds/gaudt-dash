@@ -7,6 +7,7 @@ export const TITILER_BASE_URL =
 
 export const BASE_URL_DEV = "https://api.gaudt.org";
 export const BASE_URL_DENSITY = "https://api-dev.gaudt.org";
+export const BASE_URL_DENSITY2 = "https://api-dev2.gaudt.org";
 export const BASE_URL_NEW = "https://api2.gaudt.org";
 // export const BASE_URL_DENSITY = 'http://ec2-13-229-199-247.ap-southeast-1.compute.amazonaws.com'
 // export const BASE_URL_CROWD =
@@ -1455,6 +1456,32 @@ export async function postSpeedDistributionFunction(param) {
   return new Promise(async (resolve) => {
     axios
       .post(`${BASE_URL_DENSITY}/report/speed_distribution`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postRoadRiskRankingByNameFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY2}/report/road_risk_ranking_by_name`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postRoadRiskRankingMapFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY2}/report/road_risk_ranking`, param)
       .then((res) => {
         resolve(res);
       })

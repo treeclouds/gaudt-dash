@@ -13,15 +13,17 @@ import ButtonNK from "@/components/global/ButtonGlobal";
 import FlowStatCard from "./components/FlowStatCard";
 import FlowBoxplot from "./components/FlowBoxplot";
 import FlowLineChart from "./components/FlowLineChart";
-import GraphAccordion from "./components/GraphAccordion";
+import CrowdFlowRateGraph from "./components/CrowdFlowRateGraph";
 import CrowdPressureGraph from "./components/CrowdPressureGraph";
 import ThroughputGraph from "./components/ThroughputGraph";
 import FlowReportMap from "./components/FlowReportMap";
 import CriticalRoadRanking from "./components/CriticalRoadRanking";
+import ThresholdPanel from "./components/ThresholdPanel";
 import {
   getTravelModeCrowdFlowFunction,
   postAverageMetricsFunction,
   postSpeedDistributionFunction,
+  postRoadRiskRankingByNameFunction,
 } from "../../api/saga";
 import { useSharedState } from "../../context/SharedStateContext";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
@@ -180,23 +182,48 @@ const DUMMY_LINE = {
   },
 };
 
-const DUMMY_ROADS = [
-  { id: "road-1", name: "Aditya Nagar Road", rank: 1, metric: 1240, metricLabel: "veh/hr" },
-  { id: "road-2", name: "Akshimanpuram", rank: 2, metric: 1185, metricLabel: "veh/hr" },
-  { id: "road-3", name: "Ashok Marg", rank: 3, metric: 1120, metricLabel: "veh/hr" },
-  { id: "road-4", name: "Asti Road", rank: 4, metric: 1050, metricLabel: "veh/hr" },
-  { id: "road-5", name: "Azamgarh Road", rank: 5, metric: 980, metricLabel: "veh/hr" },
-  { id: "road-6", name: "BHU Road", rank: 6, metric: 920, metricLabel: "veh/hr" },
-  { id: "road-7", name: "Badi Gaibi Road", rank: 7, metric: 875, metricLabel: "veh/hr" },
-  { id: "road-8", name: "Chaukhamba Road", rank: 8, metric: 840, metricLabel: "veh/hr" },
-  { id: "road-9", name: "Durgakund Road", rank: 9, metric: 790, metricLabel: "veh/hr" },
-  { id: "road-10", name: "Godowlia Crossing", rank: 10, metric: 760, metricLabel: "veh/hr" },
-  { id: "road-11", name: "Harishchandra Ghat Road", rank: 11, metric: 720, metricLabel: "veh/hr" },
-  { id: "road-12", name: "Jagatganj Road", rank: 12, metric: 690, metricLabel: "veh/hr" },
-  { id: "road-13", name: "Kamachha Road", rank: 13, metric: 650, metricLabel: "veh/hr" },
-  { id: "road-14", name: "Lahurabir Road", rank: 14, metric: 610, metricLabel: "veh/hr" },
-  { id: "road-15", name: "Mahmoorganj Road", rank: 15, metric: 580, metricLabel: "veh/hr" },
-];
+const DEFAULT_THRESHOLDS = {
+  // Crowd Flow
+  low_flow_threshold: "100",
+  moderate_flow_threshold: "300",
+  high_flow_threshold: "500",
+  // Crowd Pressure
+  low_density_threshold: "",
+  high_density_threshold: "",
+  slow_movement_threshold: "",
+  fast_movement_threshold: "",
+  // Throughput Efficiency
+  max_capacity_people: "",
+  overused_efficiency_threshold: "",
+  underused_efficiency_threshold: "",
+};
+
+const formatRiskScore = (score) => {
+  const num = Number(score);
+  if (Number.isNaN(num)) return undefined;
+  // avg_risk_score comes normalised (0-1) from the API
+  return num <= 1 ? `${(num * 100).toFixed(1)}%` : num.toFixed(2);
+};
+
+const normalizeRoadRanking = (data) => {
+  const list = Array.isArray(data)
+    ? data
+    : data?.top_roads ?? data?.ranking ?? data?.roads ?? [];
+
+  return list.map((item, index) => {
+    const name =
+      item.road_name ?? item.name ?? item.road ?? `Road ${index + 1}`;
+
+    return {
+      id: name,
+      name,
+      rank: item.rank ?? index + 1,
+      metric: formatRiskScore(
+        item.avg_risk_score ?? item.risk_score ?? item.score,
+      ),
+    };
+  });
+};
 
 const CrowdFlowRate = ({ parameterPage }) => {
   const [selectedFirstDate, setSelectedFirstDate] = useState("2025-02-01");
@@ -205,17 +232,15 @@ const CrowdFlowRate = ({ parameterPage }) => {
   const [travelModeOptions, setTravelModeOptions] = useState([]);
   const [selectedTravelMode, setSelectedTravelMode] = useState("walking");
   const [selectedRoad, setSelectedRoad] = useState(null);
-  const [thresholds, setThresholds] = useState({
-    normal: "100",
-    moderate: "300",
-    high: "500",
-  });
+  const [thresholds, setThresholds] = useState(DEFAULT_THRESHOLDS);
   const [isLoading, setIsLoading] = useState(false);
   const [metrics, setMetrics] = useState(null);
   const [metricsLoading, setMetricsLoading] = useState(false);
   const [speedDistribution, setSpeedDistribution] = useState(null);
   const [speedDistributionLoading, setSpeedDistributionLoading] =
     useState(false);
+  const [roadRanking, setRoadRanking] = useState([]);
+  const [roadRankingLoading, setRoadRankingLoading] = useState(false);
 
   const dateOptions = generateDateOptions(2025, 2);
 
@@ -223,6 +248,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
     setIsLoading(true);
     setMetricsLoading(true);
     setSpeedDistributionLoading(true);
+    setRoadRankingLoading(true);
 
     try {
       const formData = new FormData();
@@ -230,9 +256,17 @@ const CrowdFlowRate = ({ parameterPage }) => {
       formData.append("end_date", selectedSecondDate);
       formData.append("travel_mode", selectedTravelMode);
 
-      const [metricsRes, speedRes] = await Promise.all([
+      // Optional thresholds — only send the ones the user filled in
+      Object.entries(thresholds).forEach(([key, value]) => {
+        if (value !== "" && value !== null && value !== undefined) {
+          formData.append(key, value);
+        }
+      });
+
+      const [metricsRes, speedRes, roadRes] = await Promise.all([
         postAverageMetricsFunction(formData),
         postSpeedDistributionFunction(formData),
+        postRoadRiskRankingByNameFunction(formData),
       ]);
 
       if (metricsRes?.data) {
@@ -252,11 +286,14 @@ const CrowdFlowRate = ({ parameterPage }) => {
           });
         setSpeedDistribution(transformed);
       }
+
+      setRoadRanking(normalizeRoadRanking(roadRes?.data));
     } catch (error) {
       console.error("Error fetching report data:", error);
     } finally {
       setMetricsLoading(false);
       setSpeedDistributionLoading(false);
+      setRoadRankingLoading(false);
       setIsLoading(false);
     }
   };
@@ -324,6 +361,13 @@ const CrowdFlowRate = ({ parameterPage }) => {
       <ReportSidebar>
         <PageTitle>Flow Report</PageTitle>
 
+        <ThresholdPanel
+          thresholds={thresholds}
+          setThresholds={setThresholds}
+          onGenerate={handleGenerate}
+          isLoading={isLoading}
+        />
+
         <StatPanel>
           <FlowStatCard
             label="Average Speed"
@@ -367,19 +411,13 @@ const CrowdFlowRate = ({ parameterPage }) => {
         />
 
         <CriticalRoadRanking
-          roads={DUMMY_ROADS}
+          roads={roadRanking}
+          isLoading={roadRankingLoading}
           selectedRoad={selectedRoad}
           onSelect={setSelectedRoad}
         />
 
-        <GraphAccordion
-          title="Crowd Flow Rate"
-          thresholds={thresholds}
-          setThresholds={setThresholds}
-          onGenerate={handleGenerate}
-          echartData={DUMMY_PIE}
-          isLoading={isLoading}
-        />
+        <CrowdFlowRateGraph echartData={DUMMY_PIE} />
 
         <FlowLineChart data={DUMMY_LINE} />
 

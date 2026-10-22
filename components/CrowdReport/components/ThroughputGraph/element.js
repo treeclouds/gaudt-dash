@@ -25,13 +25,15 @@ export const CardTitle = styled.h3`
 
 export const CardBody = styled.div`
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 `;
 
 export const LegendBox = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
-  margin-top: 0.75rem;
   padding-top: 0.75rem;
   border-top: 1px solid #f3f4f6;
 `;

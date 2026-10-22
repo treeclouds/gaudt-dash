@@ -30,7 +30,6 @@ import {
   RAIL_ROUTE_COLORS,
   DEFAULT_RAIL_COLOR,
   colorIntegrated,
-  colorIntegratedDots,
   INTEGRATED_CONFIG,
 } from "./constants";
 
@@ -466,7 +465,7 @@ const FloodIntegratedRiskAnalysis = () => {
                       "interpolate",
                       ["linear"],
                       ["get", "integrated"],
-                      ...colorIntegratedDots.flatMap(({ value, color }) => [
+                      ...colorIntegrated.flatMap(({ value, color }) => [
                         value,
                         color,
                       ]),

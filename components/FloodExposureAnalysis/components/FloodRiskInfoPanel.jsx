@@ -133,63 +133,51 @@ const WEATHER_METRICS = [
   },
 ];
 
-const EXPOSURE_LEVELS = [
+const EXPOSURE_LEVEL_META = [
   {
     key: "very_high",
     name: "Very High",
-    range: "0.240 – 0.300",
     color: "#993404",
     description: "Highest exposure — transit assets most exposed to flooding",
   },
   {
     key: "high",
     name: "High",
-    range: "0.180 – 0.240",
     color: "#d7301f",
     description: "High exposure",
   },
   {
     key: "medium",
     name: "Medium",
-    range: "0.120 – 0.180",
     color: "#fc8d59",
     description: "Moderate exposure",
   },
   {
     key: "low",
     name: "Low",
-    range: "0.060 – 0.120",
     color: "#6baed6",
     description: "Low exposure",
   },
   {
     key: "very_low",
     name: "Very Low",
-    range: "0.000 – 0.060",
     color: "#2171b5",
     description: "Lowest exposure — transit assets least exposed to flooding",
   },
 ];
 
-const EXPOSURE_LEVELS_TOOLTIP = (
-  <TooltipLegendContainer>
-    <TooltipLegendTitle>Exposure Index Level</TooltipLegendTitle>
-    <TooltipLegend>
-      {EXPOSURE_LEVELS.map((level) => (
-        <TooltipLegendRow key={level.key}>
-          <TooltipLegendSwatch $color={level.color} />
-          <TooltipLegendBody>
-            <TooltipLegendNameRow>
-              <TooltipLegendNameText>{level.name}</TooltipLegendNameText>
-              <TooltipLegendRange>{level.range}</TooltipLegendRange>
-            </TooltipLegendNameRow>
-            <TooltipLegendDesc>{level.description}</TooltipLegendDesc>
-          </TooltipLegendBody>
-        </TooltipLegendRow>
-      ))}
-    </TooltipLegend>
-  </TooltipLegendContainer>
-);
+function buildExposureLevels(stats) {
+  const { min, max } = stats ?? {};
+  if (typeof min !== "number" || typeof max !== "number" || max <= min) {
+    return EXPOSURE_LEVEL_META.map((level) => ({ ...level, range: "—" }));
+  }
+  const step = (max - min) / 5;
+  const edge = (i) => min + step * i;
+  return EXPOSURE_LEVEL_META.map((level, i) => ({
+    ...level,
+    range: `${edge(4 - i).toFixed(3)} – ${edge(5 - i).toFixed(3)}`,
+  }));
+}
 
 function buildRouteIdToName(railRoute) {
   const map = {};
@@ -274,6 +262,31 @@ export default function FloodRiskInfoPanel({
   const canResetStation = Boolean(stationProfile) || profileLoading;
   const ridershipData = dataSummary?.ridershipData;
   const exposureStats = dataSummary?.exposureStats;
+
+  const exposureLevels = useMemo(
+    () => buildExposureLevels(exposureStats),
+    [exposureStats],
+  );
+
+  const exposureLevelsTooltip = (
+    <TooltipLegendContainer>
+      <TooltipLegendTitle>Exposure Index Level</TooltipLegendTitle>
+      <TooltipLegend>
+        {exposureLevels.map((level) => (
+          <TooltipLegendRow key={level.key}>
+            <TooltipLegendSwatch $color={level.color} />
+            <TooltipLegendBody>
+              <TooltipLegendNameRow>
+                <TooltipLegendNameText>{level.name}</TooltipLegendNameText>
+                <TooltipLegendRange>{level.range}</TooltipLegendRange>
+              </TooltipLegendNameRow>
+              <TooltipLegendDesc>{level.description}</TooltipLegendDesc>
+            </TooltipLegendBody>
+          </TooltipLegendRow>
+        ))}
+      </TooltipLegend>
+    </TooltipLegendContainer>
+  );
 
   const floodRainRecord = Array.isArray(dataSummary?.floodRain)
     ? dataSummary.floodRain[0]
@@ -472,7 +485,7 @@ export default function FloodRiskInfoPanel({
 
       <InfoSection
         title="Exposure Score Levels"
-        infoText={EXPOSURE_LEVELS_TOOLTIP}
+        infoText={exposureLevelsTooltip}
       >
         {(highestStation || lowestStation) && (
           <ExtremesSection>

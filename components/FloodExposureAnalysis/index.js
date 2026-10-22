@@ -31,6 +31,7 @@ import {
   RAIL_ROUTE_COLORS,
   DEFAULT_RAIL_COLOR,
   colorExposure,
+  EXPOSURE_CONFIG,
 } from "./constants";
 
 const FloodHazardAnalysis = ({ parameter }) => {
@@ -66,21 +67,12 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
   const [profileLoading, setProfileLoading] = useState(false);
   const profileAbortRef = useRef(null);
-  const EXPOSURE = {
-    label: "Exposure Index",
-    url: "gs://titiler-ni/exposureindex_cog_3857.tif",
-    band: 1,
-    min: 0.069908,
-    max: 0.90065,
-    colormap: "turbo",
-  };
-
   const exposureTilejsonUrl = useMemo(() => {
     const p = new URLSearchParams({
-      url: EXPOSURE.url,
-      bidx: String(EXPOSURE.band),
-      rescale: `${EXPOSURE.min},${EXPOSURE.max}`,
-      colormap_name: EXPOSURE.colormap,
+      url: EXPOSURE_CONFIG.url,
+      bidx: String(EXPOSURE_CONFIG.band),
+      rescale: `${EXPOSURE_CONFIG.min},${EXPOSURE_CONFIG.max}`,
+      colormap_name: EXPOSURE_CONFIG.colormap,
     });
     return `${TITILER_BASE_URL}/cog/WebMercatorQuad/tilejson.json?${p}`;
   }, []);

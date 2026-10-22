@@ -111,66 +111,51 @@ const WEATHER_METRICS = [
   },
 ];
 
-const HAZARD_LEVELS = [
+const HAZARD_LEVEL_META = [
   {
     key: "very_high",
     name: "Very High",
-    range: "0.401 – 0.501",
     color: "#993404",
     description: "Highest flood hazard — areas most likely to flood",
   },
   {
     key: "high",
     name: "High",
-    range: "0.301 – 0.401",
     color: "#d95f0e",
     description: "High flood hazard",
   },
   {
     key: "medium",
     name: "Medium",
-    range: "0.201 – 0.301",
     color: "#fd8d3c",
     description: "Moderate flood hazard",
   },
   {
     key: "low",
     name: "Low",
-    range: "0.101 – 0.201",
     color: "#fec44f",
     description: "Low flood hazard",
   },
   {
     key: "very_low",
     name: "Very Low",
-    range: "0.001 – 0.101",
     color: "#fff7bc",
     description: "Lowest flood hazard — areas least likely to flood",
   },
 ];
 
-const HAZARD_LEVELS_TOOLTIP = (
-  <TooltipLegendContainer>
-    <TooltipLegendIntro>
-      Hazard index is split into 5 equal-width bins from Very High (most
-      at-risk) to Very Low. Hover any level to read its description.
-    </TooltipLegendIntro>
-    <TooltipLegend>
-      {HAZARD_LEVELS.map((level) => (
-        <TooltipLegendRow key={level.key}>
-          <TooltipLegendSwatch $color={level.color} />
-          <TooltipLegendBody>
-            <TooltipLegendNameRow>
-              <TooltipLegendNameText>{level.name}</TooltipLegendNameText>
-              <TooltipLegendRange>{level.range}</TooltipLegendRange>
-            </TooltipLegendNameRow>
-            <TooltipLegendDesc>{level.description}</TooltipLegendDesc>
-          </TooltipLegendBody>
-        </TooltipLegendRow>
-      ))}
-    </TooltipLegend>
-  </TooltipLegendContainer>
-);
+function buildHazardLevels(stats) {
+  const { min, max } = stats ?? {};
+  if (typeof min !== "number" || typeof max !== "number" || max <= min) {
+    return HAZARD_LEVEL_META.map((level) => ({ ...level, range: "—" }));
+  }
+  const step = (max - min) / 5;
+  const edge = (i) => min + step * i;
+  return HAZARD_LEVEL_META.map((level, i) => ({
+    ...level,
+    range: `${edge(4 - i).toFixed(3)} – ${edge(5 - i).toFixed(3)}`,
+  }));
+}
 
 function buildRouteIdToName(railRoute) {
   const map = {};
@@ -250,6 +235,34 @@ export default function FloodRiskInfoPanel({
   const idToName = useMemo(() => buildRouteIdToName(railRoute), [railRoute]);
   const [top5Tab, setTop5Tab] = useState("station");
   const hazardStats = dataSummary?.hazardStats;
+
+  const hazardLevels = useMemo(
+    () => buildHazardLevels(hazardStats),
+    [hazardStats],
+  );
+
+  const hazardLevelsTooltip = (
+    <TooltipLegendContainer>
+      <TooltipLegendIntro>
+        Hazard index is split into 5 equal-width bins from Very High (most
+        at-risk) to Very Low. Hover any level to read its description.
+      </TooltipLegendIntro>
+      <TooltipLegend>
+        {hazardLevels.map((level) => (
+          <TooltipLegendRow key={level.key}>
+            <TooltipLegendSwatch $color={level.color} />
+            <TooltipLegendBody>
+              <TooltipLegendNameRow>
+                <TooltipLegendNameText>{level.name}</TooltipLegendNameText>
+                <TooltipLegendRange>{level.range}</TooltipLegendRange>
+              </TooltipLegendNameRow>
+              <TooltipLegendDesc>{level.description}</TooltipLegendDesc>
+            </TooltipLegendBody>
+          </TooltipLegendRow>
+        ))}
+      </TooltipLegend>
+    </TooltipLegendContainer>
+  );
   const hazardStationLevels = dataSummary?.hazardStationLevels;
   const stationProfile = dataSummary?.stationProfileData;
   const canResetStation = Boolean(stationProfile) || profileLoading;
@@ -414,7 +427,7 @@ export default function FloodRiskInfoPanel({
         )}
       </InfoSection>
 
-      <InfoSection title="Hazard Score Levels" infoText={HAZARD_LEVELS_TOOLTIP}>
+      <InfoSection title="Hazard Score Levels" infoText={hazardLevelsTooltip}>
 
         {(highestStation || lowestStation) && (
           <ExtremesSection>

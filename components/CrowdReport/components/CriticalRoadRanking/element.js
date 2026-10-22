@@ -8,8 +8,6 @@ export const RankingCard = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  height: 100%;
-  min-height: 420px;
 `;
 
 export const RankingTitle = styled.h3`
@@ -52,11 +50,13 @@ export const RoadListItem = styled.div`
   padding: 0.5rem 0.625rem;
   border-radius: 0.375rem;
   cursor: pointer;
-  transition: background-color 0.15s;
-  background: ${({ $active }) => ($active ? "#ede9fe" : "transparent")};
+  transition: background-color 0.25s;
+  background: ${({ $active, $flash }) =>
+    $flash ? "#fde68a" : $active ? "#ede9fe" : "transparent"};
 
   &:hover {
-    background: ${({ $active }) => ($active ? "#ede9fe" : "#f5f5f6")};
+    background: ${({ $active, $flash }) =>
+      $flash ? "#fde68a" : $active ? "#ede9fe" : "#f5f5f6"};
   }
 `;
 
@@ -95,4 +95,11 @@ export const RoadCountFooter = styled.div`
   text-align: right;
   padding-top: 0.5rem;
   border-top: 1px solid #f3f4f6;
+`;
+
+export const RoadEmpty = styled.div`
+  color: #9ca3af;
+  font-size: 0.8125rem;
+  text-align: center;
+  padding: 2rem 0;
 `;
