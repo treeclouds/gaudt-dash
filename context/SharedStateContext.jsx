@@ -1,5 +1,5 @@
 // context/SharedStateContext.js
-import { BASE_URL_DENSITY, BASE_URL_DEV } from "@/api/saga";
+import { BASE_URL_DENSITY2, BASE_URL_DEV } from "@/api/saga";
 import React, { createContext, useState, useContext, useEffect } from "react";
 import Cookies from "universal-cookie";
 
@@ -31,7 +31,7 @@ export const SharedStateProvider = ({ children }) => {
         // Second request for user ID
         try {
           const userIDgenerate = await fetch(
-            `${BASE_URL_DENSITY}/crowd/generate_user_id`,
+            `${BASE_URL_DENSITY2}/crowd/generate_user_id`,
           );
           const response = await userIDgenerate.text();
           if (response) {

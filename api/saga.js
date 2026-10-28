@@ -10,10 +10,6 @@ export const BASE_URL_DENSITY = "https://api-dev.gaudt.org";
 export const BASE_URL_DENSITY2 = "https://api-dev2.gaudt.org";
 export const BASE_URL_NEW = "https://api2.gaudt.org";
 // export const BASE_URL_DENSITY = 'http://ec2-13-229-199-247.ap-southeast-1.compute.amazonaws.com'
-// export const BASE_URL_CROWD =
-//   "https://caiimku6342pzggdv3sizefq6q0ynweu.lambda-url.ap-southeast-1.on.aws";
-
-export const BASE_URL_CROWD = "https://api-dev2.gaudt.org";
 
 export async function getDataAffordability() {
   return new Promise(async (resolve) => {
@@ -1027,7 +1023,7 @@ export async function getSimulationVaranasiOnlyScoreFunction(
 export async function postCrowdFlowRateFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_CROWD}/crowd/flow_rate`, payload, {
+      .post(`${BASE_URL_DENSITY2}/crowd/flow_rate`, payload, {
         headers: {
           "Content-Type": "multipart/form-data", // Let Axios set the boundary
         },
@@ -1044,7 +1040,7 @@ export async function postCrowdFlowRateFunction(payload) {
 export async function getTravelModeCrowdFlowFunction() {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_CROWD}/crowd/retrieve_travel_mode`)
+      .get(`${BASE_URL_DENSITY2}/crowd/retrieve_travel_mode`)
       .then((res) => {
         resolve(res);
       })
@@ -1057,7 +1053,7 @@ export async function getTravelModeCrowdFlowFunction() {
 export async function postCrowdVelocityFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_CROWD}/crowd/velocity`, payload, {
+      .post(`${BASE_URL_DENSITY2}/crowd/velocity`, payload, {
         headers: {
           "Content-Type": "multipart/form-data", // Let Axios set the boundary
         },
@@ -1074,7 +1070,7 @@ export async function postCrowdVelocityFunction(payload) {
 export async function postCrowdDensityFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_CROWD}/crowd/density`, payload, {
+      .post(`${BASE_URL_DENSITY2}/crowd/density`, payload, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -1091,7 +1087,7 @@ export async function postCrowdDensityFunction(payload) {
 export async function postCrowdPressureFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_CROWD}/crowd/pressure`, payload, {
+      .post(`${BASE_URL_DENSITY2}/crowd/pressure`, payload, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -1120,7 +1116,7 @@ export async function postThroughputeffFunction(param) {
 export async function postCrowdShockWaveFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_CROWD}/crowd/shockwave `, payload, {
+      .post(`${BASE_URL_DENSITY2}/crowd/shockwave `, payload, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -1137,7 +1133,7 @@ export async function postCrowdShockWaveFunction(payload) {
 export async function postThroughputEfficiencyFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_CROWD}/crowd/throughput_efficiency `, payload, {
+      .post(`${BASE_URL_DENSITY2}/crowd/throughput_efficiency `, payload, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -1154,7 +1150,7 @@ export async function postThroughputEfficiencyFunction(payload) {
 export async function getUserFilterParameter(payload) {
   try {
     const res = await axios.post(
-      `${BASE_URL_CROWD}/crowd/retrieve_user_filters_parameters`,
+      `${BASE_URL_DENSITY2}/crowd/retrieve_user_filters_parameters`,
       payload,
       {
         headers: {
@@ -1171,7 +1167,7 @@ export async function getUserFilterParameter(payload) {
 export async function getRoadGeometryFunction(roadName) {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_CROWD}/crowd/road_geometry`, {
+      .get(`${BASE_URL_DENSITY2}/crowd/road_geometry`, {
         params: { road_name: roadName },
       })
       .then((res) => resolve(res))
@@ -1182,7 +1178,7 @@ export async function getRoadGeometryFunction(roadName) {
 export async function getUserIDFunction() {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_CROWD}/crowd/generate_user_id`)
+      .get(`${BASE_URL_DENSITY2}/crowd/generate_user_id`)
       .then((res) => {
         resolve(res);
       })
@@ -1195,7 +1191,7 @@ export async function getUserIDFunction() {
 export async function getCrowdRoadNameFunctions() {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_CROWD}/crowd/road_names`)
+      .get(`${BASE_URL_DENSITY2}/crowd/road_names`)
       .then((res) => {
         resolve(res);
       })
@@ -1442,7 +1438,7 @@ export async function postIntegratedStationLevelsFunction(param) {
 export async function postAverageMetricsFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DENSITY}/report/average_metrics`, param)
+      .post(`${BASE_URL_DENSITY2}/report/average_metrics`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1455,7 +1451,7 @@ export async function postAverageMetricsFunction(param) {
 export async function postSpeedDistributionFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DENSITY}/report/speed_distribution`, param)
+      .post(`${BASE_URL_DENSITY2}/report/speed_distribution`, param)
       .then((res) => {
         resolve(res);
       })

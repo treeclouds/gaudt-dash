@@ -16,7 +16,6 @@ import VaranasiOverlayMap from "../VaranasiOverlayMap";
 const AccessibilityMenu = () => {
   const [outlineGeo, setOutlineGeo] = useState(null);
   const [isGeojsonReady, setIsGeojsonReady] = useState(false);
-  const [miniReload, setMiniReload] = useState(false);
   const { sharedValue, cityDetail } = useSharedState();
   const [userClickMap, setUserClickMap] = useState(false);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
@@ -89,7 +88,7 @@ const AccessibilityMenu = () => {
     return () => {
       fetchDataBasedOnZoom.cancel();
     };
-  }, [miniReload, zoom]);
+  }, [sharedValue, zoom]);
 
   const [hoveredFeature, setHoveredFeature] = useState(null);
 
@@ -232,14 +231,19 @@ const AccessibilityMenu = () => {
       Array.isArray(cityDetail.coordinates) &&
       cityDetail.coordinates.length >= 2
     ) {
+      const [latitude, longitude] = cityDetail.coordinates;
+      const nextZoom = sharedValue === "ind-varanasi" ? 13 : 10;
+
       setViewport((prevViewport) => ({
         ...prevViewport,
-        latitude: cityDetail.coordinates[0],
-        longitude: cityDetail.coordinates[1],
-        zoom: sharedValue === "ind-varanasi" ? 13 : 10,
+        latitude,
+        longitude,
+        zoom: nextZoom,
       }));
 
-      setMiniReload((prevReload) => !prevReload); // More common toggle approach
+      mapRef.current
+        ?.getMap()
+        ?.flyTo({ center: [longitude, latitude], zoom: nextZoom, duration: 0 });
     }
   }, [sharedValue, cityDetail]);
 
@@ -594,18 +598,21 @@ const AccessibilityMenu = () => {
     if (!geojsonData) return;
     if (hasSetDefault.current) return;
     hasSetDefault.current = true;
-    fetchAndSetDefault("id_1770", setPolygonStart, setGlobalAreaA);
-    fetchAndSetDefault("id_1424", setPolygonEnd, setGlobalAreaB);
+
+    if (sharedValue === "kuala_lumpur") {
+      fetchAndSetDefault("TAMAN BUNGA", setPolygonStart, setGlobalAreaA);
+      fetchAndSetDefault("PULAPOL", setPolygonEnd, setGlobalAreaB);
+    } else if (sharedValue === "singapore") {
+      fetchAndSetDefault("VICTORIA", setPolygonStart, setGlobalAreaA);
+      fetchAndSetDefault("CHINATOWN", setPolygonEnd, setGlobalAreaB);
+    } else if (sharedValue === "ind-varanasi") {
+      fetchAndSetDefault("id_1770", setPolygonStart, setGlobalAreaA);
+      fetchAndSetDefault("id_1424", setPolygonEnd, setGlobalAreaB);
+    }
   }, [geojsonData, sharedValue]);
   return (
     <>
-      <div>
-        {miniReload ? (
-          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
-        ) : (
-          commonMapView
-        )}
-      </div>
+      <div>{commonMapView}</div>
 
       <SummarySingapore globalAreaA={globalAreaA} globalAreaB={globalAreaB} />
 
