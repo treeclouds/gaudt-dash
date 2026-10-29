@@ -24,6 +24,7 @@ import {
   postAverageMetricsFunction,
   postSpeedDistributionFunction,
   postRoadRiskRankingByNameFunction,
+  postRoadRiskRankingMapFunction,
 } from "../../api/saga";
 import { useSharedState } from "../../context/SharedStateContext";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
@@ -185,8 +186,8 @@ const DUMMY_LINE = {
 const DEFAULT_THRESHOLDS = {
   // Crowd Flow
   low_flow_threshold: "100",
-  moderate_flow_threshold: "300",
-  high_flow_threshold: "500",
+  moderate_flow_threshold: "200",
+  high_flow_threshold: "300",
   // Crowd Pressure
   low_density_threshold: "",
   high_density_threshold: "",
@@ -208,7 +209,7 @@ const formatRiskScore = (score) => {
 const normalizeRoadRanking = (data) => {
   const list = Array.isArray(data)
     ? data
-    : data?.top_roads ?? data?.ranking ?? data?.roads ?? [];
+    : (data?.top_roads ?? data?.ranking ?? data?.roads ?? []);
 
   return list.map((item, index) => {
     const name =
@@ -241,8 +242,46 @@ const CrowdFlowRate = ({ parameterPage }) => {
     useState(false);
   const [roadRanking, setRoadRanking] = useState([]);
   const [roadRankingLoading, setRoadRankingLoading] = useState(false);
+  const [roadRiskMap, setRoadRiskMap] = useState(null);
+  const [roadRiskMapLoading, setRoadRiskMapLoading] = useState(false);
 
   const dateOptions = generateDateOptions(2025, 2);
+
+  const loadRoadRiskMap = async (formData) => {
+    setRoadRiskMapLoading(true);
+    try {
+      const result = await postRoadRiskRankingMapFunction(formData);
+      if (result?.data?.type === "FeatureCollection") {
+        setRoadRiskMap(result.data);
+      } else {
+        console.error("Unexpected road risk map response:", result);
+      }
+    } catch (error) {
+      console.error("Error fetching road risk map:", error);
+    } finally {
+      setRoadRiskMapLoading(false);
+    }
+  };
+
+  // Only /report/road_risk_ranking consumes the threshold params — its response
+  // metadata carries the score_weights they drive. The other three endpoints
+  // take start_date / end_date / travel_mode only, so they get their own body.
+  const buildFormData = (withThresholds = false) => {
+    const fd = new FormData();
+    fd.append("start_date", selectedFirstDate);
+    fd.append("end_date", selectedSecondDate);
+    fd.append("travel_mode", selectedTravelMode);
+
+    if (withThresholds) {
+      Object.entries(thresholds).forEach(([key, value]) => {
+        if (value !== "" && value !== null && value !== undefined) {
+          fd.append(key, value);
+        }
+      });
+    }
+
+    return fd;
+  };
 
   const handleGenerate = async () => {
     setIsLoading(true);
@@ -251,22 +290,13 @@ const CrowdFlowRate = ({ parameterPage }) => {
     setRoadRankingLoading(true);
 
     try {
-      const formData = new FormData();
-      formData.append("start_date", selectedFirstDate);
-      formData.append("end_date", selectedSecondDate);
-      formData.append("travel_mode", selectedTravelMode);
-
-      // Optional thresholds — only send the ones the user filled in
-      Object.entries(thresholds).forEach(([key, value]) => {
-        if (value !== "" && value !== null && value !== undefined) {
-          formData.append(key, value);
-        }
-      });
+      // Map layer runs on its own track — see loadRoadRiskMap.
+      loadRoadRiskMap(buildFormData(true));
 
       const [metricsRes, speedRes, roadRes] = await Promise.all([
-        postAverageMetricsFunction(formData),
-        postSpeedDistributionFunction(formData),
-        postRoadRiskRankingByNameFunction(formData),
+        postAverageMetricsFunction(buildFormData()),
+        postSpeedDistributionFunction(buildFormData()),
+        postRoadRiskRankingByNameFunction(buildFormData()),
       ]);
 
       if (metricsRes?.data) {
@@ -354,7 +384,10 @@ const CrowdFlowRate = ({ parameterPage }) => {
 
       {/* === Full-width map (like CrowdFlowRate) === */}
       <MapContainer>
-        <FlowReportMap />
+        <FlowReportMap
+          riskData={roadRiskMap}
+          riskLoading={roadRiskMapLoading}
+        />
       </MapContainer>
 
       {/* === Fixed right sidebar (like CrowdFlowRate Summary) === */}
@@ -425,7 +458,6 @@ const CrowdFlowRate = ({ parameterPage }) => {
 
         <ThroughputGraph echartData={DUMMY_THROUGHPUT} />
       </ReportSidebar>
-
     </>
   );
 };
