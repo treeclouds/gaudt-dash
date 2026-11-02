@@ -39,20 +39,20 @@ const Summary = ({ direction, direction2 }) => {
     const avgSpeed =
       totalTimeMinutes > 0 ? totalDistance / (totalTimeMinutes / 60) : 0;
 
-    const arriveTimeUTC = routeData.EndTimeUTC || "";
+    // EndTime is a Unix timestamp in milliseconds, e.g. 1793611715026.
+    // Render it as a clock time so it reads as an arrival time.
+    const formatEndTime = (value) => {
+      if (value === null || value === undefined || value === "") return "";
 
-    let etaTime = "";
-    if (arriveTimeUTC) {
-      const date = new Date(arriveTimeUTC);
+      const numeric = Number(value);
+      const date = new Date(Number.isFinite(numeric) ? numeric : value);
+      if (Number.isNaN(date.getTime())) return "";
 
-      // Convert UTC to local timezone (browser automatically handles this)
-      etaTime = date.toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-        timeZone: "UTC", // Force UTC
-      });
-    }
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    };
+
+    const etaTime = formatEndTime(routeData.EndTime);
 
     return {
       distance: totalDistance.toFixed(2),

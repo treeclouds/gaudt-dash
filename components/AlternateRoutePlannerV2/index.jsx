@@ -47,6 +47,8 @@ const RoadPlanner = () => {
   const [esriRoute, setEsriRoute] = useState(null); // V3 ESRI route
   const [esriIconMap, setEsriIconMap] = useState(null); // V3 ESRI icon map
   const [summaryEsriSection, setSummaryEsriSection] = useState([]); // V3 ESRI summary
+  const [summaryLoading, setSummaryLoading] = useState(true); // V2 DT/DTA in flight
+  const [esriLoading, setEsriLoading] = useState(true); // V3 DTAC in flight
 
   const resetMapStates = () => {
     setDirection(null);
@@ -59,6 +61,8 @@ const RoadPlanner = () => {
     setEsriIconMap(null);
     setSummaryEsriSection([]);
     setThroughputeff(null);
+    setSummaryLoading(true);
+    setEsriLoading(true);
   };
   const handleMapClick = (event) => {
     setIsClick(true);
@@ -103,6 +107,7 @@ const RoadPlanner = () => {
       resetMapStates();
       // Fetch V2 API (existing/stable)
       const fetchV2Routes = async () => {
+        setSummaryLoading(true);
         try {
           const payload = {
             city: sharedValue,
@@ -132,11 +137,14 @@ const RoadPlanner = () => {
           setSummarySection(drivingResult?.data);
         } catch (err) {
           console.error("❌ V2 Error:", err);
+        } finally {
+          if (isMounted) setSummaryLoading(false);
         }
       };
 
       // Fetch V3 API (new ESRI)
       const fetchV3EsriRoute = async () => {
+        setEsriLoading(true);
         try {
           const payload = {
             city: sharedValue,
@@ -167,6 +175,8 @@ const RoadPlanner = () => {
           setSummaryEsriSection(esriResult?.data);
         } catch (err) {
           console.error("❌ V3 ESRI Error:", err);
+        } finally {
+          if (isMounted) setEsriLoading(false);
         }
       };
 
@@ -655,6 +665,8 @@ const RoadPlanner = () => {
           setFilter={setFilter}
           summarySection={summarySection}
           summaryEsriSection={summaryEsriSection}
+          summaryLoading={summaryLoading}
+          esriLoading={esriLoading}
         />
       ) : (
         <EmptyContent />
