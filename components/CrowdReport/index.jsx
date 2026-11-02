@@ -9,6 +9,8 @@ import {
 import DateRangeIcon from "@mui/icons-material/DateRange";
 import { generateDateOptions } from "../../utils/formatter";
 import SearchDropdownGlobal from "../global/SearchDropdown";
+import { MapOverlayDropdown } from "../global/elements";
+import { useRoadNameOptions } from "../../hooks/useRoadNameOptions";
 import ButtonNK from "@/components/global/ButtonGlobal";
 import FlowStatCard from "./components/FlowStatCard";
 import FlowBoxplot from "./components/FlowBoxplot";
@@ -25,6 +27,7 @@ import {
   postSpeedDistributionFunction,
   postRoadRiskRankingByNameFunction,
   postRoadRiskRankingMapFunction,
+  getRoadGeometryFunction,
 } from "../../api/saga";
 import { useSharedState } from "../../context/SharedStateContext";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
@@ -245,7 +248,45 @@ const CrowdFlowRate = ({ parameterPage }) => {
   const [roadRiskMap, setRoadRiskMap] = useState(null);
   const [roadRiskMapLoading, setRoadRiskMapLoading] = useState(false);
 
+  // Map road picker — standalone, unrelated to Critical Road Ranking.
+  const { options: roadNameOptions } = useRoadNameOptions();
+  const [mapRoadName, setMapRoadName] = useState(null);
+  const [roadGeometry, setRoadGeometry] = useState(null);
+  const [isLoadingGeometry, setIsLoadingGeometry] = useState(false);
+
   const dateOptions = generateDateOptions(2025, 2);
+
+  useEffect(() => {
+    if (!mapRoadName) return;
+
+    let cancelled = false;
+
+    const fetchRoadGeometry = async () => {
+      setIsLoadingGeometry(true);
+      setRoadGeometry(null);
+      try {
+        const result = await getRoadGeometryFunction(mapRoadName);
+        if (cancelled) return;
+        if (result?.data?.type === "FeatureCollection") {
+          setRoadGeometry(result.data);
+        } else {
+          console.error("Unexpected road geometry response:", result);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Error fetching road geometry:", error);
+        }
+      } finally {
+        if (!cancelled) setIsLoadingGeometry(false);
+      }
+    };
+
+    fetchRoadGeometry();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mapRoadName]);
 
   const loadRoadRiskMap = async (formData) => {
     setRoadRiskMapLoading(true);
@@ -353,6 +394,14 @@ const CrowdFlowRate = ({ parameterPage }) => {
   return (
     <>
       <Wrapper>
+        <MapOverlayDropdown>
+          <SearchDropdownGlobal
+            options={roadNameOptions}
+            selectedValue={mapRoadName}
+            onSelect={setMapRoadName}
+            placeholder="Select Road Name"
+          />
+        </MapOverlayDropdown>
         <SearchDropdownGlobal
           leadingIcon={<DateRangeIcon />}
           options={dateOptions}
@@ -387,6 +436,8 @@ const CrowdFlowRate = ({ parameterPage }) => {
         <FlowReportMap
           riskData={roadRiskMap}
           riskLoading={roadRiskMapLoading}
+          roadGeometry={roadGeometry}
+          roadGeometryLoading={isLoadingGeometry}
         />
       </MapContainer>
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Map, {
   NavigationControl,
   FullscreenControl,
@@ -6,7 +6,12 @@ import Map, {
   Layer,
 } from "react-map-gl";
 import { useSharedState } from "../../../../context/SharedStateContext";
-import { OutlineBoundaryGlobal } from "@/utils/formatter";
+import {
+  OutlineBoundaryGlobal,
+  RoadGeometryLayerSearchResult,
+  LoadingGeometryLayer,
+} from "@/utils/formatter";
+import useRoadFlyTo from "@/utils/useFlyTo";
 import {
   MapCard,
   MapArea,
@@ -45,9 +50,19 @@ const RISK_LEGEND = [
  * Props:
  *  - riskData: GeoJSON FeatureCollection | null
  *  - riskLoading: boolean
+ *  - roadGeometry: GeoJSON FeatureCollection of the selected road | null
+ *  - roadGeometryLoading: boolean
  */
-const FlowReportMap = ({ riskData, riskLoading = false }) => {
+const FlowReportMap = ({
+  riskData,
+  riskLoading = false,
+  roadGeometry,
+  roadGeometryLoading = false,
+}) => {
   const { sharedValue, cityDetail } = useSharedState();
+
+  const mapRef = useRef(null);
+  const { flyToRoad } = useRoadFlyTo(mapRef);
 
   const [viewport, setViewport] = useState({
     latitude: -6.17468,
@@ -72,6 +87,12 @@ const FlowReportMap = ({ riskData, riskLoading = false }) => {
     }
   }, [sharedValue, cityDetail]);
 
+  // Fly to the picked road once its geometry lands.
+  useEffect(() => {
+    if (!roadGeometry) return;
+    flyToRoad(roadGeometry);
+  }, [roadGeometry, flyToRoad]);
+
   const hasRiskData = Boolean(
     riskData &&
       Array.isArray(riskData.features) &&
@@ -80,6 +101,7 @@ const FlowReportMap = ({ riskData, riskLoading = false }) => {
 
   const commonMapView = (
     <Map
+      ref={mapRef}
       initialViewState={{
         longitude: viewport.longitude,
         latitude: viewport.latitude,
@@ -153,6 +175,10 @@ const FlowReportMap = ({ riskData, riskLoading = false }) => {
           />
         </Source>
       )}
+
+      {/* Road picked from the "Select Road Name" dropdown. */}
+      <RoadGeometryLayerSearchResult roadGeometry={roadGeometry} />
+      {roadGeometryLoading && <LoadingGeometryLayer />}
     </Map>
   );
 
