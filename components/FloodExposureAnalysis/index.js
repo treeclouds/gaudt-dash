@@ -23,13 +23,17 @@ import FmdGoodIcon from "@mui/icons-material/FmdGood";
 import { useSharedState } from "../../context/SharedStateContext";
 import FloodRiskInfoPanel from "./components/FloodRiskInfoPanel";
 import RasterLegend from "./components/RasterLegend";
+import RailLegend from "./components/RailLegend";
 import ViewToggle from "./components/ViewToggle";
 import DataLayerToggles from "./components/DataLayerToggles";
 import GoogleAddressSearch from "../global/GoogleAddressSearch";
 import { LoadingGeometryLayer } from "../../utils/formatter";
 import {
-  RAIL_ROUTE_COLORS,
+  buildTransitModeMatch,
   DEFAULT_RAIL_COLOR,
+  RAIL_LEGEND,
+  RISK_LEVEL_LEGEND,
+  RISK_LEVEL_RAMP,
   colorExposure,
   EXPOSURE_CONFIG,
 } from "./constants";
@@ -54,8 +58,10 @@ const FloodHazardAnalysis = ({ parameter }) => {
   const [railBufferVisible, setRailBufferVisible] = useState(true);
 
   // These toggles exist only in the Data Layers view — Risk Analysis keeps its current look.
-  const showRailLine = showTransit && (viewMode === "hazard" || railLineVisible);
-  const showRailStop = showTransit && (viewMode === "hazard" || railStopVisible);
+  const showRailLine =
+    showTransit && (viewMode === "hazard" || railLineVisible);
+  const showRailStop =
+    showTransit && (viewMode === "hazard" || railStopVisible);
   const showRailBuffer = viewMode === "railBuffer" && railBufferVisible;
 
   const [selectedPlace, setSelectedPlace] = useState(null);
@@ -346,7 +352,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
           borderRadius: "5px 5px 0 0",
         }}
       />
-
       {viewMode === "railBuffer" && (
         <div
           style={{
@@ -380,7 +385,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
           />
         </div>
       )}
-
       <Source id="exposure-raster" type="raster" url={exposureTilejsonUrl}>
         <Layer
           id="exposure-raster-layer"
@@ -395,7 +399,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
           }}
         />
       </Source>
-
       {railRoute && (
         <Source id="rail-route" type="geojson" data={railRoute}>
           <Layer
@@ -413,7 +416,10 @@ const FloodHazardAnalysis = ({ parameter }) => {
                   : [
                       "match",
                       ["get", "route_long"],
-                      ...Object.entries(RAIL_ROUTE_COLORS).flat(),
+                      ...buildTransitModeMatch(
+                        railRoute.features,
+                        "route_long",
+                      ),
                       DEFAULT_RAIL_COLOR,
                     ],
               "line-width": viewMode === "hazard" ? 2 : 7,
@@ -421,7 +427,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
           />
         </Source>
       )}
-
       {railBuffer && (
         <Source id="rail-buffer" type="geojson" data={railBuffer}>
           <Layer
@@ -434,7 +439,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
               "fill-color": [
                 "match",
                 ["get", "route_long"],
-                ...Object.entries(RAIL_ROUTE_COLORS).flat(),
+                ...buildTransitModeMatch(railBuffer.features, "route_long"),
                 DEFAULT_RAIL_COLOR,
               ],
               "fill-opacity": 0,
@@ -450,7 +455,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
               "line-color": [
                 "match",
                 ["get", "route_long"],
-                ...Object.entries(RAIL_ROUTE_COLORS).flat(),
+                ...buildTransitModeMatch(railBuffer.features, "route_long"),
                 DEFAULT_RAIL_COLOR,
               ],
               "line-width": 2,
@@ -482,7 +487,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
                       "interpolate",
                       ["linear"],
                       ["get", "exposure"],
-                      ...colorExposure.flatMap(({ value, color }) => [
+                      ...RISK_LEVEL_RAMP.flatMap(({ value, color }) => [
                         value,
                         color,
                       ]),
@@ -494,14 +499,21 @@ const FloodHazardAnalysis = ({ parameter }) => {
           />
         </Source>
       )}
-
-      <RasterLegend
-        colorScale={colorExposure}
-        title="Exposure Index"
-        checked={exposureVisible}
-        onToggle={() => setExposureVisible((v) => !v)}
-      />
-
+      {viewMode === "railBuffer" ? (
+        <RailLegend
+          items={RAIL_LEGEND}
+          title="Transit Lines"
+          riskItems={RISK_LEVEL_LEGEND}
+          riskTitle="Rail Stop Levels"
+        />
+      ) : (
+        <RasterLegend
+          colorScale={colorExposure}
+          title="Exposure Index"
+          checked={exposureVisible}
+          onToggle={() => setExposureVisible((v) => !v)}
+        />
+      )}
       {showTransit && selectedRailStop && (
         <>
           <Marker
@@ -531,7 +543,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
           </Popup>
         </>
       )}
-
       {showTransit && selectedStopCircle && (
         <Source id="rail-stop-radius" type="geojson" data={selectedStopCircle}>
           <Layer
@@ -553,7 +564,6 @@ const FloodHazardAnalysis = ({ parameter }) => {
           />
         </Source>
       )}
-
       {selectedPlace && (
         <>
           <Marker

@@ -1,3 +1,5 @@
+import { RISK_LEVEL_COLORS } from "../../utils/config";
+
 // Hazard index domain — matches /haz/hazard_stats and the hazard_boundary grid for Kuala Lumpur.
 const HAZARD_MIN = 0.739225;
 const HAZARD_MAX = 0.985841;
@@ -8,43 +10,40 @@ export const colorHazard = YLORBR_HEX.map((color, i) => ({
   color,
 }));
 
-export const ROUTE_COLORS = [
-  "#e6194b",
-  "#3cb44b",
-  "#ffe119",
-  "#4363d8",
-  "#f58231",
-  "#911eb4",
-  "#46f0f0",
-  "#f032e6",
-  "#bcf60c",
-  "#fabebe",
-  "#008080",
-  "#e6beff",
-  "#9a6324",
-  "#fffac8",
-  "#800000",
-  "#aaffc3",
-];
+export const TRANSIT_MODE_COLORS = {
+  MRT: "#1E40AF",
+  LRT: "#0891B2",
+  Monorail: "#7C3AED",
+  BRT: "#64748B",
+};
 
-export function buildCategoricalMatch(features, prop, palette = ROUTE_COLORS) {
+export function getTransitMode(value) {
+  if (typeof value !== "string") return null;
+  const upper = value.toUpperCase();
+  if (upper.startsWith("MRT") || upper === "KGL" || upper === "PYL") return "MRT";
+  if (
+    upper.startsWith("LRT") ||
+    upper === "AG" ||
+    upper === "KJ" ||
+    upper === "PH" ||
+    upper === "SA"
+  )
+    return "LRT";
+  if (upper.startsWith("MONORAIL") || upper === "MR") return "Monorail";
+  if (upper.startsWith("BRT")) return "BRT";
+  return null;
+}
+
+export function buildTransitModeMatch(features, prop, colors = TRANSIT_MODE_COLORS) {
   if (!features?.length) return [];
   const unique = [
     ...new Set(features.map((f) => f.properties?.[prop]).filter(Boolean)),
   ];
-  return unique.flatMap((value, i) => [value, palette[i % palette.length]]);
+  return unique.flatMap((value) => {
+    const mode = getTransitMode(value);
+    return mode ? [value, colors[mode]] : [];
+  });
 }
-
-export const RAIL_ROUTE_COLORS = {
-  "LRT Ampang Line": "#B5D3A5",
-  "BRT Sunway Line": "#D0B99B",
-  "LRT Kelana Jaya Line": "#F8DF8A",
-  "MRT Kajang Line": "#97C9C4",
-  "KL Monorail Line": "#C297D6",
-  "LRT Sri Petaling Line": "#E093B0",
-  "MRT Putrajaya Line": "#9CD3F8",
-  "LRT Shah Alam Line": "#DFE67E",
-};
 
 export const ROUTE_NAME_ALIASES = {
   MRT: "MRT Kajang Line",
@@ -58,9 +57,32 @@ export const ROUTE_NAME_ALIASES = {
 };
 
 export const DEFAULT_RAIL_COLOR = "#1a1a1a";
-export const RAIL_LEGEND = Object.entries(RAIL_ROUTE_COLORS).map(
+export const RAIL_LEGEND = Object.entries(TRANSIT_MODE_COLORS).map(
   ([name, color]) => ({ name, color }),
 );
+
+export { RISK_LEVEL_COLORS };
+
+export const RISK_LEVEL_LEGEND = [
+  { name: "Very Low", color: RISK_LEVEL_COLORS.very_low },
+  { name: "Low", color: RISK_LEVEL_COLORS.low },
+  { name: "Medium", color: RISK_LEVEL_COLORS.medium },
+  { name: "High", color: RISK_LEVEL_COLORS.high },
+  { name: "Very High", color: RISK_LEVEL_COLORS.very_high },
+];
+
+// Spread the 5 risk-level colours evenly across the hazard score range.
+// /haz/railstop has no hazard_level property — only the numeric `hazard` score.
+export const RISK_LEVEL_RAMP = [
+  RISK_LEVEL_COLORS.very_low,
+  RISK_LEVEL_COLORS.low,
+  RISK_LEVEL_COLORS.medium,
+  RISK_LEVEL_COLORS.high,
+  RISK_LEVEL_COLORS.very_high,
+].map((color, i, arr) => ({
+  value: HAZARD_MIN + (i / (arr.length - 1)) * (HAZARD_MAX - HAZARD_MIN),
+  color,
+}));
 
 export const SLOPE_CONFIG = {
   label: "Slope",

@@ -3,10 +3,12 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import { CustomTooltip } from "../../../utils/formatter";
 import {
-  RAIL_ROUTE_COLORS,
+  TRANSIT_MODE_COLORS,
+  getTransitMode,
   ROUTE_NAME_ALIASES,
   DEFAULT_RAIL_COLOR,
   colorHazard,
+  RISK_LEVEL_COLORS,
 } from "../constants";
 import {
   PanelWrapper,
@@ -115,31 +117,31 @@ const HAZARD_LEVEL_META = [
   {
     key: "very_high",
     name: "Very High",
-    color: "#993404",
+    color: RISK_LEVEL_COLORS.very_high,
     description: "Highest flood hazard — areas most likely to flood",
   },
   {
     key: "high",
     name: "High",
-    color: "#d95f0e",
+    color: RISK_LEVEL_COLORS.high,
     description: "High flood hazard",
   },
   {
     key: "medium",
     name: "Medium",
-    color: "#fd8d3c",
+    color: RISK_LEVEL_COLORS.medium,
     description: "Moderate flood hazard",
   },
   {
     key: "low",
     name: "Low",
-    color: "#fec44f",
+    color: RISK_LEVEL_COLORS.low,
     description: "Low flood hazard",
   },
   {
     key: "very_low",
     name: "Very Low",
-    color: "#fff7bc",
+    color: RISK_LEVEL_COLORS.very_low,
     description: "Lowest flood hazard — areas least likely to flood",
   },
 ];
@@ -175,9 +177,11 @@ const colorForRouteId = (routeId, idToName) => {
     fromGeo,
     ROUTE_NAME_ALIASES[fromGeo],
     ROUTE_NAME_ALIASES[routeId],
+    routeId,
   ];
   for (const name of candidates) {
-    if (name && RAIL_ROUTE_COLORS[name]) return RAIL_ROUTE_COLORS[name];
+    const mode = getTransitMode(name);
+    if (mode) return TRANSIT_MODE_COLORS[mode];
   }
   return DEFAULT_RAIL_COLOR;
 };

@@ -229,18 +229,18 @@ export const StationProfileDistance = styled.span`
 `;
 
 const LEVEL_BG = {
-  very_high: "#fbe5d6",
-  high: "#fde2dd",
-  medium: "#fde6d4",
-  low: "#dceaf6",
-  very_low: "#cfe1f0",
+  very_high: "#fce4e4",
+  high: "#fde0e0",
+  medium: "#fee0d2",
+  low: "#fef0d9",
+  very_low: "#fef9e3",
 };
 const LEVEL_TEXT = {
-  very_high: "#993404",
-  high: "#d7301f",
-  medium: "#b45309",
-  low: "#1d6aa6",
-  very_low: "#21618b",
+  very_high: "#BD0026",
+  high: "#F03B20",
+  medium: "#FD8D3C",
+  low: "#FEB24C",
+  very_low: "#FED976",
 };
 
 export const HazardBadge = styled.span`

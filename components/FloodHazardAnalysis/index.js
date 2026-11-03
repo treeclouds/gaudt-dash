@@ -32,11 +32,11 @@ import GoogleAddressSearch from "../global/GoogleAddressSearch";
 import { LoadingGeometryLayer } from "../../utils/formatter";
 import {
   colorHazard,
-  ROUTE_COLORS,
-  buildCategoricalMatch,
-  RAIL_ROUTE_COLORS,
+  buildTransitModeMatch,
   DEFAULT_RAIL_COLOR,
   RAIL_LEGEND,
+  RISK_LEVEL_LEGEND,
+  RISK_LEVEL_RAMP,
   SLOPE_CONFIG,
   colorElevation,
   colorSlope,
@@ -459,10 +459,10 @@ const FloodHazardAnalysis = ({ parameter }) => {
               "line-color":
                 viewMode === "hazard"
                   ? "#1a1a1a"
-                  : [
+                  :                     [
                       "match",
                       ["get", "route_long"],
-                      ...Object.entries(RAIL_ROUTE_COLORS).flat(),
+                      ...buildTransitModeMatch(railRoute.features, "route_long"),
                       DEFAULT_RAIL_COLOR,
                     ],
               "line-width": viewMode === "hazard" ? 2 : 7,
@@ -482,12 +482,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
             paint={{
               "fill-color": [
                 "match",
-                ["get", "route_id"],
-                ...buildCategoricalMatch(
-                  railBuffer.features,
-                  "route_id",
-                  ROUTE_COLORS,
-                ),
+                ["get", "route_long"],
+                ...buildTransitModeMatch(railBuffer.features, "route_long"),
                 "#999999",
               ],
               "fill-opacity": 0,
@@ -502,12 +498,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
             paint={{
               "line-color": [
                 "match",
-                ["get", "route_id"],
-                ...buildCategoricalMatch(
-                  railBuffer.features,
-                  "route_id",
-                  ROUTE_COLORS,
-                ),
+                ["get", "route_long"],
+                ...buildTransitModeMatch(railBuffer.features, "route_long"),
                 "#999999",
               ],
               "line-width": 2,
@@ -539,7 +531,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
                       "interpolate",
                       ["linear"],
                       ["get", "hazard"],
-                      ...colorHazard.flatMap(({ value, color }) => [
+                      ...RISK_LEVEL_RAMP.flatMap(({ value, color }) => [
                         value,
                         color,
                       ]),
@@ -595,7 +587,12 @@ const FloodHazardAnalysis = ({ parameter }) => {
       )}
 
       {viewMode === "railBuffer" && (
-        <RailLegend items={RAIL_LEGEND} title="Transit Lines" />
+        <RailLegend
+          items={RAIL_LEGEND}
+          title="Transit Lines"
+          riskItems={RISK_LEVEL_LEGEND}
+          riskTitle="Rail Stop Levels"
+        />
       )}
 
       {viewMode === "slope" && (

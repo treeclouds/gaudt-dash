@@ -22,13 +22,17 @@ import FmdGoodIcon from "@mui/icons-material/FmdGood";
 import { useSharedState } from "../../context/SharedStateContext";
 import FloodRiskInfoPanel from "./components/FloodRiskInfoPanel";
 import RasterLegend from "./components/RasterLegend";
+import RailLegend from "./components/RailLegend";
 import ViewToggle from "./components/ViewToggle";
 import DataLayerToggles from "./components/DataLayerToggles";
 import GoogleAddressSearch from "../global/GoogleAddressSearch";
 import { LoadingGeometryLayer } from "../../utils/formatter";
 import {
-  RAIL_ROUTE_COLORS,
+  buildTransitModeMatch,
   DEFAULT_RAIL_COLOR,
+  RAIL_LEGEND,
+  RISK_LEVEL_LEGEND,
+  RISK_LEVEL_RAMP,
   colorIntegrated,
   INTEGRATED_CONFIG,
 } from "./constants";
@@ -393,10 +397,10 @@ const FloodIntegratedRiskAnalysis = () => {
               "line-color":
                 viewMode === "hazard"
                   ? "#1a1a1a"
-                  : [
+                  :                     [
                       "match",
                       ["get", "route_long"],
-                      ...Object.entries(RAIL_ROUTE_COLORS).flat(),
+                      ...buildTransitModeMatch(railRoute.features, "route_long"),
                       DEFAULT_RAIL_COLOR,
                     ],
               "line-width": viewMode === "hazard" ? 2 : 7,
@@ -417,7 +421,7 @@ const FloodIntegratedRiskAnalysis = () => {
               "fill-color": [
                 "match",
                 ["get", "route_long"],
-                ...Object.entries(RAIL_ROUTE_COLORS).flat(),
+                ...buildTransitModeMatch(railBuffer.features, "route_long"),
                 DEFAULT_RAIL_COLOR,
               ],
               "fill-opacity": 0,
@@ -433,7 +437,7 @@ const FloodIntegratedRiskAnalysis = () => {
               "line-color": [
                 "match",
                 ["get", "route_long"],
-                ...Object.entries(RAIL_ROUTE_COLORS).flat(),
+                ...buildTransitModeMatch(railBuffer.features, "route_long"),
                 DEFAULT_RAIL_COLOR,
               ],
               "line-width": 2,
@@ -465,7 +469,7 @@ const FloodIntegratedRiskAnalysis = () => {
                       "interpolate",
                       ["linear"],
                       ["get", "integrated"],
-                      ...colorIntegrated.flatMap(({ value, color }) => [
+                      ...RISK_LEVEL_RAMP.flatMap(({ value, color }) => [
                         value,
                         color,
                       ]),
@@ -478,19 +482,22 @@ const FloodIntegratedRiskAnalysis = () => {
         </Source>
       )}
 
-      <RasterLegend
-        colorScale={colorIntegrated}
-        title={INTEGRATED_CONFIG.label}
-        labelMode="ends"
-        checked={integratedVisible}
-        // The integrated raster only renders in Risk Analysis, so its toggle is meaningless
-        // in Data Layers — RasterLegend hides the Switch entirely when onToggle is absent.
-        onToggle={
-          viewMode === "hazard"
-            ? () => setIntegratedVisible((v) => !v)
-            : undefined
-        }
-      />
+      {viewMode === "railBuffer" ? (
+        <RailLegend
+          items={RAIL_LEGEND}
+          title="Transit Lines"
+          riskItems={RISK_LEVEL_LEGEND}
+          riskTitle="Rail Stop Levels"
+        />
+      ) : (
+        <RasterLegend
+          colorScale={colorIntegrated}
+          title={INTEGRATED_CONFIG.label}
+          labelMode="ends"
+          checked={integratedVisible}
+          onToggle={() => setIntegratedVisible((v) => !v)}
+        />
+      )}
 
       {showTransit && selectedRailStop && (
         <>

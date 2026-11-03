@@ -1,3 +1,5 @@
+import { RISK_LEVEL_COLORS } from "../../utils/config";
+
 const TURBO_HEX = [
   "#30123b",
   "#2b8aef",
@@ -27,16 +29,40 @@ export const INTEGRATED_CONFIG = {
   colormap: "turbo",
 };
 
-export const RAIL_ROUTE_COLORS = {
-  "LRT Ampang Line": "#B5D3A5",
-  "BRT Sunway Line": "#D0B99B",
-  "LRT Kelana Jaya Line": "#F8DF8A",
-  "MRT Kajang Line": "#97C9C4",
-  "KL Monorail Line": "#C297D6",
-  "LRT Sri Petaling Line": "#E093B0",
-  "MRT Putrajaya Line": "#9CD3F8",
-  "LRT Shah Alam Line": "#DFE67E",
+export const TRANSIT_MODE_COLORS = {
+  MRT: "#1E40AF",
+  LRT: "#0891B2",
+  Monorail: "#7C3AED",
+  BRT: "#64748B",
 };
+
+export function getTransitMode(value) {
+  if (typeof value !== "string") return null;
+  const upper = value.toUpperCase();
+  if (upper.startsWith("MRT") || upper === "KGL" || upper === "PYL") return "MRT";
+  if (
+    upper.startsWith("LRT") ||
+    upper === "AG" ||
+    upper === "KJ" ||
+    upper === "PH" ||
+    upper === "SA"
+  )
+    return "LRT";
+  if (upper.startsWith("MONORAIL") || upper === "MR") return "Monorail";
+  if (upper.startsWith("BRT")) return "BRT";
+  return null;
+}
+
+export function buildTransitModeMatch(features, prop, colors = TRANSIT_MODE_COLORS) {
+  if (!features?.length) return [];
+  const unique = [
+    ...new Set(features.map((f) => f.properties?.[prop]).filter(Boolean)),
+  ];
+  return unique.flatMap((value) => {
+    const mode = getTransitMode(value);
+    return mode ? [value, colors[mode]] : [];
+  });
+}
 
 export const ROUTE_NAME_ALIASES = {
   KGL: "MRT Kajang Line",
@@ -51,3 +77,30 @@ export const ROUTE_NAME_ALIASES = {
 };
 
 export const DEFAULT_RAIL_COLOR = "#1a1a1a";
+export const RAIL_LEGEND = Object.entries(TRANSIT_MODE_COLORS).map(
+  ([name, color]) => ({ name, color }),
+);
+
+export { RISK_LEVEL_COLORS };
+
+export const RISK_LEVEL_LEGEND = [
+  { name: "Very Low", color: RISK_LEVEL_COLORS.very_low },
+  { name: "Low", color: RISK_LEVEL_COLORS.low },
+  { name: "Medium", color: RISK_LEVEL_COLORS.medium },
+  { name: "High", color: RISK_LEVEL_COLORS.high },
+  { name: "Very High", color: RISK_LEVEL_COLORS.very_high },
+];
+
+// Spread the 5 risk-level colours evenly across the integrated score range.
+// /haz/railstop has no integrated_level — only the numeric `integrated` score.
+export const RISK_LEVEL_RAMP = [
+  RISK_LEVEL_COLORS.very_low,
+  RISK_LEVEL_COLORS.low,
+  RISK_LEVEL_COLORS.medium,
+  RISK_LEVEL_COLORS.high,
+  RISK_LEVEL_COLORS.very_high,
+].map((color, i, arr) => ({
+  value:
+    INTEGRATED_MIN + (i / (arr.length - 1)) * (INTEGRATED_MAX - INTEGRATED_MIN),
+  color,
+}));
