@@ -9,6 +9,7 @@ export const BASE_URL_DEV = "https://api.gaudt.org";
 export const BASE_URL_DENSITY = "https://api-dev.gaudt.org";
 export const BASE_URL_DENSITY2 = "https://api-dev2.gaudt.org";
 export const BASE_URL_NEW = "https://api2.gaudt.org";
+export const BASE_URL_NEW3 = "https://api3.gaudt.org";
 // export const BASE_URL_DENSITY = 'http://ec2-13-229-199-247.ap-southeast-1.compute.amazonaws.com'
 
 export async function getDataAffordability() {
@@ -701,7 +702,7 @@ export async function postVaranasiSimulation(param) {
 export async function postReachabilityFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/servicearea`, param)
+      .post(`${BASE_URL_NEW3}/haz/servicearea`, param)
       .then((res) => {
         resolve(res);
       })
@@ -890,7 +891,7 @@ export async function getAmenitiesGapFunction(payload) {
 export async function postRouteDiversionFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/routediversion`, param)
+      .post(`${BASE_URL_NEW3}/haz/routediversion`, param)
       .then((res) => {
         resolve(res);
       })
@@ -948,7 +949,7 @@ export async function getUserGuideFunction(city, dashboard, f = "pdf") {
 export async function postSpaceSyntaxFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/urban/spacesyntax`, param)
+      .post(`${BASE_URL_NEW3}/urban/spacesyntax`, param)
       .then((res) => {
         resolve(res);
       })
@@ -961,7 +962,7 @@ export async function postSpaceSyntaxFunction(param) {
 export async function postRoutePlannerAlternatifeFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/nkroute_v2`, param)
+      .post(`${BASE_URL_NEW3}/nkroute_v2`, param)
       .then((res) => {
         resolve(res);
       })
@@ -974,7 +975,7 @@ export async function postRoutePlannerAlternatifeFunction(param) {
 export async function postRoutePlannerAlternatifeFunctionV3(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/nkroute_v3`, param)
+      .post(`${BASE_URL_NEW3}/nkroute_v3`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1104,7 +1105,7 @@ export async function postCrowdPressureFunction(payload) {
 export async function postThroughputeffFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/throughputeff`, param)
+      .post(`${BASE_URL_NEW3}/throughputeff`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1219,7 +1220,7 @@ export async function getOutlineVaranasiMapFunction() {
 export async function postHazardBoundaryFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/hazard_boundary`, param)
+      .post(`${BASE_URL_NEW3}/haz/hazard_boundary`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1232,7 +1233,7 @@ export async function postHazardBoundaryFunction(param) {
 export async function postRailRouteFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/railroute`, param)
+      .post(`${BASE_URL_NEW3}/haz/railroute`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1245,7 +1246,7 @@ export async function postRailRouteFunction(param) {
 export async function postRailStopFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/railstop`, param)
+      .post(`${BASE_URL_NEW3}/haz/railstop`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1257,7 +1258,7 @@ export async function postRailStopFunction(param) {
 export async function postRailBufferFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/rail_buffer`, param)
+      .post(`${BASE_URL_NEW3}/haz/rail_buffer`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1270,7 +1271,7 @@ export async function postRailBufferFunction(param) {
 export async function postElevationFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/elevation`, param)
+      .post(`${BASE_URL_NEW3}/haz/elevation`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1283,7 +1284,7 @@ export async function postElevationFunction(param) {
 export async function postStationProfileFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/station_profile`, param)
+      .post(`${BASE_URL_NEW3}/haz/station_profile`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1296,7 +1297,7 @@ export async function postStationProfileFunction(param) {
 export async function postHazardStatsFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/hazard_stats`, param)
+      .post(`${BASE_URL_NEW3}/haz/hazard_stats`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1309,7 +1310,7 @@ export async function postHazardStatsFunction(param) {
 export async function postHazardStationLevelsFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/hazard_station_levels`, param)
+      .post(`${BASE_URL_NEW3}/haz/hazard_station_levels`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1322,7 +1323,7 @@ export async function postHazardStationLevelsFunction(param) {
 export async function postFloodRainFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/floodrain`, param)
+      .post(`${BASE_URL_NEW3}/haz/floodrain`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1335,7 +1336,7 @@ export async function postFloodRainFunction(param) {
 export async function postRidershipFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/ridership`, param)
+      .post(`${BASE_URL_NEW3}/haz/ridership`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1347,7 +1348,7 @@ export async function postRidershipFunction(param) {
 export async function postExposureStatsFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/exposure_stats`, param)
+      .post(`${BASE_URL_NEW3}/haz/exposure_stats`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1360,7 +1361,7 @@ export async function postExposureStatsFunction(param) {
 export async function postExposureStationLevelsFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/exposure_station_levels`, param)
+      .post(`${BASE_URL_NEW3}/haz/exposure_station_levels`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1372,7 +1373,7 @@ export async function postExposureStationLevelsFunction(param) {
 export async function postPopulationFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/population`, param)
+      .post(`${BASE_URL_NEW3}/haz/population`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1385,7 +1386,7 @@ export async function postPopulationFunction(param) {
 export async function postVulnerabilityStatsFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/vulnerability_stats`, param)
+      .post(`${BASE_URL_NEW3}/haz/vulnerability_stats`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1397,7 +1398,7 @@ export async function postVulnerabilityStatsFunction(param) {
 export async function postVulnerabilityStationLevelsFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/vulnerability_station_levels`, param)
+      .post(`${BASE_URL_NEW3}/haz/vulnerability_station_levels`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1410,7 +1411,7 @@ export async function postVulnerabilityStationLevelsFunction(param) {
 export async function postIntegratedStatsFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/integrated_stats`, param)
+      .post(`${BASE_URL_NEW3}/haz/integrated_stats`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1423,7 +1424,7 @@ export async function postIntegratedStatsFunction(param) {
 export async function postIntegratedStationLevelsFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/integrated_station_levels`, param)
+      .post(`${BASE_URL_NEW3}/haz/integrated_station_levels`, param)
       .then((res) => {
         resolve(res);
       })
