@@ -1,7 +1,10 @@
 import "mapbox-gl/dist/mapbox-gl.css";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import Map, { Layer, Source } from "react-map-gl";
-import { getChoroplethDataFunction, getLocationBoundaryFunction } from "../../api/saga";
+import {
+  getChoroplethDataFunction,
+  getLocationBoundaryFunction,
+} from "../../api/saga";
 import Legend from "./Legend";
 import SummarySingapore from "./SummarySingapore";
 import { circle as turfCircle, center as turfCenter } from "@turf/turf";
@@ -12,6 +15,18 @@ import { debounce } from "lodash";
 import { useSharedState } from "../../context/SharedStateContext";
 import { OutlineBoundaryGlobal } from "../../utils/formatter";
 import VaranasiOverlayMap from "../VaranasiOverlayMap";
+
+// Cities without Amenities Access data yet — skip all goodcity API calls.
+export const SKIP_CITIES = [
+  "london",
+  "manchester",
+  "bali",
+  "chiyoda",
+  "tokyo",
+  "manila",
+  "hanoi",
+  "tnt-pos",
+];
 
 const AccessibilityMenu = () => {
   const [outlineGeo, setOutlineGeo] = useState(null);
@@ -50,6 +65,8 @@ const AccessibilityMenu = () => {
   const [features, setFeatures] = useState([]);
 
   useEffect(() => {
+    if (SKIP_CITIES.includes(sharedValue?.toLowerCase())) return;
+
     const fetchChoroplethData = async (levelType) => {
       try {
         const result = await getChoroplethDataFunction(levelType, sharedValue);
@@ -524,6 +541,8 @@ const AccessibilityMenu = () => {
       return;
     }
 
+    if (SKIP_CITIES.includes(sharedValue?.toLowerCase())) return;
+
     fetchDataAndSetPolygon(globalAreaA?.name, setPolygonStart);
   }, [globalAreaA, sharedValue]);
 
@@ -533,15 +552,14 @@ const AccessibilityMenu = () => {
       return;
     }
 
+    if (SKIP_CITIES.includes(sharedValue?.toLowerCase())) return;
+
     fetchDataAndSetPolygon(globalAreaB?.name, setPolygonEnd);
   }, [globalAreaB, sharedValue]);
 
   const fetchAndSetDefault = async (name, setPolygon, setGlobalArea) => {
     try {
-      const result = await getLocationBoundaryFunction(
-        sharedValue,
-        name,
-      );
+      const result = await getLocationBoundaryFunction(sharedValue, name);
 
       if (!result?.data?.geometry) return;
 

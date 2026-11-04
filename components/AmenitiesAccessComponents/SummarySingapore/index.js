@@ -11,6 +11,7 @@ import {
 import { useSharedState } from "../../../context/SharedStateContext";
 import { CustomTooltip } from "../../../utils/formatter";
 import ProgressBar from "../ProgressBar";
+import { SKIP_CITIES } from "../index.js";
 import {
   DetailChartWrapper,
   SummaryWrapper,
@@ -105,6 +106,12 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
     "Accessibility scores for Greenspaces are evaluated using the InVEST Urban Nature Access model, while the other POI categories are assessed based on the proportion of their coverage area within a defined walking distance. This distance typically corresponds to a 5-minute walking radius (approximately 400 m) but may extend up to 800 m or 5 km, depending on the type of POI.";
 
   useEffect(() => {
+    if (SKIP_CITIES.includes(sharedValue?.toLowerCase())) {
+      setDescription("");
+      setCategoryCountryList([]);
+      return;
+    }
+
     // reset to your original default config
     setRadarDataA(optionsRadar);
 
@@ -134,7 +141,7 @@ const Summary = ({ globalAreaA, globalAreaB }) => {
         sharedValue,
         params.slug,
       );
-      setDescription(result.data.amenities_access_description || "");
+      setDescription(result?.data?.amenities_access_description || "");
     };
 
     getCategoryListCountry();
