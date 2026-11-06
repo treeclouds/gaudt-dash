@@ -1,14 +1,7 @@
-import React from "react";
 import { WelcomeWrapper } from "./element";
-import { useRouter } from "next/router";
 import Head from "next/head";
-import Cookies from "universal-cookie";
 
-const WelcomeHeader = ({ name, onClick, activeMenu, setActiveMenu }) => {
-  const router = useRouter();
-  const cookie = new Cookies();
-  const role = cookie.get("role");
-
+const WelcomeHeader = ({ name, onClick, activeMenu, setActiveMenu, role }) => {
   return (
     <WelcomeWrapper>
       <Head>

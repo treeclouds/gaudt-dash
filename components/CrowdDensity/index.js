@@ -6,6 +6,8 @@ import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import SearchDropdownGlobal from "../../components/global/SearchDropdown";
 import { useRoadNameOptions } from "../../hooks/useRoadNameOptions";
 import { MapOverlayDropdown } from "../global/elements";
+import { transformTravelModes } from "../../utils/formatter";
+
 import {
   LoadingGeometryLayer,
   generateDateOptions,
@@ -139,15 +141,7 @@ const CrowdDensity = ({ parameterPage }) => {
       setMiniReload((prevReload) => !prevReload); // More common toggle approach
     }
   }, [sharedValue, cityDetail]);
-  const transformTravelModes = (apiResponse) => {
-    return apiResponse.travel_mode.map((mode) => ({
-      value: mode,
-      label: mode
-        .split("_")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" "), // "transit_walking" → "Transit Walking"
-    }));
-  };
+
   useEffect(() => {
     const fetchTravelModes = async () => {
       try {

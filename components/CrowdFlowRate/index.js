@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { MapDisclaimer, Wrapper } from "./element";
 import { MapOverlayDropdown } from "../global/elements";
+import { transformTravelModes } from "../../utils/formatter";
 
 import DateRangeIcon from "@mui/icons-material/DateRange";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
@@ -168,15 +169,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
       setMiniReload((prevReload) => !prevReload); // More common toggle approach
     }
   }, [sharedValue, cityDetail]);
-  const transformTravelModes = (apiResponse) => {
-    return apiResponse.travel_mode.map((mode) => ({
-      value: mode,
-      label: mode
-        .split("_")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" "), // "transit_walking" → "Transit Walking"
-    }));
-  };
+
   useEffect(() => {
     const fetchTravelModes = async () => {
       try {

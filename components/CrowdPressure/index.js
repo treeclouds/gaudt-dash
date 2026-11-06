@@ -16,6 +16,8 @@ import {
   getUserFilterParameter,
   getRoadGeometryFunction,
 } from "../../api/saga";
+import { transformTravelModes } from "../../utils/formatter";
+
 import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
 import FilterDropdown from "./components/filterDropdown";
@@ -167,15 +169,7 @@ const CrowdPressureAnalys = ({ parameterPage }) => {
     };
     fetchRoadGeometry();
   }, [selectedRoad]);
-  const transformTravelModes = (apiResponse) => {
-    return apiResponse.travel_mode.map((mode) => ({
-      value: mode,
-      label: mode
-        .split("_")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" "), // "transit_walking" → "Transit Walking"
-    }));
-  };
+
   useEffect(() => {
     const fetchTravelModes = async () => {
       try {

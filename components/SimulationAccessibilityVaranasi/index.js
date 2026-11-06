@@ -12,7 +12,7 @@ import {
   getReverseGeocodingFunction,
   getPOICategorySimulationFunction,
   getChoroplethDataFunction,
-  BASE_URL_DEV,
+  BASE_URL_NEW,
   getSearchResultFunction,
 } from "../../api/saga";
 import { CustomMarker } from "./element";
@@ -434,7 +434,7 @@ const AccessibilityMenu = () => {
     try {
       const encoded = encodeURIComponent(name);
       const levelParam = sharedValue === "new_york" ? "&level=nta" : "";
-      const url = `${BASE_URL_DEV}/goodcity/score?city=${sharedValue || "new_york"}&location=${encoded}${levelParam}&f=geojson`;
+      const url = `${BASE_URL_NEW}/goodcity/score?city=${sharedValue || "new_york"}&location=${encoded}${levelParam}&f=geojson`;
 
       const newUrl = new URL(url);
       newUrl.searchParams.delete("level");

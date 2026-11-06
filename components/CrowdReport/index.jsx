@@ -1,0 +1,516 @@
+import React, { useState, useEffect } from "react";
+import {
+  Wrapper,
+  PageTitle,
+  ReportSidebar,
+  StatPanel,
+  MapContainer,
+} from "./element";
+import DateRangeIcon from "@mui/icons-material/DateRange";
+import { generateDateOptions } from "../../utils/formatter";
+import SearchDropdownGlobal from "../global/SearchDropdown";
+import { MapOverlayDropdown } from "../global/elements";
+import { useRoadNameOptions } from "../../hooks/useRoadNameOptions";
+import ButtonNK from "@/components/global/ButtonGlobal";
+import FlowStatCard from "./components/FlowStatCard";
+import FlowBoxplot from "./components/FlowBoxplot";
+import FlowLineChart from "./components/FlowLineChart";
+import CrowdFlowRateGraph from "./components/CrowdFlowRateGraph";
+import CrowdPressureGraph from "./components/CrowdPressureGraph";
+import ThroughputGraph from "./components/ThroughputGraph";
+import FlowReportMap from "./components/FlowReportMap";
+import CriticalRoadRanking from "./components/CriticalRoadRanking";
+import ThresholdPanel from "./components/ThresholdPanel";
+import {
+  getTravelModeCrowdFlowFunction,
+  postAverageMetricsFunction,
+  postSpeedDistributionFunction,
+  postRoadRiskRankingByNameFunction,
+  postRoadRiskRankingMapFunction,
+  getRoadGeometryFunction,
+} from "../../api/saga";
+import { useSharedState } from "../../context/SharedStateContext";
+import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
+import { transformTravelModes } from "../../utils/formatter";
+
+// === Dummy data for client demo ===
+const DUMMY_PIE = [
+  {
+    flow_rate_label: "Normal Flow",
+    percentage_count: 45.5,
+    total_count: 45500,
+  },
+  {
+    flow_rate_label: "Moderate Flow",
+    percentage_count: 28.2,
+    total_count: 28200,
+  },
+  { flow_rate_label: "High Flow", percentage_count: 18.7, total_count: 18700 },
+  {
+    flow_rate_label: "Critical Flow",
+    percentage_count: 7.6,
+    total_count: 7600,
+  },
+];
+
+const DUMMY_PRESSURE = [
+  {
+    flow_rate_label: "No Risk Pressure",
+    percentage_count: 22.46,
+    total_count: 1975,
+  },
+  {
+    flow_rate_label: "Low Risk Pressure",
+    percentage_count: 5.32,
+    total_count: 468,
+  },
+  {
+    flow_rate_label: "Medium Risk Pressure",
+    percentage_count: 63.71,
+    total_count: 5602,
+  },
+  {
+    flow_rate_label: "Medium-High Risk Pressure",
+    percentage_count: 8.18,
+    total_count: 719,
+  },
+  {
+    flow_rate_label: "High Risk Pressure",
+    percentage_count: 0.33,
+    total_count: 29,
+  },
+];
+
+const DUMMY_THROUGHPUT = [
+  {
+    flow_rate_label: "Underused Road",
+    percentage_count: 56.56,
+    total_count: 4973,
+  },
+  {
+    flow_rate_label: "Overused Road",
+    percentage_count: 40.15,
+    total_count: 3531,
+  },
+  {
+    flow_rate_label: "Optimum Road",
+    percentage_count: 3.29,
+    total_count: 289,
+  },
+];
+
+const DUMMY_LINE = {
+  "2026-03-01": {
+    "Normal Flow": 320,
+    "Moderate Flow": 280,
+    "High Flow": 180,
+    "Critical Flow": 80,
+  },
+  "2026-03-02": {
+    "Normal Flow": 350,
+    "Moderate Flow": 260,
+    "High Flow": 200,
+    "Critical Flow": 90,
+  },
+  "2026-03-03": {
+    "Normal Flow": 410,
+    "Moderate Flow": 240,
+    "High Flow": 210,
+    "Critical Flow": 110,
+  },
+  "2026-03-04": {
+    "Normal Flow": 380,
+    "Moderate Flow": 250,
+    "High Flow": 195,
+    "Critical Flow": 95,
+  },
+  "2026-03-05": {
+    "Normal Flow": 340,
+    "Moderate Flow": 270,
+    "High Flow": 175,
+    "Critical Flow": 75,
+  },
+  "2026-03-06": {
+    "Normal Flow": 290,
+    "Moderate Flow": 230,
+    "High Flow": 140,
+    "Critical Flow": 55,
+  },
+  "2026-03-07": {
+    "Normal Flow": 270,
+    "Moderate Flow": 220,
+    "High Flow": 130,
+    "Critical Flow": 45,
+  },
+  "2026-03-08": {
+    "Normal Flow": 330,
+    "Moderate Flow": 285,
+    "High Flow": 170,
+    "Critical Flow": 78,
+  },
+  "2026-03-09": {
+    "Normal Flow": 360,
+    "Moderate Flow": 295,
+    "High Flow": 205,
+    "Critical Flow": 92,
+  },
+  "2026-03-10": {
+    "Normal Flow": 390,
+    "Moderate Flow": 280,
+    "High Flow": 220,
+    "Critical Flow": 105,
+  },
+  "2026-03-11": {
+    "Normal Flow": 410,
+    "Moderate Flow": 290,
+    "High Flow": 230,
+    "Critical Flow": 120,
+  },
+  "2026-03-12": {
+    "Normal Flow": 375,
+    "Moderate Flow": 270,
+    "High Flow": 200,
+    "Critical Flow": 88,
+  },
+  "2026-03-13": {
+    "Normal Flow": 310,
+    "Moderate Flow": 245,
+    "High Flow": 165,
+    "Critical Flow": 70,
+  },
+  "2026-03-14": {
+    "Normal Flow": 285,
+    "Moderate Flow": 225,
+    "High Flow": 145,
+    "Critical Flow": 52,
+  },
+};
+
+const DEFAULT_THRESHOLDS = {
+  // Crowd Flow
+  low_flow_threshold: "100",
+  moderate_flow_threshold: "200",
+  high_flow_threshold: "300",
+  // Crowd Pressure
+  low_density_threshold: "",
+  high_density_threshold: "",
+  slow_movement_threshold: "",
+  fast_movement_threshold: "",
+  // Throughput Efficiency
+  max_capacity_people: "",
+  overused_efficiency_threshold: "",
+  underused_efficiency_threshold: "",
+};
+
+const formatRiskScore = (score) => {
+  const num = Number(score);
+  if (Number.isNaN(num)) return undefined;
+  // avg_risk_score comes normalised (0-1) from the API
+  return num <= 1 ? `${(num * 100).toFixed(1)}%` : num.toFixed(2);
+};
+
+const normalizeRoadRanking = (data) => {
+  const list = Array.isArray(data)
+    ? data
+    : (data?.top_roads ?? data?.ranking ?? data?.roads ?? []);
+
+  return list.map((item, index) => {
+    const name =
+      item.road_name ?? item.name ?? item.road ?? `Road ${index + 1}`;
+
+    return {
+      id: name,
+      name,
+      rank: item.rank ?? index + 1,
+      metric: formatRiskScore(
+        item.avg_risk_score ?? item.risk_score ?? item.score,
+      ),
+    };
+  });
+};
+
+const CrowdFlowRate = ({ parameterPage }) => {
+  const [selectedFirstDate, setSelectedFirstDate] = useState("2025-02-01");
+  const [selectedSecondDate, setSelectedSecondDate] = useState("2025-02-01");
+  const { sharedValue } = useSharedState();
+  const [travelModeOptions, setTravelModeOptions] = useState([]);
+  const [selectedTravelMode, setSelectedTravelMode] = useState("walking");
+  const [selectedRoad, setSelectedRoad] = useState(null);
+  const [thresholds, setThresholds] = useState(DEFAULT_THRESHOLDS);
+  const [isLoading, setIsLoading] = useState(false);
+  const [metrics, setMetrics] = useState(null);
+  const [metricsLoading, setMetricsLoading] = useState(false);
+  const [speedDistribution, setSpeedDistribution] = useState(null);
+  const [speedDistributionLoading, setSpeedDistributionLoading] =
+    useState(false);
+  const [roadRanking, setRoadRanking] = useState([]);
+  const [roadRankingLoading, setRoadRankingLoading] = useState(false);
+  const [roadRiskMap, setRoadRiskMap] = useState(null);
+  const [roadRiskMapLoading, setRoadRiskMapLoading] = useState(false);
+
+  // Map road picker — standalone, unrelated to Critical Road Ranking.
+  const { options: roadNameOptions } = useRoadNameOptions();
+  const [mapRoadName, setMapRoadName] = useState(null);
+  const [roadGeometry, setRoadGeometry] = useState(null);
+  const [isLoadingGeometry, setIsLoadingGeometry] = useState(false);
+
+  const dateOptions = generateDateOptions(2025, 2);
+
+  useEffect(() => {
+    if (!mapRoadName) return;
+
+    let cancelled = false;
+
+    const fetchRoadGeometry = async () => {
+      setIsLoadingGeometry(true);
+      setRoadGeometry(null);
+      try {
+        const result = await getRoadGeometryFunction(mapRoadName);
+        if (cancelled) return;
+        if (result?.data?.type === "FeatureCollection") {
+          setRoadGeometry(result.data);
+        } else {
+          console.error("Unexpected road geometry response:", result);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Error fetching road geometry:", error);
+        }
+      } finally {
+        if (!cancelled) setIsLoadingGeometry(false);
+      }
+    };
+
+    fetchRoadGeometry();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mapRoadName]);
+
+  const loadRoadRiskMap = async (formData) => {
+    setRoadRiskMapLoading(true);
+    try {
+      const result = await postRoadRiskRankingMapFunction(formData);
+      if (result?.data?.type === "FeatureCollection") {
+        setRoadRiskMap(result.data);
+      } else {
+        console.error("Unexpected road risk map response:", result);
+      }
+    } catch (error) {
+      console.error("Error fetching road risk map:", error);
+    } finally {
+      setRoadRiskMapLoading(false);
+    }
+  };
+
+  // Only /report/road_risk_ranking consumes the threshold params — its response
+  // metadata carries the score_weights they drive. The other three endpoints
+  // take start_date / end_date / travel_mode only, so they get their own body.
+  const buildFormData = (withThresholds = false) => {
+    const fd = new FormData();
+    fd.append("start_date", selectedFirstDate);
+    fd.append("end_date", selectedSecondDate);
+    fd.append("travel_mode", selectedTravelMode);
+
+    if (withThresholds) {
+      Object.entries(thresholds).forEach(([key, value]) => {
+        if (value !== "" && value !== null && value !== undefined) {
+          fd.append(key, value);
+        }
+      });
+    }
+
+    return fd;
+  };
+
+  const handleGenerate = async () => {
+    setIsLoading(true);
+    setMetricsLoading(true);
+    setSpeedDistributionLoading(true);
+    setRoadRankingLoading(true);
+
+    try {
+      // Map layer runs on its own track — see loadRoadRiskMap.
+      loadRoadRiskMap(buildFormData(true));
+
+      const [metricsRes, speedRes, roadRes] = await Promise.all([
+        postAverageMetricsFunction(buildFormData()),
+        postSpeedDistributionFunction(buildFormData()),
+        postRoadRiskRankingByNameFunction(buildFormData()),
+      ]);
+
+      if (metricsRes?.data) {
+        setMetrics(metricsRes.data);
+      }
+      if (speedRes?.data?.speed_distribution) {
+        const raw = speedRes.data.speed_distribution;
+        const transformed = Object.entries(raw)
+          .map(([name, stats]) => ({
+            name,
+            values: [stats.min, stats.q1, stats.q2, stats.q3, stats.max],
+          }))
+          .sort((a, b) => {
+            const aLow = parseInt(a.name.split("-")[0], 10);
+            const bLow = parseInt(b.name.split("-")[0], 10);
+            return aLow - bLow;
+          });
+        setSpeedDistribution(transformed);
+      }
+
+      setRoadRanking(normalizeRoadRanking(roadRes?.data));
+    } catch (error) {
+      console.error("Error fetching report data:", error);
+    } finally {
+      setMetricsLoading(false);
+      setSpeedDistributionLoading(false);
+      setRoadRankingLoading(false);
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const fetchTravelModes = async () => {
+      try {
+        const result = await getTravelModeCrowdFlowFunction();
+        const transformed = transformTravelModes(result.data);
+        setTravelModeOptions(transformed);
+      } catch (error) {
+        console.error("Error fetching travel modes:", error);
+      }
+    };
+    fetchTravelModes();
+  }, [sharedValue]);
+
+  // Lock page scroll — only sidebar should scroll
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, []);
+
+  return (
+    <>
+      <Wrapper>
+        <MapOverlayDropdown>
+          <SearchDropdownGlobal
+            options={roadNameOptions}
+            selectedValue={mapRoadName}
+            onSelect={setMapRoadName}
+            placeholder="Select Road Name"
+          />
+        </MapOverlayDropdown>
+        <SearchDropdownGlobal
+          leadingIcon={<DateRangeIcon />}
+          options={dateOptions}
+          selectedValue={selectedFirstDate}
+          onSelect={setSelectedFirstDate}
+          searchable={false}
+          placeholder="Select first date"
+        />
+        <SearchDropdownGlobal
+          leadingIcon={<DateRangeIcon />}
+          options={dateOptions}
+          selectedValue={selectedSecondDate}
+          onSelect={setSelectedSecondDate}
+          searchable={false}
+          placeholder="Select second date"
+        />
+        <SearchDropdownGlobal
+          leadingIcon={<AirportShuttleIcon />}
+          options={travelModeOptions}
+          selectedValue={selectedTravelMode}
+          onSelect={setSelectedTravelMode}
+          placeholder="Select travel mode"
+          searchable={false}
+        />
+        <ButtonNK variant="primary" onClick={handleGenerate}>
+          Submit
+        </ButtonNK>
+      </Wrapper>
+
+      {/* === Full-width map (like CrowdFlowRate) === */}
+      <MapContainer>
+        <FlowReportMap
+          riskData={roadRiskMap}
+          riskLoading={roadRiskMapLoading}
+          roadGeometry={roadGeometry}
+          roadGeometryLoading={isLoadingGeometry}
+        />
+      </MapContainer>
+
+      {/* === Fixed right sidebar (like CrowdFlowRate Summary) === */}
+      <ReportSidebar>
+        <PageTitle>Flow Report</PageTitle>
+
+        <ThresholdPanel
+          thresholds={thresholds}
+          setThresholds={setThresholds}
+          onGenerate={handleGenerate}
+          isLoading={isLoading}
+        />
+
+        <StatPanel>
+          <FlowStatCard
+            label="Average Speed"
+            value={
+              metrics && !metricsLoading
+                ? Number(metrics.avg_speed_kmph).toFixed(2)
+                : "----"
+            }
+            unit="km/h"
+            isLoading={metricsLoading}
+          />
+          <FlowStatCard
+            label="Average Distance"
+            value={
+              metrics && !metricsLoading
+                ? Number(metrics.avg_distance_km).toFixed(2)
+                : "----"
+            }
+            unit="km"
+            isLoading={metricsLoading}
+          />
+          <FlowStatCard
+            label="Average Duration"
+            value={
+              metrics && !metricsLoading
+                ? Number(metrics.avg_duration_min).toFixed(1)
+                : "----"
+            }
+            unit="min"
+            isLoading={metricsLoading}
+          />
+        </StatPanel>
+
+        <FlowBoxplot
+          data={speedDistribution}
+          title="Speed Distribution"
+          subtitle="Boxplot of vehicle speeds (km/h)"
+          unit="km/h"
+          color="#3b82f6"
+          isLoading={speedDistributionLoading}
+        />
+
+        <CriticalRoadRanking
+          roads={roadRanking}
+          isLoading={roadRankingLoading}
+          selectedRoad={selectedRoad}
+          onSelect={setSelectedRoad}
+        />
+
+        <CrowdFlowRateGraph echartData={DUMMY_PIE} />
+
+        <FlowLineChart data={DUMMY_LINE} />
+
+        <CrowdPressureGraph echartData={DUMMY_PRESSURE} />
+
+        <ThroughputGraph echartData={DUMMY_THROUGHPUT} />
+      </ReportSidebar>
+    </>
+  );
+};
+
+export default CrowdFlowRate;

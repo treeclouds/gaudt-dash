@@ -125,7 +125,7 @@ export const RoadGeometryLayerSearchResult = ({ roadGeometry }) => {
   );
 };
 
-export const LoadingGeometryLayer = () => {
+export const LoadingGeometryLayer = ({ text = "Loading road geometry" }) => {
   return (
     <div
       style={{
@@ -156,7 +156,7 @@ export const LoadingGeometryLayer = () => {
           animation: "spin 0.7s linear infinite",
         }}
       />
-      Loading road geometry...
+      {text}
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
@@ -181,4 +181,14 @@ export const generateHourOptions = () => {
     const time = `${hour}:00`;
     return { value: time, label: time };
   });
+};
+
+export const transformTravelModes = (apiResponse) => {
+  return apiResponse.travel_mode.map((mode) => ({
+    value: mode,
+    label: mode
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" "), // "transit_walking" → "Transit Walking"
+  }));
 };

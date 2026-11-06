@@ -1,0 +1,191 @@
+import styled from "styled-components";
+
+// === Top filter bar ===
+export const Wrapper = styled.div`
+  display: grid;
+  grid-template-columns: 20% 20% 20% 10%;
+  column-gap: 1rem;
+  border-bottom: 1px solid #d0d5dd;
+  align-items: center;
+  height: 64px;
+  padding-left: 2%;
+  padding-right: 2%;
+  background: #ffffff;
+
+  & > *:last-child {
+    grid-column: -2 / -1;
+  }
+`;
+
+// === Page layout (below map) ===
+export const Page = styled.div`
+  padding: 1rem 2%;
+  padding-right: 30vw;
+  background: #f9fafb;
+  min-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+`;
+
+// === Section title (same scale as every card title for alignment) ===
+export const SectionTitle = styled.h2`
+  color: #1e293b;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+`;
+
+// === Combined stats panel (one card, hairline-separated rows) ===
+export const StatPanel = styled.div`
+  background: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+`;
+
+export const StatRow = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6875rem 1.25rem;
+
+  & + & {
+    border-top: 1px solid #f3f4f6;
+  }
+`;
+
+export const StatRowLabel = styled.span`
+  color: #6b7280;
+  font-size: 0.8125rem;
+  font-weight: 500;
+`;
+
+export const StatRowValue = styled.span`
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+`;
+
+export const StatRowNumber = styled.span`
+  color: #111827;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+`;
+
+export const StatRowUnit = styled.span`
+  color: #9ca3af;
+  font-size: 0.75rem;
+  font-weight: 500;
+`;
+
+// === Generic chart card ===
+export const ChartCard = styled.div`
+  background: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  padding: 1rem 1.25rem;
+`;
+
+export const ChartCardHeader = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+`;
+
+export const ChartCardTitle = styled.h3`
+  color: #1e293b;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+`;
+
+export const ChartCardSubtitle = styled.span`
+  color: #9ca3af;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  flex-shrink: 0;
+`;
+
+export const ChartCardBody = styled.div`
+  width: 100%;
+`;
+
+// === Page title ===
+export const PageTitle = styled.h1`
+  color: #111827;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid #e5e7eb;
+`;
+
+// === Fixed right sidebar (like CrowdFlowRate Summary) ===
+export const ReportSidebar = styled.div`
+  position: fixed;
+  top: 115px;
+  right: 0;
+  bottom: 0;
+  width: 25vw;
+  min-width: 300px;
+  background: white;
+  border-left: 1px solid #d0d5dd;
+  z-index: 50;
+  overflow-y: auto;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  /* Cards must keep their natural height. Without this, any child that sets
+     overflow:hidden gets its automatic minimum size reset to 0 and is
+     squashed to nothing by the flex column (the stats panel and the flow
+     rate card were both disappearing this way). */
+  & > * {
+    flex-shrink: 0;
+  }
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: #f3f4f6;
+    border-radius: 3px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 3px;
+  }
+`;
+
+// === Map container (full viewport width below filter bar) ===
+export const MapContainer = styled.div`
+  width: 100vw;
+  height: calc(100vh - 182px);
+  position: relative;
+  overflow: hidden;
+`;
+
+export const MapDisclaimer = styled.div`
+  position: absolute;
+  bottom: ${({ bottom }) => bottom || "10px"};
+  left: ${({ left }) => left || "25px"};
+  z-index: 10;
+  background: rgba(255, 255, 255, 1);
+  backdrop-filter: blur(2px);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  color: #555;
+  line-height: 1.4;
+  pointer-events: none;
+`;

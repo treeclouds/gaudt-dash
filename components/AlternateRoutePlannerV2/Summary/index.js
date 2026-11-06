@@ -1,6 +1,7 @@
 import Image from "next/image";
 import POIComponent from "../Components/POIComponent";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import SearchOffIcon from "@mui/icons-material/SearchOff";
 import { useState } from "react";
 import {
   Wrapper,
@@ -31,6 +32,7 @@ import {
   DirectionItem,
   StepCircle,
   DirectionText,
+  EmptyRowText,
 } from "./element";
 import { getRouteColor } from "../constant";
 import { CustomTooltip } from "../../../utils/formatter";
@@ -40,6 +42,8 @@ const Summary = ({
   isClick,
   summarySection,
   summaryEsriSection,
+  summaryLoading,
+  esriLoading,
 }) => {
   const { destination, origin } =
     summarySection?.route?.features[0]?.properties || {};
@@ -121,6 +125,11 @@ const Summary = ({
 
   console.log("Routes:", routes);
   console.log("routesEsri:", routesEsri);
+
+  // Only show the empty state once the request has settled, otherwise it
+  // flashes "No route found" while the routes are still loading.
+  const showNoRoute = !summaryLoading && routes.length === 0;
+  const showNoDtacRoute = !esriLoading && routesEsri.length === 0;
 
   return (
     <Wrapper>
@@ -209,6 +218,17 @@ const Summary = ({
                 );
               })}
 
+              {showNoRoute && (
+                <TableRow>
+                  <TableCell colSpan={4}>
+                    <EmptyRowText>
+                      <SearchOffIcon style={{ fontSize: 16 }} />
+                      No DT/DTA route found
+                    </EmptyRowText>
+                  </TableCell>
+                </TableRow>
+              )}
+
               {routesEsri.map((route) => {
                 const colors = getRouteColor(route.rank);
 
@@ -238,6 +258,17 @@ const Summary = ({
                   </TableRow>
                 );
               })}
+
+              {showNoDtacRoute && (
+                <TableRow>
+                  <TableCell colSpan={4}>
+                    <EmptyRowText>
+                      <SearchOffIcon style={{ fontSize: 16 }} />
+                      No DTAC route found
+                    </EmptyRowText>
+                  </TableCell>
+                </TableRow>
+              )}
             </tbody>
           </Table>
         </TableContainer>

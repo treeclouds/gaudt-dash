@@ -6,6 +6,12 @@ const IP_API_URL = "http://ip-api.com/json/";
 
 module.exports = {
   ...nextTranslate(),
+  // `next build` lints by default. `.eslintrc.json` extends `next/core-web-vitals`, whose TS
+  // override loads `@typescript-eslint/parser`, and that parser needs `typescript` as a peer
+  // dependency. `.npmrc` sets legacy-peer-deps=true, so npm never installs it and the build
+  // dies with "ESLint: Failed to load parser ... Cannot find module 'typescript'".
+  // Nothing consumes lint output at build time — run `npm run lint` locally instead.
+  eslint: { ignoreDuringBuilds: true },
   compiler: {
     styledComponents: true,
   },

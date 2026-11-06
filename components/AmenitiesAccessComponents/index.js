@@ -1,7 +1,10 @@
 import "mapbox-gl/dist/mapbox-gl.css";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import Map, { Layer, Source } from "react-map-gl";
-import { BASE_URL_DEV, getChoroplethDataFunction } from "../../api/saga";
+import {
+  getChoroplethDataFunction,
+  getLocationBoundaryFunction,
+} from "../../api/saga";
 import Legend from "./Legend";
 import SummarySingapore from "./SummarySingapore";
 import { circle as turfCircle, center as turfCenter } from "@turf/turf";
@@ -13,37 +16,45 @@ import { useSharedState } from "../../context/SharedStateContext";
 import { OutlineBoundaryGlobal } from "../../utils/formatter";
 import VaranasiOverlayMap from "../VaranasiOverlayMap";
 
+// Cities without Amenities Access data yet — skip all goodcity API calls.
+export const SKIP_CITIES = [
+  "london",
+  "manchester",
+  "bali",
+  "chiyoda",
+  "tokyo",
+  "manila",
+  "hanoi",
+  "tnt-pos",
+];
+
 const AccessibilityMenu = () => {
   const [outlineGeo, setOutlineGeo] = useState(null);
   const [isGeojsonReady, setIsGeojsonReady] = useState(false);
-  const [miniReload, setMiniReload] = useState(false);
   const { sharedValue, cityDetail } = useSharedState();
   const [userClickMap, setUserClickMap] = useState(false);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isOpen, setIsopen] = useState(false);
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-  const [zoom, setZoom] = useState(14);
+  // Kota aktif -> koordinat [lat, lng] dari /frontend/config lewat SharedStateContext.
+  // Komponen ini juga dipakai tanpa FeatureGuard di proptech-analytics dan
+  // sdk-analytics-nudge, jadi map baru dirender setelah koordinatnya tersedia.
+  const cityCoordinates = cityDetail?.coordinates;
+  const hasCityCoordinates =
+    Array.isArray(cityCoordinates) && cityCoordinates.length >= 2;
 
-  const [viewport, setViewport] = useState({
-    longitude: -73.9654,
-    latitude: 40.7829,
-    zoom: 15,
-  });
+  const initialZoom = sharedValue === "ind-varanasi" ? 13 : 10;
+  const [zoom, setZoom] = useState(initialZoom);
 
   // Hapus yang lama, ganti dengan state
   const [circleFeatureStart, setCircleFeatureStart] = useState(null);
   const [circleFeatureEnd, setCircleFeatureEnd] = useState(null);
 
   const [clickMode, setClickMode] = useState("start");
-  const handleMapClick = (event) => {
-    const clickedLatitude = event.lngLat.lat;
-    const clickedLongitude = event.lngLat.lng;
+  // initialViewState bersifat mount-only, jadi setViewport di sini tidak pernah
+  // memindahkan map. Handler tinggal menutup popup.
+  const handleMapClick = () => {
     setIsopen(false);
-    setViewport({
-      ...viewport,
-      longitude: clickedLongitude,
-      latitude: clickedLatitude,
-    });
   };
 
   const handleZoom = (newZoom) => {
@@ -54,6 +65,8 @@ const AccessibilityMenu = () => {
   const [features, setFeatures] = useState([]);
 
   useEffect(() => {
+    if (SKIP_CITIES.includes(sharedValue?.toLowerCase())) return;
+
     const fetchChoroplethData = async (levelType) => {
       try {
         const result = await getChoroplethDataFunction(levelType, sharedValue);
@@ -89,37 +102,15 @@ const AccessibilityMenu = () => {
     return () => {
       fetchDataBasedOnZoom.cancel();
     };
-  }, [miniReload, zoom]);
+  }, [sharedValue, zoom]);
 
   const [hoveredFeature, setHoveredFeature] = useState(null);
 
-  const squareGeoJson = {
-    type: "FeatureCollection",
-    features: [
-      {
-        type: "Feature",
-        geometry: {
-          type: "Polygon",
-          coordinates: [
-            [
-              [-73.95, 40.7501], // Top-left corner
-              [-73.95, 40.75], // Bottom-left corner
-              [-73.9499, 40.75], // Bottom-right corner
-              [-73.9499, 40.7501], // Top-right corner
-              [-73.95, 40.7501], // Closing the polygon by repeating the first point
-            ],
-          ],
-        },
-        properties: {
-          id: 1,
-          name: "Square",
-        },
-      },
-    ],
-  };
-  const [polygonCoordinates, setPolygonCoordinates] = useState(squareGeoJson);
-  const [polygonStart, setPolygonStart] = useState(squareGeoJson);
-  const [polygonEnd, setPolygonEnd] = useState(squareGeoJson);
+  // Tanpa placeholder polygon: Area A/B baru muncul setelah dipilih user atau
+  // setelah default kota ter-fetch. Sebelumnya ada kotak contoh di New York.
+  const [polygonCoordinates, setPolygonCoordinates] = useState(null);
+  const [polygonStart, setPolygonStart] = useState(null);
+  const [polygonEnd, setPolygonEnd] = useState(null);
 
   const mapRef = useRef(null);
 
@@ -226,22 +217,18 @@ const AccessibilityMenu = () => {
     }
   }, [mapRef.current, clickMode]);
 
+  // Recenter saat kota berganti. Guard isMapLoaded wajib: react-map-gl membuat
+  // instance Mapbox secara async, jadi mapRef.current masih null pada effect
+  // pertama setelah mount. Dependency sengaja memakai cityCoordinates (bukan
+  // sharedValue) supaya tidak lompat dua kali saat config kota baru menyusul.
   useEffect(() => {
-    if (
-      cityDetail &&
-      Array.isArray(cityDetail.coordinates) &&
-      cityDetail.coordinates.length >= 2
-    ) {
-      setViewport((prevViewport) => ({
-        ...prevViewport,
-        latitude: cityDetail.coordinates[0],
-        longitude: cityDetail.coordinates[1],
-        zoom: sharedValue === "ind-varanasi" ? 13 : 10,
-      }));
+    if (!isMapLoaded || !hasCityCoordinates) return;
 
-      setMiniReload((prevReload) => !prevReload); // More common toggle approach
-    }
-  }, [sharedValue, cityDetail]);
+    mapRef.current?.getMap()?.jumpTo({
+      center: [cityCoordinates[1], cityCoordinates[0]],
+      zoom: initialZoom,
+    });
+  }, [cityCoordinates, isMapLoaded]);
 
   // Red Polygon Start
   useEffect(() => {
@@ -427,13 +414,13 @@ const AccessibilityMenu = () => {
     };
   }, [polygonEnd, sharedValue]); // Tambahkan sharedValue ke dependency
 
-  const commonMapView = (
+  const commonMapView = hasCityCoordinates && (
     <Map
       ref={mapRef}
       initialViewState={{
-        longitude: viewport.longitude,
-        latitude: viewport.latitude,
-        zoom: viewport.zoom,
+        longitude: cityCoordinates[1],
+        latitude: cityCoordinates[0],
+        zoom: initialZoom,
         maxZoom: 15,
         minZoom: 5,
       }}
@@ -498,7 +485,7 @@ const AccessibilityMenu = () => {
       )}
 
       {/* hover highlight */}
-      {geojsonData && (
+      {geojsonData && polygonCoordinates && (
         <Source id="geojson-data2" type="geojson" data={polygonCoordinates}>
           <Layer
             id="polygon2-layer"
@@ -516,33 +503,33 @@ const AccessibilityMenu = () => {
     </Map>
   );
 
-  const fetchDataAndSetPolygon = async (url, setPolygon) => {
+  const buildPolygon = (data) => ({
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        geometry: {
+          type: data.geometry.type,
+          coordinates: data.geometry.coordinates,
+        },
+        properties: {
+          id: 1,
+          name: "Square",
+        },
+      },
+    ],
+  });
+
+  const fetchDataAndSetPolygon = async (locationName, setPolygon) => {
     try {
-      const newUrl = new URL(url);
-      newUrl.searchParams.delete("level");
+      const result = await getLocationBoundaryFunction(
+        sharedValue,
+        locationName,
+      );
 
-      const response = await fetch(newUrl.toString());
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      const data = await response.json();
+      if (!result?.data?.geometry) return;
 
-      setPolygon({
-        type: "FeatureCollection",
-        features: [
-          {
-            type: "Feature",
-            geometry: {
-              type: data.geometry.type,
-              coordinates: data.geometry.coordinates,
-            },
-            properties: {
-              id: 1,
-              name: "Square",
-            },
-          },
-        ],
-      });
+      setPolygon(buildPolygon(result.data));
     } catch (error) {
       console.error("There was a problem with the fetch operation:", error);
     }
@@ -554,18 +541,9 @@ const AccessibilityMenu = () => {
       return;
     }
 
-    const encodedName = encodeURIComponent(globalAreaA?.name);
+    if (SKIP_CITIES.includes(sharedValue?.toLowerCase())) return;
 
-    let levelParam = "";
-    if (sharedValue === "new_york") {
-      levelParam = "&level=nta";
-    }
-
-    const url = `${BASE_URL_DEV}/goodcity/score?city=${
-      sharedValue || "new_york"
-    }&location=${encodedName}${levelParam}&f=geojson`;
-
-    fetchDataAndSetPolygon(url, setPolygonStart);
+    fetchDataAndSetPolygon(globalAreaA?.name, setPolygonStart);
   }, [globalAreaA, sharedValue]);
 
   useEffect(() => {
@@ -574,49 +552,22 @@ const AccessibilityMenu = () => {
       return;
     }
 
-    const encodedName = encodeURIComponent(globalAreaB?.name);
+    if (SKIP_CITIES.includes(sharedValue?.toLowerCase())) return;
 
-    let levelParam = "";
-    if (sharedValue === "new_york") {
-      levelParam = "&level=nta";
-    }
-
-    const url = `${BASE_URL_DEV}/goodcity/score?city=${
-      sharedValue || "new_york"
-    }&location=${encodedName}${levelParam}&f=geojson`;
-
-    fetchDataAndSetPolygon(url, setPolygonEnd);
+    fetchDataAndSetPolygon(globalAreaB?.name, setPolygonEnd);
   }, [globalAreaB, sharedValue]);
 
   const fetchAndSetDefault = async (name, setPolygon, setGlobalArea) => {
     try {
-      const encoded = encodeURIComponent(name);
-      const levelParam = sharedValue === "new_york" ? "&level=nta" : "";
-      const url = `${BASE_URL_DEV}/goodcity/score?city=${sharedValue || "new_york"}&location=${encoded}${levelParam}&f=geojson`;
+      const result = await getLocationBoundaryFunction(sharedValue, name);
 
-      const newUrl = new URL(url);
-      newUrl.searchParams.delete("level");
-
-      const response = await fetch(newUrl.toString());
-      const data = await response.json();
+      if (!result?.data?.geometry) return;
 
       // Mimic setPolygonStart/End dari click behavior
-      setPolygon({
-        type: "FeatureCollection",
-        features: [
-          {
-            type: "Feature",
-            geometry: {
-              type: data.geometry.type,
-              coordinates: data.geometry.coordinates,
-            },
-            properties: { id: 1, name: "Square" },
-          },
-        ],
-      });
+      setPolygon(buildPolygon(result.data));
 
       // Mimic setGlobalAreaA/B dari click behavior (full properties untuk SummarySingapore)
-      setGlobalArea({ ...data.properties, name });
+      setGlobalArea({ ...result.data.properties, name });
     } catch (error) {
       console.error("Error setting default area:", error);
     }
@@ -631,18 +582,21 @@ const AccessibilityMenu = () => {
     if (!geojsonData) return;
     if (hasSetDefault.current) return;
     hasSetDefault.current = true;
-    fetchAndSetDefault("id_1770", setPolygonStart, setGlobalAreaA);
-    fetchAndSetDefault("id_1424", setPolygonEnd, setGlobalAreaB);
+
+    if (sharedValue === "kuala_lumpur") {
+      fetchAndSetDefault("TAMAN BUNGA", setPolygonStart, setGlobalAreaA);
+      fetchAndSetDefault("PULAPOL", setPolygonEnd, setGlobalAreaB);
+    } else if (sharedValue === "singapore") {
+      fetchAndSetDefault("VICTORIA", setPolygonStart, setGlobalAreaA);
+      fetchAndSetDefault("CHINATOWN", setPolygonEnd, setGlobalAreaB);
+    } else if (sharedValue === "ind-varanasi") {
+      fetchAndSetDefault("id_1770", setPolygonStart, setGlobalAreaA);
+      fetchAndSetDefault("id_1424", setPolygonEnd, setGlobalAreaB);
+    }
   }, [geojsonData, sharedValue]);
   return (
     <>
-      <div>
-        {miniReload ? (
-          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
-        ) : (
-          commonMapView
-        )}
-      </div>
+      <div>{commonMapView}</div>
 
       <SummarySingapore globalAreaA={globalAreaA} globalAreaB={globalAreaB} />
 

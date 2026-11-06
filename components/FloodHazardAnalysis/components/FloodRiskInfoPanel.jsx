@@ -1,69 +1,696 @@
-// components/FloodRiskInfoPanel.js
-
+import { useMemo, useState } from "react";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
+import { CustomTooltip } from "../../../utils/formatter";
+import {
+  TRANSIT_MODE_COLORS,
+  getTransitMode,
+  ROUTE_NAME_ALIASES,
+  DEFAULT_RAIL_COLOR,
+  colorHazard,
+  RISK_LEVEL_COLORS,
+} from "../constants";
 import {
   PanelWrapper,
-  PanelTitle,
-  IntroText,
-  IntroList,
-  IntroSubList,
-  WeightsText,
-  CriteriaTable,
-  TableHeaderCell,
-  TableBodyCell,
+  Section,
+  SectionTitleBar,
+  SectionTitle,
+  SectionTitleBlue,
+  SectionBody,
+  StatGrid,
+  StatCard,
+  StatLabel,
+  StatValue,
+  LineRow,
+  LineSwatch,
+  LineName,
+  LineBarTrack,
+  LineBarFill,
+  LineScore,
+  StatsList,
+  StatsRow,
+  StatsLabel,
+  StatsValue,
+  StationProfileDistance,
+  StationProfileHeader,
+  StationProfileName,
+  HazardBadge,
+  ProfileGrid,
+  ProfileItem,
+  ProfileLabel,
+  ProfileValue,
+  ProfileLoadingChip,
+  ProfileSpinner,
+  EmptyText,
+  WeatherGrid,
+  WeatherCell,
+  WeatherBarTrack,
+  WeatherBarFill,
+  WeatherValue,
+  WeatherLabel,
+  VeryHighBanner,
+  ExtremesSection,
+  ExtremeRow,
+  ExtremeLabel,
+  ExtremeValue,
+  ExtremeLineName,
+  Tabs,
+  Tab,
+  PanelTable,
+  PanelTh,
+  PanelTd,
+  PanelTableRank,
+  PanelTableValue,
+  EllipsisCell,
+  ClickableRow,
+  TooltipLegendContainer,
+  TooltipLegendIntro,
+  TooltipLegend,
+  TooltipLegendRow,
+  TooltipLegendSwatch,
+  TooltipLegendBody,
+  TooltipLegendNameRow,
+  TooltipLegendNameText,
+  TooltipLegendRange,
+  TooltipLegendDesc,
+  SectionAction,
+  ResetButton,
 } from "./element";
 
-export default function FloodRiskInfoPanel({ config }) {
+const fmt3 = (n) => (typeof n === "number" ? n.toFixed(3) : n);
+
+const HAZARD_INFO =
+  "Hazard Index shows how likely an area is to experience flooding and how severe the flooding could be. It considers factors such as rainfall, land elevation, and nearby rivers to help identify areas that may be at greater flood risk.";
+
+const SCORE_BY_LINE_INFO =
+  "Average hazard score per transit line, sorted descending. Bar length is proportional to the highest-scoring line.";
+
+const TOP5_INFO =
+  "Top stations and lines ranked by hazard. The Station tab lists the 5 highest-scoring stops (very_high level). The Line tab breaks down how many very_high stations sit on each transit line.";
+
+const PROFILE_INFO =
+  "Hazard breakdown for the clicked station within the buffer radius. The badge shows the station's hazard level; the box shows the raw hazard score that level is derived from. Exposure and vulnerability fields apply to integrated views only.";
+
+const WEATHER_INFO =
+  "Long-term annual weather summary used to characterise the flood-prone climate of this city. Average rainfall, total rainy days, and peak single-event precipitation are aggregated from historical observations.";
+
+
+const WEATHER_METRICS = [
+  {
+    key: "average_rainfall",
+    label: "Average Rainfall (mm)",
+    color: "#3a8137",
+  },
+  {
+    key: "number_of_rainfall_days",
+    label: "Number of Rainfall Days",
+    color: "#d97706",
+  },
+  {
+    key: "max_precipitation",
+    label: "Max Precipitation (mm)",
+    color: "#2f54eb",
+  },
+];
+
+const HAZARD_LEVEL_META = [
+  {
+    key: "very_high",
+    name: "Very High",
+    color: RISK_LEVEL_COLORS.very_high,
+    description: "Highest flood hazard — areas most likely to flood",
+  },
+  {
+    key: "high",
+    name: "High",
+    color: RISK_LEVEL_COLORS.high,
+    description: "High flood hazard",
+  },
+  {
+    key: "medium",
+    name: "Medium",
+    color: RISK_LEVEL_COLORS.medium,
+    description: "Moderate flood hazard",
+  },
+  {
+    key: "low",
+    name: "Low",
+    color: RISK_LEVEL_COLORS.low,
+    description: "Low flood hazard",
+  },
+  {
+    key: "very_low",
+    name: "Very Low",
+    color: RISK_LEVEL_COLORS.very_low,
+    description: "Lowest flood hazard — areas least likely to flood",
+  },
+];
+
+function buildHazardLevels(stats) {
+  const { min, max } = stats ?? {};
+  if (typeof min !== "number" || typeof max !== "number" || max <= min) {
+    return HAZARD_LEVEL_META.map((level) => ({ ...level, range: "—" }));
+  }
+  const step = (max - min) / 5;
+  const edge = (i) => min + step * i;
+  return HAZARD_LEVEL_META.map((level, i) => ({
+    ...level,
+    range: `${edge(4 - i).toFixed(3)} – ${edge(5 - i).toFixed(3)}`,
+  }));
+}
+
+function buildRouteIdToName(railRoute) {
+  const map = {};
+  const features = railRoute?.features;
+  if (!Array.isArray(features)) return map;
+  for (const f of features) {
+    const id = f.properties?.route_id;
+    const name = f.properties?.route_long;
+    if (id && name && !map[id]) map[id] = name;
+  }
+  return map;
+}
+
+const colorForRouteId = (routeId, idToName) => {
+  const fromGeo = idToName[routeId];
+  const candidates = [
+    fromGeo,
+    ROUTE_NAME_ALIASES[fromGeo],
+    ROUTE_NAME_ALIASES[routeId],
+    routeId,
+  ];
+  for (const name of candidates) {
+    const mode = getTransitMode(name);
+    if (mode) return TRANSIT_MODE_COLORS[mode];
+  }
+  return DEFAULT_RAIL_COLOR;
+};
+
+const nameForRouteId = (routeId, idToName) => {
+  const fromGeo = idToName[routeId];
+  return (
+    ROUTE_NAME_ALIASES[fromGeo] ??
+    fromGeo ??
+    ROUTE_NAME_ALIASES[routeId] ??
+    routeId
+  );
+};
+
+function InfoSection({
+  title,
+  infoText,
+  titleColor = "default",
+  action,
+  children,
+}) {
+  const TitleTag = titleColor === "blue" ? SectionTitleBlue : SectionTitle;
+  return (
+    <Section>
+      <SectionTitleBar>
+        <TitleTag>
+          {title}
+          {infoText && (
+            <CustomTooltip title={infoText} placement="top">
+              <InfoOutlinedIcon
+                sx={{
+                  fontSize: 16,
+                  color: titleColor === "blue" ? "#3b82f6" : "#98a2b3",
+                  cursor: "help",
+                }}
+              />
+            </CustomTooltip>
+          )}
+        </TitleTag>
+        {action ? <SectionAction>{action}</SectionAction> : null}
+      </SectionTitleBar>
+      <SectionBody>{children}</SectionBody>
+    </Section>
+  );
+}
+
+export default function FloodRiskInfoPanel({
+  dataSummary,
+  railRoute,
+  onSelectStation,
+  onResetStation,
+  profileLoading = false,
+  pendingStopName = null,
+}) {
+  const idToName = useMemo(() => buildRouteIdToName(railRoute), [railRoute]);
+  const [top5Tab, setTop5Tab] = useState("station");
+  const hazardStats = dataSummary?.hazardStats;
+
+  const hazardLevels = useMemo(
+    () => buildHazardLevels(hazardStats),
+    [hazardStats],
+  );
+
+  const hazardLevelsTooltip = (
+    <TooltipLegendContainer>
+      <TooltipLegendIntro>
+        Hazard index is split into 5 equal-width bins from Very High (most
+        at-risk) to Very Low. Hover any level to read its description.
+      </TooltipLegendIntro>
+      <TooltipLegend>
+        {hazardLevels.map((level) => (
+          <TooltipLegendRow key={level.key}>
+            <TooltipLegendSwatch $color={level.color} />
+            <TooltipLegendBody>
+              <TooltipLegendNameRow>
+                <TooltipLegendNameText>{level.name}</TooltipLegendNameText>
+                <TooltipLegendRange>{level.range}</TooltipLegendRange>
+              </TooltipLegendNameRow>
+              <TooltipLegendDesc>{level.description}</TooltipLegendDesc>
+            </TooltipLegendBody>
+          </TooltipLegendRow>
+        ))}
+      </TooltipLegend>
+    </TooltipLegendContainer>
+  );
+  const hazardStationLevels = dataSummary?.hazardStationLevels;
+  const stationProfile = dataSummary?.stationProfileData;
+  const canResetStation = Boolean(stationProfile) || profileLoading;
+  const floodRainRecord = Array.isArray(dataSummary?.floodRain)
+    ? dataSummary.floodRain[0]
+    : null;
+  const lineScores = Array.isArray(hazardStationLevels?.line_scores)
+    ? [...hazardStationLevels.line_scores].sort((a, b) => b.avg - a.avg)
+    : [];
+
+  const topRisky = Array.isArray(hazardStationLevels?.top_risky)
+    ? [...hazardStationLevels.top_risky]
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 5)
+    : [];
+
+  const highOnlyCount = hazardStationLevels?.levels?.high?.count ?? 0;
+  const veryHighCount = hazardStationLevels?.levels?.very_high?.count ?? 0;
+
+  const veryHighByLine = Array.isArray(
+    hazardStationLevels?.levels?.very_high?.lines,
+  )
+    ? [...hazardStationLevels.levels.very_high.lines].sort(
+        (a, b) => b.count - a.count,
+      )
+    : [];
+
+  const highestStation = hazardStationLevels?.highest ?? null;
+  const lowestStation = hazardStationLevels?.lowest ?? null;
+
+  const maxLineAvg = lineScores.reduce((m, l) => (l.avg > m ? l.avg : m), 0);
+
+  const hasAnyData =
+    hazardStats || lineScores.length || topRisky.length || stationProfile;
+
   return (
     <PanelWrapper>
-      <PanelTitle className="t20-semibold">{config.title}</PanelTitle>
-
-      {config.introText && (
-        <IntroText className="t14-regular">{config.introText}</IntroText>
+      {!hasAnyData && (
+        <EmptyText>
+          Loading hazard data — sections will appear once the API responds.
+        </EmptyText>
       )}
 
-      {config.introList && config.introList.length > 0 && (
-        <IntroList className="t14-regular">
-          {config.introList.map((item) => (
-            <li key={item.label}>
-              {item.label}
-              {item.subItems && item.subItems.length > 0 && (
-                <IntroSubList>
-                  {item.subItems.map((sub) => (
-                    <li key={sub}>{sub}</li>
-                  ))}
-                </IntroSubList>
-              )}
-            </li>
-          ))}
-        </IntroList>
+
+      {hazardStats && (
+        <InfoSection
+          title="Hazard Index"
+          infoText={HAZARD_INFO}
+          titleColor="blue"
+        >
+          <StatsList>
+            <StatsRow>
+              <StatsLabel>Min</StatsLabel>
+              <StatsValue>{fmt3(hazardStats.min)}</StatsValue>
+            </StatsRow>
+            <StatsRow>
+              <StatsLabel>Average</StatsLabel>
+              <StatsValue>{fmt3(hazardStats.avg)}</StatsValue>
+            </StatsRow>
+            <StatsRow>
+              <StatsLabel>Max</StatsLabel>
+              <StatsValue>{fmt3(hazardStats.max)}</StatsValue>
+            </StatsRow>
+          </StatsList>
+
+          <StatGrid>
+            <StatCard>
+              <StatLabel>Stations at High risk</StatLabel>
+              <StatValue>{highOnlyCount}</StatValue>
+            </StatCard>
+            <StatCard>
+              <StatLabel>Stations at Very High risk</StatLabel>
+              <StatValue>{veryHighCount}</StatValue>
+            </StatCard>
+          </StatGrid>
+        </InfoSection>
       )}
 
-      {config.weightsText && (
-        <WeightsText className="t14-regular">{config.weightsText}</WeightsText>
-      )}
+      <InfoSection
+        title="Station Profile"
+        infoText={PROFILE_INFO}
+        action={
+          <ResetButton
+            type="button"
+            onClick={() => onResetStation?.()}
+            disabled={!canResetStation}
+            title="Clear the selected station"
+          >
+            Reset
+          </ResetButton>
+        }
+      >
+        <StationProfileHeader>
+          <StationProfileName>
+            {profileLoading && pendingStopName
+              ? pendingStopName
+              : (stationProfile?.stop_name ?? "Click a rail stop on the map")}
+            {!profileLoading && typeof stationProfile?.distance === "number" ? (
+              <StationProfileDistance>
+                {" - "}
+                {stationProfile.distance}m
+              </StationProfileDistance>
+            ) : null}
+          </StationProfileName>
+          {profileLoading ? (
+            <ProfileLoadingChip role="status" aria-live="polite">
+              <ProfileSpinner />
+              Loading…
+            </ProfileLoadingChip>
+          ) : (
+            <HazardBadge $level={stationProfile?.hazard_level}>
+              Hazard ·{" "}
+              {stationProfile?.hazard_level
+                ? String(stationProfile.hazard_level).replace(/_/g, " ")
+                : "—"}
+            </HazardBadge>
+          )}
+        </StationProfileHeader>
 
-      <CriteriaTable>
-        <thead>
-          <tr>
-            <TableHeaderCell className="t14-semibold">Criteria</TableHeaderCell>
-            <TableHeaderCell className="t14-semibold">Weight</TableHeaderCell>
-            <TableHeaderCell className="t14-semibold">Reason</TableHeaderCell>
-          </tr>
-        </thead>
-        <tbody>
-          {config.criteria.map((row) => (
-            <tr key={row.label}>
-              <TableBodyCell className="t14-regular">{row.label}</TableBodyCell>
-              <TableBodyCell className="t14-regular">
-                {row.weight.toFixed(2)}
-              </TableBodyCell>
-              <TableBodyCell className="t14-regular">
-                {row.reason}
-              </TableBodyCell>
-            </tr>
-          ))}
-        </tbody>
-      </CriteriaTable>
+        {!stationProfile ? (
+          <ProfileGrid $loading={profileLoading}>
+            <ProfileItem>
+              <ProfileLabel>Hazard Score</ProfileLabel>
+              <ProfileValue>—</ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Elevation</ProfileLabel>
+              <ProfileValue>—</ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Slope</ProfileLabel>
+              <ProfileValue>—</ProfileValue>
+            </ProfileItem>
+          </ProfileGrid>
+        ) : (
+          <ProfileGrid $loading={profileLoading}>
+            <ProfileItem>
+              <ProfileLabel>Hazard Score</ProfileLabel>
+              <ProfileValue>
+                {typeof stationProfile.hazard === "number"
+                  ? fmt3(stationProfile.hazard)
+                  : "—"}
+              </ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Elevation</ProfileLabel>
+              <ProfileValue>
+                {typeof stationProfile.elevation === "number"
+                  ? `${stationProfile.elevation} m`
+                  : "—"}
+              </ProfileValue>
+            </ProfileItem>
+            <ProfileItem>
+              <ProfileLabel>Slope</ProfileLabel>
+              <ProfileValue>
+                {typeof stationProfile.slope === "number"
+                  ? `${stationProfile.slope}°`
+                  : "—"}
+              </ProfileValue>
+            </ProfileItem>
+          </ProfileGrid>
+        )}
+      </InfoSection>
+
+      <InfoSection title="Hazard Score Levels" infoText={hazardLevelsTooltip}>
+
+        {(highestStation || lowestStation) && (
+          <ExtremesSection>
+            {highestStation && (
+              <ExtremeRow
+                onClick={() =>
+                  onSelectStation?.({
+                    lat: highestStation.lat,
+                    lng: highestStation.lng,
+                    stop_name: highestStation.stop_name,
+                    route_id: highestStation.route_id,
+                    stop_id: highestStation.stop_id,
+                  })
+                }
+                title="Click to locate on map"
+                aria-label={`Locate highest hazard station ${highestStation.stop_name} on map`}
+              >
+                <ExtremeLabel>
+                  <PlaceOutlinedIcon sx={{ fontSize: 12 }} />
+                  Highest hazard
+                </ExtremeLabel>
+                <ExtremeValue>
+                  {highestStation.stop_name}{" "}
+                  <ExtremeLineName>
+                    ({nameForRouteId(highestStation.route_id, idToName)})
+                  </ExtremeLineName>
+                  {" — "}
+                  <strong>{fmt3(highestStation.value)}</strong>
+                </ExtremeValue>
+              </ExtremeRow>
+            )}
+            {lowestStation && (
+              <ExtremeRow
+                onClick={() =>
+                  onSelectStation?.({
+                    lat: lowestStation.lat,
+                    lng: lowestStation.lng,
+                    stop_name: lowestStation.stop_name,
+                    route_id: lowestStation.route_id,
+                    stop_id: lowestStation.stop_id,
+                  })
+                }
+                title="Click to locate on map"
+                aria-label={`Locate lowest hazard station ${lowestStation.stop_name} on map`}
+              >
+                <ExtremeLabel>
+                  <PlaceOutlinedIcon sx={{ fontSize: 12 }} />
+                  Lowest hazard
+                </ExtremeLabel>
+                <ExtremeValue>
+                  {lowestStation.stop_name}{" "}
+                  <ExtremeLineName>
+                    ({nameForRouteId(lowestStation.route_id, idToName)})
+                  </ExtremeLineName>
+                  {" — "}
+                  <strong>{fmt3(lowestStation.value)}</strong>
+                </ExtremeValue>
+              </ExtremeRow>
+            )}
+          </ExtremesSection>
+        )}
+      </InfoSection>
+
+      <InfoSection title="Top 5 Station & Lines" infoText={TOP5_INFO}>
+        {topRisky.length === 0 && veryHighByLine.length === 0 ? (
+          <EmptyText>No high-risk stations.</EmptyText>
+        ) : (
+          <>
+            <Tabs role="tablist" aria-label="Top 5 view toggle">
+              <Tab
+                type="button"
+                role="tab"
+                aria-selected={top5Tab === "station"}
+                $active={top5Tab === "station"}
+                onClick={() => setTop5Tab("station")}
+              >
+                Station
+              </Tab>
+              <Tab
+                type="button"
+                role="tab"
+                aria-selected={top5Tab === "line"}
+                $active={top5Tab === "line"}
+                onClick={() => setTop5Tab("line")}
+              >
+                Line
+              </Tab>
+            </Tabs>
+
+            {top5Tab === "station" ? (
+              topRisky.length === 0 ? (
+                <EmptyText>No high-risk stations.</EmptyText>
+              ) : (
+                <PanelTable>
+                  <colgroup>
+                    <col style={{ width: "28px" }} />
+                    <col />
+                    <col />
+                    <col style={{ width: "56px" }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <PanelTh>#</PanelTh>
+                      <PanelTh>Name</PanelTh>
+                      <PanelTh>Station</PanelTh>
+                      <PanelTh style={{ textAlign: "right" }}>Value</PanelTh>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {topRisky.map((s, i) => {
+                      const lineName = nameForRouteId(s.route_id, idToName);
+                      const handleSelect = () =>
+                        onSelectStation?.({
+                          lat: s.lat,
+                          lng: s.lng,
+                          stop_name: s.stop_name,
+                          route_id: s.route_id,
+                          stop_id: s.stop_id,
+                        });
+                      return (
+                        <ClickableRow
+                          key={`${s.route_id}-${s.stop_id}-${i}`}
+                          onClick={handleSelect}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              handleSelect();
+                            }
+                          }}
+                          tabIndex={0}
+                          role="button"
+                          aria-label={`Locate ${s.stop_name} on map`}
+                          title="Click to locate on map"
+                        >
+                          <PanelTd>
+                            <PanelTableRank>{i + 1}</PanelTableRank>
+                          </PanelTd>
+                          <PanelTd>
+                            <EllipsisCell title={s.stop_name}>
+                              {s.stop_name}
+                            </EllipsisCell>
+                          </PanelTd>
+                          <PanelTd>
+                            <EllipsisCell title={lineName}>
+                              {lineName}
+                            </EllipsisCell>
+                          </PanelTd>
+                          <PanelTd>
+                            <PanelTableValue>{fmt3(s.value)}</PanelTableValue>
+                          </PanelTd>
+                        </ClickableRow>
+                      );
+                    })}
+                  </tbody>
+                </PanelTable>
+              )
+            ) : veryHighByLine.length === 0 ? (
+              <EmptyText>No line breakdown available.</EmptyText>
+            ) : (
+              <>
+                {veryHighCount > 0 && (
+                  <VeryHighBanner>
+                    <strong>{veryHighCount}</strong> stations are in the very
+                    high hazard level.
+                  </VeryHighBanner>
+                )}
+                <PanelTable>
+                  <colgroup>
+                    <col />
+                    <col style={{ width: "96px" }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <PanelTh>Line</PanelTh>
+                      <PanelTh style={{ textAlign: "right" }}>Stations</PanelTh>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {veryHighByLine.map((line) => {
+                      const lineName = nameForRouteId(line.route_id, idToName);
+                      return (
+                        <tr key={line.route_id}>
+                          <PanelTd>
+                            <EllipsisCell title={lineName}>
+                              {lineName}
+                            </EllipsisCell>
+                          </PanelTd>
+                          <PanelTd>
+                            <PanelTableValue>{line.count}</PanelTableValue>
+                          </PanelTd>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </PanelTable>
+              </>
+            )}
+          </>
+        )}
+      </InfoSection>
+
+      <InfoSection title="Score by Line" infoText={SCORE_BY_LINE_INFO}>
+        {lineScores.length === 0 ? (
+          <EmptyText>No line scores available.</EmptyText>
+        ) : (
+          lineScores.map((line) => {
+            const color = colorForRouteId(line.route_id, idToName);
+            const name = nameForRouteId(line.route_id, idToName);
+            const pct =
+              maxLineAvg > 0 ? Math.max(2, (line.avg / maxLineAvg) * 100) : 0;
+            return (
+              <LineRow key={line.route_id}>
+                <LineSwatch $color={color} />
+                <LineName title={name}>{name}</LineName>
+                <LineBarTrack>
+                  <LineBarFill $color={color} $pct={pct} />
+                </LineBarTrack>
+                <LineScore>{fmt3(line.avg)}</LineScore>
+              </LineRow>
+            );
+          })
+        )}
+      </InfoSection>
+
+      {floodRainRecord && (
+        <InfoSection title="Annual Weather Criteria" infoText={WEATHER_INFO}>
+          {(() => {
+            const parsed = WEATHER_METRICS.map((m) => ({
+              ...m,
+              value: parseFloat(floodRainRecord[m.key]),
+            })).filter((m) => Number.isFinite(m.value));
+            const maxValue = parsed.reduce(
+              (acc, m) => (m.value > acc ? m.value : acc),
+              0,
+            );
+
+            if (parsed.length === 0 || maxValue <= 0) {
+              return <EmptyText>No weather data available.</EmptyText>;
+            }
+
+            return (
+              <WeatherGrid>
+                {parsed.map((m) => (
+                  <WeatherCell key={m.key}>
+                    <WeatherBarTrack>
+                      <WeatherBarFill
+                        $pct={(m.value / maxValue) * 100}
+                        $color={m.color}
+                      />
+                    </WeatherBarTrack>
+                    <WeatherValue>{m.value}</WeatherValue>
+                    <WeatherLabel>{m.label}</WeatherLabel>
+                  </WeatherCell>
+                ))}
+              </WeatherGrid>
+            );
+          })()}
+        </InfoSection>
+      )}
     </PanelWrapper>
   );
 }

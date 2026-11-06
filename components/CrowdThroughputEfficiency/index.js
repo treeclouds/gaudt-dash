@@ -22,6 +22,7 @@ import FilterDropdown from "./components/filterDropdown";
 import { LINE_WIDTH_BY_ZOOM } from "../../utils/config";
 import { MapDisclaimer } from "../CrowdFlowRate/element";
 import SearchableDropdownLab from "../SearchableDropdownLab";
+import { transformTravelModes } from "../../utils/formatter";
 
 import useRoadFlyTo from "../../utils/useFlyTo";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
@@ -139,15 +140,7 @@ const CrowdThroughputEfficiency = ({ parameterPage }) => {
       setMiniReload((prevReload) => !prevReload); // More common toggle approach
     }
   }, [sharedValue, cityDetail]);
-  const transformTravelModes = (apiResponse) => {
-    return apiResponse.travel_mode.map((mode) => ({
-      value: mode,
-      label: mode
-        .split("_")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" "), // "transit_walking" → "Transit Walking"
-    }));
-  };
+
   useEffect(() => {
     const fetchTravelModes = async () => {
       try {

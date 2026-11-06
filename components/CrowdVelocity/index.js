@@ -19,6 +19,7 @@ import {
 } from "../../api/saga";
 import SearchableDropdownLab from "../SearchableDropdownLab";
 import useRoadFlyTo from "../../utils/useFlyTo";
+import { transformTravelModes } from "../../utils/formatter";
 
 import TimeDropdown from "./components/TimeDropDown";
 import wellknown from "wellknown";
@@ -144,15 +145,6 @@ const CrowdVelocity = ({ parameterPage }) => {
     }
   }, [sharedValue, cityDetail]);
 
-  const transformTravelModes = (apiResponse) => {
-    return apiResponse.travel_mode.map((mode) => ({
-      value: mode,
-      label: mode
-        .split("_")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" "), // "transit_walking" → "Transit Walking"
-    }));
-  };
   useEffect(() => {
     const fetchTravelModes = async () => {
       try {

@@ -455,3 +455,13 @@ export const DirectionText = styled.div`
   line-height: 1.6;
   padding-top: 4px;
 `;
+
+export const EmptyRowText = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #98a2b3;
+`;
+

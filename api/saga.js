@@ -7,11 +7,10 @@ export const TITILER_BASE_URL =
 
 export const BASE_URL_DEV = "https://api.gaudt.org";
 export const BASE_URL_DENSITY = "https://api-dev.gaudt.org";
+export const BASE_URL_DENSITY2 = "https://api-dev2.gaudt.org";
+export const BASE_URL_NEW = "https://api2.gaudt.org";
+export const BASE_URL_NEW3 = "https://api3.gaudt.org";
 // export const BASE_URL_DENSITY = 'http://ec2-13-229-199-247.ap-southeast-1.compute.amazonaws.com'
-// export const BASE_URL_CROWD =
-//   "https://caiimku6342pzggdv3sizefq6q0ynweu.lambda-url.ap-southeast-1.on.aws";
-
-export const BASE_URL_CROWD = "https://api-dev2.gaudt.org";
 
 export async function getDataAffordability() {
   return new Promise(async (resolve) => {
@@ -346,7 +345,7 @@ export async function getReverseGeocodingFunction(payload) {
 export async function getGoodCitySuggestionFunction(payload, city = "jakarta") {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/locations?city=new_york&level=nta`, {})
+      .get(`${BASE_URL_NEW}/goodcity/locations?city=new_york&level=nta`, {})
       .then((res) => {
         resolve(res);
       })
@@ -361,7 +360,7 @@ export async function getNewGoodCitySuggestionFunction(
 ) {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/locations?city=${city}&level=${level}`, {})
+      .get(`${BASE_URL_NEW}/goodcity/locations?city=${city}&level=${level}`, {})
       .then((res) => {
         resolve(res);
       })
@@ -432,12 +431,29 @@ export async function getGlossaryList(mode = "reports") {
 export async function getChoroplethDataFunction(levelType, city = "new_york") {
   return new Promise(async (resolve) => {
     // Build base URL
-    let url = `${BASE_URL_DEV}/goodcity/score?city=${city}&f=geojson`;
+    let url = `${BASE_URL_NEW}/goodcity/score?city=${city}&f=geojson`;
 
     // Only append `level` if city is NOT kuala_lumpur
     if (levelType !== "no_level_required") {
       url += `&level=${levelType}`;
     }
+    axios
+      .get(url)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function getLocationBoundaryFunction(city = "new_york", location) {
+  return new Promise(async (resolve) => {
+    const url = `${BASE_URL_NEW}/goodcity/score?city=${city}&location=${encodeURIComponent(
+      location,
+    )}&f=geojson`;
+
     axios
       .get(url)
       .then((res) => {
@@ -455,7 +471,7 @@ export async function getChoroplethPointDataFunction(
 ) {
   return new Promise(async (resolve) => {
     // Build base URL
-    let url = `${BASE_URL_DEV}/goodcity/score?city=${city}&type=point&f=geojson`;
+    let url = `${BASE_URL_NEW}/goodcity/score?city=${city}&type=point&f=geojson`;
 
     // Only append `level` if city is NOT kuala_lumpur
     if (city !== "kuala_lumpur") {
@@ -519,7 +535,7 @@ export async function getSearchResultFunction(address, city = "new_york") {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${encodeURIComponent(
+        `${BASE_URL_NEW}/goodcity/score?city=${city}&location=${encodeURIComponent(
           address,
         )}&f=json`,
       )
@@ -550,7 +566,7 @@ export async function getPOIGoogleMap(payload, apiKey) {
 export async function getPOICategorySimulationFunction(city = "new_york") {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/poicategories?city=${city}`)
+      .get(`${BASE_URL_NEW}/goodcity/poicategories?city=${city}`)
       .then((res) => {
         resolve(res);
       })
@@ -567,7 +583,7 @@ export async function getSimulationAccesibilityScoreFunction(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&coordinates=${coordinate}&type=accessibility&f=json`,
+        `${BASE_URL_NEW}/goodcity/score?city=${city}&coordinates=${coordinate}&type=accessibility&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -585,7 +601,7 @@ export async function getVersion2SimulationAccesibilityScoreFunction(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&coordinates=${coordinate}&radius=400&type=accessibility_${city}&f=json`,
+        `${BASE_URL_NEW}/goodcity/score?city=${city}&coordinates=${coordinate}&radius=400&type=accessibility_${city}&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -603,7 +619,7 @@ export async function getNewVersion3SimulationAccesibilityScoreFunction(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/getgapscore?city=${city}&coordinates=${coordinate}&f=json`,
+        `${BASE_URL_NEW}/goodcity/getgapscore?city=${city}&coordinates=${coordinate}&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -622,7 +638,7 @@ export async function getPOIIconBuildingSimulation(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?coordinates=${coordinate}&radius=${radius}&type=accessibility&f=json&city=${city}`,
+        `${BASE_URL_NEW}/goodcity/score?coordinates=${coordinate}&radius=${radius}&type=accessibility&f=json&city=${city}`,
       )
       .then((res) => {
         resolve(res);
@@ -646,7 +662,7 @@ export async function getSummaryDetailNewGoodCityFunction(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${encodedLocation}&f=json`,
+        `${BASE_URL_NEW}/goodcity/score?city=${city}&location=${encodedLocation}&f=json`,
       )
       .then((res) => {
         resolve(res);
@@ -660,7 +676,7 @@ export async function getSummaryDetailNewGoodCityFunction(
 export async function postSimulationFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/goodcity/getgapscore`, param)
+      .post(`${BASE_URL_NEW}/goodcity/getgapscore`, param)
       .then((res) => {
         resolve(res);
       })
@@ -673,7 +689,7 @@ export async function postSimulationFunction(param) {
 export async function postVaranasiSimulation(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/goodcity/simscore_v2 `, param)
+      .post(`${BASE_URL_NEW}/goodcity/simscore_v2`, param)
       .then((res) => {
         resolve(res);
       })
@@ -686,7 +702,7 @@ export async function postVaranasiSimulation(param) {
 export async function postReachabilityFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/servicearea`, param)
+      .post(`${BASE_URL_NEW3}/haz/servicearea`, param)
       .then((res) => {
         resolve(res);
       })
@@ -824,7 +840,7 @@ export async function getAnalyzeButtonFunction(payload) {
 export async function getAmenitiesdemandFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DENSITY}/goodcity/getamenitiesdemand`, payload, {
+      .post(`${BASE_URL_NEW}/goodcity/getamenitiesdemand`, payload, {
         headers: {
           "Content-Type": "multipart/form-data", // Let Axios set the boundary
         },
@@ -841,7 +857,7 @@ export async function getAmenitiesdemandFunction(payload) {
 export async function getAmenitiesSubCategoryFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DENSITY}/goodcity/getamenities_subcategory`, payload, {
+      .post(`${BASE_URL_NEW}/goodcity/getamenities_subcategory`, payload, {
         headers: {
           "Content-Type": "multipart/form-data", // Let Axios set the boundary
         },
@@ -858,7 +874,7 @@ export async function getAmenitiesSubCategoryFunction(payload) {
 export async function getAmenitiesGapFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DENSITY}/goodcity/getdemandgap`, payload, {
+      .post(`${BASE_URL_NEW}/goodcity/getdemandgap`, payload, {
         headers: {
           "Content-Type": "multipart/form-data", // Let Axios set the boundary
         },
@@ -875,7 +891,7 @@ export async function getAmenitiesGapFunction(payload) {
 export async function postRouteDiversionFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/haz/routediversion`, param)
+      .post(`${BASE_URL_NEW3}/haz/routediversion`, param)
       .then((res) => {
         resolve(res);
       })
@@ -904,7 +920,7 @@ export async function getStoredPOIFunction(payload) {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/getstoredpois?city=${payload.city}&radius=${payload.radius}&coordinates=${payload.location}`,
+        `${BASE_URL_NEW}/goodcity/getstoredpois?city=${payload.city}&radius=${payload.radius}&coordinates=${payload.location}`,
       )
       .then((res) => {
         resolve(res);
@@ -918,7 +934,7 @@ export async function getStoredPOIFunction(payload) {
 export async function getUserGuideFunction(city, dashboard, f = "pdf") {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_DEV}/goodcity/userguide`, {
+      .get(`${BASE_URL_NEW}/goodcity/userguide`, {
         params: { city, dashboard, f },
       })
       .then((res) => {
@@ -933,7 +949,7 @@ export async function getUserGuideFunction(city, dashboard, f = "pdf") {
 export async function postSpaceSyntaxFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/urban/spacesyntax`, param)
+      .post(`${BASE_URL_NEW3}/urban/spacesyntax`, param)
       .then((res) => {
         resolve(res);
       })
@@ -946,7 +962,7 @@ export async function postSpaceSyntaxFunction(param) {
 export async function postRoutePlannerAlternatifeFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/nkroute_v2`, param)
+      .post(`${BASE_URL_NEW3}/nkroute_v2`, param)
       .then((res) => {
         resolve(res);
       })
@@ -959,7 +975,7 @@ export async function postRoutePlannerAlternatifeFunction(param) {
 export async function postRoutePlannerAlternatifeFunctionV3(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/nkroute_v3`, param)
+      .post(`${BASE_URL_NEW3}/nkroute_v3`, param)
       .then((res) => {
         resolve(res);
       })
@@ -976,7 +992,7 @@ export async function getDescriptionAmenitiesAccessFunction(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/placeholder?dashboard=${page}&city=${city}`,
+        `${BASE_URL_NEW}/goodcity/placeholder?dashboard=${page}&city=${city}`,
       )
       .then((res) => {
         resolve(res);
@@ -994,7 +1010,7 @@ export async function getSimulationVaranasiOnlyScoreFunction(
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=${city}&location=${location}&f=geojson`,
+        `${BASE_URL_NEW}/goodcity/score?city=${city}&location=${location}&f=geojson`,
       )
       .then((res) => {
         resolve(res);
@@ -1008,7 +1024,7 @@ export async function getSimulationVaranasiOnlyScoreFunction(
 export async function postCrowdFlowRateFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_CROWD}/crowd/flow_rate`, payload, {
+      .post(`${BASE_URL_DENSITY2}/crowd/flow_rate`, payload, {
         headers: {
           "Content-Type": "multipart/form-data", // Let Axios set the boundary
         },
@@ -1025,7 +1041,7 @@ export async function postCrowdFlowRateFunction(payload) {
 export async function getTravelModeCrowdFlowFunction() {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_CROWD}/crowd/retrieve_travel_mode`)
+      .get(`${BASE_URL_DENSITY2}/crowd/retrieve_travel_mode`)
       .then((res) => {
         resolve(res);
       })
@@ -1038,7 +1054,7 @@ export async function getTravelModeCrowdFlowFunction() {
 export async function postCrowdVelocityFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_CROWD}/crowd/velocity`, payload, {
+      .post(`${BASE_URL_DENSITY2}/crowd/velocity`, payload, {
         headers: {
           "Content-Type": "multipart/form-data", // Let Axios set the boundary
         },
@@ -1055,7 +1071,7 @@ export async function postCrowdVelocityFunction(payload) {
 export async function postCrowdDensityFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_CROWD}/crowd/density`, payload, {
+      .post(`${BASE_URL_DENSITY2}/crowd/density`, payload, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -1072,7 +1088,7 @@ export async function postCrowdDensityFunction(payload) {
 export async function postCrowdPressureFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_CROWD}/crowd/pressure`, payload, {
+      .post(`${BASE_URL_DENSITY2}/crowd/pressure`, payload, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -1089,7 +1105,7 @@ export async function postCrowdPressureFunction(payload) {
 export async function postThroughputeffFunction(param) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_DEV}/throughputeff`, param)
+      .post(`${BASE_URL_NEW3}/throughputeff`, param)
       .then((res) => {
         resolve(res);
       })
@@ -1101,7 +1117,7 @@ export async function postThroughputeffFunction(param) {
 export async function postCrowdShockWaveFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_CROWD}/crowd/shockwave `, payload, {
+      .post(`${BASE_URL_DENSITY2}/crowd/shockwave `, payload, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -1118,7 +1134,7 @@ export async function postCrowdShockWaveFunction(payload) {
 export async function postThroughputEfficiencyFunction(payload) {
   return new Promise(async (resolve) => {
     axios
-      .post(`${BASE_URL_CROWD}/crowd/throughput_efficiency `, payload, {
+      .post(`${BASE_URL_DENSITY2}/crowd/throughput_efficiency `, payload, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -1135,7 +1151,7 @@ export async function postThroughputEfficiencyFunction(payload) {
 export async function getUserFilterParameter(payload) {
   try {
     const res = await axios.post(
-      `${BASE_URL_CROWD}/crowd/retrieve_user_filters_parameters`,
+      `${BASE_URL_DENSITY2}/crowd/retrieve_user_filters_parameters`,
       payload,
       {
         headers: {
@@ -1152,7 +1168,7 @@ export async function getUserFilterParameter(payload) {
 export async function getRoadGeometryFunction(roadName) {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_CROWD}/crowd/road_geometry`, {
+      .get(`${BASE_URL_DENSITY2}/crowd/road_geometry`, {
         params: { road_name: roadName },
       })
       .then((res) => resolve(res))
@@ -1163,7 +1179,7 @@ export async function getRoadGeometryFunction(roadName) {
 export async function getUserIDFunction() {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_CROWD}/crowd/generate_user_id`)
+      .get(`${BASE_URL_DENSITY2}/crowd/generate_user_id`)
       .then((res) => {
         resolve(res);
       })
@@ -1176,7 +1192,7 @@ export async function getUserIDFunction() {
 export async function getCrowdRoadNameFunctions() {
   return new Promise(async (resolve) => {
     axios
-      .get(`${BASE_URL_CROWD}/crowd/road_names`)
+      .get(`${BASE_URL_DENSITY2}/crowd/road_names`)
       .then((res) => {
         resolve(res);
       })
@@ -1190,8 +1206,279 @@ export async function getOutlineVaranasiMapFunction() {
   return new Promise(async (resolve) => {
     axios
       .get(
-        `${BASE_URL_DEV}/goodcity/score?city=ind-varanasi&level=outer&f=geojson`,
+        `${BASE_URL_NEW}/goodcity/score?city=ind-varanasi&level=outer&f=geojson`,
       )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postHazardBoundaryFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/hazard_boundary`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postRailRouteFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/railroute`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postRailStopFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/railstop`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+export async function postRailBufferFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/rail_buffer`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postElevationFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/elevation`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postStationProfileFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/station_profile`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postHazardStatsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/hazard_stats`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postHazardStationLevelsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/hazard_station_levels`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postFloodRainFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/floodrain`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postRidershipFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/ridership`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+export async function postExposureStatsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/exposure_stats`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postExposureStationLevelsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/exposure_station_levels`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+export async function postPopulationFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/population`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postVulnerabilityStatsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/vulnerability_stats`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+export async function postVulnerabilityStationLevelsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/vulnerability_station_levels`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postIntegratedStatsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/integrated_stats`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postIntegratedStationLevelsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_NEW3}/haz/integrated_station_levels`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+//FOR REPORT CROWD FLOW
+
+export async function postAverageMetricsFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY2}/report/average_metrics`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postSpeedDistributionFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY2}/report/speed_distribution`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postRoadRiskRankingByNameFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY2}/report/road_risk_ranking_by_name`, param)
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}
+
+export async function postRoadRiskRankingMapFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(`${BASE_URL_DENSITY2}/report/road_risk_ranking`, param)
       .then((res) => {
         resolve(res);
       })

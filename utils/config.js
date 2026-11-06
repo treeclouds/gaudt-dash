@@ -246,3 +246,13 @@ export const LINE_WIDTH_BY_ZOOM = [
   15,
   5,
 ];
+
+// Shared risk-level colours for rail stop coloring across all Flood Analysis pages.
+// Update here once — every component picks it up via their local constants.js re-export.
+export const RISK_LEVEL_COLORS = {
+  very_low: "#FED976",
+  low: "#FEB24C",
+  medium: "#FD8D3C",
+  high: "#F03B20",
+  very_high: "#BD0026",
+};

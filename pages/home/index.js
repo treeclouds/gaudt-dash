@@ -11,14 +11,22 @@ import Cookies from "universal-cookie";
 import { useRouter } from "next/router";
 import { useSharedState } from "../../context/SharedStateContext";
 
-const Home = () => {
-  const cookies = new Cookies();
+export async function getServerSideProps(ctx) {
+  const cookies = new Cookies(ctx.req.headers.cookie || "");
+
+  return {
+    props: {
+      role: cookies.get("role") ?? null,
+      token: cookies.get("getUserInfo") ?? null,
+    },
+  };
+}
+
+const Home = ({ role, token }) => {
   const router = useRouter();
 
   const [activeMenu, setActiveMenu] = useState("explore");
   const [menu, setMenu] = useState("demo");
-  const token = cookies.get("getUserInfo");
-  const role = cookies.get("role");
   const handleMenu = (menu) => {
     setMenu(menu);
   };
@@ -35,6 +43,7 @@ const Home = () => {
         onClick={handleMenu}
         activeMenu={activeMenu}
         setActiveMenu={setActiveMenu}
+        role={role}
       />
       <div className={activeMenu === "showcase" ? "" : "d-none"}>
         <Showcase />
