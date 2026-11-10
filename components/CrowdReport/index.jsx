@@ -292,7 +292,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
     setRoadRiskMapLoading(true);
     try {
       const result = await postRoadRiskRankingMapFunction(formData);
-      if (result?.data?.type === "FeatureCollection") {
+      if (result?.data?.features) {
         setRoadRiskMap(result.data);
       } else {
         console.error("Unexpected road risk map response:", result);

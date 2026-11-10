@@ -6,7 +6,7 @@ export default function RailLegend({
 }) {
   if (!items.length && !riskItems.length) return null;
 
-  const Row = ({ name, color }) => (
+  const Row = ({ name, color, variant }) => (
     <div
       key={name}
       style={{ display: "flex", alignItems: "center", gap: 8 }}
@@ -14,9 +14,9 @@ export default function RailLegend({
       <span
         style={{
           display: "inline-block",
-          width: 22,
-          height: 4,
-          borderRadius: 2,
+          width: variant === "dot" ? 10 : 22,
+          height: variant === "dot" ? 10 : 4,
+          borderRadius: variant === "dot" ? "50%" : 2,
           background: color,
           flexShrink: 0,
         }}
@@ -73,7 +73,7 @@ export default function RailLegend({
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {riskItems.map((item) => (
-              <Row key={item.name} {...item} />
+              <Row key={item.name} {...item} variant="dot" />
             ))}
           </div>
         </>

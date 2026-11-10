@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import Map, {
   NavigationControl,
   FullscreenControl,
@@ -19,26 +19,40 @@ import {
   LegendTitle,
   LegendItem,
   LegendSwatch,
+  LegendDivider,
+  LegendSubTitle,
+  LegendDashSwatch,
   MapLoadingBadge,
 } from "./element";
 
 const token =
   "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
 
-// Risk tiers come straight from the API's metadata.risk_tiers.
-// Low Risk stays muted on purpose: it covers ~96% of all road segments, so a
-// saturated colour there would bury the segments that actually matter.
-const RISK_COLORS = {
-  "High Risk": "#ef4444",
-  "Moderate Risk": "#f59e0b",
-  "Low Risk": "#94a3b8",
+// Fallback palette — mirrors metadata.classification.profile_colors.
+// Live values are read off the response; this covers a response that
+// omits metadata.
+const PROFILE_FALLBACK_COLORS = {
+  "Chronic critical": "#7F0000",
+  "Mostly critical": "#D7191C",
+  "Critical episodes": "#E05A00",
+  "Low with critical spikes": "#FDAE61",
+  "Mostly moderate": "#FEE08B",
+  "Mostly low, some moderate": "#A6D96A",
+  Calm: "#1A9641",
+  Mixed: "#74ADD1",
 };
 
-const RISK_LEGEND = [
-  { label: "High Risk", color: RISK_COLORS["High Risk"] },
-  { label: "Moderate Risk", color: RISK_COLORS["Moderate Risk"] },
-  { label: "Low Risk", color: RISK_COLORS["Low Risk"] },
-];
+// Severity rank (8 = worst) drives line width / opacity / draw order.
+const PROFILE_SEVERITY = {
+  "Chronic critical": 8,
+  "Mostly critical": 7,
+  "Critical episodes": 6,
+  "Low with critical spikes": 5,
+  "Mostly moderate": 4,
+  "Mostly low, some moderate": 3,
+  Calm: 2,
+  Mixed: 1,
+};
 
 /**
  * FlowReportMap — map for the Flow Report page.
@@ -99,6 +113,23 @@ const FlowReportMap = ({
       riskData.features.length > 0,
   );
 
+  // Legend colours come straight from the API so the legend can never drift
+  // from what the map paints.
+  const profileColors = useMemo(() => {
+    const fromApi =
+      riskData?.metadata?.classification?.profile_colors ?? null;
+    return { ...PROFILE_FALLBACK_COLORS, ...(fromApi ?? {}) };
+  }, [riskData]);
+
+  const profileLegend = useMemo(
+    () =>
+      Object.entries(PROFILE_FALLBACK_COLORS).map(([label, fallback]) => ({
+        label,
+        color: profileColors[label] ?? fallback,
+      })),
+    [profileColors],
+  );
+
   const commonMapView = (
     <Map
       ref={mapRef}
@@ -129,47 +160,84 @@ const FlowReportMap = ({
             layout={{
               "line-join": "round",
               "line-cap": "round",
-              // Draw low -> high so the handful of high-risk segments never
-              // get covered by the low-risk mesh.
+              // Draw calm -> severe so the handful of severe segments are never
+              // covered by the (much more numerous) calm mesh.
               "line-sort-key": [
                 "match",
-                ["get", "risk_level"],
-                "High Risk",
+                ["get", "profile"],
+                "Chronic critical",
+                8,
+                "Mostly critical",
+                7,
+                "Critical episodes",
+                6,
+                "Low with critical spikes",
+                5,
+                "Mostly moderate",
+                4,
+                "Mostly low, some moderate",
                 3,
-                "Moderate Risk",
+                "Calm",
                 2,
                 1,
               ],
             }}
             paint={{
+              // Each feature carries its own hex; coalesce keeps painting even
+              // if profile_color is missing.
               "line-color": [
-                "match",
-                ["get", "risk_level"],
-                "High Risk",
-                RISK_COLORS["High Risk"],
-                "Moderate Risk",
-                RISK_COLORS["Moderate Risk"],
-                "Low Risk",
-                RISK_COLORS["Low Risk"],
-                "#94a3b8",
+                "coalesce",
+                ["get", "profile_color"],
+                "#74ADD1",
               ],
               "line-width": [
                 "match",
-                ["get", "risk_level"],
-                "High Risk",
+                ["get", "profile"],
+                "Chronic critical",
                 4,
-                "Moderate Risk",
+                "Mostly critical",
+                3.5,
+                "Critical episodes",
+                3,
+                "Low with critical spikes",
                 2.5,
+                "Mostly moderate",
+                2.5,
+                "Mostly low, some moderate",
+                2,
+                "Calm",
+                1.5,
                 1.5,
               ],
+              // Pale profiles stay translucent so they don't shout over the
+              // basemap.
               "line-opacity": [
                 "match",
-                ["get", "risk_level"],
-                "High Risk",
+                ["get", "profile"],
+                "Chronic critical",
                 1,
-                "Moderate Risk",
+                "Mostly critical",
+                0.95,
+                "Critical episodes",
                 0.9,
-                0.55,
+                "Low with critical spikes",
+                0.85,
+                "Mostly moderate",
+                0.75,
+                "Mostly low, some moderate",
+                0.7,
+                "Calm",
+                0.6,
+                0.6,
+              ],
+              // sustained = solid (critical hours run uninterrupted);
+              // scattered = dashed (critical hours broken up).
+              "line-dasharray": [
+                "match",
+                ["get", "modifier"],
+                "scattered",
+                ["literal", [2, 1.5]],
+                ["literal", [1]],
               ],
             }}
           />
@@ -195,13 +263,24 @@ const FlowReportMap = ({
 
         {hasRiskData && (
           <MapLegend>
-            <LegendTitle>Road Risk</LegendTitle>
-            {RISK_LEGEND.map((item) => (
+            <LegendTitle>Risk Profile</LegendTitle>
+            {profileLegend.map((item) => (
               <LegendItem key={item.label}>
                 <LegendSwatch style={{ background: item.color }} />
                 {item.label}
               </LegendItem>
             ))}
+
+            <LegendDivider />
+            <LegendSubTitle>Pattern</LegendSubTitle>
+            <LegendItem>
+              <LegendDashSwatch $dashed={false} />
+              sustained
+            </LegendItem>
+            <LegendItem>
+              <LegendDashSwatch $dashed />
+              scattered
+            </LegendItem>
           </MapLegend>
         )}
       </MapArea>
