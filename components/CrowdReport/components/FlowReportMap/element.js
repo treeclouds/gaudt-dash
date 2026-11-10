@@ -33,7 +33,7 @@ export const MapLegend = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.3125rem;
-  min-width: 8.5rem;
+  min-width: 11.5rem;
   padding: 0.5rem 0.625rem;
   background: rgba(255, 255, 255, 0.96);
   border-radius: 0.375rem;
@@ -61,9 +61,37 @@ export const LegendItem = styled.div`
 
 export const LegendSwatch = styled.span`
   width: 1rem;
-  height: 0.1875rem;
+  height: 0.25rem;
   border-radius: 1px;
   flex-shrink: 0;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+`;
+
+export const LegendDivider = styled.div`
+  height: 1px;
+  margin: 0.25rem 0 0.125rem;
+  background: #e2e8f0;
+`;
+
+export const LegendSubTitle = styled.div`
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.0625rem;
+`;
+
+export const LegendDashSwatch = styled.span`
+  width: 1rem;
+  height: 0.25rem;
+  flex-shrink: 0;
+  border-radius: 1px;
+  background: #64748b;
+  ${({ $dashed }) =>
+    $dashed
+      ? "background-image: linear-gradient(90deg, #64748b 0 55%, transparent 55% 100%); background-size: 6px 100%;"
+      : ""}
 `;
 
 export const MapLoadingBadge = styled.div`
