@@ -385,20 +385,22 @@ const FloodHazardAnalysis = ({ parameter }) => {
           />
         </div>
       )}
-      <Source id="exposure-raster" type="raster" url={exposureTilejsonUrl}>
-        <Layer
-          id="exposure-raster-layer"
-          type="raster"
-          layout={{
-            visibility: exposureVisible ? "visible" : "none",
-          }}
-          paint={{
-            "raster-opacity": 0.8,
-            "raster-resampling": "nearest",
-            "raster-fade-duration": 0,
-          }}
-        />
-      </Source>
+      {viewMode === "hazard" && (
+        <Source id="exposure-raster" type="raster" url={exposureTilejsonUrl}>
+          <Layer
+            id="exposure-raster-layer"
+            type="raster"
+            layout={{
+              visibility: exposureVisible ? "visible" : "none",
+            }}
+            paint={{
+              "raster-opacity": 0.8,
+              "raster-resampling": "nearest",
+              "raster-fade-duration": 0,
+            }}
+          />
+        </Source>
+      )}
       {railRoute && (
         <Source id="rail-route" type="geojson" data={railRoute}>
           <Layer
@@ -506,14 +508,14 @@ const FloodHazardAnalysis = ({ parameter }) => {
           riskItems={RISK_LEVEL_LEGEND}
           riskTitle="Rail Stop Levels"
         />
-      ) : (
+      ) : viewMode === "hazard" ? (
         <RasterLegend
           colorScale={colorExposure}
           title="Exposure Index"
           checked={exposureVisible}
           onToggle={() => setExposureVisible((v) => !v)}
         />
-      )}
+      ) : null}
       {showTransit && selectedRailStop && (
         <>
           <Marker
