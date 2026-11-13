@@ -39,20 +39,33 @@ const Summary = ({ direction, direction2 }) => {
     const avgSpeed =
       totalTimeMinutes > 0 ? totalDistance / (totalTimeMinutes / 60) : 0;
 
-    // EndTime is a Unix timestamp in milliseconds, e.g. 1793611715026.
-    // Render it as a clock time so it reads as an arrival time.
-    const formatEndTime = (value) => {
+    // EndTimeUTC is a Unix timestamp in milliseconds (e.g. 1794536485805).
+    // TimeZone is the IANA zone of the route's city (e.g. "Asia/Kolkata"),
+    // so the arrival time renders in the city's local time — not the browser's.
+    const formatEndTime = (value, timeZone) => {
       if (value === null || value === undefined || value === "") return "";
 
       const numeric = Number(value);
       const date = new Date(Number.isFinite(numeric) ? numeric : value);
       if (Number.isNaN(date.getTime())) return "";
 
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      try {
+        const formatted = new Intl.DateTimeFormat("en-GB", {
+          timeZone: timeZone || undefined,
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).format(date);
+        // Some ICU builds render midnight as "24:xx" — normalise to "00:xx".
+        return formatted.replace(/^24:/, "00:");
+      } catch {
+        // Invalid/unknown timezone string — fall back to browser local time.
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      }
     };
 
-    const etaTime = formatEndTime(routeData.EndTime);
+    const etaTime = formatEndTime(routeData.EndTimeUTC, routeData.TimeZone);
 
     return {
       distance: totalDistance.toFixed(2),
