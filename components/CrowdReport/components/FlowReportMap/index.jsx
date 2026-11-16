@@ -22,6 +22,7 @@ import {
   LegendDivider,
   LegendSubTitle,
   LegendDashSwatch,
+  LegendPatternItem,
   MapLoadingBadge,
 } from "./element";
 
@@ -179,6 +180,8 @@ const FlowReportMap = ({
                 3,
                 "Calm",
                 2,
+                "Mixed",
+                1,
                 1,
               ],
             }}
@@ -207,6 +210,8 @@ const FlowReportMap = ({
                 2,
                 "Calm",
                 1.5,
+                "Mixed",
+                2,
                 1.5,
               ],
               // Pale profiles stay translucent so they don't shout over the
@@ -228,16 +233,28 @@ const FlowReportMap = ({
                 0.7,
                 "Calm",
                 0.6,
+                "Mixed",
+                0.65,
                 0.6,
               ],
               // sustained = solid (critical hours run uninterrupted);
               // scattered = dashed (critical hours broken up).
+              //
+              // Roads with NO critical hours at all have no hourly pattern to
+              // show, so they stay solid — the backend's "scattered" flag
+              // covers them too (38% of scattered roads never hit critical),
+              // and dashing them would imply a pattern that isn't there.
               "line-dasharray": [
-                "match",
-                ["get", "modifier"],
-                "scattered",
-                ["literal", [2, 1.5]],
+                "case",
+                ["==", ["get", "critical_hours"], 0],
                 ["literal", [1]],
+                [
+                  "match",
+                  ["get", "modifier"],
+                  "scattered",
+                  ["literal", [2, 1.5]],
+                  ["literal", [1]],
+                ],
               ],
             }}
           />
@@ -261,28 +278,26 @@ const FlowReportMap = ({
 
         {riskLoading && <MapLoadingBadge>Loading road risk...</MapLoadingBadge>}
 
-        {hasRiskData && (
-          <MapLegend>
-            <LegendTitle>Risk Profile</LegendTitle>
-            {profileLegend.map((item) => (
-              <LegendItem key={item.label}>
-                <LegendSwatch style={{ background: item.color }} />
-                {item.label}
-              </LegendItem>
-            ))}
+        <MapLegend>
+          <LegendTitle>Risk Profile</LegendTitle>
+          {profileLegend.map((item) => (
+            <LegendItem key={item.label}>
+              <LegendSwatch style={{ background: item.color }} />
+              {item.label}
+            </LegendItem>
+          ))}
 
-            <LegendDivider />
-            <LegendSubTitle>Pattern</LegendSubTitle>
-            <LegendItem>
-              <LegendDashSwatch $dashed={false} />
-              sustained
-            </LegendItem>
-            <LegendItem>
-              <LegendDashSwatch $dashed />
-              scattered
-            </LegendItem>
-          </MapLegend>
-        )}
+          <LegendDivider />
+          <LegendSubTitle>Critical-hour pattern</LegendSubTitle>
+          <LegendPatternItem>
+            <LegendDashSwatch $dashed={false} />
+            <span>Sustained</span>
+          </LegendPatternItem>
+          <LegendPatternItem>
+            <LegendDashSwatch $dashed />
+            <span>Scattered</span>
+          </LegendPatternItem>
+        </MapLegend>
       </MapArea>
     </MapCard>
   );

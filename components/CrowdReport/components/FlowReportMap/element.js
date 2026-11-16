@@ -33,7 +33,8 @@ export const MapLegend = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.3125rem;
-  min-width: 11.5rem;
+  width: max-content;
+  max-width: 11rem;
   padding: 0.5rem 0.625rem;
   background: rgba(255, 255, 255, 0.96);
   border-radius: 0.375rem;
@@ -50,6 +51,17 @@ export const LegendTitle = styled.div`
 `;
 
 export const LegendItem = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: #475569;
+  white-space: nowrap;
+`;
+
+/* Pattern rows: a short label next to a swatch, both on one line. */
+export const LegendPatternItem = styled.div`
   display: flex;
   align-items: center;
   gap: 0.4375rem;
@@ -82,22 +94,37 @@ export const LegendSubTitle = styled.div`
   margin-bottom: 0.0625rem;
 `;
 
+/* Pattern swatch: "Sustained" is one uninterrupted block, "Scattered" is the
+   same block broken into visible dashes.
+
+   The dash gaps must be an OPAQUE white, not `transparent`: the element also
+   carries a solid `background-color`, and a transparent gap would let that
+   solid colour show through, making the dashed swatch look identical to the
+   solid one. An opaque gap punches a real hole in the bar. */
 export const LegendDashSwatch = styled.span`
-  width: 1rem;
-  height: 0.25rem;
+  width: 1.5rem;
+  height: 0.375rem;
   flex-shrink: 0;
-  border-radius: 1px;
-  background: #64748b;
+  border-radius: 2px;
+  background-color: #64748b;
   ${({ $dashed }) =>
     $dashed
-      ? "background-image: linear-gradient(90deg, #64748b 0 55%, transparent 55% 100%); background-size: 6px 100%;"
+      ? `background-image: repeating-linear-gradient(
+           to right,
+           #64748b 0 4px,
+           #ffffff 4px 8px
+         );`
       : ""}
 `;
 
 export const MapLoadingBadge = styled.div`
   position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
+  /* The "Select Road Name" dropdown is overlaid on the map at top:205px /
+     left:35px, and the zoom / fullscreen controls sit in the bottom-left
+     corner. Offset the badge to the right of those controls so neither can
+     cover it. */
+  bottom: 0.75rem;
+  left: 3.75rem;
   z-index: 2;
   padding: 0.375rem 0.625rem;
   background: rgba(255, 255, 255, 0.94);
