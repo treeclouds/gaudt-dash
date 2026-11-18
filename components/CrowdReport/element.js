@@ -130,13 +130,15 @@ export const PageTitle = styled.h1`
 `;
 
 // === Fixed right sidebar (like CrowdFlowRate Summary) ===
+// $expanded (transient prop) widens the panel to cover the entire map so the
+// user can read the charts without scrolling through a narrow column.
 export const ReportSidebar = styled.div`
   position: fixed;
   top: 115px;
   right: 0;
   bottom: 0;
-  width: 25vw;
-  min-width: 300px;
+  width: ${({ $expanded }) => ($expanded ? "100vw" : "25vw")};
+  min-width: ${({ $expanded }) => ($expanded ? "unset" : "300px")};
   background: white;
   border-left: 1px solid #d0d5dd;
   z-index: 50;
@@ -145,6 +147,7 @@ export const ReportSidebar = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  transition: width 0.25s ease;
 
   /* Cards must keep their natural height. Without this, any child that sets
      overflow:hidden gets its automatic minimum size reset to 0 and is
@@ -164,6 +167,35 @@ export const ReportSidebar = styled.div`
   &::-webkit-scrollbar-thumb {
     background: #d1d5db;
     border-radius: 3px;
+  }
+`;
+
+// Expand / collapse toggle — floats above the sidebar content, top-right.
+export const SidebarExpandButton = styled.button`
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.375rem;
+  background: #ffffff;
+  color: #64748b;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: #f3f4f6;
+    color: #1e293b;
+  }
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
   }
 `;
 

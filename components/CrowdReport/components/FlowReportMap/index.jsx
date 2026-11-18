@@ -43,18 +43,6 @@ const PROFILE_FALLBACK_COLORS = {
   Mixed: "#74ADD1",
 };
 
-// Severity rank (8 = worst) drives line width / opacity / draw order.
-const PROFILE_SEVERITY = {
-  "Chronic critical": 8,
-  "Mostly critical": 7,
-  "Critical episodes": 6,
-  "Low with critical spikes": 5,
-  "Mostly moderate": 4,
-  "Mostly low, some moderate": 3,
-  Calm: 2,
-  Mixed: 1,
-};
-
 /**
  * FlowReportMap — map for the Flow Report page.
  *
@@ -67,12 +55,15 @@ const PROFILE_SEVERITY = {
  *  - riskLoading: boolean
  *  - roadGeometry: GeoJSON FeatureCollection of the selected road | null
  *  - roadGeometryLoading: boolean
+ *  - sidebarExpanded: boolean — when true the report sidebar covers the
+ *    entire map, so the legend is hidden to avoid rendering behind it.
  */
 const FlowReportMap = ({
   riskData,
   riskLoading = false,
   roadGeometry,
   roadGeometryLoading = false,
+  sidebarExpanded = false,
 }) => {
   const { sharedValue, cityDetail } = useSharedState();
 
@@ -278,26 +269,30 @@ const FlowReportMap = ({
 
         {riskLoading && <MapLoadingBadge>Loading road risk...</MapLoadingBadge>}
 
-        <MapLegend>
-          <LegendTitle>Risk Profile</LegendTitle>
-          {profileLegend.map((item) => (
-            <LegendItem key={item.label}>
-              <LegendSwatch style={{ background: item.color }} />
-              {item.label}
-            </LegendItem>
-          ))}
+        {/* Legend is hidden when the sidebar is expanded — the panel covers
+           the entire map so there is nothing to see behind it. */}
+        {!sidebarExpanded && (
+          <MapLegend>
+            <LegendTitle>Risk Profile</LegendTitle>
+            {profileLegend.map((item) => (
+              <LegendItem key={item.label}>
+                <LegendSwatch style={{ background: item.color }} />
+                {item.label}
+              </LegendItem>
+            ))}
 
-          <LegendDivider />
-          <LegendSubTitle>Critical-hour pattern</LegendSubTitle>
-          <LegendPatternItem>
-            <LegendDashSwatch $dashed={false} />
-            <span>Sustained</span>
-          </LegendPatternItem>
-          <LegendPatternItem>
-            <LegendDashSwatch $dashed />
-            <span>Scattered</span>
-          </LegendPatternItem>
-        </MapLegend>
+            <LegendDivider />
+            <LegendSubTitle>Critical-hour pattern</LegendSubTitle>
+            <LegendPatternItem>
+              <LegendDashSwatch $dashed={false} />
+              <span>Sustained</span>
+            </LegendPatternItem>
+            <LegendPatternItem>
+              <LegendDashSwatch $dashed />
+              <span>Scattered</span>
+            </LegendPatternItem>
+          </MapLegend>
+        )}
       </MapArea>
     </MapCard>
   );

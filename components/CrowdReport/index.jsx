@@ -3,10 +3,13 @@ import {
   Wrapper,
   PageTitle,
   ReportSidebar,
+  SidebarExpandButton,
   StatPanel,
   MapContainer,
 } from "./element";
 import DateRangeIcon from "@mui/icons-material/DateRange";
+import FullscreenIcon from "@mui/icons-material/Fullscreen";
+import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
 import { generateDateOptions } from "../../utils/formatter";
 import SearchDropdownGlobal from "../global/SearchDropdown";
 import { MapOverlayDropdown } from "../global/elements";
@@ -230,6 +233,7 @@ const normalizeRoadRanking = (data) => {
 };
 
 const CrowdFlowRate = ({ parameterPage }) => {
+  const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [selectedFirstDate, setSelectedFirstDate] = useState("2025-02-01");
   const [selectedSecondDate, setSelectedSecondDate] = useState("2025-02-01");
   const { sharedValue } = useSharedState();
@@ -438,11 +442,19 @@ const CrowdFlowRate = ({ parameterPage }) => {
           riskLoading={roadRiskMapLoading}
           roadGeometry={roadGeometry}
           roadGeometryLoading={isLoadingGeometry}
+          sidebarExpanded={sidebarExpanded}
         />
       </MapContainer>
 
       {/* === Fixed right sidebar (like CrowdFlowRate Summary) === */}
-      <ReportSidebar>
+      <ReportSidebar $expanded={sidebarExpanded}>
+        <SidebarExpandButton
+          onClick={() => setSidebarExpanded((prev) => !prev)}
+          aria-label={sidebarExpanded ? "Collapse panel" : "Expand panel"}
+        >
+          {sidebarExpanded ? <FullscreenExitIcon /> : <FullscreenIcon />}
+        </SidebarExpandButton>
+
         <PageTitle>Flow Report</PageTitle>
 
         <ThresholdPanel

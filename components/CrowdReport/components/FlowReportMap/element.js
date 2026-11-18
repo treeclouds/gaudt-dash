@@ -22,9 +22,11 @@ export const MapArea = styled.div`
   position: relative;
 `;
 
-/* The map is 100vw wide and the report sidebar is fixed on top of its right
-   edge, so "bottom-right of the map" means right of the *visible* area — the
-   offset has to clear the sidebar (25vw, but never less than 300px). */
+/* The map is 100vw wide and the report sidebar (when collapsed) is fixed on
+   top of its right edge at 25vw / min 300px. The legend sits to the left of
+   that visible area. When the sidebar is expanded the legend is not rendered
+   at all (see FlowReportMap), so this offset only needs to clear the
+   collapsed width. */
 export const MapLegend = styled.div`
   position: absolute;
   bottom: 0.75rem;
