@@ -8,13 +8,12 @@ import {
   MapContainer,
 } from "./element";
 import DateRangeIcon from "@mui/icons-material/DateRange";
-import FullscreenIcon from "@mui/icons-material/Fullscreen";
-import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
+import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeft";
+import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import { generateDateOptions } from "../../utils/formatter";
 import SearchDropdownGlobal from "../global/SearchDropdown";
 import { MapOverlayDropdown } from "../global/elements";
 import { useRoadNameOptions } from "../../hooks/useRoadNameOptions";
-import ButtonNK from "@/components/global/ButtonGlobal";
 import FlowStatCard from "./components/FlowStatCard";
 import FlowBoxplot from "./components/FlowBoxplot";
 import FlowLineChart from "./components/FlowLineChart";
@@ -430,9 +429,6 @@ const CrowdFlowRate = ({ parameterPage }) => {
           placeholder="Select travel mode"
           searchable={false}
         />
-        <ButtonNK variant="primary" onClick={handleGenerate}>
-          Submit
-        </ButtonNK>
       </Wrapper>
 
       {/* === Full-width map (like CrowdFlowRate) === */}
@@ -452,7 +448,11 @@ const CrowdFlowRate = ({ parameterPage }) => {
           onClick={() => setSidebarExpanded((prev) => !prev)}
           aria-label={sidebarExpanded ? "Collapse panel" : "Expand panel"}
         >
-          {sidebarExpanded ? <FullscreenExitIcon /> : <FullscreenIcon />}
+          {sidebarExpanded ? (
+            <KeyboardArrowRightIcon />
+          ) : (
+            <KeyboardArrowLeftIcon />
+          )}
         </SidebarExpandButton>
 
         <PageTitle>Flow Report</PageTitle>

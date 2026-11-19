@@ -1,9 +1,13 @@
 import styled from "styled-components";
 
 // === Top filter bar ===
+// Three dropdowns: first date, second date, travel mode. There is no submit
+// button here — the "Generate" button inside the Thresholds panel runs the
+// same handler. The road-name dropdown is absolutely positioned over the map,
+// so it takes no grid cell.
 export const Wrapper = styled.div`
   display: grid;
-  grid-template-columns: 20% 20% 20% 10%;
+  grid-template-columns: 20% 20% 20%;
   column-gap: 1rem;
   border-bottom: 1px solid #d0d5dd;
   align-items: center;
@@ -11,10 +15,6 @@ export const Wrapper = styled.div`
   padding-left: 2%;
   padding-right: 2%;
   background: #ffffff;
-
-  & > *:last-child {
-    grid-column: -2 / -1;
-  }
 `;
 
 // === Page layout (below map) ===

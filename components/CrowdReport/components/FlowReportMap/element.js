@@ -44,6 +44,71 @@ export const MapLegend = styled.div`
   pointer-events: none;
 `;
 
+/* "Risk Profile" heading + the info icon that opens the classification
+   rules tooltip. */
+export const LegendTitleRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  /* The legend is pointer-events:none so it never blocks map dragging.
+     This row opts back in so the info icon can be hovered. */
+  pointer-events: auto;
+`;
+
+/* The legend itself is pointer-events:none so it never blocks map dragging.
+   The title row opts back in so the info icon can be hovered. */
+export const LegendInfoIcon = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #94a3b8;
+  cursor: help;
+  transition: color 0.15s ease, background 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: #1e293b;
+    background: #e2e8f0;
+  }
+
+  & > svg {
+    font-size: 0.9375rem;
+  }
+`;
+
+/* Numbered classification rules inside the tooltip. */
+export const LegendTooltipContent = styled.ol`
+  margin: 0;
+  padding-left: 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  & > li {
+    line-height: 1.35;
+  }
+
+  & > li > strong {
+    font-weight: 600;
+  }
+`;
+
+/* Modifier note pinned below the rule list. */
+export const LegendTooltipNote = styled.p`
+  margin: 0.5rem 0 0;
+  padding-top: 0.375rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  opacity: 0.8;
+`;
+
 export const LegendTitle = styled.div`
   font-size: 0.6875rem;
   font-weight: 600;
@@ -59,7 +124,14 @@ export const LegendItem = styled.div`
   font-size: 0.6875rem;
   font-weight: 400;
   color: #475569;
-  white-space: nowrap;
+  line-height: 1.3;
+`;
+
+/* The label is a separate flex child so it can shrink below its content
+   width and wrap instead of overflowing the legend box. */
+export const LegendItemLabel = styled.span`
+  min-width: 0;
+  overflow-wrap: break-word;
 `;
 
 /* Pattern rows: a short label next to a swatch, both on one line. */

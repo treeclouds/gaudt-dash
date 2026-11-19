@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import Tooltip from "@mui/material/Tooltip";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import Map, {
   NavigationControl,
   FullscreenControl,
@@ -17,7 +19,12 @@ import {
   MapArea,
   MapLegend,
   LegendTitle,
+  LegendTitleRow,
+  LegendInfoIcon,
+  LegendTooltipContent,
+  LegendTooltipNote,
   LegendItem,
+  LegendItemLabel,
   LegendSwatch,
   LegendDivider,
   LegendSubTitle,
@@ -42,6 +49,44 @@ const PROFILE_FALLBACK_COLORS = {
   Calm: "#1A9641",
   Mixed: "#74ADD1",
 };
+
+// The backend's classification rules, in the order the profiles are checked.
+// Shown in the "Risk Profile" info tooltip so users know what each colour
+// actually means.
+const PROFILE_RULES = [
+  {
+    profile: "Chronic critical",
+    rule: "critical share >= 75%",
+  },
+  {
+    profile: "Mostly critical",
+    rule: "critical share >= 50%",
+  },
+  {
+    profile: "Critical episodes",
+    rule: ">= 1 critical hour and moderate share >= 50%",
+  },
+  {
+    profile: "Low with critical spikes",
+    rule: ">= 1 critical hour and low share >= 50%",
+  },
+  {
+    profile: "Mostly moderate",
+    rule: "moderate share >= 50%, no critical hours",
+  },
+  {
+    profile: "Mostly low, some moderate",
+    rule: "low share >= 50%, no critical hours, >= 1 moderate hour",
+  },
+  {
+    profile: "Calm",
+    rule: "low share >= 90%",
+  },
+  {
+    profile: "Mixed",
+    rule: "none of the above",
+  },
+];
 
 /**
  * FlowReportMap — map for the Flow Report page.
@@ -273,11 +318,54 @@ const FlowReportMap = ({
            the entire map so there is nothing to see behind it. */}
         {!sidebarExpanded && (
           <MapLegend>
-            <LegendTitle>Risk Profile</LegendTitle>
+            <LegendTitleRow>
+              <LegendTitle>Risk Profile</LegendTitle>
+              <Tooltip
+                title={
+                  <LegendTooltipContent>
+                    <ol>
+                      {PROFILE_RULES.map(({ profile, rule }) => (
+                        <li key={profile}>
+                          <strong>{profile}</strong>: {rule}
+                        </li>
+                      ))}
+                    </ol>
+                    <LegendTooltipNote>
+                      Modifier: sustained (longest critical run &gt;= N hrs,
+                      default 3) vs scattered.
+                    </LegendTooltipNote>
+                  </LegendTooltipContent>
+                }
+                placement="left"
+                arrow
+                enterDelay={200}
+                slotProps={{
+                  tooltip: {
+                    sx: {
+                      backgroundColor: "#1e293b",
+                      fontSize: "0.75rem",
+                      padding: "0.625rem 0.75rem",
+                    },
+                  },
+                  arrow: {
+                    sx: {
+                      color: "#1e293b",
+                    },
+                  },
+                }}
+              >
+                <LegendInfoIcon
+                  aria-label="Show risk profile classification rules"
+                  type="button"
+                >
+                  <InfoOutlinedIcon />
+                </LegendInfoIcon>
+              </Tooltip>
+            </LegendTitleRow>
             {profileLegend.map((item) => (
               <LegendItem key={item.label}>
                 <LegendSwatch style={{ background: item.color }} />
-                {item.label}
+                <LegendItemLabel>{item.label}</LegendItemLabel>
               </LegendItem>
             ))}
 
