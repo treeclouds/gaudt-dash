@@ -190,9 +190,9 @@ const DUMMY_LINE = {
 
 const DEFAULT_THRESHOLDS = {
   // Crowd Flow
-  low_flow_threshold: "100",
-  moderate_flow_threshold: "200",
-  high_flow_threshold: "300",
+  low_flow_threshold: "",
+  moderate_flow_threshold: "",
+  high_flow_threshold: "",
   // Crowd Pressure
   low_density_threshold: "",
   high_density_threshold: "",
@@ -202,13 +202,6 @@ const DEFAULT_THRESHOLDS = {
   max_capacity_people: "",
   overused_efficiency_threshold: "",
   underused_efficiency_threshold: "",
-};
-
-const formatRiskScore = (score) => {
-  const num = Number(score);
-  if (Number.isNaN(num)) return undefined;
-  // avg_risk_score comes normalised (0-1) from the API
-  return num <= 1 ? `${(num * 100).toFixed(1)}%` : num.toFixed(2);
 };
 
 const normalizeRoadRanking = (data) => {
@@ -224,9 +217,8 @@ const normalizeRoadRanking = (data) => {
       id: name,
       name,
       rank: item.rank ?? index + 1,
-      metric: formatRiskScore(
-        item.avg_risk_score ?? item.risk_score ?? item.score,
-      ),
+      totalSegments: item.total_segments,
+      totalCriticalHours: item.total_critical_hours,
     };
   });
 };
@@ -251,13 +243,31 @@ const CrowdFlowRate = ({ parameterPage }) => {
   const [roadRiskMap, setRoadRiskMap] = useState(null);
   const [roadRiskMapLoading, setRoadRiskMapLoading] = useState(false);
 
-  // Map road picker — standalone, unrelated to Critical Road Ranking.
+  // Map road picker.
   const { options: roadNameOptions } = useRoadNameOptions();
   const [mapRoadName, setMapRoadName] = useState(null);
   const [roadGeometry, setRoadGeometry] = useState(null);
   const [isLoadingGeometry, setIsLoadingGeometry] = useState(false);
 
   const dateOptions = generateDateOptions(2025, 2);
+
+  // One-way sync: ranking → dropdown always fills the dropdown.
+  // Dropdown → ranking only highlights if the road is in the ranking list;
+  // otherwise the ranking highlight clears.
+  const handleRankingRoadSelect = (roadName) => {
+    setSelectedRoad(roadName);
+    setMapRoadName(roadName);
+  };
+
+  const handleMapRoadSelect = (roadName) => {
+    setMapRoadName(roadName);
+    if (!roadName) {
+      setSelectedRoad(null);
+      return;
+    }
+    const inRanking = roadRanking.some((r) => r.id === roadName);
+    setSelectedRoad(inRanking ? roadName : null);
+  };
 
   useEffect(() => {
     if (!mapRoadName) return;
@@ -401,7 +411,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
           <SearchDropdownGlobal
             options={roadNameOptions}
             selectedValue={mapRoadName}
-            onSelect={setMapRoadName}
+            onSelect={handleMapRoadSelect}
             placeholder="Select Road Name"
           />
         </MapOverlayDropdown>
@@ -510,7 +520,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
           roads={roadRanking}
           isLoading={roadRankingLoading}
           selectedRoad={selectedRoad}
-          onSelect={setSelectedRoad}
+          onSelect={handleRankingRoadSelect}
         />
 
         <CrowdFlowRateGraph echartData={DUMMY_PIE} />

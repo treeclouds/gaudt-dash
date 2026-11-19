@@ -5,9 +5,12 @@ import {
   RoadSearchWrapper,
   RoadList,
   RoadListItem,
+  RoadListMain,
   RoadRank,
   RoadName,
-  RoadMetric,
+  RoadMetrics,
+  RoadMetricValue,
+  RoadMetricLabel,
   RoadCountFooter,
   RoadEmpty,
 } from "./element";
@@ -18,7 +21,11 @@ import SearchIcon from "@mui/icons-material/Search";
  * CriticalRoadRanking — ranked list of roads with searchable dropdown.
  *
  * Props:
- *  - roads: Array of { id, name, rank, metric?, metricLabel? }
+ *  - roads: Array of {
+ *      id, name, rank,
+ *      totalSegments?: number,
+ *      totalCriticalHours?: number,
+ *    }
  *  - onSelect: (roadId) => void
  *  - selectedRoad: string | null
  *  - isLoading: boolean
@@ -49,6 +56,13 @@ const CriticalRoadRanking = ({
     clearTimeout(flashTimer.current);
     flashTimer.current = setTimeout(() => setFlashId(null), 1400);
   };
+
+  // The selected road can also change from outside this component (e.g. the
+  // user picks a road from the map dropdown). Mirror the prop into the local
+  // state so the row highlight and the search box stay in sync.
+  useEffect(() => {
+    setSearchValue(selectedRoad || "");
+  }, [selectedRoad]);
 
   // Scroll the selected row into the middle of the list
   useEffect(() => {
@@ -100,13 +114,25 @@ const CriticalRoadRanking = ({
               onClick={() => handleSelect(road.id)}
             >
               <RoadRank>#{road.rank}</RoadRank>
-              <RoadName>{road.name}</RoadName>
-              {road.metric !== undefined && (
-                <RoadMetric>
-                  {road.metric}
-                  {road.metricLabel && ` ${road.metricLabel}`}
-                </RoadMetric>
-              )}
+              <RoadListMain>
+                <RoadName>{road.name}</RoadName>
+                <RoadMetrics>
+                  {road.totalSegments !== undefined && (
+                    <>
+                      <RoadMetricValue>{road.totalSegments}</RoadMetricValue>
+                      <RoadMetricLabel>segments</RoadMetricLabel>
+                    </>
+                  )}
+                  {road.totalCriticalHours !== undefined && (
+                    <>
+                      <RoadMetricValue>
+                        {road.totalCriticalHours}
+                      </RoadMetricValue>
+                      <RoadMetricLabel>crit. hrs</RoadMetricLabel>
+                    </>
+                  )}
+                </RoadMetrics>
+              </RoadListMain>
             </RoadListItem>
           ))
         )}

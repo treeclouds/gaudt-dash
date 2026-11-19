@@ -132,6 +132,11 @@ export const PageTitle = styled.h1`
 // === Fixed right sidebar (like CrowdFlowRate Summary) ===
 // $expanded (transient prop) widens the panel to cover the entire map so the
 // user can read the charts without scrolling through a narrow column.
+//
+// Collapsed: a single vertical column of cards.
+// Expanded: a responsive multi-column grid, so the cards sit side by side
+// instead of one card stretching across 1000px with its content hugging the
+// left edge.
 export const ReportSidebar = styled.div`
   position: fixed;
   top: 115px;
@@ -143,18 +148,24 @@ export const ReportSidebar = styled.div`
   border-left: 1px solid #d0d5dd;
   z-index: 50;
   overflow-y: auto;
-  padding: 0.75rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  padding: ${({ $expanded }) => ($expanded ? "1.25rem 1.5rem 2.5rem" : "0.75rem 1rem")};
+  display: grid;
+  grid-template-columns: ${({ $expanded }) =>
+    $expanded ? "repeat(auto-fill, minmax(340px, 1fr))" : "1fr"};
+  align-content: start;
+  gap: ${({ $expanded }) => ($expanded ? "0.875rem" : "0.5rem")};
   transition: width 0.25s ease;
 
-  /* Cards must keep their natural height. Without this, any child that sets
-     overflow:hidden gets its automatic minimum size reset to 0 and is
-     squashed to nothing by the flex column (the stats panel and the flow
-     rate card were both disappearing this way). */
+  /* Grid items must keep their natural height and be allowed to shrink below
+     their content width, otherwise long road names force the track wider than
+     the column and break the layout. */
   & > * {
-    flex-shrink: 0;
+    min-width: 0;
+  }
+
+  /* The page title spans the full width of the grid. */
+  & > h1 {
+    grid-column: 1 / -1;
   }
 
   &::-webkit-scrollbar {
