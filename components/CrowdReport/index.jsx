@@ -22,6 +22,7 @@ import CrowdPressureGraph from "./components/CrowdPressureGraph";
 import ThroughputGraph from "./components/ThroughputGraph";
 import FlowReportMap from "./components/FlowReportMap";
 import CriticalRoadRanking from "./components/CriticalRoadRanking";
+import ClassificationFramework from "./components/ClassificationFramework";
 import ThresholdPanel from "./components/ThresholdPanel";
 import {
   getTravelModeCrowdFlowFunction,
@@ -30,6 +31,7 @@ import {
   postRoadRiskRankingByNameFunction,
   postRoadRiskRankingMapFunction,
   getRoadGeometryFunction,
+  postRoadReportLabelFunction,
 } from "../../api/saga";
 import { useSharedState } from "../../context/SharedStateContext";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
@@ -242,6 +244,8 @@ const CrowdFlowRate = ({ parameterPage }) => {
   const [roadRankingLoading, setRoadRankingLoading] = useState(false);
   const [roadRiskMap, setRoadRiskMap] = useState(null);
   const [roadRiskMapLoading, setRoadRiskMapLoading] = useState(false);
+  const [classificationLabels, setClassificationLabels] = useState([]);
+  const [classificationLoading, setClassificationLoading] = useState(true);
 
   // Map road picker.
   const { options: roadNameOptions } = useRoadNameOptions();
@@ -395,6 +399,30 @@ const CrowdFlowRate = ({ parameterPage }) => {
     fetchTravelModes();
   }, [sharedValue]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchClassificationLabels = async () => {
+      try {
+        const result = await postRoadReportLabelFunction(new FormData());
+        if (cancelled) return;
+        setClassificationLabels(result?.data ?? []);
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Error fetching classification labels:", error);
+        }
+      } finally {
+        if (!cancelled) setClassificationLoading(false);
+      }
+    };
+
+    fetchClassificationLabels();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Lock page scroll — only sidebar should scroll
   useEffect(() => {
     const originalOverflow = document.body.style.overflow;
@@ -521,6 +549,10 @@ const CrowdFlowRate = ({ parameterPage }) => {
           isLoading={roadRankingLoading}
           selectedRoad={selectedRoad}
           onSelect={handleRankingRoadSelect}
+        />
+        <ClassificationFramework
+          labels={classificationLabels}
+          isLoading={classificationLoading}
         />
 
         <CrowdFlowRateGraph echartData={DUMMY_PIE} />
