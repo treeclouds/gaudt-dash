@@ -23,6 +23,7 @@ import ThroughputGraph from "./components/ThroughputGraph";
 import FlowReportMap from "./components/FlowReportMap";
 import CriticalRoadRanking from "./components/CriticalRoadRanking";
 import ClassificationFramework from "./components/ClassificationFramework";
+import RoadRiskDetail from "./components/RoadRiskDetail";
 import ThresholdPanel from "./components/ThresholdPanel";
 import {
   getTravelModeCrowdFlowFunction,
@@ -32,6 +33,7 @@ import {
   postRoadRiskRankingMapFunction,
   getRoadGeometryFunction,
   postRoadReportLabelFunction,
+  postRoadReportRiskDetailByNameFunction,
 } from "../../api/saga";
 import { useSharedState } from "../../context/SharedStateContext";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
@@ -246,6 +248,8 @@ const CrowdFlowRate = ({ parameterPage }) => {
   const [roadRiskMapLoading, setRoadRiskMapLoading] = useState(false);
   const [classificationLabels, setClassificationLabels] = useState([]);
   const [classificationLoading, setClassificationLoading] = useState(true);
+  const [roadRiskDetail, setRoadRiskDetail] = useState(null);
+  const [roadRiskDetailLoading, setRoadRiskDetailLoading] = useState(false);
 
   // Map road picker.
   const { options: roadNameOptions } = useRoadNameOptions();
@@ -304,6 +308,46 @@ const CrowdFlowRate = ({ parameterPage }) => {
       cancelled = true;
     };
   }, [mapRoadName]);
+
+  useEffect(() => {
+    if (!mapRoadName) {
+      setRoadRiskDetail(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    const fetchRiskDetail = async () => {
+      setRoadRiskDetailLoading(true);
+      try {
+        const fd = new FormData();
+        fd.append("start_date", selectedFirstDate);
+        fd.append("end_date", selectedSecondDate);
+        fd.append("travel_mode", selectedTravelMode);
+        fd.append("road_name", mapRoadName);
+
+        const result = await postRoadReportRiskDetailByNameFunction(fd);
+        if (cancelled) return;
+        if (result?.data?.data) {
+          setRoadRiskDetail(result.data);
+        } else {
+          setRoadRiskDetail(null);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Error fetching road risk detail:", error);
+        }
+      } finally {
+        if (!cancelled) setRoadRiskDetailLoading(false);
+      }
+    };
+
+    fetchRiskDetail();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mapRoadName, selectedFirstDate, selectedSecondDate, selectedTravelMode]);
 
   const loadRoadRiskMap = async (formData) => {
     setRoadRiskMapLoading(true);
@@ -553,6 +597,11 @@ const CrowdFlowRate = ({ parameterPage }) => {
         <ClassificationFramework
           labels={classificationLabels}
           isLoading={classificationLoading}
+        />
+        <RoadRiskDetail
+          detail={roadRiskDetail}
+          isLoading={roadRiskDetailLoading}
+          roadName={mapRoadName}
         />
 
         <CrowdFlowRateGraph echartData={DUMMY_PIE} />
