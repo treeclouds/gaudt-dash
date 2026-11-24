@@ -7,6 +7,7 @@ import Cookies from "universal-cookie";
 import "moment-timezone";
 import { useState, useEffect } from "react";
 import LogoutIcon from "@mui/icons-material/Logout";
+import CircularProgress from "@mui/material/CircularProgress";
 
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
@@ -28,6 +29,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
   const [names, setNames] = useState([]);
   const [userName, setUserName] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState("");
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // ✅ Load cookies hanya di client side
   useEffect(() => {
@@ -70,6 +72,7 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
   };
 
   const handleLogout = () => {
+    setIsLoggingOut(true);
     const cookies = new Cookies();
     cookies.remove("getUserInfo", { path: "/" });
     cookies.remove("role", { path: "/" });
@@ -231,13 +234,14 @@ export const Navbar = ({ title, handleDrawerOpen }) => {
                 justifyContent: "center",
               }}
             >
-              <LogoutIcon
-                onClick={handleLogout}
-                sx={{
-                  fontSize: 20,
-                  color: "white",
-                }}
-              />
+              {isLoggingOut ? (
+                <CircularProgress size={20} sx={{ color: "white" }} />
+              ) : (
+                <LogoutIcon
+                  onClick={handleLogout}
+                  sx={{ fontSize: 20, color: "white" }}
+                />
+              )}
             </div>
           )}
         </div>

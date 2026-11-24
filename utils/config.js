@@ -188,6 +188,7 @@ export const city = {
   GLOBAL: "global",
   TNT_POST: "tnt-pos",
   INDIA_VARANASI: "ind-varanasi",
+  PUTRAJAYA: "putrajaya",
 };
 
 export const cityCoordinates = {
