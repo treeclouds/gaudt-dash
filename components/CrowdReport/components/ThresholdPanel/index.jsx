@@ -91,18 +91,11 @@ const ThresholdPanel = ({ thresholds, setThresholds, onGenerate, isLoading }) =>
     setThresholds((prev) => ({ ...prev, [key]: value }));
   };
 
-  const isFlowValid = () => {
-    const low = parseFloat(thresholds.low_flow_threshold) || 0;
-    const moderate = parseFloat(thresholds.moderate_flow_threshold) || 0;
-    const high = parseFloat(thresholds.high_flow_threshold) || 0;
-    return low < moderate && moderate < high;
-  };
-
   return (
     <Panel>
       <PanelHeader>
         <PanelTitle>Thresholds</PanelTitle>
-        <GenerateButton onClick={onGenerate} disabled={isLoading || !isFlowValid()}>
+        <GenerateButton onClick={onGenerate} disabled={isLoading}>
           {isLoading ? (
             <>
               <LoadingSpinner />

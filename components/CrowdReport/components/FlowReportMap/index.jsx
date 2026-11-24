@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import Tooltip from "@mui/material/Tooltip";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import Map, {
   NavigationControl,
   FullscreenControl,
@@ -17,11 +19,17 @@ import {
   MapArea,
   MapLegend,
   LegendTitle,
+  LegendTitleRow,
+  LegendInfoIcon,
+  LegendTooltipContent,
+  LegendTooltipNote,
   LegendItem,
+  LegendItemLabel,
   LegendSwatch,
   LegendDivider,
   LegendSubTitle,
   LegendDashSwatch,
+  LegendPatternItem,
   MapLoadingBadge,
 } from "./element";
 
@@ -42,17 +50,43 @@ const PROFILE_FALLBACK_COLORS = {
   Mixed: "#74ADD1",
 };
 
-// Severity rank (8 = worst) drives line width / opacity / draw order.
-const PROFILE_SEVERITY = {
-  "Chronic critical": 8,
-  "Mostly critical": 7,
-  "Critical episodes": 6,
-  "Low with critical spikes": 5,
-  "Mostly moderate": 4,
-  "Mostly low, some moderate": 3,
-  Calm: 2,
-  Mixed: 1,
-};
+// The backend's classification rules, in the order the profiles are checked.
+// Shown in the "Risk Profile" info tooltip so users know what each colour
+// actually means.
+const PROFILE_RULES = [
+  {
+    profile: "Chronic critical",
+    rule: "critical share >= 75%",
+  },
+  {
+    profile: "Mostly critical",
+    rule: "critical share >= 50%",
+  },
+  {
+    profile: "Critical episodes",
+    rule: ">= 1 critical hour and moderate share >= 50%",
+  },
+  {
+    profile: "Low with critical spikes",
+    rule: ">= 1 critical hour and low share >= 50%",
+  },
+  {
+    profile: "Mostly moderate",
+    rule: "moderate share >= 50%, no critical hours",
+  },
+  {
+    profile: "Mostly low, some moderate",
+    rule: "low share >= 50%, no critical hours, >= 1 moderate hour",
+  },
+  {
+    profile: "Calm",
+    rule: "low share >= 90%",
+  },
+  {
+    profile: "Mixed",
+    rule: "none of the above",
+  },
+];
 
 /**
  * FlowReportMap — map for the Flow Report page.
@@ -66,12 +100,15 @@ const PROFILE_SEVERITY = {
  *  - riskLoading: boolean
  *  - roadGeometry: GeoJSON FeatureCollection of the selected road | null
  *  - roadGeometryLoading: boolean
+ *  - sidebarExpanded: boolean — when true the report sidebar covers the
+ *    entire map, so the legend is hidden to avoid rendering behind it.
  */
 const FlowReportMap = ({
   riskData,
   riskLoading = false,
   roadGeometry,
   roadGeometryLoading = false,
+  sidebarExpanded = false,
 }) => {
   const { sharedValue, cityDetail } = useSharedState();
 
@@ -179,6 +216,8 @@ const FlowReportMap = ({
                 3,
                 "Calm",
                 2,
+                "Mixed",
+                1,
                 1,
               ],
             }}
@@ -207,6 +246,8 @@ const FlowReportMap = ({
                 2,
                 "Calm",
                 1.5,
+                "Mixed",
+                2,
                 1.5,
               ],
               // Pale profiles stay translucent so they don't shout over the
@@ -228,16 +269,28 @@ const FlowReportMap = ({
                 0.7,
                 "Calm",
                 0.6,
+                "Mixed",
+                0.65,
                 0.6,
               ],
               // sustained = solid (critical hours run uninterrupted);
               // scattered = dashed (critical hours broken up).
+              //
+              // Roads with NO critical hours at all have no hourly pattern to
+              // show, so they stay solid — the backend's "scattered" flag
+              // covers them too (38% of scattered roads never hit critical),
+              // and dashing them would imply a pattern that isn't there.
               "line-dasharray": [
-                "match",
-                ["get", "modifier"],
-                "scattered",
-                ["literal", [2, 1.5]],
+                "case",
+                ["==", ["get", "critical_hours"], 0],
                 ["literal", [1]],
+                [
+                  "match",
+                  ["get", "modifier"],
+                  "scattered",
+                  ["literal", [2, 1.5]],
+                  ["literal", [1]],
+                ],
               ],
             }}
           />
@@ -261,26 +314,71 @@ const FlowReportMap = ({
 
         {riskLoading && <MapLoadingBadge>Loading road risk...</MapLoadingBadge>}
 
-        {hasRiskData && (
+        {/* Legend is hidden when the sidebar is expanded — the panel covers
+           the entire map so there is nothing to see behind it. */}
+        {!sidebarExpanded && (
           <MapLegend>
-            <LegendTitle>Risk Profile</LegendTitle>
+            <LegendTitleRow>
+              <LegendTitle>Risk Profile</LegendTitle>
+              <Tooltip
+                title={
+                  <LegendTooltipContent>
+                    <ol>
+                      {PROFILE_RULES.map(({ profile, rule }) => (
+                        <li key={profile}>
+                          <strong>{profile}</strong>: {rule}
+                        </li>
+                      ))}
+                    </ol>
+                    <LegendTooltipNote>
+                      Modifier: sustained (longest critical run &gt;= N hrs,
+                      default 3) vs scattered.
+                    </LegendTooltipNote>
+                  </LegendTooltipContent>
+                }
+                placement="left"
+                arrow
+                enterDelay={200}
+                slotProps={{
+                  tooltip: {
+                    sx: {
+                      backgroundColor: "#1e293b",
+                      fontSize: "0.75rem",
+                      padding: "0.625rem 0.75rem",
+                    },
+                  },
+                  arrow: {
+                    sx: {
+                      color: "#1e293b",
+                    },
+                  },
+                }}
+              >
+                <LegendInfoIcon
+                  aria-label="Show risk profile classification rules"
+                  type="button"
+                >
+                  <InfoOutlinedIcon />
+                </LegendInfoIcon>
+              </Tooltip>
+            </LegendTitleRow>
             {profileLegend.map((item) => (
               <LegendItem key={item.label}>
                 <LegendSwatch style={{ background: item.color }} />
-                {item.label}
+                <LegendItemLabel>{item.label}</LegendItemLabel>
               </LegendItem>
             ))}
 
             <LegendDivider />
-            <LegendSubTitle>Pattern</LegendSubTitle>
-            <LegendItem>
+            <LegendSubTitle>Critical-hour pattern</LegendSubTitle>
+            <LegendPatternItem>
               <LegendDashSwatch $dashed={false} />
-              sustained
-            </LegendItem>
-            <LegendItem>
+              <span>Sustained</span>
+            </LegendPatternItem>
+            <LegendPatternItem>
               <LegendDashSwatch $dashed />
-              scattered
-            </LegendItem>
+              <span>Scattered</span>
+            </LegendPatternItem>
           </MapLegend>
         )}
       </MapArea>

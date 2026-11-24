@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { colors } from "../../../global/token";
 
 export const Panel = styled.div`
   background: white;
@@ -52,15 +53,16 @@ export const Tab = styled.button`
   }
 `;
 
+/* Uses the site's primary tokens so it matches every other primary button. */
 export const GenerateButton = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
   padding: 0.3125rem 0.75rem;
-  background-color: #3b82f6;
+  background-color: ${colors.primaryBg};
   color: white;
-  border: none;
+  border: 1px solid ${colors.primaryBorder};
   border-radius: 0.375rem;
   font-size: 0.75rem;
   font-weight: 500;
@@ -70,7 +72,7 @@ export const GenerateButton = styled.button`
   flex-shrink: 0;
 
   &:hover {
-    background-color: #2563eb;
+    opacity: 0.9;
   }
 
   &:active {
@@ -78,9 +80,8 @@ export const GenerateButton = styled.button`
   }
 
   &:disabled {
-    background-color: #9ca3af;
     cursor: not-allowed;
-    opacity: 0.7;
+    opacity: ${colors.buttonDisabledOpacity};
   }
 `;
 

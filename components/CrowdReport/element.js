@@ -1,9 +1,13 @@
 import styled from "styled-components";
 
 // === Top filter bar ===
+// Three dropdowns: first date, second date, travel mode. There is no submit
+// button here — the "Generate" button inside the Thresholds panel runs the
+// same handler. The road-name dropdown is absolutely positioned over the map,
+// so it takes no grid cell.
 export const Wrapper = styled.div`
   display: grid;
-  grid-template-columns: 20% 20% 20% 10%;
+  grid-template-columns: 20% 20% 20%;
   column-gap: 1rem;
   border-bottom: 1px solid #d0d5dd;
   align-items: center;
@@ -11,10 +15,6 @@ export const Wrapper = styled.div`
   padding-left: 2%;
   padding-right: 2%;
   background: #ffffff;
-
-  & > *:last-child {
-    grid-column: -2 / -1;
-  }
 `;
 
 // === Page layout (below map) ===
@@ -130,28 +130,42 @@ export const PageTitle = styled.h1`
 `;
 
 // === Fixed right sidebar (like CrowdFlowRate Summary) ===
+// $expanded (transient prop) widens the panel to cover the entire map so the
+// user can read the charts without scrolling through a narrow column.
+//
+// Collapsed: a single vertical column of cards.
+// Expanded: a responsive multi-column grid, so the cards sit side by side
+// instead of one card stretching across 1000px with its content hugging the
+// left edge.
 export const ReportSidebar = styled.div`
   position: fixed;
   top: 115px;
   right: 0;
   bottom: 0;
-  width: 25vw;
-  min-width: 300px;
+  width: ${({ $expanded }) => ($expanded ? "100vw" : "25vw")};
+  min-width: ${({ $expanded }) => ($expanded ? "unset" : "300px")};
   background: white;
   border-left: 1px solid #d0d5dd;
   z-index: 50;
   overflow-y: auto;
-  padding: 0.75rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  padding: ${({ $expanded }) => ($expanded ? "1.25rem 1.5rem 2.5rem" : "0.75rem 1rem")};
+  display: grid;
+  grid-template-columns: ${({ $expanded }) =>
+    $expanded ? "repeat(auto-fill, minmax(340px, 1fr))" : "1fr"};
+  align-content: start;
+  gap: ${({ $expanded }) => ($expanded ? "0.875rem" : "0.5rem")};
+  transition: width 0.25s ease;
 
-  /* Cards must keep their natural height. Without this, any child that sets
-     overflow:hidden gets its automatic minimum size reset to 0 and is
-     squashed to nothing by the flex column (the stats panel and the flow
-     rate card were both disappearing this way). */
+  /* Grid items must keep their natural height and be allowed to shrink below
+     their content width, otherwise long road names force the track wider than
+     the column and break the layout. */
   & > * {
-    flex-shrink: 0;
+    min-width: 0;
+  }
+
+  /* The page title spans the full width of the grid. */
+  & > h1 {
+    grid-column: 1 / -1;
   }
 
   &::-webkit-scrollbar {
@@ -164,6 +178,35 @@ export const ReportSidebar = styled.div`
   &::-webkit-scrollbar-thumb {
     background: #d1d5db;
     border-radius: 3px;
+  }
+`;
+
+// Expand / collapse toggle — floats above the sidebar content, top-right.
+export const SidebarExpandButton = styled.button`
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.375rem;
+  background: #ffffff;
+  color: #64748b;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: #f3f4f6;
+    color: #1e293b;
+  }
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
   }
 `;
 

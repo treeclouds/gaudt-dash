@@ -22,9 +22,11 @@ export const MapArea = styled.div`
   position: relative;
 `;
 
-/* The map is 100vw wide and the report sidebar is fixed on top of its right
-   edge, so "bottom-right of the map" means right of the *visible* area — the
-   offset has to clear the sidebar (25vw, but never less than 300px). */
+/* The map is 100vw wide and the report sidebar (when collapsed) is fixed on
+   top of its right edge at 25vw / min 300px. The legend sits to the left of
+   that visible area. When the sidebar is expanded the legend is not rendered
+   at all (see FlowReportMap), so this offset only needs to clear the
+   collapsed width. */
 export const MapLegend = styled.div`
   position: absolute;
   bottom: 0.75rem;
@@ -33,12 +35,78 @@ export const MapLegend = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.3125rem;
-  min-width: 11.5rem;
+  width: max-content;
+  max-width: 11rem;
   padding: 0.5rem 0.625rem;
   background: rgba(255, 255, 255, 0.96);
   border-radius: 0.375rem;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
   pointer-events: none;
+`;
+
+/* "Risk Profile" heading + the info icon that opens the classification
+   rules tooltip. */
+export const LegendTitleRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  /* The legend is pointer-events:none so it never blocks map dragging.
+     This row opts back in so the info icon can be hovered. */
+  pointer-events: auto;
+`;
+
+/* The legend itself is pointer-events:none so it never blocks map dragging.
+   The title row opts back in so the info icon can be hovered. */
+export const LegendInfoIcon = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #94a3b8;
+  cursor: help;
+  transition: color 0.15s ease, background 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: #1e293b;
+    background: #e2e8f0;
+  }
+
+  & > svg {
+    font-size: 0.9375rem;
+  }
+`;
+
+/* Numbered classification rules inside the tooltip. */
+export const LegendTooltipContent = styled.ol`
+  margin: 0;
+  padding-left: 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  & > li {
+    line-height: 1.35;
+  }
+
+  & > li > strong {
+    font-weight: 600;
+  }
+`;
+
+/* Modifier note pinned below the rule list. */
+export const LegendTooltipNote = styled.p`
+  margin: 0.5rem 0 0;
+  padding-top: 0.375rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  opacity: 0.8;
 `;
 
 export const LegendTitle = styled.div`
@@ -50,6 +118,24 @@ export const LegendTitle = styled.div`
 `;
 
 export const LegendItem = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: #475569;
+  line-height: 1.3;
+`;
+
+/* The label is a separate flex child so it can shrink below its content
+   width and wrap instead of overflowing the legend box. */
+export const LegendItemLabel = styled.span`
+  min-width: 0;
+  overflow-wrap: break-word;
+`;
+
+/* Pattern rows: a short label next to a swatch, both on one line. */
+export const LegendPatternItem = styled.div`
   display: flex;
   align-items: center;
   gap: 0.4375rem;
@@ -82,22 +168,37 @@ export const LegendSubTitle = styled.div`
   margin-bottom: 0.0625rem;
 `;
 
+/* Pattern swatch: "Sustained" is one uninterrupted block, "Scattered" is the
+   same block broken into visible dashes.
+
+   The dash gaps must be an OPAQUE white, not `transparent`: the element also
+   carries a solid `background-color`, and a transparent gap would let that
+   solid colour show through, making the dashed swatch look identical to the
+   solid one. An opaque gap punches a real hole in the bar. */
 export const LegendDashSwatch = styled.span`
-  width: 1rem;
-  height: 0.25rem;
+  width: 1.5rem;
+  height: 0.375rem;
   flex-shrink: 0;
-  border-radius: 1px;
-  background: #64748b;
+  border-radius: 2px;
+  background-color: #64748b;
   ${({ $dashed }) =>
     $dashed
-      ? "background-image: linear-gradient(90deg, #64748b 0 55%, transparent 55% 100%); background-size: 6px 100%;"
+      ? `background-image: repeating-linear-gradient(
+           to right,
+           #64748b 0 4px,
+           #ffffff 4px 8px
+         );`
       : ""}
 `;
 
 export const MapLoadingBadge = styled.div`
   position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
+  /* The "Select Road Name" dropdown is overlaid on the map at top:205px /
+     left:35px, and the zoom / fullscreen controls sit in the bottom-left
+     corner. Offset the badge to the right of those controls so neither can
+     cover it. */
+  bottom: 0.75rem;
+  left: 3.75rem;
   z-index: 2;
   padding: 0.375rem 0.625rem;
   background: rgba(255, 255, 255, 0.94);
