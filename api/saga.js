@@ -265,6 +265,7 @@ const CITY_BBOX_GOOGLE = {
   chiyoda: [139.73, 35.67, 139.79, 35.71],
   tokyo: [139.57, 35.52, 139.92, 35.82],
   "tnt-pos": [-61.55, 10.55, -61.35, 10.75],
+  putrajaya: [101.63, 2.87, 101.75, 2.99],
   global: [103.6057, 1.1644, 104.0858, 1.4705], // fallback singapore
 };
 export async function getGoogleSuggestionFunction(payload, city = "jakarta") {
