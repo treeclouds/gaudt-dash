@@ -326,20 +326,19 @@ export async function getDataAccessibilityFunction(payload, city = "jakarta") {
   });
 }
 export async function getReverseGeocodingFunction(payload) {
-  try {
-    const res = await axios.get(
-      `https://api.mapbox.com/geocoding/v5/mapbox.places/${payload.location}.json`,
-      {
-        params: {
-          access_token: payload.token,
+  return new Promise(async (resolve) => {
+    axios
+      .get(
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${payload.location}.json`,
+        {
+          params: {
+            access_token: payload.token,
+          },
         },
-      },
-    );
-    return res;
-  } catch (error) {
-    console.error("Reverse geocoding error:", error);
-    return null;
-  }
+      )
+      .then((res) => resolve(res))
+      .catch((err) => resolve(err));
+  });
 }
 
 export async function getGoodCitySuggestionFunction(payload, city = "jakarta") {

@@ -1,10 +1,14 @@
 import { SharedStateProvider } from "../context/SharedStateContext";
-import { RecoilRoot } from "recoil"; // Add this import
+import { RecoilRoot } from "recoil";
 import "../styles/globals.css";
 import "bootstrap/dist/css/bootstrap.min.css";
+import "nprogress/nprogress.css";
+import NProgress from "nprogress";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Cookies from "universal-cookie";
+
+NProgress.configure({ showSpinner: false });
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter();
@@ -60,11 +64,13 @@ function MyApp({ Component, pageProps }) {
 
     const handleRouteChangeStart = (url) => {
       console.log("🚀 Route changing to:", url);
+      NProgress.start();
       setIsChecking(true);
     };
 
     const handleRouteChangeComplete = (url) => {
       console.log("✅ Route changed to:", url);
+      NProgress.done();
       checkAuth();
     };
 

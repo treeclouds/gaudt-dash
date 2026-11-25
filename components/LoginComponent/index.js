@@ -123,6 +123,14 @@ const Login = () => {
       defaultCity: city.SINGAPORE,
       name: "PixelSG",
     },
+    {
+      email: "putra",
+      password: "putra",
+      cookieKey: "tokenValueHex64E",
+      role: "putrajaya",
+      defaultCity: city.PUTRAJAYA,
+      name: "Putrajaya",
+    },
   ];
 
   const handleSubmit = async (e) => {
