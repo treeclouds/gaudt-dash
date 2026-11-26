@@ -94,7 +94,8 @@ export const menuList = {
       disable: false,
       logo: "/icons/environmental-icon.svg",
       logoDisable: "/icons/environmental-icon-disable.svg",
-      description: "Urban Metro Flood Risk Assessment",
+      description:
+        "The Urban Metro Flood Risk Analysis provides a comprehensive assessment of flood risks within urban areas by evaluating four key components: Hazard Risk, Exposure Risk, Vulnerability Risk, and Integrated Flood Risk. It identifies areas susceptible to flooding, assesses the potential impact on people, infrastructure, and critical urban assets, and evaluates their sensitivity to flood events. By integrating these components, the analysis generates an overall flood risk profile to support informed decision-making, urban planning, infrastructure management, and effective flood mitigation strategies.",
       location: "/urban-metro-flood-risk/hazard-analysis",
     },
   ],
