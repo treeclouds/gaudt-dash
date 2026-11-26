@@ -298,13 +298,11 @@ const AccessibilityMenu = () => {
       return result;
     };
     const streetNameInfo = async function () {
-      const tokenMapBox =
-        "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
-
       let payload3 = {
-        token: tokenMapBox,
+        token: token,
         location: `${viewport.longitude},${viewport.latitude}`,
       };
+
       const reverseData = await getReverseGeocodingFunction(payload3);
       if (reverseData.status === 200) {
         setStreetName(reverseData.data.features[0].place_name);
