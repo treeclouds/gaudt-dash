@@ -1,26 +1,8 @@
 import Image from "next/image";
-import React, { useEffect, useState } from "react";
-import { getWalkScoreFunction } from "../../../api/saga";
-import {
-  Card,
-  ContentWrapper,
-  GridContainer,
-  SummaryWrapper,
-  Title,
-  Text,
-  WalkScoreWrapper,
-  Wrapper,
-} from "./element";
+import React from "react";
+import { SummaryWrapper, Wrapper } from "./element";
 
-const SummaryList = ({
-  display = "appear",
-  type,
-  data,
-  key,
-  pinName = "...",
-  streetName,
-  onClick,
-}) => {
+const SummaryList = ({ type, data, key, streetName, onClick }) => {
   return (
     <SummaryWrapper
       onClick={onClick}
@@ -98,7 +80,6 @@ const Summary = ({
     "Gas Station",
     "Fire Station",
   ];
-  const [walkScore, setWalkScore] = useState(null);
 
   const dummyObject = [
     {
@@ -218,63 +199,17 @@ const Summary = ({
   const [level, setLevel] = useState("main");
   const [tempName, setTempName] = useState("");
 
-  useEffect(() => {
-    const WalkingScore = async function () {
-      const lat = viewport.latitude;
-      const lon = viewport.longitude;
-      const address = poiData?.metadata?.placename?.text;
-      const apiKey = "db804b6a2cd7716ba5d698df7ff8dff8";
-      const result = await getWalkScoreFunction(lat, lon, address, apiKey);
-
-      if (result.status === 200) {
-        setWalkScore(result.data);
-      }
-
-      return result;
-    };
-    WalkingScore();
-  }, [viewport]);
-
   return (
     <Wrapper>
       <p className="t18-semibold">Selected Area </p>
-
       <SummaryList
-        display="hidden"
         pinName={poiData?.metadata?.placename?.text}
         setTime={setTime}
         type="title"
         streetName={streetName}
       />
-
-      <p className="t18-semibold">
-        Walk score<sup style={{ fontSize: "0.6em" }}>TM</sup>
-      </p>
-      <WalkScoreWrapper>
-        <div className="row">
-          <div className="cell">
-            <p className="t14-bold avatar-section">Walk</p>
-            <p className="score-section t18-bold">
-              {walkScore?.walkscore || 0}
-            </p>
-          </div>
-          <div className="cell">
-            <p className="t14-bold avatar-section">Transit</p>
-            <p className="score-section t18-bold">
-              {walkScore?.transit?.score || 0}
-            </p>
-          </div>
-          <div className="cell">
-            <p className="t14-bold avatar-section">Cycle</p>
-            <p className="score-section t18-bold">
-              {walkScore?.bike?.score || 0}
-            </p>
-          </div>
-        </div>
-      </WalkScoreWrapper>
       <hr />
       <p className="t14-bold">POIs within 400 m radius</p>
-
       {newPOI &&
         newPOI?.map((item, index) => (
           <React.Fragment key={index}>

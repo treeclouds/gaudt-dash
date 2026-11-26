@@ -63,51 +63,6 @@ export const ContentWrapper = styled.div`
   }
 `;
 
-export const WalkScoreWrapper = styled.div`
-  display: grid;
-  border: 1px solid #d0d5dd;
-  border-radius: 15px;
-  padding: 0 1rem;
-
-  .item-container {
-    display: grid;
-    justify-content: center;
-    column-gap: 2rem;
-  }
-  .item-section {
-    display: grid;
-    text-align: left;
-  }
-  .avatar-section {
-    display: flex;
-    flex-direction: row;
-    color: #625adf;
-  }
-  .row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px; /* Adjust the gap between cells as needed */
-  }
-
-  .cell {
-    padding: 0.5rem;
-    text-align: left; /* Center-align content within cells */
-  }
-  .cell:not(:last-child) {
-    border-right: 1px dotted grey;
-  }
-
-  .t14-bold {
-    font-size: 14px;
-    font-weight: bold;
-  }
-
-  .score-section {
-    font-size: 18px;
-    font-weight: bold;
-  }
-`;
-
 export const GridContainer = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
