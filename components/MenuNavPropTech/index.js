@@ -5,11 +5,20 @@ import NavItem from "../navitem";
 import { useRouter } from "next/router";
 import GlossaryComponent from "../GlossaryComponent";
 import Head from "next/head";
+import Cookies from "universal-cookie";
 
 const Menu = ({ MenuList, setOpen, open }) => {
   const router = useRouter();
 
   const [isHeatmapPage, setIsHeatmapPage] = useState(false);
+  const [roleUser, setRoleUser] = useState(null);
+
+  useEffect(() => {
+    const cookies = new Cookies();
+    setRoleUser(cookies.get("role"));
+  }, []);
+
+  const isSuperAdmin = roleUser === "superadmin";
 
   useEffect(() => {
     // When the slug changes, check if it matches 'heatmap'
@@ -27,6 +36,15 @@ const Menu = ({ MenuList, setOpen, open }) => {
     } else {
       router.push("/proptech-analytics/heatmap");
     }
+  };
+
+  const handleInsightClick = () => {
+    if (isSuperAdmin) {
+      router.push("/home/insight");
+      return;
+    }
+
+    window.open("https://gaudt.com/", "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -76,7 +94,7 @@ const Menu = ({ MenuList, setOpen, open }) => {
           </div>
         </div>
       ) : (
-        <div className={`rightContent`}>
+        <div className={`rightContent ${!isSuperAdmin ? "extendedMargin" : ""}`}>
           <div className={`btnIcon`}>
             <Image
               alt={"/icons/icon-glossary.svg"}
@@ -87,8 +105,8 @@ const Menu = ({ MenuList, setOpen, open }) => {
             />
           </div>
 
-          <div className={`btn`} onClick={() => router.push("/home/insight")}>
-            Insight
+          <div className={`btn`} onClick={handleInsightClick}>
+            {isSuperAdmin ? "Insight" : "Insight by Nippon Koei"}
           </div>
         </div>
       )}
