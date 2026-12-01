@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { circle as turfCircle } from "@turf/turf";
 import {
-  TITILER_BASE_URL,
   postRailRouteFunction,
   postRailStopFunction,
   postRailBufferFunction,
@@ -33,10 +32,16 @@ import {
   DEFAULT_RAIL_COLOR,
   RAIL_LEGEND,
   RISK_LEVEL_LEGEND,
-  RISK_LEVEL_RAMP,
-  colorExposure,
-  EXPOSURE_CONFIG,
+  FALLBACK_EXPOSURE_URL,
 } from "./constants";
+import {
+  getRasterSource,
+  resolveLayerDomain,
+  buildTilejsonUrl,
+  buildRamp,
+  buildRiskLevelRamp,
+  TURBO_STOPS,
+} from "../../utils/floodRaster";
 
 const FloodHazardAnalysis = ({ parameter }) => {
   const mapRef = useRef();
@@ -73,15 +78,46 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
   const [profileLoading, setProfileLoading] = useState(false);
   const profileAbortRef = useRef(null);
+  // Per-city raster. The .tif path is hardcoded in RASTER_SOURCES; the colour
+  // domain comes from the exposure_stats API, which the fetchAll effect below
+  // stores in dataSummary.exposureStats.
+  const exposureSource = getRasterSource(sharedValue, "exposure");
+  const exposureUrl = exposureSource?.url ?? FALLBACK_EXPOSURE_URL;
+  // Only resolve a domain when this city actually has an exposure raster. If it
+  // does not, we hide the layer rather than draw another city's COG.
+  const { min: exposureMin, max: exposureMax } = useMemo(
+    () =>
+      resolveLayerDomain(
+        sharedValue,
+        "exposure",
+        dataSummary?.exposureStats,
+      ) ?? {},
+    [sharedValue, dataSummary?.exposureStats],
+  );
+
   const exposureTilejsonUrl = useMemo(() => {
-    const p = new URLSearchParams({
-      url: EXPOSURE_CONFIG.url,
-      bidx: String(EXPOSURE_CONFIG.band),
-      rescale: `${EXPOSURE_CONFIG.min},${EXPOSURE_CONFIG.max}`,
-      colormap_name: EXPOSURE_CONFIG.colormap,
+    if (exposureMin == null || exposureMax == null) return null;
+    return buildTilejsonUrl({ ...exposureSource, url: exposureUrl }, {
+      min: exposureMin,
+      max: exposureMax,
     });
-    return `${TITILER_BASE_URL}/cog/WebMercatorQuad/tilejson.json?${p}`;
-  }, []);
+  }, [exposureSource, exposureUrl, exposureMin, exposureMax]);
+
+  const colorExposure = useMemo(
+    () =>
+      exposureMin == null || exposureMax == null
+        ? []
+        : buildRamp(exposureMin, exposureMax, TURBO_STOPS),
+    [exposureMin, exposureMax],
+  );
+
+  const riskLevelRamp = useMemo(
+    () =>
+      exposureMin == null || exposureMax == null
+        ? []
+        : buildRiskLevelRamp(exposureMin, exposureMax),
+    [exposureMin, exposureMax],
+  );
 
   useEffect(() => {
     if (!sharedValue) return;
@@ -385,7 +421,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
           />
         </div>
       )}
-      {viewMode === "hazard" && (
+      {viewMode === "hazard" && exposureTilejsonUrl && (
         <Source id="exposure-raster" type="raster" url={exposureTilejsonUrl}>
           <Layer
             id="exposure-raster-layer"
@@ -489,7 +525,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
                       "interpolate",
                       ["linear"],
                       ["get", "exposure"],
-                      ...RISK_LEVEL_RAMP.flatMap(({ value, color }) => [
+                      ...riskLevelRamp.flatMap(({ value, color }) => [
                         value,
                         color,
                       ]),
