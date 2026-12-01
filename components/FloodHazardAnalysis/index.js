@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { circle as turfCircle } from "@turf/turf";
 import {
-  TITILER_BASE_URL,
   postHazardBoundaryFunction,
   postRailRouteFunction,
   postRailStopFunction,
@@ -37,10 +36,17 @@ import {
   RAIL_LEGEND,
   RISK_LEVEL_LEGEND,
   RISK_LEVEL_RAMP,
-  SLOPE_CONFIG,
   colorElevation,
-  colorSlope,
+  FALLBACK_SLOPE_URL,
+  SLOPE_LABEL,
 } from "./constants";
+import {
+  getRasterSource,
+  resolveLayerDomain,
+  buildTilejsonUrl,
+  buildRamp,
+  TERRAIN_R_STOPS,
+} from "../../utils/floodRaster";
 
 const FloodHazardAnalysis = ({ parameter }) => {
   const mapRef = useRef();
@@ -321,15 +327,31 @@ const FloodHazardAnalysis = ({ parameter }) => {
     });
   }, [selectedRailStop]);
 
+  // Per-city slope raster (Slope tab only). The .tif path comes from
+  // RASTER_SOURCES; there is no /haz/slope_stats endpoint, so the domain is the
+  // hardcoded min/max stored alongside it.
+  const slopeSource = getRasterSource(sharedValue, "slope");
+  const slopeUrl = slopeSource?.url ?? FALLBACK_SLOPE_URL;
+  const { min: slopeMin, max: slopeMax } = useMemo(
+    () => resolveLayerDomain(sharedValue, "slope") ?? {},
+    [sharedValue],
+  );
+
   const slopeTilejsonUrl = useMemo(() => {
-    const params = new URLSearchParams({
-      url: SLOPE_CONFIG.url,
-      bidx: String(SLOPE_CONFIG.band),
-      rescale: `${SLOPE_CONFIG.min},${SLOPE_CONFIG.max}`,
-      colormap_name: SLOPE_CONFIG.colormap,
-    });
-    return `${TITILER_BASE_URL}/cog/WebMercatorQuad/tilejson.json?${params}`;
-  }, []);
+    if (slopeMin == null || slopeMax == null) return null;
+    return buildTilejsonUrl(
+      { ...slopeSource, url: slopeUrl },
+      { min: slopeMin, max: slopeMax },
+    );
+  }, [slopeSource, slopeUrl, slopeMin, slopeMax]);
+
+  const colorSlope = useMemo(
+    () =>
+      slopeMin == null || slopeMax == null
+        ? []
+        : buildRamp(slopeMin, slopeMax, TERRAIN_R_STOPS),
+    [slopeMin, slopeMax],
+  );
 
   const commonMapView = (
     <Map
@@ -544,7 +566,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {viewMode === "slope" && (
+      {viewMode === "slope" && slopeTilejsonUrl && (
         <Source id="slope-raster" type="raster" url={slopeTilejsonUrl}>
           <Layer
             id="slope-raster-layer"
@@ -596,7 +618,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
       )}
 
       {viewMode === "slope" && (
-        <RasterLegend colorScale={colorSlope} title="Slope (°)" />
+        <RasterLegend colorScale={colorSlope} title={SLOPE_LABEL} />
       )}
 
       {viewMode === "elevation" && (

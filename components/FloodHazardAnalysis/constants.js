@@ -84,15 +84,15 @@ export const RISK_LEVEL_RAMP = [
   color,
 }));
 
-export const SLOPE_CONFIG = {
-  label: "Slope",
-  color: "#1b8a3a",
-  url: "gs://titiler-ni/slope2_cog_3857.tif",
-  band: 1,
-  min: 0.3177362,
-  max: 26.57758,
-  colormap: "terrain_r",
-};
+// Last-resort slope raster URL. In practice this is never hit: the per-city
+// source and its domain both come from RASTER_SOURCES (utils/floodRaster.js) —
+// slope is the only layer with no *_stats endpoint, so its min/max is hardcoded
+// there. If a city is missing, the layer is hidden rather than drawn, so
+// `resolveLayerDomain` returns null and buildTilejsonUrl bails out before
+// reading this value.
+export const FALLBACK_SLOPE_URL = "gs://titiler-ni/slope2_cog_3857.tif";
+
+export const SLOPE_LABEL = "Slope";
 
 export const colorElevation = [
   { value: -110, color: "#1a6b4a" },
@@ -104,16 +104,5 @@ export const colorElevation = [
   { value: 400, color: "#ffffff" },
 ];
 
-const TERRAIN_R_STOPS = [
-  { pos: 0.0, color: "#ffffff" },
-  { pos: 0.25, color: "#805c54" },
-  { pos: 0.5, color: "#ffff99" },
-  { pos: 0.75, color: "#00cc66" },
-  { pos: 0.85, color: "#0099ff" },
-  { pos: 1.0, color: "#333399" },
-];
-
-export const colorSlope = TERRAIN_R_STOPS.map(({ pos, color }) => ({
-  value: SLOPE_CONFIG.min + pos * (SLOPE_CONFIG.max - SLOPE_CONFIG.min),
-  color,
-}));
+// The slope legend ramp is now built per city from the live domain —
+// see buildRamp / TERRAIN_R_STOPS in utils/floodRaster.js.

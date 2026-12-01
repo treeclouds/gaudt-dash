@@ -1,33 +1,15 @@
 import { RISK_LEVEL_COLORS } from "../../utils/config";
 
-const TURBO_HEX = [
-  "#30123b",
-  "#2b8aef",
-  "#1ae0b8",
-  "#7bf03b",
-  "#fac03a",
-  "#ed5a1a",
-  "#7a0403",
-];
-const TURBO_POSITIONS = [0, 0.167, 0.333, 0.5, 0.667, 0.833, 1];
+// Last-resort raster URL. In practice this is never hit: the per-city source
+// comes from RASTER_SOURCES (utils/floodRaster.js), and if a city is missing
+// from there the layer is hidden instead of drawn — so `resolveLayerDomain`
+// returns null and buildTilejsonUrl bails out before reading this value.
+// Kept only so an unsupported city can be given a default later without
+// touching the component.
+export const FALLBACK_INTEGRATED_URL =
+  "gs://titiler-ni/mcahpreal_cog_3857.tif";
 
-const INTEGRATED_MIN = 0.49187866;
-const INTEGRATED_MAX = 0.81515795;
-export const colorIntegrated = TURBO_POSITIONS.map((pos, i) => ({
-  value: INTEGRATED_MIN + pos * (INTEGRATED_MAX - INTEGRATED_MIN),
-  color: TURBO_HEX[i],
-}));
-
-
-export const INTEGRATED_CONFIG = {
-  label: "Integrated Flood Risk",
-  color: "#1b8a3a",
-  url: "gs://titiler-ni/mcahpreal_cog_3857.tif",
-  band: 1,
-  min: INTEGRATED_MIN,
-  max: INTEGRATED_MAX,
-  colormap: "turbo",
-};
+export const INTEGRATED_LABEL = "Integrated Flood Risk";
 
 export const TRANSIT_MODE_COLORS = {
   MRT: "#1E40AF",
@@ -91,16 +73,5 @@ export const RISK_LEVEL_LEGEND = [
   { name: "Very High", color: RISK_LEVEL_COLORS.very_high },
 ];
 
-// Spread the 5 risk-level colours evenly across the integrated score range.
-// /haz/railstop has no integrated_level — only the numeric `integrated` score.
-export const RISK_LEVEL_RAMP = [
-  RISK_LEVEL_COLORS.very_low,
-  RISK_LEVEL_COLORS.low,
-  RISK_LEVEL_COLORS.medium,
-  RISK_LEVEL_COLORS.high,
-  RISK_LEVEL_COLORS.very_high,
-].map((color, i, arr) => ({
-  value:
-    INTEGRATED_MIN + (i / (arr.length - 1)) * (INTEGRATED_MAX - INTEGRATED_MIN),
-  color,
-}));
+// The rail-stop risk ramp is now built per city from the live domain —
+// see buildRiskLevelRamp in utils/floodRaster.js.
