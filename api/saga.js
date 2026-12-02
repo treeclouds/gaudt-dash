@@ -1528,3 +1528,24 @@ export async function postRoadReportRiskDetailByNameFunction(param) {
       });
   });
 }
+
+export async function postRoadReportRiskTimeDayByNameFunction(param) {
+  return new Promise(async (resolve) => {
+    axios
+      .post(
+        `${BASE_URL_DENSITY2}/report/road_report_risk_timeday_by_name`,
+        param,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        },
+      )
+      .then((res) => {
+        resolve(res);
+      })
+      .catch((err) => {
+        resolve(err);
+      });
+  });
+}

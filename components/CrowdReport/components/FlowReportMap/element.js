@@ -8,14 +8,6 @@ export const MapCard = styled.div`
   flex-direction: column;
 `;
 
-export const MapCardTitle = styled.h3`
-  color: #1e293b;
-  font-size: 1rem;
-  font-weight: 600;
-  margin: 0;
-  padding: 1rem 1.25rem 0;
-`;
-
 export const MapArea = styled.div`
   flex: 1;
   min-height: 0;
@@ -207,17 +199,4 @@ export const MapLoadingBadge = styled.div`
   font-size: 0.6875rem;
   font-weight: 500;
   color: #334155;
-`;
-
-export const MapPlaceholder = styled.div`
-  width: 100%;
-  height: 100%;
-  min-height: 420px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f0f4f8;
-  color: #94a3b8;
-  font-size: 1.5rem;
-  font-weight: 600;
 `;

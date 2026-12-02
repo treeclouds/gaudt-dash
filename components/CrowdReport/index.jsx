@@ -24,6 +24,7 @@ import FlowReportMap from "./components/FlowReportMap";
 import CriticalRoadRanking from "./components/CriticalRoadRanking";
 import ClassificationFramework from "./components/ClassificationFramework";
 import RoadRiskDetail from "./components/RoadRiskDetail";
+import HourlyRiskMatrix from "./components/HourlyRiskMatrix";
 import ThresholdPanel from "./components/ThresholdPanel";
 import {
   getTravelModeCrowdFlowFunction,
@@ -34,6 +35,7 @@ import {
   getRoadGeometryFunction,
   postRoadReportLabelFunction,
   postRoadReportRiskDetailByNameFunction,
+  postRoadReportRiskTimeDayByNameFunction,
 } from "../../api/saga";
 import { useSharedState } from "../../context/SharedStateContext";
 import AirportShuttleIcon from "@mui/icons-material/AirportShuttle";
@@ -250,6 +252,8 @@ const CrowdFlowRate = ({ parameterPage }) => {
   const [classificationLoading, setClassificationLoading] = useState(true);
   const [roadRiskDetail, setRoadRiskDetail] = useState(null);
   const [roadRiskDetailLoading, setRoadRiskDetailLoading] = useState(false);
+  const [roadRiskTimeday, setRoadRiskTimeday] = useState(null);
+  const [roadRiskTimedayLoading, setRoadRiskTimedayLoading] = useState(false);
 
   // Map road picker.
   const { options: roadNameOptions } = useRoadNameOptions();
@@ -343,6 +347,48 @@ const CrowdFlowRate = ({ parameterPage }) => {
     };
 
     fetchRiskDetail();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mapRoadName, selectedFirstDate, selectedSecondDate, selectedTravelMode]);
+
+  useEffect(() => {
+    if (!mapRoadName) {
+      setRoadRiskTimeday(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    const fetchRiskTimeday = async () => {
+      setRoadRiskTimedayLoading(true);
+      try {
+        const fd = new FormData();
+        fd.append("start_date", selectedFirstDate);
+        fd.append("end_date", selectedSecondDate);
+        fd.append("travel_mode", selectedTravelMode);
+        fd.append("road_name", mapRoadName);
+
+        const result = await postRoadReportRiskTimeDayByNameFunction(fd);
+        if (cancelled) return;
+        // This endpoint returns a flat payload (classes + by_hour at the top
+        // level), not the nested `data` shape the risk detail endpoint uses.
+        if (result?.data?.by_hour) {
+          setRoadRiskTimeday(result.data);
+        } else {
+          setRoadRiskTimeday(null);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Error fetching road risk timeday:", error);
+        }
+      } finally {
+        if (!cancelled) setRoadRiskTimedayLoading(false);
+      }
+    };
+
+    fetchRiskTimeday();
 
     return () => {
       cancelled = true;
@@ -513,7 +559,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
         />
       </Wrapper>
 
-      {/* === Full-width map (like CrowdFlowRate) === */}
+      {/* === Full-width map === */}
       <MapContainer>
         <FlowReportMap
           riskData={roadRiskMap}
@@ -524,7 +570,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
         />
       </MapContainer>
 
-      {/* === Fixed right sidebar (like CrowdFlowRate Summary) === */}
+      {/* === Fixed right sidebar === */}
       <ReportSidebar $expanded={sidebarExpanded}>
         <SidebarExpandButton
           onClick={() => setSidebarExpanded((prev) => !prev)}
@@ -602,6 +648,12 @@ const CrowdFlowRate = ({ parameterPage }) => {
           detail={roadRiskDetail}
           isLoading={roadRiskDetailLoading}
           roadName={mapRoadName}
+        />
+        <HourlyRiskMatrix
+          matrix={roadRiskTimeday}
+          isLoading={roadRiskTimedayLoading}
+          roadName={mapRoadName}
+          fullWidth={sidebarExpanded}
         />
 
         <CrowdFlowRateGraph echartData={DUMMY_PIE} />

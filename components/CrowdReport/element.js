@@ -17,26 +17,6 @@ export const Wrapper = styled.div`
   background: #ffffff;
 `;
 
-// === Page layout (below map) ===
-export const Page = styled.div`
-  padding: 1rem 2%;
-  padding-right: 30vw;
-  background: #f9fafb;
-  min-height: calc(100vh - 64px);
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-`;
-
-// === Section title (same scale as every card title for alignment) ===
-export const SectionTitle = styled.h2`
-  color: #1e293b;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  margin: 0;
-`;
-
 // === Combined stats panel (one card, hairline-separated rows) ===
 export const StatPanel = styled.div`
   background: white;
@@ -129,7 +109,7 @@ export const PageTitle = styled.h1`
   border-bottom: 1px solid #e5e7eb;
 `;
 
-// === Fixed right sidebar (like CrowdFlowRate Summary) ===
+// === Fixed right sidebar ===
 // $expanded (transient prop) widens the panel to cover the entire map so the
 // user can read the charts without scrolling through a narrow column.
 //
@@ -216,19 +196,4 @@ export const MapContainer = styled.div`
   height: calc(100vh - 182px);
   position: relative;
   overflow: hidden;
-`;
-
-export const MapDisclaimer = styled.div`
-  position: absolute;
-  bottom: ${({ bottom }) => bottom || "10px"};
-  left: ${({ left }) => left || "25px"};
-  z-index: 10;
-  background: rgba(255, 255, 255, 1);
-  backdrop-filter: blur(2px);
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 10px;
-  color: #555;
-  line-height: 1.4;
-  pointer-events: none;
 `;
