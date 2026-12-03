@@ -7,7 +7,6 @@ import {
   getTransitMode,
   ROUTE_NAME_ALIASES,
   DEFAULT_RAIL_COLOR,
-  colorHazard,
   RISK_LEVEL_COLORS,
 } from "../constants";
 import {

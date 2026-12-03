@@ -30,21 +30,23 @@ import DataLayerToggles from "./components/DataLayerToggles";
 import GoogleAddressSearch from "../global/GoogleAddressSearch";
 import { LoadingGeometryLayer } from "../../utils/formatter";
 import {
-  colorHazard,
   buildTransitModeMatch,
   DEFAULT_RAIL_COLOR,
-  RAIL_LEGEND,
   RISK_LEVEL_LEGEND,
-  RISK_LEVEL_RAMP,
   colorElevation,
   FALLBACK_SLOPE_URL,
   SLOPE_LABEL,
 } from "./constants";
 import {
+  TRANSIT_MODE_EXPRESSION,
   getRasterSource,
   resolveLayerDomain,
   buildTilejsonUrl,
   buildRamp,
+  buildHazardRamp,
+  buildRiskLevelRamp,
+  buildRailLegend,
+  resolveHazardDomain,
   TERRAIN_R_STOPS,
 } from "../../utils/floodRaster";
 
@@ -353,6 +355,35 @@ const FloodHazardAnalysis = ({ parameter }) => {
     [slopeMin, slopeMax],
   );
 
+  // Hazard index domain (Risk Analysis tab). Comes from /haz/hazard_stats for
+  // the selected city — KL's range (0.739-0.986) is nothing like Jakarta's or
+  // Bangkok's, so the same hardcoded values cannot be reused across cities.
+  // Until the stats response lands, resolveHazardDomain returns KL's range so
+  // the legend and the boundary fill always have a valid domain to paint with.
+  const { min: hazardMin, max: hazardMax } = useMemo(
+    () => resolveHazardDomain(dataSummary?.hazardStats),
+    [dataSummary?.hazardStats],
+  );
+
+  const colorHazard = useMemo(
+    () => buildHazardRamp(hazardMin, hazardMax),
+    [hazardMin, hazardMax],
+  );
+
+  // Rail-stop dots are coloured by their numeric hazard score, spread across the
+  // same domain as the legend above — so a stop's dot matches the boundary
+  // colour underneath it.
+  const riskLevelRamp = useMemo(
+    () => buildRiskLevelRamp(hazardMin, hazardMax),
+    [hazardMin, hazardMax],
+  );
+
+  // Transit legend: only the modes actually present in this city's routes.
+  const railLegend = useMemo(
+    () => buildRailLegend(railRoute?.features),
+    [railRoute],
+  );
+
   const commonMapView = (
     <Map
       initialViewState={{
@@ -483,8 +514,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
                   ? "#1a1a1a"
                   :                     [
                       "match",
-                      ["get", "route_long"],
-                      ...buildTransitModeMatch(railRoute.features, "route_long"),
+                      TRANSIT_MODE_EXPRESSION,
+                      ...buildTransitModeMatch(railRoute.features),
                       DEFAULT_RAIL_COLOR,
                     ],
               "line-width": viewMode === "hazard" ? 2 : 7,
@@ -504,8 +535,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
             paint={{
               "fill-color": [
                 "match",
-                ["get", "route_long"],
-                ...buildTransitModeMatch(railBuffer.features, "route_long"),
+                TRANSIT_MODE_EXPRESSION,
+                ...buildTransitModeMatch(railBuffer.features),
                 "#999999",
               ],
               "fill-opacity": 0,
@@ -520,8 +551,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
             paint={{
               "line-color": [
                 "match",
-                ["get", "route_long"],
-                ...buildTransitModeMatch(railBuffer.features, "route_long"),
+                TRANSIT_MODE_EXPRESSION,
+                ...buildTransitModeMatch(railBuffer.features),
                 "#999999",
               ],
               "line-width": 2,
@@ -553,7 +584,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
                       "interpolate",
                       ["linear"],
                       ["get", "hazard"],
-                      ...RISK_LEVEL_RAMP.flatMap(({ value, color }) => [
+                      ...riskLevelRamp.flatMap(({ value, color }) => [
                         value,
                         color,
                       ]),
@@ -610,7 +641,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
       {viewMode === "railBuffer" && (
         <RailLegend
-          items={RAIL_LEGEND}
+          items={railLegend}
           title="Transit Lines"
           riskItems={RISK_LEVEL_LEGEND}
           riskTitle="Rail Stop Levels"

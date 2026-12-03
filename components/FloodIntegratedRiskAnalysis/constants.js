@@ -11,40 +11,15 @@ export const FALLBACK_INTEGRATED_URL =
 
 export const INTEGRATED_LABEL = "Integrated Flood Risk";
 
-export const TRANSIT_MODE_COLORS = {
-  MRT: "#1E40AF",
-  LRT: "#0891B2",
-  Monorail: "#7C3AED",
-  BRT: "#64748B",
-};
-
-export function getTransitMode(value) {
-  if (typeof value !== "string") return null;
-  const upper = value.toUpperCase();
-  if (upper.startsWith("MRT") || upper === "KGL" || upper === "PYL") return "MRT";
-  if (
-    upper.startsWith("LRT") ||
-    upper === "AG" ||
-    upper === "KJ" ||
-    upper === "PH" ||
-    upper === "SA"
-  )
-    return "LRT";
-  if (upper.startsWith("MONORAIL") || upper === "MR") return "Monorail";
-  if (upper.startsWith("BRT")) return "BRT";
-  return null;
-}
-
-export function buildTransitModeMatch(features, prop, colors = TRANSIT_MODE_COLORS) {
-  if (!features?.length) return [];
-  const unique = [
-    ...new Set(features.map((f) => f.properties?.[prop]).filter(Boolean)),
-  ];
-  return unique.flatMap((value) => {
-    const mode = getTransitMode(value);
-    return mode ? [value, colors[mode]] : [];
-  });
-}
+// Transit helpers and the legend now live in utils/floodRaster.js so all four
+// flood pages share one definition. Re-exported here for existing imports.
+export {
+  TRANSIT_MODE_COLORS,
+  getTransitMode,
+  buildTransitModeMatch,
+  DEFAULT_RAIL_COLOR,
+  buildRailLegend,
+} from "../../utils/floodRaster";
 
 export const ROUTE_NAME_ALIASES = {
   KGL: "MRT Kajang Line",
@@ -57,11 +32,6 @@ export const ROUTE_NAME_ALIASES = {
   AG: "LRT Ampang Line",
   BRT: "BRT Sunway Line",
 };
-
-export const DEFAULT_RAIL_COLOR = "#1a1a1a";
-export const RAIL_LEGEND = Object.entries(TRANSIT_MODE_COLORS).map(
-  ([name, color]) => ({ name, color }),
-);
 
 export { RISK_LEVEL_COLORS };
 

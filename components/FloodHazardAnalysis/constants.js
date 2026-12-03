@@ -1,52 +1,20 @@
 import { RISK_LEVEL_COLORS } from "../../utils/config";
 
-// Hazard index domain — matches /haz/hazard_stats and the hazard_boundary grid for Kuala Lumpur.
-const HAZARD_MIN = 0.739225;
-const HAZARD_MAX = 0.985841;
-const YLORBR_HEX = ["#fff7bc", "#fec44f", "#fd8d3c", "#d95f0e", "#993404"];
-
-export const colorHazard = YLORBR_HEX.map((color, i) => ({
-  value: HAZARD_MIN + (i / (YLORBR_HEX.length - 1)) * (HAZARD_MAX - HAZARD_MIN),
-  color,
-}));
-
-export const TRANSIT_MODE_COLORS = {
-  MRT: "#1E40AF",
-  LRT: "#0891B2",
-  Monorail: "#7C3AED",
-  BRT: "#64748B",
-};
-
-export function getTransitMode(value) {
-  if (typeof value !== "string") return null;
-  const upper = value.toUpperCase();
-  if (upper.startsWith("MRT") || upper === "KGL" || upper === "PYL") return "MRT";
-  if (
-    upper.startsWith("LRT") ||
-    upper === "AG" ||
-    upper === "KJ" ||
-    upper === "PH" ||
-    upper === "SA"
-  )
-    return "LRT";
-  if (upper.startsWith("MONORAIL") || upper === "MR") return "Monorail";
-  if (upper.startsWith("BRT")) return "BRT";
-  return null;
-}
-
-export function buildTransitModeMatch(features, prop, colors = TRANSIT_MODE_COLORS) {
-  if (!features?.length) return [];
-  const unique = [
-    ...new Set(features.map((f) => f.properties?.[prop]).filter(Boolean)),
-  ];
-  return unique.flatMap((value) => {
-    const mode = getTransitMode(value);
-    return mode ? [value, colors[mode]] : [];
-  });
-}
+// Transit helpers (TRANSIT_MODE_COLORS, getTransitMode, buildTransitModeMatch)
+// and the legend (buildRailLegend) now live in utils/floodRaster.js so all four
+// flood pages share one definition. They are re-exported here only so existing
+// imports keep working.
+export {
+  TRANSIT_MODE_COLORS,
+  getTransitMode,
+  buildTransitModeMatch,
+  DEFAULT_RAIL_COLOR,
+  buildRailLegend,
+} from "../../utils/floodRaster";
 
 export const ROUTE_NAME_ALIASES = {
   MRT: "MRT Kajang Line",
+  KGL: "MRT Kajang Line",
   PYL: "MRT Putrajaya Line",
   SA: "LRT Shah Alam Line",
   KJ: "LRT Kelana Jaya Line",
@@ -55,11 +23,6 @@ export const ROUTE_NAME_ALIASES = {
   AG: "LRT Ampang Line",
   BRT: "BRT Sunway Line",
 };
-
-export const DEFAULT_RAIL_COLOR = "#1a1a1a";
-export const RAIL_LEGEND = Object.entries(TRANSIT_MODE_COLORS).map(
-  ([name, color]) => ({ name, color }),
-);
 
 export { RISK_LEVEL_COLORS };
 
@@ -70,19 +33,6 @@ export const RISK_LEVEL_LEGEND = [
   { name: "High", color: RISK_LEVEL_COLORS.high },
   { name: "Very High", color: RISK_LEVEL_COLORS.very_high },
 ];
-
-// Spread the 5 risk-level colours evenly across the hazard score range.
-// /haz/railstop has no hazard_level property — only the numeric `hazard` score.
-export const RISK_LEVEL_RAMP = [
-  RISK_LEVEL_COLORS.very_low,
-  RISK_LEVEL_COLORS.low,
-  RISK_LEVEL_COLORS.medium,
-  RISK_LEVEL_COLORS.high,
-  RISK_LEVEL_COLORS.very_high,
-].map((color, i, arr) => ({
-  value: HAZARD_MIN + (i / (arr.length - 1)) * (HAZARD_MAX - HAZARD_MIN),
-  color,
-}));
 
 // Last-resort slope raster URL. In practice this is never hit: the per-city
 // source and its domain both come from RASTER_SOURCES (utils/floodRaster.js) —
@@ -104,5 +54,9 @@ export const colorElevation = [
   { value: 400, color: "#ffffff" },
 ];
 
-// The slope legend ramp is now built per city from the live domain —
+// The slope legend ramp is built per city from the live domain —
 // see buildRamp / TERRAIN_R_STOPS in utils/floodRaster.js.
+//
+// The hazard index domain is NOT hardcoded any more either: it comes from
+// /haz/hazard_stats. See resolveHazardDomain / buildHazardRamp in
+// utils/floodRaster.js, which the page uses with dataSummary.hazardStats.

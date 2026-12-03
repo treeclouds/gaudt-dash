@@ -30,16 +30,17 @@ import { LoadingGeometryLayer } from "../../utils/formatter";
 import {
   buildTransitModeMatch,
   DEFAULT_RAIL_COLOR,
-  RAIL_LEGEND,
   RISK_LEVEL_LEGEND,
   FALLBACK_EXPOSURE_URL,
 } from "./constants";
 import {
+  TRANSIT_MODE_EXPRESSION,
   getRasterSource,
   resolveLayerDomain,
   buildTilejsonUrl,
   buildRamp,
   buildRiskLevelRamp,
+  buildRailLegend,
   TURBO_STOPS,
 } from "../../utils/floodRaster";
 
@@ -117,6 +118,12 @@ const FloodHazardAnalysis = ({ parameter }) => {
         ? []
         : buildRiskLevelRamp(exposureMin, exposureMax),
     [exposureMin, exposureMax],
+  );
+
+  // Transit legend: only the modes actually present in this city's routes.
+  const railLegend = useMemo(
+    () => buildRailLegend(railRoute?.features),
+    [railRoute],
   );
 
   useEffect(() => {
@@ -453,11 +460,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
                   ? "#1a1a1a"
                   : [
                       "match",
-                      ["get", "route_long"],
-                      ...buildTransitModeMatch(
-                        railRoute.features,
-                        "route_long",
-                      ),
+                      TRANSIT_MODE_EXPRESSION,
+                      ...buildTransitModeMatch(railRoute.features),
                       DEFAULT_RAIL_COLOR,
                     ],
               "line-width": viewMode === "hazard" ? 2 : 7,
@@ -476,8 +480,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
             paint={{
               "fill-color": [
                 "match",
-                ["get", "route_long"],
-                ...buildTransitModeMatch(railBuffer.features, "route_long"),
+                TRANSIT_MODE_EXPRESSION,
+                ...buildTransitModeMatch(railBuffer.features),
                 DEFAULT_RAIL_COLOR,
               ],
               "fill-opacity": 0,
@@ -492,8 +496,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
             paint={{
               "line-color": [
                 "match",
-                ["get", "route_long"],
-                ...buildTransitModeMatch(railBuffer.features, "route_long"),
+                TRANSIT_MODE_EXPRESSION,
+                ...buildTransitModeMatch(railBuffer.features),
                 DEFAULT_RAIL_COLOR,
               ],
               "line-width": 2,
@@ -539,7 +543,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
       )}
       {viewMode === "railBuffer" ? (
         <RailLegend
-          items={RAIL_LEGEND}
+          items={railLegend}
           title="Transit Lines"
           riskItems={RISK_LEVEL_LEGEND}
           riskTitle="Rail Stop Levels"
