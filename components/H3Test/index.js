@@ -1,12 +1,6 @@
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import Checkbox from "@mui/material/Checkbox";
-import FormControl from "@mui/material/FormControl";
-import ListItemText from "@mui/material/ListItemText";
-import MenuItem from "@mui/material/MenuItem";
-import Slider from "@mui/material/Slider";
 import "mapbox-gl/dist/mapbox-gl.css";
 import Image from "next/image";
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Map, {
   Layer,
   Marker,
@@ -14,339 +8,43 @@ import Map, {
   FullscreenControl,
   NavigationControl,
 } from "react-map-gl";
-import {
-  getIsochroneJsonFunction,
-  getNearByPointIconBuildingFunction,
-  getPOIFunction,
-  getReverseGeocodingFunction,
-} from "../../api/saga";
-import Filter from "../filter/components/layer";
-import { CustomTimeWrapper, StyledSelect, Wrapper } from "./element";
-import Legend from "./Legend";
-import Summary from "./Summary";
-
-import EmptyComponent from "./EmptyContent";
-import Search from "./dropDownSearch";
+import { h3ToGeoBoundary } from "h3-js";
 import { useSharedState } from "../../context/SharedStateContext";
-import { city, cityCoordinates } from "../../utils/config";
+
+const H3_URL =
+  "https://nksg-public-287859419943-ap-southeast-1-an.s3.ap-southeast-1.amazonaws.com/tlc2027/gaudt_data/singapore_h3_res9_vulnerability.json";
+
+// Turbo, same palette as the flood rasters.
+const H3_COLORS = [
+  "#30123b",
+  "#2b8aef",
+  "#1ae0b8",
+  "#7bf03b",
+  "#fac03a",
+  "#ed5a1a",
+  "#7a0403",
+];
 
 const AccessibilityMenu = () => {
-  const intialData = [
-    { label: "Driving", value: "driving" },
-    { label: "Driving-Traffic", value: "driving-traffic" },
-    { label: "Walking", value: "walking" },
-    { label: "Cycling", value: "cycling" },
-  ];
-
-  //if u want to display selected category just uncomment the one that you wanted to display
-  const buildingCategoryAccepted = [
-    // "Airport",
-    // "Mall",
-    // "Hospital",
-    // "University",
-    // "College",
-    // "School",
-    // "Kindergarten",
-    // "Commercial Area",
-    // "Convenience Store",
-    // "Marketplace",
-    // "Park",
-    // "Playground",
-    // "Pitch",
-    // "Car Parking",
-    // "Church",
-    // "Place of Worship",
-    // "Buddhist Temple",
-    // "Mosque",
-    // "Clinic",
-    // "Dentist",
-    // "Pharmacy",
-    // "Hotel",
-    // "Bakery",
-    // "Restaurant",
-    // "Cafe",
-    // "Gas Station",
-    // "Fire Station",
-  ];
-
-  const names = ["15 Minutes", "30 Minutes", "60 Minutes"];
-  const [isoData, setIsoData] = useState(null);
-  const [iconBuildings, setIconBuildings] = useState(null);
-  const [poiData, setPoiData] = useState(null);
   const [miniReload, setMiniReload] = useState(false);
-  const [isOpen, setIsopen] = useState(false);
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
-  const [time, setTime] = useState(["30 Minutes"]);
-  const [value, setValue] = useState(5);
-  const [zoom, setZoom] = useState(14);
+  const [rows, setRows] = useState(null);
 
-  const [customTimeChecked, setCustomTimeChecked] = useState(false);
-  const [streetName, setStreetName] = useState("");
-  const [filter, setFilter] = useState([
-    { label: "Driving", value: "driving" },
-  ]);
   const [viewport, setViewport] = useState({
-    longitude: 106.8456,
-    latitude: -6.2088,
-    zoom: 14,
+    longitude: 103.8607,
+    latitude: 1.283,
+    zoom: 11,
   });
 
   const handleMapClick = (event) => {
-    const clickedLatitude = event.lngLat.lat;
-    const clickedLongitude = event.lngLat.lng;
-    console.log("event", event);
-    setIsopen(false);
     setViewport({
       ...viewport,
-      longitude: clickedLongitude,
-      latitude: clickedLatitude,
+      longitude: event.lngLat.lng,
+      latitude: event.lngLat.lat,
     });
   };
-  const handleChangeSlider = (event, newValue) => {
-    setValue(newValue);
-  };
-  const handleChange = (event) => {
-    setTime(event.target.value);
-  };
 
-  const handleCustomTimeCheck = (event) => {
-    setCustomTimeChecked(event.target.checked);
-  };
-  useEffect(() => {
-    const IsoChrone = async function () {
-      const newTime = customTimeChecked ? [...time, value] : time;
-      const resultTime = newTime
-        .map((item) => {
-          if (typeof item === "string") {
-            const valueWithoutMinutes = item.replace(/ minutes/gi, "");
-            return parseInt(valueWithoutMinutes);
-          } else {
-            return item;
-          }
-        })
-        .filter((item) => !isNaN(item));
-
-      const uniqueResultTime = [...new Set(resultTime)]; //remove duplicate minutes
-      let payload = {
-        time: uniqueResultTime.join(),
-        mode: filter[0].value,
-        location: `${viewport.longitude},${viewport.latitude}`,
-      };
-      const result = await getIsochroneJsonFunction(payload, token);
-      if (result.status === 200) {
-        setIsoData(result.data);
-      }
-      return result;
-    };
-
-    const POI = async function () {
-      const newTime = customTimeChecked ? [...time, value] : time;
-      const resultTime = newTime
-        .map((item) => {
-          if (typeof item === "string") {
-            const valueWithoutMinutes = item.replace(/ minutes/gi, "");
-            return parseInt(valueWithoutMinutes);
-          } else {
-            return item;
-          }
-        })
-        .filter((item) => !isNaN(item));
-
-      let payload2 = {
-        limit: 50,
-        radius: 800,
-        location: `${viewport.longitude},${viewport.latitude}`,
-      };
-
-      const result = await getPOIFunction(payload2, token);
-      if (result?.status === 200) {
-        const minDistances = {};
-
-        const filteredArray = result?.data?.dataset.source.reduce(
-          (result, item) => {
-            const category = item.category;
-            const distance = item.distance;
-
-            if (!minDistances[category] || distance < minDistances[category]) {
-              minDistances[category] = distance;
-              result[category] = [item];
-            } else if (distance === minDistances[category]) {
-              result[category].push(item);
-            }
-
-            return result;
-          },
-          {},
-        );
-
-        const finalResult = Object.values(filteredArray).flatMap(
-          (items) => items,
-        );
-
-        result.data.dataset.source = finalResult;
-
-        setPoiData(result?.data);
-
-        let poiDataID = result?.data?.metadata?.json_id;
-        if (poiDataID) {
-          const encodedUrl = poiDataID.replace("+", "%2B");
-          const resultIcon =
-            await getNearByPointIconBuildingFunction(encodedUrl);
-          if (resultIcon?.status === 200) {
-            let modifiedFeatures;
-
-            modifiedFeatures = resultIcon?.data?.features?.filter((val) => {
-              const zoomToAcceptedCategories = {
-                13: ["Mall", "Airport", "Hospital", "University", "College"],
-                14: [
-                  "Museum",
-                  "Park",
-                  "Supermarket",
-                  "Marketplace",
-                  "Convenience Store",
-                ],
-                15: [
-                  "Car Parking",
-                  "Gas Station",
-                  "Clinic",
-                  "Stadium",
-                  "Commercial Area",
-                  "Fire Station",
-                ],
-                16: [
-                  "Playground",
-                  "Church",
-                  "Pitch",
-                  "Place of Worship",
-                  "Kindergarten",
-                  "Dentist",
-                  "Pharmacy",
-                  "Buddhist Temple",
-                ],
-                17: ["Hotel", "Bakery", "Restaurant", "Cafe", "Mosque"],
-              };
-              if (zoom >= 18) {
-                return true;
-              }
-              const acceptedCategories = zoomToAcceptedCategories[zoom];
-              if (acceptedCategories) {
-                return acceptedCategories.includes(val.properties.category_en);
-              }
-            });
-            const modifiedResultIcon = {
-              ...resultIcon.data,
-              features: modifiedFeatures,
-            };
-            const originalIcon = { ...resultIcon.data };
-            setIconBuildings(modifiedResultIcon); //display initially first
-            setOriginalIconBuildings(originalIcon); //for generate whole iconPOI for filter without API
-          }
-        }
-      }
-      return result;
-    };
-
-    POI();
-    IsoChrone();
-    return () => {
-      setIsoData(null);
-      setPoiData(null);
-      setIconBuildings(null);
-    };
-  }, [time, value, filter, viewport]); // eslint-disable-line
-
-  const [originalIcon, setOriginalIconBuildings] = useState(null);
-  const handleZoom = (newZoom) => {
-    setZoom(Math.round(newZoom));
-    handleIconBuildingsModification(); // useCallback for performance
-  };
-
-  const handleIconBuildingsModification = useCallback(() => {
-    let modifiedFeatures = originalIcon?.features?.filter((val) => {
-      const zoomToAcceptedCategories = {
-        13: ["Mall", "Airport", "Hospital", "University", "College"],
-        14: [
-          "Mall",
-          "Airport",
-          "Hospital",
-          "University",
-          "College",
-          "Museum",
-          "Park",
-          "Supermarket",
-          "Marketplace",
-          "Convenience Store",
-        ],
-        15: [
-          "Car Parking",
-          "Gas Station",
-          "Clinic",
-          "Stadium",
-          "Commercial Area",
-          "Fire Station",
-          "Museum",
-          "Park",
-          "Supermarket",
-          "Marketplace",
-          "Convenience Store",
-        ],
-        16: [
-          "Car Parking",
-          "Gas Station",
-          "Clinic",
-          "Stadium",
-          "Commercial Area",
-          "Fire Station",
-          "Playground",
-          "Church",
-          "Pitch",
-          "Place of Worship",
-          "Kindergarten",
-          "Dentist",
-          "Pharmacy",
-          "Buddhist Temple",
-        ],
-        17: [
-          "Hotel",
-          "Bakery",
-          "Restaurant",
-          "Cafe",
-          "Mosque",
-          "Playground",
-          "Church",
-          "Pitch",
-          "Place of Worship",
-          "Kindergarten",
-          "Dentist",
-          "Pharmacy",
-          "Buddhist Temple",
-        ],
-      };
-      if (zoom >= 18) {
-        return true;
-      }
-      const acceptedCategories = zoomToAcceptedCategories[zoom];
-      if (acceptedCategories) {
-        return acceptedCategories.includes(val.properties.category_en);
-      }
-    });
-    const modifiedResultIcon = {
-      ...originalIcon,
-      features: modifiedFeatures,
-    };
-    setIconBuildings(modifiedResultIcon);
-  }, [originalIcon, zoom]);
-
-  const filteredIconBuildings = {
-    ...iconBuildings,
-    features:
-      buildingCategoryAccepted.length === 0
-        ? iconBuildings?.features
-        : iconBuildings?.features?.filter((feature) =>
-            buildingCategoryAccepted.includes(feature?.properties?.category_en),
-          ),
-  };
   const { sharedValue, cityDetail } = useSharedState();
   useEffect(() => {
     if (
@@ -359,28 +57,78 @@ const AccessibilityMenu = () => {
         latitude: cityDetail.coordinates[0],
         longitude: cityDetail.coordinates[1],
       }));
-      setMiniReload((prevReload) => !prevReload); // More common toggle approach
+      setMiniReload((prevReload) => !prevReload);
     }
   }, [sharedValue, cityDetail]);
 
   useEffect(() => {
-    const tokenMapBox = token;
+    let ignore = false;
 
-    const ReverseGeo = async function () {
-      let payload = {
-        location: `${viewport.longitude},${viewport.latitude}`,
-        token: tokenMapBox,
-      };
+    fetch(H3_URL)
+      .then((res) => res.json())
+      .then((data) => {
+        if (ignore) return;
+        const list = Array.isArray(data) ? data : data?.features ?? [];
+        console.log(`[H3] ${list.length} cells loaded`);
+        setRows(list);
+      })
+      .catch((err) => console.error("[H3] load failed", err));
 
-      const result = await getReverseGeocodingFunction(payload);
-      if (result.status === 200) {
-        setStreetName(result.data?.features[0]?.place_name);
-      }
-      return result;
+    return () => {
+      ignore = true;
     };
+  }, []);
 
-    ReverseGeo();
-  }, [viewport]);
+  // h3_index -> polygon. The payload carries no geometry; H3 is a bit-packed
+  // coordinate, so h3ToGeoBoundary rebuilds the ring locally.
+  const { geoJson, colorExpression } = useMemo(() => {
+    if (!Array.isArray(rows) || !rows.length) {
+      return { geoJson: null, colorExpression: null };
+    }
+
+    const features = [];
+    for (const row of rows) {
+      const ring = h3ToGeoBoundary(row.h3_index).map(([lat, lng]) => [
+        lng,
+        lat,
+      ]);
+      ring.push(ring[0]);
+
+      features.push({
+        type: "Feature",
+        properties: { vulnerability_index: row.vulnerability_index },
+        geometry: { type: "Polygon", coordinates: [ring] },
+      });
+    }
+
+    // Equal-count classes. vulnerability_index runs 0.000002 .. 33.4 (median
+    // 0.0017), so a linear ramp would paint ~74% of the cells one colour.
+    const values = rows
+      .map((row) => row.vulnerability_index)
+      .filter((v) => typeof v === "number" && Number.isFinite(v))
+      .sort((a, b) => a - b);
+
+    const breaks = [];
+    for (let i = 1; i < H3_COLORS.length; i += 1) {
+      const value = values[Math.floor((i / H3_COLORS.length) * values.length)];
+      if (
+        value !== undefined &&
+        (!breaks.length || value > breaks[breaks.length - 1])
+      ) {
+        breaks.push(value);
+      }
+    }
+
+    return {
+      geoJson: { type: "FeatureCollection", features },
+      colorExpression: [
+        "step",
+        ["get", "vulnerability_index"],
+        H3_COLORS[0],
+        ...breaks.flatMap((value, i) => [value, H3_COLORS[i + 1]]),
+      ],
+    };
+  }, [rows]);
 
   const commonMapView = (
     <Map
@@ -393,9 +141,6 @@ const AccessibilityMenu = () => {
       mapStyle="mapbox://styles/kyotokal/cllvrk8jq00dw01r4a4v9bxji"
       mapboxAccessToken={token}
       onClick={handleMapClick}
-      onZoom={(e) => {
-        handleZoom(e.viewState.zoom);
-      }}
     >
       <NavigationControl
         position="bottom-left"
@@ -418,6 +163,19 @@ const AccessibilityMenu = () => {
           borderRadius: "5px 5px 0 0",
         }}
       />
+
+      {geoJson && (
+        <Source id="h3-cells" type="geojson" data={geoJson}>
+          <Layer
+            id="h3-cells-fill"
+            type="fill"
+            paint={{
+              "fill-color": colorExpression,
+              "fill-opacity": 0.7,
+            }}
+          />
+        </Source>
+      )}
 
       <Marker latitude={viewport.latitude} longitude={viewport.longitude}>
         <div style={{ color: "blue", fontSize: "24px" }}>
