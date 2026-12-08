@@ -365,8 +365,7 @@ const AccessibilityMenu = () => {
   }, [sharedValue, cityDetail]);
 
   useEffect(() => {
-    const tokenMapBox =
-      "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
+    const tokenMapBox = token;
 
     const ReverseGeo = async function () {
       let payload = {

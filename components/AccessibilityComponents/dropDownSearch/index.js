@@ -16,8 +16,7 @@ const DropDownSearch = ({
   const [search, setSearch] = useState("");
   const [dataSuggestion, setDataSuggestion] = useState([]);
 
-  const token =
-    "pk.eyJ1Ijoic2VhcmNoLW1hY2hpbmUtdXNlci0xIiwiYSI6ImNrNnJ6bDdzdzA5cnAza3F4aTVwcWxqdWEifQ.RFF7CVFKrUsZVrJsFzhRvQ";
+  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   useEffect(() => {
     if (search !== "") {
       const ListLocation = async function () {
