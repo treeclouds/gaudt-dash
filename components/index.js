@@ -62,8 +62,10 @@ import CrowdReport from "./CrowdReport";
 import FloodExposureAnalysis from "./FloodExposureAnalysis";
 import FloodVulnerabilityAnalysis from "./FloodVulnerabilityAnalysis";
 import FloodIntegratedRiskAnalysis from "./FloodIntegratedRiskAnalysis";
+import H3Test from "./H3Test";
 
 export {
+  H3Test,
   FloodIntegratedRiskAnalysis,
   FloodVulnerabilityAnalysis,
   FloodExposureAnalysis,
