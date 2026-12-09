@@ -17,6 +17,7 @@ export {
   TRANSIT_MODE_COLORS,
   getTransitMode,
   buildTransitModeMatch,
+  buildRouteLegendMatch,
   DEFAULT_RAIL_COLOR,
   buildRailLegend,
 } from "../../utils/floodRaster";

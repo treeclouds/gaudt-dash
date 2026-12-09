@@ -28,13 +28,13 @@ import DataLayerToggles from "./components/DataLayerToggles";
 import GoogleAddressSearch from "../global/GoogleAddressSearch";
 import { LoadingGeometryLayer } from "../../utils/formatter";
 import {
-  buildTransitModeMatch,
+  buildRouteLegendMatch,
   DEFAULT_RAIL_COLOR,
   RISK_LEVEL_LEGEND,
   FALLBACK_EXPOSURE_URL,
 } from "./constants";
 import {
-  TRANSIT_MODE_EXPRESSION,
+  ROUTE_LEGEND_EXPRESSION,
   getRasterSource,
   resolveLayerDomain,
   buildTilejsonUrl,
@@ -460,8 +460,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
                   ? "#1a1a1a"
                   : [
                       "match",
-                      TRANSIT_MODE_EXPRESSION,
-                      ...buildTransitModeMatch(railRoute.features),
+                      ROUTE_LEGEND_EXPRESSION,
+                      ...buildRouteLegendMatch(railRoute.features),
                       DEFAULT_RAIL_COLOR,
                     ],
               "line-width": viewMode === "hazard" ? 2 : 7,
@@ -480,8 +480,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
             paint={{
               "fill-color": [
                 "match",
-                TRANSIT_MODE_EXPRESSION,
-                ...buildTransitModeMatch(railBuffer.features),
+                ROUTE_LEGEND_EXPRESSION,
+                ...buildRouteLegendMatch(railBuffer.features),
                 DEFAULT_RAIL_COLOR,
               ],
               "fill-opacity": 0,
@@ -496,8 +496,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
             paint={{
               "line-color": [
                 "match",
-                TRANSIT_MODE_EXPRESSION,
-                ...buildTransitModeMatch(railBuffer.features),
+                ROUTE_LEGEND_EXPRESSION,
+                ...buildRouteLegendMatch(railBuffer.features),
                 DEFAULT_RAIL_COLOR,
               ],
               "line-width": 2,

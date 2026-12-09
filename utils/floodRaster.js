@@ -155,78 +155,131 @@ export function buildTransitModeMatch(
 }
 
 /**
+ * Legend colours for the `route_legend` values the backend actually ships.
+ *
+ * The backend added `route_legend` to /haz/railroute (consistent across cities),
+ * so the legend no longer has to guess a transit mode from a free-text line
+ * name. Each value is listed once, in the order below, and only when present in
+ * the current city's routes.
+ *
+ * Kuala Lumpur's values are already the mode names we used before (LRT/MRT/
+ * BRT/Monorail), so its legend is byte-for-byte what it was.
+ *
+ * Jakarta: KAI (commuter rail), Whoosh (high-speed).
+ * Bangkok: values are agency codes — BTSC = BTS, BEM = MRT, SRTET = ARL + Red
+ * lines, MRTA = Yellow/Pink, BTK = BRT + boat lines, SRT/ARU = intercity.
+ */
+export const ROUTE_LEGEND_COLORS = {
+  // Kuala Lumpur (and the generic mode names)
+  MRT: "#1E40AF",
+  LRT: "#0891B2",
+  Monorail: "#7C3AED",
+  BRT: "#64748B",
+  // Jakarta
+  KAI: "#EA580C",
+  Whoosh: "#0D9488",
+  // Bangkok (agency codes)
+  BTSC: "#15803D",
+  BEM: "#1E40AF",
+  MRTA: "#A16207",
+  SRTET: "#DC2626",
+  BTK: "#64748B",
+  SRT: "#78716C",
+  ARU: "#9CA3AF",
+};
+
+const LEGEND_ROUTE_LEGEND = "route_legend";
+
+export function getRouteLegendColor(value) {
+  return ROUTE_LEGEND_COLORS[value] ?? DEFAULT_RAIL_COLOR;
+}
+
+/**
+ * Mapbox expression that reads `route_legend` off a feature.
+ *
+ * Kept as a constant so the paint `match` and buildRouteLegendMatch always key
+ * off the same value — the previous mode-based pair drifted apart precisely
+ * because they derived their input differently.
+ */
+export const ROUTE_LEGEND_EXPRESSION = ["get", "route_legend"];
+
+/**
+ * Paint-expression pairs for a `match` on `route_legend`.
+ *
+ * This is what makes the map agree with the legend: geometry is coloured by the
+ * same field and the same palette that buildRailLegend uses, so a swatch can
+ * never disagree with the line it labels. Previously the map was coloured by
+ * `getTransitMode(route_long_name)` while the legend grouped by `route_legend`,
+ * and the two diverged for any agency running more than one type of line:
+ *
+ *   BTSC  (BTS)   runs Silom/Sukhumvit *and* the Gold Line
+ *                 -> map painted BTS green + Gold, legend showed one row
+ *   MRTA          owns Yellow/Pink (Monorail) plus unmatched names
+ *                 -> map painted purple + black, legend showed one row
+ *   SRTET         runs Airport Rail Link *and* the Red Lines
+ *                 -> map painted two reds, legend showed one row
+ *
+ * Falls back to DEFAULT_RAIL_COLOR for a feature with no `route_legend`, which
+ * is the same colour getRouteLegendColor returns for an unknown value, so the
+ * legend's fallback row and the map still agree.
+ *
+ * Returns [] for an empty/loading feature list; the caller's trailing fallback
+ * colour then applies to the whole layer, which is a uniform but harmless state
+ * that only exists before the first paint.
+ */
+export function buildRouteLegendMatch(features, prop = LEGEND_ROUTE_LEGEND) {
+  if (!features?.length) return [];
+  const present = new Set();
+  for (const feature of features) {
+    const value = feature.properties?.[prop];
+    if (value) present.add(value);
+  }
+  return [...present].flatMap((value) => [value, getRouteLegendColor(value)]);
+}
+
+/**
  * Derive the transit legend from the routes actually present in the GeoJSON.
  *
- * A city's routes are grouped by transit mode where possible. Two hard limits
- * keep this usable:
+ * Groups by `properties.route_legend` — the backend field added for this
+ * purpose. One row per distinct value, ordered by ROUTE_LEGEND_COLORS so the
+ * list is stable across cities, then any unknown value appended in the order it
+ * appears.
  *
- *   - Lines that resolve to a mode are listed once by mode name ("MRT"), not
- *     once per route, so 20 MRT lines produce one legend row.
- *   - Recognised modes are always listed, even when every route sharing them is
- *     a long-distance service. Bangkok's railroute includes 86 SRT intercity
- *     routes that also resolve to "MRT"/"Monorail" via their line names; if a
- *     recognised mode were dropped for having no metro route, far more would
- *     vanish than intended.
+ * This replaced the old name-matching approach: previously every route name was
+ * run through `getTransitMode()` ("Sukhumvit (Light green Line)" -> BTS,
+ * "Jalur Kereta Api ..." -> KRL), with an 8-row cap plus a "+N more routes" row
+ * to keep Bangkok's 102 intercity routes from flooding the legend. With
+ * `route_legend` that whole mechanism is unnecessary — Bangkok goes from 102
+ * rows to 7.
  *
- * Unrecognised routes are capped at MAX_UNLISTED_ROWS. Without the cap Bangkok
- * produced 102 legend rows — mostly intercity services such as
- * "Bangkok - Kantang" — which is noise rather than a legend. The map still
- * draws every route; only the legend is capped.
+ * The map's line colours are unaffected by this function; only the legend is
+ * built from `route_legend`.
  *
  * Returns [] until routes have loaded, so no legend flashes for an empty city.
  */
-const MAX_UNLISTED_ROWS = 8;
-
-export function buildRailLegend(features, prop = null) {
+export function buildRailLegend(features, prop = LEGEND_ROUTE_LEGEND) {
   if (!features?.length) return [];
 
-  const modes = new Map(); // mode -> { name, color }
-  const unlisted = new Map(); // raw route label -> { name, color }
-
-  // Dedupe by label first: railroute returns one feature per shape segment, so
-  // counting features would report a wildly inflated "more routes" number
-  // (Bangkok: 194 features for 102 actual routes).
-  const labels = new Set();
+  // Dedupe by value: railroute returns one feature per shape segment, so a
+  // single line can appear dozens of times.
+  const present = new Set();
   for (const feature of features) {
-    const value = prop
-      ? feature.properties?.[prop]
-      : getRouteLabel(feature.properties);
-    if (value) labels.add(value);
+    const value = feature.properties?.[prop];
+    if (value) present.add(value);
   }
+  if (!present.size) return [];
 
-  // Unlisted labels are capped; everything the cap hid folds into one row.
-  // `collapsed` counts *labels*, so the mode-merge must be measured in labels
-  // too — comparing label count against distinct-mode count would report KL's
-  // 8 routes as "4 more" simply because they collapse into 4 modes.
-  let matchedLabels = 0;
-  for (const value of labels) {
-    const mode = getTransitMode(value);
-    if (mode) {
-      matchedLabels += 1;
-      if (!modes.has(mode)) {
-        modes.set(mode, { name: mode, color: getModeColor(mode) });
-      }
-    } else if (unlisted.size < MAX_UNLISTED_ROWS) {
-      unlisted.set(value, { name: value, color: DEFAULT_RAIL_COLOR });
+  // Ordered by the palette, so KL always reads MRT/LRT/Monorail/BRT regardless
+  // of response order; unknown values follow in first-seen order.
+  const items = [];
+  for (const value of Object.keys(ROUTE_LEGEND_COLORS)) {
+    if (present.has(value)) {
+      items.push({ name: value, color: getRouteLegendColor(value) });
+      present.delete(value);
     }
   }
-
-  const collapsed = labels.size - matchedLabels - unlisted.size;
-
-  // Known modes first (stable order across cities), then the city-specific
-  // lines, then one row accounting for anything the cap hid.
-  const items = Object.entries(TRANSIT_MODE_COLORS)
-    .map(([mode]) => modes.get(mode))
-    .filter(Boolean);
-  for (const [mode, item] of modes) {
-    if (!TRANSIT_MODE_COLORS[mode]) items.push(item);
-  }
-  for (const item of unlisted.values()) items.push(item);
-  if (collapsed > 0) {
-    items.push({
-      name: `+ ${collapsed} more route${collapsed === 1 ? "" : "s"}`,
-      color: "#d1d5db",
-    });
+  for (const value of present) {
+    items.push({ name: value, color: getRouteLegendColor(value) });
   }
   return items;
 }
