@@ -172,7 +172,7 @@ const CrowdThroughputEfficiency = ({ parameterPage }) => {
         max_capacity_people: parseFloat(thresholds.capacity),
         overused_efficiency_threshold: parseFloat(thresholds.overused),
         underused_efficiency_threshold: parseFloat(thresholds.underused),
-        specific_date: selectedDays, // Single date string kayak "2025-02-20"
+        specific_date: selectedDays,
         travel_mode: selectedTravelMode,
         hour: parseInt(selectedHours.split(":")[0]), // Extract hour part
         user_id: userId || "",

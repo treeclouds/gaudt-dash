@@ -65,11 +65,7 @@ const CrowdDensity = ({ parameterPage }) => {
     longitude: 106.82744,
     zoom: 12,
   });
-  const days = Array.from({ length: 28 }, (_, d) => {
-    const day = String(d + 1).padStart(2, "0");
-    const date = `2025-02-${day}`;
-    return { value: date, label: date, count: "" };
-  });
+
   const { sharedValue, cityDetail } = useSharedState();
   const token =
     "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
@@ -164,7 +160,7 @@ const CrowdDensity = ({ parameterPage }) => {
       const payload = {
         high_density_threshold: parseFloat(thresholds.high),
         low_density_threshold: parseFloat(thresholds.low),
-        specific_date: selectedDays, // Single date string kayak "2025-02-20"
+        specific_date: selectedDays,
         travel_mode: selectedTravelMode,
         hour: parseInt(selectedHours.split(":")[0]), // Extract hour part
         user_id: userId || "",

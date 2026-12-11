@@ -46,7 +46,7 @@ const CrowdPressureAnalys = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
   const [isInitialized, setIsInitialized] = useState(false);
-  const [selectedDays, setSelectedDays] = useState("2025-02-01");
+  const [selectedDays, setSelectedDays] = useState("2026-03-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
   const [isLoading, setIsLoading] = useState(false);
   const [travelModeOptions, setTravelModeOptions] = useState([]);
@@ -119,7 +119,7 @@ const CrowdPressureAnalys = ({ parameterPage }) => {
             slow: data.slow_movement_threshold?.toString() || "5",
           });
 
-          setSelectedDays(data.specific_date || "2025-02-01");
+          setSelectedDays(data.specific_date || "2026-03-01");
 
           setSelectedHours(
             data.hour !== undefined
@@ -183,7 +183,7 @@ const CrowdPressureAnalys = ({ parameterPage }) => {
         slow_movement_threshold: parseFloat(thresholds.slow),
         high_density_threshold: parseFloat(thresholds.high),
         low_density_threshold: parseFloat(thresholds.low),
-        specific_date: selectedDays, // Single date string kayak "2025-02-20"
+        specific_date: selectedDays,
         travel_mode: selectedTravelMode,
         hour: parseInt(selectedHours.split(":")[0]), // Extract hour part
         user_id: userId || "",

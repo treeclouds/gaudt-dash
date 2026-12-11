@@ -39,7 +39,7 @@ const CrowdShockwave = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
   const [isInitialized, setIsInitialized] = useState(false);
-  const [selectedDays, setSelectedDays] = useState("2025-02-01");
+  const [selectedDays, setSelectedDays] = useState("2026-03-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
   const [isLoading, setIsLoading] = useState(false);
   const [travelModeOptions, setTravelModeOptions] = useState([]);
@@ -101,7 +101,7 @@ const CrowdShockwave = ({ parameterPage }) => {
             high: data.high_hazard_threshold?.toString() || "5",
           });
 
-          setSelectedDays(data.specific_date || "2025-02-01");
+          setSelectedDays(data.specific_date || "2026-03-01");
 
           setSelectedHours(
             data.hour !== undefined
@@ -179,7 +179,7 @@ const CrowdShockwave = ({ parameterPage }) => {
         optimum_speed_threshold: parseFloat(thresholds.optimum),
         low_hazard_threshold: parseFloat(thresholds.low),
         high_hazard_threshold: parseFloat(thresholds.high),
-        specific_date: selectedDays, // Single date string kayak "2025-02-20"
+        specific_date: selectedDays,
         travel_mode: selectedTravelMode,
         hour: parseInt(selectedHours.split(":")[0]), // Extract hour part
         user_id: userId || "",
