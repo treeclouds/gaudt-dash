@@ -231,8 +231,8 @@ const normalizeRoadRanking = (data) => {
 
 const CrowdFlowRate = ({ parameterPage }) => {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
-  const [selectedFirstDate, setSelectedFirstDate] = useState("2025-02-01");
-  const [selectedSecondDate, setSelectedSecondDate] = useState("2025-02-01");
+  const [selectedFirstDate, setSelectedFirstDate] = useState("2026-03-01");
+  const [selectedSecondDate, setSelectedSecondDate] = useState("2026-03-02");
   const { sharedValue } = useSharedState();
   const [travelModeOptions, setTravelModeOptions] = useState([]);
   const [selectedTravelMode, setSelectedTravelMode] = useState("walking");
@@ -261,7 +261,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
   const [roadGeometry, setRoadGeometry] = useState(null);
   const [isLoadingGeometry, setIsLoadingGeometry] = useState(false);
 
-  const dateOptions = generateDateOptions(2025, 2);
+  const dateOptions = generateDateOptions(2026, 3);
 
   // One-way sync: ranking → dropdown always fills the dropdown.
   // Dropdown → ranking only highlights if the road is in the ranking list;
