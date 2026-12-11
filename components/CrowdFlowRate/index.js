@@ -49,7 +49,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
   const [isLoadingGeometry, setIsLoadingGeometry] = useState(false);
   const mapRef = useRef();
   const { flyToRoad } = useRoadFlyTo(mapRef);
-  const [selectedDays, setSelectedDays] = useState("2025-02-01");
+  const [selectedDays, setSelectedDays] = useState("2026-03-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
   const [isLoading, setIsLoading] = useState(false);
   const [selectedFlow, setSelectedFlow] = useState(["Critical Flow"]);
@@ -64,7 +64,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
     high: "500",
   });
 
-  const dateOptions = generateDateOptions(2025, 2); // Februari 2025
+  const dateOptions = generateDateOptions(2026, 3); // Maret 2026
   const hourOptions = generateHourOptions();
 
   useEffect(() => {
@@ -93,7 +93,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
             high: data.high_flow_threshold?.toString() || "500",
           });
 
-          setSelectedDays(data.specific_date || "2025-02-01");
+          setSelectedDays(data.specific_date || "2026-03-01");
 
           setSelectedHours(
             data.hour !== undefined
@@ -140,11 +140,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
     longitude: 106.82744,
     zoom: 12,
   });
-  const days = Array.from({ length: 28 }, (_, d) => {
-    const day = String(d + 1).padStart(2, "0");
-    const date = `2025-02-${day}`;
-    return { value: date, label: date, count: "" };
-  });
+
   const { sharedValue, cityDetail } = useSharedState();
   const token =
     "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
@@ -185,18 +181,6 @@ const CrowdFlowRate = ({ parameterPage }) => {
     fetchTravelModes();
   }, [sharedValue]);
 
-  const toggleDay = (value) => {
-    setSelectedDays((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
-    );
-  };
-
-  const toggleFlow = (value) => {
-    setSelectedFlow((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
-    );
-  };
-
   const onGenerate = async () => {
     setIsLoading(true);
 
@@ -205,7 +189,7 @@ const CrowdFlowRate = ({ parameterPage }) => {
         high_flow_threshold: parseFloat(thresholds.high),
         moderate_flow_threshold: parseFloat(thresholds.moderate),
         low_flow_threshold: parseFloat(thresholds.normal),
-        specific_date: selectedDays, // Single date string kayak "2025-02-20"
+        specific_date: selectedDays,
         hour: parseInt(selectedHours.split(":")[0]), // Extract hour part
         travel_mode: selectedTravelMode,
         user_id: userId || "",

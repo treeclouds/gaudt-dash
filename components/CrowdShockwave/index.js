@@ -42,7 +42,6 @@ const CrowdShockwave = ({ parameterPage }) => {
   const [selectedDays, setSelectedDays] = useState("2025-02-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedFlow, setSelectedFlow] = useState(["Critical Flow"]);
   const [travelModeOptions, setTravelModeOptions] = useState([]);
   const [selectedTravelMode, setSelectedTravelMode] = useState("walking");
   const [crowdShockwaveData, setCrowdShockwaveData] = useState(null);
@@ -65,11 +64,7 @@ const CrowdShockwave = ({ parameterPage }) => {
     longitude: 106.82744,
     zoom: 12,
   });
-  const days = Array.from({ length: 28 }, (_, d) => {
-    const day = String(d + 1).padStart(2, "0");
-    const date = `2025-02-${day}`;
-    return { value: date, label: date, count: "" };
-  });
+
   const { sharedValue, cityDetail } = useSharedState();
   const token =
     "pk.eyJ1Ijoia3Jpc3RpYW4yNyIsImEiOiJjbGZtN3d3aG0wOWF0NDNsbHdjZXRrd24zIn0.OekZakK-ssflmiDa2kdalw";
@@ -175,17 +170,6 @@ const CrowdShockwave = ({ parameterPage }) => {
     };
     fetchRoadGeometry();
   }, [selectedRoad]);
-  const toggleDay = (value) => {
-    setSelectedDays((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
-    );
-  };
-
-  const toggleFlow = (value) => {
-    setSelectedFlow((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
-    );
-  };
 
   const onGenerate = async () => {
     setIsLoading(true);
@@ -330,7 +314,7 @@ const CrowdShockwave = ({ parameterPage }) => {
     </Map>
   );
   const { options: roadOptions, isLoadingRoad } = useRoadNameOptions();
-  const dateOptions = generateDateOptions(2025, 2); // Februari 2025
+  const dateOptions = generateDateOptions(2026, 3); // Maret 2026
   const hourOptions = generateHourOptions();
   return (
     <>

@@ -40,7 +40,7 @@ const CrowdDensity = ({ parameterPage }) => {
   const userId =
     typeof window !== "undefined" ? localStorage.getItem("userId") : null;
   const [isInitialized, setIsInitialized] = useState(false);
-  const [selectedDays, setSelectedDays] = useState("2025-02-01");
+  const [selectedDays, setSelectedDays] = useState("2026-03-01");
   const [selectedHours, setSelectedHours] = useState("00:00");
   const [isLoading, setIsLoading] = useState(false);
   const [selectedFlow, setSelectedFlow] = useState(["Critical Flow"]);
@@ -106,7 +106,7 @@ const CrowdDensity = ({ parameterPage }) => {
             high: data.high_density_threshold?.toString() || "5",
           });
 
-          setSelectedDays(data.specific_date || "2025-02-01");
+          setSelectedDays(data.specific_date || "2026-03-01");
 
           setSelectedHours(
             data.hour !== undefined
@@ -328,7 +328,7 @@ const CrowdDensity = ({ parameterPage }) => {
   );
 
   const { options: roadOptions, isLoadingRoad } = useRoadNameOptions();
-  const dateOptions = generateDateOptions(2025, 2); // Februari 2025
+  const dateOptions = generateDateOptions(2026, 3); // Maret 2026
   const hourOptions = generateHourOptions();
 
   return (
