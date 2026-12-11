@@ -182,7 +182,7 @@ export const ROUTE_LEGEND_COLORS = {
   BTSC: "#15803D",
   BEM: "#1E40AF",
   MRTA: "#A16207",
-  SRTET: "#DC2626",
+  SRTET: "#7C3AED",
   BTK: "#64748B",
   SRT: "#78716C",
   ARU: "#9CA3AF",

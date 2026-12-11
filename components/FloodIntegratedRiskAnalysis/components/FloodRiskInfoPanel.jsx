@@ -6,6 +6,8 @@ import {
   TRANSIT_MODE_COLORS,
   getTransitMode,
   ROUTE_NAME_ALIASES,
+  ROUTE_LEGEND_COLORS,
+  getRouteLegendColor,
   DEFAULT_RAIL_COLOR,
   RISK_LEVEL_COLORS,
 } from "../constants";
@@ -139,20 +141,51 @@ function buildIntegratedLevels(stats) {
   }));
 }
 
-function buildRouteIdToName(railRoute) {
-  const map = {};
+
+function buildRouteMaps(railRoute) {
+  const nameMap = {};
+  const legendMap = {};
   const features = railRoute?.features;
-  if (!Array.isArray(features)) return map;
+  if (!Array.isArray(features)) return { nameMap, legendMap };
   for (const f of features) {
     const id = f.properties?.route_id;
-    const name = f.properties?.route_long;
-    if (id && name && !map[id]) map[id] = name;
+    const name =
+      f.properties?.route_long ||
+      f.properties?.route_long_name ||
+      f.properties?.name;
+    const legend = f.properties?.route_legend;
+    if (id && name && !nameMap[id]) nameMap[id] = name;
+    if (id && legend && !legendMap[id]) legendMap[id] = legend;
   }
-  return map;
+  return { nameMap, legendMap };
 }
 
-const colorForRouteId = (routeId, idToName) => {
-  const fromGeo = idToName[routeId];
+const colorForRouteId = (routeId, routeMaps) => {
+  const { nameMap, legendMap } = routeMaps;
+
+  // Bangkok: line_scores.route_id is already the agency code / route_legend.
+  if (ROUTE_LEGEND_COLORS[routeId]) {
+    return getRouteLegendColor(routeId);
+  }
+
+  // Kuala Lumpur: route_id -> route_legend via railRoute features.
+  const legend = legendMap[routeId];
+  if (legend) {
+    return getRouteLegendColor(legend);
+  }
+
+  // Jakarta: line_scores.route_id is a free-text label (railroute has no
+  // route_id), so extract the agency/mode from the string itself.
+  const upper = String(routeId).toUpperCase();
+  if (upper.includes("WHOOSH")) return getRouteLegendColor("Whoosh");
+  if (upper.includes("MONORAIL")) return getRouteLegendColor("Monorail");
+  if (upper.includes("BRT")) return getRouteLegendColor("BRT");
+  if (upper.includes("LRT")) return getRouteLegendColor("LRT");
+  if (upper.includes("MRT")) return getRouteLegendColor("MRT");
+  if (upper.includes("KAI")) return getRouteLegendColor("KAI");
+
+  // Last-resort fallback to the old mode-based palette.
+  const fromGeo = nameMap[routeId];
   const candidates = [
     fromGeo,
     ROUTE_NAME_ALIASES[fromGeo],
@@ -161,13 +194,14 @@ const colorForRouteId = (routeId, idToName) => {
   ];
   for (const name of candidates) {
     const mode = getTransitMode(name);
-    if (mode) return TRANSIT_MODE_COLORS[mode];
+    if (mode) return TRANSIT_MODE_COLORS[mode] ?? DEFAULT_RAIL_COLOR;
   }
   return DEFAULT_RAIL_COLOR;
 };
 
-const nameForRouteId = (routeId, idToName) => {
-  const fromGeo = idToName[routeId];
+const nameForRouteId = (routeId, routeMaps) => {
+  const { nameMap } = routeMaps;
+  const fromGeo = nameMap[routeId];
   return (
     ROUTE_NAME_ALIASES[fromGeo] ??
     fromGeo ??
@@ -175,6 +209,7 @@ const nameForRouteId = (routeId, idToName) => {
     routeId
   );
 };
+
 
 function InfoSection({
   title,
@@ -215,7 +250,7 @@ export default function FloodRiskInfoPanel({
   profileLoading = false,
   pendingStopName = null,
 }) {
-  const idToName = useMemo(() => buildRouteIdToName(railRoute), [railRoute]);
+  const routeMaps = useMemo(() => buildRouteMaps(railRoute), [railRoute]);
 
   const [top5Tab, setTop5Tab] = useState("station");
 
@@ -443,7 +478,7 @@ export default function FloodRiskInfoPanel({
                 <ExtremeValue>
                   {highestStation.stop_name}{" "}
                   <ExtremeLineName>
-                    ({nameForRouteId(highestStation.route_id, idToName)})
+                    ({nameForRouteId(highestStation.route_id, routeMaps)})
                   </ExtremeLineName>
                   {" — "}
                   <strong>{fmt3(highestStation.value)}</strong>
@@ -471,7 +506,7 @@ export default function FloodRiskInfoPanel({
                 <ExtremeValue>
                   {lowestStation.stop_name}{" "}
                   <ExtremeLineName>
-                    ({nameForRouteId(lowestStation.route_id, idToName)})
+                    ({nameForRouteId(lowestStation.route_id, routeMaps)})
                   </ExtremeLineName>
                   {" — "}
                   <strong>{fmt3(lowestStation.value)}</strong>
@@ -529,7 +564,7 @@ export default function FloodRiskInfoPanel({
                   </thead>
                   <tbody>
                     {topRisky.map((s, i) => {
-                      const lineName = nameForRouteId(s.route_id, idToName);
+                      const lineName = nameForRouteId(s.route_id, routeMaps);
                       const handleSelect = () =>
                         onSelectStation?.({
                           lat: s.lat,
@@ -598,7 +633,7 @@ export default function FloodRiskInfoPanel({
                   </thead>
                   <tbody>
                     {veryHighByLine.map((line) => {
-                      const lineName = nameForRouteId(line.route_id, idToName);
+                      const lineName = nameForRouteId(line.route_id, routeMaps);
                       return (
                         <tr key={line.route_id}>
                           <PanelTd>
@@ -625,8 +660,8 @@ export default function FloodRiskInfoPanel({
           <EmptyText>No line scores available.</EmptyText>
         ) : (
           lineScores.map((line) => {
-            const color = colorForRouteId(line.route_id, idToName);
-            const name = nameForRouteId(line.route_id, idToName);
+            const color = colorForRouteId(line.route_id, routeMaps);
+            const name = nameForRouteId(line.route_id, routeMaps);
             const pct =
               maxLineAvg > 0 ? Math.max(2, (line.avg / maxLineAvg) * 100) : 0;
             return (

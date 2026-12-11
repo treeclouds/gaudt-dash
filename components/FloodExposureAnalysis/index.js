@@ -88,20 +88,20 @@ const FloodHazardAnalysis = ({ parameter }) => {
   // does not, we hide the layer rather than draw another city's COG.
   const { min: exposureMin, max: exposureMax } = useMemo(
     () =>
-      resolveLayerDomain(
-        sharedValue,
-        "exposure",
-        dataSummary?.exposureStats,
-      ) ?? {},
+      resolveLayerDomain(sharedValue, "exposure", dataSummary?.exposureStats) ??
+      {},
     [sharedValue, dataSummary?.exposureStats],
   );
 
   const exposureTilejsonUrl = useMemo(() => {
     if (exposureMin == null || exposureMax == null) return null;
-    return buildTilejsonUrl({ ...exposureSource, url: exposureUrl }, {
-      min: exposureMin,
-      max: exposureMax,
-    });
+    return buildTilejsonUrl(
+      { ...exposureSource, url: exposureUrl },
+      {
+        min: exposureMin,
+        max: exposureMax,
+      },
+    );
   }, [exposureSource, exposureUrl, exposureMin, exposureMax]);
 
   const colorExposure = useMemo(
@@ -141,6 +141,14 @@ const FloodHazardAnalysis = ({ parameter }) => {
       setSelectedPlace(null);
       setShowTooltip(false);
       setSelectedRailStop(null);
+      // Clear previous city's stats so the raster domain falls back to the
+      // hardcoded min/max while the new city's API response is in flight.
+      setDataSummary((prevSummary) => ({
+        ...prevSummary,
+        exposureStats: null,
+        exposureStationLevels: null,
+        ridershipData: null,
+      }));
 
       const [
         route,
@@ -429,7 +437,12 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </div>
       )}
       {viewMode === "hazard" && exposureTilejsonUrl && (
-        <Source id="exposure-raster" type="raster" url={exposureTilejsonUrl}>
+        <Source
+          key={sharedValue}
+          id="exposure-raster"
+          type="raster"
+          url={exposureTilejsonUrl}
+        >
           <Layer
             id="exposure-raster-layer"
             type="raster"
@@ -675,7 +688,9 @@ const FloodHazardAnalysis = ({ parameter }) => {
           </div>
         )}
         {miniReload ? (
-          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+          <React.Fragment key={`map-reload-${sharedValue}`}>
+            {commonMapView}
+          </React.Fragment>
         ) : (
           commonMapView
         )}
@@ -723,6 +738,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
         <FloodRiskInfoPanel
           dataSummary={dataSummary}
           railRoute={railRoute}
+          sharedValue={sharedValue}
           onSelectStation={handleSelectStation}
           onResetStation={handleResetStation}
           profileLoading={profileLoading}

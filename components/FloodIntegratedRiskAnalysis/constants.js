@@ -16,8 +16,11 @@ export const INTEGRATED_LABEL = "Integrated Flood Risk";
 export {
   TRANSIT_MODE_COLORS,
   getTransitMode,
+  getModeColor,
   buildTransitModeMatch,
   buildRouteLegendMatch,
+  ROUTE_LEGEND_COLORS,
+  getRouteLegendColor,
   DEFAULT_RAIL_COLOR,
   buildRailLegend,
 } from "../../utils/floodRaster";

@@ -142,6 +142,13 @@ const FloodIntegratedRiskAnalysis = () => {
       setSelectedPlace(null);
       setShowTooltip(false);
       setSelectedRailStop(null);
+      // Clear previous city's stats so the raster domain falls back to the
+      // hardcoded min/max while the new city's API response is in flight.
+      setDataSummary((prevSummary) => ({
+        ...prevSummary,
+        integratedStats: null,
+        integratedStationLevels: null,
+      }));
 
       const [
         route,
@@ -409,6 +416,7 @@ const FloodIntegratedRiskAnalysis = () => {
 
       {integratedTilejsonUrl && (
         <Source
+          key={sharedValue}
           id="integrated-raster"
           type="raster"
           url={integratedTilejsonUrl}
@@ -665,7 +673,9 @@ const FloodIntegratedRiskAnalysis = () => {
           </div>
         )}
         {miniReload ? (
-          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+          <React.Fragment key={`map-reload-${sharedValue}`}>
+            {commonMapView}
+          </React.Fragment>
         ) : (
           commonMapView
         )}

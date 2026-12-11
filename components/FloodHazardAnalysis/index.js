@@ -118,6 +118,15 @@ const FloodHazardAnalysis = ({ parameter }) => {
       setSelectedPlace(null);
       setShowTooltip(false);
       setSelectedRailStop(null);
+      // Clear previous city's stats so the raster domain falls back to the
+      // hardcoded min/max while the new city's API response is in flight.
+      // Without this, the old city's stats are applied to the new city's raster
+      // source for one render cycle and can trigger mapbox-gl _clearSource.
+      setDataSummary((prevSummary) => ({
+        ...prevSummary,
+        hazardStats: null,
+        hazardStationLevels: null,
+      }));
 
       const boundary = track(
         postHazardBoundaryFunction(payload),
@@ -598,8 +607,12 @@ const FloodHazardAnalysis = ({ parameter }) => {
       )}
 
       {viewMode === "slope" && slopeTilejsonUrl && (
-        <Source id="slope-raster" type="raster" url={slopeTilejsonUrl}>
-          <Layer
+        <Source
+          key={sharedValue}
+          id="slope-raster"
+          type="raster"
+          url={slopeTilejsonUrl}
+        >          <Layer
             id="slope-raster-layer"
             type="raster"
             paint={{ "raster-opacity": 0.9 }}
@@ -777,7 +790,9 @@ const FloodHazardAnalysis = ({ parameter }) => {
           </div>
         )}
         {miniReload ? (
-          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+          <React.Fragment key={`map-reload-${sharedValue}`}>
+            {commonMapView}
+          </React.Fragment>
         ) : (
           commonMapView
         )}
