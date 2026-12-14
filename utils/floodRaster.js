@@ -176,7 +176,7 @@ export const ROUTE_LEGEND_COLORS = {
   Monorail: "#7C3AED",
   BRT: "#64748B",
   // Jakarta
-  KAI: "#EA580C",
+  KAI: "#8B4513",
   Whoosh: "#0D9488",
   // Bangkok (agency codes)
   BTSC: "#15803D",
