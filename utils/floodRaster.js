@@ -51,7 +51,8 @@ const BANGKOK_LINE_MODES = [
 export function getTransitMode(value) {
   if (typeof value !== "string") return null;
   const upper = value.toUpperCase();
-  if (upper.startsWith("MRT") || upper === "KGL" || upper === "PYL") return "MRT";
+  if (upper.startsWith("MRT") || upper === "KGL" || upper === "PYL")
+    return "MRT";
   if (
     upper.startsWith("LRT") ||
     upper === "AG" ||
@@ -95,7 +96,9 @@ const EXTRA_MODE_COLORS = {
 };
 
 export function getModeColor(mode) {
-  return TRANSIT_MODE_COLORS[mode] ?? EXTRA_MODE_COLORS[mode] ?? DEFAULT_RAIL_COLOR;
+  return (
+    TRANSIT_MODE_COLORS[mode] ?? EXTRA_MODE_COLORS[mode] ?? DEFAULT_RAIL_COLOR
+  );
 }
 
 /**
@@ -300,6 +303,37 @@ export function buildRailLegend(features, prop = LEGEND_ROUTE_LEGEND) {
 
 export const RASTER_SOURCES = {
   kuala_lumpur: {
+    integrated: {
+      url: "gs://titiler-ni/mcahpreal_cog_3857.tif",
+      band: 1,
+      colormap: "turbo",
+      min: 0.49187866,
+      max: 0.81515795,
+    },
+    exposure: {
+      url: "gs://titiler-ni/exposureindex_cog_3857.tif",
+      band: 1,
+      colormap: "turbo",
+      min: 0.069908,
+      max: 0.90065,
+    },
+    vulnerability: {
+      url: "gs://titiler-ni/vulnerabilityindex_cog_3857.tif",
+      band: 1,
+      colormap: "turbo",
+      min: 0.177753,
+      max: 0.817389,
+    },
+    slope: {
+      url: "gs://titiler-ni/slope2_cog_3857.tif",
+      band: 1,
+      colormap: "terrain_r",
+      // No /haz/slope_stats endpoint — domain stays hardcoded.
+      min: 0.3177362,
+      max: 26.57758,
+    },
+  },
+  putrajaya: {
     integrated: {
       url: "gs://titiler-ni/mcahpreal_cog_3857.tif",
       band: 1,
