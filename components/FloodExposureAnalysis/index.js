@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { circle as turfCircle } from "@turf/turf";
 import {
-  TITILER_BASE_URL,
   postRailRouteFunction,
   postRailStopFunction,
   postRailBufferFunction,
@@ -29,14 +28,21 @@ import DataLayerToggles from "./components/DataLayerToggles";
 import GoogleAddressSearch from "../global/GoogleAddressSearch";
 import { LoadingGeometryLayer } from "../../utils/formatter";
 import {
-  buildTransitModeMatch,
+  buildRouteLegendMatch,
   DEFAULT_RAIL_COLOR,
-  RAIL_LEGEND,
   RISK_LEVEL_LEGEND,
-  RISK_LEVEL_RAMP,
-  colorExposure,
-  EXPOSURE_CONFIG,
+  FALLBACK_EXPOSURE_URL,
 } from "./constants";
+import {
+  ROUTE_LEGEND_EXPRESSION,
+  getRasterSource,
+  resolveLayerDomain,
+  buildTilejsonUrl,
+  buildRamp,
+  buildRiskLevelRamp,
+  buildRailLegend,
+  TURBO_STOPS,
+} from "../../utils/floodRaster";
 
 const FloodHazardAnalysis = ({ parameter }) => {
   const mapRef = useRef();
@@ -73,15 +79,52 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
   const [profileLoading, setProfileLoading] = useState(false);
   const profileAbortRef = useRef(null);
+  // Per-city raster. The .tif path is hardcoded in RASTER_SOURCES; the colour
+  // domain comes from the exposure_stats API, which the fetchAll effect below
+  // stores in dataSummary.exposureStats.
+  const exposureSource = getRasterSource(sharedValue, "exposure");
+  const exposureUrl = exposureSource?.url ?? FALLBACK_EXPOSURE_URL;
+  // Only resolve a domain when this city actually has an exposure raster. If it
+  // does not, we hide the layer rather than draw another city's COG.
+  const { min: exposureMin, max: exposureMax } = useMemo(
+    () =>
+      resolveLayerDomain(sharedValue, "exposure", dataSummary?.exposureStats) ??
+      {},
+    [sharedValue, dataSummary?.exposureStats],
+  );
+
   const exposureTilejsonUrl = useMemo(() => {
-    const p = new URLSearchParams({
-      url: EXPOSURE_CONFIG.url,
-      bidx: String(EXPOSURE_CONFIG.band),
-      rescale: `${EXPOSURE_CONFIG.min},${EXPOSURE_CONFIG.max}`,
-      colormap_name: EXPOSURE_CONFIG.colormap,
-    });
-    return `${TITILER_BASE_URL}/cog/WebMercatorQuad/tilejson.json?${p}`;
-  }, []);
+    if (exposureMin == null || exposureMax == null) return null;
+    return buildTilejsonUrl(
+      { ...exposureSource, url: exposureUrl },
+      {
+        min: exposureMin,
+        max: exposureMax,
+      },
+    );
+  }, [exposureSource, exposureUrl, exposureMin, exposureMax]);
+
+  const colorExposure = useMemo(
+    () =>
+      exposureMin == null || exposureMax == null
+        ? []
+        : buildRamp(exposureMin, exposureMax, TURBO_STOPS),
+    [exposureMin, exposureMax],
+  );
+
+  const riskLevelRamp = useMemo(
+    () =>
+      exposureMin == null || exposureMax == null
+        ? []
+        : buildRiskLevelRamp(exposureMin, exposureMax),
+    [exposureMin, exposureMax],
+  );
+
+  // Transit legend: only the modes actually present in this city's routes.
+  const railLegend = useMemo(
+    () => buildRailLegend(railRoute?.features),
+    [railRoute],
+  );
 
   useEffect(() => {
     if (!sharedValue) return;
@@ -98,6 +141,14 @@ const FloodHazardAnalysis = ({ parameter }) => {
       setSelectedPlace(null);
       setShowTooltip(false);
       setSelectedRailStop(null);
+      // Clear previous city's stats so the raster domain falls back to the
+      // hardcoded min/max while the new city's API response is in flight.
+      setDataSummary((prevSummary) => ({
+        ...prevSummary,
+        exposureStats: null,
+        exposureStationLevels: null,
+        ridershipData: null,
+      }));
 
       const [
         route,
@@ -385,8 +436,13 @@ const FloodHazardAnalysis = ({ parameter }) => {
           />
         </div>
       )}
-      {viewMode === "hazard" && (
-        <Source id="exposure-raster" type="raster" url={exposureTilejsonUrl}>
+      {viewMode === "hazard" && exposureTilejsonUrl && (
+        <Source
+          key={sharedValue}
+          id="exposure-raster"
+          type="raster"
+          url={exposureTilejsonUrl}
+        >
           <Layer
             id="exposure-raster-layer"
             type="raster"
@@ -417,11 +473,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
                   ? "#1a1a1a"
                   : [
                       "match",
-                      ["get", "route_long"],
-                      ...buildTransitModeMatch(
-                        railRoute.features,
-                        "route_long",
-                      ),
+                      ROUTE_LEGEND_EXPRESSION,
+                      ...buildRouteLegendMatch(railRoute.features),
                       DEFAULT_RAIL_COLOR,
                     ],
               "line-width": viewMode === "hazard" ? 2 : 7,
@@ -440,8 +493,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
             paint={{
               "fill-color": [
                 "match",
-                ["get", "route_long"],
-                ...buildTransitModeMatch(railBuffer.features, "route_long"),
+                ROUTE_LEGEND_EXPRESSION,
+                ...buildRouteLegendMatch(railBuffer.features),
                 DEFAULT_RAIL_COLOR,
               ],
               "fill-opacity": 0,
@@ -456,8 +509,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
             paint={{
               "line-color": [
                 "match",
-                ["get", "route_long"],
-                ...buildTransitModeMatch(railBuffer.features, "route_long"),
+                ROUTE_LEGEND_EXPRESSION,
+                ...buildRouteLegendMatch(railBuffer.features),
                 DEFAULT_RAIL_COLOR,
               ],
               "line-width": 2,
@@ -489,7 +542,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
                       "interpolate",
                       ["linear"],
                       ["get", "exposure"],
-                      ...RISK_LEVEL_RAMP.flatMap(({ value, color }) => [
+                      ...riskLevelRamp.flatMap(({ value, color }) => [
                         value,
                         color,
                       ]),
@@ -503,7 +556,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
       )}
       {viewMode === "railBuffer" ? (
         <RailLegend
-          items={RAIL_LEGEND}
+          items={railLegend}
           title="Transit Lines"
           riskItems={RISK_LEVEL_LEGEND}
           riskTitle="Rail Stop Levels"
@@ -635,7 +688,9 @@ const FloodHazardAnalysis = ({ parameter }) => {
           </div>
         )}
         {miniReload ? (
-          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+          <React.Fragment key={`map-reload-${sharedValue}`}>
+            {commonMapView}
+          </React.Fragment>
         ) : (
           commonMapView
         )}
@@ -683,6 +738,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
         <FloodRiskInfoPanel
           dataSummary={dataSummary}
           railRoute={railRoute}
+          sharedValue={sharedValue}
           onSelectStation={handleSelectStation}
           onResetStation={handleResetStation}
           profileLoading={profileLoading}

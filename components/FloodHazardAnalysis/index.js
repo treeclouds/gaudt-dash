@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { circle as turfCircle } from "@turf/turf";
 import {
-  TITILER_BASE_URL,
   postHazardBoundaryFunction,
   postRailRouteFunction,
   postRailStopFunction,
@@ -31,16 +30,25 @@ import DataLayerToggles from "./components/DataLayerToggles";
 import GoogleAddressSearch from "../global/GoogleAddressSearch";
 import { LoadingGeometryLayer } from "../../utils/formatter";
 import {
-  colorHazard,
-  buildTransitModeMatch,
+  buildRouteLegendMatch,
   DEFAULT_RAIL_COLOR,
-  RAIL_LEGEND,
   RISK_LEVEL_LEGEND,
-  RISK_LEVEL_RAMP,
-  SLOPE_CONFIG,
   colorElevation,
-  colorSlope,
+  FALLBACK_SLOPE_URL,
+  SLOPE_LABEL,
 } from "./constants";
+import {
+  ROUTE_LEGEND_EXPRESSION,
+  getRasterSource,
+  resolveLayerDomain,
+  buildTilejsonUrl,
+  buildRamp,
+  buildHazardRamp,
+  buildRiskLevelRamp,
+  buildRailLegend,
+  resolveHazardDomain,
+  TERRAIN_R_STOPS,
+} from "../../utils/floodRaster";
 
 const FloodHazardAnalysis = ({ parameter }) => {
   const mapRef = useRef();
@@ -110,6 +118,15 @@ const FloodHazardAnalysis = ({ parameter }) => {
       setSelectedPlace(null);
       setShowTooltip(false);
       setSelectedRailStop(null);
+      // Clear previous city's stats so the raster domain falls back to the
+      // hardcoded min/max while the new city's API response is in flight.
+      // Without this, the old city's stats are applied to the new city's raster
+      // source for one render cycle and can trigger mapbox-gl _clearSource.
+      setDataSummary((prevSummary) => ({
+        ...prevSummary,
+        hazardStats: null,
+        hazardStationLevels: null,
+      }));
 
       const boundary = track(
         postHazardBoundaryFunction(payload),
@@ -321,15 +338,60 @@ const FloodHazardAnalysis = ({ parameter }) => {
     });
   }, [selectedRailStop]);
 
+  // Per-city slope raster (Slope tab only). The .tif path comes from
+  // RASTER_SOURCES; there is no /haz/slope_stats endpoint, so the domain is the
+  // hardcoded min/max stored alongside it.
+  const slopeSource = getRasterSource(sharedValue, "slope");
+  const slopeUrl = slopeSource?.url ?? FALLBACK_SLOPE_URL;
+  const { min: slopeMin, max: slopeMax } = useMemo(
+    () => resolveLayerDomain(sharedValue, "slope") ?? {},
+    [sharedValue],
+  );
+
   const slopeTilejsonUrl = useMemo(() => {
-    const params = new URLSearchParams({
-      url: SLOPE_CONFIG.url,
-      bidx: String(SLOPE_CONFIG.band),
-      rescale: `${SLOPE_CONFIG.min},${SLOPE_CONFIG.max}`,
-      colormap_name: SLOPE_CONFIG.colormap,
-    });
-    return `${TITILER_BASE_URL}/cog/WebMercatorQuad/tilejson.json?${params}`;
-  }, []);
+    if (slopeMin == null || slopeMax == null) return null;
+    return buildTilejsonUrl(
+      { ...slopeSource, url: slopeUrl },
+      { min: slopeMin, max: slopeMax },
+    );
+  }, [slopeSource, slopeUrl, slopeMin, slopeMax]);
+
+  const colorSlope = useMemo(
+    () =>
+      slopeMin == null || slopeMax == null
+        ? []
+        : buildRamp(slopeMin, slopeMax, TERRAIN_R_STOPS),
+    [slopeMin, slopeMax],
+  );
+
+  // Hazard index domain (Risk Analysis tab). Comes from /haz/hazard_stats for
+  // the selected city — KL's range (0.739-0.986) is nothing like Jakarta's or
+  // Bangkok's, so the same hardcoded values cannot be reused across cities.
+  // Until the stats response lands, resolveHazardDomain returns KL's range so
+  // the legend and the boundary fill always have a valid domain to paint with.
+  const { min: hazardMin, max: hazardMax } = useMemo(
+    () => resolveHazardDomain(dataSummary?.hazardStats),
+    [dataSummary?.hazardStats],
+  );
+
+  const colorHazard = useMemo(
+    () => buildHazardRamp(hazardMin, hazardMax),
+    [hazardMin, hazardMax],
+  );
+
+  // Rail-stop dots are coloured by their numeric hazard score, spread across the
+  // same domain as the legend above — so a stop's dot matches the boundary
+  // colour underneath it.
+  const riskLevelRamp = useMemo(
+    () => buildRiskLevelRamp(hazardMin, hazardMax),
+    [hazardMin, hazardMax],
+  );
+
+  // Transit legend: only the modes actually present in this city's routes.
+  const railLegend = useMemo(
+    () => buildRailLegend(railRoute?.features),
+    [railRoute],
+  );
 
   const commonMapView = (
     <Map
@@ -461,8 +523,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
                   ? "#1a1a1a"
                   :                     [
                       "match",
-                      ["get", "route_long"],
-                      ...buildTransitModeMatch(railRoute.features, "route_long"),
+                      ROUTE_LEGEND_EXPRESSION,
+                      ...buildRouteLegendMatch(railRoute.features),
                       DEFAULT_RAIL_COLOR,
                     ],
               "line-width": viewMode === "hazard" ? 2 : 7,
@@ -482,8 +544,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
             paint={{
               "fill-color": [
                 "match",
-                ["get", "route_long"],
-                ...buildTransitModeMatch(railBuffer.features, "route_long"),
+                ROUTE_LEGEND_EXPRESSION,
+                ...buildRouteLegendMatch(railBuffer.features),
                 "#999999",
               ],
               "fill-opacity": 0,
@@ -498,8 +560,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
             paint={{
               "line-color": [
                 "match",
-                ["get", "route_long"],
-                ...buildTransitModeMatch(railBuffer.features, "route_long"),
+                ROUTE_LEGEND_EXPRESSION,
+                ...buildRouteLegendMatch(railBuffer.features),
                 "#999999",
               ],
               "line-width": 2,
@@ -531,7 +593,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
                       "interpolate",
                       ["linear"],
                       ["get", "hazard"],
-                      ...RISK_LEVEL_RAMP.flatMap(({ value, color }) => [
+                      ...riskLevelRamp.flatMap(({ value, color }) => [
                         value,
                         color,
                       ]),
@@ -544,9 +606,13 @@ const FloodHazardAnalysis = ({ parameter }) => {
         </Source>
       )}
 
-      {viewMode === "slope" && (
-        <Source id="slope-raster" type="raster" url={slopeTilejsonUrl}>
-          <Layer
+      {viewMode === "slope" && slopeTilejsonUrl && (
+        <Source
+          key={sharedValue}
+          id="slope-raster"
+          type="raster"
+          url={slopeTilejsonUrl}
+        >          <Layer
             id="slope-raster-layer"
             type="raster"
             paint={{ "raster-opacity": 0.9 }}
@@ -588,7 +654,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
 
       {viewMode === "railBuffer" && (
         <RailLegend
-          items={RAIL_LEGEND}
+          items={railLegend}
           title="Transit Lines"
           riskItems={RISK_LEVEL_LEGEND}
           riskTitle="Rail Stop Levels"
@@ -596,7 +662,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
       )}
 
       {viewMode === "slope" && (
-        <RasterLegend colorScale={colorSlope} title="Slope (°)" />
+        <RasterLegend colorScale={colorSlope} title={SLOPE_LABEL} />
       )}
 
       {viewMode === "elevation" && (
@@ -724,7 +790,9 @@ const FloodHazardAnalysis = ({ parameter }) => {
           </div>
         )}
         {miniReload ? (
-          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+          <React.Fragment key={`map-reload-${sharedValue}`}>
+            {commonMapView}
+          </React.Fragment>
         ) : (
           commonMapView
         )}

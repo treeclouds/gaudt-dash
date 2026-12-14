@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { circle as turfCircle } from "@turf/turf";
 import {
-  TITILER_BASE_URL,
   postRailRouteFunction,
   postRailStopFunction,
   postRailBufferFunction,
@@ -28,14 +27,22 @@ import DataLayerToggles from "./components/DataLayerToggles";
 import GoogleAddressSearch from "../global/GoogleAddressSearch";
 import { LoadingGeometryLayer } from "../../utils/formatter";
 import {
-  buildTransitModeMatch,
+  buildRouteLegendMatch,
   DEFAULT_RAIL_COLOR,
-  RAIL_LEGEND,
   RISK_LEVEL_LEGEND,
-  RISK_LEVEL_RAMP,
-  colorIntegrated,
-  INTEGRATED_CONFIG,
+  FALLBACK_INTEGRATED_URL,
+  INTEGRATED_LABEL,
 } from "./constants";
+import {
+  ROUTE_LEGEND_EXPRESSION,
+  getRasterSource,
+  resolveLayerDomain,
+  buildTilejsonUrl,
+  buildRamp,
+  buildRiskLevelRamp,
+  buildRailLegend,
+  TURBO_STOPS,
+} from "../../utils/floodRaster";
 
 const FloodIntegratedRiskAnalysis = () => {
   const mapRef = useRef();
@@ -74,15 +81,51 @@ const FloodIntegratedRiskAnalysis = () => {
   const [profileLoading, setProfileLoading] = useState(false);
   const profileAbortRef = useRef(null);
 
+  // Per-city raster. The .tif path is hardcoded in RASTER_SOURCES; the colour
+  // domain comes from the integrated_stats API, which the fetchAll effect below
+  // stores in dataSummary.integratedStats.
+  const integratedSource = getRasterSource(sharedValue, "integrated");
+  const integratedUrl = integratedSource?.url ?? FALLBACK_INTEGRATED_URL;
+  // Only resolve a domain when this city actually has an integrated raster.
+  const { min: integratedMin, max: integratedMax } = useMemo(
+    () =>
+      resolveLayerDomain(
+        sharedValue,
+        "integrated",
+        dataSummary?.integratedStats,
+      ) ?? {},
+    [sharedValue, dataSummary?.integratedStats],
+  );
+
   const integratedTilejsonUrl = useMemo(() => {
-    const p = new URLSearchParams({
-      url: INTEGRATED_CONFIG.url,
-      bidx: String(INTEGRATED_CONFIG.band),
-      rescale: `${INTEGRATED_CONFIG.min},${INTEGRATED_CONFIG.max}`,
-      colormap_name: INTEGRATED_CONFIG.colormap,
-    });
-    return `${TITILER_BASE_URL}/cog/WebMercatorQuad/tilejson.json?${p}`;
-  }, []);
+    if (integratedMin == null || integratedMax == null) return null;
+    return buildTilejsonUrl(
+      { ...integratedSource, url: integratedUrl },
+      { min: integratedMin, max: integratedMax },
+    );
+  }, [integratedSource, integratedUrl, integratedMin, integratedMax]);
+
+  const colorIntegrated = useMemo(
+    () =>
+      integratedMin == null || integratedMax == null
+        ? []
+        : buildRamp(integratedMin, integratedMax, TURBO_STOPS),
+    [integratedMin, integratedMax],
+  );
+
+  const riskLevelRamp = useMemo(
+    () =>
+      integratedMin == null || integratedMax == null
+        ? []
+        : buildRiskLevelRamp(integratedMin, integratedMax),
+    [integratedMin, integratedMax],
+  );
+
+  // Transit legend: only the modes actually present in this city's routes.
+  const railLegend = useMemo(
+    () => buildRailLegend(railRoute?.features),
+    [railRoute],
+  );
 
   useEffect(() => {
     if (!sharedValue) return;
@@ -99,6 +142,13 @@ const FloodIntegratedRiskAnalysis = () => {
       setSelectedPlace(null);
       setShowTooltip(false);
       setSelectedRailStop(null);
+      // Clear previous city's stats so the raster domain falls back to the
+      // hardcoded min/max while the new city's API response is in flight.
+      setDataSummary((prevSummary) => ({
+        ...prevSummary,
+        integratedStats: null,
+        integratedStationLevels: null,
+      }));
 
       const [
         route,
@@ -364,24 +414,27 @@ const FloodIntegratedRiskAnalysis = () => {
         </div>
       )}
 
-      <Source
-        id="integrated-raster"
-        type="raster"
-        url={integratedTilejsonUrl}
-      >
-        <Layer
-          id="integrated-raster-layer"
+      {integratedTilejsonUrl && (
+        <Source
+          key={sharedValue}
+          id="integrated-raster"
           type="raster"
-          layout={{
-            visibility: showIntegratedRaster ? "visible" : "none",
-          }}
-          paint={{
-            "raster-opacity": 0.8,
-            "raster-resampling": "nearest",
-            "raster-fade-duration": 0,
-          }}
-        />
-      </Source>
+          url={integratedTilejsonUrl}
+        >
+          <Layer
+            id="integrated-raster-layer"
+            type="raster"
+            layout={{
+              visibility: showIntegratedRaster ? "visible" : "none",
+            }}
+            paint={{
+              "raster-opacity": 0.8,
+              "raster-resampling": "nearest",
+              "raster-fade-duration": 0,
+            }}
+          />
+        </Source>
+      )}
 
       {railRoute && (
         <Source id="rail-route" type="geojson" data={railRoute}>
@@ -399,8 +452,8 @@ const FloodIntegratedRiskAnalysis = () => {
                   ? "#1a1a1a"
                   :                     [
                       "match",
-                      ["get", "route_long"],
-                      ...buildTransitModeMatch(railRoute.features, "route_long"),
+                      ROUTE_LEGEND_EXPRESSION,
+                      ...buildRouteLegendMatch(railRoute.features),
                       DEFAULT_RAIL_COLOR,
                     ],
               "line-width": viewMode === "hazard" ? 2 : 7,
@@ -420,8 +473,8 @@ const FloodIntegratedRiskAnalysis = () => {
             paint={{
               "fill-color": [
                 "match",
-                ["get", "route_long"],
-                ...buildTransitModeMatch(railBuffer.features, "route_long"),
+                ROUTE_LEGEND_EXPRESSION,
+                ...buildRouteLegendMatch(railBuffer.features),
                 DEFAULT_RAIL_COLOR,
               ],
               "fill-opacity": 0,
@@ -436,8 +489,8 @@ const FloodIntegratedRiskAnalysis = () => {
             paint={{
               "line-color": [
                 "match",
-                ["get", "route_long"],
-                ...buildTransitModeMatch(railBuffer.features, "route_long"),
+                ROUTE_LEGEND_EXPRESSION,
+                ...buildRouteLegendMatch(railBuffer.features),
                 DEFAULT_RAIL_COLOR,
               ],
               "line-width": 2,
@@ -469,7 +522,7 @@ const FloodIntegratedRiskAnalysis = () => {
                       "interpolate",
                       ["linear"],
                       ["get", "integrated"],
-                      ...RISK_LEVEL_RAMP.flatMap(({ value, color }) => [
+                      ...riskLevelRamp.flatMap(({ value, color }) => [
                         value,
                         color,
                       ]),
@@ -484,7 +537,7 @@ const FloodIntegratedRiskAnalysis = () => {
 
       {viewMode === "railBuffer" ? (
         <RailLegend
-          items={RAIL_LEGEND}
+          items={railLegend}
           title="Transit Lines"
           riskItems={RISK_LEVEL_LEGEND}
           riskTitle="Rail Stop Levels"
@@ -492,7 +545,7 @@ const FloodIntegratedRiskAnalysis = () => {
       ) : (
         <RasterLegend
           colorScale={colorIntegrated}
-          title={INTEGRATED_CONFIG.label}
+          title={INTEGRATED_LABEL}
           labelMode="ends"
           checked={integratedVisible}
           onToggle={() => setIntegratedVisible((v) => !v)}
@@ -620,7 +673,9 @@ const FloodIntegratedRiskAnalysis = () => {
           </div>
         )}
         {miniReload ? (
-          <React.Fragment key="map-reload">{commonMapView}</React.Fragment>
+          <React.Fragment key={`map-reload-${sharedValue}`}>
+            {commonMapView}
+          </React.Fragment>
         ) : (
           commonMapView
         )}

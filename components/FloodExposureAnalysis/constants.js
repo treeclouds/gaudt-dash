@@ -1,68 +1,30 @@
 import { RISK_LEVEL_COLORS } from "../../utils/config";
 
-const TURBO_HEX = [
-  "#30123b",
-  "#2b8aef",
-  "#1ae0b8",
-  "#7bf03b",
-  "#fac03a",
-  "#ed5a1a",
-  "#7a0403",
-];
-const TURBO_POSITIONS = [0, 0.167, 0.333, 0.5, 0.667, 0.833, 1];
+// Last-resort raster URL. In practice this is never hit: the per-city source
+// comes from RASTER_SOURCES (utils/floodRaster.js), and if a city is missing
+// from there the layer is hidden instead of drawn — so `resolveLayerDomain`
+// returns null and buildTilejsonUrl bails out before reading this value.
+// Kept only so an unsupported city can be given a default later without
+// touching the component.
+export const FALLBACK_EXPOSURE_URL =
+  "gs://titiler-ni/exposureindex_cog_3857.tif";
 
-export const EXPOSURE_CONFIG = {
-  label: "Exposure Index",
-  url: "gs://titiler-ni/exposureindex_cog_3857.tif",
-  band: 1,
-  min: 0.069908,
-  max: 0.90065,
-  colormap: "turbo",
-};
-
-// Derived from EXPOSURE_CONFIG so the legend and the map can never drift apart.
-export const colorExposure = TURBO_POSITIONS.map((pos, i) => ({
-  value: EXPOSURE_CONFIG.min + pos * (EXPOSURE_CONFIG.max - EXPOSURE_CONFIG.min),
-  color: TURBO_HEX[i],
-}));
-
-export const TRANSIT_MODE_COLORS = {
-  MRT: "#1E40AF",
-  LRT: "#0891B2",
-  Monorail: "#7C3AED",
-  BRT: "#64748B",
-};
-
-export function getTransitMode(value) {
-  if (typeof value !== "string") return null;
-  const upper = value.toUpperCase();
-  if (upper.startsWith("MRT") || upper === "KGL" || upper === "PYL") return "MRT";
-  if (
-    upper.startsWith("LRT") ||
-    upper === "AG" ||
-    upper === "KJ" ||
-    upper === "PH" ||
-    upper === "SA"
-  )
-    return "LRT";
-  if (upper.startsWith("MONORAIL") || upper === "MR") return "Monorail";
-  if (upper.startsWith("BRT")) return "BRT";
-  return null;
-}
-
-export function buildTransitModeMatch(features, prop, colors = TRANSIT_MODE_COLORS) {
-  if (!features?.length) return [];
-  const unique = [
-    ...new Set(features.map((f) => f.properties?.[prop]).filter(Boolean)),
-  ];
-  return unique.flatMap((value) => {
-    const mode = getTransitMode(value);
-    return mode ? [value, colors[mode]] : [];
-  });
-}
+// Transit helpers and the legend now live in utils/floodRaster.js so all four
+// flood pages share one definition. Re-exported here for existing imports.
+export {
+  TRANSIT_MODE_COLORS,
+  getTransitMode,
+  buildTransitModeMatch,
+  buildRouteLegendMatch,
+  ROUTE_LEGEND_COLORS,
+  getRouteLegendColor,
+  DEFAULT_RAIL_COLOR,
+  buildRailLegend,
+} from "../../utils/floodRaster";
 
 export const ROUTE_NAME_ALIASES = {
   MRT: "MRT Kajang Line",
+  KGL: "MRT Kajang Line",
   PYL: "MRT Putrajaya Line",
   SA: "LRT Shah Alam Line",
   KJ: "LRT Kelana Jaya Line",
@@ -71,11 +33,6 @@ export const ROUTE_NAME_ALIASES = {
   AG: "LRT Ampang Line",
   BRT: "BRT Sunway Line",
 };
-
-export const DEFAULT_RAIL_COLOR = "#1a1a1a";
-export const RAIL_LEGEND = Object.entries(TRANSIT_MODE_COLORS).map(
-  ([name, color]) => ({ name, color }),
-);
 
 export { RISK_LEVEL_COLORS };
 
@@ -86,18 +43,3 @@ export const RISK_LEVEL_LEGEND = [
   { name: "High", color: RISK_LEVEL_COLORS.high },
   { name: "Very High", color: RISK_LEVEL_COLORS.very_high },
 ];
-
-// Spread the 5 risk-level colours evenly across the exposure score range.
-// /haz/railstop features expose a numeric `exposure` property (no discrete
-// `exposure_level` field), so we interpolate the score to pick a colour.
-export const RISK_LEVEL_RAMP = [
-  RISK_LEVEL_COLORS.very_low,
-  RISK_LEVEL_COLORS.low,
-  RISK_LEVEL_COLORS.medium,
-  RISK_LEVEL_COLORS.high,
-  RISK_LEVEL_COLORS.very_high,
-].map((color, i, arr) => ({
-  value: EXPOSURE_CONFIG.min + (i / (arr.length - 1)) * (EXPOSURE_CONFIG.max - EXPOSURE_CONFIG.min),
-  color,
-}));
-

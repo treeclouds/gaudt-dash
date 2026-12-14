@@ -692,7 +692,7 @@ export const TransferHeading = styled.p`
 
 export const TransferGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: ${(p) => `repeat(${p.$count ?? 6}, minmax(0, 1fr))`};
   gap: 8px;
   align-items: end;
 `;
