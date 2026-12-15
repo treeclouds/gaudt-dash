@@ -15,45 +15,123 @@ import InterventionOpportunity3 from "../../components/PeopleMoveMentComponents/
 import Head from "next/head";
 import { useSharedState } from "../../context/SharedStateContext";
 
+// Each tab is a stable key plus the sub_features flag that enables it. The
+// selected tab is tracked by key (not by array position), so hiding a tab via
+// sub_features can never shift the index of the remaining ones.
+const MENU_ITEMS = [
+  {
+    key: "commuting_pattern",
+    label: "Commuting Pattern",
+    icon: "/icons/commutingPattern.svg",
+    iconActive: "/icons/affordability/housingCostActive.svg",
+  },
+  {
+    key: "activity_distribution",
+    label: "Activity Distribution",
+    icon: "/icons/affordability/transportation.svg",
+    iconActive: "/icons/activityDistributionActive.svg",
+  },
+  {
+    key: "infrastructure_planning",
+    label: "Infrastructure Planning",
+    icon: "/icons/affordability/affordability.svg",
+    iconActive: "/icons/affordability/affordabilityActive.svg",
+  },
+  {
+    key: "intervention_opportunity",
+    label: "Intervention Opportunity",
+    icon: "/icons/affordability/affordability.svg",
+    iconActive: "/icons/affordability/affordabilityActive.svg",
+  },
+  {
+    key: "people_movement_data",
+    label: "People Movement Data",
+    icon: "/icons/affordability/affordability.svg",
+    iconActive: "/icons/affordability/affordabilityActive.svg",
+  },
+];
+
+// The InterventionOpportunity* components and DropdownMoreNav still call
+// setIndex(3/4/5) with the legacy array positions. Translate those numbers to
+// the matching tab key so they keep working without touching those components.
+const LEGACY_INDEX_TO_KEY = {
+  3: "intervention_opportunity",
+  4: "intervention_opportunity2",
+  5: "intervention_opportunity3",
+};
+
 const PoepleMovement = () => {
   const router = useRouter();
   const { cityDetail } = useSharedState();
   const [transport, setTransport] = useState("2 more...");
-  const [indexMenu, setIndex] = useState(0);
-  const menuList = [
-    "Commuting Pattern",
-    "Activity Distribution",
-    "Infrastructure Planning",
-    "Intervention Opportunity",
-  ];
+  const [activeKey, setActiveKey] = useState("commuting_pattern");
 
   const subFeatures =
     cityDetail?.section_visibility?.explore_people?.people_movement
       ?.sub_features || {};
 
-  const toSnakeCase = (str) => str.toLowerCase().replace(/\s+/g, "_");
+  const visibleItems = MENU_ITEMS.filter((item) => subFeatures[item.key]);
 
-  const filteredMenuList = menuList.filter(
-    (item) => subFeatures[toSnakeCase(item)]
-  );
+  // Fall back to the first enabled tab if the default one is disabled for this
+  // city (e.g. India-Varanasi only enables people_movement_data).
+  const currentKey = visibleItems.some((item) => item.key === activeKey)
+    ? activeKey
+    : visibleItems[0]?.key ?? activeKey;
 
-  const imageList = [
-    "/icons/commutingPattern.svg",
-    "/icons/affordability/transportation.svg",
-    "/icons/affordability/affordability.svg",
-    "/icons/affordability/affordability.svg",
-    "/icons/affordability/affordability.svg",
-  ];
-
-  const imageListActive = [
-    "/icons/affordability/housingCostActive.svg",
-    "/icons/activityDistributionActive.svg",
-    "/icons/affordability/affordabilityActive.svg",
-    "/icons/affordability/affordabilityActive.svg",
-    "/icons/affordability/affordabilityActive.svg",
-  ];
+  const setIndex = (value) => {
+    if (typeof value === "number") {
+      setActiveKey(LEGACY_INDEX_TO_KEY[value] ?? activeKey);
+    } else if (value) {
+      setActiveKey(value);
+    }
+  };
 
   const [open, setOpen] = useState(false);
+
+  let mainContent = null;
+  if (currentKey === "commuting_pattern") {
+    mainContent = (
+      <FeatureGuard enabled={subFeatures.commuting_pattern}>
+        <CommutingPattern />
+      </FeatureGuard>
+    );
+  } else if (currentKey === "activity_distribution") {
+    mainContent = (
+      <FeatureGuard enabled={subFeatures.activity_distribution}>
+        <ActivityDistribution />
+      </FeatureGuard>
+    );
+  } else if (currentKey === "infrastructure_planning") {
+    mainContent = (
+      <FeatureGuard enabled={subFeatures.infrastructure_planning}>
+        <InfrastructurePlanning />
+      </FeatureGuard>
+    );
+  } else if (currentKey === "intervention_opportunity") {
+    mainContent = (
+      <FeatureGuard enabled={subFeatures.intervention_opportunity}>
+        <InterventionOpportunity setIndex={setIndex} />
+      </FeatureGuard>
+    );
+  } else if (currentKey === "intervention_opportunity2") {
+    mainContent = (
+      <FeatureGuard enabled={subFeatures.intervention_opportunity}>
+        <InterventionOpportunity2 setIndex={setIndex} />
+      </FeatureGuard>
+    );
+  } else if (currentKey === "intervention_opportunity3") {
+    mainContent = (
+      <FeatureGuard enabled={subFeatures.intervention_opportunity}>
+        <InterventionOpportunity3 setIndex={setIndex} />
+      </FeatureGuard>
+    );
+  } else if (currentKey === "people_movement_data") {
+    mainContent = (
+      <FeatureGuard enabled={subFeatures.people_movement_data}>
+        <p>Hello world</p>
+      </FeatureGuard>
+    );
+  }
 
   return (
     <Layout title="People Movement">
@@ -70,20 +148,16 @@ const PoepleMovement = () => {
       <div className={`${styles.container}`}>
         <div className="d-flex border-bottom" style={{ height: "60px" }}>
           <div className={`${styles.navBox}`}>
-            {filteredMenuList.map((item, index) => (
+            {visibleItems.map((item) => (
               <div
                 className={`${styles.navItem}`}
-                key={index}
-                onClick={() => setIndex(index)}
+                key={item.key}
+                onClick={() => setActiveKey(item.key)}
               >
                 <NavItemPeopleMovement
-                  item={item}
-                  icon={
-                    indexMenu === index
-                      ? imageListActive[index]
-                      : imageList[index]
-                  }
-                  active={indexMenu === index ? true : false}
+                  item={item.label}
+                  icon={currentKey === item.key ? item.iconActive : item.icon}
+                  active={currentKey === item.key}
                 />
               </div>
             ))}
@@ -118,36 +192,7 @@ const PoepleMovement = () => {
           </div>
         </div>
       </div>
-      <div style={{ display: indexMenu === 0 ? "initial" : "none" }}>
-        <FeatureGuard enabled={subFeatures.commuting_pattern}>
-          <CommutingPattern />
-        </FeatureGuard>
-      </div>
-      <div style={{ display: indexMenu === 1 ? "initial" : "none" }}>
-        <FeatureGuard enabled={subFeatures.activity_distribution}>
-          <ActivityDistribution />
-        </FeatureGuard>
-      </div>
-      <div style={{ display: indexMenu === 2 ? "initial" : "none" }}>
-        <FeatureGuard enabled={subFeatures.infrastructure_planning}>
-          <InfrastructurePlanning />
-        </FeatureGuard>
-      </div>
-      <div style={{ display: indexMenu === 3 ? "initial" : "none" }}>
-        <FeatureGuard enabled={subFeatures.intervention_opportunity}>
-          <InterventionOpportunity setIndex={setIndex} />
-        </FeatureGuard>
-      </div>
-      <div style={{ display: indexMenu === 4 ? "initial" : "none" }}>
-        <FeatureGuard enabled={subFeatures.intervention_opportunity}>
-          <InterventionOpportunity2 setIndex={setIndex} />
-        </FeatureGuard>
-      </div>
-      <div style={{ display: indexMenu === 5 ? "initial" : "none" }}>
-        <FeatureGuard enabled={subFeatures.intervention_opportunity}>
-          <InterventionOpportunity3 setIndex={setIndex} />
-        </FeatureGuard>
-      </div>
+      {mainContent}
     </Layout>
   );
 };
