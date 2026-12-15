@@ -63,8 +63,10 @@ import FloodExposureAnalysis from "./FloodExposureAnalysis";
 import FloodVulnerabilityAnalysis from "./FloodVulnerabilityAnalysis";
 import FloodIntegratedRiskAnalysis from "./FloodIntegratedRiskAnalysis";
 import H3Test from "./H3Test";
+import PeopleMovementData from "./PeopleMovementData";
 
 export {
+  PeopleMovementData,
   H3Test,
   FloodIntegratedRiskAnalysis,
   FloodVulnerabilityAnalysis,

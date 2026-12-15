@@ -14,6 +14,7 @@ import InterventionOpportunity2 from "../../components/PeopleMoveMentComponents/
 import InterventionOpportunity3 from "../../components/PeopleMoveMentComponents/InterventionOpportunity3";
 import Head from "next/head";
 import { useSharedState } from "../../context/SharedStateContext";
+import PeopleMovementData from "../../components/PeopleMovementData";
 
 // Each tab is a stable key plus the sub_features flag that enables it. The
 // selected tab is tracked by key (not by array position), so hiding a tab via
@@ -76,7 +77,7 @@ const PoepleMovement = () => {
   // city (e.g. India-Varanasi only enables people_movement_data).
   const currentKey = visibleItems.some((item) => item.key === activeKey)
     ? activeKey
-    : visibleItems[0]?.key ?? activeKey;
+    : (visibleItems[0]?.key ?? activeKey);
 
   const setIndex = (value) => {
     if (typeof value === "number") {
@@ -128,7 +129,7 @@ const PoepleMovement = () => {
   } else if (currentKey === "people_movement_data") {
     mainContent = (
       <FeatureGuard enabled={subFeatures.people_movement_data}>
-        <p>Hello world</p>
+        <PeopleMovementData setIndex={setIndex} />
       </FeatureGuard>
     );
   }
