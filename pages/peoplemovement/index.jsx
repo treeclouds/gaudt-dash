@@ -21,6 +21,12 @@ import PeopleMovementData from "../../components/PeopleMovementData";
 // sub_features can never shift the index of the remaining ones.
 const MENU_ITEMS = [
   {
+    key: "people_movement_data",
+    label: "People Movement Data",
+    icon: "/icons/affordability/affordability.svg",
+    iconActive: "/icons/affordability/affordabilityActive.svg",
+  },
+  {
     key: "commuting_pattern",
     label: "Commuting Pattern",
     icon: "/icons/commutingPattern.svg",
@@ -44,12 +50,6 @@ const MENU_ITEMS = [
     icon: "/icons/affordability/affordability.svg",
     iconActive: "/icons/affordability/affordabilityActive.svg",
   },
-  {
-    key: "people_movement_data",
-    label: "People Movement Data",
-    icon: "/icons/affordability/affordability.svg",
-    iconActive: "/icons/affordability/affordabilityActive.svg",
-  },
 ];
 
 // The InterventionOpportunity* components and DropdownMoreNav still call
@@ -65,7 +65,9 @@ const PoepleMovement = () => {
   const router = useRouter();
   const { cityDetail } = useSharedState();
   const [transport, setTransport] = useState("2 more...");
-  const [activeKey, setActiveKey] = useState("commuting_pattern");
+  // null = "pick the first enabled tab", resolved below. Keeps the landing tab
+  // aligned with whatever is leftmost in MENU_ITEMS without hardcoding a key.
+  const [activeKey, setActiveKey] = useState(null);
 
   const subFeatures =
     cityDetail?.section_visibility?.explore_people?.people_movement
