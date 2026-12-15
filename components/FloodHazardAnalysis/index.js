@@ -72,8 +72,10 @@ const FloodHazardAnalysis = ({ parameter }) => {
   const [railBufferVisible, setRailBufferVisible] = useState(true);
 
   // These toggles exist only in the Data Layers view — Risk Analysis keeps its current look.
-  const showRailLine = showTransit && (viewMode === "hazard" || railLineVisible);
-  const showRailStop = showTransit && (viewMode === "hazard" || railStopVisible);
+  const showRailLine =
+    showTransit && (viewMode === "hazard" || railLineVisible);
+  const showRailStop =
+    showTransit && (viewMode === "hazard" || railStopVisible);
   const showRailBuffer = viewMode === "railBuffer" && railBufferVisible;
 
   const [selectedPlace, setSelectedPlace] = useState(null);
@@ -521,7 +523,7 @@ const FloodHazardAnalysis = ({ parameter }) => {
               "line-color":
                 viewMode === "hazard"
                   ? "#1a1a1a"
-                  :                     [
+                  : [
                       "match",
                       ROUTE_LEGEND_EXPRESSION,
                       ...buildRouteLegendMatch(railRoute.features),
@@ -612,7 +614,8 @@ const FloodHazardAnalysis = ({ parameter }) => {
           id="slope-raster"
           type="raster"
           url={slopeTilejsonUrl}
-        >          <Layer
+        >
+          <Layer
             id="slope-raster-layer"
             type="raster"
             paint={{ "raster-opacity": 0.9 }}
