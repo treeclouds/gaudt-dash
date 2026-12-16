@@ -14,11 +14,18 @@ import InterventionOpportunity2 from "../../components/PeopleMoveMentComponents/
 import InterventionOpportunity3 from "../../components/PeopleMoveMentComponents/InterventionOpportunity3";
 import Head from "next/head";
 import { useSharedState } from "../../context/SharedStateContext";
+import PeopleMovementData from "../../components/PeopleMovementData";
 
 // Each tab is a stable key plus the sub_features flag that enables it. The
 // selected tab is tracked by key (not by array position), so hiding a tab via
 // sub_features can never shift the index of the remaining ones.
 const MENU_ITEMS = [
+  {
+    key: "people_movement_data",
+    label: "People Movement Data",
+    icon: "/icons/affordability/affordability.svg",
+    iconActive: "/icons/affordability/affordabilityActive.svg",
+  },
   {
     key: "commuting_pattern",
     label: "Commuting Pattern",
@@ -43,12 +50,6 @@ const MENU_ITEMS = [
     icon: "/icons/affordability/affordability.svg",
     iconActive: "/icons/affordability/affordabilityActive.svg",
   },
-  {
-    key: "people_movement_data",
-    label: "People Movement Data",
-    icon: "/icons/affordability/affordability.svg",
-    iconActive: "/icons/affordability/affordabilityActive.svg",
-  },
 ];
 
 // The InterventionOpportunity* components and DropdownMoreNav still call
@@ -64,7 +65,9 @@ const PoepleMovement = () => {
   const router = useRouter();
   const { cityDetail } = useSharedState();
   const [transport, setTransport] = useState("2 more...");
-  const [activeKey, setActiveKey] = useState("commuting_pattern");
+  // null = "pick the first enabled tab", resolved below. Keeps the landing tab
+  // aligned with whatever is leftmost in MENU_ITEMS without hardcoding a key.
+  const [activeKey, setActiveKey] = useState(null);
 
   const subFeatures =
     cityDetail?.section_visibility?.explore_people?.people_movement
@@ -76,7 +79,7 @@ const PoepleMovement = () => {
   // city (e.g. India-Varanasi only enables people_movement_data).
   const currentKey = visibleItems.some((item) => item.key === activeKey)
     ? activeKey
-    : visibleItems[0]?.key ?? activeKey;
+    : (visibleItems[0]?.key ?? activeKey);
 
   const setIndex = (value) => {
     if (typeof value === "number") {
@@ -128,7 +131,7 @@ const PoepleMovement = () => {
   } else if (currentKey === "people_movement_data") {
     mainContent = (
       <FeatureGuard enabled={subFeatures.people_movement_data}>
-        <p>Hello world</p>
+        <PeopleMovementData setIndex={setIndex} />
       </FeatureGuard>
     );
   }
